@@ -11,6 +11,18 @@ import React, {
 } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { DEMO_TODAY } from "@/lib/services/authService";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { designToast } from "@/lib/design/toasts";
+import {
+  apiCreateNotice,
+  apiCreateStaff,
+  apiDeleteStaff,
+  apiFetchIssues,
+  apiFetchNotices,
+  apiFetchStaff,
+  apiPatchIssue,
+  apiPatchStaff,
+} from "@/lib/services/executiveApi";
 import {
   buildGpCampus,
   campusView,
@@ -395,7 +407,48 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
   const staffRef = useRef(staff);
   staffRef.current = staff;
 
+  const { session, activeSchool } = useAuth();
+  const backend = isSupabaseConfigured();
+  const campusesRef = useRef(activeSchool?.campuses ?? []);
+  campusesRef.current = activeSchool?.campuses ?? [];
+
+  // Supabase mode: the database is the source of truth. Reload staff/notices/issues (also rolls back a failed write).
+  const syncFromDb = useCallback(async () => {
+    const cname = (id: string) => campusesRef.current.find((c) => c.id === id)?.name ?? "";
+    try {
+      const [st, no, is] = await Promise.all([apiFetchStaff(cname), apiFetchNotices(cname), apiFetchIssues(cname)]);
+      staffRef.current = st;
+      setStaff(st);
+      setNotices(no);
+      setIssues(is);
+    } catch (err) {
+      designToast(err instanceof Error ? err.message : "Could not load data from the server.", "error");
+    }
+  }, []);
+
+  // Write-through: API call after the optimistic local update; on failure show the real error and reload the truth.
+  const writeThrough = useCallback(
+    (task: () => Promise<unknown>, resync = false) => {
+      if (!backend) return;
+      void task()
+        .then(() => (resync ? syncFromDb() : undefined))
+        .catch((err) => {
+          designToast(err instanceof Error ? err.message : "Could not save to the server.", "error");
+          void syncFromDb();
+        });
+    },
+    [backend, syncFromDb]
+  );
+
+  const sessionRole = session?.user.role;
+  const hasCampuses = (activeSchool?.campuses.length ?? 0) > 0;
   useEffect(() => {
+    if (!backend) return;
+    if (sessionRole === "group" && hasCampuses) void syncFromDb();
+  }, [backend, sessionRole, hasCampuses, syncFromDb]);
+
+  useEffect(() => {
+    if (backend) return; // DB is the source of truth; localStorage only in mock mode
     try {
       const sRaw = window.localStorage.getItem(EX_STAFF_KEY);
       if (sRaw) {
@@ -422,7 +475,7 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore storage errors
     }
-  }, []);
+  }, [backend]);
 
   const setUi = useCallback((patch: Partial<ExecutiveUi>) => setUiState((u) => ({ ...u, ...patch })), []);
   const markNotifsRead = useCallback(
@@ -433,21 +486,23 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
   const writeStaff = useCallback((next: ExecutiveStaffMember[]) => {
     staffRef.current = next;
     setStaff(next);
-    persist(EX_STAFF_KEY, next);
-  }, []);
+    if (!backend) persist(EX_STAFF_KEY, next);
+  }, [backend]);
 
   const addStaffMember = useCallback(
     (member: Omit<ExecutiveStaffMember, "id" | "school_id">) => {
       writeStaff([{ ...member, id: `stf-${Date.now()}`, school_id: "sch-1" }, ...staffRef.current]);
+      writeThrough(() => apiCreateStaff(member), true);
     },
-    [writeStaff]
+    [writeStaff, writeThrough]
   );
 
   const updateStaffMember = useCallback(
     (id: string, patch: Partial<Omit<ExecutiveStaffMember, "id" | "school_id">>) => {
       writeStaff(staffRef.current.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+      writeThrough(() => apiPatchStaff(id, patch));
     },
-    [writeStaff]
+    [writeStaff, writeThrough]
   );
 
   const deleteStaffMember = useCallback(
@@ -456,9 +511,10 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
       if (index < 0) return null;
       const member = staffRef.current[index]!;
       writeStaff(staffRef.current.filter((s) => s.id !== id));
+      writeThrough(() => apiDeleteStaff(id));
       return { member, index };
     },
-    [writeStaff]
+    [writeStaff, writeThrough]
   );
 
   const restoreStaffMember = useCallback(
@@ -466,8 +522,10 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
       const next = staffRef.current.filter((s) => s.id !== member.id);
       next.splice(Math.min(index, next.length), 0, member);
       writeStaff(next);
+      // the DB row was deleted: Undo re-creates the account (new id, new temporary password)
+      writeThrough(() => apiCreateStaff(member), true);
     },
-    [writeStaff]
+    [writeStaff, writeThrough]
   );
 
   const addNotice = useCallback(
@@ -477,11 +535,15 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
           { ...notice, id: `not-${Date.now()}`, school_id: "sch-1" },
           ...prev,
         ];
-        persist(EX_NOTICES_KEY, next);
+        if (!backend) persist(EX_NOTICES_KEY, next);
         return next;
       });
+      writeThrough(
+        () => apiCreateNotice(notice, (name) => campusesRef.current.find((c) => c.name === name)?.id ?? null),
+        true
+      );
     },
-    []
+    [backend, writeThrough]
   );
 
   const updateIssue = useCallback(
@@ -490,11 +552,12 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
         const next = prev.map((item) =>
           item.id === id ? { ...item, ...patch } : item
         );
-        persist(EX_ISSUES_KEY, next);
+        if (!backend) persist(EX_ISSUES_KEY, next);
         return next;
       });
+      writeThrough(() => apiPatchIssue(id, patch));
     },
-    []
+    [backend, writeThrough]
   );
 
   const updateCampusInfo = useCallback((campusId: string, patch: Partial<GpCampus>) => {

@@ -58,7 +58,7 @@ export async function GET(request: Request) {
 
   let query = guard.supabase
     .from("profiles")
-    .select("id, school_id, campus_id, role, full_name, email, phone, title, avatar_url, is_active, created_at")
+    .select("id, school_id, campus_id, role, full_name, email, phone, title, assignment, avatar_url, is_active, created_at")
     .eq("school_id", schoolId)
     .in("role", ["group", "admin", "accountant", "teacher"])
     .order("created_at", { ascending: false });
@@ -80,6 +80,7 @@ interface CreateStaffPayload {
   role?: "admin" | "accountant" | "teacher";
   campus_id?: string;
   title?: string;
+  assignment?: string;
 }
 
 export async function POST(request: Request) {
@@ -155,10 +156,11 @@ export async function POST(request: Request) {
       email,
       phone,
       title: body.title?.trim() || defaultTitle,
+      assignment: (body.assignment ?? "").trim().slice(0, 120),
       must_change_password: true,
       is_active: true,
     })
-    .select("id, school_id, campus_id, role, full_name, email, phone, title, is_active")
+    .select("id, school_id, campus_id, role, full_name, email, phone, title, assignment, is_active")
     .single();
 
   if (profErr) {
@@ -181,6 +183,9 @@ interface UpdateStaffPayload {
   campus_id?: string;
   is_active?: boolean;
   title?: string;
+  full_name?: string;
+  phone?: string;
+  assignment?: string;
 }
 
 export async function PATCH(request: Request) {
@@ -225,6 +230,10 @@ export async function PATCH(request: Request) {
     patch.title = body.title.trim().slice(0, 80);
   }
 
+  if (typeof body.full_name === "string" && body.full_name.trim()) patch.full_name = body.full_name.trim().slice(0, 120);
+  if (typeof body.phone === "string") patch.phone = body.phone.trim().slice(0, 40);
+  if (typeof body.assignment === "string") patch.assignment = body.assignment.trim().slice(0, 120);
+
   if (Object.keys(patch).length === 0) {
     return apiError("No valid fields provided to update.", 400);
   }
@@ -235,7 +244,7 @@ export async function PATCH(request: Request) {
     .eq("id", body.id)
     .eq("school_id", schoolId)
     .in("role", ["admin", "accountant", "teacher"])
-    .select("id, school_id, campus_id, role, full_name, email, phone, title, is_active")
+    .select("id, school_id, campus_id, role, full_name, email, phone, title, assignment, is_active")
     .single();
 
   if (error) {
@@ -248,4 +257,35 @@ export async function PATCH(request: Request) {
     return apiError(error.message, 400);
   }
   return apiOk({ staff: data });
+}
+
+export async function DELETE(request: Request) {
+  const guard = await requireApiAuth({
+    allowedRoles: ["group"],
+    allowMockRead: false,
+    requireWritable: true,
+  });
+  if (!guard.ok) return guard.response;
+
+  const schoolId = guard.profile.school_id;
+  if (!schoolId) return apiError("No school scope assigned.", 400);
+
+  const id = new URL(request.url).searchParams.get("id");
+  if (!id) return apiError("Staff profile id is required.", 400);
+  if (id === guard.profile.id) return apiError("You cannot remove your own account.", 403);
+
+  const adminClient = createSupabaseAdminClient();
+  const { data: target } = await adminClient
+    .from("profiles")
+    .select("id")
+    .eq("id", id)
+    .eq("school_id", schoolId)
+    .in("role", ["admin", "accountant", "teacher"])
+    .maybeSingle();
+  if (!target) return apiError("Staff member not found or cannot be removed.", 404);
+
+  const { error: profErr } = await adminClient.from("profiles").delete().eq("id", id);
+  if (profErr) return apiError(profErr.message, 500);
+  await adminClient.auth.admin.deleteUser(id);
+  return apiOk({ removed: id });
 }

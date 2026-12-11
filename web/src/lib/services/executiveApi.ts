@@ -1,0 +1,142 @@
+import { fromDbId, toDbId } from "@/lib/supabase/idMap";
+import type {
+  ExecutiveIssue,
+  ExecutiveNotice,
+  ExecutiveStaffMember,
+  IssueStatus,
+  StaffRoleLabel,
+} from "./executiveStore";
+
+/** Thin client for /api/executive/*. Used by executiveStore only when the Supabase backend flag is on. */
+
+interface ApiOk { ok: true; [k: string]: unknown }
+async function call(method: string, url: string, body?: unknown): Promise<ApiOk> {
+  const res = await fetch(url, {
+    method,
+    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    credentials: "same-origin",
+  });
+  const json = (await res.json().catch(() => null)) as (ApiOk & { error?: string }) | null;
+  if (!res.ok || !json || json.ok !== true) throw new Error(json?.error ?? `Request failed (${res.status}).`);
+  return json;
+}
+
+type DbRole = "admin" | "accountant" | "teacher";
+const ROLE_TO_LABEL: Record<DbRole, StaffRoleLabel> = { admin: "School Admin", accountant: "Accountant", teacher: "Teacher" };
+const LABEL_TO_ROLE: Record<StaffRoleLabel, DbRole> = { "School Admin": "admin", Accountant: "accountant", Teacher: "teacher" };
+
+type CampusName = (campusId: string) => string;
+
+interface DbStaff {
+  id: string; school_id: string; campus_id: string | null; role: string; full_name: string; email: string;
+  phone: string; title: string; assignment: string; is_active: boolean;
+}
+interface DbNotice {
+  id: string; school_id: string; campus_id: string | null; kind: "Notice" | "PTM"; title: string;
+  event_date: string; audience: string; summary: string;
+}
+interface DbIssue {
+  id: string; school_id: string; campus_id: string; type: ExecutiveIssue["type"]; subject: string; detail: string;
+  reporter_name: string; reporter_role: string; status: IssueStatus; official_response: string; created_at: string;
+}
+
+const REPORTER: Record<string, ExecutiveIssue["reporterRole"]> = { parent: "Parent", teacher: "Teacher", admin: "School Admin" };
+
+export async function apiFetchStaff(campusName: CampusName): Promise<ExecutiveStaffMember[]> {
+  const j = await call("GET", "/api/executive/staff");
+  return (j.staff as DbStaff[])
+    .filter((s) => s.role in ROLE_TO_LABEL)
+    .map((s) => {
+      const campus_id = fromDbId(s.campus_id) ?? "";
+      return {
+        id: s.id,
+        school_id: fromDbId(s.school_id) ?? "",
+        campus_id,
+        campusName: campusName(campus_id),
+        name: s.full_name,
+        role: ROLE_TO_LABEL[s.role as DbRole],
+        assignment: s.assignment || s.title,
+        email: s.email,
+        phone: s.phone,
+        status: s.is_active ? "Active" : "On Leave",
+      } satisfies ExecutiveStaffMember;
+    });
+}
+
+export async function apiFetchNotices(campusName: CampusName): Promise<ExecutiveNotice[]> {
+  const j = await call("GET", "/api/executive/notices");
+  return (j.notices as DbNotice[]).map((n) => ({
+    id: n.id,
+    school_id: fromDbId(n.school_id) ?? "",
+    campusScope: n.campus_id ? campusName(fromDbId(n.campus_id) ?? "") : "All Campuses",
+    kind: n.kind,
+    title: n.title,
+    date: n.event_date,
+    audience: n.audience as ExecutiveNotice["audience"],
+    summary: n.summary,
+  }));
+}
+
+export async function apiFetchIssues(campusName: CampusName): Promise<ExecutiveIssue[]> {
+  const j = await call("GET", "/api/executive/issues");
+  return (j.issues as DbIssue[]).map((i) => {
+    const campus_id = fromDbId(i.campus_id) ?? "";
+    return {
+      id: i.id,
+      school_id: fromDbId(i.school_id) ?? "",
+      campus_id,
+      campusName: campusName(campus_id),
+      type: i.type,
+      subject: i.subject,
+      detail: i.detail,
+      reporterName: i.reporter_name,
+      reporterRole: REPORTER[i.reporter_role] ?? "Parent",
+      date: i.created_at.slice(0, 10),
+      status: i.status,
+      response: i.official_response,
+    } satisfies ExecutiveIssue;
+  });
+}
+
+export async function apiCreateStaff(m: Omit<ExecutiveStaffMember, "id" | "school_id">): Promise<void> {
+  await call("POST", "/api/executive/staff", {
+    full_name: m.name,
+    email: m.email,
+    phone: m.phone,
+    role: LABEL_TO_ROLE[m.role],
+    campus_id: toDbId(m.campus_id),
+    assignment: m.assignment,
+  });
+}
+
+export async function apiPatchStaff(id: string, patch: Partial<Omit<ExecutiveStaffMember, "id" | "school_id">>): Promise<void> {
+  const body: Record<string, unknown> = { id };
+  if (patch.name !== undefined) body.full_name = patch.name;
+  if (patch.phone !== undefined) body.phone = patch.phone;
+  if (patch.assignment !== undefined) body.assignment = patch.assignment;
+  if (patch.role !== undefined) body.role = LABEL_TO_ROLE[patch.role];
+  if (patch.campus_id !== undefined) body.campus_id = toDbId(patch.campus_id);
+  if (patch.status !== undefined) body.is_active = patch.status === "Active";
+  if (Object.keys(body).length === 1) return; // e.g. email/campusName: no column to write
+  await call("PATCH", "/api/executive/staff", body);
+}
+
+export async function apiDeleteStaff(id: string): Promise<void> {
+  await call("DELETE", `/api/executive/staff?id=${encodeURIComponent(id)}`);
+}
+
+export async function apiCreateNotice(n: Omit<ExecutiveNotice, "id" | "school_id">, campusIdByName: (name: string) => string | null): Promise<void> {
+  await call("POST", "/api/executive/notices", {
+    kind: n.kind,
+    title: n.title,
+    summary: n.summary,
+    audience: n.audience,
+    event_date: n.date,
+    campus_id: n.campusScope === "All Campuses" ? null : toDbId(campusIdByName(n.campusScope)),
+  });
+}
+
+export async function apiPatchIssue(id: string, patch: { status: IssueStatus; response: string }): Promise<void> {
+  await call("PATCH", "/api/executive/issues", { id, status: patch.status, official_response: patch.response });
+}

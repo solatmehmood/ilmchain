@@ -143,7 +143,7 @@ Landing-page palette (forest green / ivory / brass) applied over the locked desi
 - Parent exception: voucher "Record payment" not ported (design form lists all school challans = data leak). QA script: `formcheck.cjs`.
 
 ## Backend wiring (Supabase) — in progress on branch `feat/supabase-backend`
-Flag `NEXT_PUBLIC_BACKEND=supabase` (+ keys in `web/.env.local`) switches from mock to DB; default stays mock. Done: auth (all roles), DB-created school login, Super Admin data. Next: Executive, Admin, Accountant, Teacher, Parent.
+Flag `NEXT_PUBLIC_BACKEND=supabase` (+ keys in `web/.env.local`) switches from mock to DB; default stays mock. Done: auth (all roles), DB-created school login, Super Admin data, Executive (staff/notices/issues). Next: Admin, Accountant, Teacher, Parent.
 Full handoff, commands and rules: `docs/progress/backend.md` (read first). Deploy notes: `docs/DEPLOYMENT.md`.
 
 ## Known open items

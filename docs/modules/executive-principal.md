@@ -124,3 +124,7 @@ Overlays live in `executive/ExecutiveOverlays.tsx`. Shared bits (`GpStat` icon/t
 | Stats count up on level change | `noCount` gate in `CampusSelectorView.tsx`. |
 | Write allowed while Locked | `useGuard()` in `ExecutiveOverlays.tsx`. |
 | Campus numbers odd | `executiveCampus.ts` `campusView` / `CAMPUS_SEEDS`. |
+
+
+## Backend wiring (Supabase mode, 2026-12-12)
+Flag `NEXT_PUBLIC_BACKEND=supabase`. `executiveStore.tsx` hydrates staff/notices/issues from `/api/executive/{staff,notices,issues}` via `lib/services/executiveApi.ts` and writes through (optimistic, rollback by resync). Mock mode still uses localStorage. Local-only (no API/column): campus info edits, added expenses, campusStats, session name. Check: `node --env-file=.env.local scripts/qa-knowledge/supabase-executive-check.cjs` (dev server :3011, see `docs/progress/backend.md`). Troubleshooting: error toast "Could not save to the server." = API error, store resyncs to DB truth.

@@ -6,7 +6,7 @@ import {
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
 
-const ALLOWED_AUDIENCES = new Set(["All", "Parents", "Teachers", "Staff"]);
+const ALLOWED_AUDIENCES = new Set(["Parents & Staff", "All Staff", "Parents Only", "All", "Parents", "Teachers", "Staff"]);
 
 export async function GET() {
   const guard = await requireApiAuth({
@@ -82,7 +82,7 @@ export async function POST(request: Request) {
 
   const title = payload.title?.trim() ?? "";
   const summaryText = (payload.summary ?? payload.body ?? "").trim();
-  const audience = payload.audience?.trim() || "All";
+  const audience = payload.audience?.trim() || "Parents & Staff";
   const kind = payload.kind === "PTM" || payload.is_ptm ? "PTM" : "Notice";
   const eventDate =
     payload.event_date?.trim() || new Date().toISOString().slice(0, 10);
@@ -91,7 +91,7 @@ export async function POST(request: Request) {
     return apiError("Notice title and summary are required.", 400);
   }
   if (!ALLOWED_AUDIENCES.has(audience)) {
-    return apiError("Invalid audience. Use All, Parents, Teachers, or Staff.", 400);
+    return apiError("Invalid audience. Use Parents & Staff, All Staff, or Parents Only.", 400);
   }
   if (!isValidIsoDate(eventDate)) {
     return apiError("event_date must be YYYY-MM-DD.", 400);
