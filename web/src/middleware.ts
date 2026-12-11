@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import type { Role } from "@/lib/types/domain";
 import { ROLE_HOME_ROUTE } from "@/lib/services/authService";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { DEMO_TODAY } from "@/lib/config/demoDate";
 
 const PORTAL_PREFIX_ROLE: Array<{ prefix: string; role: Role }> = [
   { prefix: "/super-admin", role: "superadmin" },
@@ -112,7 +113,7 @@ export async function middleware(request: NextRequest) {
       .single();
 
     if (school) {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = DEMO_TODAY;
       const isDeleted = Boolean(school.deleted_at);
       const trialExpired =
         school.status === "Trial" &&

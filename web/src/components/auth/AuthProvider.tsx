@@ -24,6 +24,8 @@ import {
   type AuthSession,
 } from "@/lib/services/authService";
 import { useToast } from "@/components/ui/ToastProvider";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { fetchOwnProfile, supabaseSignOut } from "@/lib/services/supabaseAuth";
 
 const SESSION_STORAGE_KEY = "ilmchain_auth_session_v1";
 const SCHOOLS_STORAGE_KEY = "ilmchain_schools_state_v1";
@@ -81,9 +83,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     } catch {
       // Ignore malformed local storage
-    } finally {
-      setHydrated(true);
     }
+    if (!isSupabaseConfigured()) {
+      setHydrated(true);
+      return;
+    }
+    // Supabase mode: the cookie session is the truth; drop a stale localStorage session and refresh the user from the DB profile.
+    let cancelled = false;
+    void fetchOwnProfile()
+      .then((user) => {
+        if (cancelled) return;
+        if (!user) {
+          setSession(null);
+          try {
+            window.localStorage.removeItem(SESSION_STORAGE_KEY);
+          } catch {
+            // ignore
+          }
+        } else {
+          setSession((prev) => (prev ? { ...prev, user } : prev));
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (!cancelled) setHydrated(true);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const persistSession = useCallback((next: AuthSession | null) => {
@@ -113,6 +140,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = useCallback(
     (reasonToast?: string) => {
       const returnPath = session?.loginOriginPath ?? "/login";
+      if (isSupabaseConfigured()) void supabaseSignOut();
       setPendingRedirect(returnPath);
       persistSession(null);
       if (reasonToast) {

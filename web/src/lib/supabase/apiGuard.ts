@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { Role } from "@/lib/types/domain";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { DEMO_TODAY } from "@/lib/config/demoDate";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export interface VerifiedApiProfile {
@@ -215,7 +216,7 @@ export async function requireApiAuth(options: {
       return { ok: false, response: apiError("School record not found.", 404) };
     }
 
-    const today = new Date().toISOString().slice(0, 10);
+    const today = DEMO_TODAY;
     const trialExpired =
       school.status === "Trial" &&
       Boolean(school.trial_ends_at && school.trial_ends_at < today);

@@ -1,8 +1,13 @@
+/**
+ * Supabase backend is ON only when BOTH the flag NEXT_PUBLIC_BACKEND=supabase and valid keys are set.
+ * Keys alone keep the app in mock mode (local demo, QA scripts, Vercel without the flag).
+ */
 export function isSupabaseConfigured(): boolean {
+  if (process.env.NEXT_PUBLIC_BACKEND !== "supabase") return false;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
   return (
-    url.startsWith("https://") &&
+    (url.startsWith("https://") || url.startsWith("http://127.0.0.1") || url.startsWith("http://localhost")) &&
     !url.includes("YOUR_PROJECT_REF") &&
     anon.length > 20 &&
     !anon.includes("YOUR_SUPABASE_ANON_KEY")

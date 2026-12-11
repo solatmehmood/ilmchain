@@ -19,6 +19,9 @@ const USERS = [
   { email: "accounts.c1@beacons.edu", pw: "Beacons@2026", role: "accountant", name: "Campus 1 Accountant", school: SCHOOL, campus: C1 },
   { email: "sarah.ahmed@beacons.edu", pw: "Beacons@2026", role: "teacher", name: "Sarah Ahmed", school: SCHOOL, campus: C1 },
   { email: "imran.malik@family.pk", pw: "Beacons@2026", role: "parent", name: "Imran Malik", school: SCHOOL, campus: C1 },
+  // second/third tenants (sch-2 / sch-3 in mockData) for cross-tenant isolation tests
+  { email: "it@northfield.edu.pk", pw: "Northfield@2026", role: "admin", name: "Mrs. Rabia Salman", school: "11111111-1111-1111-1111-111111111102", campus: "22222222-2222-2222-2222-222222222204" },
+  { email: "ops@cedarhill.ae", pw: "CedarHill@2026", role: "admin", name: "Mr. Kamran Javed", school: "11111111-1111-1111-1111-111111111103", campus: "22222222-2222-2222-2222-222222222205" },
 ];
 
 const existing = new Map();

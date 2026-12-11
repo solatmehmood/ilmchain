@@ -16,6 +16,8 @@ import {
 import { getInitials } from "@/lib/utils/format";
 import { BRAND_MARK_SVG, BRAND_NAME } from "@/lib/design/markup";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { authenticateWithSupabase } from "@/lib/services/supabaseAuth";
 import { useToast } from "@/components/ui/ToastProvider";
 
 export interface LoginCardProps {
@@ -57,11 +59,20 @@ export function LoginCard({
   const forceLocked =
     school ? isSchoolForceLockedOut(school, DEMO_TODAY) && !trialExpired : false;
 
-  const handleSignIn = (e?: React.FormEvent) => {
+  const handleSignIn = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
 
-    const res =
-      mode === "superadmin"
+    const res = isSupabaseConfigured()
+      ? await authenticateWithSupabase({
+          mode: mode === "superadmin" ? "superadmin" : "school",
+          rawEmail: email,
+          rawPass: password,
+          keepSignedIn,
+          school,
+          campusSlug: campus?.slug,
+          today: DEMO_TODAY,
+        })
+      : mode === "superadmin"
         ? authenticateSuperAdmin(email, password, keepSignedIn)
         : school
         ? authenticateSchoolUser({
