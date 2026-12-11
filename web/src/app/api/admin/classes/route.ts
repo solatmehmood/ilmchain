@@ -47,7 +47,7 @@ export async function GET(request: Request) {
 
   let clsQuery = guard.supabase
     .from("classes_sections")
-    .select("id, school_id, campus_id, session_id, grade, section, room, capacity, teacher_id")
+    .select("id, school_id, campus_id, session_id, grade, section, room, capacity, teacher_id, teacher:profiles!teacher_id(full_name)")
     .eq("school_id", schoolId)
     .order("grade", { ascending: true });
 
@@ -77,8 +77,11 @@ export async function GET(request: Request) {
 
   const enriched = (clsRes.data ?? []).map((c) => {
     const fs = feeByKey.get(`${c.campus_id}:${c.session_id}:${c.grade}`);
+    const { teacher, ...rest } = c as unknown as Record<string, unknown> & { teacher?: { full_name: string } | { full_name: string }[] | null };
+    const teacherName = Array.isArray(teacher) ? teacher[0]?.full_name : teacher?.full_name;
     return {
-      ...c,
+      ...rest,
+      teacher_name: teacherName ?? "",
       tuition_pkr: fs?.tuition_pkr ?? 0,
       activity_pkr: fs?.activity_pkr ?? 0,
       computer_pkr: fs?.computer_pkr ?? 0,

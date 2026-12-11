@@ -75,3 +75,6 @@ QA layout-only PASS: 12 pages + account settings strict data-only; 26 overlay ca
 
 ## Form errors (QA verified 2026-12-11)
 A1/A2 verified with `formcheck.cjs` (ROLE=admin): expense, admit, family, test, class add/edit (capacity, duplicate), profile, session, policy, staff (duplicate email), fee, siblings. Error text verbatim vs school-admin-locked, `.show` replay, `.invalid` marks, invalid input not saved. Known DATA: session term options fall back to hardcoded "Term 1/2/3" (design seed: First Term / Mid-Term / Final Term).
+
+## Backend (Supabase mode, 2026-12-12)
+With `NEXT_PUBLIC_BACKEND=supabase` `adminStore.tsx` loads rules, classes, students, expenses, assets and complaints from the API (`lib/services/adminApi.ts`) and writes through (rules, class fee, admit student, expense, asset, complaint reply). Staff, tests, online classes and the `adminUi` session-only extras stay local. Troubleshooting: failed write → red toast with the API error + store reloads from DB. Check: `scripts/qa-knowledge/supabase-admin-check.cjs`; seed: `scripts/supabase/seed-demo-data.mjs`. See `docs/progress/backend.md`.

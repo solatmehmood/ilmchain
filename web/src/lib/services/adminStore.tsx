@@ -6,6 +6,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import type {
@@ -14,6 +15,19 @@ import type {
   Student,
 } from "@/lib/types/domain";
 import { MOCK_STUDENTS } from "@/lib/services/mockData";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { designToast } from "@/lib/design/toasts";
+import {
+  apiAddAsset,
+  apiAddExpense,
+  apiAdmitStudent,
+  apiFetchAdmin,
+  apiSaveClassFee,
+  apiSaveRules,
+  apiUpdateIssue,
+  type FeeParts,
+} from "@/lib/services/adminApi";
 
 export interface CampusClassSection {
   id: string;
@@ -169,7 +183,8 @@ const INITIAL_ISSUES: CampusIssue[] = [
   { id: "ci-3", school_id: "sch-1", campus_id: "cmp-1", type: "Feedback", subject: "Smooth Monthly Challan WhatsApp Alerts", detail: "Receiving the fee due reminder 5 days ahead was very convenient.", reporterName: "Salman Raza", reporterRole: "Parent", date: "2026-12-03", status: "Resolved", response: "Thank you for the positive feedback." },
 ];
 
-export type AdminStudent = Student & { admittedMonth: string };
+/** `dbId` (uuid) is set only in Supabase mode; `id` stays the admission number (ST-2601). */
+export type AdminStudent = Student & { admittedMonth: string; dbId?: string };
 
 interface AdminContextValue {
   discountRules: DiscountRuleConfig;
@@ -212,7 +227,49 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [assets, setAssets] = useState<CampusAsset[]>(INITIAL_ASSETS);
   const [issues, setIssues] = useState<CampusIssue[]>(INITIAL_ISSUES);
 
+  const { session } = useAuth();
+  const backend = isSupabaseConfigured();
+  const feePartsRef = useRef<FeeParts>({});
+  const classesRef = useRef<CampusClassSection[]>(INITIAL_CLASSES);
+  const defaultPctRef = useRef<(type: FeeDiscountType) => number>(() => 0);
+  classesRef.current = classes;
+
+  // Supabase mode: the database is the source of truth (also used to roll back / replace temporary ids after a write).
+  const syncFromDb = useCallback(async () => {
+    try {
+      const snap = await apiFetchAdmin();
+      feePartsRef.current = snap.feeParts;
+      if (snap.rules) setDiscountRules(snap.rules);
+      setLateFinePKR(snap.lateFinePKR);
+      setClasses(snap.classes);
+      setStudents(snap.students);
+      setExpenses(snap.expenses);
+      setAssets(snap.assets);
+      setIssues(snap.issues);
+    } catch (err) {
+      designToast(err instanceof Error ? err.message : "Could not load data from the server.", "error");
+    }
+  }, []);
+
+  // Write-through: API call after the optimistic local update; on failure show the real error and reload the truth.
+  const writeThrough = useCallback(
+    (task: () => Promise<unknown>, resync = false) => {
+      if (!backend) return;
+      void task()
+        .then(() => (resync ? syncFromDb() : undefined))
+        .catch((err) => {
+          designToast(err instanceof Error ? err.message : "Could not save to the server.", "error");
+          void syncFromDb();
+        });
+    },
+    [backend, syncFromDb]
+  );
+
   useEffect(() => {
+    if (backend) {
+      if (session?.user.role === "admin") void syncFromDb();
+      return;
+    }
     try {
       const rRaw = window.localStorage.getItem(AD_RULES_KEY);
       if (rRaw) setDiscountRules(JSON.parse(rRaw) as DiscountRuleConfig);
@@ -229,7 +286,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore storage errors
     }
-  }, []);
+  }, [backend, session?.user.role, syncFromDb]);
 
   const updateDiscountRules = useCallback(
     (patch: Partial<DiscountRuleConfig>, nextLateFine?: number) => {
@@ -245,15 +302,17 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       if (typeof nextLateFine === "number" && nextLateFine >= 0) {
         setLateFinePKR(nextLateFine);
       }
+      writeThrough(() => apiSaveRules(patch, typeof nextLateFine === "number" && nextLateFine >= 0 ? nextLateFine : undefined));
     },
-    []
+    [writeThrough]
   );
 
   const updateClassFee = useCallback((classId: string, monthlyFeePKR: number) => {
     setClasses((prev) =>
       prev.map((c) => (c.id === classId ? { ...c, monthlyFeePKR } : c))
     );
-  }, []);
+    writeThrough(() => apiSaveClassFee(classId, monthlyFeePKR, feePartsRef.current[classId] ?? { activity: 0, computer: 0 }));
+  }, [writeThrough]);
 
   const addStaffMember = useCallback(
     (member: Omit<CampusStaffMember, "id" | "school_id" | "campus_id">) => {
@@ -374,15 +433,19 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           attendancePct: 100,
         };
         const next = [created, ...prev];
-        try {
-          window.localStorage.setItem(AD_STUDENTS_KEY, JSON.stringify(next));
-        } catch {
-          // Ignore quota errors
+        if (!backend) {
+          try {
+            window.localStorage.setItem(AD_STUDENTS_KEY, JSON.stringify(next));
+          } catch {
+            // Ignore quota errors
+          }
         }
         return next;
       });
+      const cls = classesRef.current.find((c) => `${c.grade}-${c.section}` === input.className);
+      writeThrough(() => apiAdmitStudent(input, cls?.id, defaultPctRef.current(input.concessionType ?? "None")), true);
     },
-    []
+    [backend, writeThrough]
   );
 
   const addTest = useCallback(
@@ -407,8 +470,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         { ...exp, id: `exp-${Date.now()}`, school_id: "sch-1", campus_id: "cmp-1" },
         ...prev,
       ]);
+      writeThrough(() => apiAddExpense(exp), true);
     },
-    []
+    [writeThrough]
   );
 
   const addAsset = useCallback(
@@ -417,8 +481,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         { ...asset, id: `ast-${Date.now()}`, school_id: "sch-1", campus_id: "cmp-1" },
         ...prev,
       ]);
+      writeThrough(() => apiAddAsset(asset), true);
     },
-    []
+    [writeThrough]
   );
 
   const updateIssue = useCallback(
@@ -426,8 +491,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       setIssues((prev) =>
         prev.map((i) => (i.id === id ? { ...i, ...patch } : i))
       );
+      writeThrough(() => apiUpdateIssue(id, patch));
     },
-    []
+    [writeThrough]
   );
 
   const getDefaultDiscountPct = useCallback(
@@ -447,6 +513,8 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     },
     [discountRules]
   );
+
+  defaultPctRef.current = getDefaultDiscountPct;
 
   const value = useMemo<AdminContextValue>(
     () => ({
