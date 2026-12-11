@@ -19,6 +19,18 @@ import type {
 } from "@/lib/types/domain";
 import { MOCK_SCHOOLS } from "@/lib/services/mockData";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { designToast } from "@/lib/design/toasts";
+import {
+  apiCreateSchool,
+  apiFetchPlans,
+  apiFetchSchools,
+  apiPatchPlan,
+  apiPatchSchool,
+  apiPermanentDelete,
+  apiRestore,
+  apiSoftDelete,
+} from "./superAdminApi";
 
 export interface PlanConfig {
   tier: PlanTier;
@@ -257,8 +269,41 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
   const [billingRules, setBillingRules] =
     useState<BillingRuleConfig>(INITIAL_BILLING_RULES);
 
+  const backend = isSupabaseConfigured();
+
+  // Supabase mode: the database is the source of truth. Reload everything from the API (also used to roll back a failed write).
+  const syncFromDb = useCallback(async () => {
+    try {
+      const [{ schools, deleted }, dbPlans] = await Promise.all([apiFetchSchools(), apiFetchPlans()]);
+      schoolsRef.current = schools;
+      deletedRef.current = deleted;
+      setLocalSchools(schools);
+      setDeletedSchools(deleted);
+      if (dbPlans.length > 0) setPlans(dbPlans);
+    } catch (err) {
+      designToast(err instanceof Error ? err.message : "Could not load data from the server.", "error");
+    }
+  }, []);
+
+  // Write-through: run the API call after the optimistic local update; on failure show the real error and reload the truth.
+  const writeThrough = useCallback(
+    (task: () => Promise<unknown>) => {
+      if (!backend) return;
+      void task().catch((err) => {
+        designToast(err instanceof Error ? err.message : "Could not save to the server.", "error");
+        void syncFromDb();
+      });
+    },
+    [backend, syncFromDb]
+  );
+
   // Hydrate persisted Super Admin mutations
   useEffect(() => {
+    if (backend) {
+      // only the Super Admin may call /api/super-admin/*; other roles keep the auth-provided school list
+      if (session?.user.role === "superadmin") void syncFromDb();
+      return;
+    }
     try {
       const sRaw = window.localStorage.getItem(SA_SCHOOLS_KEY);
       if (sRaw) {
@@ -282,7 +327,8 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
     } catch {
       // Ignore malformed storage
     }
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [backend, session?.user.role]);
 
   // Callbacks read the latest lists through refs so actions fired later (e.g. a toast's Undo) never use stale state.
   const schoolsRef = useRef(localSchools);
@@ -383,9 +429,13 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
           }
         : created;
       persistSchools([full, ...schoolsRef.current]);
+      writeThrough(async () => {
+        await apiCreateSchool(input, full);
+        await syncFromDb();
+      });
       return full;
     },
-    [billingRules.defaultLockoutMode, localSchools, persistSchools, plans]
+    [billingRules.defaultLockoutMode, localSchools, persistSchools, plans, syncFromDb, writeThrough]
   );
 
   const editSchool = useCallback(
@@ -397,6 +447,7 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
         s.id === schoolId ? { ...s, ...patch } : s
       );
       persistSchools(next);
+      writeThrough(() => apiPatchSchool(schoolId, patch));
       if (patch.status || patch.lockoutMode) {
         updateSchoolState(schoolId, {
           status: patch.status,
@@ -404,7 +455,7 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
         });
       }
     },
-    [localSchools, persistSchools, updateSchoolState]
+    [localSchools, persistSchools, updateSchoolState, writeThrough]
   );
 
   const softDeleteSchool = useCallback(
@@ -420,8 +471,9 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
         deletedBy: session?.user.name ?? "Super Admin",
       };
       persistDeleted([record, ...deletedRef.current]);
+      writeThrough(() => apiSoftDelete(schoolId, target.name, reason));
     },
-    [deletedSchools, localSchools, persistDeleted, persistSchools, session]
+    [deletedSchools, localSchools, persistDeleted, persistSchools, session, writeThrough]
   );
 
   const restoreSchool = useCallback(
@@ -430,15 +482,18 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
       if (!rec) return;
       persistDeleted(deletedRef.current.filter((d) => d.school.id !== schoolId));
       persistSchools([{ ...rec.school, status: "Active" }, ...schoolsRef.current]);
+      writeThrough(() => apiRestore(schoolId));
     },
-    [deletedSchools, localSchools, persistDeleted, persistSchools]
+    [deletedSchools, localSchools, persistDeleted, persistSchools, writeThrough]
   );
 
   const permanentlyDeleteSchool = useCallback(
     (schoolId: string) => {
+      const rec = deletedRef.current.find((d) => d.school.id === schoolId);
       persistDeleted(deletedRef.current.filter((d) => d.school.id !== schoolId));
+      if (rec) writeThrough(() => apiPermanentDelete(schoolId, rec.school.name));
     },
-    [deletedSchools, persistDeleted]
+    [deletedSchools, persistDeleted, writeThrough]
   );
 
   const toggleSchoolFeature = useCallback(
@@ -454,8 +509,10 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
         };
       });
       persistSchools(next);
+      const updated = next.find((s) => s.id === schoolId);
+      if (updated) writeThrough(() => apiPatchSchool(schoolId, { features: updated.features }));
     },
-    [localSchools, persistSchools]
+    [localSchools, persistSchools, writeThrough]
   );
 
   const toggleCampusFeature = useCallback(
@@ -480,6 +537,7 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
 
   const updatePlanConfig = useCallback(
     (tier: PlanTier, patch: Partial<PlanConfig>) => {
+      writeThrough(() => apiPatchPlan(tier, patch));
       setPlans((prev) => {
         const next = prev.map((p) => (p.tier === tier ? { ...p, ...patch } : p));
         try {
@@ -490,7 +548,7 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
         return next;
       });
     },
-    []
+    [writeThrough]
   );
 
   const updateBillingRules = useCallback(

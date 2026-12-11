@@ -244,7 +244,9 @@ export async function POST(request: Request) {
 
   // Create default discount_rules for each campus
   if (createdCampuses && createdCampuses.length > 0) {
-    const { error: rulesErr } = await guard.supabase.from("discount_rules").insert(
+    // Super Admin has no RLS write policy on tenant tables; this server-side provisioning step uses the service-role client
+    // (the caller was already verified as superadmin by requireApiAuth above).
+    const { error: rulesErr } = await createSupabaseAdminClient().from("discount_rules").insert(
       createdCampuses.map((c) => ({
         school_id: school.id,
         campus_id: c.id,
