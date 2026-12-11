@@ -2,7 +2,7 @@
 
 import React, { use } from "react";
 import { LoginCard, TenantNotFoundCard } from "@/components/auth/LoginCard";
-import { useAuth } from "@/components/auth/AuthProvider";
+import { useLoginSchool } from "@/components/auth/AuthProvider";
 
 export default function BrandedCampusLoginPage({
   params,
@@ -10,11 +10,12 @@ export default function BrandedCampusLoginPage({
   params: Promise<{ schoolSlug: string; campusSlug: string }>;
 }) {
   const { schoolSlug, campusSlug } = use(params);
-  const { getSchoolBySlug } = useAuth();
-  const school = getSchoolBySlug(schoolSlug);
+  const { school, loading } = useLoginSchool(schoolSlug);
   const campus = school?.campuses.find(
     (c) => c.slug.toLowerCase() === campusSlug.toLowerCase()
   );
+
+  if (loading) return null;
 
   if (!school || !campus) {
     return <TenantNotFoundCard slug={schoolSlug} campusSlug={campusSlug} />;

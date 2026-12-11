@@ -6,6 +6,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -26,6 +27,7 @@ import {
 import { useToast } from "@/components/ui/ToastProvider";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { fetchOwnProfile, supabaseSignOut } from "@/lib/services/supabaseAuth";
+import { fetchPublicSchool } from "@/lib/services/publicSchool";
 
 const SESSION_STORAGE_KEY = "ilmchain_auth_session_v1";
 const SCHOOLS_STORAGE_KEY = "ilmchain_schools_state_v1";
@@ -55,6 +57,8 @@ interface AuthContextValue {
   ) => void;
   resetSchoolsState: () => void;
   getSchoolBySlug: (slug: string) => School | undefined;
+  /** Supabase mode: load one school (public login-safe fields) from the DB and merge it into `schools`. */
+  loadSchoolBySlug: (slug: string) => Promise<School | null>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -242,11 +246,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     toast("Tenant billing and branding defaults restored.", "info");
   }, [toast]);
 
+  const mergeSchool = useCallback((fresh: School) => {
+    setSchools((prev) => [fresh, ...prev.filter((x) => x.id !== fresh.id && x.slug !== fresh.slug)]);
+  }, []);
+
+  const loadSchoolBySlug = useCallback(
+    async (slug: string): Promise<School | null> => {
+      if (!isSupabaseConfigured()) return getSchoolBySlugRef.current(slug) ?? null;
+      const fresh = await fetchPublicSchool({ slug });
+      if (fresh) mergeSchool(fresh);
+      return fresh;
+    },
+    [mergeSchool]
+  );
+
+  // Supabase mode: keep the signed-in user's own school fresh from the DB (DB-created schools are not in the mock list).
+  useEffect(() => {
+    if (!hydrated || !session?.user.school_id || !isSupabaseConfigured()) return;
+    let cancelled = false;
+    void fetchPublicSchool({ id: session.user.school_id })
+      .then((fresh) => {
+        if (!cancelled && fresh) mergeSchool(fresh);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [hydrated, mergeSchool, session?.user.school_id]);
+
   const getSchoolBySlug = useCallback(
     (slug: string) =>
       schools.find((s) => s.slug.toLowerCase() === slug.toLowerCase()),
     [schools]
   );
+  const getSchoolBySlugRef = useRef(getSchoolBySlug);
+  getSchoolBySlugRef.current = getSchoolBySlug;
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -261,10 +295,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       updateSchoolState,
       resetSchoolsState,
       getSchoolBySlug,
+      loadSchoolBySlug,
     }),
     [
       activeSchool,
       getSchoolBySlug,
+      loadSchoolBySlug,
       hydrated,
       pendingRedirect,
       resetSchoolsState,
@@ -286,4 +322,23 @@ export function useAuth(): AuthContextValue {
     throw new Error("useAuth must be used inside <AuthProvider />");
   }
   return ctx;
+}
+
+/** Login pages: resolve the school by slug. Mock mode is synchronous; Supabase mode asks the DB (public endpoint). */
+export function useLoginSchool(slug: string): { school: School | undefined; loading: boolean } {
+  const { getSchoolBySlug, loadSchoolBySlug } = useAuth();
+  const backend = isSupabaseConfigured();
+  const [state, setState] = useState<{ loading: boolean; school: School | undefined }>({ loading: backend, school: undefined });
+  useEffect(() => {
+    if (!backend) return;
+    let cancelled = false;
+    setState({ loading: true, school: undefined });
+    loadSchoolBySlug(slug)
+      .then((s) => !cancelled && setState({ loading: false, school: s ?? undefined }))
+      .catch(() => !cancelled && setState({ loading: false, school: undefined }));
+    return () => {
+      cancelled = true;
+    };
+  }, [backend, loadSchoolBySlug, slug]);
+  return backend ? state : { loading: false, school: getSchoolBySlug(slug) };
 }
