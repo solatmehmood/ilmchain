@@ -1,0 +1,44 @@
+# Backend wiring (Supabase) — plan and handoff
+
+Status: NOT STARTED (2026-12-12). Frontend is 100% mock (`authService.ts`, `*Store.tsx`, localStorage). Migrations, RLS, API routes and `apiGuard.ts` exist but the UI does not call them.
+Rule: do not connect the keys in Vercel until phase 2 is done, otherwise `middleware.ts` activates and every portal URL redirects to `/login` (see `DEPLOYMENT.md`).
+
+## Phase 0 — Supabase project (manual, user)
+1. supabase.com -> New project (region near users, save DB password).
+2. SQL Editor: run in order `supabase/migrations/202612080001_core_schema.sql`, `...0002_rls_and_guards.sql`, `...0003_storage_buckets.sql`, then `supabase/seed.sql` (3 schools, campuses, session, discount rules, fee structures).
+3. Settings -> API: copy URL, `anon` key, `service_role` key (secret).
+4. `cp web/.env.example web/.env.local`; fill `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_APP_URL=http://127.0.0.1:3010`.
+5. Auth -> Providers: email on; for demo turn "Confirm email" off or keep `email_confirm: true` (the script does).
+6. Create demo users + profiles: `cd web && node --env-file=.env.local scripts/supabase/seed-auth-users.mjs` (7 users, same emails/passwords as the mock logins; idempotent).
+7. Parent: add a `students` row and a `parent_students` link for `imran.malik@family.pk` (not in seed.sql yet — write `supabase/seed-demo-data.sql`).
+
+## Phase 1 — Auth (one PR)
+- `lib/services/authService.ts`: replace mock `authenticateSuperAdmin/SchoolUser` with `supabase.auth.signInWithPassword` + profile fetch; keep the exact error strings QA asserts (see ARCHITECTURE §4) and the order of checks (trial expired, lockout, school membership, role enabled, campus match).
+- `AuthProvider`: session from Supabase (`onAuthStateChange`) instead of `ilmchain_auth_session_v1`; sign-out -> `/api/auth/signout`; keep "Signed out securely." toast.
+- `middleware.ts` already enforces role-prefix, inactive, forced password change; verify with all 6 logins and cross-role URLs.
+- Keep a mock fallback when `isSupabaseConfigured()` is false so local/demo mode still works.
+
+## Phase 2 — Per-role data (order: Super Admin -> Executive -> Admin -> Accountant -> Teacher -> Parent)
+For each role: replace the role store's mock arrays with fetches to its `/api/<role>/*` routes (list in ARCHITECTURE §10), keep the store's public API unchanged so views/overlays do not change (layout is locked: never change dummy-data DOM/labels), keep optimistic updates + toast Undo (refs for latest state).
+Per role: loading + error + empty states, reload persistence, double-submit guard, server-side school_id/campus_id validation.
+| Role | Routes to wire | Store |
+|---|---|---|
+| Super Admin | `/api/super-admin/{plans,schools,schools/[id]}` | `superAdminStore` |
+| Executive | `/api/executive/{campuses,issues,notices,overview,staff}` | `executiveStore`, `executiveCampus.ts` |
+| Admin | `/api/admin/{classes,discount-rules,expenses-assets,students,whatsapp-config}` | `adminStore` |
+| Accountant | `/api/accountant/{activities,challans,payments}` | `accountantStore` (shares discount rules with admin) |
+| Teacher | `/api/teacher/{attendance,diary,exam-marks,online-classes,tests}` | `teacherStore` |
+| Parent | `/api/parent/{children,feedback}` | `parentStore` |
+Missing API routes (UI has the feature, no route yet): PTM, online-class links for parent, notices read for parent, report card. Add as needed.
+
+## Phase 3 — Verify
+- `ROLE=<role>` strict/overlaydiff2/smoke must stay at zero GAPs (data diffs are DATA).
+- `role-module-qa` / `full-app-e2e-qa`: login matrix, role redirects, tenant/campus isolation (use Northfield/CedarHill-like second school seed), 401/403 API matrix, reload persistence.
+- Re-baseline `docs/qa-specs` only for approved UI changes (data rows change labels).
+
+## Phase 4 — Deploy
+Add the 3 Supabase env vars + `NEXT_PUBLIC_APP_URL` in Vercel (Production + Preview), redeploy. Optional: Supabase integration from the Vercel Marketplace injects them.
+Also: email provider key (`RESEND_API_KEY` or `BREVO_API_KEY`), `GEMINI_API_KEY` for SkolBuddy, WhatsApp config (`/api/admin/whatsapp-config`).
+
+## Status log (newest first)
+- 2026-12-12: plan written; seed script `web/scripts/supabase/seed-auth-users.mjs` added. Next: user completes Phase 0.
