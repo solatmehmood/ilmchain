@@ -142,6 +142,10 @@ Landing-page palette (forest green / ivory / brass) applied over the locked desi
 - Foot buttons that are `type="button"` must call `form.requestSubmit()`; forms need `noValidate`. `DesignDrawer` autofocuses first input after 220ms.
 - Parent exception: voucher "Record payment" not ported (design form lists all school challans = data leak). QA script: `formcheck.cjs`.
 
+## Backend wiring (Supabase) — in progress on branch `feat/supabase-backend`
+Flag `NEXT_PUBLIC_BACKEND=supabase` (+ keys in `web/.env.local`) switches from mock to DB; default stays mock. Done: auth (all roles), DB-created school login, Super Admin data. Next: Executive, Admin, Accountant, Teacher, Parent.
+Full handoff, commands and rules: `docs/progress/backend.md` (read first). Deploy notes: `docs/DEPLOYMENT.md`.
+
 ## Known open items
 - No `favicon.ico` in `web/` → console 404 on every page (seen in smoke).
 - SA `smoke.cjs` step "cmdk quick search" times out after the 375px mobile step; manual check at 1440 + 375 works (opens `?open=sch-2` drawer) — harness timing, not app.

@@ -3,6 +3,13 @@
 Status: NOT STARTED (2026-12-12). Frontend is 100% mock (`authService.ts`, `*Store.tsx`, localStorage). Migrations, RLS, API routes and `apiGuard.ts` exist but the UI does not call them.
 Rule: do not connect the keys in Vercel until phase 2 is done, otherwise `middleware.ts` activates and every portal URL redirects to `/login` (see `DEPLOYMENT.md`).
 
+## HANDOFF (read first in a new session)
+- Branch: `feat/supabase-backend` (NOT merged to `main`; `main` auto-deploys to Vercel prod in mock mode). Keys in `web/.env.local` (git-ignored) point to the DEV Supabase project; schema + grants already applied there (`supabase/cloud-setup.sql`, `migrations/202612120001_api_grants.sql`), demo users seeded (`web/scripts/supabase/seed-auth-users.mjs`).
+- Mode switch: `NEXT_PUBLIC_BACKEND=supabase` + keys. Default (no flag) = mock. Test Supabase mode on a SECOND dev server so :3010 stays mock: `cd web && NEXT_DIST_DIR=.next-sb NEXT_PUBLIC_BACKEND=supabase NODE_ENV=development npx next dev --port 3011` (afterwards `git checkout web/tsconfig.json web/next-env.d.ts`, kill only that server).
+- Done: auth for 6 roles (`supabase-auth-check.cjs` 33/33), DB-created school login (`supabase-login-check.cjs` 9/9), Super Admin data (`supabase-sa-check.cjs` 9/9). Pattern to copy for the next role: `lib/services/superAdminApi.ts` (API client + db->UI mapping) + store hydrates from API in supabase mode and writes through with rollback via re-sync (`superAdminStore.tsx` `syncFromDb` / `writeThrough`); keep store public API unchanged; guard fetch by role.
+- NEXT: Executive (`executiveStore.tsx`, `executiveCampus.ts`, routes `/api/executive/{campuses,issues,notices,overview,staff}`). Read each API route first (never called from UI before; expect shape bugs like the SA `discount_rules` RLS 500). Then Admin, Accountant, Teacher, Parent. Per role: write `supabase-<role>-check.cjs` (DB-verified persistence + reload), run mock-mode smoke (`ROLE=<role> smoke.cjs` must stay green), update this file + `docs/modules/<role>.md`, commit.
+- Rules: never change dummy data/layout; ids map via `lib/supabase/idMap.ts` (`sch-N`/`cmp-N` <-> uuid); synthetic test rows must be cleaned up; do not put real data in the dev project.
+
 ## Phase 0 — Supabase project (manual, user)
 1. supabase.com -> New project (region near users, save DB password).
 2. SQL Editor: run in order `supabase/migrations/202612080001_core_schema.sql`, `...0002_rls_and_guards.sql`, `...0003_storage_buckets.sql`, then `supabase/seed.sql` (3 schools, campuses, session, discount rules, fee structures).
