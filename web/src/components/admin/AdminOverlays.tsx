@@ -12,6 +12,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { DesignDrawer, DesignModal, Field, FormError } from "@/components/design/kit";
 import { Icon } from "@/components/design/Icon";
 import { designToast } from "@/lib/design/toasts";
+import { compressImageFile } from "@/lib/utils/imageCompression";
 import { addDays, fdate, monthLabel } from "@/lib/design/charts";
 import { crestSVG } from "@/lib/design/markup";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -952,9 +953,10 @@ function ProfileForm({ open, onClose }: OP) {
   const onFile = (file?: File) => {
     if (!file) return;
     if (file.size > 1024 * 1024) return designToast("Logo is larger than 1 MB.", "error");
-    const rd = new FileReader();
-    rd.onload = () => up({ logo: String(rd.result) });
-    rd.readAsDataURL(file);
+    // stored compressed (WebP, max 512px) like every other image upload; the design's 1 MB check above stays first
+    compressImageFile(file, "school-logo")
+      .then((r) => up({ logo: r.dataUrl }))
+      .catch((err) => designToast(err instanceof Error ? err.message : "Could not read that image.", "error"));
   };
   const [err, setErr] = useState("");
   const save = () => {
