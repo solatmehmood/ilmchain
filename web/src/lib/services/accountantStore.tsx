@@ -6,6 +6,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import type {
@@ -18,6 +19,19 @@ import type {
   Student,
 } from "@/lib/types/domain";
 import { MOCK_CHALLANS, MOCK_STUDENTS } from "@/lib/services/mockData";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { designToast } from "@/lib/design/toasts";
+import { apiSaveRules } from "./adminApi";
+import {
+  apiAddActivity,
+  apiCustomizeChallan,
+  apiFetchAccountant,
+  apiGenerateChallans,
+  apiRecordPayment,
+  apiRemoveActivity,
+  apiSaveFeeStructure,
+} from "./accountantApi";
 
 export interface ClassFeeRule {
   grade: string;
@@ -248,19 +262,71 @@ export function AccountantProvider({
   const [payments, setPayments] = useState<FeePayment[]>(INITIAL_PAYMENTS);
   const [remindedIds, setRemindedIds] = useState<Record<string, string>>({});
 
-  // Sync shared Discount Rules with School Admin if saved in localStorage
+  const [students, setStudents] = useState<Student[]>(MOCK_STUDENTS);
+  const { session } = useAuth();
+  const backend = isSupabaseConfigured();
+  const dbIdsRef = useRef<Record<string, string>>({});
+  const classIdsRef = useRef<Record<string, string>>({});
+  const queueRef = useRef<Promise<unknown>>(Promise.resolve());
+  const pendingRef = useRef(0);
+
+  // Supabase mode: the database is the source of truth.
+  const syncFromDb = useCallback(async () => {
+    try {
+      const snap = await apiFetchAccountant();
+      dbIdsRef.current = snap.dbIds;
+      classIdsRef.current = snap.classIds;
+      if (snap.rules) setDiscountRules(snap.rules);
+      setLateFinePKR(snap.lateFinePKR);
+      setStudents(snap.students);
+      setClassFees(snap.classFees);
+      setMonthlyActivities(snap.activities);
+      setChallans(snap.challans);
+      setPayments(snap.payments);
+    } catch (err) {
+      designToast(err instanceof Error ? err.message : "Could not load data from the server.", "error");
+    }
+  }, []);
+
+  // Write-through after the optimistic update. Writes run in order; reload once the queue is empty (swaps temporary ids, rolls back failures).
+  const writeThrough = useCallback(
+    (task: () => Promise<unknown>) => {
+      if (!backend) return;
+      pendingRef.current += 1;
+      queueRef.current = queueRef.current
+        .then(task)
+        .catch((err) => designToast(err instanceof Error ? err.message : "Could not save to the server.", "error"))
+        .then(() => {
+          pendingRef.current -= 1;
+          return pendingRef.current === 0 ? syncFromDb() : undefined;
+        });
+    },
+    [backend, syncFromDb]
+  );
+
+  const dbIdOf = (challanId: string) => {
+    const id = dbIdsRef.current[challanId];
+    if (!id) throw new Error("This challan is still saving. Try again in a moment.");
+    return id;
+  };
+
+  // Supabase mode loads from the API; mock mode syncs shared Discount Rules with School Admin via localStorage.
   useEffect(() => {
+    if (backend) {
+      if (session?.user.role === "accountant") void syncFromDb();
+      return;
+    }
     try {
       const rRaw = window.localStorage.getItem(AD_RULES_KEY);
       if (rRaw) setDiscountRules(JSON.parse(rRaw) as DiscountRuleConfig);
     } catch {
       // Ignore storage errors
     }
-  }, []);
+  }, [backend, session?.user.role, syncFromDb]);
 
   const getStudent = useCallback(
-    (studentId: string) => MOCK_STUDENTS.find((s) => s.id === studentId),
-    []
+    (studentId: string) => students.find((s) => s.id === studentId),
+    [students]
   );
 
   const updateClassFee = useCallback(
@@ -268,8 +334,13 @@ export function AccountantProvider({
       setClassFees((prev) =>
         prev.map((f) => (f.grade === grade ? { ...f, ...patch } : f))
       );
+      writeThrough(async () => {
+        const classId = classIdsRef.current[grade];
+        if (!classId) throw new Error(`No class found for ${grade}.`);
+        await apiSaveFeeStructure(classId, patch);
+      });
     },
-    []
+    [writeThrough]
   );
 
   const updateDiscountRules = useCallback(
@@ -277,7 +348,7 @@ export function AccountantProvider({
       setDiscountRules((prev) => {
         const next = { ...prev, ...patch };
         try {
-          window.localStorage.setItem(AD_RULES_KEY, JSON.stringify(next));
+          if (!backend) window.localStorage.setItem(AD_RULES_KEY, JSON.stringify(next));
         } catch {
           // Ignore quota errors
         }
@@ -286,8 +357,9 @@ export function AccountantProvider({
       if (typeof nextLateFine === "number" && nextLateFine >= 0) {
         setLateFinePKR(nextLateFine);
       }
+      writeThrough(() => apiSaveRules(patch, typeof nextLateFine === "number" && nextLateFine >= 0 ? nextLateFine : undefined));
     },
-    []
+    [backend, writeThrough]
   );
 
   const addMonthlyActivity = useCallback(
@@ -297,18 +369,18 @@ export function AccountantProvider({
         id: `ACT-${Date.now()}`,
       };
       const updatedCount = challans.filter((c) => {
-        const st = MOCK_STUDENTS.find((s) => s.id === c.student_id);
+        const st = students.find((s) => s.id === c.student_id);
         const matchCls =
           input.className === "All" || st?.className === input.className;
-        return c.month === input.month && matchCls;
+        return c.month === input.month && matchCls && !(backend && c.status === "Paid");
       }).length;
       setMonthlyActivities((prev) => [newRule, ...prev]);
       setChallans((prev) =>
         prev.map((c) => {
-          const st = MOCK_STUDENTS.find((s) => s.id === c.student_id);
+          const st = students.find((s) => s.id === c.student_id);
           const matchCls =
             input.className === "All" || st?.className === input.className;
-          if (c.month === input.month && matchCls) {
+          if (c.month === input.month && matchCls && !(backend && c.status === "Paid")) {
             const nextCh: FeeChallan = {
               ...c,
               extraCharges: [
@@ -325,9 +397,10 @@ export function AccountantProvider({
           return c;
         })
       );
+      writeThrough(() => apiAddActivity(input));
       return updatedCount;
     },
-    [challans]
+    [backend, challans, students, writeThrough]
   );
 
   const removeMonthlyActivity = useCallback(
@@ -337,10 +410,10 @@ export function AccountantProvider({
       if (!target) return;
       setChallans((prev) =>
         prev.map((c) => {
-          const st = MOCK_STUDENTS.find((s) => s.id === c.student_id);
+          const st = students.find((s) => s.id === c.student_id);
           const matchCls =
             target.className === "All" || st?.className === target.className;
-          if (c.month === target.month && matchCls && c.extraCharges) {
+          if (c.month === target.month && matchCls && c.extraCharges && !(backend && c.status === "Paid")) {
             const nextCh: FeeChallan = {
               ...c,
               extraCharges: c.extraCharges.filter(
@@ -352,8 +425,9 @@ export function AccountantProvider({
           return c;
         })
       );
+      writeThrough(() => apiRemoveActivity(id));
     },
-    [monthlyActivities]
+    [backend, monthlyActivities, students, writeThrough]
   );
 
   const generateBulkChallans = useCallback(
@@ -366,7 +440,7 @@ export function AccountantProvider({
       extraAmount?: number;
     }): number => {
       const created: FeeChallan[] = [];
-      MOCK_STUDENTS.forEach((s, idx) => {
+      students.forEach((s, idx) => {
         const grade = s.className.split("-")[0];
         if (!input.grades.includes(grade)) return;
         const exists = challans.some(
@@ -426,10 +500,11 @@ export function AccountantProvider({
       });
       if (created.length > 0) {
         setChallans((prev) => [...created, ...prev]);
+        writeThrough(() => apiGenerateChallans(input));
       }
       return created.length;
     },
-    [challans, classFees, discountRules, monthlyActivities]
+    [challans, classFees, discountRules, monthlyActivities, students, writeThrough]
   );
 
   const customizeChallan = useCallback(
@@ -443,9 +518,7 @@ export function AccountantProvider({
         installmentCount: 1 | 2 | 3;
       }
     ) => {
-      setChallans((prev) =>
-        prev.map((c) => {
-          if (c.id !== challanId) return c;
+      const build = (c: FeeChallan): FeeChallan => {
           const draft: FeeChallan = {
             ...c,
             discountType: patch.discountType,
@@ -474,10 +547,14 @@ export function AccountantProvider({
           }
           const finalCh: FeeChallan = { ...draft, installments };
           return { ...finalCh, status: deriveStatus(finalCh) };
-        })
-      );
+      };
+      const target = challans.find((c) => c.id === challanId);
+      if (!target) return;
+      const next = build(target);
+      setChallans((prev) => prev.map((c) => (c.id === challanId ? next : c)));
+      writeThrough(() => apiCustomizeChallan(dbIdOf(challanId), next));
     },
-    []
+    [challans, writeThrough]
   );
 
   const recordPayment = useCallback(
@@ -490,7 +567,8 @@ export function AccountantProvider({
       const target = challans.find((c) => c.id === input.challan_id);
       if (!target || input.amount <= 0) return null;
       const receipt: FeePayment = {
-        id: `RC-${10044 + payments.length}`,
+        // Supabase: receipt numbers are unique per school and this campus cannot see the others, so use a time-based number.
+        id: backend ? `RC-${String(Date.now()).slice(-8)}` : `RC-${10044 + payments.length}`,
         school_id: "sch-1",
         campus_id: "cmp-1",
         session_id: "ses-2026-27",
@@ -511,9 +589,10 @@ export function AccountantProvider({
           return { ...nextCh, status: deriveStatus(nextCh) };
         })
       );
+      writeThrough(() => apiRecordPayment(dbIdOf(target.id), receipt));
       return receipt;
     },
-    [challans, payments.length]
+    [backend, challans, payments.length, writeThrough]
   );
 
   const markReminded = useCallback((studentId: string) => {
@@ -522,7 +601,7 @@ export function AccountantProvider({
 
   const value = useMemo<AccountantContextValue>(
     () => ({
-      students: MOCK_STUDENTS,
+      students,
       classFees,
       discountRules,
       lateFinePKR,
@@ -542,6 +621,7 @@ export function AccountantProvider({
     }),
     [
       addMonthlyActivity,
+      students,
       challans,
       classFees,
       customizeChallan,

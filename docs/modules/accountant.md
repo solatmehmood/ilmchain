@@ -50,3 +50,9 @@ Login: `/beacons/login` → `accounts.c1@beacons.edu` / `Beacons@2026`. Demo tod
 
 ## Final sign-off (2026-12-11) — DONE
 QA layout-only PASS: 6 pages + 3 sub-views + account settings strict data-only; 10 overlays data-only (+ approved modal→drawer classes); anim 0 GAP; smoke 95/95 (design 92/92); 375px OK. Last fix: defaulters CSV toast pluralFix (`DefaultersListView.tsx`). Note: design `toast()` runs titleFix+pluralFix on every toast; app `toasts.ts` does not — apply `pf()` at the call site for count toasts. Typecheck, lint:tokens, production build clean.
+
+## Supabase mode (`NEXT_PUBLIC_BACKEND=supabase`, 2026-12-12)
+`lib/services/accountantApi.ts` + `accountantStore.tsx` (`syncFromDb` / `writeThrough`). Mock mode unchanged.
+Persisted: payments, voucher customize, monthly activity add/remove, bulk and per-class challans, fee structure, discount rules + late fine.
+Local only: fee reminders, activity log. Details and API changes: `docs/progress/backend.md`.
+QA: `scripts/supabase/seed-demo-data.mjs`, then `scripts/qa-knowledge/supabase-accountant-check.cjs`.

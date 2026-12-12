@@ -188,3 +188,67 @@ export async function POST(request: Request) {
 
   return apiOk({ activity, updatedChallansCount }, 201);
 }
+
+export async function DELETE(request: Request) {
+  const guard = await requireApiAuth({
+    allowedRoles: ["accountant", "admin"],
+    allowMockRead: false,
+    requireWritable: true,
+  });
+  if (!guard.ok) return guard.response;
+
+  const schoolId = guard.profile.school_id;
+  const campusId = guard.profile.campus_id;
+  if (!schoolId || !campusId) return apiError("Campus scope missing.", 403);
+
+  const id = new URL(request.url).searchParams.get("id");
+  if (!id) return apiError("id is required.", 400);
+
+  const { data: activity, error: actErr } = await guard.supabase
+    .from("monthly_activities")
+    .select("id, billing_month")
+    .eq("id", id)
+    .eq("school_id", schoolId)
+    .eq("campus_id", campusId)
+    .maybeSingle();
+  if (actErr) return apiError(actErr.message, 500);
+  if (!activity) return apiError("Activity not found in your campus.", 404);
+
+  // Paid challans keep the charge they were paid with.
+  const { data: challans, error: chErr } = await guard.supabase
+    .from("fee_challans")
+    .select("id, extra_charges, tuition_pkr, activity_pkr, computer_pkr, fine_pkr, discount_amount_pkr, paid_pkr, status")
+    .eq("school_id", schoolId)
+    .eq("campus_id", campusId)
+    .eq("billing_month", activity.billing_month)
+    .neq("status", "Paid");
+  if (chErr) return apiError(chErr.message, 500);
+
+  for (const ch of challans ?? []) {
+    const extras = Array.isArray(ch.extra_charges) ? (ch.extra_charges as Array<{ id: string; amount: number }>) : [];
+    const next = extras.filter((e) => e.id !== activity.id);
+    if (next.length === extras.length) continue;
+    const net = Math.max(
+      0,
+      Number(ch.tuition_pkr) + Number(ch.activity_pkr) + Number(ch.computer_pkr) + Number(ch.fine_pkr) +
+        next.reduce((a, e) => a + Number(e.amount), 0) - Number(ch.discount_amount_pkr)
+    );
+    const paid = Number(ch.paid_pkr ?? 0);
+    const { error: upErr } = await guard.supabase
+      .from("fee_challans")
+      .update({ extra_charges: next, status: paid >= net ? "Paid" : ch.status })
+      .eq("id", ch.id)
+      .eq("school_id", schoolId)
+      .eq("campus_id", campusId);
+    if (upErr) return apiError(upErr.message, 500);
+  }
+
+  const { error: delErr } = await guard.supabase
+    .from("monthly_activities")
+    .delete()
+    .eq("id", activity.id)
+    .eq("school_id", schoolId)
+    .eq("campus_id", campusId);
+  if (delErr) return apiError(delErr.message, 500);
+  return apiOk({ removed: activity.id });
+}

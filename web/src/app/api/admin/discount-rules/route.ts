@@ -4,6 +4,7 @@ import {
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 const MOCK_RULES = {
   school_id: "sch-1",
@@ -85,7 +86,7 @@ const PCT_FIELDS = [
 
 export async function PATCH(request: Request) {
   const guard = await requireApiAuth({
-    allowedRoles: ["admin"],
+    allowedRoles: ["admin", "accountant"],
     allowMockRead: false,
     requireWritable: true,
   });
@@ -128,7 +129,9 @@ export async function PATCH(request: Request) {
     return apiError("No valid discount rule fields provided.", 400);
   }
 
-  const { data, error } = await guard.supabase
+  // RLS allows only group/admin writes; the accountant UI also edits this policy. Scope comes from the profile, never the body.
+  const writer = guard.profile.role === "accountant" ? createSupabaseAdminClient() : guard.supabase;
+  const { data, error } = await writer
     .from("discount_rules")
     .upsert(
       { school_id: schoolId, campus_id: campusId, ...patch },

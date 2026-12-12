@@ -49,4 +49,18 @@ begin
     ('88888888-8888-8888-8888-888888888802', sch, cmp, 'Suggestion', 'Add Extra Reading Corner Books', 'Class One-A students finish weekly storybooks quickly and would love a refreshed Urdu & English shelf.', sarah, 'Ms. Sarah Ahmed', 'teacher', 'In Review', 'Order sent to library vendor.', '2026-12-05 09:00+00'),
     ('88888888-8888-8888-8888-888888888803', sch, cmp, 'Feedback',   'Smooth Monthly Challan WhatsApp Alerts', 'Receiving the fee due reminder 5 days ahead was very convenient.', null, 'Salman Raza', 'parent', 'Resolved', 'Thank you for the positive feedback.', '2026-12-03 09:00+00')
   on conflict (id) do nothing;
+
+  insert into public.fee_challans (id, challan_no, school_id, campus_id, session_id, student_id, billing_month, due_date, tuition_pkr, activity_pkr, computer_pkr, discount_type, discount_reason, discount_amount_pkr, fine_pkr, paid_pkr, status) values
+    ('99999999-9999-9999-9999-999999999901', 'CH-2612-01', sch, cmp, ses, '55555555-5555-5555-5555-555555555501', '2026-12', '2026-12-10', 14000, 1500, 1000, 'Sibling', 'Family ID FAM-101', 1400, 0, 0, 'Unpaid'),
+    ('99999999-9999-9999-9999-999999999902', 'CH-2611-01', sch, cmp, ses, '55555555-5555-5555-5555-555555555501', '2026-11', '2026-11-10', 14000, 1500, 1000, 'Sibling', 'Family ID FAM-101', 1400, 0, 15100, 'Paid'),
+    ('99999999-9999-9999-9999-999999999903', 'CH-2612-02', sch, cmp, ses, '55555555-5555-5555-5555-555555555502', '2026-12', '2026-12-05', 14000, 1500, 1000, 'None', null, 0, 500, 8000, 'Overdue'),
+    ('99999999-9999-9999-9999-999999999904', 'CH-2612-03', sch, cmp, ses, '55555555-5555-5555-5555-555555555503', '2026-12', '2026-12-10', 14000, 1500, 1000, 'Merit', 'Top Term 1 Score', 2100, 0, 14400, 'Paid'),
+    ('99999999-9999-9999-9999-999999999905', 'CH-2612-04', sch, cmp, ses, '55555555-5555-5555-5555-555555555504', '2026-12', '2026-12-10', 11000, 1500, 0, 'Sibling', 'Family ID FAM-101', 1100, 0, 0, 'Unpaid')
+  on conflict (id) do nothing;
+
+  insert into public.fee_payments (id, receipt_no, school_id, campus_id, session_id, challan_id, student_id, paid_date, amount_pkr, method) values
+    ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa01', 'RC-10041', sch, cmp, ses, '99999999-9999-9999-9999-999999999902', '55555555-5555-5555-5555-555555555501', '2026-11-08', 15100, 'Bank Transfer'),
+    ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa02', 'RC-10042', sch, cmp, ses, '99999999-9999-9999-9999-999999999903', '55555555-5555-5555-5555-555555555502', '2026-12-04', 8000, 'Cash'),
+    ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa03', 'RC-10043', sch, cmp, ses, '99999999-9999-9999-9999-999999999904', '55555555-5555-5555-5555-555555555503', '2026-12-06', 14400, 'Online (1Link)')
+  on conflict (id) do nothing;
 end $$;

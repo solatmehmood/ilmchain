@@ -89,6 +89,10 @@ interface BulkGeneratePayload {
   month?: string;
   due_date?: string; // "YYYY-MM-DD"
   class_name?: string; // optional filter
+  grades?: string[]; // optional filter, e.g. ["Class One"]
+  apply_discounts?: boolean; // default true
+  extra_label?: string;
+  extra_amount_pkr?: number;
 }
 
 export async function POST(request: Request) {
@@ -118,6 +122,12 @@ export async function POST(request: Request) {
   if (!isValidIsoDate(dueDate)) {
     return apiError("due_date must be in YYYY-MM-DD format.", 400);
   }
+
+  const grades = Array.isArray(body.grades) ? new Set(body.grades.map(String)) : null;
+  const applyDiscounts = body.apply_discounts !== false;
+  const extraLabel = body.extra_label?.trim().slice(0, 100) ?? "";
+  const extraAmount = Math.round(Number(body.extra_amount_pkr ?? 0));
+  if (!Number.isFinite(extraAmount) || extraAmount < 0) return apiError("extra_amount_pkr must be non-negative.", 400);
 
   const { data: session, error: sessErr } = await guard.supabase
     .from("academic_sessions")
@@ -187,6 +197,7 @@ export async function POST(request: Request) {
       (stu.class_id ? gradeByClassId.get(stu.class_id) : undefined) ||
       stu.class_name.split("-")[0]?.trim() ||
       stu.class_name;
+    if (grades && !grades.has(grade)) continue;
     const fs = feeByGrade.get(grade);
     const tuitionPKR = Number(fs?.tuition_pkr ?? 14000);
     const activityPKR = Number(fs?.activity_pkr ?? 1000);
@@ -199,9 +210,12 @@ export async function POST(request: Request) {
       )
       .map((a) => ({ id: a.id, label: a.label, amount: Number(a.amount_pkr) }));
 
+    if (extraLabel && extraAmount > 0) extraCharges.push({ id: `ext-${Date.now()}-${seq}`, label: extraLabel, amount: extraAmount });
+    const concession = applyDiscounts ? stu.concession_type ?? "None" : "None";
+
     const baseGross = tuitionPKR + activityPKR + computerPKR;
     let discountAmountPKR = 0;
-    if (stu.concession_type && stu.concession_type !== "None") {
+    if (concession !== "None") {
       discountAmountPKR =
         stu.concession_unit === "pkr"
           ? Math.min(baseGross, Math.round(Number(stu.concession_value ?? 0)))
@@ -223,8 +237,8 @@ export async function POST(request: Request) {
       activity_pkr: activityPKR,
       computer_pkr: computerPKR,
       extra_charges: extraCharges,
-      discount_type: stu.concession_type ?? "None",
-      discount_reason: stu.concession_note ?? null,
+      discount_type: concession,
+      discount_reason: concession === "None" ? null : stu.concession_note ?? null,
       discount_amount_pkr: discountAmountPKR,
       fine_pkr: 0,
       installments: [],

@@ -37,3 +37,17 @@ await up('issues', [
   is('02', 'Suggestion', 'Add Extra Reading Corner Books', 'Class One-A students finish weekly storybooks quickly and would love a refreshed Urdu & English shelf.', sarah, 'Ms. Sarah Ahmed', 'teacher', 'In Review', 'Order sent to library vendor.', '2026-12-05'),
   is('03', 'Feedback', 'Smooth Monthly Challan WhatsApp Alerts', 'Receiving the fee due reminder 5 days ahead was very convenient.', null, 'Salman Raza', 'parent', 'Resolved', 'Thank you for the positive feedback.', '2026-12-03'),
 ]);
+const ch = (n, no, s, m, due, t, a, c, dt, why, d, f, paid, status) => ({ id: `99999999-9999-9999-9999-9999999999${n}`, challan_no: no, ...base, session_id: ses, student_id: sid(s), billing_month: m, due_date: due, tuition_pkr: t, activity_pkr: a, computer_pkr: c, discount_type: dt, discount_reason: why, discount_amount_pkr: d, fine_pkr: f, paid_pkr: paid, status });
+await up('fee_challans', [
+  ch('01', 'CH-2612-01', '01', '2026-12', '2026-12-10', 14000, 1500, 1000, 'Sibling', 'Family ID FAM-101', 1400, 0, 0, 'Unpaid'),
+  ch('02', 'CH-2611-01', '01', '2026-11', '2026-11-10', 14000, 1500, 1000, 'Sibling', 'Family ID FAM-101', 1400, 0, 15100, 'Paid'),
+  ch('03', 'CH-2612-02', '02', '2026-12', '2026-12-05', 14000, 1500, 1000, 'None', null, 0, 500, 8000, 'Overdue'),
+  ch('04', 'CH-2612-03', '03', '2026-12', '2026-12-10', 14000, 1500, 1000, 'Merit', 'Top Term 1 Score', 2100, 0, 14400, 'Paid'),
+  ch('05', 'CH-2612-04', '04', '2026-12', '2026-12-10', 11000, 1500, 0, 'Sibling', 'Family ID FAM-101', 1100, 0, 0, 'Unpaid'),
+]);
+const pay = (n, no, c, s, date, amt, method) => ({ id: `aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa${n}`, receipt_no: no, ...base, session_id: ses, challan_id: `99999999-9999-9999-9999-9999999999${c}`, student_id: sid(s), paid_date: date, amount_pkr: amt, method });
+await up('fee_payments', [
+  pay('01', 'RC-10041', '02', '01', '2026-11-08', 15100, 'Bank Transfer'),
+  pay('02', 'RC-10042', '03', '02', '2026-12-04', 8000, 'Cash'),
+  pay('03', 'RC-10043', '04', '03', '2026-12-06', 14400, 'Online (1Link)'),
+]);

@@ -48,6 +48,39 @@ function discountLabel(type: string, value: number, unit: string): string {
   return unit === "pkr" ? `${type} PKR ${value}` : `${type} ${value}%`;
 }
 
+export function mapStudentRows(rows: Row[]): AdminStudent[] {
+  // roll = position inside the class by admission time (the API stores no roll on admit)
+  const stuRows = rows.slice().sort((a, b) => str(a.created_at).localeCompare(str(b.created_at)));
+  const rollCount: Record<string, number> = {};
+  return stuRows.map((x) => {
+    const cn = str(x.class_name);
+    rollCount[cn] = (rollCount[cn] ?? 0) + 1;
+    const type = str(x.concession_type) as FeeDiscountType;
+    const unit: "pct" | "pkr" = str(x.concession_unit) === "pkr" ? "pkr" : "pct";
+    return {
+      id: str(x.admission_no),
+      dbId: str(x.id),
+      school_id: fromDbId(str(x.school_id)) as string,
+      campus_id: fromDbId(str(x.campus_id)) as string,
+      session_id: "ses-2026-27",
+      roll: rollCount[cn],
+      name: str(x.full_name),
+      photoUrl: x.photo_url ? str(x.photo_url) : undefined,
+      className: cn,
+      guardianName: str(x.guardian_name),
+      guardianPhone: str(x.guardian_phone),
+      familyId: x.family_id ? str(x.family_id) : undefined,
+      discount: discountLabel(type, num(x.concession_value), unit),
+      concessionType: type,
+      concessionValue: num(x.concession_value),
+      concessionUnit: unit,
+      concessionNote: x.concession_note ? str(x.concession_note) : undefined,
+      attendancePct: 100, // no attendance column on students; wired with the Teacher attendance module
+      admittedMonth: str(x.admitted_on).slice(0, 7),
+    };
+  }).reverse(); // newest first, like the mock store
+}
+
 export async function apiFetchAdmin(): Promise<AdminSnapshot> {
   const [r, c, s, e, i] = await Promise.all([
     call("GET", "/api/admin/discount-rules"),
@@ -92,36 +125,7 @@ export async function apiFetchAdmin(): Promise<AdminSnapshot> {
     };
   });
 
-  // roll = position inside the class by admission time (the API stores no roll on admit)
-  const stuRows = (s.students as Row[]).slice().sort((a, b) => str(a.created_at).localeCompare(str(b.created_at)));
-  const rollCount: Record<string, number> = {};
-  const students: AdminStudent[] = stuRows.map((x) => {
-    const cn = str(x.class_name);
-    rollCount[cn] = (rollCount[cn] ?? 0) + 1;
-    const type = str(x.concession_type) as FeeDiscountType;
-    const unit: "pct" | "pkr" = str(x.concession_unit) === "pkr" ? "pkr" : "pct";
-    return {
-      id: str(x.admission_no),
-      dbId: str(x.id),
-      school_id: fromDbId(str(x.school_id)) as string,
-      campus_id: fromDbId(str(x.campus_id)) as string,
-      session_id: "ses-2026-27",
-      roll: rollCount[cn],
-      name: str(x.full_name),
-      photoUrl: x.photo_url ? str(x.photo_url) : undefined,
-      className: cn,
-      guardianName: str(x.guardian_name),
-      guardianPhone: str(x.guardian_phone),
-      familyId: x.family_id ? str(x.family_id) : undefined,
-      discount: discountLabel(type, num(x.concession_value), unit),
-      concessionType: type,
-      concessionValue: num(x.concession_value),
-      concessionUnit: unit,
-      concessionNote: x.concession_note ? str(x.concession_note) : undefined,
-      attendancePct: 100, // no attendance column on students; wired with the Teacher attendance module
-      admittedMonth: str(x.admitted_on).slice(0, 7),
-    };
-  }).reverse(); // newest first, like the mock store
+  const students = mapStudentRows(s.students as Row[]);
 
   const expenses: CampusExpense[] = (e.expenses as Row[]).map((x) => ({
     id: str(x.id),

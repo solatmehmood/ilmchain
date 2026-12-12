@@ -76,6 +76,7 @@ interface RecordPaymentPayload {
   method?: string;
   paid_date?: string;
   paid_on?: string;
+  receipt_no?: string; // client-chosen so the receipt already on screen keeps its number
 }
 
 export async function POST(request: Request) {
@@ -156,7 +157,9 @@ export async function POST(request: Request) {
     );
   }
 
-  const receiptNo = `RCP-${paidDate.replace(/-/g, "")}-${Math.floor(1000 + Math.random() * 9000)}`;
+  const clientNo = body.receipt_no?.trim() ?? "";
+  if (clientNo && !/^RC-\d{4,10}$/.test(clientNo)) return apiError("Invalid receipt_no.", 400);
+  const receiptNo = clientNo || `RCP-${paidDate.replace(/-/g, "")}-${Math.floor(1000 + Math.random() * 9000)}`;
   const { data: payment, error: payErr } = await guard.supabase
     .from("fee_payments")
     .insert({
