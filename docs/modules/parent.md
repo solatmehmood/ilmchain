@@ -35,6 +35,13 @@ Login: `/beacons/login` → `imran.malik@family.pk` / `Beacons@2026`. Demo today
 
 Display derivations (app data never changed): diary type Homework / no due / by the class teacher; online 40 min, platform from the link, no join logs (past classes "Absent"); tests kind from title, 09:00, 20 min, class average = the child's own %; report card held under "First Term", marks split 70:30; complaint reply → one thread message by "Administration"; PTMs none (empty states).
 
+## Supabase mode (`NEXT_PUBLIC_BACKEND=supabase`, wired 2026-12-12)
+- `ParentProvider` (`parentStore.tsx`) holds `data` for all linked children; mock mode starts from the seed consts, Supabase mode starts empty and hydrates (role `parent`) through `parentApi.ts`. `pcUi.tsx` reads `store.data`, never the consts.
+- Reads: `GET /api/parent/children` (once per child: attendance, diary, online + teacher name, exam marks, challans, tests, receipts) and `GET /api/parent/feedback`. Write: `POST /api/parent/feedback` (re-sync after save or failure).
+- Ids: child = admission no, challan = challan no, receipt = receipt no, complaint = `CF-<1000 + age rank>` (the DB id is a uuid).
+- Not persisted: complaint category and child (no columns), per-student test scores (no table; completed tests show no score), PTMs (none), online join logs.
+- Seed: `seed-demo-data.mjs`, then `seed-parent-data.mjs`. Check: `qa-knowledge/supabase-parent-check.cjs` 12/12.
+
 ## Shell — buttons → behaviour
 - **Bell**: items from the design parent branch ("PKR … fee due" → `/parent/fees`; diary/notice items → `/parent/diary`); item click → its page; **Mark All Read** → toast "All notifications marked as read" and clears the dot.
 - **Quick search** (Ctrl/Cmd+K, `/`): pages + action "Submit complaint or feedback" → `add-cf`. No "Switch role" entries.

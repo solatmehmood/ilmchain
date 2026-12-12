@@ -4,12 +4,18 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
-import type { FeeChallan, Student } from "@/lib/types/domain";
+import type { FeeChallan, FeePayment, Student } from "@/lib/types/domain";
 import { MOCK_CHALLANS, MOCK_STUDENTS } from "@/lib/services/mockData";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { INITIAL_PAYMENTS } from "@/lib/services/accountantStore";
+import { apiFetchParent, apiSendFeedback } from "@/lib/services/parentApi";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { designToast } from "@/lib/design/toasts";
 
 export interface ParentAttendanceDay {
   date: string;
@@ -53,6 +59,8 @@ export interface ReportCardRow {
   total: number;
   grade: string;
   remark: string;
+  /** Exam term; the mock card has none and reads as "First Term". */
+  term?: string;
 }
 
 export interface ParentMessage {
@@ -227,7 +235,37 @@ export const INITIAL_MESSAGES: ParentMessage[] = [
   },
 ];
 
+/** Everything the parent portal reads, for ALL linked children (the view model slices per child). */
+export interface ParentData {
+  children: Student[];
+  attendance: Record<string, ParentAttendanceDay[]>;
+  diary: ParentDiaryCard[];
+  online: ParentOnlineSession[];
+  tests: ParentTestItem[];
+  reportCards: Record<string, ReportCardRow[]>;
+  challans: FeeChallan[];
+  payments: FeePayment[];
+  messages: ParentMessage[];
+}
+
+const MOCK_DATA: ParentData = {
+  children: PARENT_CHILDREN,
+  attendance: CHILD_ATTENDANCE,
+  diary: CHILD_DIARY,
+  online: CHILD_ONLINE,
+  tests: CHILD_TESTS,
+  reportCards: CHILD_REPORT_CARDS,
+  challans: CHILD_CHALLANS,
+  payments: INITIAL_PAYMENTS,
+  messages: INITIAL_MESSAGES,
+};
+
+/** Stands in while the DB loads or when no child is linked, so demo families never show to a real parent. */
+const NO_CHILD: Student = { ...MOCK_STUDENTS[0]!, id: "", name: "—", className: "—", familyId: undefined };
+const EMPTY_DATA: ParentData = { children: [], attendance: {}, diary: [], online: [], tests: [], reportCards: {}, challans: [], payments: [], messages: [] };
+
 interface ParentContextValue {
+  data: ParentData;
   childrenList: Student[];
   activeChild: Student;
   setActiveChildId: (id: string) => void;
@@ -246,55 +284,76 @@ interface ParentContextValue {
 const ParentContext = createContext<ParentContextValue | null>(null);
 
 export function ParentProvider({ children }: { children: React.ReactNode }) {
+  const backend = isSupabaseConfigured();
+  const { session } = useAuth();
+  const role = session?.user.role;
+  const [data, setData] = useState<ParentData>(backend ? EMPTY_DATA : MOCK_DATA);
   const [activeChildId, setActiveChildId] = useState<string>(
     PARENT_CHILDREN[0]?.id ?? "ST-2601"
   );
-  const [messages, setMessages] = useState<ParentMessage[]>(INITIAL_MESSAGES);
+  // Design ids: CF-1006 is the latest seeded message → next is CF-1007.
   const seq = useRef(1006);
+
+  const syncFromDb = useCallback(async () => {
+    try {
+      const next = await apiFetchParent();
+      seq.current = 1000 + next.messages.length;
+      // category / child have no DB column: keep what this session entered.
+      setData((prev) => ({
+        ...next,
+        messages: next.messages.map((m) => {
+          const old = prev.messages.find((o) => o.id === m.id);
+          return old ? { ...m, category: old.category, childId: old.childId } : m;
+        }),
+      }));
+    } catch (e) {
+      designToast("Could not load your data", "alert", e instanceof Error ? e.message : undefined);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (backend && role === "parent") void syncFromDb();
+  }, [backend, role, syncFromDb]);
 
   const activeChild = useMemo(
     () =>
-      PARENT_CHILDREN.find((c) => c.id === activeChildId) ?? PARENT_CHILDREN[0],
-    [activeChildId]
+      data.children.find((c) => c.id === activeChildId) ?? data.children[0] ?? NO_CHILD,
+    [data.children, activeChildId]
   );
 
   const sendMessage = useCallback(
     (input: Omit<ParentMessage, "id" | "date" | "status">) => {
-      // Design ids: CF-1006 is the latest seeded message → next is CF-1007.
       const id = `CF-${++seq.current}`;
-      setMessages((prev) => [
-        {
-          ...input,
-          id,
-          date: "2026-12-08",
-          status: "Open",
-        },
+      setData((prev) => ({
         ...prev,
-      ]);
+        messages: [{ ...input, id, date: "2026-12-08", status: "Open" }, ...prev.messages],
+      }));
+      if (backend) {
+        apiSendFeedback(input)
+          .catch((e) => designToast("Submission not saved", "alert", e instanceof Error ? e.message : undefined))
+          .then(syncFromDb);
+      }
       return id;
     },
-    []
+    [backend, syncFromDb]
   );
 
   const value = useMemo<ParentContextValue>(
     () => ({
-      childrenList: PARENT_CHILDREN,
+      data,
+      childrenList: data.children,
       activeChild,
       setActiveChildId,
-      attendanceLog: CHILD_ATTENDANCE[activeChild.id] ?? [],
-      diaryList: CHILD_DIARY.filter((d) => d.className === activeChild.className),
-      onlineList: CHILD_ONLINE.filter(
-        (o) => o.className === activeChild.className
-      ),
-      testsList: CHILD_TESTS.filter((t) => t.className === activeChild.className),
-      challansList: CHILD_CHALLANS.filter(
-        (c) => c.student_id === activeChild.id
-      ),
-      reportRows: CHILD_REPORT_CARDS[activeChild.id] ?? [],
-      messages,
+      attendanceLog: data.attendance[activeChild.id] ?? [],
+      diaryList: data.diary.filter((d) => d.className === activeChild.className),
+      onlineList: data.online.filter((o) => o.className === activeChild.className),
+      testsList: data.tests.filter((t) => t.className === activeChild.className),
+      challansList: data.challans.filter((c) => c.student_id === activeChild.id),
+      reportRows: data.reportCards[activeChild.id] ?? [],
+      messages: data.messages,
       sendMessage,
     }),
-    [activeChild, messages, sendMessage]
+    [data, activeChild, sendMessage]
   );
 
   return (

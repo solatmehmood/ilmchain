@@ -10,8 +10,7 @@
 
 import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { useParent, CHILD_ATTENDANCE, CHILD_CHALLANS, CHILD_DIARY, CHILD_ONLINE, CHILD_REPORT_CARDS, CHILD_TESTS } from "@/lib/services/parentStore";
-import { INITIAL_PAYMENTS } from "@/lib/services/accountantStore";
+import { useParent } from "@/lib/services/parentStore";
 import { DEFAULT_SESSION } from "@/lib/services/mockData";
 import { DEMO_TODAY } from "@/lib/services/authService";
 import { designToast } from "@/lib/design/toasts";
@@ -160,7 +159,7 @@ export function usePcView() {
 
     /* attendance */
     const attRecs = (s: Student): Array<[string, AttV]> =>
-      (CHILD_ATTENDANCE[s.id] ?? [])
+      (st.data.attendance[s.id] ?? [])
         .map((d): [string, AttV] => [d.date, d.status === "Present" ? "P" : d.status === "Late" ? "L" : "A"])
         .sort((a, b) => b[0].localeCompare(a[0]));
     const attSummary = (s: Student) => {
@@ -174,18 +173,18 @@ export function usePcView() {
     };
 
     /* fees */
-    const challansOf = (s: Student): FeeChallan[] => CHILD_CHALLANS.filter((c) => c.student_id === s.id).sort((a, b) => b.month.localeCompare(a.month));
-    const paymentsOf = (s: Student): FeePayment[] => INITIAL_PAYMENTS.filter((p) => p.student_id === s.id).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
-    const challan = (id: string) => CHILD_CHALLANS.find((c) => c.id === id);
-    const payment = (id: string) => INITIAL_PAYMENTS.find((p) => p.id === id);
-    const paymentsFor = (cid: string) => INITIAL_PAYMENTS.filter((p) => p.challan_id === cid).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+    const challansOf = (s: Student): FeeChallan[] => st.data.challans.filter((c) => c.student_id === s.id).sort((a, b) => b.month.localeCompare(a.month));
+    const paymentsOf = (s: Student): FeePayment[] => st.data.payments.filter((p) => p.student_id === s.id).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+    const challan = (id: string) => st.data.challans.find((c) => c.id === id);
+    const payment = (id: string) => st.data.payments.find((p) => p.id === id);
+    const paymentsFor = (cid: string) => st.data.payments.filter((p) => p.challan_id === cid).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 
     /* diary (type Homework, no due date, posted by the class teacher — app diary cards carry neither) */
-    const teacherOf = (cls: string) => CHILD_ONLINE.find((o) => o.className === cls)?.teacher ?? "Class Teacher";
-    const diary: PcDiary[] = CHILD_DIARY.map((d) => ({ id: d.id, date: d.date, type: "Homework", cls: d.className, subject: d.subject, title: d.title, body: d.details, due: "", by: teacherOf(d.className) }));
+    const teacherOf = (cls: string) => st.data.online.find((o) => o.className === cls)?.teacher ?? "Class Teacher";
+    const diary: PcDiary[] = st.data.diary.map((d) => ({ id: d.id, date: d.date, type: "Homework", cls: d.className, subject: d.subject, title: d.title, body: d.details, due: "", by: teacherOf(d.className) }));
 
     /* online classes (40 min; platform from the link) */
-    const online: PcOnline[] = CHILD_ONLINE.map((o) => ({ id: o.id, cls: o.className, subject: o.subject, teacher: o.teacher, platform: platformOf(o.joinUrl), date: o.date, start: to24(o.time), dur: 40, link: o.joinUrl, cancelled: false }));
+    const online: PcOnline[] = st.data.online.map((o) => ({ id: o.id, cls: o.className, subject: o.subject, teacher: o.teacher, platform: platformOf(o.joinUrl), date: o.date, start: to24(o.time), dur: 40, link: o.joinUrl, cancelled: false }));
     const ocStatus = (o: PcOnline) => {
       if (o.cancelled) return "Cancelled";
       if (o.date > today) return "Scheduled";
@@ -198,7 +197,7 @@ export function usePcView() {
     const ocAtt = (o: PcOnline) => ({ st: ocStatus(o) === "Live" ? "Not joined" : "Absent", join: null as string | null, leave: null as string | null, mins: 0 });
 
     /* tests (kind from title, 09:00, 20 min; class average = the child's own % — the app has no class average) */
-    const tests: PcTest[] = CHILD_TESTS.map((t) => {
+    const tests: PcTest[] = st.data.tests.map((t) => {
       const m = (t.marks ?? "").match(/^(\d+)\s*\/\s*(\d+)$/);
       const kid = kids.find((k) => k.className === t.className);
       const total = m ? +m[2]! : 25;
@@ -212,15 +211,16 @@ export function usePcView() {
     const tsDone = (t: PcTest) => !!t.scores;
     const tsAvg = (t: PcTest) => t.avg;
 
-    /* report card: the app card is held under "First Term" (design default term); "Mid-Term" has no marks yet */
+    /* report card: rows without a term are "First Term" (design default); a term with no marks lists the First Term subjects blank */
+    const termRows = (s: Student, term: string) => (st.data.reportCards[s.id] ?? []).filter((r) => (r.term ?? "First Term") === term);
     const reportRows = (s: Student, term: string) =>
-      term === "First Term"
-        ? (CHILD_REPORT_CARDS[s.id] ?? []).map((r) => {
+      termRows(s, term).length || term === "First Term"
+        ? termRows(s, term).map((r) => {
             const w = Math.round(r.obtained * 0.7), p = r.obtained - w;
             return { sub: r.subject, m: { w, p }, r: { t: r.obtained, g: gradeFor(r.obtained) } };
           })
-        : (CHILD_REPORT_CARDS[s.id] ?? []).map((r) => ({ sub: r.subject, m: undefined as { w: number; p: number } | undefined, r: null as { t: number; g: string } | null }));
-    const subjectCount = (s: Student) => (CHILD_REPORT_CARDS[s.id] ?? []).length;
+        : termRows(s, "First Term").map((r) => ({ sub: r.subject, m: undefined as { w: number; p: number } | undefined, r: null as { t: number; g: string } | null }));
+    const subjectCount = (s: Student) => termRows(s, "First Term").length;
     const posOf = (s: Student, term: string) => {
       const peers = kids.filter((k) => k.className === s.className);
       const tot = (k: Student) => reportRows(k, term).reduce((a, x) => a + (x.r ? x.r.t : 0), 0);

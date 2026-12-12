@@ -1,7 +1,7 @@
 # SkolGrid Project Memory (`MEMORY.md`)
 
 ## Current Phase
-- **2026-12-12 Supabase wiring** (`feat/supabase-backend`): Super Admin, Executive, School Admin, Accountant done; Teacher, Parent pending. See `docs/progress/backend.md`.
+- **2026-12-12 Supabase wiring** (`feat/supabase-backend`): Super Admin, Executive, School Admin, Accountant, Parent done; Teacher pending. See `docs/progress/backend.md`.
 - **Phase:** **Backend Build Phase (`supabase/` + `web/` — Supabase Free Tier PostgreSQL + RLS + Auth)** — Frontend `M0`–`M8` + `SkolBuddy` ALL 🔒 LOCKED · Backend `B1 Schema & Seed Migrations` 🔒 LOCKED · `B2 Multi-Tenant RLS & DB Guards` 🔒 LOCKED · `B3 Supabase Auth & middleware.ts` 🔒 LOCKED · Ready for `B4 Super Admin & Executive Principal API Wiring`
 - **Active Academic Session Default:** `2026–27`
 - **Planned Feature — Automatic Credential Email Onboarding (Backend B2):**

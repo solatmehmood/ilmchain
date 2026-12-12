@@ -1,5 +1,6 @@
 import { apiError, apiOk, requireApiAuth } from "@/lib/supabase/apiGuard";
 import { MOCK_CHALLANS, MOCK_STUDENTS } from "@/lib/services/mockData";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export async function GET(request: Request) {
   const guard = await requireApiAuth({
@@ -90,7 +91,7 @@ export async function GET(request: Request) {
   const { data: children, error: stuErr } = await guard.supabase
     .from("students")
     .select(
-      "id, admission_no, campus_id, class_name, roll_no, full_name, photo_url, concession_type, concession_value, concession_unit"
+      "id, admission_no, school_id, campus_id, class_name, roll_no, full_name, photo_url, family_id, guardian_name, guardian_phone, concession_type, concession_value, concession_unit"
     )
     .eq("school_id", schoolId)
     .in("id", linkedIds)
@@ -115,7 +116,7 @@ export async function GET(request: Request) {
     });
   }
 
-  const [attRes, diaryRes, onlineRes, marksRes, challansRes] = await Promise.all([
+  const [attRes, diaryRes, onlineRes, marksRes, challansRes, testsRes, payRes] = await Promise.all([
     guard.supabase
       .from("attendance")
       .select("id, att_date, status, note")
@@ -133,7 +134,7 @@ export async function GET(request: Request) {
       .limit(30),
     guard.supabase
       .from("online_classes")
-      .select("id, class_name, subject, class_date, class_time, platform, meeting_url, status")
+      .select("id, class_name, subject, teacher_id, class_date, class_time, platform, meeting_url, status")
       .eq("school_id", schoolId)
       .eq("campus_id", activeChild.campus_id)
       .eq("class_name", activeChild.class_name)
@@ -148,12 +149,27 @@ export async function GET(request: Request) {
     guard.supabase
       .from("fee_challans")
       .select(
-        "id, challan_no, billing_month, due_date, tuition_pkr, activity_pkr, computer_pkr, extra_charges, discount_type, discount_amount_pkr, fine_pkr, installments, paid_pkr, status"
+        "id, challan_no, billing_month, due_date, tuition_pkr, activity_pkr, computer_pkr, extra_charges, discount_type, discount_reason, discount_amount_pkr, fine_pkr, installments, paid_pkr, status"
       )
       .eq("school_id", schoolId)
       .eq("student_id", activeChild.id)
       .order("billing_month", { ascending: false })
       .limit(24),
+    guard.supabase
+      .from("tests")
+      .select("id, class_name, subject, test_date, title, total_marks, status")
+      .eq("school_id", schoolId)
+      .eq("campus_id", activeChild.campus_id)
+      .eq("class_name", activeChild.class_name)
+      .order("test_date", { ascending: false })
+      .limit(30),
+    guard.supabase
+      .from("fee_payments")
+      .select("id, receipt_no, paid_date, amount_pkr, method, fee_challans(challan_no)")
+      .eq("school_id", schoolId)
+      .eq("student_id", activeChild.id)
+      .order("paid_date", { ascending: false })
+      .limit(48),
   ]);
 
   const subErr =
@@ -161,8 +177,23 @@ export async function GET(request: Request) {
     diaryRes.error ||
     onlineRes.error ||
     marksRes.error ||
-    challansRes.error;
+    challansRes.error ||
+    testsRes.error ||
+    payRes.error;
   if (subErr) return apiError(subErr.message, 500);
+
+  // Parents cannot read staff profiles (RLS): look up only the names of this class's online teachers.
+  const teacherIds = [...new Set((onlineRes.data ?? []).map((o) => o.teacher_id).filter(Boolean))] as string[];
+  const teacherNames = new Map<string, string>();
+  if (teacherIds.length) {
+    const { data: staff, error: staffErr } = await createSupabaseAdminClient()
+      .from("profiles")
+      .select("id, full_name")
+      .eq("school_id", schoolId)
+      .in("id", teacherIds);
+    if (staffErr) return apiError(staffErr.message, 500);
+    for (const t of staff ?? []) teacherNames.set(t.id, t.full_name);
+  }
 
   return apiOk({
     mode: "supabase",
@@ -170,8 +201,10 @@ export async function GET(request: Request) {
     activeChild,
     attendance: attRes.data ?? [],
     diary: diaryRes.data ?? [],
-    onlineClasses: onlineRes.data ?? [],
+    onlineClasses: (onlineRes.data ?? []).map((o) => ({ ...o, teacher_name: teacherNames.get(o.teacher_id ?? "") ?? null })),
     examMarks: marksRes.data ?? [],
     challans: challansRes.data ?? [],
+    tests: testsRes.data ?? [],
+    payments: payRes.data ?? [],
   });
 }

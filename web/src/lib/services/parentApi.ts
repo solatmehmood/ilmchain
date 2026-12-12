@@ -1,0 +1,150 @@
+import type { FeeChallan, FeePayment, Student } from "@/lib/types/domain";
+import { fromDbId } from "@/lib/supabase/idMap";
+import type { ParentData, ParentMessage } from "./parentStore";
+
+/** Thin client for /api/parent/*. Used by parentStore only when the Supabase backend flag is on. */
+
+type Row = Record<string, unknown>;
+const num = (v: unknown) => Number(v ?? 0);
+const str = (v: unknown) => (v == null ? "" : String(v));
+
+async function call(method: string, url: string, body?: unknown): Promise<Row> {
+  const res = await fetch(url, {
+    method,
+    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    credentials: "same-origin",
+  });
+  const json = (await res.json().catch(() => null)) as (Row & { error?: string }) | null;
+  if (!res.ok || !json || json.ok !== true) throw new Error(json?.error ?? `Request failed (${res.status}).`);
+  return json;
+}
+
+const rows = (v: unknown) => (v ?? []) as Row[];
+/** "10:00:00" / "10:00" -> "10:00 AM"; already-formatted values pass through. */
+const to12 = (t: string) => {
+  const m = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(t);
+  if (!m) return t;
+  const h = +m[1]!;
+  return `${String(h % 12 || 12).padStart(2, "0")}:${m[2]} ${h < 12 ? "AM" : "PM"}`;
+};
+
+export async function apiFetchParent(): Promise<ParentData> {
+  const [first, fb] = await Promise.all([call("GET", "/api/parent/children"), call("GET", "/api/parent/feedback")]);
+  const all = rows(first.children).slice().sort((a, b) => str(a.admission_no).localeCompare(str(b.admission_no)));
+  const perChild = await Promise.all(all.map((k) => call("GET", `/api/parent/children?studentId=${encodeURIComponent(str(k.id))}`)));
+
+  const out: ParentData = { children: [], attendance: {}, diary: [], online: [], tests: [], reportCards: {}, challans: [], payments: [], messages: [] };
+  const seen = new Set<string>(); // class-level rows repeat for siblings in one class
+  const once = <T extends { id: string }>(list: T[], item: T) => {
+    if (!seen.has(item.id)) {
+      seen.add(item.id);
+      list.push(item);
+    }
+  };
+
+  perChild.forEach((res) => {
+    const c = res.activeChild as Row;
+    const id = str(c.admission_no);
+    const className = str(c.class_name);
+    const child: Student = {
+      id,
+      school_id: fromDbId(str(c.school_id)) as string,
+      campus_id: fromDbId(str(c.campus_id)) as string,
+      session_id: "ses-2026-27",
+      roll: num(c.roll_no),
+      name: str(c.full_name),
+      photoUrl: c.photo_url ? str(c.photo_url) : undefined,
+      className,
+      guardianName: str(c.guardian_name),
+      guardianPhone: str(c.guardian_phone),
+      familyId: c.family_id ? str(c.family_id) : undefined,
+      attendancePct: 100,
+      discount: str(c.concession_type) === "None" ? "None" : `${str(c.concession_type)} ${num(c.concession_value)}${str(c.concession_unit) === "pkr" ? " PKR" : "%"}`,
+    };
+    out.children.push(child);
+
+    out.attendance[id] = rows(res.attendance).map((a) => ({
+      date: str(a.att_date),
+      status: str(a.status) as "Present" | "Late" | "Absent",
+      note: a.note ? str(a.note) : undefined,
+    }));
+    out.reportCards[id] = rows(res.examMarks).map((m) => ({
+      subject: str(m.subject),
+      obtained: num(m.obtained_marks),
+      total: num(m.total_marks),
+      grade: str(m.grade),
+      remark: str(m.remark),
+      term: str(m.term),
+    }));
+    rows(res.diary).forEach((d) =>
+      once(out.diary, { id: str(d.id), className: str(d.class_name), date: str(d.entry_date), subject: str(d.subject), title: str(d.title), details: str(d.instructions) })
+    );
+    rows(res.onlineClasses).forEach((o) =>
+      once(out.online, {
+        id: str(o.id), className: str(o.class_name), date: str(o.class_date), time: to12(str(o.class_time)), subject: str(o.subject),
+        teacher: str(o.teacher_name) || "Class Teacher", joinUrl: str(o.meeting_url), status: str(o.status) === "Completed" ? "Completed" : "Upcoming",
+      })
+    );
+    rows(res.tests).forEach((t) =>
+      once(out.tests, {
+        id: str(t.id), className: str(t.class_name), date: str(t.test_date), subject: str(t.subject), title: str(t.title),
+        status: str(t.status) === "Completed" ? "Graded" : "Upcoming",
+      })
+    );
+
+    const challans: FeeChallan[] = rows(res.challans).map((x) => ({
+      id: str(x.challan_no),
+      school_id: child.school_id,
+      campus_id: child.campus_id,
+      session_id: child.session_id,
+      student_id: id,
+      month: str(x.billing_month),
+      dueDate: str(x.due_date),
+      tuition: num(x.tuition_pkr),
+      activity: num(x.activity_pkr),
+      computer: num(x.computer_pkr),
+      extraCharges: (x.extra_charges ?? []) as FeeChallan["extraCharges"],
+      discountType: str(x.discount_type) as FeeChallan["discountType"],
+      discountReason: x.discount_reason ? str(x.discount_reason) : undefined,
+      discountAmount: num(x.discount_amount_pkr),
+      fine: num(x.fine_pkr),
+      installments: (x.installments as unknown[] | null)?.length ? (x.installments as FeeChallan["installments"]) : undefined,
+      paid: num(x.paid_pkr),
+      status: str(x.status) as FeeChallan["status"],
+    }));
+    out.challans.push(...challans);
+
+    out.payments.push(
+      ...rows(res.payments).map((p): FeePayment => ({
+        id: str(p.receipt_no),
+        school_id: child.school_id,
+        campus_id: child.campus_id,
+        session_id: child.session_id,
+        challan_id: str((p.fee_challans as Row | null)?.challan_no),
+        student_id: id,
+        date: str(p.paid_date),
+        amount: num(p.amount_pkr),
+        method: str(p.method) as FeePayment["method"],
+      }))
+    );
+  });
+
+  // The API returns newest first; display ids count up from the oldest (CF-1001…).
+  const issues = rows(fb.issues);
+  out.messages = issues.map((x, i): ParentMessage => ({
+    id: `CF-${1000 + issues.length - i}`,
+    date: str(x.created_at).slice(0, 10),
+    type: str(x.type) as ParentMessage["type"],
+    subject: str(x.subject),
+    message: str(x.detail),
+    status: str(x.status) as ParentMessage["status"],
+    reply: x.official_response ? str(x.official_response) : undefined,
+  }));
+
+  return out;
+}
+
+export async function apiSendFeedback(m: Pick<ParentMessage, "type" | "subject" | "message">): Promise<void> {
+  await call("POST", "/api/parent/feedback", { type: m.type, subject: m.subject, detail: m.message });
+}
