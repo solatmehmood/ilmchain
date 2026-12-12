@@ -231,6 +231,7 @@ Zero cross-campus leakage is a requirement: every CRUD validates school_id + cam
 
 Routes: `auth/{me,password,signout}`, `super-admin/{plans,schools,schools/[id]}`, `executive/{campuses,issues,notices,overview,staff}`,
 `admin/{classes,discount-rules,expenses-assets,students,whatsapp-config}`, `accountant/{activities,challans,payments}`,
+(Accountant, 2026-12-12: activities also has `DELETE ?id=`; challans POST takes `grades[]`, `apply_discounts`, `extra_label`, `extra_amount_pkr`; payments POST accepts `receipt_no`; discount-rules PATCH also allows `accountant`.)
 `teacher/{attendance,diary,exam-marks,online-classes,tests}`, `parent/{children,feedback}`, `notify`, `skolbuddy`, `storage/upload`.
 All use `lib/supabase/apiGuard.ts` `requireApiAuth({allowedRoles, allowMockRead?, requireWritable?, allowPendingPasswordChange?})`:
 Supabase not configured → mock mode for reads (`allowMockRead: true`) else 503; unauthenticated 401; inactive 403; role not allowed 403;

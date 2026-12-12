@@ -36,5 +36,5 @@ Production build kills any dev server on the same `.next`.
 - Never change dummy data to "fix" a diff.
 - `sg-*` DOM ids and `data-*` hooks are relied on by QA scripts and design CSS.
 - Shared file edits ripple to all roles (see QA_PLAYBOOK §8).
-- Accountant and admin share localStorage `ilmchain_ad_discount_rules_v1`.
+- Accountant and admin share localStorage `ilmchain_ad_discount_rules_v1` (mock mode only; Supabase mode uses the DB).
 - `DEMO_TODAY` (2026-12-08) drives all date logic; a challan with `dueDate < 2026-12-08` is Overdue.
