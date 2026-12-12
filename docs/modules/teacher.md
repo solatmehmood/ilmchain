@@ -78,3 +78,10 @@ Display derivations (app data never changed): diary type Homework / no due / by 
 
 ## Form errors (QA verified 2026-12-11)
 Teacher forms (diary, feedback, PTM, test) use the shared kit `FormError` = design `formError()`: verbatim message, `.show` replay on same-message resubmit, scroll into view, `.invalid` on empty required fields (cleared on next input), invalid input keeps the drawer open. Verified design vs app with `web/scripts/design-qa/formcheck.cjs` (ROLE=teacher). Foot buttons that are `type="button"` must call `form.requestSubmit()` and the form needs `noValidate`.
+
+## Supabase mode (`NEXT_PUBLIC_BACKEND=supabase`, wired 2026-12-12)
+- `TeacherProvider` starts empty and hydrates (role `teacher`) through `teacherApi.ts`; every write re-syncs. Mock mode unchanged.
+- Saved: today's attendance (one batched POST), exam marks, diary (incl. Notice), new online class, new test, feedback.
+- Not persisted: "Leave" status, past-date registers, written/practical split (total only, re-split 70:30), diary type and due date, online duration and cancel, test edits and deletes, feedback category, PTMs, absence notifications.
+- Scope: the teacher sees all students of the campus (not only assigned classes).
+- Seed: `seed-demo-data.mjs`, `seed-parent-data.mjs`, then `seed-teacher-data.mjs`. Check: `qa-knowledge/supabase-teacher-check.cjs`.

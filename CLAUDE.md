@@ -143,7 +143,7 @@ Landing-page palette (forest green / ivory / brass) applied over the locked desi
 - Parent exception: voucher "Record payment" not ported (design form lists all school challans = data leak). QA script: `formcheck.cjs`.
 
 ## Backend wiring (Supabase) — in progress on branch `feat/supabase-backend`
-Flag `NEXT_PUBLIC_BACKEND=supabase` (+ keys in `web/.env.local`) switches from mock to DB; default stays mock. Done: auth (all roles), DB-created school login, Super Admin data, Executive (staff/notices/issues), School Admin, Accountant, Parent. Next: Teacher.
+Flag `NEXT_PUBLIC_BACKEND=supabase` (+ keys in `web/.env.local`) switches from mock to DB; default stays mock. Done: auth (all roles), DB-created school login, Super Admin data, Executive (staff/notices/issues), School Admin, Accountant, Parent, Teacher (all roles; per-role gaps in `docs/modules/*.md`). Next: verify, deploy.
 Full handoff, commands and rules: `docs/progress/backend.md` (read first). Deploy notes: `docs/DEPLOYMENT.md`.
 
 ## Known open items
@@ -151,4 +151,4 @@ Full handoff, commands and rules: `docs/progress/backend.md` (read first). Deplo
 - SA `smoke.cjs` step "cmdk quick search" times out after the 375px mobile step; manual check at 1440 + 375 works (opens `?open=sch-2` drawer) — harness timing, not app.
 - App `students` module shows "Students & Admissions" where the design shows "Parent Portal" (awaiting user decision).
 - CSV exports are zipped (`downloadCSV` compression policy); design downloads plain CSV.
-- Frontend still uses mock auth/data (`authService.ts`, `*Store.tsx`); backend APIs are not wired — not deploy-ready.
+- Default mode is still mock; Supabase mode (`feat/supabase-backend`, not merged) wires all roles with gaps listed in `docs/progress/backend.md` — not deploy-ready.

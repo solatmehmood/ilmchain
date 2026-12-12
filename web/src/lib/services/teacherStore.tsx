@@ -4,11 +4,17 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import type { Student } from "@/lib/types/domain";
 import { MOCK_STUDENTS } from "@/lib/services/mockData";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { apiAddDiary, apiAddFeedback, apiAddOnline, apiAddTest, apiFetchTeacher, apiSaveAttendance, apiSaveMarks, type MarkSheets } from "@/lib/services/teacherApi";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { designToast } from "@/lib/design/toasts";
 
 export type AttendanceStatus = "Present" | "Late" | "Absent";
 
@@ -190,35 +196,104 @@ interface TeacherContextValue {
   addFeedback: (
     item: Omit<TeacherFeedbackItem, "id" | "school_id" | "campus_id" | "status">
   ) => string;
+  /** Saved exam sheets from the DB; null in mock mode. */
+  markSheets: MarkSheets | null;
+  /** Persists a saved sheet (no-op in mock mode, where the view keeps it for the session). */
+  saveMarks: (term: string, cls: string, subject: string, totals: Record<string, number>) => void;
 }
 
 const TeacherContext = createContext<TeacherContextValue | null>(null);
 
 export function TeacherProvider({ children }: { children: React.ReactNode }) {
-  const [attendance, setAttendance] = useState<Record<string, AttendanceStatus>>({
-    "ST-2601": "Present",
-    "ST-2602": "Present",
-    "ST-2603": "Late",
-    "ST-2604": "Present",
-  });
-  const [diary, setDiary] = useState<DiaryEntry[]>(INITIAL_DIARY);
+  const backend = isSupabaseConfigured();
+  const { session } = useAuth();
+  const userId = session?.user.id;
+  const role = session?.user.role;
+  // In Supabase mode start empty so demo rows never show as this teacher's data.
+  const seed = <T,>(mock: T, empty: T) => (backend ? empty : mock);
+  const [students, setStudents] = useState<Student[]>(seed(TEACHER_STUDENTS, []));
+  const [markSheets, setMarkSheets] = useState<MarkSheets | null>(seed(null, {}));
+  const dbIds = useRef<Record<string, string>>({});
+  const attQueue = useRef<Record<string, AttendanceStatus>>({});
+  const fbCount = useRef(0);
+  const [attendance, setAttendance] = useState<Record<string, AttendanceStatus>>(
+    seed<Record<string, AttendanceStatus>>({ "ST-2601": "Present", "ST-2602": "Present", "ST-2603": "Late", "ST-2604": "Present" }, {})
+  );
+  const [diary, setDiary] = useState<DiaryEntry[]>(seed(INITIAL_DIARY, []));
   const [onlineClasses, setOnlineClasses] =
-    useState<TeacherOnlineClass[]>(INITIAL_ONLINE);
-  const [tests, setTests] = useState<TeacherTest[]>(INITIAL_TESTS);
-  const [examMarks, setExamMarks] = useState<Record<string, number>>({
-    "ST-2601": 88,
-    "ST-2602": 79,
-    "ST-2603": 92,
-    "ST-2604": 85,
-  });
+    useState<TeacherOnlineClass[]>(seed(INITIAL_ONLINE, []));
+  const [tests, setTests] = useState<TeacherTest[]>(seed(INITIAL_TESTS, []));
+  const [examMarks, setExamMarks] = useState<Record<string, number>>(
+    seed<Record<string, number>>({ "ST-2601": 88, "ST-2602": 79, "ST-2603": 92, "ST-2604": 85 }, {})
+  );
   const [feedback, setFeedback] =
-    useState<TeacherFeedbackItem[]>(INITIAL_FEEDBACK);
+    useState<TeacherFeedbackItem[]>(seed(INITIAL_FEEDBACK, []));
+
+  const syncFromDb = useCallback(async () => {
+    if (!userId) return;
+    try {
+      const next = await apiFetchTeacher(userId);
+      dbIds.current = next.dbIds;
+      fbCount.current = next.feedback.length;
+      setStudents(next.students);
+      setAttendance(next.attendance);
+      setDiary(next.diary);
+      setOnlineClasses(next.onlineClasses);
+      setTests(next.tests);
+      setMarkSheets(next.markSheets);
+      setExamMarks(next.examMarks);
+      setFeedback(next.feedback);
+    } catch (e) {
+      designToast("Could not load your data", "alert", e instanceof Error ? e.message : undefined);
+    }
+  }, [userId]);
+
+  useEffect(() => {
+    if (backend && role === "teacher") void syncFromDb();
+  }, [backend, role, syncFromDb]);
+
+  /** Optimistic write: re-sync on success (swaps temp ids for DB ids) and on failure (rolls back). */
+  const writeThrough = useCallback(
+    (task: () => Promise<void>) => {
+      if (!backend) return;
+      task()
+        .catch((e) => designToast("Not saved", "alert", e instanceof Error ? e.message : undefined))
+        .then(syncFromDb);
+    },
+    [backend, syncFromDb]
+  );
+
+  /** The register saves one student at a time: collect them and send a single request. */
+  const queueAttendance = useCallback(
+    (studentId: string, status: AttendanceStatus) => {
+      if (!backend) return;
+      const first = !Object.keys(attQueue.current).length;
+      attQueue.current[studentId] = status;
+      if (!first) return;
+      queueMicrotask(() => {
+        const entries = Object.entries(attQueue.current).map(([id, s]) => ({ student_id: dbIds.current[id]!, status: s }));
+        attQueue.current = {};
+        writeThrough(() => apiSaveAttendance(entries));
+      });
+    },
+    [backend, writeThrough]
+  );
+
+  const saveMarks = useCallback(
+    (term: string, cls: string, subject: string, totals: Record<string, number>) => {
+      if (!backend) return;
+      setMarkSheets((prev) => ({ ...prev, [`${term}|${cls}|${subject}`]: totals }));
+      writeThrough(() => apiSaveMarks(term, subject, Object.entries(totals).map(([id, t]) => ({ student_id: dbIds.current[id]!, obtained_marks: t }))));
+    },
+    [backend, writeThrough]
+  );
 
   const setStudentAttendance = useCallback(
     (studentId: string, status: AttendanceStatus) => {
       setAttendance((prev) => ({ ...prev, [studentId]: status }));
+      queueAttendance(studentId, status);
     },
-    []
+    [queueAttendance]
   );
 
   const markAllPresent = useCallback((studentIds: string[]) => {
@@ -237,8 +312,9 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
         { ...entry, id: `dry-${Date.now()}`, school_id: "sch-1", campus_id: "cmp-1" },
         ...prev,
       ]);
+      writeThrough(() => apiAddDiary(entry));
     },
-    []
+    [writeThrough]
   );
 
   const addOnlineClass = useCallback(
@@ -255,8 +331,9 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
         },
         ...prev,
       ]);
+      writeThrough(() => apiAddOnline(item));
     },
-    []
+    [writeThrough]
   );
 
   const addTest = useCallback(
@@ -271,8 +348,9 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
         },
         ...prev,
       ]);
+      writeThrough(() => apiAddTest(test));
     },
-    []
+    [writeThrough]
   );
 
   const setExamMark = useCallback((studentId: string, score: number) => {
@@ -286,7 +364,7 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
     (
       item: Omit<TeacherFeedbackItem, "id" | "school_id" | "campus_id" | "status">
     ) => {
-      const id = `tf-${Date.now()}`;
+      const id = backend ? `CF-${1000 + ++fbCount.current}` : `tf-${Date.now()}`;
       setFeedback((prev) => [
         {
           ...item,
@@ -297,14 +375,17 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
         },
         ...prev,
       ]);
+      writeThrough(() => apiAddFeedback(item));
       return id;
     },
-    []
+    [backend, writeThrough]
   );
 
   const value = useMemo<TeacherContextValue>(
     () => ({
-      students: TEACHER_STUDENTS,
+      students,
+      markSheets,
+      saveMarks,
       attendance,
       diary,
       onlineClasses,
@@ -329,6 +410,9 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
       examMarks,
       feedback,
       markAllPresent,
+      markSheets,
+      saveMarks,
+      students,
       onlineClasses,
       setExamMark,
       setStudentAttendance,

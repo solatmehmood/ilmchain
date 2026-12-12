@@ -45,6 +45,7 @@ export function ExamMarksView() {
     });
     if (!Object.keys(clean).length) return designToast("Enter marks for at least one student before saving.", "error");
     setExt((e) => ({ ...e, marks: { ...e.marks, [key]: clean } }));
+    v.store.saveMarks(term, cls, subject, Object.fromEntries(Object.entries(clean).map(([id, m]) => [id, m.w + m.p])));
     setUi((u) => ({ marks: { ...u.marks, cls, subject, draft: null, dirty: false } }));
     designToast(pf(`${subject} marks saved for ${Object.keys(clean).length} students · ${term}.`));
   };

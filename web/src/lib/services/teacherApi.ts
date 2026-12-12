@@ -1,0 +1,139 @@
+import type { Student } from "@/lib/types/domain";
+import { DEMO_TODAY } from "@/lib/config/demoDate";
+import { mapStudentRows } from "./adminApi";
+import type { AttendanceStatus, DiaryEntry, TeacherFeedbackItem, TeacherOnlineClass, TeacherTest } from "./teacherStore";
+
+/** Thin client for /api/teacher/* (+ students, feedback). Used by teacherStore only when the Supabase backend flag is on. */
+
+type Row = Record<string, unknown>;
+const num = (v: unknown) => Number(v ?? 0);
+const str = (v: unknown) => (v == null ? "" : String(v));
+
+async function call(method: string, url: string, body?: unknown): Promise<Row> {
+  const res = await fetch(url, {
+    method,
+    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    credentials: "same-origin",
+  });
+  const json = (await res.json().catch(() => null)) as (Row & { error?: string }) | null;
+  if (!res.ok || !json || json.ok !== true) throw new Error(json?.error ?? `Request failed (${res.status}).`);
+  return json;
+}
+const rows = (v: unknown) => (v ?? []) as Row[];
+
+/** Exam sheet key `${term}|${className}|${subject}` -> student (admission no) -> total out of 100. */
+export type MarkSheets = Record<string, Record<string, number>>;
+
+export interface TeacherSnapshot {
+  students: Student[];
+  /** admission no -> student row uuid (attendance / marks writes need it). */
+  dbIds: Record<string, string>;
+  attendance: Record<string, AttendanceStatus>;
+  diary: DiaryEntry[];
+  onlineClasses: TeacherOnlineClass[];
+  tests: TeacherTest[];
+  markSheets: MarkSheets;
+  examMarks: Record<string, number>;
+  feedback: TeacherFeedbackItem[];
+}
+
+export async function apiFetchTeacher(userId: string): Promise<TeacherSnapshot> {
+  const [s, att, d, oc, t, m, fb] = await Promise.all([
+    call("GET", "/api/admin/students"),
+    call("GET", "/api/teacher/attendance"),
+    call("GET", "/api/teacher/diary"),
+    call("GET", "/api/teacher/online-classes"),
+    call("GET", "/api/teacher/tests"),
+    call("GET", "/api/teacher/exam-marks"),
+    call("GET", "/api/parent/feedback"),
+  ]);
+
+  const dbIds: Record<string, string> = {};
+  const byUuid: Record<string, string> = {};
+  const students: Student[] = mapStudentRows(rows(s.students)).map(({ dbId, ...x }) => {
+    dbIds[x.id] = dbId as string;
+    byUuid[dbId as string] = x.id;
+    return x as Student;
+  });
+
+  // Today's register + each student's attendance % over the returned records.
+  const attendance: Record<string, AttendanceStatus> = {};
+  const seen: Record<string, { in: number; all: number }> = {};
+  rows(att.attendance).forEach((a) => {
+    const id = byUuid[str(a.student_id)];
+    if (!id) return;
+    const c = (seen[id] ||= { in: 0, all: 0 });
+    c.all++;
+    if (str(a.status) !== "Absent") c.in++;
+    if (str(a.att_date) === DEMO_TODAY) attendance[id] = str(a.status) as AttendanceStatus;
+  });
+  students.forEach((x) => {
+    const c = seen[x.id];
+    if (c) x.attendancePct = Math.round((c.in / c.all) * 1000) / 10;
+  });
+
+  const scope = (x: Row) => ({ id: str(x.id), school_id: "sch-1", campus_id: "cmp-1", className: str(x.class_name), subject: str(x.subject) });
+  const mine = (owner: unknown) => !owner || owner === userId;
+
+  const diary: DiaryEntry[] = rows(d.diary)
+    .filter((x) => mine(x.posted_by))
+    .map((x) => ({ ...scope(x), date: str(x.entry_date), title: str(x.title), instructions: str(x.instructions) }));
+
+  const onlineClasses: TeacherOnlineClass[] = rows(oc.onlineClasses)
+    .filter((x) => x.teacher_id === userId)
+    .map((x) => ({
+      ...scope(x), date: str(x.class_date), time: str(x.class_time), platform: str(x.platform) as TeacherOnlineClass["platform"],
+      meetingUrl: str(x.meeting_url), status: str(x.status) as TeacherOnlineClass["status"],
+    }));
+
+  const tests: TeacherTest[] = rows(t.tests).map((x) => ({
+    ...scope(x), date: str(x.test_date), title: str(x.title), totalMarks: num(x.total_marks),
+    avgScore: x.avg_score == null ? undefined : num(x.avg_score), status: str(x.status) as TeacherTest["status"],
+  }));
+
+  const markSheets: MarkSheets = {};
+  const examMarks: Record<string, number> = {};
+  rows(m.marks).forEach((x) => {
+    const st = x.students as Row | null;
+    const id = str(st?.admission_no);
+    if (!id) return;
+    const total = Math.round((num(x.obtained_marks) / num(x.total_marks)) * 100);
+    (markSheets[`${str(x.term)}|${str(st?.class_name)}|${str(x.subject)}`] ||= {})[id] = total;
+    examMarks[id] ??= total; // newest first
+  });
+
+  // Newest first from the API; display ids count up from the oldest.
+  const issues = rows(fb.issues);
+  const feedback: TeacherFeedbackItem[] = issues.map((x, i) => ({
+    id: `CF-${1000 + issues.length - i}`, school_id: "sch-1", campus_id: "cmp-1", date: str(x.created_at).slice(0, 10),
+    type: str(x.type) as TeacherFeedbackItem["type"], subject: str(x.subject), detail: str(x.detail),
+    status: str(x.status) as TeacherFeedbackItem["status"], response: x.official_response ? str(x.official_response) : undefined,
+  }));
+
+  return { students, dbIds, attendance, diary, onlineClasses, tests, markSheets, examMarks, feedback };
+}
+
+export async function apiSaveAttendance(entries: Array<{ student_id: string; status: AttendanceStatus }>): Promise<void> {
+  await call("POST", "/api/teacher/attendance", { att_date: DEMO_TODAY, entries });
+}
+
+export async function apiAddDiary(e: Omit<DiaryEntry, "id" | "school_id" | "campus_id">): Promise<void> {
+  await call("POST", "/api/teacher/diary", { class_name: e.className, subject: e.subject, entry_date: e.date, title: e.title, instructions: e.instructions });
+}
+
+export async function apiAddOnline(o: Omit<TeacherOnlineClass, "id" | "school_id" | "campus_id" | "status">): Promise<void> {
+  await call("POST", "/api/teacher/online-classes", { class_name: o.className, subject: o.subject, class_date: o.date, class_time: o.time, platform: o.platform, meeting_url: o.meetingUrl });
+}
+
+export async function apiAddTest(t: Omit<TeacherTest, "id" | "school_id" | "campus_id" | "status">): Promise<void> {
+  await call("POST", "/api/teacher/tests", { class_name: t.className, subject: t.subject, test_date: t.date, title: t.title, total_marks: t.totalMarks });
+}
+
+export async function apiSaveMarks(term: string, subject: string, entries: Array<{ student_id: string; obtained_marks: number }>): Promise<void> {
+  await call("POST", "/api/teacher/exam-marks", { term, subject, entries: entries.map((e) => ({ ...e, total_marks: 100 })) });
+}
+
+export async function apiAddFeedback(f: Pick<TeacherFeedbackItem, "type" | "subject" | "detail">): Promise<void> {
+  await call("POST", "/api/parent/feedback", { type: f.type, subject: f.subject, detail: f.detail });
+}

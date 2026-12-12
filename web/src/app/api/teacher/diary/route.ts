@@ -93,8 +93,9 @@ export async function POST(request: Request) {
   const instructions = body.instructions?.trim() ?? "";
   const entryDate = body.entry_date?.trim() || new Date().toISOString().slice(0, 10);
 
-  if (!className || !subject || !title || !instructions) {
-    return apiError("class_name, subject, title, and instructions are required.", 400);
+  // subject is empty for Notice posts.
+  if (!className || !title || !instructions) {
+    return apiError("class_name, title, and instructions are required.", 400);
   }
   if (!isValidIsoDate(entryDate)) {
     return apiError("entry_date must be YYYY-MM-DD.", 400);

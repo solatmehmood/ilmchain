@@ -281,11 +281,18 @@ export function useTcView() {
        (written / practical split 70 : 30 of the total); session saves override */
     const marks: Record<string, Record<string, { w: number; p: number }>> = {};
     const defSub = (cls: string) => (mySubjects(cls).includes("Mathematics") ? "Mathematics" : mySubjects(cls)[0] ?? "");
-    students.forEach((s) => {
+    const split = (sc: number) => {
+      const w = Math.min(70, Math.round(sc * 0.7));
+      return { w, p: Math.min(30, sc - w) };
+    };
+    // DB mode: saved sheets hold totals only (re-split 70 : 30).
+    Object.entries(st.markSheets ?? {}).forEach(([k, sheet]) => {
+      marks[k] = Object.fromEntries(Object.entries(sheet).map(([id, t]) => [id, split(t)]));
+    });
+    (st.markSheets ? [] : students).forEach((s) => {
       const sc = st.examMarks[s.id];
       if (sc == null) return;
-      const w = Math.min(70, Math.round(sc * 0.7)), p = Math.min(30, sc - w);
-      (marks[`Mid-Term|${s.cls}|${defSub(s.cls)}`] ||= {})[s.id] = { w, p };
+      (marks[`Mid-Term|${s.cls}|${defSub(s.cls)}`] ||= {})[s.id] = split(sc);
     });
     Object.assign(marks, ext.marks);
 
