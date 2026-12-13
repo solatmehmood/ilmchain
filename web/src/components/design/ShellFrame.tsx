@@ -16,6 +16,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { Icon } from "@/components/design/Icon";
 import { BRAND_MARK_SVG, BRAND_NAME, avatarTone, dateChipLabel } from "@/lib/design/markup";
 import { installChartTips } from "@/lib/design/charts";
+import { installFitPass } from "@/lib/design/fit";
 import { designToast, layoutToasts } from "@/lib/design/toasts";
 import { setDesignToastSink } from "@/components/ui/ToastProvider";
 import type { Role } from "@/lib/types/domain";
@@ -148,6 +149,7 @@ export function ShellFrame({
   }, [pathname]);
 
   useEffect(() => installChartTips(), []);
+  useEffect(() => installFitPass(), []);
 
   // Route every useToast() call through the design toast DOM while this shell is mounted.
   useEffect(() => {

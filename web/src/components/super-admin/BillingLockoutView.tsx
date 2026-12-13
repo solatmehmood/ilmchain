@@ -70,6 +70,19 @@ export function BillingLockoutView() {
   const [tab, setTab] = useState<TplKey>("before");
   const activeTpl = templates[tab];
 
+  // The rules hydrate from the API asynchronously after mount, so mirror the persisted values into the form.
+  // Only the store changes trigger this, never the user's keystrokes.
+  useEffect(() => {
+    setGrace(billingRules.graceDays);
+    setLockMode(billingRules.defaultLockoutMode);
+    setTemplates((prev) => ({
+      ...prev,
+      before: { ...prev.before, ...billingRules.templates.reminder },
+      grace: { ...prev.grace, ...billingRules.templates.grace },
+      lock: { ...prev.lock, ...billingRules.templates.lockout },
+    }));
+  }, [billingRules]);
+
   // School exceptions (overridesCard + overrideForm)
   const [ovOpen, setOvOpen] = useState(false);
   const [ovEdit, setOvEdit] = useState<School | null>(null);
@@ -284,7 +297,7 @@ export function BillingLockoutView() {
                 <button
                   type="button"
                   className={`btn ${lockMode !== "force_signout" ? "btn-primary" : ""}`}
-                  style={{ height: "auto", padding: "11px 12px", textAlign: "left", display: "block" }}
+                  style={{ height: "auto", padding: "11px 12px", textAlign: "left", display: "block", whiteSpace: "normal" }}
                   onClick={() => setLockMode("blur")}
                 >
                   <div className="strong sm">Blur Mode Lockout</div>
@@ -295,7 +308,7 @@ export function BillingLockoutView() {
                 <button
                   type="button"
                   className={`btn ${lockMode === "force_signout" ? "btn-primary" : ""}`}
-                  style={{ height: "auto", padding: "11px 12px", textAlign: "left", display: "block" }}
+                  style={{ height: "auto", padding: "11px 12px", textAlign: "left", display: "block", whiteSpace: "normal" }}
                   onClick={() => setLockMode("force_signout")}
                 >
                   <div className="strong sm">Force Sign-Out And Block</div>

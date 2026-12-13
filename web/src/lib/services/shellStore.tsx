@@ -6,6 +6,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import {
@@ -14,6 +15,16 @@ import {
   type Role,
 } from "@/lib/types/domain";
 import { MOCK_NOTIFICATIONS } from "@/lib/services/mockData";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { designToast } from "@/lib/design/toasts";
+import {
+  apiCreateGuide,
+  apiDeleteGuide,
+  apiFetchGuides,
+  apiSeedGuides,
+  apiUpdateGuide,
+} from "@/lib/services/guidesApi";
 
 export interface VideoGuide {
   id: string;
@@ -29,6 +40,8 @@ export interface VideoGuide {
   /** Pinned as the role's "Start here" guide. */
   featured?: boolean;
   videoUrl?: string;
+  /** Supabase mode: object path of an uploaded video; the API turns it into a short-lived videoUrl. */
+  videoPath?: string;
   fileName?: string;
   updatedAt: string;
 }
@@ -348,10 +361,14 @@ interface ShellContextValue {
 const ShellContext = createContext<ShellContextValue | null>(null);
 
 export function ShellProvider({ children }: { children: React.ReactNode }) {
+  const { session } = useAuth();
+  const backend = isSupabaseConfigured();
   const [bgColor, setBgColorState] = useState<string>(BACKGROUND_PRESETS[0].hex);
   const [notifications, setNotifications] =
     useState<NotificationItem[]>(MOCK_NOTIFICATIONS);
   const [guides, setGuides] = useState<VideoGuide[]>(DEFAULT_VIDEO_GUIDES);
+  const guidesRef = useRef(guides);
+  guidesRef.current = guides;
 
   useEffect(() => {
     try {
@@ -360,17 +377,74 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
         setBgColorState(savedBg);
         document.documentElement.style.setProperty("--bg", savedBg);
       }
-      const savedGuides = window.localStorage.getItem(GUIDES_STORAGE_KEY);
-      if (savedGuides) {
-        const parsed = JSON.parse(savedGuides) as VideoGuide[];
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setGuides(parsed);
+      // Supabase mode: guides come from the platform settings API, not this browser.
+      if (!backend) {
+        const savedGuides = window.localStorage.getItem(GUIDES_STORAGE_KEY);
+        if (savedGuides) {
+          const parsed = JSON.parse(savedGuides) as VideoGuide[];
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setGuides(parsed);
+          }
         }
       }
     } catch {
       // Ignore storage access errors
     }
+  }, [backend]);
+
+  const syncGuidesFromDb = useCallback(async () => {
+    try {
+      const { guides: dbGuides, migrationRequired } = await apiFetchGuides();
+      if (!migrationRequired) {
+        guidesRef.current = dbGuides;
+        setGuides(dbGuides);
+      }
+    } catch {
+      // Keep the current list; the write-through already surfaced the error.
+    }
   }, []);
+
+  /** Supabase mode: DB is the source of truth. Bootstraps the built-in guides once, then reads them. */
+  useEffect(() => {
+    // Auth pages render the shell too; never call the API without a session.
+    if (!backend || !session?.user) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await apiFetchGuides();
+        if (cancelled || res.migrationRequired) return; // table not applied yet: keep built-in guides
+        if (res.guides.length > 0) {
+          guidesRef.current = res.guides;
+          setGuides(res.guides);
+          return;
+        }
+        if (session?.user.role === "superadmin") {
+          const seeded = await apiSeedGuides(DEFAULT_VIDEO_GUIDES);
+          if (!cancelled && seeded.length > 0) {
+            guidesRef.current = seeded;
+            setGuides(seeded);
+          }
+        }
+      } catch {
+        // Keep the built-in guides when the platform settings store is unavailable.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [backend, session?.user?.id, session?.user.role]);
+
+  const writeGuidesThrough = useCallback(
+    (task: () => Promise<unknown>) => {
+      if (!backend) return;
+      void task()
+        .catch((err) => designToast(err instanceof Error ? err.message : "Could not save the guide.", "error"))
+        .finally(() => {
+          void syncGuidesFromDb();
+        });
+    },
+    [backend, syncGuidesFromDb]
+  );
 
   const setBgColor = useCallback((hex: string) => {
     if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return;
@@ -397,47 +471,53 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   }, []);
 
-  const addGuide = useCallback((guide: Omit<VideoGuide, "id" | "updatedAt">) => {
-    const nextGuide: VideoGuide = {
-      ...guide,
-      id: `vg-${Date.now()}`,
-      updatedAt: "08 Dec 2026",
-    };
-    setGuides((prev) => {
-      const updated = [nextGuide, ...prev];
-      try {
-        // Persist metadata only (blob URLs are session-scoped)
-        window.localStorage.setItem(GUIDES_STORAGE_KEY, JSON.stringify(updated));
-      } catch {
-        // Ignore quota errors
-      }
-      return updated;
-    });
-  }, []);
+  const persistGuidesLocally = useCallback((updated: VideoGuide[]) => {
+    if (backend) return; // DB is the source of truth
+    try {
+      // Persist metadata only (blob URLs are session-scoped)
+      window.localStorage.setItem(GUIDES_STORAGE_KEY, JSON.stringify(updated));
+    } catch {
+      // Ignore quota errors
+    }
+  }, [backend]);
 
-  const updateGuide = useCallback((id: string, patch: Partial<Omit<VideoGuide, "id">>) => {
-    setGuides((prev) => {
-      const updated = prev.map((g) => (g.id === id ? { ...g, ...patch } : g));
-      try {
-        window.localStorage.setItem(GUIDES_STORAGE_KEY, JSON.stringify(updated));
-      } catch {
-        // Ignore storage errors
-      }
-      return updated;
-    });
-  }, []);
+  const addGuide = useCallback(
+    (guide: Omit<VideoGuide, "id" | "updatedAt">) => {
+      const nextGuide: VideoGuide = {
+        ...guide,
+        id: `vg-${Date.now()}`,
+        updatedAt: "08 Dec 2026",
+      };
+      const updated = [nextGuide, ...guidesRef.current];
+      guidesRef.current = updated;
+      setGuides(updated);
+      persistGuidesLocally(updated);
+      writeGuidesThrough(() => apiCreateGuide(nextGuide));
+    },
+    [persistGuidesLocally, writeGuidesThrough]
+  );
 
-  const deleteGuide = useCallback((id: string) => {
-    setGuides((prev) => {
-      const updated = prev.filter((g) => g.id !== id);
-      try {
-        window.localStorage.setItem(GUIDES_STORAGE_KEY, JSON.stringify(updated));
-      } catch {
-        // Ignore storage errors
-      }
-      return updated;
-    });
-  }, []);
+  const updateGuide = useCallback(
+    (id: string, patch: Partial<Omit<VideoGuide, "id">>) => {
+      const updated = guidesRef.current.map((g) => (g.id === id ? { ...g, ...patch } : g));
+      guidesRef.current = updated;
+      setGuides(updated);
+      persistGuidesLocally(updated);
+      writeGuidesThrough(() => apiUpdateGuide(id, patch));
+    },
+    [persistGuidesLocally, writeGuidesThrough]
+  );
+
+  const deleteGuide = useCallback(
+    (id: string) => {
+      const updated = guidesRef.current.filter((g) => g.id !== id);
+      guidesRef.current = updated;
+      setGuides(updated);
+      persistGuidesLocally(updated);
+      writeGuidesThrough(() => apiDeleteGuide(id));
+    },
+    [persistGuidesLocally, writeGuidesThrough]
+  );
 
   const unreadCount = useMemo(
     () => notifications.filter((n) => !n.read).length,

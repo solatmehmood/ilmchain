@@ -195,8 +195,25 @@ export function AddSchoolDrawer({
   onCreated?: (id: string) => void;
   onView?: (id: string) => void;
 }) {
-  const { plans, addSchool } = useSuperAdmin();
+  const { plans, addSchool, lastOnboarding, clearOnboarding } = useSuperAdmin();
   const { toast } = useToast();
+  // Only the instance that created the school shows the one-time credentials drawer.
+  const [showCreds, setShowCreds] = useState(false);
+  const closeCreds = () => {
+    setShowCreds(false);
+    clearOnboarding();
+  };
+  const [copied, setCopied] = useState("");
+  const copyCred = (label: string, value: string) => {
+    navigator.clipboard
+      ?.writeText(value)
+      .then(() => {
+        setCopied(label);
+        toast(`${label} copied`, "ok");
+        setTimeout(() => setCopied(""), 1600);
+      })
+      .catch(() => toast("Copy the value below", "warn", value));
+  };
   const slugCheck = useSlugCheck();
   const priceOf = (tier: PlanTier) => plans.find((p) => p.tier === tier)?.monthlyFeePKR ?? 0;
   const capOf = (tier: PlanTier) => plans.find((p) => p.tier === tier)?.studentLimit ?? null;
@@ -213,7 +230,7 @@ export function AddSchoolDrawer({
     status: "Trial" as "Trial" | "Active" | "Grace",
     campMode: "single",
     campCount: 5,
-    roles: { group: false, admin: true, accountant: true, teacher: true, parent: true } as EnabledRoles,
+    roles: { group: true, admin: true, accountant: true, teacher: true, parent: true } as EnabledRoles,
     allmods: true,
   });
   const [addErr, setAddErr] = useState("");
@@ -235,7 +252,7 @@ export function AddSchoolDrawer({
       status: "Trial",
       campMode: "single",
       campCount: 5,
-      roles: { group: false, admin: true, accountant: true, teacher: true, parent: true },
+      roles: { group: true, admin: true, accountant: true, teacher: true, parent: true },
       allmods: true,
     });
     setAddErr("");
@@ -307,18 +324,19 @@ export function AddSchoolDrawer({
               (isTrial
                 ? `15-Day Free Trial started (ends ${fdate(trialEnd)}; auto-logout & login blocked after 15 days until plan purchased)`
                 : `School registered on ${af.plan} plan`) +
-              ` · Enabled roles: ${roleNames} · Login credentials emailed to ${af.admin.trim()}`,
+              ` · Enabled roles: ${roleNames} · Principal login credentials generated (shown to the Super Admin)`,
             by: "Super Admin",
           },
         ],
       },
     });
+    setShowCreds(true);
     onClose();
     onCreated?.(created.id);
     toast(
       `${af.name.trim()} created (${isTrial ? "15-Day Free Trial" : af.plan + " Plan"}).`,
       "ok",
-      `Login credentials automatically sent to ${af.admin.trim()}.`,
+      `Principal credentials for ${af.admin.trim()} are ready — copy them from the next screen.`,
       { label: "View", icon: "arrow", onClick: () => onView?.(created.id) }
     );
   };
@@ -379,7 +397,7 @@ export function AddSchoolDrawer({
               req
               cls="span2"
               ic="mail"
-              hint="Login credentials (ilmchain.com/[slug]/login, email & temporary password) will be emailed automatically to this address."
+              hint="Login credentials (ilmchain.com/[slug]/login, email & temporary password) are generated here and shown to you once, so you can hand them to the principal securely."
             >
               <input
                 type="email"
@@ -489,6 +507,78 @@ export function AddSchoolDrawer({
         </form>
       </DesignDrawer>
 
+      {/* App-only: the temporary password is generated server-side and no email provider is wired,
+          so the Super Admin must receive it here before the account is handed over. */}
+      <DesignDrawer
+        open={showCreds && Boolean(lastOnboarding)}
+        onClose={closeCreds}
+        title="Principal login credentials"
+        sub={lastOnboarding ? `${lastOnboarding.schoolName} · shown once` : undefined}
+        foot={
+          <button type="button" className="btn btn-primary" onClick={closeCreds}>
+            <Icon name="check" size={15} />
+            Done
+          </button>
+        }
+      >
+        {lastOnboarding ? (
+          <div className="form-grid">
+            <div className="form-section span2">Hand these to the school principal</div>
+            <div className="field span2">
+              <span className="lbl">Login URL</span>
+              <div className="row" style={{ gap: 8 }}>
+                <input className="sg-input" readOnly value={lastOnboarding.loginUrl} style={{ flex: 1 }} />
+                <button type="button" className="btn btn-sm" onClick={() => copyCred("Login URL", lastOnboarding.loginUrl)}>
+                  <Icon name="link" size={13} />
+                  Copy
+                </button>
+              </div>
+            </div>
+            <div className="field span2">
+              <span className="lbl">Email</span>
+              <div className="row" style={{ gap: 8 }}>
+                <input className="sg-input" readOnly value={lastOnboarding.principalEmail} style={{ flex: 1 }} />
+                <button type="button" className="btn btn-sm" onClick={() => copyCred("Email", lastOnboarding.principalEmail)}>
+                  <Icon name="mail" size={13} />
+                  Copy
+                </button>
+              </div>
+            </div>
+            <div className="field span2">
+              <span className="lbl">Temporary password</span>
+              <div className="row" style={{ gap: 8 }}>
+                <input className="sg-input" readOnly value={lastOnboarding.tempPassword} style={{ flex: 1 }} />
+                <button type="button" className="btn btn-sm" onClick={() => copyCred("Password", lastOnboarding.tempPassword)}>
+                  <Icon name="lock" size={13} />
+                  Copy
+                </button>
+              </div>
+              <span className="hint">
+                The principal is asked to change this password at first sign-in. It is not stored anywhere and cannot be shown again.
+              </span>
+            </div>
+            <div className="span2">
+              <span
+                style={{ textTransform: "none" }}
+                className={`badge ${
+                  lastOnboarding.emailStatus?.status === "sent"
+                    ? "b-Active"
+                    : lastOnboarding.emailStatus?.status === "failed"
+                      ? "b-Locked"
+                      : "b-Grace"
+                }`}
+              >
+                {lastOnboarding.emailStatus?.status === "sent"
+                  ? `Emailed to ${lastOnboarding.principalEmail}`
+                  : lastOnboarding.emailStatus?.status === "failed"
+                    ? `Email failed — share these manually${lastOnboarding.emailStatus.error ? ` (${lastOnboarding.emailStatus.error})` : ""}`
+                    : "Email queued — no provider connected yet; share these manually."}
+              </span>
+            </div>
+            {copied ? <span className="sm muted span2">{copied} copied to the clipboard.</span> : null}
+          </div>
+        ) : null}
+      </DesignDrawer>
     </>
   );
 }

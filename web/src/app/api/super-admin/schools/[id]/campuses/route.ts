@@ -1,0 +1,119 @@
+import {
+  apiError,
+  apiOk,
+  asTrimmedString,
+  parseJsonBody,
+  requireApiAuth,
+} from "@/lib/supabase/apiGuard";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { UUID_RE } from "@/lib/supabase/schoolExtras";
+
+interface CampusPayload {
+  slug?: unknown;
+  name?: unknown;
+  city?: unknown;
+  headName?: unknown;
+}
+
+interface UpdateCampusPayload extends CampusPayload {
+  campusId?: unknown;
+  features?: unknown;
+}
+
+const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,29}$/;
+
+async function schoolExists(schoolId: string): Promise<boolean> {
+  const admin = createSupabaseAdminClient();
+  const { data } = await admin.from("schools").select("id").eq("id", schoolId).maybeSingle();
+  return Boolean(data);
+}
+
+export async function POST(
+  request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const guard = await requireApiAuth({
+    allowedRoles: ["superadmin"],
+    allowMockRead: false,
+  });
+  if (!guard.ok) return guard.response;
+
+  const { id } = await context.params;
+  if (!UUID_RE.test(id)) return apiError("A valid school ID is required.", 400);
+  if (!(await schoolExists(id))) return apiError("School not found.", 404);
+
+  const body = await parseJsonBody<CampusPayload>(request);
+  if (!body) return apiError("Invalid JSON payload.", 400);
+
+  const slug = asTrimmedString(body.slug).toLowerCase() || asTrimmedString(body.name).toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+  const name = asTrimmedString(body.name);
+  const city = asTrimmedString(body.city);
+  const headName = asTrimmedString(body.headName);
+
+  if (!name) return apiError("Campus name is required.", 400);
+  if (!slug || !SLUG_RE.test(slug)) return apiError("Campus short code must be 2–30 letters or numbers.", 400);
+
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin
+    .from("campuses")
+    .insert({
+      school_id: id,
+      slug,
+      name: name.slice(0, 120),
+      city: (city || "Karachi").slice(0, 80),
+      head_name: headName.slice(0, 120),
+    })
+    .select("id, school_id, slug, name, city, head_name")
+    .single();
+
+  if (error) {
+    if (error.code === "23505") return apiError("That campus short code is already used for this school.", 409);
+    return apiError(error.message, 500);
+  }
+  return apiOk({ campus: data }, 201);
+}
+
+export async function PATCH(
+  request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const guard = await requireApiAuth({
+    allowedRoles: ["superadmin"],
+    allowMockRead: false,
+  });
+  if (!guard.ok) return guard.response;
+
+  const { id } = await context.params;
+  if (!UUID_RE.test(id)) return apiError("A valid school ID is required.", 400);
+
+  const body = await parseJsonBody<UpdateCampusPayload>(request);
+  if (!body) return apiError("Invalid JSON payload.", 400);
+
+  const campusId = asTrimmedString(body.campusId);
+  if (!UUID_RE.test(campusId)) return apiError("A valid campusId is required.", 400);
+
+  const patch: Record<string, unknown> = {};
+  const name = asTrimmedString(body.name);
+  const city = asTrimmedString(body.city);
+  const headName = asTrimmedString(body.headName);
+  if (name) patch.name = name.slice(0, 120);
+  if (city) patch.city = city.slice(0, 80);
+  if (body.headName !== undefined) patch.head_name = headName.slice(0, 120);
+  if (body.features && typeof body.features === "object" && !Array.isArray(body.features)) {
+    patch.features = Object.fromEntries(Object.entries(body.features).filter(([, v]) => typeof v === "boolean"));
+  }
+  if (Object.keys(patch).length === 0) return apiError("Nothing to update.", 400);
+
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin
+    .from("campuses")
+    .update(patch)
+    .eq("id", campusId)
+    .eq("school_id", id)
+    .select("id, school_id, slug, name, city, head_name, features")
+    .maybeSingle();
+
+  if (error) return apiError(error.message, 500);
+  if (!data) return apiError("Campus not found for this school.", 404);
+  return apiOk({ campus: data });
+}

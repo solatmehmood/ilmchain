@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { createClient } from "@supabase/supabase-js";
+import { getSupabasePublicEnv, isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { asTrimmedString, parseJsonBody } from "@/lib/supabase/apiGuard";
@@ -12,7 +13,8 @@ export async function POST(request: Request) {
     );
   }
 
-  const body = await parseJsonBody<{ newPassword?: unknown }>(request);
+  const body = await parseJsonBody<{ currentPassword?: unknown; newPassword?: unknown }>(request);
+  const currentPassword = asTrimmedString(body?.currentPassword);
   const newPassword = asTrimmedString(body?.newPassword);
   if (newPassword.length < 8 || newPassword.length > 128) {
     return NextResponse.json(
@@ -31,6 +33,19 @@ export async function POST(request: Request) {
       { ok: false, error: "Unauthorized." },
       { status: 401 }
     );
+  }
+
+  // Check the current password on a throwaway client so the caller's session cookies are untouched.
+  const { url, anonKey } = getSupabasePublicEnv();
+  const verifier = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { error: verifyErr } = currentPassword
+    ? await verifier.auth.signInWithPassword({ email: user.email ?? "", password: currentPassword })
+    : { error: new Error("missing") };
+  if (verifyErr) {
+    return NextResponse.json({ ok: false, error: "Your current password is not correct." }, { status: 400 });
+  }
+  if (currentPassword === newPassword) {
+    return NextResponse.json({ ok: false, error: "Choose a password different from the current one." }, { status: 400 });
   }
 
   const { error: updateErr } = await supabase.auth.updateUser({

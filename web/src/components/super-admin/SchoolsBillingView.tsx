@@ -6,6 +6,7 @@
  * editForm(), 'add-school' drawer and 'delete-school' modal.
  */
 
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { BillingState, Campus, EnabledRoles, FeatureKey, PlanTier, School } from "@/lib/types/domain";
@@ -84,7 +85,7 @@ function SchoolCrestCell({ x }: { x: School }) {
 
 export function SchoolsBillingView() {
   const router = useRouter();
-  const { schools, plans, billingRules, deletedSchools, editSchool, softDeleteSchool, restoreSchool, toggleSchoolFeature } =
+  const { schools, plans, billingRules, deletedSchools, editSchool, saveCampus, softDeleteSchool, restoreSchool, toggleSchoolFeature } =
     useSuperAdmin();
   const { toast } = useToast();
 
@@ -246,6 +247,11 @@ export function SchoolsBillingView() {
     setEditTouched(false);
     setDr((cur) => (cur && cur.id === id ? { ...cur, mode: "edit" } : { id, tab: "billing", mode: "edit" }));
   };
+  useEffect(() => {
+    if (dr?.mode !== "edit") return;
+    const t = setTimeout(() => document.querySelector<HTMLInputElement>("#edit-school-form input[name=name]")?.focus(), 220);
+    return () => clearTimeout(t);
+  }, [dr?.mode]);
   const leaveEdit = (then: () => void) => {
     if (dr?.mode === "edit" && editChanges().length) setDiscardAsk(() => then);
     else then();
@@ -256,7 +262,8 @@ export function SchoolsBillingView() {
     if (!x || !ef) return;
     if (!ef.name.trim() || !ef.city.trim()) return setEditErr("School name and city are required.");
     if (!/^\S+@\S+\.\S+$/.test(ef.admin.trim())) return setEditErr("Enter a valid admin email address.");
-    if (!(+ef.students >= 1)) return setEditErr("Students must be 1 or more.");
+    // The student total is derived from the students table (0 is valid for a newly registered school).
+    if (!(+ef.students >= 0) || Number.isNaN(+ef.students)) return setEditErr("Students must be 0 or more.");
     if (S.some((s) => s.id !== x.id && s.name.toLowerCase() === ef.name.trim().toLowerCase()))
       return setEditErr("Another school already uses this name.");
     const slugErr = slugCheck(ef.slug, x.id);
@@ -417,26 +424,33 @@ export function SchoolsBillingView() {
     if (!x) return;
     if (!cf.name.trim() || !cf.area.trim()) return setCfErr("Enter a campus name and its area or address.");
     if (!/^[A-Za-z0-9]{2,5}$/.test(cf.code.trim())) return setCfErr("Short code must be 2–5 letters or numbers.");
-    const campuses = campusForm.cid
-      ? x.campuses.map((c) =>
-          c.id === campusForm.cid ? { ...c, name: cf.name.trim(), city: cf.area.trim(), headName: cf.head.trim() || "To be assigned" } : c
-        )
-      : [
-          ...x.campuses,
-          {
-            id: `${x.id}-C${Date.now()}`,
-            school_id: x.id,
-            slug: cf.code.trim().toLowerCase(),
-            name: cf.name.trim(),
-            city: cf.area.trim(),
-            headName: cf.head.trim() || "To be assigned",
-            studentsCount: 0,
-            staffCount: 0,
-            features: {},
-          },
-        ];
+    if (campusForm.cid) {
+      const existing = x.campuses.find((c) => c.id === campusForm.cid);
+      if (existing) {
+        saveCampus(
+          x.id,
+          { ...existing, name: cf.name.trim(), city: cf.area.trim(), headName: cf.head.trim() || "To be assigned" },
+          "edit"
+        );
+      }
+    } else {
+      saveCampus(
+        x.id,
+        {
+          id: `${x.id}-C${Date.now()}`,
+          school_id: x.id,
+          slug: cf.code.trim().toLowerCase(),
+          name: cf.name.trim(),
+          city: cf.area.trim(),
+          headName: cf.head.trim() || "To be assigned",
+          studentsCount: 0,
+          staffCount: 0,
+          features: {},
+        },
+        "add"
+      );
+    }
     editSchool(x.id, {
-      campuses,
       activityLog: log(x, campusForm.cid ? `Campus updated · ${cf.name.trim()}` : `Campus added · ${cf.name.trim()}`),
     });
     setCampusForm(null);
@@ -974,6 +988,8 @@ export function SchoolsBillingView() {
                 <input
                   type="number"
                   name="students"
+                  // Supabase mode counts real student records, so the figure cannot be typed in.
+                  readOnly={isSupabaseConfigured()}
                   min="1"
                   value={ef.students}
                   onChange={(e) => setEf({ ...ef, students: Number(e.target.value) })}

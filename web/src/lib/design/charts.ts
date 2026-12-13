@@ -130,13 +130,15 @@ export function lineChart(
   const tgLine = target != null ? `<line class="ch-target" x1="${padL}" x2="${VW - padR}" y1="${y(target)}" y2="${y(target)}"/>` : "";
   const tgTag =
     target != null
-      ? `<g class="ch-tg"><rect x="${padL + 6}" y="${y(target) - 10}" width="${tgW}" height="20" rx="6"/><text x="${padL + 6 + tgW / 2}" y="${y(target) + 4}" text-anchor="middle">${targetLabel} ${tickFmt(target)}</text></g>`
+      ? `<g class="ch-tg"><rect x="${padL + 6}" y="${y(target) - 24}" width="${tgW}" height="20" rx="6"/><text x="${padL + 6 + tgW / 2}" y="${y(target) - 10}" text-anchor="middle">${targetLabel} ${tickFmt(target)}</text></g>`
       : "";
   const last = pts[n - 1];
+  // Approved fix over the design: the end label is right-anchored so it cannot leave the card.
+  const fromAbove = n > 1 && pts[n - 2].v > last.v;
   CH_REG[id] = { xs: pts.map((_, i) => x(i)), ys: pts.map((p) => y(p.v)), pts, fmt, VW, h, color };
   return `<svg viewBox="0 0 ${VW} ${h}" role="img" aria-label="${esc(aria || "")}">${grid}${tgLine}
     <path class="ch-area" d="${area}" fill="${color}"/><path class="ch-line" d="${d}" stroke="${color}" pathLength="1"/>${tgTag}
-    <circle class="ch-end" cx="${x(n - 1)}" cy="${y(last.v)}" r="4.5" fill="${color}"/><text class="ch-label" x="${x(n - 1) + 8}" y="${y(last.v) - 8}">${fmt(last.v)}</text>
+    <circle class="ch-end" cx="${x(n - 1)}" cy="${y(last.v)}" r="4.5" fill="${color}"/><text class="ch-label" x="${x(n - 1)}" y="${y(last.v) + (fromAbove ? 20 : -10)}" text-anchor="end">${fmt(last.v)}</text>
     <line class="ch-x" id="${id}-x" x1="0" x2="0" y1="${padT}" y2="${padT + ph}"/><circle class="ch-dot" id="${id}-dot" r="5" cx="0" cy="0" fill="${color}"/>${xl}
     <rect class="ch-ov" data-line="${id}" x="${padL}" y="${padT}" width="${pw}" height="${ph}"/></svg>`;
 }

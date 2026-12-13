@@ -2,6 +2,8 @@
 
 /* Exact DOM port of design-preview/super-admin-locked.html → guidesPage(), guideCard(), openGuide() and openGuideForm(). */
 
+import { apiUploadGuideVideo } from "@/lib/services/guidesApi";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ROLE_NAV_ITEMS, type NavItem } from "@/lib/config/navigation";
@@ -40,7 +42,7 @@ const embedOf = (url: string) => {
 function GuideCard({ g, big, onOpen }: { g: VideoGuide; big?: boolean; onOpen: () => void }) {
   const nv = navOf(g.role, g.module) || { label: g.category, icon: "layers" };
   const steps = g.steps?.length ?? 0;
-  const isLink = g.videoUrl && /^https?:/.test(g.videoUrl);
+  const isLink = !g.videoPath && g.videoUrl && /^https?:/.test(g.videoUrl);
   return (
     <button className={`vg-card ${big ? "big" : ""}`} onClick={onOpen} aria-label={`Play ${g.title}`}>
       <span className={`vg-thumb ${thumbTone(g.module ?? g.id)}`}>
@@ -171,21 +173,36 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
       role,
       module: g?.module ?? guidePages(role)[0]?.id ?? "",
       dur: g ? dur(g.duration) : "2:30",
-      url: g?.videoUrl && /^https?:/.test(g.videoUrl) ? g.videoUrl : "",
+      url: !g?.videoPath && g?.videoUrl && /^https?:/.test(g.videoUrl) ? g.videoUrl : "",
       summary: g?.summary ?? "",
       steps: (g?.steps ?? []).join("\n"),
     });
     setFileName(g?.fileName ?? "");
     setFileUrl(undefined);
+    setFile(null);
     setFormErr("");
     setFormOpen(true);
   };
-  const submitForm = (e: React.FormEvent) => {
+  const [file, setFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const submitForm = async (e: React.FormEvent) => {
     e.preventDefault();
     const steps = gf.steps.split("\n").map((x) => x.trim()).filter(Boolean);
     if (!gf.title.trim() || !gf.summary.trim() || !gf.dur.trim()) return setFormErr("Add a title, a short summary and the duration.");
     if (!/^\d{1,2}:[0-5]\d$/.test(gf.dur.trim())) return setFormErr("Write the duration as minutes:seconds, for example 2:30.");
     if (gf.url.trim() && !/^https?:\/\/\S+$/.test(gf.url.trim())) return setFormErr("The video link must start with https://");
+    let videoPath: string | undefined;
+    if (file && fileUrl && isSupabaseConfigured()) {
+      if (uploading) return;
+      setUploading(true);
+      try {
+        videoPath = await apiUploadGuideVideo(file);
+      } catch (err) {
+        return setFormErr(err instanceof Error ? err.message : "Could not upload the video.");
+      } finally {
+        setUploading(false);
+      }
+    }
     const vals = {
       title: gf.title.trim(),
       role: gf.role,
@@ -194,7 +211,9 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
       duration: gf.dur.trim(),
       summary: gf.summary.trim(),
       steps: steps.length ? steps : ["Watch the walkthrough"],
-      videoUrl: fileUrl ?? (gf.url.trim() || undefined),
+      videoUrl: videoPath ? undefined : (fileUrl ?? (gf.url.trim() || undefined)),
+      // "" clears a previous upload when a link replaces it; undefined keeps it.
+      videoPath: videoPath ?? (gf.url.trim() ? "" : undefined),
       fileName: fileName || undefined,
     };
     if (editId) updateGuide(editId, vals);
@@ -210,8 +229,8 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
   };
 
   const nv = open ? navOf(open.role, open.module) || { label: open.category, icon: "layers", href: "" } : null;
-  const emb = open?.videoUrl && /^https?:/.test(open.videoUrl) ? embedOf(open.videoUrl) : null;
-  const isFile = open?.videoUrl && !/^https?:/.test(open.videoUrl) ? true : open?.videoUrl?.startsWith("blob:") ?? false;
+  const emb = !open?.videoPath && open?.videoUrl && /^https?:/.test(open.videoUrl) ? embedOf(open.videoUrl) : null;
+  const isFile = Boolean(open?.videoPath) || Boolean(open?.videoUrl && !/^https?:/.test(open.videoUrl));
 
   return (
     <>
@@ -578,6 +597,7 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
                     }
                     setFileName(f.name);
                     setFileUrl(URL.createObjectURL(f));
+                    setFile(f);
                   }}
                 />
               </label>

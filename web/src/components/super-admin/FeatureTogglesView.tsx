@@ -465,7 +465,7 @@ export function FeatureTogglesView() {
                     return (
                       <div key={m.key} className={`sg-ft-tile ${on ? "" : "off"} ${lock ? "plan-lock" : ""}`}>
                         <div className="sg-ft-info">
-                          <span className={`h-ic ${on ? "t-blue" : "t-navy"}`} style={{ flex: "none", marginTop: 1 }}>
+                          <span className={`h-ic ${on ? "t-blue" : "t-navy"}`} style={{ flex: "none" }}>
                             <Icon name={MOD_IC[m.key] || "grid"} size={15} />
                           </span>
                           <div style={{ minWidth: 0 }}>

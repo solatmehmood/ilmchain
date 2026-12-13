@@ -48,6 +48,8 @@ export function designToast(
   desc?: string | null,
   act?: { label: string; onClick: () => void; icon?: string }
 ) {
+  // Forced first sign-in: every data load is refused until the password changes, and the page already says so.
+  if (String(msg).startsWith("Password rotation required") && window.location.search.includes("forcePasswordChange")) return;
   const b = box();
   if (!b) return;
   let title = String(msg), d = desc ?? null;

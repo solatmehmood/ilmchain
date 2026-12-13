@@ -131,6 +131,7 @@ export interface Student {
   className: string;
   guardianName: string;
   guardianPhone: string;
+  guardianEmail?: string;
   familyId?: string;
   discount: string;
   concessionType?: FeeDiscountType;

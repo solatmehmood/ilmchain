@@ -33,10 +33,10 @@
   },
   {
    "region": "content",
-   "key": "content|select|All Recent Months (4 mo) Latest Month (Dec 2026) Previous Mo|",
+   "key": "content|select|All Recent Months (6 mo) Latest Month (Dec 2026) Previous Mo|",
    "tag": "select",
    "cls": "input",
-   "label": "All Recent Months (4 mo) Latest Month (Dec 2026) Previous Mo",
+   "label": "All Recent Months (6 mo) Latest Month (Dec 2026) Previous Mo",
    "icon": "",
    "attrs": {
     "aria-label": "Filter time range"

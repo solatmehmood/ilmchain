@@ -5,7 +5,11 @@ import {
   isValidIsoDate,
   parseJsonBody,
   requireApiAuth,
+  isValidEmail,
+  isValidSlug,
 } from "@/lib/supabase/apiGuard";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { RESERVED_SLUGS, UUID_RE, saveSchoolExtra } from "@/lib/supabase/schoolExtras";
 
 const ALLOWED_PLANS = new Set(["Starter", "Growth", "Enterprise"]);
 const ALLOWED_STATUSES = new Set(["Active", "Trial", "Grace", "Locked"]);
@@ -28,6 +32,11 @@ interface UpdateSchoolPayload {
   enabled_roles?: unknown;
   next_invoice_date?: unknown;
   trial_ends_at?: unknown;
+  slug?: unknown;
+  country?: unknown;
+  principal_email?: unknown;
+  payment_method?: unknown;
+  grace_override?: unknown;
 }
 
 export async function PATCH(
@@ -41,7 +50,7 @@ export async function PATCH(
   if (!guard.ok) return guard.response;
 
   const { id } = await context.params;
-  if (!id) return apiError("School ID is required.", 400);
+  if (!UUID_RE.test(id)) return apiError("A valid school ID is required.", 400);
 
   const body = await parseJsonBody<UpdateSchoolPayload>(request);
   if (!body) return apiError("Invalid JSON payload.", 400);
@@ -127,6 +136,60 @@ export async function PATCH(
     patch.trial_ends_at = body.trial_ends_at;
   }
 
+  if (body.country !== undefined) {
+    const country = asTrimmedString(body.country);
+    if (!country) return apiError("Country is required.", 400);
+    patch.country = country.slice(0, 80);
+  }
+
+  if (body.principal_email !== undefined) {
+    const email = asTrimmedString(body.principal_email).toLowerCase();
+    if (!isValidEmail(email)) return apiError("A valid admin email is required.", 400);
+    patch.principal_email = email;
+  }
+
+  if (body.slug !== undefined) {
+    const slug = asTrimmedString(body.slug).toLowerCase();
+    if (!isValidSlug(slug) || slug.length > 30) return apiError("Subdomains use 3–30 lowercase letters, numbers or hyphens.", 400);
+    if (RESERVED_SLUGS.has(slug)) return apiError(`"${slug}" is reserved.`, 400);
+    const { data: taken } = await guard.supabase.from("schools").select("id").eq("slug", slug).neq("id", id).maybeSingle();
+    if (taken) return apiError(`Slug "${slug}" is already in use.`, 409);
+    patch.slug = slug;
+  }
+
+  // Student limit may never exceed the cap of the school's (new or current) plan; a null cap means unlimited.
+  if (typeof patch.student_limit === "number") {
+    let plan = patch.plan as string | undefined;
+    if (!plan) {
+      const { data: cur } = await guard.supabase.from("schools").select("plan").eq("id", id).maybeSingle();
+      if (!cur) return apiError("School not found.", 404);
+      plan = cur.plan as string;
+    }
+    const { data: cfg } = await guard.supabase.from("plan_configs").select("student_limit").eq("tier", plan).single();
+    if (cfg?.student_limit != null && patch.student_limit > cfg.student_limit) {
+      return apiError(`Student limit must be <= ${cfg.student_limit} for the ${plan} plan.`, 400);
+    }
+  }
+
+  const extra: { paymentMethod?: string; graceOverride?: { days: number; reason: string } | null } = {};
+  if (body.payment_method !== undefined) extra.paymentMethod = asTrimmedString(body.payment_method).slice(0, 80);
+  if (body.grace_override !== undefined) {
+    if (body.grace_override === null) extra.graceOverride = null;
+    else {
+      const g = body.grace_override as { days?: unknown; reason?: unknown };
+      const days = Number(g.days);
+      if (!Number.isInteger(days) || days < 1 || days > 30) return apiError("Grace days must be 1 to 30.", 400);
+      extra.graceOverride = { days, reason: asTrimmedString(g.reason).slice(0, 240) };
+    }
+  }
+  if (Object.keys(extra).length) {
+    const { data: exists } = await guard.supabase.from("schools").select("id").eq("id", id).maybeSingle();
+    if (!exists) return apiError("School not found.", 404);
+    const err = await saveSchoolExtra(id, extra);
+    if (err) return apiError(err, 500);
+    if (Object.keys(patch).length <= 1) return apiOk({ saved: true });
+  }
+
   if (Object.keys(patch).length <= 1) {
     return apiError("No valid fields provided to update.", 400);
   }
@@ -157,6 +220,7 @@ export async function POST(
   if (!guard.ok) return guard.response;
 
   const { id } = await context.params;
+  if (!UUID_RE.test(id)) return apiError("A valid school ID is required.", 400);
   const body = await parseJsonBody<{ action?: unknown }>(request);
   if (asTrimmedString(body?.action) !== "restore") {
     return apiError("Unsupported action. Expected { action: 'restore' }.", 400);
@@ -188,6 +252,7 @@ export async function DELETE(
   if (!guard.ok) return guard.response;
 
   const { id } = await context.params;
+  if (!UUID_RE.test(id)) return apiError("A valid school ID is required.", 400);
   const url = new URL(request.url);
   const permanent = url.searchParams.get("permanent") === "true";
 
@@ -219,11 +284,19 @@ export async function DELETE(
         400
       );
     }
+    // Collect the school's sign-in accounts first: deleting the school removes the profiles but not the auth users.
+    const admin = createSupabaseAdminClient();
+    const { data: members, error: memberErr } = await admin.from("profiles").select("id, role").eq("school_id", id);
+    if (memberErr) return apiError(memberErr.message, 500);
     const { error: delErr } = await guard.supabase
       .from("schools")
       .delete()
       .eq("id", id);
     if (delErr) return apiError(delErr.message, 500);
+    for (const m of members ?? []) {
+      if (m.role !== "superadmin") await admin.auth.admin.deleteUser(m.id);
+    }
+    await admin.from("platform_settings").delete().in("key", [`school_extra:${id}`, `ptms:${id}`]);
     return apiOk({ deleted: true, permanent: true });
   }
 

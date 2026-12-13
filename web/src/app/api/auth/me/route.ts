@@ -2,6 +2,48 @@ import { NextResponse } from "next/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
+/** Self-service profile update. Only name/phone/avatar are accepted — role/school/campus stay locked by DB triggers. */
+export async function PATCH(request: Request) {
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json({ ok: true, mode: "mock" });
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+  if (authError || !user) {
+    return NextResponse.json({ ok: false, error: "Unauthorized." }, { status: 401 });
+  }
+
+  const body = (await request.json().catch(() => null)) as
+    | { name?: unknown; phone?: unknown; avatarUrl?: unknown }
+    | null;
+  if (!body) return NextResponse.json({ ok: false, error: "Invalid JSON payload." }, { status: 400 });
+
+  const patch: Record<string, unknown> = {};
+  if (typeof body.name === "string" && body.name.trim()) patch.full_name = body.name.trim().slice(0, 120);
+  if (typeof body.phone === "string") patch.phone = body.phone.trim().slice(0, 40);
+  if (typeof body.avatarUrl === "string" || body.avatarUrl === null) {
+    patch.avatar_url = typeof body.avatarUrl === "string" ? body.avatarUrl.slice(0, 500) : null;
+  }
+  if (Object.keys(patch).length === 0) {
+    return NextResponse.json({ ok: false, error: "Nothing to update." }, { status: 400 });
+  }
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .update(patch)
+    .eq("id", user.id)
+    .select("id, full_name, phone, avatar_url")
+    .maybeSingle();
+
+  if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
+  if (!data) return NextResponse.json({ ok: false, error: "Profile not found." }, { status: 404 });
+  return NextResponse.json({ ok: true, profile: data });
+}
+
 export async function GET() {
   if (!isSupabaseConfigured()) {
     return NextResponse.json({

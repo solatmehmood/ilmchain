@@ -1,0 +1,64 @@
+/* Approved fixes over the locked design (user, 2026-12-12: web/issues screenshots).
+   Hand-written; loaded last by every portal layout. design.css stays a verbatim copy. */
+
+/* School / person column lines up instead of zig-zagging in a centred cell. */
+.table td.sc-school,
+.table td:has(> .person) { text-align: left !important; }
+.table td > .person { justify-content: flex-start !important; }
+.table:has(td.sc-school) th:first-child,
+.table:has(td:nth-child(1) > .person) th:nth-child(1),
+.table:has(td:nth-child(2) > .person) th:nth-child(2),
+.table:has(td:nth-child(3) > .person) th:nth-child(3) { text-align: left !important; }
+
+/* Plan badge and price no longer touch. */
+.plan-cell .sg-plan-badge { margin-right: 8px; }
+
+/* Feature tile icon sits level with its title and description. */
+.sg-ft-info { align-items: center; }
+
+/* "Peak High" / "Low" pill sits on the month line with room below. */
+.row-between .strong:has(> .pill) { display: flex; align-items: center; margin-bottom: 4px; }
+
+/* Laptop widths: tighter school tables so the row actions stay on screen. */
+@media (min-width: 901px) and (max-width: 1700px) {
+  .table:has(td.sc-school) th, .table:has(td.sc-school) td,
+  .table:has(.plan-cell) th, .table:has(.plan-cell) td { padding-left: 6px; padding-right: 6px; }
+  .plan-cell .sg-plan-badge { display: flex; width: max-content; margin: 0 auto 3px; }
+  .plan-cell .sg-plan-badge + span { white-space: nowrap; }
+  .table:has(.plan-cell) td.nw:not(.r) { white-space: normal; }
+  .table:has(.plan-cell) .cell-sub.dom-sub { font-size: 11px; }
+}
+
+/* Narrow laptops (1280, 1366): wrap inside cells so the row actions stay on screen. */
+@media (min-width: 901px) and (max-width: 1400px) {
+  .table:has(.plan-cell) th, .table:has(.plan-cell) td { padding-left: 4px; padding-right: 4px; font-size: 12px; white-space: normal; }
+  .table:has(.plan-cell) td:first-child { padding-left: 10px; max-width: 190px; }
+  .table:has(.plan-cell) .cell-sub.dom-sub { font-size: 10.5px; overflow-wrap: anywhere; }
+  .table:has(.plan-cell) .plan-cell .sg-plan-badge + span { white-space: normal; }
+  .table:has(.plan-cell) td:last-child > * { flex-wrap: wrap; justify-content: center; row-gap: 4px; }
+  .table:has(.plan-cell) td:last-child { max-width: 130px; }
+}
+
+/* Wide action tables (accountant defaulters): keep the last action on screen on laptops. */
+@media (min-width: 901px) and (max-width: 1700px) {
+  .table.sg-tight th, .table.sg-tight td { padding-left: 6px; padding-right: 6px; white-space: normal; }
+  .table.sg-tight td:last-child > .btn { margin: 2px 0; }
+  .table.sg-tight td:last-child { max-width: 200px; }
+  .table.sg-tight .btn { white-space: nowrap; }
+}
+
+/* Tab bars too wide for their box wrap onto more lines (lib/design/fit.ts sets data-wrap). */
+.segx[data-wrap] { display: flex; flex-wrap: wrap; max-width: 100%; }
+.segx[data-wrap] .segx-thumb { display: none; }
+.segx[data-wrap] button { flex: 1 0 auto; }
+.segx[data-wrap] button.on { background: var(--surface); box-shadow: 0 0 0 1px var(--border); }
+
+/* Tables that would scroll sideways on a laptop tighten up (lib/design/fit.ts sets data-tight). */
+.table[data-tight] th, .table[data-tight] td { padding-left: 6px; padding-right: 6px; }
+.table[data-tight] th { white-space: normal; }
+.table[data-tight="2"] th, .table[data-tight="2"] td { padding-left: 4px; padding-right: 4px; font-size: 12px; }
+.table[data-tight="2"] .nw { white-space: normal; }
+.table[data-tight="2"] .btn { padding-left: 8px; padding-right: 8px; white-space: nowrap; }
+
+/* A pill beside a name ("2 Siblings") keeps clear of the line under it. */
+.cell-title:has(> .pill), .strong:has(> .pill):has(+ .muted) { margin-bottom: 4px; }

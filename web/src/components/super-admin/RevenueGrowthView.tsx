@@ -51,7 +51,7 @@ export function RevenueGrowthView() {
   const priceOf = (tier: PlanTier) => plans.find((p) => p.tier === tier)?.monthlyFeePKR ?? 0;
 
   const d = useMemo(() => {
-    const allMonths = [...new Set(S.flatMap((x) => invoicesFor(x).map((i) => i.period)))].sort().slice(-4);
+    const allMonths = [...new Set(S.flatMap((x) => invoicesFor(x).map((i) => i.period)))].sort().slice(-6);
     const activeMonths =
       fRange === "latest" ? allMonths.slice(-1) : fRange === "prev" ? allMonths.slice(-2, -1) : allMonths;
     const filteredSchools = S.filter((x) => fPlan === "all" || x.plan === fPlan);
@@ -203,7 +203,7 @@ export function RevenueGrowthView() {
             onChange={(e) => setRange(e.target.value as Range)}
             aria-label="Filter time range"
           >
-            <option value="all">All Recent Months (4 mo)</option>
+            <option value="all">All Recent Months (6 mo)</option>
             <option value="latest">
               Latest Month ({d.allMonths.length ? monthLabel(d.allMonths[d.allMonths.length - 1]) : "Current"})
             </option>

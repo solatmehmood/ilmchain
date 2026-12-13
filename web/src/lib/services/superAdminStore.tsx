@@ -11,6 +11,7 @@ import React, {
 } from "react";
 import type {
   BillingState,
+  Campus,
   EnabledRoles,
   FeatureKey,
   LockoutMode,
@@ -23,13 +24,18 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { designToast } from "@/lib/design/toasts";
 import {
   apiCreateSchool,
+  apiFetchBillingRules,
   apiFetchPlans,
   apiFetchSchools,
   apiPatchPlan,
   apiPatchSchool,
+  apiSaveCampusFeatures,
   apiPermanentDelete,
   apiRestore,
+  apiSaveBillingRules,
+  apiSaveCampus,
   apiSoftDelete,
+  type SchoolOnboarding,
 } from "./superAdminApi";
 
 export interface PlanConfig {
@@ -238,7 +244,12 @@ interface SuperAdminContextValue {
   plans: PlanConfig[];
   deletedSchools: DeletedSchoolRecord[];
   billingRules: BillingRuleConfig;
+  /** Credentials of the school principal that was just created (shown once, then cleared). */
+  lastOnboarding: (SchoolOnboarding & { schoolName: string }) | null;
+  clearOnboarding: () => void;
   addSchool: (input: NewSchoolInput) => School;
+  /** Persist a campus add/rename through the API (falls back to local state in mock mode). */
+  saveCampus: (schoolId: string, campus: Campus, mode: "add" | "edit") => void;
   editSchool: (
     schoolId: string,
     patch: Partial<School>
@@ -268,18 +279,27 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
     useState<DeletedSchoolRecord[]>(INITIAL_DELETED);
   const [billingRules, setBillingRules] =
     useState<BillingRuleConfig>(INITIAL_BILLING_RULES);
+  const [lastOnboarding, setLastOnboarding] =
+    useState<(SchoolOnboarding & { schoolName: string }) | null>(null);
 
   const backend = isSupabaseConfigured();
 
   // Supabase mode: the database is the source of truth. Reload everything from the API (also used to roll back a failed write).
   const syncFromDb = useCallback(async () => {
     try {
-      const [{ schools, deleted }, dbPlans] = await Promise.all([apiFetchSchools(), apiFetchPlans()]);
+      const [{ schools, deleted }, dbPlans, dbRules] = await Promise.all([
+        apiFetchSchools(),
+        apiFetchPlans(),
+        apiFetchBillingRules().catch(() => null),
+      ]);
       schoolsRef.current = schools;
       deletedRef.current = deleted;
       setLocalSchools(schools);
       setDeletedSchools(deleted);
       if (dbPlans.length > 0) setPlans(dbPlans);
+      if (dbRules && Object.keys(dbRules).length > 0) {
+        setBillingRules((prev) => ({ ...prev, ...dbRules }));
+      }
     } catch (err) {
       designToast(err instanceof Error ? err.message : "Could not load data from the server.", "error");
     }
@@ -335,6 +355,8 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
   schoolsRef.current = localSchools;
   const deletedRef = useRef(deletedSchools);
   deletedRef.current = deletedSchools;
+  const billingRulesRef = useRef(billingRules);
+  billingRulesRef.current = billingRules;
 
   const persistSchools = useCallback((next: School[]) => {
     schoolsRef.current = next;
@@ -430,7 +452,8 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
         : created;
       persistSchools([full, ...schoolsRef.current]);
       writeThrough(async () => {
-        await apiCreateSchool(input, full);
+        const onboarding = await apiCreateSchool(input, full);
+        if (onboarding) setLastOnboarding({ ...onboarding, schoolName: full.name });
         await syncFromDb();
       });
       return full;
@@ -456,6 +479,26 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
       }
     },
     [localSchools, persistSchools, updateSchoolState, writeThrough]
+  );
+
+  /** Campus add/rename: optimistic local update, then the API write + re-sync (so DB ids replace temp ids). */
+  const saveCampus = useCallback(
+    (schoolId: string, campus: Campus, mode: "add" | "edit") => {
+      const school = schoolsRef.current.find((s) => s.id === schoolId);
+      if (!school) return;
+      const campuses =
+        mode === "add"
+          ? [...school.campuses, campus]
+          : school.campuses.map((c) =>
+              c.id === campus.id ? { ...c, name: campus.name, city: campus.city, headName: campus.headName } : c
+            );
+      persistSchools(schoolsRef.current.map((s) => (s.id === schoolId ? { ...s, campuses } : s)));
+      writeThrough(async () => {
+        await apiSaveCampus(schoolId, campus, mode);
+        await syncFromDb();
+      });
+    },
+    [persistSchools, syncFromDb, writeThrough]
   );
 
   const softDeleteSchool = useCallback(
@@ -531,8 +574,10 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
         };
       });
       persistSchools(next);
+      const campus = next.find((s) => s.id === schoolId)?.campuses.find((c) => c.id === campusId);
+      if (campus) writeThrough(() => apiSaveCampusFeatures(schoolId, campusId, campus.features));
     },
-    [localSchools, persistSchools]
+    [localSchools, persistSchools, writeThrough]
   );
 
   const updatePlanConfig = useCallback(
@@ -553,17 +598,18 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
 
   const updateBillingRules = useCallback(
     (patch: Partial<BillingRuleConfig>) => {
-      setBillingRules((prev) => {
-        const next = { ...prev, ...patch };
-        try {
-          window.localStorage.setItem(SA_RULES_KEY, JSON.stringify(next));
-        } catch {
-          // Ignore storage errors
-        }
-        return next;
-      });
+      const next = { ...billingRulesRef.current, ...patch };
+      billingRulesRef.current = next;
+      setBillingRules(next);
+      try {
+        window.localStorage.setItem(SA_RULES_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      // Platform policy must reach the server, not just this browser.
+      writeThrough(() => apiSaveBillingRules(next));
     },
-    []
+    [writeThrough]
   );
 
   const value = useMemo<SuperAdminContextValue>(
@@ -572,7 +618,10 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
       plans,
       deletedSchools,
       billingRules,
+      lastOnboarding,
+      clearOnboarding: () => setLastOnboarding(null),
       addSchool,
+      saveCampus,
       editSchool,
       softDeleteSchool,
       restoreSchool,
@@ -587,10 +636,12 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
       billingRules,
       deletedSchools,
       editSchool,
+      lastOnboarding,
       localSchools,
       permanentlyDeleteSchool,
       plans,
       restoreSchool,
+      saveCampus,
       softDeleteSchool,
       toggleSchoolFeature,
       toggleCampusFeature,

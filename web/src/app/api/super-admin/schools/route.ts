@@ -9,6 +9,8 @@ import {
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { RESERVED_SLUGS, readSchoolExtras, saveSchoolExtra } from "@/lib/supabase/schoolExtras";
+import { sendEmailAndLog } from "@/lib/services/notifyEmail";
 import { MOCK_SCHOOLS } from "@/lib/services/mockData";
 
 const ALLOWED_PLANS = new Set(["Starter", "Growth", "Enterprise"]);
@@ -51,7 +53,7 @@ export async function GET(request: Request) {
 
   let query = guard.supabase
     .from("schools")
-    .select(`${SCHOOL_SAFE_COLUMNS}, campuses(id, slug, name, city, head_name)`)
+    .select(`${SCHOOL_SAFE_COLUMNS}, campuses(id, slug, name, city, head_name, features), students(count), profiles(count)`)
     .order("created_at", { ascending: false });
 
   query = includeDeleted
@@ -77,7 +79,8 @@ export async function GET(request: Request) {
       )
     : data ?? [];
 
-  return apiOk({ mode: "supabase", schools: filtered });
+  const extras = await readSchoolExtras(filtered.map((s) => s.id));
+  return apiOk({ mode: "supabase", schools: filtered.map((s) => ({ ...s, extra: extras.get(s.id) ?? null })) });
 }
 
 interface CreateSchoolPayload {
@@ -93,7 +96,27 @@ interface CreateSchoolPayload {
   campusCount?: unknown;
   campusNames?: unknown;
   assistantName?: unknown;
+  enabledRoles?: unknown;
+  features?: unknown;
+  paymentMethod?: unknown;
 }
+
+const DEFAULT_FEATURES: Record<string, boolean> = {
+  campuses: false,
+  students: true,
+  siblings: true,
+  attendance: true,
+  online: true,
+  diary: true,
+  testsched: true,
+  testreports: true,
+  exams: true,
+  fees: true,
+  expenses: true,
+  ptm: true,
+  complaints: true,
+  guides: true,
+};
 
 export async function POST(request: Request) {
   const guard = await requireApiAuth({
@@ -116,6 +139,29 @@ export async function POST(request: Request) {
   const campusCount = Number(body.campusCount ?? 1);
   const assistantName = asTrimmedString(body.assistantName) || "SkolBuddy";
 
+  // Roles chosen in the Add School drawer must be persisted; admin/teacher are mandatory and the
+  // provisioned principal signs in as `group`, so that role is always enabled for the account to work.
+  const rolesInput =
+    body.enabledRoles && typeof body.enabledRoles === "object"
+      ? (body.enabledRoles as Record<string, unknown>)
+      : {};
+  const enabledRoles = {
+    group: true,
+    admin: true,
+    teacher: true,
+    accountant: rolesInput.accountant !== false,
+    parent: rolesInput.parent !== false,
+  };
+
+  const featuresInput: Record<string, unknown> =
+    body.features && typeof body.features === "object"
+      ? Object.fromEntries(
+          Object.entries(body.features as Record<string, unknown>).filter(([, v]) => typeof v === "boolean")
+        )
+      : {};
+  if (campusCount > 1) featuresInput.campuses = true;
+  const features = { ...DEFAULT_FEATURES, ...featuresInput };
+
   if (!name || !city) {
     return apiError("School name and city are required.", 400);
   }
@@ -124,6 +170,9 @@ export async function POST(request: Request) {
       "School slug must be 3–48 lowercase alphanumeric characters or hyphens.",
       400
     );
+  }
+  if (RESERVED_SLUGS.has(slug)) {
+    return apiError(`"${slug}" is reserved.`, 400);
   }
   if (!isValidEmail(principalEmail)) {
     return apiError("A valid Principal Email is required.", 400);
@@ -194,6 +243,8 @@ export async function POST(request: Request) {
       monthly_fee_pkr: planCfg.monthly_fee_pkr,
       assistant_name: assistantName.slice(0, 40),
       trial_ends_at: trialEndsAt,
+      enabled_roles: enabledRoles,
+      features,
     })
     .select(SCHOOL_SAFE_COLUMNS)
     .single();
@@ -295,14 +346,36 @@ export async function POST(request: Request) {
     return apiError(`Principal profile creation failed: ${profileErr.message}`, 500);
   }
 
+  const paymentMethod = asTrimmedString(body.paymentMethod).slice(0, 80);
+  if (paymentMethod) await saveSchoolExtra(school.id, { paymentMethod });
+
+  const loginUrl = `${process.env.NEXT_PUBLIC_APP_URL || "https://ilmchain.com"}/${slug}/login`;
+  // Email the credentials (best effort) and return the true delivery status; the password is also
+  // shown once to the Super Admin as the fallback.
+  const emailStatus = await sendEmailAndLog({
+    to: principalEmail,
+    eventType: "credentials",
+    schoolId: school.id,
+    schoolName: name,
+    payload: {
+      recipientName: principalName,
+      roleLabel: "Executive Principal",
+      loginUrl,
+      email: principalEmail,
+      tempPassword,
+    },
+  });
+
   return apiOk(
     {
       school,
       campuses: createdCampuses ?? [],
       onboarding: {
-        loginUrl: `${process.env.NEXT_PUBLIC_APP_URL || "https://ilmchain.com"}/${slug}/login`,
+        loginUrl,
         principalEmail,
+        tempPassword,
         mustChangePassword: true,
+        emailStatus,
       },
     },
     201

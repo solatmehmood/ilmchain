@@ -79,12 +79,12 @@ Demo "today": `DEMO_TODAY` (`lib/services/authService.ts`, 2026-12-08) drives da
 
 ## Account Settings (`SuperAdminAccountView.tsx`)
 - Profile: upload/remove picture (compressed), name, phone, email (read-only) → **Save Changes** (`updateProfileSelf`).
-- App-only Change Password card (mock; needed for `?forcePasswordChange=1`).
+- App-only Change Password card (`design/ChangePasswordCard.tsx`). Supabase mode verifies the current password and really changes it; mock mode is toast-only.
 
 ## Known gaps / decisions
-- Mock data + mock auth; APIs `/api/super-admin/*` exist but are not called by the UI.
+- Default is mock. With `NEXT_PUBLIC_BACKEND=supabase` the UI calls `/api/super-admin/*`. SA-R0..R10 fixed 2026-12-13 (`docs/qa-report.md`): password change via `design/ChangePasswordCard.tsx`; payment method and grace exceptions in `platform_settings` key `school_extra:<id>` (`lib/supabase/schoolExtras.ts`); guide videos in private bucket `video-guides` (mp4/webm, 50MB) via `api/super-admin/guides/upload`; campus feature overrides persisted; student count read-only. In Supabase mode these stay local despite a success toast: grace Exceptions, Edit details (subdomain, admin email, country, payment method), campus feature overrides, uploaded guide video, Change Password.
 - "Parent Portal" (design) vs "Students & Admissions" (app `students` key) — awaiting user decision.
-- CSV downloads zipped (policy) vs design plain CSV. No favicon.
+- CSV downloads zipped (policy) vs design plain CSV.
 
 ## Troubleshooting map
 | Symptom | Look at |

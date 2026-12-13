@@ -10,6 +10,7 @@ import { compressImageFile } from "@/lib/utils/imageCompression";
 import { Icon } from "@/components/design/Icon";
 import { PageHead } from "@/components/design/kit";
 import { initials } from "@/lib/design/markup";
+import { ChangePasswordCard } from "@/components/design/ChangePasswordCard";
 
 export function SuperAdminAccountView() {
   const router = useRouter();
@@ -19,9 +20,6 @@ export function SuperAdminAccountView() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [avatar, setAvatar] = useState<string | undefined>();
-  const [cur, setCur] = useState("");
-  const [next, setNext] = useState("");
-  const [conf, setConf] = useState("");
   const [forcePw, setForcePw] = useState(false);
 
   useEffect(() => {
@@ -57,17 +55,6 @@ export function SuperAdminAccountView() {
     }
     updateProfileSelf({ name: name.trim(), phone: phone.trim(), avatarUrl: avatar });
     toast("Profile updated.", "ok", "Your name, phone and picture are saved.");
-  };
-
-  const savePw = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!cur.trim() || !next.trim()) return toast("Please fill in your current and new password.", "error");
-    if (next.trim().length < 8) return toast("New password must be at least 8 characters.", "error");
-    if (next !== conf) return toast("New password and confirmation do not match.", "error");
-    setCur("");
-    setNext("");
-    setConf("");
-    toast("Password updated.", "ok");
   };
 
   return (
@@ -165,41 +152,7 @@ export function SuperAdminAccountView() {
           </div>
         </div>
       </div>
-      {/* App-only: required by the middleware's forced password change (?forcePasswordChange=1). */}
-      <div className="card mt" style={{ maxWidth: 640 }}>
-        <div className="card-head">
-          <div>
-            <h3>
-              <span className="h-ic t-amber">
-                <Icon name="lock" size={15} />
-              </span>
-              Change Password
-            </h3>
-            <p>{forcePw ? "Set a new password to continue using Ilmchain" : "Use at least 8 characters"}</p>
-          </div>
-        </div>
-        <form className="card-body" onSubmit={savePw} noValidate>
-          <div className="sg-field">
-            <label htmlFor="sg-pw-cur">Current Password</label>
-            <input className="sg-input" id="sg-pw-cur" type="password" value={cur} onChange={(e) => setCur(e.target.value)} />
-          </div>
-          <div className="sg-grid-2" style={{ marginBottom: 18 }}>
-            <div className="sg-field" style={{ margin: 0 }}>
-              <label htmlFor="sg-pw-new">New Password</label>
-              <input className="sg-input" id="sg-pw-new" type="password" value={next} onChange={(e) => setNext(e.target.value)} />
-            </div>
-            <div className="sg-field" style={{ margin: 0 }}>
-              <label htmlFor="sg-pw-conf">Confirm New Password</label>
-              <input className="sg-input" id="sg-pw-conf" type="password" value={conf} onChange={(e) => setConf(e.target.value)} />
-            </div>
-          </div>
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-            <button type="submit" className="btn btn-primary">
-              Update Password
-            </button>
-          </div>
-        </form>
-      </div>
+      <ChangePasswordCard forced={forcePw} homeHref="/super-admin" standalone />
     </>
   );
 }

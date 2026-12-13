@@ -1,6 +1,20 @@
-import type { FeatureKey, PlanTier, School } from "@/lib/types/domain";
+import type { Campus, FeatureKey, PlanTier, School } from "@/lib/types/domain";
 import { fromDbId, toDbId } from "@/lib/supabase/idMap";
-import type { DeletedSchoolRecord, NewSchoolInput, PlanConfig } from "./superAdminStore";
+import type { BillingRuleConfig, DeletedSchoolRecord, NewSchoolInput, PlanConfig } from "./superAdminStore";
+
+export interface EmailDelivery {
+  status: "sent" | "queued" | "failed";
+  provider: string;
+  error?: string;
+}
+
+export interface SchoolOnboarding {
+  loginUrl: string;
+  principalEmail: string;
+  tempPassword: string;
+  mustChangePassword: boolean;
+  emailStatus?: EmailDelivery | null;
+}
 
 /** Thin client for /api/super-admin/*. Used by superAdminStore only when the Supabase backend flag is on. */
 
@@ -17,13 +31,16 @@ async function call(method: string, url: string, body?: unknown): Promise<ApiOk>
   return json;
 }
 
-interface DbCampus { id: string; slug: string; name: string; city: string; head_name: string }
+interface DbCampus { id: string; slug: string; name: string; city: string; head_name: string; features?: Campus["features"] | null }
+interface DbCount { count: number }
 interface DbSchool {
   id: string; slug: string; name: string; city: string; country: string; principal_email: string; plan: PlanTier;
   monthly_fee_pkr: number; student_limit: number | null; status: School["status"]; lockout_mode: School["lockoutMode"];
   accent_color: string; logo_url: string | null; assistant_name: string; enabled_roles: School["enabledRoles"];
   features: School["features"]; next_invoice_date: string; trial_ends_at: string | null; deleted_at: string | null;
   delete_reason: string | null; created_at: string; campuses?: DbCampus[];
+  students?: DbCount[]; profiles?: DbCount[];
+  extra?: { paymentMethod?: string; graceOverride?: School["graceOverride"] | null } | null;
 }
 
 export function dbSchoolToSchool(r: DbSchool): School {
@@ -48,7 +65,7 @@ export function dbSchoolToSchool(r: DbSchool): School {
     createdAt: r.created_at.slice(0, 10),
     nextInvoiceDate: r.next_invoice_date,
     trialEndsAt: r.trial_ends_at ?? undefined,
-    studentsCount: 0,
+    studentsCount: r.students?.[0]?.count ?? 0,
     campuses: (r.campuses ?? [])
       .slice()
       .sort((a, b) => a.slug.localeCompare(b.slug, undefined, { numeric: true }))
@@ -61,8 +78,10 @@ export function dbSchoolToSchool(r: DbSchool): School {
         headName: c.head_name,
         studentsCount: 0,
         staffCount: 0,
-        features: {},
+        features: c.features ?? {},
       })),
+    paymentMethod: r.extra?.paymentMethod,
+    graceOverride: r.extra?.graceOverride ?? undefined,
   };
 }
 
@@ -97,27 +116,74 @@ export async function apiFetchPlans(): Promise<PlanConfig[]> {
   }));
 }
 
-export async function apiCreateSchool(input: NewSchoolInput, school: School): Promise<void> {
+export async function apiCreateSchool(input: NewSchoolInput, school: School): Promise<SchoolOnboarding | null> {
   const campuses = school.campuses;
-  await call("POST", "/api/super-admin/schools", {
+  const j = await call("POST", "/api/super-admin/schools", {
     name: input.name,
     slug: school.slug,
     city: school.city,
     country: school.country,
     plan: input.plan,
-    status: input.startTrial ? "Trial" : "Active",
+    status: school.status,
+    paymentMethod: school.paymentMethod,
     principalEmail: input.principalEmail,
     studentLimit: school.studentLimit ?? undefined,
     campusCount: Math.max(1, campuses.length),
     campusNames: campuses.map((c) => c.name),
     assistantName: school.assistantName,
+    enabledRoles: input.enabledRoles,
+    features: school.features,
   });
+  const onboarding = j.onboarding as SchoolOnboarding | undefined;
+  return onboarding ?? null;
+}
+
+/** Create or rename a campus. The DB stores slug/name/city/head; the form's email/phone/status stay local. */
+export async function apiSaveCampus(
+  schoolId: string,
+  campus: Pick<Campus, "id" | "slug" | "name" | "city" | "headName">,
+  mode: "add" | "edit"
+): Promise<void> {
+  if (mode === "add") {
+    await call("POST", `/api/super-admin/schools/${toDbId(schoolId)}/campuses`, {
+      slug: campus.slug,
+      name: campus.name,
+      city: campus.city,
+      headName: campus.headName,
+    });
+    return;
+  }
+  await call("PATCH", `/api/super-admin/schools/${toDbId(schoolId)}/campuses`, {
+    campusId: toDbId(campus.id),
+    name: campus.name,
+    city: campus.city,
+    headName: campus.headName,
+  });
+}
+
+export async function apiSaveCampusFeatures(schoolId: string, campusId: string, features: Campus["features"]): Promise<void> {
+  await call("PATCH", `/api/super-admin/schools/${toDbId(schoolId)}/campuses`, { campusId: toDbId(campusId), features });
+}
+
+export async function apiFetchBillingRules(): Promise<Partial<BillingRuleConfig> | null> {
+  const j = await call("GET", "/api/super-admin/billing-rules");
+  return (j.rules as Partial<BillingRuleConfig> | null) ?? null;
+}
+
+export async function apiSaveBillingRules(rules: BillingRuleConfig): Promise<void> {
+  await call("PATCH", "/api/super-admin/billing-rules", { rules });
 }
 
 export async function apiPatchSchool(id: string, patch: Partial<School>): Promise<void> {
   const body: Record<string, unknown> = {};
   if (patch.name !== undefined) body.name = patch.name;
   if (patch.city !== undefined) body.city = patch.city;
+  if (patch.slug !== undefined) body.slug = patch.slug;
+  if (patch.country !== undefined) body.country = patch.country;
+  if (patch.principalEmail !== undefined) body.principal_email = patch.principalEmail;
+  if (patch.paymentMethod !== undefined) body.payment_method = patch.paymentMethod;
+  // "in": removing an exception sends graceOverride: undefined, which must reach the server as null.
+  if ("graceOverride" in patch) body.grace_override = patch.graceOverride ?? null;
   if (patch.plan !== undefined) body.plan = patch.plan;
   if (patch.status !== undefined) body.status = patch.status;
   if (patch.studentLimit !== undefined) body.student_limit = patch.studentLimit;

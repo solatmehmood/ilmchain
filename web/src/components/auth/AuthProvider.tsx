@@ -44,7 +44,7 @@ interface AuthContextValue {
     name: string;
     phone: string;
     avatarUrl?: string;
-  }) => void;
+  }) => Promise<void>;
   updateSchoolState: (
     schoolId: string,
     patch: {
@@ -195,12 +195,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Self-service Profile update: strictly keeps role, school_id, campus_id immutable
   const updateProfileSelf = useCallback(
-    (patch: { name: string; phone: string; avatarUrl?: string }) => {
+    async (patch: { name: string; phone: string; avatarUrl?: string }) => {
       if (!session) return;
+      const cleanName = patch.name.trim() || session.user.name;
+      const cleanPhone = patch.phone.trim() || session.user.phone;
+      if (isSupabaseConfigured()) {
+        try {
+          const res = await fetch("/api/auth/me", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: cleanName,
+              phone: cleanPhone,
+              ...("avatarUrl" in patch ? { avatarUrl: patch.avatarUrl ?? null } : {}),
+            }),
+          });
+          const json = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+          if (!res.ok || json?.ok !== true) {
+            toast(json?.error ?? "Could not save your profile.", "error");
+            return;
+          }
+        } catch {
+          toast("Could not save your profile.", "error");
+          return;
+        }
+      }
       const safeUser: UserProfile = {
         ...session.user,
-        name: patch.name.trim() || session.user.name,
-        phone: patch.phone.trim() || session.user.phone,
+        name: cleanName,
+        phone: cleanPhone,
         avatarUrl: patch.avatarUrl ?? session.user.avatarUrl,
         role: session.user.role,
         school_id: session.user.school_id,
