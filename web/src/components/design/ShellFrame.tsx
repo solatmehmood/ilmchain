@@ -9,6 +9,7 @@
  */
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { NavItem } from "@/lib/config/navigation";
 import { ROLE_HOME_ROUTE, DEMO_TODAY } from "@/lib/services/authService";
@@ -17,6 +18,7 @@ import { Icon } from "@/components/design/Icon";
 import { BRAND_MARK_SVG, BRAND_NAME, avatarTone, dateChipLabel } from "@/lib/design/markup";
 import { installChartTips } from "@/lib/design/charts";
 import { installFitPass } from "@/lib/design/fit";
+import { installGlobalTablePagination } from "@/components/design/TablePagination";
 import { designToast, layoutToasts } from "@/lib/design/toasts";
 import { setDesignToastSink } from "@/components/ui/ToastProvider";
 import type { Role } from "@/lib/types/domain";
@@ -169,6 +171,13 @@ export function ShellFrame({
     return () => clearTimeout(t);
   }, [pathname, hydrated]);
 
+  // Global table pagination (20 records/page across all roles when > 20 rows).
+  useEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
+    return installGlobalTablePagination(el);
+  }, [pathname, hydrated]);
+
   // Body classes are owned by this shell while mounted.
   useEffect(() => {
     return () => {
@@ -205,10 +214,6 @@ export function ShellFrame({
   const closeSidebar = useCallback(() => document.body.classList.remove("side-open"), []);
 
   const activePage = pages.find(isActive);
-  const go = (p: NavItem) => {
-    if (onNav) onNav(p);
-    router.push(p.href);
-  };
 
   // Sliding active indicator (design placeNavInd()).
   const navListRef = useRef<HTMLDivElement | null>(null);
@@ -482,12 +487,14 @@ export function ShellFrame({
               return (
                 <React.Fragment key={p.id}>
                 {grp}
-                <button
+                <Link
+                  href={p.href}
+                  prefetch={true}
                   className={`nav-item ${isActive(p) ? "on" : ""}`}
                   title={p.label}
                   onClick={() => {
                     closeSidebar();
-                    go(p);
+                    if (onNav) onNav(p);
                   }}
                 >
                   <span className={`nav-tile tn-${tn % 6}`}>
@@ -495,7 +502,7 @@ export function ShellFrame({
                   </span>
                   <span className="nav-t">{p.label}</span>
                   {c ? <span className={`nav-count ${tone}`}>{c}</span> : null}
-                </button>
+                </Link>
                 </React.Fragment>
               );
             })}
@@ -521,18 +528,22 @@ export function ShellFrame({
           const on = activePage?.id === p.id;
           const [c, tone] = navCount[p.id] ?? [0, ""];
           return (
-            <button
+            <Link
               key={p.id}
+              href={p.href}
+              prefetch={true}
               className={`bn-it ${on ? "on" : ""}`}
-              aria-current={on ? "page" : "false"}
-              onClick={() => go(p)}
+              aria-current={on ? "page" : undefined}
+              onClick={() => {
+                if (onNav) onNav(p);
+              }}
             >
               <span className="bn-ic">
                 <Icon name={p.icon} size={20} />
                 {c ? <i className={`bn-dot ${tone}`} /> : null}
               </span>
               <span className="bn-l">{p_short(p.label) ?? p.label}</span>
-            </button>
+            </Link>
           );
         })}
         <button className={`bn-it ${inBar ? "" : "on"}`} onClick={toggleSidebar} aria-label="All pages">

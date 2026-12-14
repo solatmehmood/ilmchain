@@ -4,6 +4,7 @@
 
 import React from "react";
 import { Icon } from "@/components/design/Icon";
+import { SearchSelect } from "@/components/design/SearchSelect";
 import { Tween } from "@/components/design/kit";
 import { addDays, daysBetween } from "@/lib/design/charts";
 import { AdExportBtn, AdHead, AdStat, StatClick, WEEKDAY, dlCSV, fshort } from "@/components/admin/adKit";
@@ -17,11 +18,11 @@ const dow = (iso: string) => new Date(`${iso}T00:00:00`).getDay();
 const OPTS = ["Upcoming", "Completed", "Cancelled"] as const;
 
 export function PtmView() {
-  const { open, ui: U, setUi, ext, setExt, guard, locked } = useAdminUi();
+  const { open, ui: U, setUi, guard, locked } = useAdminUi();
   const v = useAdminView();
   const { today, students } = v;
   const ui = { ptmSt: U.ptmSt || "all", ptmCls: U.ptmCls || "all", ptmQ: U.ptmQ || "" };
-  const S = ext.ptms;
+  const S = v.ptms;
   const kidsOf = (p: AdPtm) => p.sids.map((id) => students.find((s) => s.id === id)).filter((s): s is NonNullable<typeof s> => !!s);
   const needs = (p: AdPtm) => p.status === "Upcoming" && p.date < today;
   const up = S.filter((p) => p.status === "Upcoming" && p.date >= today).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
@@ -43,7 +44,8 @@ export function PtmView() {
   const famCount = (fid: string | undefined, ks: ReturnType<typeof kidsOf>) => (fid ? ks.filter((x) => x.familyId === fid).length : 0);
   const setStatus = (id: string, st: AdPtm["status"]) => {
     if (!guard()) return;
-    setExt((e) => ({ ...e, ptms: e.ptms.map((p) => (p.id === id ? { ...p, status: st } : p)) }));
+    const row = S.find((p) => p.id === id);
+    if (row) v.savePtm({ ...row, status: st });
   };
   const exportAll = () =>
     dlCSV("parent-meetings.csv", [
@@ -136,18 +138,17 @@ export function PtmView() {
               </button>
             ))}
           </div>
-          <select name="cls" value={ui.ptmCls} onChange={(e) => setUi({ ptmCls: e.target.value })} aria-label="Filter by class">
-            <option value="all">All classes</option>
-            <option value="All classes">Whole-school PTMs</option>
-            {v.classLabels.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+          <SearchSelect
+            name="cls"
+            compact
+            opts={[["all", "All classes"], ["All classes", "Whole-school PTMs"], ...v.classLabels]}
+            value={ui.ptmCls}
+            onChange={(val) => setUi({ ptmCls: val })}
+            aria-label="Filter by class"
+          />
           <div className="search">
             <Icon name="search" size={15} />
-            <input type="search" placeholder="Search student, teacher or agenda" value={ui.ptmQ} onChange={(e) => setUi({ ptmQ: e.target.value })} aria-label="Search meetings" />
+            <input type="search" placeholder="Search meetings…" value={ui.ptmQ} onChange={(e) => setUi({ ptmQ: e.target.value })} aria-label="Search meetings" />
           </div>
           <span className="grow" />
           <span className="sm muted" id="ptm-count">
@@ -211,10 +212,17 @@ export function PtmView() {
                       </td>
                       <td className="nw">
                         {p.mode === "Online" ? (
-                          <a className="ptm-link" href={p.link} target="_blank" rel="noopener">
-                            <Icon name="video" size={13} />
-                            Online · join link
-                          </a>
+                          /^https?:\/\//i.test(p.link) ? (
+                            <a className="ptm-link" href={p.link} target="_blank" rel="noopener noreferrer">
+                              <Icon name="video" size={13} />
+                              Online · join link
+                            </a>
+                          ) : (
+                            <span className="ptm-venue muted">
+                              <Icon name="video" size={13} />
+                              Online · no valid link
+                            </span>
+                          )
                         ) : (
                           <span className="ptm-venue">
                             <Icon name="pin" size={13} />
@@ -231,11 +239,15 @@ export function PtmView() {
                         ) : null}
                       </td>
                       <td className="nw">
-                        <select className={`st-sel s-${p.status.toLowerCase()}`} value={p.status} onChange={(e) => setStatus(p.id, e.target.value as AdPtm["status"])} aria-label={`Status of ${p.id}`} disabled={locked}>
-                          {OPTS.map((o) => (
-                            <option key={o}>{o}</option>
-                          ))}
-                        </select>
+                        <SearchSelect
+                          compact
+                          className={`st-sel s-${p.status.toLowerCase()}`}
+                          opts={[...OPTS]}
+                          value={p.status}
+                          onChange={(val) => setStatus(p.id, val as AdPtm["status"])}
+                          aria-label={`Status of ${p.id}`}
+                          disabled={locked}
+                        />
                         {needs(p) ? <div className="cell-sub warn-tx">Date passed — update</div> : null}
                       </td>
                       <td className="r">

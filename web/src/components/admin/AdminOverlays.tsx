@@ -9,17 +9,20 @@
  */
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { DesignDrawer, DesignModal, Field, FormError } from "@/components/design/kit";
+import { DesignDrawer, DesignModal, Field, FormError, ModalAsDrawerContext } from "@/components/design/kit";
+import { ConfirmPopup } from "@/components/design/ConfirmPopup";
 import { Icon } from "@/components/design/Icon";
+import { SearchSelect } from "@/components/design/SearchSelect";
 import { designToast } from "@/lib/design/toasts";
 import { compressImageFile } from "@/lib/utils/imageCompression";
-import { addDays, fdate, monthLabel } from "@/lib/design/charts";
+import { addDays, fdate, minTodayIso, monthLabel } from "@/lib/design/charts";
 import { crestSVG } from "@/lib/design/markup";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useAdminUi, useAdminView, type AdOverlay, type AdPtm } from "@/components/admin/adminUi";
 import { AdRoleBadge, Person, WEEKDAY, amp, dlCSV, money } from "@/components/admin/adKit";
 import { cTotal } from "@/components/admin/AdminOverview";
 import { cBal, cStatus } from "@/components/admin/StudentsAdmissionsView";
+import { ImportStudentsModal } from "@/components/admin/ImportStudentsModal";
 import { CAT_IC, CAPEX_CATS } from "@/components/admin/ExpensesAssetsView";
 import { TEST_KINDS, useTests } from "@/components/admin/TestScheduleView";
 import { OcBadge, PlatIc } from "@/components/admin/OnlineClassesView";
@@ -53,18 +56,40 @@ export function FI({ label, req, cls, hint, ...p }: InpProps & { label: React.Re
     </Field>
   );
 }
-export function Sel({ name, opts, value, onChange, ...rest }: { name?: string; opts: Array<string | [string, string]>; value: string; onChange: (v: string) => void } & Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "onChange" | "value">) {
+export function Sel({
+  name,
+  id,
+  opts,
+  value,
+  onChange,
+  disabled,
+  className,
+  style,
+  "aria-label": ariaLabel,
+}: {
+  name?: string;
+  id?: string;
+  opts: Array<string | [string, string]>;
+  value: string;
+  onChange: (v: string) => void;
+  disabled?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
+  "aria-label"?: string;
+}) {
   return (
-    <select name={name} value={value} onChange={(e) => onChange(e.target.value)} {...rest}>
-      {opts.map((o) => {
-        const [v, l] = Array.isArray(o) ? o : [o, o];
-        return (
-          <option key={v} value={v}>
-            {amp(l)}
-          </option>
-        );
-      })}
-    </select>
+    <SearchSelect
+      name={name}
+      id={id}
+      opts={opts}
+      value={value}
+      onChange={onChange}
+      disabled={disabled}
+      className={className}
+      style={style}
+      aria-label={ariaLabel}
+      formatLabel={amp}
+    />
   );
 }
 export function FSeg({ name, opts, cur, onPick, labels }: { name: string; opts: string[]; cur: string; onPick: (v: string) => void; labels?: Record<string, string> }) {
@@ -104,7 +129,7 @@ function useTracked<T>(init: T): [T, React.Dispatch<React.SetStateAction<T>>, bo
 
 /* ======================================================================== */
 
-export function AdminOverlayHost() {
+function AdminOverlaySwitch() {
   const { overlay, close } = useAdminUi();
   const [last, setLast] = useState<AdOverlay>(null);
   useEffect(() => {
@@ -119,6 +144,8 @@ export function AdminOverlayHost() {
       return <StudentDrawer key={JSON.stringify(o)} id={o.id} {...p} />;
     case "add-student":
       return <StudentForm key={k} {...p} />;
+    case "import-students":
+      return <ImportStudentsModal key={k} {...p} />;
     case "add-staff":
       return <StaffForm key={k} {...p} />;
     case "edit-staff":
@@ -129,6 +156,8 @@ export function AdminOverlayHost() {
       return <ClassForm key={k} {...p} />;
     case "edit-class":
       return <ClassForm key={k} id={o.id} {...p} />;
+    case "del-class":
+      return <DelClass key={k} id={o.id} {...p} />;
     case "edit-fee":
       return <FeeForm key={k} id={o.id} {...p} />;
     case "rules":
@@ -308,7 +337,7 @@ function StudentDrawer({ id, open, onClose }: OP & { id: string }) {
               <Icon name="flag" size={13} />
               Admitted
             </dt>
-            <dd>{s.admittedMonth ? monthLabel(s.admittedMonth) : "—"}</dd>
+            <dd>{s.admittedOn ? fdate(s.admittedOn) : s.admittedMonth ? monthLabel(s.admittedMonth) : "—"}</dd>
             <dt>
               <Icon name="pin" size={13} />
               Address
@@ -328,17 +357,24 @@ function StudentDrawer({ id, open, onClose }: OP & { id: string }) {
             <div>
               <div className="cell-title">{s.guardianName}</div>
               <div className="cell-sub">Guardian · {s.guardianPhone}</div>
-              <div className="cell-sub">—</div>
+              <div className="cell-sub">{s.guardianEmail || "—"}</div>
             </div>
             <div className="acts">
               <a className="btn btn-sm" href={`tel:${s.guardianPhone.replace(/\s/g, "")}`}>
                 <Icon name="phone" size={14} />
                 Call
               </a>
-              <a className="btn btn-sm" href="mailto:">
-                <Icon name="mail" size={14} />
-                Email
-              </a>
+              {s.guardianEmail ? (
+                <a className="btn btn-sm" href={`mailto:${s.guardianEmail}`}>
+                  <Icon name="mail" size={14} />
+                  Email
+                </a>
+              ) : (
+                <button type="button" className="btn btn-sm" disabled>
+                  <Icon name="mail" size={14} />
+                  Email
+                </button>
+              )}
             </div>
           </div>
         </section>
@@ -405,7 +441,7 @@ function StudentDrawer({ id, open, onClose }: OP & { id: string }) {
       onClose={onClose}
       title="Student profile"
       icon="user"
-      sub={`${s.id} · ${s.className} · admitted ${s.admittedMonth ? monthLabel(s.admittedMonth) : "—"}`}
+      sub={`${s.id} · ${s.className} · admitted ${s.admittedOn ? fdate(s.admittedOn) : s.admittedMonth ? monthLabel(s.admittedMonth) : "—"}`}
       foot={
         <>
           <button className="btn" onClick={onClose}>
@@ -438,22 +474,33 @@ function StudentForm({ open, onClose }: OP) {
   const v = useAdminView();
   const { guard } = useAdminUi();
   const r = v.discountRules;
-  const [f, setF] = useState({ name: "", gender: "Female", dob: "2020-06-01", cls: v.classLabels.includes("Class One-A") ? "Class One-A" : v.classLabels[0] ?? "", admitted: v.today, discount: "None", discountNote: "", guardian: "", relation: "Father", phone: "+92 ", email: "", address: "", genChallan: true });
+  const [f, setF] = useState({ name: "", gender: "Female", dob: "2020-06-01", cls: v.classLabels.includes("Class One-A") ? "Class One-A" : v.classLabels[0] ?? "", admitted: v.today, discount: "None", discountValue: "", discountNote: "", guardian: "", relation: "Father", phone: "+92 ", email: "", address: "", genChallan: true });
   const [err, setErr] = useState("");
   const up = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }));
   const save = () => {
     if (!guard()) return;
     if (!f.name.trim() || !f.guardian.trim() || f.phone.replace(/\D/g, "").length < 10) return setErr("Enter the student name, guardian name and a valid phone number.");
+    if ((f.discount === "Reference" || f.discount === "Custom") && !f.discountNote.trim()) {
+      return setErr(`Enter a reference or reason note for ${f.discount} concession.`);
+    }
+    const customPct = f.discount === "Custom" ? Number(f.discountValue || 0) : undefined;
+    if (f.discount === "Custom" && (!Number.isFinite(customPct) || (customPct ?? 0) < 0 || (customPct ?? 0) > (r.customMaxPct ?? 30))) {
+      return setErr(`Custom discount must be between 0% and ${r.customMaxPct ?? 30}%.`);
+    }
     const roll = v.students.filter((s) => s.className === f.cls).length + 1;
     v.addStudent({
       name: f.name.trim(),
       className: f.cls,
       guardianName: f.guardian.trim(),
       guardianPhone: f.phone.trim(),
+      guardianEmail: f.email.trim() || undefined,
+      genChallan: f.genChallan,
       discount: f.discount,
       concessionType: f.discount as FeeDiscountType,
+      ...(f.discount === "Custom" ? { concessionValue: customPct ?? 0, concessionUnit: "pct" as const } : {}),
       concessionNote: f.discountNote.trim() || undefined,
       admittedMonth: f.admitted.slice(0, 7),
+      admittedOn: f.admitted,
     });
     onClose();
     designToast("Student admitted", "ok", `${f.name.trim()} joins ${f.cls} (roll ${pad(roll)}).`);
@@ -492,14 +539,44 @@ function StudentForm({ open, onClose }: OP) {
           <Field label="Concession Type" hint={`Sibling ${r.siblingSecondChildPct}% · Teacher ${r.teacherChildPct}% · Merit ${r.meritDefaultPct}% · Ref ${r.referenceDefaultPct ?? 10}%`}>
             <Sel name="discount" opts={["None", "Sibling", "Teacher Child", "Merit", "Reference", "Custom"]} value={f.discount} onChange={(x) => up({ discount: x })} />
           </Field>
-          <FI label="Reference / Teacher Name" type="text" name="discountNote" value={f.discountNote} placeholder="Optional note (e.g. Ms. Sarah / Principal Ref)" onChange={(e) => up({ discountNote: e.target.value })} />
+          <FI
+            label="Reference / Reason Note"
+            req={f.discount === "Reference" || f.discount === "Custom"}
+            type="text"
+            name="discountNote"
+            value={f.discountNote}
+            placeholder="e.g. Ms. Sarah / Principal Ref"
+            onChange={(e) => up({ discountNote: e.target.value })}
+          />
+          {f.discount === "Custom" ? (
+            <FI
+              label={`Custom Concession % (max ${r.customMaxPct ?? 30}%)`}
+              req
+              cls="span2"
+              type="number"
+              name="discountValue"
+              min={0}
+              max={r.customMaxPct ?? 30}
+              value={f.discountValue}
+              placeholder="e.g. 15"
+              onChange={(e) => up({ discountValue: e.target.value })}
+            />
+          ) : null}
           <div className="form-section">Guardian</div>
           <FI label="Guardian name" req type="text" name="guardian" value={f.guardian} placeholder="e.g. Asim Naqvi" onChange={(e) => up({ guardian: e.target.value })} />
           <Field label="Relation">
             <Sel name="relation" opts={["Father", "Mother", "Guardian"]} value={f.relation} onChange={(x) => up({ relation: x })} />
           </Field>
           <FI label="Phone" req type="tel" name="phone" value={f.phone} onChange={(e) => up({ phone: e.target.value })} />
-          <FI label="Email" type="email" name="email" value={f.email} placeholder="name@mail.com" onChange={(e) => up({ email: e.target.value })} />
+          <FI
+            label="Email"
+            type="email"
+            name="email"
+            value={f.email}
+            placeholder="name@mail.com"
+            hint="Parent portal login credentials are emailed automatically when an email is provided."
+            onChange={(e) => up({ email: e.target.value })}
+          />
           <FI label="Home address" cls="span2" type="text" name="address" value={f.address} placeholder="House, area, city" onChange={(e) => up({ address: e.target.value })} />
           {v.feat("fees") ? (
             <label className="check span2">
@@ -519,6 +596,38 @@ const ROLE_CARDS: Array<[CampusStaffMember["role"], string, string]> = [
   ["Accountant", "wallet", "Fees, receipts, defaulters"],
   ["School Admin", "shield", "Full campus access"],
 ];
+function parseTeachingFromAssignment(assignment: string, classLabels: string[], subjects: string[]): string[] {
+  if (!assignment || assignment === "—") return [];
+  const picked: string[] = [];
+  const parts = assignment.split("·").map((p) => p.trim()).filter(Boolean);
+  for (const part of parts) {
+    const m = part.match(/^(.+?)\s*\((.+)\)$/);
+    if (!m) continue;
+    const cls = m[1]!.trim();
+    if (!classLabels.includes(cls)) continue;
+    const subs = m[2]!.split(",").map((x) => x.trim()).filter(Boolean);
+    for (const sub of subs) {
+      if (subjects.includes(sub)) picked.push(`${cls}|${sub}`);
+    }
+  }
+  return [...new Set(picked)].sort();
+}
+
+function formatTeachingAssignment(teaching: string[]): string {
+  if (!teaching.length) return "";
+  const byCls = new Map<string, string[]>();
+  for (const key of teaching) {
+    const [cls, sub] = key.split("|");
+    if (!cls || !sub) continue;
+    const arr = byCls.get(cls) ?? [];
+    arr.push(sub);
+    byCls.set(cls, arr);
+  }
+  return Array.from(byCls.entries())
+    .map(([cls, subs]) => `${cls} (${subs.join(", ")})`)
+    .join(" · ");
+}
+
 function StaffForm({ id, open, onClose }: OP & { id?: string }) {
   const v = useAdminView();
   const { guard, open: openO } = useAdminUi();
@@ -528,22 +637,76 @@ function StaffForm({ id, open, onClose }: OP & { id?: string }) {
   const self = !!s && s.email === me;
   const lastAdmin = !!s && s.role === "School Admin" && v.staff.filter((x) => x.role === "School Admin" && x.status === "Active").length <= 1;
   const roleLocked = self || lastAdmin;
-  const [f, setF, dirty] = useTracked({ name: s?.name ?? "", email: s?.email ?? "", role: s?.role ?? ("Teacher" as CampusStaffMember["role"]), assign: s && s.assignment !== "—" ? s.assignment : "", status: s?.status ?? "Active", invite: true });
+  const initTeaching = s ? parseTeachingFromAssignment(s.assignment, v.classLabels, v.subjects) : [];
+  const firstPair = initTeaching[0]?.split("|");
+  const [pickCls, setPickCls] = useState(firstPair?.[0] ?? v.classLabels[0] ?? "");
+  const [pickSub, setPickSub] = useState(firstPair?.[1] ?? v.subjects[0] ?? "");
+  const [f, setF, dirty] = useTracked({
+    name: s?.name ?? "",
+    email: s?.email ?? "",
+    role: s?.role ?? ("Teacher" as CampusStaffMember["role"]),
+    assign: s && s.assignment !== "—" ? s.assignment : "",
+    status: s?.status ?? "Active",
+    invite: true,
+    teaching: initTeaching,
+  });
   const [err, setErr] = useState("");
   const up = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }));
-  const teach = v.classes.filter((c) => s && c.teacher === s.name).map(v.classLabel);
+  const addTeachingPair = () => {
+    if (!pickCls || !pickSub) return;
+    const key = `${pickCls}|${pickSub}`;
+    setF((x) => {
+      if (x.teaching.includes(key)) return x;
+      const nextTeaching = [...x.teaching, key].sort();
+      return { ...x, teaching: nextTeaching, assign: formatTeachingAssignment(nextTeaching) };
+    });
+  };
+  const removeTeachingPair = (key: string) => {
+    setF((x) => {
+      const nextTeaching = x.teaching.filter((k) => k !== key);
+      return { ...x, teaching: nextTeaching, assign: formatTeachingAssignment(nextTeaching) };
+    });
+  };
   const save = () => {
     if (s && !dirty) return;
     if (!guard()) return;
     if (!f.name.trim() || !/^\S+@\S+\.\S+$/.test(f.email)) return setErr("Enter a name and a valid login email.");
     if (v.staff.some((x) => x.id !== s?.id && x.email.toLowerCase() === f.email.trim().toLowerCase())) return setErr("Another staff member already uses this login email.");
+    const effectiveTeaching =
+      f.role === "Teacher"
+        ? f.teaching.length > 0
+          ? f.teaching
+          : pickCls && pickSub
+            ? [`${pickCls}|${pickSub}`]
+            : []
+        : [];
+    const computedAssign =
+      f.role === "Teacher" && effectiveTeaching.length > 0
+        ? formatTeachingAssignment(effectiveTeaching)
+        : f.assign.trim();
     if (!s) {
-      v.addStaffMember({ name: f.name.trim(), email: f.email.trim(), phone: "", role: f.role, assignment: f.assign.trim() || "—", status: "Active" });
+      v.addStaffMember(
+        { name: f.name.trim(), email: f.email.trim(), phone: "", role: f.role, assignment: computedAssign || "—", status: "Active" },
+        true
+      );
       onClose();
-      designToast("Staff member added", "ok", `${f.name.trim()} joins as ${f.role}.${f.invite ? ` A login invitation was sent to ${f.email.trim()}.` : ""}`);
+      designToast("Staff member added", "ok", `${f.name.trim()} joins as ${f.role}. Login credentials are being emailed and shown next.`);
       return;
     }
     const ch: string[] = [];
+    const detailPatch: Partial<Pick<CampusStaffMember, "name" | "assignment">> = {};
+    if (f.name.trim() !== s.name) {
+      detailPatch.name = f.name.trim();
+      ch.push("name");
+    }
+    const nextAssign = computedAssign || "—";
+    if (nextAssign !== s.assignment) {
+      detailPatch.assignment = nextAssign;
+      ch.push("assignment");
+    }
+    if (Object.keys(detailPatch).length > 0 && !self) {
+      v.updateStaffMember(s.id, detailPatch);
+    }
     if (f.role !== s.role) {
       const r = v.updateStaffRole(s.id, f.role, me);
       if (!r.ok) return setErr(r.error ?? "Role could not be changed.");
@@ -555,10 +718,11 @@ function StaffForm({ id, open, onClose }: OP & { id?: string }) {
       ch.push(`status ${f.status}`);
     }
     onClose();
-    designToast("Staff details saved", "ok", `${s.name} · ${ch.join(" · ") || "details updated"}`);
+    designToast("Staff details saved", "ok", `${f.name.trim()} · ${ch.join(" · ") || "details updated"}`);
   };
   const lockMsg = self ? "Your own role and active status are locked so you cannot accidentally lock yourself out." : "This is the only active School Admin account — add another School Admin before changing this role or status.";
   return (
+    <>
     <DesignDrawer
       open={open}
       onClose={onClose}
@@ -628,56 +792,120 @@ function StaffForm({ id, open, onClose }: OP & { id?: string }) {
               </p>
             ) : null}
           </div>
-          <FI label="Assignment" cls={s ? "" : "span2"} type="text" name="assign" value={f.assign} placeholder="e.g. Prep-A · Phonics" onChange={(e) => up({ assign: e.target.value })} />
           {s ? (
-            <Field label="Status">
-              {roleLocked ? (
-                <select className="input" disabled value={f.status}>
-                  <option>{f.status}</option>
-                </select>
-              ) : (
-                <Sel name="status" opts={["Active", "Inactive"]} value={f.status} onChange={(x) => up({ status: x as CampusStaffMember["status"] })} />
-              )}
-            </Field>
+            <>
+              <FI label="Assignment" type="text" name="assign" value={f.assign} placeholder="e.g. Prep-A · Phonics" onChange={(e) => up({ assign: e.target.value })} />
+              <Field label="Status">
+                {roleLocked ? (
+                  <select className="input" disabled value={f.status}>
+                    <option>{f.status}</option>
+                  </select>
+                ) : (
+                  <Sel name="status" opts={["Active", "Inactive"]} value={f.status} onChange={(x) => up({ status: x as CampusStaffMember["status"] })} />
+                )}
+              </Field>
+            </>
           ) : (
-            <label className="check span2">
-              <input type="checkbox" name="invite" checked={f.invite} onChange={(e) => up({ invite: e.target.checked })} /> Email a login invitation now
-            </label>
+            <div className="info-box span2">
+              <Icon name="mail" size={16} />
+              <div>
+                <b>Login credentials are sent automatically via email.</b>
+                <p className="sm muted" style={{ margin: "2px 0 0" }}>
+                  A portal sign-in link and temporary password will be emailed to this address as soon as the account is created.
+                </p>
+              </div>
+            </div>
           )}
           <div className="span2 te-wrap" id="te-wrap" hidden={f.role !== "Teacher"}>
             <div className="dsec-h">
               <span className="lbl-i">
                 <Icon name="book" size={13} />
-                Classes And subjects taught
+                Class And Subject
               </span>
-              <span className="sm muted">Tick every subject this teacher teaches in each class</span>
+              <span className="sm muted">Select class and subject taught by this teacher</span>
             </div>
-            <div className="te-grid">
-              {v.classLabels.map((c) => (
-                <div className="te-row" key={c}>
-                  <div className="te-cls">
-                    <b>{c}</b>
-                    {teach.includes(c) ? <span className="chip accent">Class teacher</span> : null}
-                  </div>
-                  <div className="te-subs">
-                    {(TEST_SUBJ[c] || SUBJECTS).map((sub) => (
-                      <label className="te-chk" key={sub}>
-                        <input type="checkbox" name={`t|${c}|${sub}`} defaultChecked={false} />
-                        <span>{sub}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              ))}
+            <div className="form-grid" style={{ marginTop: 8 }}>
+              <Field label="Class">
+                <Sel
+                  name="teachClass"
+                  opts={v.classLabels}
+                  value={pickCls}
+                  onChange={(nextCls) => {
+                    setPickCls(nextCls);
+                    if (s && nextCls && pickSub) {
+                      const key = `${nextCls}|${pickSub}`;
+                      setF((x) =>
+                        x.teaching.length <= 1
+                          ? { ...x, teaching: [key], assign: formatTeachingAssignment([key]) }
+                          : x
+                      );
+                    }
+                  }}
+                />
+              </Field>
+              <Field label="Subject">
+                <Sel
+                  name="teachSubject"
+                  opts={v.subjects}
+                  value={pickSub}
+                  onChange={(nextSub) => {
+                    setPickSub(nextSub);
+                    if (s && pickCls && nextSub) {
+                      const key = `${pickCls}|${nextSub}`;
+                      setF((x) =>
+                        x.teaching.length <= 1
+                          ? { ...x, teaching: [key], assign: formatTeachingAssignment([key]) }
+                          : x
+                      );
+                    }
+                  }}
+                />
+              </Field>
+              <div className="span2" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  disabled={!pickCls || !pickSub || f.teaching.includes(`${pickCls}|${pickSub}`)}
+                  onClick={addTeachingPair}
+                >
+                  <Icon name="plus" size={13} />
+                  Add Class &amp; Subject
+                </button>
+                {f.teaching.map((key) => {
+                  const [c, sub] = key.split("|");
+                  return (
+                    <span
+                      key={key}
+                      className="chip"
+                      style={{ height: 28, padding: "0 6px 0 10px", gap: 5, fontSize: 12 }}
+                    >
+                      <span>
+                        {c} · {sub}
+                      </span>
+                      <button
+                        type="button"
+                        className="icon-btn danger"
+                        style={{ width: 18, height: 18 }}
+                        aria-label={`Remove ${c} ${sub}`}
+                        onClick={() => removeTeachingPair(key)}
+                      >
+                        <Icon name="x" size={11} />
+                      </button>
+                    </span>
+                  );
+                })}
+              </div>
             </div>
             <p className="sm muted mt-s">
-              <Icon name="info" size={13} /> Class teachers are set in Classes & sections. Teachers only see the classes and subjects ticked here.
+              <Icon name="info" size={13} /> Class teachers are set in Classes &amp; sections.
             </p>
           </div>
           <FormErr msg={err} />
         </div>
       </form>
     </DesignDrawer>
+
+    </>
   );
 }
 
@@ -691,6 +919,11 @@ function DelStaff({ id, open, onClose }: OP & { id: string }) {
   const cls = v.classes.filter((c) => c.teacher === x.name).map(v.classLabel);
   const del = () => {
     if (!guard()) return;
+    const res = v.deleteStaffMember(x.id, v.email);
+    if (!res.ok) {
+      designToast(res.error ?? "Could not delete staff member.", "error");
+      return;
+    }
     setExt((e) => ({ ...e, delStaff: [...e.delStaff, x.id] }));
     onClose();
     designToast(`${x.name} deleted`, "ok", `${x.role} · ${reason}${cls.length ? ` · ${cls.join(", ")} now has no class teacher` : ""}.`, {
@@ -698,27 +931,33 @@ function DelStaff({ id, open, onClose }: OP & { id: string }) {
       icon: "undo",
       onClick: () => {
         setExt((e) => ({ ...e, delStaff: e.delStaff.filter((s) => s !== x.id) }));
+        // The DB row was deleted: Undo re-creates the account (new id + temporary password).
+        v.addStaffMember({ name: x.name, email: x.email, phone: x.phone, role: x.role, assignment: x.assignment, status: x.status });
         designToast(`${x.name} restored`, "info");
       },
     });
   };
   return (
-    <DesignModal
-      open={open}
-      onClose={onClose}
-      title="Delete staff member"
-      sub={`${x.name} · ${x.role}`}
-      width={500}
-      foot={
-        <>
-          <CancelBtn onClick={onClose} />
-          <button className="btn btn-danger" type="submit" form="del-staff-form">
-            <Icon name="trash" size={15} />
-            Delete staff member
-          </button>
-        </>
-      }
-    >
+    <ModalAsDrawerContext.Provider value={false}>
+      <DesignModal
+        open={open}
+        onClose={onClose}
+        title="Delete staff member?"
+        sub={`${x.name} · ${x.role}`}
+        width={480}
+        foot={
+          <>
+            <button type="button" className="btn" onClick={onClose}>
+              <Icon name="x" size={15} />
+              No
+            </button>
+            <button className="btn btn-danger" type="submit" form="del-staff-form">
+              <Icon name="trash" size={15} />
+              Yes, Delete
+            </button>
+          </>
+        }
+      >
       <form id="del-staff-form" noValidate onSubmit={(e) => (e.preventDefault(), del())}>
         <input type="hidden" name="sid" value={x.id} />
         <div className="del-person">
@@ -751,14 +990,15 @@ function DelStaff({ id, open, onClose }: OP & { id: string }) {
         </p>
         <div className="form-error mt-s" />
       </form>
-    </DesignModal>
+      </DesignModal>
+    </ModalAsDrawerContext.Provider>
   );
 }
 
 /* ---------- class section add / edit (classForm) ---------- */
 function ClassForm({ id, open, onClose }: OP & { id?: string }) {
   const v = useAdminView();
-  const { guard } = useAdminUi();
+  const { guard, open: openO } = useAdminUi();
   const c = id ? v.classes.find((x) => x.id === id) : undefined;
   const teachers = v.staff.filter((s) => s.role === "Teacher").map((s) => s.name);
   const hasAcc = v.staff.some((x) => x.role === "Accountant" && x.status === "Active");
@@ -781,7 +1021,29 @@ function ClassForm({ id, open, onClose }: OP & { id?: string }) {
       if (v.classes.some((x) => x.grade === f.grade && x.section === f.section)) return setErr(`${f.grade}-${f.section} already exists.`);
       if (!feeOk) return setErr("Enter valid monthly fee amounts (0 or more).");
     }
-    if (c && v.feat("fees") && !hasAcc && +f.fee !== c.monthlyFeePKR) v.updateClassFee(c.id, Math.max(0, +f.fee || 0));
+    const selectedTeacher = v.staff.find((s) => s.role === "Teacher" && s.name === f.teacher);
+    const teacherId = f.teacher === "Unassigned" ? null : selectedTeacher?.id ?? null;
+    if (c) {
+      const patch: { room?: string; capacity?: number; teacher?: string; teacherId?: string | null } = {};
+      if (f.room !== c.room) patch.room = f.room;
+      if (cap !== c.capacity) patch.capacity = cap;
+      if (f.teacher !== c.teacher) {
+        patch.teacher = f.teacher;
+        patch.teacherId = teacherId;
+      }
+      if (Object.keys(patch).length > 0) v.updateClass(c.id, patch);
+      if (v.feat("fees") && !hasAcc && +f.fee !== c.monthlyFeePKR) v.updateClassFee(c.id, Math.max(0, +f.fee || 0));
+    } else {
+      v.addClass({
+        grade: f.grade,
+        section: f.section,
+        room: f.room,
+        capacity: cap,
+        teacher: f.teacher,
+        teacherId,
+        ...(v.feat("fees") && !hasAcc ? { monthlyFeePKR: Math.max(0, +f.fee || 0) } : {}),
+      });
+    }
     onClose();
     if (c) designToast("Section updated", "ok", `${v.classLabel(c)} · ${f.teacher} · Room ${f.room} · ${f.cap} seats.`);
     else designToast("Section added", "ok", `${f.grade}-${f.section} · ${f.teacher} · ${f.cap} seats.`);
@@ -795,6 +1057,16 @@ function ClassForm({ id, open, onClose }: OP & { id?: string }) {
       width={520}
       foot={
         <>
+          {c ? (
+            <button
+              type="button"
+              className="btn btn-danger-ghost left"
+              onClick={() => openO({ kind: "del-class", id: c.id })}
+            >
+              <Icon name="trash" size={15} />
+              Delete
+            </button>
+          ) : null}
           <CancelBtn onClick={onClose} />
           {c ? (
             <button className={`btn btn-primary${dirty ? "" : " is-disabled"}`} type="submit" form="class-form" aria-disabled={!dirty}>
@@ -816,7 +1088,12 @@ function ClassForm({ id, open, onClose }: OP & { id?: string }) {
           {c ? null : (
             <>
               <Field label="Grade">
-                <Sel name="grade" opts={["Nursery", "Prep", "Class One", "Class Two", "Class Three"]} value={f.grade} onChange={(x) => up({ grade: x })} />
+                <Sel
+                  name="grade"
+                  opts={["Playgroup", "Nursery", "Prep", "KG", "Class One", "Class Two", "Class Three", "Class Four", "Class Five", "Class Six", "Class Seven", "Class Eight", "Class Nine", "Class Ten"]}
+                  value={f.grade}
+                  onChange={(x) => up({ grade: x })}
+                />
               </Field>
               <Field label="Section">
                 <Sel name="section" opts={["A", "B", "C", "D", "E"]} value={f.section} onChange={(x) => up({ section: x })} />
@@ -847,22 +1124,67 @@ function ClassForm({ id, open, onClose }: OP & { id?: string }) {
   );
 }
 
+/* ---------- delete class section confirmation ---------- */
+function DelClass({ id, open, onClose }: OP & { id: string }) {
+  const v = useAdminView();
+  const { guard } = useAdminUi();
+  const c = v.classes.find((x) => x.id === id);
+  if (!c) return null;
+  const label = v.classLabel(c);
+  const enrolled = v.students.filter((s) => s.className === label).length;
+  const del = () => {
+    if (!guard()) return;
+    const res = v.deleteClass(c.id);
+    if (!res.ok) {
+      designToast(res.error ?? `Could not delete ${label}.`, "error");
+      return;
+    }
+    onClose();
+    designToast(
+      "Section deleted",
+      "ok",
+      enrolled > 0
+        ? `${label} removed (${enrolled} student${enrolled === 1 ? "" : "s"} kept in Students & Admissions).`
+        : `${label} removed from this campus.`
+    );
+  };
+  return (
+    <ConfirmPopup
+      open={open}
+      onClose={onClose}
+      onConfirm={del}
+      title="Delete class section?"
+      sub={`${label}${c.room ? ` · Room ${c.room}` : ""}`}
+      heading={`Are you sure you want to delete ${label}?`}
+      description={
+        enrolled > 0
+          ? `This section will be removed from ${v.campusName}. Its ${enrolled} enrolled student${enrolled === 1 ? "" : "s"} will remain in Students & Admissions.`
+          : `This section will be removed from ${v.campusName}.`
+      }
+    />
+  );
+}
+
 /* ---------- fee structure (A['edit-fee']) ---------- */
 function FeeForm({ id, open, onClose }: OP & { id: string }) {
   const v = useAdminView();
   const { guard } = useAdminUi();
   const c = v.classes.find((x) => x.id === id);
-  const [fee, setFee] = useState(String(c?.monthlyFeePKR ?? 0));
-  const [activity, setActivity] = useState("0");
-  const [lab, setLab] = useState("0");
+  const parts = c ? v.feeParts[c.id] : undefined;
+  const [fee, setFee] = useState(String(parts ? parts.tuition : c?.monthlyFeePKR ?? 0));
+  const [activity, setActivity] = useState(String(parts ? parts.activity : 0));
+  const [lab, setLab] = useState(String(parts ? parts.computer : 0));
   const [err, setErr] = useState("");
   if (!c) return null;
   const save = () => {
     if (!guard()) return;
     if ([fee, activity, lab].map((k) => +k).some((x) => !(x >= 0))) return setErr("Enter valid amounts (0 or more).");
-    v.updateClassFee(c.id, Math.max(0, +fee || 0));
+    const t = Math.max(0, Math.round(+fee || 0));
+    const a = Math.max(0, Math.round(+activity || 0));
+    const l = Math.max(0, Math.round(+lab || 0));
+    v.updateClassFeeParts(c.id, { tuition: t, activity: a, computer: l });
     onClose();
-    designToast(`${c.grade} fee structure updated to ${money(+fee || 0)} per month.`, "ok");
+    designToast(`${c.grade} fee structure updated to ${money(t + a + l)} per month.`, "ok");
   };
   return (
     <DesignModal
@@ -947,6 +1269,7 @@ function PolicyForm({ open, onClose }: OP) {
 function ProfileForm({ open, onClose }: OP) {
   const v = useAdminView();
   const { guard, setExt } = useAdminUi();
+  const { activeSchool, updateSchoolState } = useAuth();
   const p = v.profile;
   const [f, setF, dirty] = useTracked({ logo: p.logo ?? "", name: p.name ?? v.school, motto: p.motto, address: p.address, phone: p.phone, email: p.email, website: p.website });
   const up = (x: Partial<typeof f>) => setF((y) => ({ ...y, ...x }));
@@ -962,11 +1285,28 @@ function ProfileForm({ open, onClose }: OP) {
   const save = () => {
     if (!dirty) return;
     if (!guard()) return;
-    if (!f.name.trim()) return setErr("Enter the school name.");
+    const nextName = f.name.trim();
+    if (!nextName) return setErr("Enter the school name.");
     if (f.email.trim() && !/^\S+@\S+\.\S+$/.test(f.email.trim())) return setErr("Enter a valid school email address.");
-    setExt((e) => ({ ...e, profile: { ...e.profile, ...f } }));
+    const meta = {
+      motto: f.motto.trim(),
+      address: f.address.trim(),
+      phone: f.phone.trim(),
+      email: f.email.trim(),
+      website: f.website.trim(),
+    };
+    setExt((e) => ({ ...e, profile: { ...e.profile, ...meta } }));
+    v.saveCampusProfile(meta);
+    if (activeSchool) {
+      const schoolPatch: { name?: string; logoUrl?: string } = {};
+      if (nextName !== activeSchool.name) schoolPatch.name = nextName;
+      if (f.logo !== (activeSchool.logoUrl ?? "")) schoolPatch.logoUrl = f.logo;
+      if (Object.keys(schoolPatch).length > 0) {
+        updateSchoolState(activeSchool.id, schoolPatch);
+      }
+    }
     onClose();
-    designToast("School profile saved", "ok", `${f.name} · ${f.logo ? "custom logo" : "default crest"} now shows across the app.`);
+    designToast("School profile saved", "ok", `${nextName} · ${f.logo ? "custom logo" : "default crest"} now shows across the app.`);
   };
   return (
     <DesignModal
@@ -1078,7 +1418,8 @@ function SessionForm({ open, onClose }: OP) {
 function EventForm({ open, onClose }: OP) {
   const v = useAdminView();
   const { guard, setExt } = useAdminUi();
-  const [f, setF] = useState({ title: "", date: addDays(v.today, 7), type: "Event", who: "" });
+  const minDate = minTodayIso(v.today);
+  const [f, setF] = useState({ title: "", date: addDays(minDate, 7), type: "Event", who: "" });
   const [err, setErr] = useState("");
   const up = (x: Partial<typeof f>) => setF((y) => ({ ...y, ...x }));
   const ref = useRef<HTMLFormElement | null>(null);
@@ -1089,6 +1430,7 @@ function EventForm({ open, onClose }: OP) {
   const save = () => {
     if (!guard()) return;
     if (!f.title.trim() || !f.date) return setErr("Add a title and a date.");
+    if (f.date < minDate) return setErr("Events can only be scheduled from today onwards.");
     setExt((e) => ({ ...e, events: [...e.events, { id: `ev-${Date.now()}`, date: f.date, title: f.title.trim(), who: f.who.trim(), type: f.type as "Event" }] }));
     onClose();
     designToast("Added to calendar", "ok", `${f.title.trim()} · ${WEEKDAY[dow(f.date)]}, ${fdate(f.date)}`);
@@ -1113,7 +1455,7 @@ function EventForm({ open, onClose }: OP) {
       <form id="event-form" ref={ref} noValidate onSubmit={(e) => (e.preventDefault(), save())}>
         <div className="form-grid">
           <FI label="Title" req cls="span2" type="text" name="title" value={f.title} placeholder="e.g. Sports Day" onChange={(e) => up({ title: e.target.value })} />
-          <FI label="Date" req type="date" name="date" value={f.date} min={v.today} onChange={(e) => up({ date: e.target.value })} />
+          <FI label="Date" req type="date" name="date" value={f.date} min={minDate} onChange={(e) => up({ date: e.target.value })} />
           <Field label="Type">
             <Sel name="type" opts={["Event", "Exam", "Holiday", "Academic"]} value={f.type} onChange={(x) => up({ type: x })} />
           </Field>
@@ -1224,29 +1566,46 @@ function ExpenseForm({ capex, open, onClose }: OP & { capex?: boolean }) {
   );
 }
 
-/* ---------- expense detail (openExpense) ---------- */
+/* ---------- expense / asset detail (openExpense) ---------- */
 function ExpenseDrawer({ id, open, onClose }: OP & { id: string }) {
   const v = useAdminView();
+  const { guard } = useAdminUi();
   const x = v.expenses.find((e) => e.id === id);
-  if (!x) return null;
+  const a = !x ? v.assets.find((ast) => ast.id === id) : undefined;
+  if (!x && !a) return null;
+  const isAsset = Boolean(a);
+  const title = a ? a.name : x!.title;
+  const amount = a ? a.valuePKR : x!.amountPKR;
+  const category = a ? a.category : x!.category;
+  const handleDelete = () => {
+    if (!guard()) return;
+    if (a) {
+      v.deleteAsset(a.id);
+      onClose();
+      designToast("Asset removed", "ok", `${a.name} removed from the asset register.`);
+    } else if (x) {
+      v.deleteExpense(x.id);
+      onClose();
+      designToast("Expense deleted", "ok", `${x.title} · ${money(x.amountPKR)}`);
+    }
+  };
   return (
     <DesignDrawer
       open={open}
       onClose={onClose}
-      title={x.title}
+      title={title}
       titleNode={
         <span className="row" style={{ gap: 12, flexWrap: "nowrap" }}>
-          <span className="h-ic t-amber" style={{ margin: 0 }}>
-            <Icon name={CAT_IC[x.category] || "receipt"} size={16} />
+          <span className={`h-ic ${isAsset ? "t-blue" : "t-amber"}`} style={{ margin: 0 }}>
+            <Icon name={CAT_IC[category] || (isAsset ? "box" : "receipt")} size={16} />
           </span>
-          {x.title}
+          {title}
         </span>
       }
-      sub={`${x.id} · Operational expense (OpEx)`}
+      sub={`${id} · ${isAsset ? "Asset purchase (CapEx)" : "Operational expense (OpEx)"}`}
       foot={
         <>
-          {/* App store has no expense delete / edit action: buttons kept for layout, inactive. */}
-          <button type="button" className="btn btn-ghost left" style={{ color: "var(--rose)" }} disabled>
+          <button type="button" className="btn btn-ghost left" style={{ color: "var(--rose)" }} onClick={handleDelete}>
             <Icon name="trash" size={15} />
             Delete
           </button>
@@ -1254,50 +1613,57 @@ function ExpenseDrawer({ id, open, onClose }: OP & { id: string }) {
             <Icon name="x" size={15} />
             Close
           </button>
-          <button type="button" className="btn btn-primary" disabled>
-            <Icon name="edit" size={15} />
-            Edit
-          </button>
         </>
       }
     >
       <div className="box row-between mb">
-        <span className="sec">Amount</span>
-        <strong style={{ fontFamily: "var(--display)", fontSize: 22 }}>{money(x.amountPKR)}</strong>
+        <span className="sec">{isAsset ? "Asset value" : "Amount"}</span>
+        <strong style={{ fontFamily: "var(--display)", fontSize: 22 }}>{money(amount)}</strong>
       </div>
       <section className="dsec">
         <div className="dsec-h">
           <span className="lbl-i">
-            <Icon name="receipt" size={13} />
-            Payment
+            <Icon name={isAsset ? "box" : "receipt"} size={13} />
+            {isAsset ? "Asset details" : "Payment"}
           </span>
         </div>
         <dl className="kv">
+          {x ? (
+            <>
+              <dt>
+                <Icon name="calendar" size={13} />
+                Date
+              </dt>
+              <dd>{fdate(x.date)}</dd>
+            </>
+          ) : null}
           <dt>
-            <Icon name="calendar" size={13} />
-            Date
-          </dt>
-          <dd>{fdate(x.date)}</dd>
-          <dt>
-            <Icon name={CAT_IC[x.category] || "layers"} size={13} />
+            <Icon name={CAT_IC[category] || "layers"} size={13} />
             Category
           </dt>
-          <dd>{x.category}</dd>
-          <dt>
-            <Icon name="building" size={13} />
-            Vendor
-          </dt>
-          <dd>—</dd>
-          <dt>
-            <Icon name="card" size={13} />
-            Method
-          </dt>
-          <dd>{x.status}</dd>
-          <dt>
-            <Icon name="file" size={13} />
-            Invoice no.
-          </dt>
-          <dd className="mono">—</dd>
+          <dd>{category}</dd>
+          {a ? (
+            <>
+              <dt>
+                <Icon name="layers" size={13} />
+                Quantity
+              </dt>
+              <dd>{a.qty}</dd>
+              <dt>
+                <Icon name="shield" size={13} />
+                Condition
+              </dt>
+              <dd>{a.condition}</dd>
+            </>
+          ) : (
+            <>
+              <dt>
+                <Icon name="card" size={13} />
+                Status
+              </dt>
+              <dd>{x!.status}</dd>
+            </>
+          )}
         </dl>
       </section>
     </DesignDrawer>
@@ -1311,15 +1677,29 @@ function IssueDrawer({ id, open, onClose }: OP & { id: string }) {
   const c = v.issues.find((x) => x.id === id);
   const [st, setSt] = useState(c?.status ?? "Open");
   const [txt, setTxt] = useState("");
+  const [notify, setNotify] = useState(true);
   if (!c) return null;
   const stTone = c.status === "Resolved" ? "st-Active" : c.status === "In Review" ? "st-Grace" : "st-Locked";
   const catTone = c.type === "Complaint" ? "st-Locked" : c.type === "Suggestion" ? "st-Grace" : "st-Active";
-  const save = () => {
+  const save = async () => {
     if (!guard()) return;
     const t = txt.trim();
-    v.updateIssue(c.id, { status: st, response: t || c.response });
+    // Design sgSaveIssueReply(): an empty reply is an error, never a status-only save.
+    if (!t) {
+      designToast("Enter a response before sending.", "error");
+      return;
+    }
+    const delivery = await v.updateIssue(c.id, { status: st, response: t, notify });
     onClose();
-    designToast(`Issue ${c.id} updated (${st}).`, "ok", t ? `Reply sent to ${c.reporterName}.` : "Status updated cleanly.");
+    const emailNote =
+      delivery?.status === "sent"
+        ? " · Email notification sent."
+        : delivery?.status === "failed"
+          ? " · Email notification failed."
+          : delivery?.status === "queued"
+            ? " · Email queued (no provider connected yet)."
+            : "";
+    designToast("Response sent.", "ok", `Issue ${c.id} updated to ${st}${emailNote}`);
   };
   const cell = (l: string, val: React.ReactNode, pill?: boolean) => (
     <div>
@@ -1380,16 +1760,21 @@ function IssueDrawer({ id, open, onClose }: OP & { id: string }) {
         <div className="form-grid">
           <div className="field span2">
             <span className="lbl">Update Issue Status</span>
-            <select id="sg-adm-iss-status" className="input" value={st} onChange={(e) => setSt(e.target.value as typeof st)}>
-              <option value="Open">Open</option>
-              <option value="In Review">In Review</option>
-              <option value="Resolved">Resolved</option>
-            </select>
+            <Sel
+              id="sg-adm-iss-status"
+              opts={["Open", "In Review", "Resolved"]}
+              value={st}
+              onChange={(v) => setSt(v as typeof st)}
+            />
           </div>
           <div className="field span2">
             <span className="lbl">School Admin Response</span>
             <textarea id="sg-adm-iss-reply" rows={4} placeholder={`Write your reply to ${c.reporterName}…`} value={txt} onChange={(e) => setTxt(e.target.value)} />
           </div>
+          <label className="check span2" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <input type="checkbox" id="sg-ir-email" checked={notify} onChange={(e) => setNotify(e.target.checked)} />{" "}
+            Notify reporter &amp; Campus Admin via email
+          </label>
         </div>
       </div>
     </DesignDrawer>
@@ -1485,23 +1870,27 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
   const remove = () => {
     if (!guard() || !t) return;
     setExt((e) => ({ ...e, delTests: [...e.delTests, t.id] }));
+    v.deleteTest(t.id);
     onClose();
     designToast("Test removed from the schedule", "ok", `${t.subject} ${t.kind.toLowerCase()} · ${t.className} · ${fdate(t.date)}`, {
       label: "Undo",
       icon: "undo",
       onClick: () => {
         setExt((e) => ({ ...e, delTests: e.delTests.filter((x) => x !== t.id) }));
+        // The DB row was deleted: Undo re-creates it.
+        v.addTest({ date: t.date, className: t.className, subject: t.subject, title: t.title, totalMarks: t.totalMarks });
         designToast("Test restored", "info");
       },
     });
   };
   const teachers = v.staff.filter((s) => s.role === "Teacher").map((s) => s.name);
+  const minDate = minTodayIso(v.today);
   const [f, setF] = useState({
     cls: t?.className ?? (v.classLabels.includes("Class One-A") ? "Class One-A" : v.classLabels[0] ?? ""),
     subject: t?.subject ?? "English",
     kind: t?.kind ?? "Quiz",
     marks: String(t?.totalMarks ?? 20),
-    date: t?.date ?? addDays(v.today, 5),
+    date: t?.date ?? addDays(minDate, 5),
     time: t?.time ?? "09:00",
     dur: String(t?.dur ?? 20),
     teacher: t?.teacher && t.teacher !== "—" ? t.teacher : teachers[0] ?? "",
@@ -1512,9 +1901,16 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
   const up = (x: Partial<typeof f>) => setF((y) => ({ ...y, ...x }));
   const save = () => {
     if (!guard()) return;
-    if (!f.title.trim() || !f.topics.trim() || !f.date || !f.time || !(+f.marks > 0)) return setErr("Add a title, syllabus topics, date, time and total marks.");
-    if (f.date < v.today) return setErr("Tests can only be scheduled from today onwards.");
+    if (!f.title.trim() || (!t && !f.topics.trim()) || !f.date || !f.time || !(+f.marks > 0)) return setErr("Add a title, date, time and total marks.");
+    if (f.date < minDate) return setErr("Tests can only be scheduled from today onwards.");
     if (t) {
+      const patch: { className?: string; subject?: string; title?: string; date?: string; totalMarks?: number } = {};
+      if (f.cls !== t.className) patch.className = f.cls;
+      if (f.subject !== t.subject) patch.subject = f.subject;
+      if (f.title.trim() !== t.title) patch.title = f.title.trim();
+      if (f.date !== t.date) patch.date = f.date;
+      if (+f.marks !== t.totalMarks) patch.totalMarks = +f.marks;
+      if (Object.keys(patch).length > 0) v.updateTest(t.id, patch);
       onClose();
       designToast("Test updated", "ok", `${f.subject} ${f.kind.toLowerCase()} · ${f.cls} · ${WEEKDAY[dow(f.date)]}, ${fdate(f.date)} at ${t12(f.time)}.`);
       return;
@@ -1554,13 +1950,13 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
             <Sel name="cls" opts={v.classLabels} value={f.cls} onChange={(x) => up({ cls: x })} />
           </Field>
           <Field label="Subject">
-            <Sel name="subject" opts={SUBJECTS} value={f.subject} onChange={(x) => up({ subject: x })} />
+            <Sel name="subject" opts={v.subjects} value={f.subject} onChange={(x) => up({ subject: x })} />
           </Field>
           <Field label="Type">
             <Sel name="kind" opts={TEST_KINDS} value={f.kind} onChange={(x) => up({ kind: x })} />
           </Field>
           <FI label="Total marks" req type="number" name="marks" min={5} max={100} value={f.marks} onChange={(e) => up({ marks: e.target.value })} />
-          <FI label="Date" req type="date" name="date" value={f.date} min={v.today} onChange={(e) => up({ date: e.target.value })} />
+          <FI label="Date" req type="date" name="date" value={f.date} min={minDate} onChange={(e) => up({ date: e.target.value })} />
           <FI label="Start time" req type="time" name="time" value={f.time} onChange={(e) => up({ time: e.target.value })} />
           <FI label="Duration (minutes)" type="number" name="dur" min={10} max={180} value={f.dur} onChange={(e) => up({ dur: e.target.value })} />
           <Field label="Teacher">
@@ -1759,11 +2155,12 @@ function OnlineDrawer({ id, open, onClose }: OP & { id: string }) {
 /* ---------- PTM schedule / edit (openPtm + save-ptm) ---------- */
 function PtmForm({ id, open, onClose }: OP & { id?: string }) {
   const v = useAdminView();
-  const { guard, ext, setExt } = useAdminUi();
-  const p = id ? ext.ptms.find((x) => x.id === id) : undefined;
+  const { guard } = useAdminUi();
+  const p = id ? v.ptms.find((x) => x.id === id) : undefined;
   const teachers = v.staff.filter((s) => s.role === "Teacher").map((s) => s.name);
+  const minDate = minTodayIso(v.today);
   const [f, setF] = useState<Omit<AdPtm, "id">>(
-    p ?? { date: addDays(v.today, 4), start: "14:30", end: "14:50", cls: v.classLabels.includes("Class One-A") ? "Class One-A" : v.classLabels[0] ?? "", teacher: teachers[0] ?? "", sids: [], mode: "In person", venue: "", link: "", agenda: "", status: "Upcoming", notes: "" }
+    p ?? { date: addDays(minDate, 4), start: "14:30", end: "14:50", cls: v.classLabels.includes("Class One-A") ? "Class One-A" : v.classLabels[0] ?? "", teacher: teachers[0] ?? "", sids: [], mode: "In person", venue: "", link: "", agenda: "", status: "Upcoming", notes: "" }
   );
   const [sibs, setSibs] = useState(true);
   const [q, setQ] = useState("");
@@ -1774,8 +2171,8 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
     if (!guard()) return;
     if (!f.date || !f.start || !f.end || !f.agenda.trim()) return setErr("Add a date, start and end time, and the agenda.");
     if (toMin(f.end) <= toMin(f.start)) return setErr("The end time must be after the start time.");
-    if (f.status === "Upcoming" && f.date < v.today) return setErr("Upcoming meetings need today’s date or later. Mark past meetings Completed or Cancelled.");
-    if (f.status === "Completed" && f.date > v.today) return setErr("A meeting can’t be completed before its date.");
+    if (f.status === "Upcoming" && f.date < minDate) return setErr("Upcoming meetings need today’s date or later. Mark past meetings Completed or Cancelled.");
+    if (f.status === "Completed" && f.date > minDate) return setErr("A meeting can’t be completed before its date.");
     if (f.mode === "Online" && !/^https?:\/\/\S+/.test(f.link.trim())) return setErr("Online meetings need a meeting link (https://…).");
     let kids = f.sids;
     if (sibs && v.feat("siblings"))
@@ -1784,8 +2181,8 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
         return fam ? v.students.filter((s) => s.familyId === fam).map((s) => s.id) : [sid];
       }))];
     const vals = { ...f, sids: kids, venue: f.venue.trim() || (f.mode === "Online" ? "" : "School"), link: f.link.trim(), agenda: f.agenda.trim(), notes: f.notes.trim() };
-    const nid = p ? p.id : `PTM-${301 + ext.ptms.length}`;
-    setExt((e) => ({ ...e, ptms: p ? e.ptms.map((x) => (x.id === p.id ? { ...vals, id: p.id } : x)) : [...e.ptms, { ...vals, id: nid }] }));
+    const nid = p ? p.id : `PTM-${301 + v.ptms.length}`;
+    v.savePtm({ ...vals, id: nid });
     onClose();
     const who = kids.length ? kids.map((sid) => v.students.find((s) => s.id === sid)?.name.split(" ")[0]).join(", ") : f.cls === "All classes" ? "all families" : `every family in ${f.cls}`;
     designToast(p ? "Meeting saved" : "PTM scheduled", "ok", `${nid} · ${fdate(f.date)} ${t12(f.start)} · ${who}${p ? "" : ". Families see it in the parent portal."}`);
@@ -1809,7 +2206,7 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
       <form id="ptm-form" noValidate onSubmit={(e) => (e.preventDefault(), save())}>
         <input type="hidden" name="id" value={p?.id ?? ""} />
         <div className="grid-2 g-tight">
-          <FI label="Date" req type="date" name="date" value={f.date} onChange={(e) => up({ date: e.target.value })} />
+          <FI label="Date" req type="date" name="date" value={f.date} min={f.status === "Upcoming" ? minDate : undefined} onChange={(e) => up({ date: e.target.value })} />
           <Field label="Status">
             <Sel name="status" opts={["Upcoming", "Completed", "Cancelled"]} value={f.status} onChange={(x) => up({ status: x as AdPtm["status"] })} />
           </Field>
@@ -1994,7 +2391,7 @@ function FamilyForm({ fid, pre, open, onClose }: OP & { fid?: string; pre: strin
         </div>
         <div className="search fp-search">
           <Icon name="search" size={15} />
-          <input type="search" placeholder="Filter by name, class or guardian" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Filter students" />
+          <input type="search" placeholder="Search student…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Filter students" />
         </div>
         <div className="fam-pick" id="fam-pick">
           {all.map((s) => {
@@ -2040,8 +2437,8 @@ function ExportStudents({ open, onClose }: OP) {
   const q = (ui.stuQ || "").trim().toLowerCase(), cls = ui.stuCls || "all";
   const filtered = v.students.filter((s) => (cls === "all" || s.className === cls || s.className.replace("-A", "") === cls) && (!q || `${s.name} ${s.id} ${s.guardianName}`.toLowerCase().includes(q)));
   const opts = [
-    { l: "Students matching your filters", h: `${filtered.length} students`, file: "students-filtered.csv", rows: () => [["Admission no.", "Name", "Class", "Roll", "Gender", "Date of birth", "Guardian", "Relation", "Phone", "Email", "Admitted", "Discount"], ...filtered.map((s) => [s.id, s.name, s.className, s.roll, "", "", s.guardianName, "", s.guardianPhone, "", s.admittedMonth, s.discount])] },
-    { l: "All students", h: `${v.students.length} students`, file: "students-all.csv", rows: () => [["Admission no.", "Name", "Class", "Roll", "Gender", "Guardian", "Phone", "Admitted", "Discount"], ...v.students.map((s) => [s.id, s.name, s.className, s.roll, "", s.guardianName, s.guardianPhone, s.admittedMonth, s.discount])] },
+    { l: "Students matching your filters", h: `${filtered.length} students`, file: "students-filtered.csv", rows: () => [["Admission no.", "Name", "Class", "Roll", "Gender", "Date of birth", "Guardian", "Relation", "Phone", "Email", "Admitted", "Discount"], ...filtered.map((s) => [s.id, s.name, s.className, s.roll, "", "", s.guardianName, "", s.guardianPhone, "", s.admittedOn ? fdate(s.admittedOn) : s.admittedMonth, s.discount])] },
+    { l: "All students", h: `${v.students.length} students`, file: "students-all.csv", rows: () => [["Admission no.", "Name", "Class", "Roll", "Gender", "Guardian", "Phone", "Admitted", "Discount"], ...v.students.map((s) => [s.id, s.name, s.className, s.roll, "", s.guardianName, s.guardianPhone, s.admittedOn ? fdate(s.admittedOn) : s.admittedMonth, s.discount])] },
   ];
   const go = () => {
     const o = opts[i]!;
@@ -2088,5 +2485,88 @@ function ExportStudents({ open, onClose }: OP) {
       </div>
       <p className="sm muted mt">Files open in Excel, Google Sheets or Numbers.</p>
     </DesignModal>
+  );
+}
+
+/** Always-mounted credentials panel: survives the form closing/remounting. */
+function StaffCreds() {
+  const v = useAdminView();
+  const o = v.lastStaffOnboarding;
+  if (!o) return null;
+  const copy = (label: string, value: string) =>
+    navigator.clipboard
+      ?.writeText(value)
+      .then(() => designToast(`${label} copied`, "ok"))
+      .catch(() => designToast("Copy the value below", "warn", value));
+  const badge =
+    o.emailStatus?.status === "sent"
+      ? `Emailed to ${o.email}`
+      : o.emailStatus?.status === "failed"
+        ? `Email failed — share these manually${o.emailStatus.error ? ` (${o.emailStatus.error})` : ""}`
+        : o.emailStatus?.status === "queued"
+          ? "Email queued — no provider connected yet; share these manually."
+          : "No email was sent — share these manually.";
+  return (
+    <DesignDrawer
+      open
+      onClose={v.clearStaffOnboarding}
+      title="Staff login credentials"
+      sub={o.staffName}
+      foot={
+        <button type="button" className="btn btn-primary" onClick={v.clearStaffOnboarding}>
+          <Icon name="check" size={15} />
+          Done
+        </button>
+      }
+    >
+      <div className="form-grid">
+        <div className="form-section span2">Hand these to the staff member</div>
+        <div className="field span2">
+          <span className="lbl">Login page</span>
+          <div className="row" style={{ gap: 8 }}>
+            <input className="input" readOnly value={`/${v.slug}/login`} style={{ flex: 1 }} />
+            <button type="button" className="btn btn-sm" onClick={() => copy("Login page", `/${v.slug}/login`)}>
+              <Icon name="link" size={13} /> Copy
+            </button>
+          </div>
+        </div>
+        <div className="field span2">
+          <span className="lbl">Email</span>
+          <div className="row" style={{ gap: 8 }}>
+            <input className="input" readOnly value={o.email} style={{ flex: 1 }} />
+            <button type="button" className="btn btn-sm" onClick={() => copy("Email", o.email)}>
+              <Icon name="mail" size={13} /> Copy
+            </button>
+          </div>
+        </div>
+        <div className="field span2">
+          <span className="lbl">Temporary password</span>
+          <div className="row" style={{ gap: 8 }}>
+            <input className="input" readOnly value={o.tempPassword} style={{ flex: 1 }} />
+            <button type="button" className="btn btn-sm" onClick={() => copy("Password", o.tempPassword)}>
+              <Icon name="lock" size={13} /> Copy
+            </button>
+          </div>
+          <span className="hint">Change is required at first sign-in; it cannot be shown again.</span>
+        </div>
+        <div className="span2">
+          <span
+            className={`badge ${o.emailStatus?.status === "sent" ? "b-Active" : o.emailStatus?.status === "failed" ? "b-Locked" : "b-Grace"}`}
+            style={{ textTransform: "none" }}
+          >
+            {badge}
+          </span>
+        </div>
+      </div>
+    </DesignDrawer>
+  );
+}
+
+export function AdminOverlayHost() {
+  return (
+    <>
+      <AdminOverlaySwitch />
+      <StaffCreds />
+    </>
   );
 }

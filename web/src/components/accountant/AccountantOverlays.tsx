@@ -12,14 +12,15 @@ import React, { useEffect, useState } from "react";
 import { DesignDrawer, DesignModal, Field, FormError } from "@/components/design/kit";
 import { Icon } from "@/components/design/Icon";
 import { designToast } from "@/lib/design/toasts";
-import { fdate, monthLabel } from "@/lib/design/charts";
+import { fdate, minTodayIso, monthLabel } from "@/lib/design/charts";
 import { crestSVG } from "@/lib/design/markup";
 import { SCHOOL_BANK, VC_INST_BOX, VC_INST_HEAD } from "@/lib/design/acMarkup";
 import { CAMPUS_SEEDS } from "@/lib/services/executiveCampus";
 import { CancelBtn, FI, FSeg, Sel } from "@/components/admin/AdminOverlays";
 import { money, pf } from "@/components/accountant/acKit";
 import { cBal, cTotal, feeSt, gradeNum, gradeOf, issuedOf, pad2, useAcUi, useAcView, type AcOverlay, type AcView } from "@/components/accountant/acUi";
-import type { FeeChallan, FeeDiscountType, FeePayment, Student } from "@/lib/types/domain";
+import { payslipNet } from "@/lib/services/accountantStore";
+import type { FeeChallan, FeeDiscountType, FeePayment, PayrollPaymentMethod, PayrollSlip, Student } from "@/lib/types/domain";
 
 type OP = { open: boolean; onClose: () => void };
 /** What the printable receipt / voucher documents need (AcView satisfies it; the parent portal passes its own). */
@@ -82,6 +83,16 @@ export function AccountantOverlayHost() {
       return <GenClassForm key={k} {...p} />;
     case "print-class":
       return <PrintClass key={k} {...p} />;
+    case "payslip":
+      return <PayslipModal key={k} id={o.id} {...p} />;
+    case "edit-payslip":
+      return <EditPayslipForm key={k} id={o.id} {...p} />;
+    case "pay-slip":
+      return <PaySlipForm key={k} ids={o.ids} {...p} />;
+    case "gen-payroll":
+      return <GenPayrollForm key={k} {...p} />;
+    case "edit-salary":
+      return <EditSalaryForm key={k} staffId={o.staffId} {...p} />;
     default:
       return null;
   }
@@ -596,6 +607,7 @@ function BulkForm({ open, onClose }: OP) {
   const v = useAcView();
   const { guard, setUi } = useAcUi();
   const grades = v.classFees.map((f) => f.grade).sort((a, b) => gradeNum(a) - gradeNum(b));
+  const minDate = minTodayIso(v.today);
   const months = ["2026-12", "2027-01", "2027-02", "2027-03"];
   const [month, setMonth] = useState("2027-01");
   const [due, setDue] = useState("2027-01-10");
@@ -617,6 +629,7 @@ function BulkForm({ open, onClose }: OP) {
   const save = () => {
     if (!guard()) return;
     if (!picked.length) return setErr("Select at least one class.");
+    if (due && due < minDate) return setErr("Due date must be today or later.");
     if (!fresh.length) return setErr(`Challans for ${monthLabel(month)} already exist for the selected classes.`);
     const n = v.generateBulkChallans({ month, dueDate: due, grades: picked, applyDiscounts: disc, extraLabel: xl, extraAmount: xa });
     setUi({ chMonth: month, chStatus: "all", chQ: "" });
@@ -652,7 +665,7 @@ function BulkForm({ open, onClose }: OP) {
               opts={months.map((m) => [m, monthLabel(m)] as [string, string])}
             />
           </Field>
-          <FI label="Due date" type="date" name="due" value={due} onChange={(e) => setDue(e.target.value)} />
+          <FI label="Due date" type="date" name="due" value={due} min={minDate} onChange={(e) => setDue(e.target.value)} />
           <FI label="Activity / Event (Optional)" type="text" name="extraLabel" placeholder="e.g. Sports Week, Field Trip" value={extraLabel} onChange={(e) => setExtraLabel(e.target.value)} />
           <FI label="Activity Amount (PKR)" type="number" name="extraAmt" min={0} step={100} placeholder="0" value={extraAmt} onChange={(e) => setExtraAmt(e.target.value)} />
           <div className="field span2">
@@ -840,8 +853,8 @@ function ActivityForm({ open, onClose }: OP) {
           <Field label="Apply To Class">
             <Sel name="cls" value={cls} onChange={setCls} opts={[["all", "All Classes"], ...v.classLabels.map((k) => [k, k] as [string, string])]} />
           </Field>
-          <FI label="Activity / Event Name" type="text" name="label" required placeholder="e.g. Sports Week, Annual Day" value={label} onChange={(e) => setLabel(e.target.value)} />
-          <FI label="Amount (PKR)" type="number" name="amount" min={100} step={100} required value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <FI label="Activity / Event Name" req type="text" name="label" placeholder="e.g. Sports Week, Annual Day" value={label} onChange={(e) => setLabel(e.target.value)} />
+          <FI label="Amount (PKR)" req type="number" name="amount" min={100} step={100} value={amount} onChange={(e) => setAmount(e.target.value)} />
           <FormError msg={err} cls="span2" />
         </div>
       </form>
@@ -855,8 +868,12 @@ function GenClassForm({ open, onClose }: OP) {
   const { guard, ui, setUi } = useAcUi();
   const cls = v.classLabels.includes(ui.acCls) ? ui.acCls : v.classLabels[0] ?? "";
   const m = ui.acMonth;
+  const minDate = minTodayIso(v.today);
   const kids = v.studentsIn(cls).filter((s) => !v.challans.some((c) => c.student_id === s.id && c.month === m));
-  const [due, setDue] = useState(`${m}-10`);
+  const [due, setDue] = useState(() => {
+    const d = `${m}-10`;
+    return d < minDate ? minDate : d;
+  });
   const [disc, setDisc] = useState(true);
   const [err, setErr] = useState("");
   const before = kids.reduce((a, s) => {
@@ -866,6 +883,7 @@ function GenClassForm({ open, onClose }: OP) {
   const save = () => {
     if (!guard()) return;
     if (!due) return setErr("Choose a due date.");
+    if (due < minDate) return setErr("Due date must be today or later.");
     // The app store generates by grade (sections of a grade); students already billed for the month are skipped.
     const n = v.generateBulkChallans({ month: m, dueDate: due, grades: [gradeOf(cls)], applyDiscounts: disc });
     onClose();
@@ -894,7 +912,7 @@ function GenClassForm({ open, onClose }: OP) {
           <Field label="Voucher month">
             <input type="text" value={monthLabel(m)} readOnly />
           </Field>
-          <FI label="Due date" req type="date" name="due" value={due} min={v.today} onChange={(e) => setDue(e.target.value)} />
+          <FI label="Due date" req type="date" name="due" value={due} min={minDate} onChange={(e) => setDue(e.target.value)} />
           <label className="check span2">
             <input type="checkbox" name="disc" checked={disc} onChange={(e) => setDisc(e.target.checked)} /> Apply discounts (sibling, merit, staff child)
           </label>
@@ -943,6 +961,546 @@ function PrintClass({ open, onClose }: OP) {
           </React.Fragment>
         ))}
       </div>
+    </DesignModal>
+  );
+}
+
+/* ---------- printable staff payslip ---------- */
+const PAYROLL_METHODS: PayrollPaymentMethod[] = ["Bank Transfer", "Cash", "Cheque"];
+
+function PayslipDoc({ v, p }: { v: AcView; p: PayrollSlip }) {
+  const s = v.getStaff(p.staff_id);
+  const cfg = v.getStaffSalary(p.staff_id);
+  if (!s) return null;
+  const seed = CAMPUS_SEEDS[s.campus_id];
+  const gross = p.baseSalary + p.allowances + p.bonus;
+  const totalDed = p.attendanceDeduction + p.otherDeduction;
+  const payableDays = Math.max(0, p.workingDays - p.absentDays);
+  return (
+    <div className="receipt" id="payslip-doc">
+      <div className="rc-head">
+        <div>
+          <div
+            className="row"
+            style={{ gap: 10 }}
+            dangerouslySetInnerHTML={{
+              __html: `${crestSVG(42)}<div><h4>${esc(v.school)}</h4><div class="sm muted">${esc(`${seed?.area ?? v.campusName} · ${seed?.phone ?? ""}`)}</div></div>`,
+            }}
+          />
+        </div>
+        <div style={{ textAlign: "right" }}>
+          <div className="rc-title">Salary payslip</div>
+          <div className="mono strong" style={{ fontSize: 14, marginTop: 4 }}>
+            {p.id}
+          </div>
+          <div className="sm muted">{monthLabel(p.month)}</div>
+        </div>
+      </div>
+      <div className="rc-grid">
+        <div>
+          <span>Staff member</span>
+          <br />
+          <strong>{s.name}</strong>
+        </div>
+        <div>
+          <span>Role</span>
+          <br />
+          {s.role}
+        </div>
+        <div>
+          <span>Assignment</span>
+          <br />
+          {s.assignment}
+        </div>
+        <div>
+          <span>Attendance</span>
+          <br />
+          {payableDays} / {p.workingDays} payable days ({p.absentDays} absent)
+        </div>
+        <div>
+          <span>Bank / Account</span>
+          <br />
+          {cfg?.bankName ? `${cfg.bankName} · ${cfg.bankAccount || "—"}` : "Cash disbursement"}
+        </div>
+        <div>
+          <span>Payment</span>
+          <br />
+          {p.status === "Paid"
+            ? `${p.paymentMethod ?? "Paid"} · ${p.paidDate ? fdate(p.paidDate) : ""}`
+            : p.status}
+        </div>
+      </div>
+      <div style={{ padding: "10px 0" }}>
+        <div className="sum-line">
+          <span>Base salary</span>
+          <span>{money(p.baseSalary)}</span>
+        </div>
+        {p.allowances ? (
+          <div className="sum-line">
+            <span>Allowances</span>
+            <span>+ {money(p.allowances)}</span>
+          </div>
+        ) : null}
+        {p.bonus ? (
+          <div className="sum-line">
+            <span>Bonus / incentive</span>
+            <span>+ {money(p.bonus)}</span>
+          </div>
+        ) : null}
+        <div className="sum-line">
+          <span>Gross earnings</span>
+          <strong>{money(gross)}</strong>
+        </div>
+        {p.attendanceDeduction ? (
+          <div className="sum-line">
+            <span>Attendance deduction ({p.absentDays} absent day{p.absentDays === 1 ? "" : "s"})</span>
+            <span>− {money(p.attendanceDeduction)}</span>
+          </div>
+        ) : null}
+        {p.otherDeduction ? (
+          <div className="sum-line">
+            <span>Other deductions{p.deductionNote ? ` (${p.deductionNote})` : ""}</span>
+            <span>− {money(p.otherDeduction)}</span>
+          </div>
+        ) : null}
+        {totalDed ? (
+          <div className="sum-line">
+            <span>Total deductions</span>
+            <span>− {money(totalDed)}</span>
+          </div>
+        ) : null}
+        <div className="sum-line total">
+          <span>Net salary payable</span>
+          <span>{money(p.netPayable)}</span>
+        </div>
+      </div>
+      <div className="rc-foot">
+        <span>
+          Prepared by {v.person} · Accounts office{p.paymentRef ? ` · Ref ${p.paymentRef}` : ""}
+        </span>
+        <span className={`paid-stamp ${p.status !== "Paid" ? "partial" : ""}`}>
+          {p.status === "Paid" ? "SALARY PAID" : p.status.toUpperCase()}
+        </span>
+      </div>
+      <p className="sm muted" style={{ marginTop: 12 }}>
+        Computer-generated payslip issued via Ilmchain. No signature required.
+      </p>
+    </div>
+  );
+}
+
+function PayslipModal({ id, open, onClose }: OP & { id: string }) {
+  const v = useAcView();
+  const { open: openO } = useAcUi();
+  const p = v.payslip(id);
+  const s = p ? v.getStaff(p.staff_id) : undefined;
+  if (!p || !s) return null;
+  return (
+    <DesignModal
+      open={open}
+      onClose={onClose}
+      title={`Payslip · ${s.name}`}
+      sub={`${p.id} · ${monthLabel(p.month)} · ${p.status}`}
+      width={680}
+      foot={
+        <>
+          <CancelBtn onClick={onClose} label="Close" />
+          {p.status !== "Paid" ? (
+            <>
+              <button type="button" className="btn" onClick={() => openO({ kind: "edit-payslip", id: p.id })}>
+                <Icon name="sliders" size={15} />
+                Edit Payslip
+              </button>
+              <button type="button" className="btn" onClick={() => openO({ kind: "pay-slip", ids: [p.id] })}>
+                <Icon name="wallet" size={15} />
+                Mark Paid
+              </button>
+            </>
+          ) : null}
+          <button type="button" className="btn btn-primary" onClick={() => printEl("payslip-doc")}>
+            <Icon name="printer" size={15} />
+            Print payslip
+          </button>
+        </>
+      }
+    >
+      <PayslipDoc v={v} p={p} />
+    </DesignModal>
+  );
+}
+
+/* ---------- edit payslip (allowances, bonus, attendance override, status) ---------- */
+function EditPayslipForm({ id, open, onClose }: OP & { id: string }) {
+  const v = useAcView();
+  const { guard, open: openO, acLog } = useAcUi();
+  const p = v.payslip(id);
+  const s = p ? v.getStaff(p.staff_id) : undefined;
+  const [f, setF] = useState({
+    baseSalary: String(p?.baseSalary ?? 0),
+    allowances: String(p?.allowances ?? 0),
+    bonus: String(p?.bonus ?? 0),
+    workingDays: String(p?.workingDays ?? 26),
+    absentDays: String(p?.absentDays ?? 0),
+    attendanceDeduction: String(p?.attendanceDeduction ?? 0),
+    otherDeduction: String(p?.otherDeduction ?? 0),
+    deductionNote: p?.deductionNote ?? "",
+    status: (p?.status === "Approved" ? "Approved" : "Draft") as "Draft" | "Approved",
+  });
+  const [err, setErr] = useState("");
+  if (!p || !s) return null;
+
+  const up = (patch: Partial<typeof f>) => setF((x) => ({ ...x, ...patch }));
+  const recalcAttDed = (nextBase = +f.baseSalary || 0, nextWd = +f.workingDays || 26, nextAbs = +f.absentDays || 0) => {
+    const ded = nextAbs > 0 && nextWd > 0 ? Math.round((nextBase / nextWd) * nextAbs) : 0;
+    up({ attendanceDeduction: String(ded) });
+  };
+  const previewNet = payslipNet({
+    baseSalary: Math.max(0, +f.baseSalary || 0),
+    allowances: Math.max(0, +f.allowances || 0),
+    bonus: Math.max(0, +f.bonus || 0),
+    attendanceDeduction: Math.max(0, +f.attendanceDeduction || 0),
+    otherDeduction: Math.max(0, +f.otherDeduction || 0),
+  });
+
+  const save = () => {
+    if (!guard()) return;
+    const nums = [f.baseSalary, f.allowances, f.bonus, f.absentDays, f.attendanceDeduction, f.otherDeduction].map((x) => +x);
+    const wd = +f.workingDays;
+    if (nums.some((x) => !Number.isFinite(x) || x < 0)) return setErr("All salary, bonus, and deduction amounts must be 0 or more.");
+    if (!Number.isFinite(wd) || wd < 1 || wd > 31) return setErr("Working days must be between 1 and 31.");
+    v.customizePayslip(p.id, {
+      baseSalary: nums[0]!,
+      allowances: nums[1]!,
+      bonus: nums[2]!,
+      workingDays: wd,
+      absentDays: nums[3]!,
+      attendanceDeduction: nums[4]!,
+      otherDeduction: nums[5]!,
+      deductionNote: f.deductionNote,
+      status: f.status,
+    });
+    acLog("setup", `Payslip ${p.id} updated · ${s.name}`, `Net payable ${money(previewNet)} (${f.status})`);
+    openO({ kind: "payslip", id: p.id });
+    designToast(`Payslip ${p.id} updated (${money(previewNet)} · ${f.status}).`, "ok");
+  };
+
+  return (
+    <DesignModal
+      open={open}
+      onClose={onClose}
+      title={`Edit Payslip · ${s.name}`}
+      sub={`${p.id} · ${s.role} · ${monthLabel(p.month)}`}
+      foot={
+        <>
+          <CancelBtn onClick={onClose} />
+          <button type="submit" form="edit-payslip-form" className="btn btn-primary">
+            <Icon name="save" size={15} />
+            Save Payslip
+          </button>
+        </>
+      }
+    >
+      <form id="edit-payslip-form" noValidate onSubmit={(e) => (e.preventDefault(), save())}>
+        <div className="form-grid">
+          <div className="form-section">Earnings</div>
+          <FI label="Base Salary (PKR)" type="number" min={0} name="baseSalary" value={f.baseSalary} onChange={(e) => up({ baseSalary: e.target.value })} />
+          <FI label="Allowances (PKR)" type="number" min={0} name="allowances" value={f.allowances} onChange={(e) => up({ allowances: e.target.value })} />
+          <FI label="Bonus / Incentive (PKR)" type="number" min={0} name="bonus" value={f.bonus} onChange={(e) => up({ bonus: e.target.value })} />
+          <Field label="Approval Status">
+            <Sel
+              name="status"
+              value={f.status}
+              onChange={(val) => up({ status: val as "Draft" | "Approved" })}
+              opts={[
+                ["Draft", "Draft (Under Review)"],
+                ["Approved", "Approved (Ready to Pay)"],
+              ]}
+            />
+          </Field>
+          <div className="form-section">Attendance &amp; Deductions</div>
+          <FI label="Working Days / Month" type="number" min={1} max={31} name="workingDays" value={f.workingDays} onChange={(e) => up({ workingDays: e.target.value })} />
+          <FI
+            label="Absent Days"
+            type="number"
+            min={0}
+            max={31}
+            name="absentDays"
+            value={f.absentDays}
+            onChange={(e) => {
+              const abs = +e.target.value || 0;
+              const wd = +f.workingDays || 26;
+              const base = +f.baseSalary || 0;
+              const ded = abs > 0 && wd > 0 ? Math.round((base / wd) * abs) : 0;
+              up({ absentDays: e.target.value, attendanceDeduction: String(ded) });
+            }}
+          />
+          <FI
+            label="Attendance Deduction (PKR)"
+            hint="Auto-calculated from absent days; you can override manually."
+            type="number"
+            min={0}
+            name="attendanceDeduction"
+            value={f.attendanceDeduction}
+            onChange={(e) => up({ attendanceDeduction: e.target.value })}
+          />
+          <FI label="Other Deductions (PKR)" type="number" min={0} name="otherDeduction" value={f.otherDeduction} onChange={(e) => up({ otherDeduction: e.target.value })} />
+          <FI label="Deduction / Adjustment Note" cls="span2" type="text" name="deductionNote" placeholder="e.g. Advance recovery, EOBI, manual attendance override" value={f.deductionNote} onChange={(e) => up({ deductionNote: e.target.value })} />
+          <div className="box span2">
+            <div className="sum-line">
+              <span>Recalculate attendance deduction from base/days</span>
+              <button type="button" className="btn-link sm" onClick={() => recalcAttDed()}>
+                Auto-fill
+              </button>
+            </div>
+            <div className="sum-line total">
+              <span>Net Salary Payable</span>
+              <span>{money(previewNet)}</span>
+            </div>
+          </div>
+          <FormError msg={err} cls="span2" />
+        </div>
+      </form>
+    </DesignModal>
+  );
+}
+
+/* ---------- disburse / mark payslip(s) paid ---------- */
+function PaySlipForm({ ids, open, onClose }: OP & { ids: string[] }) {
+  const v = useAcView();
+  const { guard, acLog } = useAcUi();
+  const slips = ids.map((id) => v.payslip(id)).filter((x): x is PayrollSlip => Boolean(x && x.status !== "Paid"));
+  const [method, setMethod] = useState<string>("Bank Transfer");
+  const [paidDate, setPaidDate] = useState(v.today);
+  const [ref, setRef] = useState("");
+  const [err, setErr] = useState("");
+  if (!slips.length) return null;
+
+  const totalNet = slips.reduce((a, p) => a + p.netPayable, 0);
+  const singleStaff = slips.length === 1 ? v.getStaff(slips[0]!.staff_id) : null;
+
+  const save = () => {
+    if (!guard()) return;
+    if (!paidDate) return setErr("Choose a payment date.");
+    const n = v.markPayslipsPaid(
+      slips.map((s) => s.id),
+      { method: method as PayrollPaymentMethod, paidDate, ref }
+    );
+    acLog("setup", `${n} salary payslip${n === 1 ? "" : "s"} paid`, `${money(totalNet)} via ${method}`);
+    onClose();
+    designToast(
+      `${n} payslip${n === 1 ? "" : "s"} marked Paid · ${money(totalNet)} disbursed via ${method}.`,
+      "ok"
+    );
+  };
+
+  return (
+    <DesignModal
+      open={open}
+      onClose={onClose}
+      title={slips.length === 1 ? `Disburse Salary · ${singleStaff?.name ?? slips[0]!.id}` : `Disburse ${slips.length} Approved Payslips`}
+      sub={slips.length === 1 ? `${slips[0]!.id} · ${monthLabel(slips[0]!.month)}` : `Total disbursement ${money(totalNet)}`}
+      foot={
+        <>
+          <CancelBtn onClick={onClose} />
+          <button type="submit" form="pay-slip-form" className="btn btn-primary">
+            <Icon name="wallet" size={15} />
+            Confirm Disbursement
+          </button>
+        </>
+      }
+    >
+      <form id="pay-slip-form" noValidate onSubmit={(e) => (e.preventDefault(), save())}>
+        <div className="form-grid">
+          <div className="box span2">
+            <div className="sum-line">
+              <span>Payslips selected</span>
+              <span>{slips.length}</span>
+            </div>
+            <div className="sum-line total">
+              <span>Total Net Payable</span>
+              <span>{money(totalNet)}</span>
+            </div>
+          </div>
+          <Field label="Payment Method">
+            <Sel name="method" value={method} onChange={setMethod} opts={PAYROLL_METHODS} />
+          </Field>
+          <FI label="Payment Date" req type="date" name="paidDate" value={paidDate} max={v.today} onChange={(e) => setPaidDate(e.target.value)} />
+          <FI label="Bank / Transfer Reference" cls="span2" type="text" name="ref" placeholder="e.g. IBFT batch ref, cheque no., or cash voucher" value={ref} onChange={(e) => setRef(e.target.value)} />
+          <FormError msg={err} cls="span2" />
+        </div>
+      </form>
+    </DesignModal>
+  );
+}
+
+/* ---------- generate monthly payroll ---------- */
+function GenPayrollForm({ open, onClose }: OP) {
+  const v = useAcView();
+  const { guard, setUi, acLog } = useAcUi();
+  const months = ["2026-11", "2026-12", "2027-01", "2027-02"];
+  const [month, setMonth] = useState(v.curMonth);
+  const [roleFilter, setRoleFilter] = useState("all");
+  const [useAtt, setUseAtt] = useState(true);
+  const [err, setErr] = useState("");
+
+  const eligible = v.staff.filter(
+    (s) => s.status !== "Inactive" && (roleFilter === "all" || s.role === roleFilter)
+  );
+  const fresh = eligible.filter(
+    (s) => !v.payrollSlips.some((p) => p.staff_id === s.id && p.month === month)
+  );
+  const estTotal = fresh.reduce((acc, s) => {
+    const cfg = v.getStaffSalary(s.id);
+    const base = cfg?.baseSalary ?? 52000;
+    const allow = cfg?.allowances ?? 5000;
+    const ded = cfg?.defaultDeduction ?? 0;
+    const wd = cfg?.workingDaysPerMonth ?? 26;
+    const abs = useAtt ? v.getStaffAttendanceTally(s.id, month).absent : 0;
+    const attDed = useAtt && abs > 0 && wd > 0 ? Math.round((base / wd) * abs) : 0;
+    return acc + payslipNet({ baseSalary: base, allowances: allow, bonus: 0, attendanceDeduction: attDed, otherDeduction: ded });
+  }, 0);
+
+  const save = () => {
+    if (!guard()) return;
+    if (!fresh.length) return setErr(`Payslips for ${monthLabel(month)} already exist for all matching staff.`);
+    const n = v.generateMonthlyPayroll({ month, roleFilter, useAttendanceDeductions: useAtt });
+    setUi({ prTab: "run", prMonth: month, prRole: roleFilter, prStatus: "all", prQ: "" });
+    acLog("setup", `${n} payroll slip${n === 1 ? "" : "s"} generated for ${monthLabel(month)}`, `Est. total ${money(estTotal)}`);
+    onClose();
+    designToast(`${n} payslip${n === 1 ? "" : "s"} generated for ${monthLabel(month)}.`, "ok");
+  };
+
+  return (
+    <DesignModal
+      open={open}
+      onClose={onClose}
+      title="Generate Monthly Payroll"
+      sub="Create draft payslips for active campus staff using their salary structures and attendance."
+      foot={
+        <>
+          <CancelBtn onClick={onClose} />
+          <button type="submit" form="gen-payroll-form" className="btn btn-primary">
+            <Icon name="briefcase" size={15} />
+            Generate Payslips
+          </button>
+        </>
+      }
+    >
+      <form id="gen-payroll-form" noValidate onSubmit={(e) => (e.preventDefault(), save())}>
+        <div className="form-grid">
+          <Field label="Payroll Month">
+            <Sel name="month" value={month} onChange={setMonth} opts={months.map((m) => [m, monthLabel(m)] as [string, string])} />
+          </Field>
+          <Field label="Staff Role">
+            <Sel
+              name="roleFilter"
+              value={roleFilter}
+              onChange={setRoleFilter}
+              opts={[
+                ["all", "All Campus Staff"],
+                ["Teacher", "Teachers Only"],
+                ["School Admin", "School Admin"],
+                ["Accountant", "Accountant"],
+                ["Support", "Support Staff"],
+              ]}
+            />
+          </Field>
+          <label className="check span2">
+            <input type="checkbox" checked={useAtt} onChange={(e) => setUseAtt(e.target.checked)} /> Auto-deduct absent days from Staff Attendance register
+          </label>
+          <div className="box span2">
+            <div className="sum-line">
+              <span>Eligible staff</span>
+              <span>{eligible.length}</span>
+            </div>
+            <div className="sum-line">
+              <span>Already generated for {monthLabel(month)}</span>
+              <span>{eligible.length - fresh.length}</span>
+            </div>
+            <div className="sum-line total">
+              <span>New payslips to generate</span>
+              <span>
+                {fresh.length} · {money(estTotal)}
+              </span>
+            </div>
+          </div>
+          <FormError msg={err} cls="span2" />
+        </div>
+      </form>
+    </DesignModal>
+  );
+}
+
+/* ---------- edit staff salary structure ---------- */
+function EditSalaryForm({ staffId, open, onClose }: OP & { staffId: string }) {
+  const v = useAcView();
+  const { guard, acLog } = useAcUi();
+  const s = v.getStaff(staffId);
+  const cfg = v.getStaffSalary(staffId);
+  const [f, setF] = useState({
+    baseSalary: String(cfg?.baseSalary ?? 52000),
+    allowances: String(cfg?.allowances ?? 5000),
+    defaultDeduction: String(cfg?.defaultDeduction ?? 0),
+    workingDaysPerMonth: String(cfg?.workingDaysPerMonth ?? 26),
+    bankName: cfg?.bankName ?? "",
+    bankAccount: cfg?.bankAccount ?? "",
+  });
+  const [err, setErr] = useState("");
+  if (!s) return null;
+
+  const up = (patch: Partial<typeof f>) => setF((x) => ({ ...x, ...patch }));
+  const save = () => {
+    if (!guard()) return;
+    const base = +f.baseSalary;
+    const allow = +f.allowances;
+    const ded = +f.defaultDeduction;
+    const wd = +f.workingDaysPerMonth;
+    if ([base, allow, ded].some((x) => !Number.isFinite(x) || x < 0)) {
+      return setErr("Base salary, allowances, and default deduction must be 0 or more.");
+    }
+    if (!Number.isFinite(wd) || wd < 1 || wd > 31) {
+      return setErr("Working days per month must be between 1 and 31.");
+    }
+    v.updateStaffSalary(staffId, {
+      baseSalary: Math.round(base),
+      allowances: Math.round(allow),
+      defaultDeduction: Math.round(ded),
+      workingDaysPerMonth: Math.round(wd),
+      bankName: f.bankName.trim(),
+      bankAccount: f.bankAccount.trim(),
+    });
+    acLog("setup", `Salary structure updated · ${s.name}`, `Gross ${money(base + allow)} / month`);
+    onClose();
+    designToast(`${s.name} salary structure updated to ${money(base + allow)} per month.`, "ok");
+  };
+
+  return (
+    <DesignModal
+      open={open}
+      onClose={onClose}
+      title={`Salary Structure · ${s.name}`}
+      sub={`${s.role} · ${s.assignment}`}
+      foot={
+        <>
+          <CancelBtn onClick={onClose} />
+          <button type="submit" form="edit-salary-form" className="btn btn-primary">
+            <Icon name="save" size={15} />
+            Save Salary
+          </button>
+        </>
+      }
+    >
+      <form id="edit-salary-form" noValidate onSubmit={(e) => (e.preventDefault(), save())}>
+        <div className="form-grid">
+          <FI label="Base Salary (PKR)" req type="number" min={0} name="baseSalary" value={f.baseSalary} onChange={(e) => up({ baseSalary: e.target.value })} />
+          <FI label="Monthly Allowances (PKR)" type="number" min={0} name="allowances" value={f.allowances} onChange={(e) => up({ allowances: e.target.value })} />
+          <FI label="Default Deduction (PKR)" hint="e.g. EOBI, welfare fund" type="number" min={0} name="defaultDeduction" value={f.defaultDeduction} onChange={(e) => up({ defaultDeduction: e.target.value })} />
+          <FI label="Working Days / Month" type="number" min={1} max={31} name="workingDaysPerMonth" value={f.workingDaysPerMonth} onChange={(e) => up({ workingDaysPerMonth: e.target.value })} />
+          <FI label="Bank Name" type="text" name="bankName" placeholder="e.g. Meezan Bank, HBL" value={f.bankName} onChange={(e) => up({ bankName: e.target.value })} />
+          <FI label="Bank Account / IBAN" type="text" name="bankAccount" placeholder="Account number or IBAN" value={f.bankAccount} onChange={(e) => up({ bankAccount: e.target.value })} />
+          <FormError msg={err} cls="span2" />
+        </div>
+      </form>
     </DesignModal>
   );
 }

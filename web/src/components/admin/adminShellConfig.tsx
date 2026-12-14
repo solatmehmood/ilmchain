@@ -30,12 +30,13 @@ import { famSuggestions, liveOnline, testClashDays } from "@/components/admin/ad
 const ADMIN_NAV: Array<{ id: string; f?: string }> = [
   { id: "ad-overview" },
   { id: "ad-setup" },
-  { id: "ad-students" },
+  { id: "ad-students", f: "students" },
   { id: "ad-siblings", f: "siblings" },
   { id: "ad-attendance", f: "attendance" },
   { id: "ad-online", f: "online" },
   { id: "ad-tests", f: "testsched" },
   { id: "ad-test-reports", f: "testreports" },
+  { id: "ad-exams" },
   { id: "ad-ptm", f: "ptm" },
   { id: "ad-reports" },
   { id: "ad-expenses", f: "expenses" },
@@ -43,6 +44,7 @@ const ADMIN_NAV: Array<{ id: string; f?: string }> = [
   { id: "ad-guides", f: "guides" },
 ];
 const MODULE_NAME: Record<string, string> = {
+  students: "Students & Admissions",
   siblings: "Sibling Linking",
   attendance: "Attendance",
   online: "Online Classes & Auto-Attendance",
@@ -122,8 +124,8 @@ export function useAdminShell(): Omit<ShellFrameProps, "children"> {
     pages.forEach((p) => it.push({ g: "Pages", ic: p.icon, tone: "t-blue", t: p.label, d: "Go to page", run: () => router.push(p.href) }));
     (
       [
-        ["Admit a student", "user-plus", () => open({ kind: "add-student" })],
-        ["Record an expense", "receipt", () => feat("expenses") && open({ kind: "add-expense" })],
+        ...(feat("students") ? [["Admit a student", "user-plus", () => open({ kind: "add-student" })] as [string, string, () => void]] : []),
+        ...(feat("expenses") ? [["Record an expense", "receipt", () => open({ kind: "add-expense" })] as [string, string, () => void]] : []),
         ["Add to calendar", "calendar", () => open({ kind: "add-event" })],
         ["Edit academic session", "edit", () => open({ kind: "edit-session" })],
         ["Add staff member", "users", () => open({ kind: "add-staff" })],
@@ -176,7 +178,14 @@ export function useAdminShell(): Omit<ShellFrameProps, "children"> {
     },
     tenant: (
       <div className="side-tenant">
-        <span className="crest-logo" dangerouslySetInnerHTML={{ __html: crestSVG(34) }} />
+        {v.profile.logo ? (
+          <span className="crest-logo" style={{ overflow: "hidden", borderRadius: 8 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={v.profile.logo} alt={v.school} width={34} height={34} style={{ width: 34, height: 34, objectFit: "cover", display: "block" }} />
+          </span>
+        ) : (
+          <span className="crest-logo" dangerouslySetInnerHTML={{ __html: crestSVG(34) }} />
+        )}
         <div className="st-txt">
           <b>{v.school}</b>
           <span>

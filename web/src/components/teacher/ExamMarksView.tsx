@@ -4,6 +4,7 @@
 
 import React from "react";
 import { Icon } from "@/components/design/Icon";
+import { SearchSelect } from "@/components/design/SearchSelect";
 import { designToast } from "@/lib/design/toasts";
 import { TC_HEX } from "@/lib/design/tcMarkup";
 import { useTcUi, useTcView, EXAM_TERMS, SUBJECTS, TEST_SUBJ, gradeKind, pad, type MarkCell } from "@/components/teacher/tcUi";
@@ -21,7 +22,7 @@ export function ExamMarksView() {
   const key = `${term}|${cls}|${subject}`;
   const mine = v.myTeach.find((x) => x.cls === cls) || { subjects: [] as string[], ct: false };
   const myPending = v.myTeach.flatMap((x) => (x.subjects.length ? x.subjects : []).filter((sub) => !v.marks[`${term}|${x.cls}|${sub}`]).map((sub) => [x.cls, sub] as [string, string]));
-  const others = mine.ct ? (TEST_SUBJ[cls] || SUBJECTS).filter((sub) => !mine.subjects.includes(sub)) : [];
+  const others = mine.ct ? v.subjects.filter((sub) => !mine.subjects.includes(sub)) : [];
   const d: Record<string, MarkCell> = ui.marks.draft ?? JSON.parse(JSON.stringify(v.marks[key] || {}));
   const list = v.studentsIn(cls);
   const dis = locked;
@@ -87,28 +88,30 @@ export function ExamMarksView() {
       />
       <div className="card">
         <div className="toolbar">
-          <select name="term" aria-label="Term" value={term} onChange={(e) => setSheet({ term: e.target.value })}>
-            {EXAM_TERMS.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
-          <select name="cls" aria-label="Class" value={cls} onChange={(e) => setSheet({ cls: e.target.value })}>
-            {v.myTeach.map((x) => (
-              <option key={x.cls} value={x.cls}>
-                {x.cls}
-                {x.ct ? " · Class Teacher" : ""}
-              </option>
-            ))}
-          </select>
-          <select name="subject" aria-label="Subject" value={subject} onChange={(e) => setSheet({ subject: e.target.value })}>
-            {v.mySubjects(cls).map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
+          <SearchSelect
+            name="term"
+            compact
+            aria-label="Term"
+            opts={[...EXAM_TERMS]}
+            value={term}
+            onChange={(val) => setSheet({ term: val })}
+          />
+          <SearchSelect
+            name="cls"
+            compact
+            aria-label="Class"
+            opts={v.myTeach.map((x) => [x.cls, `${x.cls}${x.ct ? " · Class Teacher" : ""}`] as [string, string])}
+            value={cls}
+            onChange={(val) => setSheet({ cls: val })}
+          />
+          <SearchSelect
+            name="subject"
+            compact
+            aria-label="Subject"
+            opts={v.mySubjects(cls)}
+            value={subject}
+            onChange={(val) => setSheet({ subject: val })}
+          />
           <span className="grow" />
           {myPending.length ? (
             <span className="row sm muted">

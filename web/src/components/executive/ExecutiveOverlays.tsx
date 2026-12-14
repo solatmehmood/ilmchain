@@ -9,8 +9,9 @@
  */
 
 import React, { useEffect, useState } from "react";
-import { DesignDrawer, DesignModal, Field, FormError } from "@/components/design/kit";
+import { DesignDrawer, DesignModal, Field, FormError, ModalAsDrawerContext } from "@/components/design/kit";
 import { Icon } from "@/components/design/Icon";
+import { SearchSelect } from "@/components/design/SearchSelect";
 import { designToast } from "@/lib/design/toasts";
 import { usd } from "@/lib/design/charts";
 import { DEMO_TODAY } from "@/lib/services/authService";
@@ -61,15 +62,27 @@ export function NewAnnouncementModal({ open, onClose }: { open: boolean; onClose
     setBody("");
     setEmail(true);
   }, [open]);
-  const save = () => {
+  const save = async () => {
     const t = title.trim();
     if (!t) {
       designToast("Announcement title is required.", "error");
       return;
     }
-    addNotice({ campusScope: scope, kind: "Notice", title: t, date: DEMO_TODAY, audience: AUDIENCE_MAP[aud], summary: body.trim() });
+    const delivery = await addNotice(
+      { campusScope: scope, kind: "Notice", title: t, date: DEMO_TODAY, audience: AUDIENCE_MAP[aud], summary: body.trim() },
+      email
+    );
     onClose();
-    designToast("Announcement published.", "ok", "Shown to " + scope + (email ? " · Email notification sent." : " (in-app only)."));
+    const detail = !delivery
+      ? "Shown to " + scope + (email ? " (in-app)." : " (in-app only).")
+      : delivery.sent > 0
+        ? `Shown to ${scope} · emailed to ${delivery.sent} recipient${delivery.sent === 1 ? "" : "s"}.`
+        : delivery.failed > 0
+          ? `Shown to ${scope} · email failed for ${delivery.failed} recipient${delivery.failed === 1 ? "" : "s"}.`
+          : delivery.attempted > 0
+            ? `Shown to ${scope} · ${delivery.attempted} email(s) queued — no provider connected yet.`
+            : `Shown to ${scope} (in-app only).`;
+    designToast("Announcement published.", "ok", detail);
   };
   return (
     <DesignModal
@@ -129,7 +142,7 @@ export function NewAnnouncementModal({ open, onClose }: { open: boolean; onClose
       </div>
       <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "var(--text-2)", cursor: "pointer" }}>
         <input type="checkbox" id="sg-nt-email" checked={email} onChange={(e) => setEmail(e.target.checked)} style={{ accentColor: "var(--blue)" }} />
-        <span>Send automatic email notification to all selected campuses &amp; audience</span>
+        <span>Also email this announcement (email delivery is not connected yet)</span>
       </label>
     </DesignModal>
   );
@@ -369,10 +382,17 @@ export function StaffFormDrawer({
   presetRole?: StaffRoleLabel;
 }) {
   const { C } = useGpCampuses();
-  const { staff, addStaffMember, updateStaffMember } = useExecutive();
+  const { staff, addStaffMember, updateStaffMember, lastStaffOnboarding, clearStaffOnboarding } = useExecutive();
+  const { activeSchool } = useAuth();
   const guard = useGuard();
   const c = C.find((x) => x.id === cid) || C[0];
   const s = id ? staff.find((x) => x.id === id) ?? null : null;
+  // Only the drawer that created the member shows the one-time credentials panel.
+  const [showCreds, setShowCreds] = useState(false);
+  const closeCreds = () => {
+    setShowCreds(false);
+    clearStaffOnboarding();
+  };
   const [v, setV] = useState({ name: "", campus: "", role: "Teacher" as StaffRoleLabel, assign: "", email: "", phone: "", status: "Active" as ExecutiveStaffMember["status"] });
   const [err, setErr] = useState("");
   useEffect(() => {
@@ -402,7 +422,10 @@ export function StaffFormDrawer({
     const assignment = v.assign.trim() || (v.role === "Accountant" ? "Accounts & cashier" : v.role === "School Admin" ? `School Admin · ${target.name}` : "Teacher");
     const rec = { name, role: v.role, assignment, email, phone: v.phone.trim(), status: v.status, campus_id: target.id, campusName: target.name };
     if (s) updateStaffMember(s.id, rec);
-    else addStaffMember(rec);
+    else {
+      setShowCreds(true);
+      addStaffMember(rec);
+    }
     onClose();
     designToast(
       s ? "Staff member updated" : "Staff member added",
@@ -410,7 +433,14 @@ export function StaffFormDrawer({
       `${name} · ${v.role} · ${target.name}${s && target.id !== orig.id ? ` (moved from ${orig.name})` : ""}.`
     );
   };
+  const loginPath = activeSchool ? `/${activeSchool.slug}/login` : "/login";
+  const copy = (label: string, value: string) =>
+    navigator.clipboard
+      ?.writeText(value)
+      .then(() => designToast(`${label} copied`, "ok"))
+      .catch(() => designToast("Copy the value below", "warn", value));
   return (
+    <>
     <DesignDrawer
       open={open}
       onClose={onClose}
@@ -469,10 +499,94 @@ export function StaffFormDrawer({
               <option value="On Leave">On Leave</option>
             </select>
           </Field>
+          {!s ? (
+            <div className="info-box span2">
+              <Icon name="mail" size={16} />
+              <div>
+                <b>Login credentials are sent automatically via email.</b>
+                <p className="sm muted" style={{ margin: "2px 0 0" }}>
+                  A portal sign-in link and temporary password will be emailed to this address as soon as the account is created.
+                </p>
+              </div>
+            </div>
+          ) : null}
           <FormError msg={err} cls="span2" />
         </div>
       </form>
     </DesignDrawer>
+
+    {/* App-only: the temporary password is generated server-side and no email provider is wired,
+        so the principal must receive it here before handing the account over. */}
+    <DesignDrawer
+      open={showCreds && Boolean(lastStaffOnboarding)}
+      onClose={closeCreds}
+      title="Staff login credentials"
+      sub={lastStaffOnboarding ? `${lastStaffOnboarding.staffName} · ${lastStaffOnboarding.campusName}` : undefined}
+      foot={
+        <button type="button" className="btn btn-primary" onClick={closeCreds}>
+          <Icon name="check" size={15} />
+          Done
+        </button>
+      }
+    >
+      {lastStaffOnboarding ? (
+        <div className="form-grid">
+          <div className="form-section span2">Hand these to the staff member</div>
+          <div className="field span2">
+            <span className="lbl">Login page</span>
+            <div className="row" style={{ gap: 8 }}>
+              <input className="sg-input" readOnly value={loginPath} style={{ flex: 1 }} />
+              <button type="button" className="btn btn-sm" onClick={() => copy("Login page", loginPath)}>
+                <Icon name="link" size={13} />
+                Copy
+              </button>
+            </div>
+          </div>
+          <div className="field span2">
+            <span className="lbl">Email</span>
+            <div className="row" style={{ gap: 8 }}>
+              <input className="sg-input" readOnly value={lastStaffOnboarding.email} style={{ flex: 1 }} />
+              <button type="button" className="btn btn-sm" onClick={() => copy("Email", lastStaffOnboarding.email)}>
+                <Icon name="mail" size={13} />
+                Copy
+              </button>
+            </div>
+          </div>
+          <div className="field span2">
+            <span className="lbl">Temporary password</span>
+            <div className="row" style={{ gap: 8 }}>
+              <input className="sg-input" readOnly value={lastStaffOnboarding.tempPassword} style={{ flex: 1 }} />
+              <button type="button" className="btn btn-sm" onClick={() => copy("Password", lastStaffOnboarding.tempPassword)}>
+                <Icon name="lock" size={13} />
+                Copy
+              </button>
+            </div>
+            <span className="hint">
+              The staff member is asked to change this password at first sign-in. It is not stored anywhere and cannot be shown again.
+            </span>
+          </div>
+          <div className="span2">
+            <span
+              style={{ textTransform: "none" }}
+              className={`badge ${
+                lastStaffOnboarding.emailStatus?.status === "sent"
+                  ? "b-Active"
+                  : lastStaffOnboarding.emailStatus?.status === "failed"
+                    ? "b-Locked"
+                    : "b-Grace"
+              }`}
+            >
+              {lastStaffOnboarding.emailStatus?.status === "sent"
+                ? `Emailed to ${lastStaffOnboarding.email}`
+                : lastStaffOnboarding.emailStatus?.status === "failed"
+                  ? `Email failed — share these manually${lastStaffOnboarding.emailStatus.error ? ` (${lastStaffOnboarding.emailStatus.error})` : ""}`
+                  : "Email queued — no provider connected yet; share these manually."}
+            </span>
+          </div>
+        </div>
+      ) : null}
+    </DesignDrawer>
+    </>
   );
 }
 
@@ -523,47 +637,48 @@ export function StaffDeleteModal({ open, onClose, staffId }: { open: boolean; on
     });
   };
   return (
-    <DesignModal
-      open={open}
-      onClose={onClose}
-      title="Delete Staff Member"
-      sub={`${s.name} · ${s.role} · ${cName}`}
-      width={500}
-      foot={
-        <>
-          <button className="btn" onClick={onClose}>
-            <Icon name="x" size={15} />
-            Cancel
-          </button>
-          <button className="btn btn-danger" type="submit" form="gs-del-form">
-            <Icon name="trash" size={15} />
-            Delete Staff Member
-          </button>
-        </>
-      }
-    >
-      <form id="gs-del-form" noValidate onSubmit={submit}>
-        <input type="hidden" name="c" value={s.campus_id} />
-        <input type="hidden" name="id" value={s.id} />
-        <div className="danger-box">
-          <Icon name="alert" size={18} />
-          <div>
-            <b>{s.name} loses access to Ilmchain immediately.</b>
+    <ModalAsDrawerContext.Provider value={false}>
+      <DesignModal
+        open={open}
+        onClose={onClose}
+        title="Delete Staff Member?"
+        sub={`${s.name} · ${s.role} · ${cName}`}
+        width={480}
+        foot={
+          <>
+            <button type="button" className="btn" onClick={onClose}>
+              <Icon name="x" size={15} />
+              No
+            </button>
+            <button className="btn btn-danger" type="submit" form="gs-del-form">
+              <Icon name="trash" size={15} />
+              Yes, Delete
+            </button>
+          </>
+        }
+      >
+        <form id="gs-del-form" noValidate onSubmit={submit}>
+          <input type="hidden" name="c" value={s.campus_id} />
+          <input type="hidden" name="id" value={s.id} />
+          <div className="danger-box">
+            <Icon name="alert" size={18} />
+            <div>
+              <b>{s.name} loses access to Ilmchain immediately.</b>
+            </div>
           </div>
-        </div>
-        <div className="mt">
-          <Field label="Reason">
-            <select name="reason" value={reason} onChange={(e) => setReason(e.target.value)}>
-              {["Resigned", "Contract ended", "Transferred to another school", "Added by mistake"].map((r) => (
-                <option key={r} value={r}>
-                  {r}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
-      </form>
-    </DesignModal>
+          <div className="mt">
+            <Field label="Reason">
+              <SearchSelect
+                name="reason"
+                opts={["Resigned", "Contract ended", "Transferred to another school", "Added by mistake"]}
+                value={reason}
+                onChange={setReason}
+              />
+            </Field>
+          </div>
+        </form>
+      </DesignModal>
+    </ModalAsDrawerContext.Provider>
   );
 }
 
@@ -816,15 +931,22 @@ export function IssueDetailDrawer({ open, onClose, issueId, toExec }: { open: bo
   const c = C.find((x) => x.id === k.campus_id);
   const cat = k.type || "Complaint";
   const statusKind = k.status === "Resolved" ? "green" : k.status === "In Review" ? "blue" : "amber";
-  const send = () => {
+  const send = async () => {
     const reply = text.trim();
     if (!reply) {
       designToast("Enter a response before sending.", "error");
       return;
     }
-    updateIssue(k.id, { status: st as typeof k.status, response: reply });
+    const delivery = await updateIssue(k.id, { status: st as typeof k.status, response: reply, notify });
     onClose();
-    designToast("Response sent.", "ok", `Issue ${k.id} updated to ${st}${notify ? " · Email notification sent." : "."}`);
+    const emailNote = !delivery
+      ? ""
+      : delivery.status === "sent"
+        ? " · Email sent to the reporter."
+        : delivery.status === "failed"
+          ? " · Email to the reporter failed."
+          : " · Email queued (no provider connected yet).";
+    designToast("Response sent.", "ok", `Issue ${k.id} updated to ${st}.${emailNote}`);
   };
   return (
     <DesignDrawer
@@ -911,7 +1033,7 @@ export function IssueDetailDrawer({ open, onClose, issueId, toExec }: { open: bo
       </div>
       <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "12.5px", color: "var(--text-2)", cursor: "pointer" }}>
         <input type="checkbox" id="sg-ir-email" checked={notify} onChange={(e) => setNotify(e.target.checked)} style={{ accentColor: "var(--blue)" }} />
-        <span>Notify reporter &amp; Campus Admin via email</span>
+        <span>Notify reporter &amp; Campus Admin via email (not connected yet)</span>
       </label>
     </DesignDrawer>
   );

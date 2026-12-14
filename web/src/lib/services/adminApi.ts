@@ -1,11 +1,15 @@
-import type { DiscountRuleConfig, FeeDiscountType } from "@/lib/types/domain";
-import { fromDbId } from "@/lib/supabase/idMap";
+import type { DiscountRuleConfig, FeeChallan, FeeDiscountType } from "@/lib/types/domain";
+import { fromDbId, toDbId } from "@/lib/supabase/idMap";
 import type {
   AdminStudent,
   CampusAsset,
   CampusClassSection,
   CampusExpense,
   CampusIssue,
+  CampusPtm,
+  CampusStaffMember,
+  CampusTest,
+  OnlineClassLog,
 } from "./adminStore";
 
 /** Thin client for /api/admin/* (+ /api/executive/issues for complaints). Used by adminStore only when the Supabase backend flag is on. */
@@ -23,8 +27,16 @@ async function call(method: string, url: string, body?: unknown): Promise<ApiOk>
   return json;
 }
 
-/** Per-class fee components the UI does not show separately (it shows one monthly total). Kept so a total edit only moves tuition. */
-export type FeeParts = Record<string, { activity: number; computer: number }>;
+/** Per-class fee components stored alongside monthly total. */
+export type FeeParts = Record<string, { tuition: number; activity: number; computer: number }>;
+
+export interface CampusProfileData {
+  motto?: string;
+  address?: string;
+  phone?: string;
+  email?: string;
+  website?: string;
+}
 
 export interface AdminSnapshot {
   rules: DiscountRuleConfig | null;
@@ -32,9 +44,16 @@ export interface AdminSnapshot {
   classes: CampusClassSection[];
   feeParts: FeeParts;
   students: AdminStudent[];
+  staff: CampusStaffMember[];
+  onlineClasses: OnlineClassLog[];
+  challans: FeeChallan[];
+  tests: CampusTest[];
+  ptms: CampusPtm[];
   expenses: CampusExpense[];
   assets: CampusAsset[];
   issues: CampusIssue[];
+  campusProfile: CampusProfileData;
+  subjects: string[];
 }
 
 const GRADE_ORDER = ["Playgroup", "Nursery", "Prep", "KG", "Class One", "Class Two", "Class Three", "Class Four", "Class Five", "Class Six", "Class Seven", "Class Eight", "Class Nine", "Class Ten"];
@@ -62,13 +81,14 @@ export function mapStudentRows(rows: Row[]): AdminStudent[] {
       dbId: str(x.id),
       school_id: fromDbId(str(x.school_id)) as string,
       campus_id: fromDbId(str(x.campus_id)) as string,
-      session_id: "ses-2026-27",
+      session_id: str(x.session_id) || "ses-2026-27",
       roll: rollCount[cn],
       name: str(x.full_name),
       photoUrl: x.photo_url ? str(x.photo_url) : undefined,
       className: cn,
       guardianName: str(x.guardian_name),
       guardianPhone: str(x.guardian_phone),
+      guardianEmail: x.guardian_email ? str(x.guardian_email) : undefined,
       familyId: x.family_id ? str(x.family_id) : undefined,
       discount: discountLabel(type, num(x.concession_value), unit),
       concessionType: type,
@@ -76,18 +96,31 @@ export function mapStudentRows(rows: Row[]): AdminStudent[] {
       concessionUnit: unit,
       concessionNote: x.concession_note ? str(x.concession_note) : undefined,
       attendancePct: 100, // no attendance column on students; wired with the Teacher attendance module
-      admittedMonth: str(x.admitted_on).slice(0, 7),
+      admittedMonth: (str(x.admitted_on) || str(x.created_at)).slice(0, 7),
+      admittedOn: (() => {
+        const raw = str(x.admitted_on).slice(0, 10);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+        const created = str(x.created_at).slice(0, 10);
+        return /^\d{4}-\d{2}-\d{2}$/.test(created) ? created : undefined;
+      })(),
     };
   }).reverse(); // newest first, like the mock store
 }
 
 export async function apiFetchAdmin(): Promise<AdminSnapshot> {
-  const [r, c, s, e, i] = await Promise.all([
+  const [r, c, s, e, i, st, tt, pm, oc, ch, br, sub] = await Promise.all([
     call("GET", "/api/admin/discount-rules"),
     call("GET", "/api/admin/classes"),
     call("GET", "/api/admin/students"),
     call("GET", "/api/admin/expenses-assets"),
     call("GET", "/api/executive/issues"),
+    call("GET", "/api/executive/staff"),
+    call("GET", "/api/admin/tests"),
+    call("GET", "/api/admin/ptms"),
+    call("GET", "/api/teacher/online-classes").catch(() => ({ ok: true as const, onlineClasses: [] })),
+    call("GET", "/api/accountant/challans").catch(() => ({ ok: true as const, challans: [] })),
+    call("GET", "/api/admin/branding").catch(() => ({ ok: true as const, profile: {} })),
+    call("GET", "/api/admin/subjects").catch(() => ({ ok: true as const, subjects: [] })),
   ]);
 
   const rr = r.rules as Row | null;
@@ -111,7 +144,7 @@ export async function apiFetchAdmin(): Promise<AdminSnapshot> {
   const classRows = (c.classes as Row[]).slice().sort((a, b) => rank(str(a.grade)) - rank(str(b.grade)) || str(a.grade).localeCompare(str(b.grade), undefined, { numeric: true }) || str(a.section).localeCompare(str(b.section)));
   const classes: CampusClassSection[] = classRows.map((x) => {
     const id = str(x.id);
-    feeParts[id] = { activity: num(x.activity_pkr), computer: num(x.computer_pkr) };
+    feeParts[id] = { tuition: num(x.tuition_pkr), activity: num(x.activity_pkr), computer: num(x.computer_pkr) };
     return {
       id,
       school_id: fromDbId(str(x.school_id)) as string,
@@ -119,6 +152,7 @@ export async function apiFetchAdmin(): Promise<AdminSnapshot> {
       grade: str(x.grade),
       section: str(x.section),
       teacher: str(x.teacher_name),
+      teacherId: x.teacher_id ? str(x.teacher_id) : undefined,
       room: str(x.room),
       capacity: num(x.capacity),
       monthlyFeePKR: num(x.tuition_pkr) + num(x.activity_pkr) + num(x.computer_pkr),
@@ -164,7 +198,96 @@ export async function apiFetchAdmin(): Promise<AdminSnapshot> {
     response: str(x.official_response),
   }));
 
-  return { rules, lateFinePKR: rr ? num(rr.late_fine_pkr) : 500, classes, feeParts, students, expenses, assets, issues };
+  const staff: CampusStaffMember[] = (st.staff as Row[])
+    .filter((x) => ["admin", "accountant", "teacher"].includes(str(x.role)))
+    .map((x) => ({
+      id: str(x.id),
+      school_id: fromDbId(str(x.school_id)) as string,
+      campus_id: fromDbId(str(x.campus_id)) as string,
+      name: str(x.full_name),
+      email: str(x.email),
+      phone: str(x.phone),
+      role: str(x.role) === "admin" ? "School Admin" : str(x.role) === "accountant" ? "Accountant" : "Teacher",
+      assignment: str(x.assignment) || str(x.title) || "—",
+      status: x.is_active ? "Active" : "Inactive",
+    }));
+
+  const tests: CampusTest[] = (tt.tests as Row[]).map((x) => ({
+    id: str(x.id),
+    school_id: fromDbId(str(x.school_id)) as string,
+    campus_id: fromDbId(str(x.campus_id)) as string,
+    date: str(x.test_date),
+    className: str(x.class_name),
+    subject: str(x.subject),
+    title: str(x.title),
+    totalMarks: num(x.total_marks),
+    avgScore: x.avg_score == null ? undefined : num(x.avg_score),
+    passPct: x.pass_pct == null ? undefined : num(x.pass_pct),
+    status: str(x.status) === "Completed" ? "Completed" : "Scheduled",
+  }));
+
+  const ptms: CampusPtm[] = Array.isArray(pm.ptms) ? (pm.ptms as CampusPtm[]) : [];
+
+  const staffById = new Map(staff.map((m) => [m.id, m.name]));
+  const onlineClasses: OnlineClassLog[] = ((oc.onlineClasses as Row[]) ?? []).map((x) => ({
+    id: str(x.id),
+    school_id: fromDbId(str(x.school_id)) as string,
+    campus_id: fromDbId(str(x.campus_id)) as string,
+    date: str(x.class_date),
+    time: str(x.class_time),
+    className: str(x.class_name),
+    subject: str(x.subject),
+    teacher: staffById.get(str(x.teacher_id)) || "Teacher",
+    platform: str(x.platform) === "Google Meet" ? "Google Meet" : "Zoom",
+    attendees: num(x.attendees_count),
+    status: str(x.status) === "Completed" ? "Completed" : "Scheduled",
+    meetingUrl: x.meeting_url ? str(x.meeting_url) : undefined,
+  }));
+
+  const stuAdmByDbId = new Map(students.filter((x) => x.dbId).map((x) => [x.dbId!, x.id]));
+  const challans: FeeChallan[] = ((ch.challans as Row[]) ?? []).map((x) => {
+    const stuRel = x.students as Row | null | undefined;
+    const admNo = (stuRel?.admission_no ? str(stuRel.admission_no) : "") || stuAdmByDbId.get(str(x.student_id)) || str(x.student_id);
+    return {
+      id: str(x.challan_no) || str(x.id),
+      school_id: fromDbId(str(x.school_id)) as string,
+      campus_id: fromDbId(str(x.campus_id)) as string,
+      session_id: str(x.session_id) || "ses-2026-27",
+      student_id: admNo,
+      month: str(x.billing_month),
+      dueDate: str(x.due_date),
+      tuition: num(x.tuition_pkr),
+      activity: num(x.activity_pkr),
+      computer: num(x.computer_pkr),
+      extraCharges: Array.isArray(x.extra_charges) ? (x.extra_charges as FeeChallan["extraCharges"]) : [],
+      discountType: (str(x.discount_type) || "None") as FeeDiscountType,
+      discountReason: x.discount_reason ? str(x.discount_reason) : undefined,
+      discountAmount: num(x.discount_amount_pkr),
+      fine: num(x.fine_pkr),
+      installments: Array.isArray(x.installments) ? (x.installments as FeeChallan["installments"]) : [],
+      paid: num(x.paid_pkr),
+      status: (str(x.status) || "Unpaid") as FeeChallan["status"],
+    };
+  });
+
+  const campusProfile: CampusProfileData =
+    br.profile && typeof br.profile === "object" && !Array.isArray(br.profile)
+      ? (br.profile as CampusProfileData)
+      : {};
+
+  const subjects: string[] = Array.isArray(sub.subjects)
+    ? (sub.subjects as unknown[]).map((x) => str(x).trim()).filter(Boolean)
+    : [];
+
+  return { rules, lateFinePKR: rr ? num(rr.late_fine_pkr) : 500, classes, feeParts, students, staff, onlineClasses, challans, tests, ptms, expenses, assets, issues, campusProfile, subjects };
+}
+
+export async function apiSaveCampusProfile(profile: CampusProfileData): Promise<void> {
+  await call("PATCH", "/api/admin/branding", { profile });
+}
+
+export async function apiSaveSubjects(subjects: string[]): Promise<void> {
+  await call("PUT", "/api/admin/subjects", { subjects });
 }
 
 export async function apiSaveRules(patch: Partial<DiscountRuleConfig>, lateFinePKR?: number): Promise<void> {
@@ -182,11 +305,157 @@ export async function apiSaveRules(patch: Partial<DiscountRuleConfig>, lateFineP
   await call("PATCH", "/api/admin/discount-rules", b);
 }
 
-/** The UI edits one monthly total; tuition absorbs the change and activity + computer stay as stored. */
+export async function apiCreateClass(input: {
+  grade: string;
+  section: string;
+  room: string;
+  capacity: number;
+  teacherId?: string | null;
+  monthlyFeePKR?: number;
+}): Promise<void> {
+  const body: Record<string, unknown> = {
+    grade: input.grade,
+    section: input.section,
+    room: input.room,
+    capacity: input.capacity,
+  };
+  if (input.teacherId !== undefined) body.teacher_id = input.teacherId;
+  if (input.monthlyFeePKR !== undefined && input.monthlyFeePKR > 0) {
+    body.tuition_pkr = Math.max(0, Math.round(input.monthlyFeePKR));
+  }
+  await call("POST", "/api/admin/classes", body);
+}
+
+export async function apiPatchClass(
+  classId: string,
+  patch: { room?: string; capacity?: number; teacherId?: string | null }
+): Promise<void> {
+  const body: Record<string, unknown> = { class_id: classId };
+  if (patch.room !== undefined) body.room = patch.room;
+  if (patch.capacity !== undefined) body.capacity = patch.capacity;
+  if (patch.teacherId !== undefined) body.teacher_id = patch.teacherId;
+  await call("PATCH", "/api/admin/classes", body);
+}
+
+export async function apiDeleteClass(classId: string): Promise<void> {
+  await call("DELETE", `/api/admin/classes?id=${encodeURIComponent(classId)}`);
+}
+
 export async function apiSaveClassFee(classId: string, totalPKR: number, parts: { activity: number; computer: number }): Promise<void> {
   const tuition = totalPKR - parts.activity - parts.computer;
   if (tuition < 0) throw new Error(`Monthly fee must be at least PKR ${parts.activity + parts.computer} (activity + computer fees).`);
   await call("PATCH", "/api/admin/classes", { class_id: classId, tuition_pkr: tuition });
+}
+
+export async function apiSaveClassFeeParts(
+  classId: string,
+  parts: { tuition_pkr: number; activity_pkr: number; computer_pkr: number }
+): Promise<void> {
+  await call("PATCH", "/api/admin/classes", {
+    class_id: classId,
+    tuition_pkr: Math.max(0, Math.round(parts.tuition_pkr)),
+    activity_pkr: Math.max(0, Math.round(parts.activity_pkr)),
+    computer_pkr: Math.max(0, Math.round(parts.computer_pkr)),
+  });
+}
+
+export async function apiDeleteExpenseOrAsset(kind: "expense" | "asset", id: string): Promise<void> {
+  await call("DELETE", `/api/admin/expenses-assets?kind=${encodeURIComponent(kind)}&id=${encodeURIComponent(id)}`);
+}
+
+export async function apiFetchStudentAttendance(
+  date: string
+): Promise<Array<{ studentId: string; admissionNo: string; status: "Present" | "Absent" | "Late"; note: string | null }>> {
+  const j = await call("GET", `/api/teacher/attendance?date=${encodeURIComponent(date)}`);
+  const rows = (j.attendance as Row[]) ?? [];
+  return rows.map((x) => {
+    const stuRel = x.students as Row | null | undefined;
+    return {
+      studentId: str(x.student_id),
+      admissionNo: stuRel?.admission_no ? str(stuRel.admission_no) : str(x.student_id),
+      status: (str(x.status) === "Absent" ? "Absent" : str(x.status) === "Late" ? "Late" : "Present"),
+      note: x.note ? str(x.note) : null,
+    };
+  });
+}
+
+export async function apiSaveStudentAttendance(
+  date: string,
+  entries: Array<{ student_id: string; status: "Present" | "Absent" | "Late"; note?: string | null }>
+): Promise<{ savedCount: number; absentCount: number }> {
+  const j = await call("POST", "/api/teacher/attendance", { att_date: date, entries });
+  return {
+    savedCount: Number(j.savedCount ?? entries.length),
+    absentCount: Number(j.absentCount ?? 0),
+  };
+}
+
+export async function apiFetchStudentAttendanceMonth(
+  month: string
+): Promise<Array<{ studentId: string; admissionNo: string; date: string; status: "Present" | "Absent" | "Late"; note: string | null }>> {
+  const j = await call("GET", `/api/teacher/attendance?month=${encodeURIComponent(month)}`);
+  const rows = (j.attendance as Row[]) ?? [];
+  return rows.map((x) => {
+    const stuRel = x.students as Row | null | undefined;
+    return {
+      studentId: str(x.student_id),
+      admissionNo: stuRel?.admission_no ? str(stuRel.admission_no) : str(x.student_id),
+      date: str(x.att_date),
+      status: str(x.status) === "Absent" ? "Absent" : str(x.status) === "Late" ? "Late" : "Present",
+      note: x.note ? str(x.note) : null,
+    };
+  });
+}
+
+export async function apiFetchStaffAttendanceMonth(
+  month: string
+): Promise<Array<{ staffId: string; date: string; status: "P" | "A" | "L" | "Lv"; note: string | null }>> {
+  const j = await call("GET", `/api/admin/staff-attendance?month=${encodeURIComponent(month)}`);
+  const rows = (j.records as Row[]) ?? [];
+  return rows.map((x) => ({
+    staffId: str(x.staff_id),
+    date: str(x.attendance_date),
+    status: (str(x.status) as "P" | "A" | "L" | "Lv") || "P",
+    note: x.note ? str(x.note) : null,
+  }));
+}
+
+export interface AdminExamMarkRow {
+  id: string;
+  studentId: string;
+  admissionNo: string;
+  studentName: string;
+  className: string;
+  term: string;
+  subject: string;
+  obtained: number;
+  total: number;
+  grade: string;
+  remark: string;
+  updatedAt: string;
+}
+
+export async function apiFetchExamMarks(term?: string): Promise<AdminExamMarkRow[]> {
+  const qs = term ? `?term=${encodeURIComponent(term)}` : "";
+  const j = await call("GET", `/api/teacher/exam-marks${qs}`);
+  const rows = (j.marks as Row[]) ?? [];
+  return rows.map((x) => {
+    const stuRel = x.students as Row | null | undefined;
+    return {
+      id: str(x.id),
+      studentId: str(x.student_id),
+      admissionNo: stuRel?.admission_no ? str(stuRel.admission_no) : str(x.student_id),
+      studentName: stuRel?.full_name ? str(stuRel.full_name) : "",
+      className: stuRel?.class_name ? str(stuRel.class_name) : "",
+      term: str(x.term) || "First Term",
+      subject: str(x.subject),
+      obtained: num(x.obtained_marks),
+      total: num(x.total_marks) || 100,
+      grade: str(x.grade) || "",
+      remark: str(x.remark),
+      updatedAt: str(x.updated_at),
+    };
+  });
 }
 
 export async function apiAdmitStudent(s: Omit<AdminStudent, "id" | "school_id" | "campus_id" | "session_id" | "roll" | "attendancePct" | "dbId">, classId: string | undefined, defaultPct: number): Promise<void> {
@@ -197,11 +466,14 @@ export async function apiAdmitStudent(s: Omit<AdminStudent, "id" | "school_id" |
     class_id: classId ?? null,
     class_name: s.className,
     guardian_name: s.guardianName,
+    guardian_email: s.guardianEmail ?? null,
     guardian_phone: s.guardianPhone,
+    gen_challan: (s as { genChallan?: boolean }).genChallan !== false,
     concession_type: type,
     concession_value: type === "None" ? 0 : s.concessionValue ?? defaultPct,
     concession_unit: s.concessionUnit ?? "pct",
     concession_note: s.concessionNote ?? "",
+    ...(s.admittedOn ? { admitted_on: s.admittedOn } : {}),
   });
 }
 
@@ -228,6 +500,138 @@ export async function apiAddAsset(x: Omit<CampusAsset, "id" | "school_id" | "cam
   });
 }
 
-export async function apiUpdateIssue(id: string, patch: { status: CampusIssue["status"]; response: string }): Promise<void> {
-  await call("PATCH", "/api/executive/issues", { id, status: patch.status, official_response: patch.response });
+export interface EmailDelivery {
+  status: "sent" | "queued" | "failed";
+  provider: string;
+  error?: string;
+}
+
+export async function apiUpdateIssue(
+  id: string,
+  patch: { status: CampusIssue["status"]; response: string; notify?: boolean }
+): Promise<EmailDelivery | null> {
+  const j = await call("PATCH", "/api/executive/issues", {
+    id,
+    status: patch.status,
+    official_response: patch.response,
+    notify: patch.notify !== false,
+  });
+  return (j.emailStatus as EmailDelivery | undefined) ?? null;
+}
+
+export interface StaffOnboarding {
+  email: string;
+  tempPassword: string;
+  mustChangePassword: boolean;
+  emailStatus?: EmailDelivery | null;
+}
+
+const LABEL_TO_DB_ROLE: Record<CampusStaffMember["role"], string> = {
+  "School Admin": "admin",
+  Accountant: "accountant",
+  Teacher: "teacher",
+};
+
+export async function apiCreateStaffMember(
+  m: Omit<CampusStaffMember, "id" | "school_id" | "campus_id"> & { campus_id?: string },
+  notify = true
+): Promise<StaffOnboarding | null> {
+  const j = await call("POST", "/api/executive/staff", {
+    full_name: m.name,
+    email: m.email,
+    phone: m.phone,
+    role: LABEL_TO_DB_ROLE[m.role],
+    campus_id: m.campus_id ? toDbId(m.campus_id) : undefined,
+    assignment: m.assignment,
+    notify,
+  });
+  return (j.onboarding as StaffOnboarding | undefined) ?? null;
+}
+
+export async function apiPatchStaffMember(
+  id: string,
+  patch: Partial<Pick<CampusStaffMember, "role" | "status" | "name" | "phone" | "assignment">>
+): Promise<void> {
+  const body: Record<string, unknown> = { id };
+  if (patch.name !== undefined) body.full_name = patch.name;
+  if (patch.phone !== undefined) body.phone = patch.phone;
+  if (patch.assignment !== undefined) body.assignment = patch.assignment;
+  if (patch.role !== undefined) body.role = LABEL_TO_DB_ROLE[patch.role];
+  if (patch.status !== undefined) body.is_active = patch.status === "Active";
+  await call("PATCH", "/api/executive/staff", body);
+}
+
+export async function apiDeleteStaffMember(id: string): Promise<void> {
+  await call("DELETE", `/api/executive/staff?id=${encodeURIComponent(id)}`);
+}
+
+export async function apiCreateTest(input: {
+  className: string;
+  subject: string;
+  title: string;
+  date: string;
+  totalMarks: number;
+}): Promise<void> {
+  await call("POST", "/api/admin/tests", {
+    class_name: input.className,
+    subject: input.subject,
+    title: input.title,
+    test_date: input.date,
+    total_marks: input.totalMarks,
+  });
+}
+
+export async function apiPatchTest(
+  id: string,
+  patch: { className?: string; subject?: string; title?: string; date?: string; totalMarks?: number }
+): Promise<void> {
+  const body: Record<string, unknown> = { id };
+  if (patch.className !== undefined) body.class_name = patch.className;
+  if (patch.subject !== undefined) body.subject = patch.subject;
+  if (patch.title !== undefined) body.title = patch.title;
+  if (patch.date !== undefined) body.test_date = patch.date;
+  if (patch.totalMarks !== undefined) body.total_marks = patch.totalMarks;
+  await call("PATCH", "/api/admin/tests", body);
+}
+
+export async function apiDeleteTest(id: string): Promise<void> {
+  await call("DELETE", `/api/admin/tests?id=${encodeURIComponent(id)}`);
+}
+
+export async function apiSavePtms(ptms: CampusPtm[]): Promise<void> {
+  await call("PUT", "/api/admin/ptms", { ptms });
+}
+
+export interface BulkImportRowPayload {
+  rowNum: number;
+  full_name: string;
+  class_name: string;
+  guardian_name: string;
+  guardian_phone: string;
+  guardian_email?: string;
+  concession_type: FeeDiscountType;
+  concession_value: number;
+  concession_unit: "pct" | "pkr";
+  concession_note?: string;
+}
+
+export interface BulkImportResult {
+  imported: number;
+  challansCreated: number;
+  failed: Array<{ rowNum: number; name: string; error: string }>;
+}
+
+export async function apiImportStudents(
+  rows: BulkImportRowPayload[],
+  genChallan = false
+): Promise<BulkImportResult> {
+  const j = await call("POST", "/api/admin/students/import", {
+    rows,
+    gen_challan: genChallan,
+  });
+  return {
+    imported: Number(j.imported ?? 0),
+    challansCreated: Number(j.challansCreated ?? 0),
+    failed: (j.failed as BulkImportResult["failed"]) ?? [],
+  };
 }

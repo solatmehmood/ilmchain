@@ -67,7 +67,7 @@ export async function GET(request: Request) {
   if (subject) query = query.eq("subject", subject);
   if (studentId) query = query.eq("student_id", studentId);
 
-  const { data, error } = await query.limit(500);
+  const { data, error } = await query.limit(5000);
   if (error) return apiError(error.message, 500);
   return apiOk({ mode: "supabase", marks: data ?? [] });
 }

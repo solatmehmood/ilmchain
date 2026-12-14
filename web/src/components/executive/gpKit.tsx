@@ -15,7 +15,7 @@ import { avatarTone } from "@/lib/design/markup";
 const GP_STAT: Record<string, [string, string]> = {
   "Total campuses": ["building", "navy"], "Total students": ["users", "blue"], "Total staff": ["users", "blue"],
   "Dec 2026 fee revenue": ["wallet", "green"], "Dec 2026 expenses": ["receipt", "amber"], "Dec 2026 net surplus": ["trend", "green"],
-  "Attendance today": ["check", "blue"], "Open issues": ["alert", "red"], "Performing well": ["award", "green"],
+  "Attendance today": ["check", "blue"], "Staff attendance": ["users", "navy"], "Open issues": ["alert", "red"], "Performing well": ["award", "green"],
   "Needs attention": ["alert", "red"], "Students & classes": ["users", "blue"], "Campus staff": ["shield", "navy"],
   "Attendance & online": ["check", "blue"], "Results & open issues": ["award", "amber"], "Term attendance": ["check", "green"],
   "Sections not marked": ["clock", "amber"], "December billed": ["receipt", "navy"], "Collected in December": ["calendar", "blue"],

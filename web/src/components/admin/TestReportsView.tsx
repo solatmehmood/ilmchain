@@ -8,6 +8,7 @@
 
 import React from "react";
 import { Icon } from "@/components/design/Icon";
+import { SearchSelect } from "@/components/design/SearchSelect";
 import { Chart, Tween } from "@/components/design/kit";
 import { SER, colChart, fdate, lineChart, tipAttr } from "@/lib/design/charts";
 import { exportPrintPDF } from "@/lib/utils/format";
@@ -102,21 +103,22 @@ export function TestReportsView() {
               ["student", <><Icon name="trend" size={13} />Student trend</>],
             ]}
           />
-          <select name="cls" value={ui.trCls} onChange={(e) => setUi({ trCls: e.target.value, trTest: "", trStu: "" })} aria-label="Class">
-            {v.classLabels.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-          <select name="sub" value={ui.trSub} onChange={(e) => setUi({ trSub: e.target.value, trTest: "" })} aria-label="Subject">
-            <option value="all">All subjects</option>
-            {allSubs.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+          <SearchSelect
+            name="cls"
+            compact
+            opts={v.classLabels}
+            value={ui.trCls}
+            onChange={(val) => setUi({ trCls: val, trTest: "", trStu: "" })}
+            aria-label="Class"
+          />
+          <SearchSelect
+            name="sub"
+            compact
+            opts={[["all", "All subjects"], ...allSubs]}
+            value={ui.trSub}
+            onChange={(val) => setUi({ trSub: val, trTest: "" })}
+            aria-label="Subject"
+          />
           <span className="grow" />
           <span className="sm muted">
             {tests.length} marked test{tests.length === 1 ? "" : "s"} · {kids.length} students
@@ -385,13 +387,14 @@ function ByStudent({ tests, k, kids, onStu }: { tests: TsView[]; k: ReturnType<t
               {sibs.length ? ` · sibling of ${sibs.map((x) => x.name.split(" ")[0]).join(", ")}` : ""}
             </div>
           </div>
-          <select name="stu" value={k.id} onChange={(e) => onStu(e.target.value)} aria-label="Choose student" style={{ width: "auto", height: 34 }}>
-            {kids.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
+          <SearchSelect
+            name="stu"
+            compact
+            opts={kids.map((s) => [s.id, s.name] as [string, string])}
+            value={k.id}
+            onChange={onStu}
+            aria-label="Choose student"
+          />
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <div style={{ ...SBOX, minWidth: 105 }}>

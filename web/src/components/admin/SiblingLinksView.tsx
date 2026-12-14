@@ -48,7 +48,7 @@ export function SiblingLinksView() {
     const kids = f.kids.slice().sort((a, b) => gradeOf(b.className) - gradeOf(a.className) || a.name.localeCompare(b.name));
     const first = f.kids[0]!;
     const since = f.kids.map((k) => k.admittedMonth).sort()[0] ?? v.sess.startDate.slice(0, 7);
-    return { id: f.id, kids, parent: first.guardianName, relation: "Guardian", phone: first.guardianPhone, email: "—", portal: parentOn, since: since >= v.sess.startDate.slice(0, 7) ? v.sess.startDate : `${since}-01` };
+    return { id: f.id, kids, parent: first.guardianName, relation: "Guardian", phone: first.guardianPhone, email: first.guardianEmail || "—", portal: parentOn, since: since >= v.sess.startDate.slice(0, 7) ? v.sess.startDate : `${since}-01` };
   });
   const sugg = famSuggestions(students);
   const inFam = F.reduce((a, f) => a + f.kids.length, 0);
@@ -168,7 +168,7 @@ export function SiblingLinksView() {
         <div className="toolbar">
           <div className="search">
             <Icon name="search" size={15} />
-            <input type="search" placeholder="Search parent, child, class or family ID" value={famQ} onChange={(e) => setUi({ famQ: e.target.value })} aria-label="Search families" />
+            <input type="search" placeholder="Search families…" value={famQ} onChange={(e) => setUi({ famQ: e.target.value })} aria-label="Search families" />
           </div>
           <span className="grow" />
           <span className="sm muted" id="fam-count">

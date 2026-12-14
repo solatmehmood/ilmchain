@@ -2,10 +2,13 @@
 
 /** School Admin · Students & Admissions — exact port of design P['ad-students'] + filterBar(), classSummary(), studentBodyHTML(). */
 
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { Upload } from "lucide-react";
 import { Icon } from "@/components/design/Icon";
+import { SearchSelect } from "@/components/design/SearchSelect";
+import { DEFAULT_PAGE_SIZE } from "@/components/design/TablePagination";
 import { Tween } from "@/components/design/kit";
-import { monthLabel, usd } from "@/lib/design/charts";
+import { fdate, monthLabel, usd } from "@/lib/design/charts";
 import { exportPrintPDF } from "@/lib/utils/format";
 import { designToast } from "@/lib/design/toasts";
 import { initials, avatarTone } from "@/lib/design/markup";
@@ -16,7 +19,7 @@ import { cTotal } from "@/components/admin/AdminOverview";
 import type { AdminStudent } from "@/lib/services/adminStore";
 import type { FeeChallan } from "@/lib/types/domain";
 
-const CLASS_CODE: Record<string, string> = { Nursery: "N", Prep: "P", "Class One": "1", "Class Two": "2", "Class Three": "3" };
+const CLASS_CODE: Record<string, string> = { Nursery: "N", Prep: "P", "Class One": "1", "Class Two": "2", "Class Three": "3", "Class Four": "4", "Class Five": "5" };
 const pad = (n: number) => String(n).padStart(2, "0");
 /** App challan status → design cStatus (Unpaid = Due). */
 export const cStatus = (c: FeeChallan) => (c.status === "Unpaid" ? "Due" : c.status);
@@ -26,6 +29,7 @@ const genderOf = (s: AdminStudent) => (s as AdminStudent & { gender?: string }).
 const scholarship = (s: AdminStudent) => (s.concessionType && s.concessionType !== "None" ? s.concessionType : s.discount !== "None" ? s.discount.replace(/\s*\d+%$/, "") : "None");
 
 const STU_KEYS = ["stuGender", "stuFee", "stuAdm", "stuSch", "stuAtt"] as const;
+const PAGE_SIZE = DEFAULT_PAGE_SIZE;
 
 export function StudentsAdmissionsView() {
   const { open, ui: U, setUi } = useAdminUi();
@@ -63,6 +67,25 @@ export function StudentsAdmissionsView() {
   const activeFilters = STU_KEYS.filter((k) => ui[k] !== "all").length + (ui.stuCls !== "all" ? 1 : 0) + (ui.stuMonth ? 1 : 0) + (ui.stuQ.trim() ? 1 : 0);
 
   const list = studentList(), scope = studentList({ ignoreSearch: true });
+  const [page, setPage] = useState(1);
+  useEffect(() => {
+    setPage(1);
+  }, [ui.stuCls, ui.stuGender, ui.stuFee, ui.stuAdm, ui.stuSch, ui.stuAtt, ui.stuMonth, ui.stuQ]);
+  const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const startIdx = (safePage - 1) * PAGE_SIZE;
+  const pageList = list.slice(startIdx, startIdx + PAGE_SIZE);
+  const pageNums = (() => {
+    const pages: Array<number | "…"> = [];
+    for (let p = 1; p <= totalPages; p++) {
+      if (p === 1 || p === totalPages || Math.abs(p - safePage) <= 1) {
+        pages.push(p);
+      } else if (pages[pages.length - 1] !== "…") {
+        pages.push("…");
+      }
+    }
+    return pages;
+  })();
   const pcts = scope.map(pct).filter((x): x is number => x !== null);
   const avg = pcts.length ? Math.round((pcts.reduce((a, b) => a + b, 0) / pcts.length) * 10) / 10 : 0;
   const scopeLbl = ui.stuCls === "all" ? `${classes.length} sections` : ui.stuCls;
@@ -81,10 +104,10 @@ export function StudentsAdmissionsView() {
     setTimeout(() => document.getElementById("stu-list-card")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   };
 
-  const exportRows = () => list.map((s) => [s.id, s.name, s.className, genderOf(s), s.admittedMonth, s.guardianName, s.guardianPhone, scholarship(s), feeState(s), pct(s) === null ? "" : `${pct(s)}%`]);
+  const exportRows = () => list.map((s) => [s.id, s.name, s.className, genderOf(s), s.admittedOn ? fdate(s.admittedOn) : s.admittedMonth, s.guardianName, s.guardianPhone, scholarship(s), feeState(s), pct(s) === null ? "" : `${pct(s)}%`]);
   const exportCSV = () => {
     downloadCSV(`ilmchain-students-report-${ui.stuMonth || thisMonth}.csv`, [
-      ["Student ID", "Name", "Class", "Gender", "Admitted On", "Guardian", "Phone", "Scholarship", "Fee Status", "Attendance %"],
+      ["Student ID", "Name", "Class", "Gender", "Admitted On", "Guardian", "Phone", "Concession", "Fee Status", "Attendance %"],
       ...exportRows(),
     ]);
     designToast(`Student report exported (${list.length} students).`, "ok");
@@ -94,7 +117,7 @@ export function StudentsAdmissionsView() {
       "Students And Admissions Report",
       `${list.length} students · ${ui.stuCls === "all" ? "All classes" : ui.stuCls}${ui.stuMonth ? ` · ${monthLabel(ui.stuMonth)}` : ""}`,
       ["Student ID", "Name", "Class", "Gender", "Admitted", "Guardian", "Phone", "Fee Status", "Attendance"],
-      list.map((s) => [s.id, s.name, s.className, genderOf(s), s.admittedMonth, s.guardianName, s.guardianPhone, feeState(s), pct(s) === null ? "—" : `${pct(s)}%`])
+      list.map((s) => [s.id, s.name, s.className, genderOf(s), s.admittedOn ? fdate(s.admittedOn) : s.admittedMonth, s.guardianName, s.guardianPhone, feeState(s), pct(s) === null ? "—" : `${pct(s)}%`])
     );
   // Design EXPORTS.students (Export modal: filtered vs all). App CSV policy applies.
   const exportModal = () => open({ kind: "export-students" });
@@ -104,17 +127,18 @@ export function StudentsAdmissionsView() {
   const counts = Object.fromEntries(v.classLabels.map((k) => [k, studentList({ ignoreClass: true }).filter((s) => s.className === k).length]));
   const allN = studentList({ ignoreClass: true }).length;
   const fsel = (k: (typeof STU_KEYS)[number], lbl: string, ic: string, opts: Array<[string, string]>) => (
-    <label className={`fb-sel ${ui[k] !== "all" ? "on" : ""}`}>
+    <div className={`fb-sel ${ui[k] !== "all" ? "on" : ""}`}>
       <Icon name={ic} size={14} />
       <span className="sr-only">{lbl}</span>
-      <select name={k} aria-label={lbl} value={ui[k]} onChange={(e) => setUi({ [k]: e.target.value })}>
-        {opts.map(([o, l]) => (
-          <option key={o} value={o}>
-            {l}
-          </option>
-        ))}
-      </select>
-    </label>
+      <SearchSelect
+        name={k}
+        compact
+        opts={opts}
+        value={ui[k]}
+        onChange={(val) => setUi({ [k]: val })}
+        aria-label={lbl}
+      />
+    </div>
   );
 
   // classSummary()
@@ -122,7 +146,9 @@ export function StudentsAdmissionsView() {
     const ps = arr.map(pct).filter((x): x is number => x !== null);
     const a = ps.length ? Math.round((ps.reduce((x, y) => x + y, 0) / ps.length) * 10) / 10 : null;
     const low = ps.filter((x) => x < 85).length, od = arr.filter(overdue), amt = odAmt(arr);
-    const girls = arr.filter((s) => genderOf(s) === "Female").length, nw = arr.filter((s) => s.admittedMonth >= startMo).length, sch = arr.filter((s) => scholarship(s) !== "None").length;
+    const girls = arr.filter((s) => genderOf(s) === "Female").length;
+    const boys = arr.filter((s) => genderOf(s) === "Male").length;
+    const nw = arr.filter((s) => s.admittedMonth >= startMo).length, sch = arr.filter((s) => scholarship(s) !== "None").length;
     const fill = cap ? Math.min(100, (arr.length / cap) * 100) : 0;
     return (
       <tr
@@ -153,10 +179,14 @@ export function StudentsAdmissionsView() {
           )}
         </td>
         <td className="r nw">
-          <span className="gb">
-            <span title="Girls">♀ {girls}</span>
-            <span title="Boys">♂ {arr.length - girls}</span>
-          </span>
+          {girls + boys > 0 ? (
+            <span className="gb">
+              <span title="Girls">♀ {girls}</span>
+              <span title="Boys">♂ {boys}</span>
+            </span>
+          ) : (
+            <span className="muted">—</span>
+          )}
         </td>
         {feat("attendance") ? (
           <>
@@ -220,7 +250,11 @@ export function StudentsAdmissionsView() {
               <Icon name="file" size={14} />
               PDF
             </button>
-            <button type="button" className="btn btn-primary" onClick={() => open({ kind: "add-student" })}>
+            <button type="button" className="btn" data-write="" onClick={() => open({ kind: "import-students" })}>
+              <Upload size={14} className="ic" />
+              Import CSV
+            </button>
+            <button type="button" className="btn btn-primary" data-write="" onClick={() => open({ kind: "add-student" })}>
               <Icon name="user-plus" size={15} />
               Add Student
             </button>
@@ -233,13 +267,21 @@ export function StudentsAdmissionsView() {
             <Icon name="sliders" size={15} />
             Filters {activeFilters ? <span className="pill-n b">{activeFilters}</span> : null}
           </span>
-          <Segx
-            cur={ui.stuCls}
-            onPick={(x) => setUi({ stuCls: x })}
-            opts={[["all", <><Icon name="layers" size={13} />All classes</>, allN], ...v.classLabels.map((k) => [k, k.replace("-A", ""), counts[k]] as [string, React.ReactNode, number])]}
-          />
-        </div>
-        <div className="fb-row">
+          <div className={`fb-sel ${ui.stuCls !== "all" ? "on" : ""}`}>
+            <Icon name="layers" size={14} />
+            <span className="sr-only">Class</span>
+            <SearchSelect
+              name="stuCls"
+              compact
+              opts={[
+                ["all", `All classes (${allN})`],
+                ...v.classLabels.map((k) => [k, `${k} (${counts[k] ?? 0})`] as [string, string]),
+              ]}
+              value={ui.stuCls}
+              onChange={(val) => setUi({ stuCls: val })}
+              aria-label="Class"
+            />
+          </div>
           {fsel("stuGender", "Gender", "users", [["all", "All genders"], ["Female", "Girls"], ["Male", "Boys"]])}
           {feat("fees") ? fsel("stuFee", "Fee status", "wallet", [["all", "Any fee status"], ["Paid", "Paid"], ["Partial", "Partial"], ["Due", "Due"], ["Overdue", "Overdue"]]) : null}
           {feat("attendance") ? fsel("stuAtt", "Attendance", "check", [["all", "Any attendance"], ["low", "Below 85%"], ["mid", "85–95%"], ["high", "95% and above"]]) : null}
@@ -253,7 +295,7 @@ export function StudentsAdmissionsView() {
             label={ui.stuMonth ? monthLabel(ui.stuMonth) : "Select Month"}
             onChange={(x) => setUi(x ? { stuMonth: x, stuAdm: "all" } : { stuMonth: "" })}
           />
-          {fsel("stuSch", "Scholarship", "award", [["all", "Any scholarship"], ["yes", "With scholarship"]])}
+          {fsel("stuSch", "Concession", "award", [["all", "Any concession"], ["yes", "With concession"]])}
           <span className="grow" />
           {activeFilters ? (
             <button
@@ -320,7 +362,7 @@ export function StudentsAdmissionsView() {
                   </>
                 ) : null}
                 {feat("fees") ? <th className="r">Overdue fees</th> : null}
-                <th className="r">Scholarships</th>
+                <th className="r">Concessions</th>
               </tr>
             </thead>
             <tbody>
@@ -366,11 +408,13 @@ export function StudentsAdmissionsView() {
         <div className="toolbar">
           <div className="search">
             <Icon name="search" size={15} />
-            <input type="search" placeholder="Search name, admission no. or guardian" value={ui.stuQ} onChange={(e) => setUi({ stuQ: e.target.value })} aria-label="Search students" />
+            <input type="search" placeholder="Search student…" value={ui.stuQ} onChange={(e) => setUi({ stuQ: e.target.value })} aria-label="Search students" />
           </div>
           <span className="grow" />
           <span className="sm muted" id="stu-count">
-            {list.length} of {S.length} students
+            {list.length
+              ? `Showing ${startIdx + 1}–${Math.min(startIdx + PAGE_SIZE, list.length)} of ${list.length} students`
+              : `0 of ${S.length} students`}
           </span>
           <Segx
             cur={ui.stuView}
@@ -383,8 +427,8 @@ export function StudentsAdmissionsView() {
         </div>
         {ui.stuView === "cards" ? (
           <div className="stu-grid" id="stu-body">
-            {list.length ? (
-              list.map((s, i) => {
+            {pageList.length ? (
+              pageList.map((s, i) => {
                 const ch = chOf(s)[0], p = pct(s), ini = initials(s.name);
                 return (
                   <button className="stu-card" key={s.id} style={{ ["--k" as string]: Math.min(i, 14) }} onClick={() => open({ kind: "student", id: s.id })}>
@@ -426,21 +470,21 @@ export function StudentsAdmissionsView() {
           </div>
         ) : (
           <div className="table-wrap">
-            <table className="table">
+            <table className="table" data-paginated="true">
               <thead>
                 <tr>
                   <th>Student</th>
                   <th>Class</th>
                   <th>Guardian</th>
-                  <th>Scholarship</th>
+                  <th>Concession</th>
                   {feat("fees") ? <th>Fee status</th> : null}
                   {feat("attendance") ? <th className="r">Attendance</th> : null}
                   <th></th>
                 </tr>
               </thead>
               <tbody id="stu-body">
-                {list.length ? (
-                  list.map((s) => {
+                {pageList.length ? (
+                  pageList.map((s) => {
                     const ch = chOf(s)[0], p = pct(s), sch = scholarship(s);
                     return (
                       <tr className="clickable" key={s.id} onClick={() => open({ kind: "student", id: s.id })}>
@@ -500,6 +544,48 @@ export function StudentsAdmissionsView() {
             </table>
           </div>
         )}
+        {totalPages > 1 ? (
+          <div className="card-foot" style={{ flexWrap: "wrap", gap: 10 }}>
+            <span className="sm muted">
+              Page {safePage} of {totalPages} · {PAGE_SIZE} per page
+            </span>
+            <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className="btn btn-sm"
+                disabled={safePage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+              >
+                Previous
+              </button>
+              {pageNums.map((p, idx) =>
+                p === "…" ? (
+                  <span key={`e-${idx}`} className="sm muted" style={{ padding: "0 4px" }}>
+                    …
+                  </span>
+                ) : (
+                  <button
+                    key={p}
+                    type="button"
+                    className={`btn btn-sm${p === safePage ? " btn-primary" : ""}`}
+                    aria-current={p === safePage ? "page" : undefined}
+                    onClick={() => setPage(p)}
+                  >
+                    {p}
+                  </button>
+                )
+              )}
+              <button
+                type="button"
+                className="btn btn-sm"
+                disabled={safePage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        ) : null}
       </div>
     </>
   );

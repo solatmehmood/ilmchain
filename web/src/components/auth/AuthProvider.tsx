@@ -48,6 +48,7 @@ interface AuthContextValue {
   updateSchoolState: (
     schoolId: string,
     patch: {
+      name?: string;
       status?: BillingState;
       lockoutMode?: LockoutMode;
       trialEndsAt?: string;
@@ -239,6 +240,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     (
       schoolId: string,
       patch: {
+        name?: string;
         status?: BillingState;
         lockoutMode?: LockoutMode;
         trialEndsAt?: string;
@@ -255,8 +257,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
         return next;
       });
+      if (
+        isSupabaseConfigured() &&
+        (patch.name !== undefined || patch.logoUrl !== undefined || patch.accentColor !== undefined)
+      ) {
+        const body: Record<string, unknown> = {};
+        if (patch.name !== undefined) body.name = patch.name;
+        if (patch.logoUrl !== undefined) body.logo_url = patch.logoUrl || null;
+        if (patch.accentColor !== undefined) body.accent_color = patch.accentColor;
+        void fetch("/api/admin/branding", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify(body),
+        })
+          .then(async (res) => {
+            if (!res.ok) {
+              const j = (await res.json().catch(() => null)) as { error?: string } | null;
+              toast(j?.error ?? "Could not save school branding to server.", "error");
+            }
+          })
+          .catch(() => {
+            toast("Could not save school branding to server.", "error");
+          });
+      }
     },
-    []
+    [toast]
   );
 
   const resetSchoolsState = useCallback(() => {

@@ -8,25 +8,73 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { useExecutive, useGpCampuses } from "@/lib/services/executiveStore";
 import { Icon } from "@/components/design/Icon";
-import { Chart } from "@/components/design/kit";
+import { SearchSelect } from "@/components/design/SearchSelect";
+import { CalendarFilter, Chart } from "@/components/design/kit";
 import { SER, colChart, fdate, tipAttr, tipHTML } from "@/lib/design/charts";
 import { DEMO_TODAY } from "@/lib/services/authService";
+import { designToast } from "@/lib/design/toasts";
+import { downloadCSV } from "@/lib/utils/format";
 import { cvToday } from "@/lib/services/executiveCampus";
-import { GpBadge, GpHead, GpStat } from "@/components/executive/gpKit";
-import { IssueDetailDrawer } from "@/components/executive/ExecutiveOverlays";
+import {
+  STAFF_ATT_KIND,
+  STAFF_ATT_LABEL,
+  summarizeStaffAtt,
+  useStaffAttendance,
+  type StaffAttStatus,
+} from "@/lib/services/staffAttendance";
+import { GpBadge, GpHead, GpStat, Person, RoleBadge } from "@/components/executive/gpKit";
+import { IssueDetailDrawer, useGuard } from "@/components/executive/ExecutiveOverlays";
 import { shortName } from "@/components/executive/ExecutiveOverview";
 
 const STAFF_RX = /teacher|staff|admin|accountant|faculty/i;
 
 export function OperationsAttendanceView() {
   const router = useRouter();
-  const { ui, setUi, issues } = useExecutive();
+  const { activeSchool } = useAuth();
+  const { ui, setUi, issues, staff } = useExecutive();
   const { C, V } = useGpCampuses();
+  const guard = useGuard();
   const [open, setOpen] = useState<{ id: string; toExec: boolean } | null>(null);
+  const [staffDate, setStaffDate] = useState(DEMO_TODAY);
+  const [staffRole, setStaffRole] = useState("all");
+  const { marks: staffMarks, saveDayMarks } = useStaffAttendance(staffDate, staff);
   const fCamp = ui.gpOpsCamp || "all", fStat = ui.gpOpsStat || "all", fTab = ui.gpOpsTab || "all", fQ = (ui.gpOpsQ || "").trim().toLowerCase();
   const items = C.map((c, i) => ({ c, v: V[i]! })).filter((x) => fCamp === "all" || x.c.id === fCamp);
+  const scopedStaff = staff.filter(
+    (s) => (fCamp === "all" || s.campus_id === fCamp) && (staffRole === "all" || s.role === staffRole)
+  );
+  const allStaffSummary = summarizeStaffAtt(
+    staff.filter((s) => fCamp === "all" || s.campus_id === fCamp).map((s) => s.id),
+    staffMarks
+  );
+  const updateStaffStatus = (staffId: string, campusId: string, staffName: string, status: StaffAttStatus) => {
+    if (!guard()) return;
+    const prev = staffMarks[staffId];
+    void saveDayMarks(staffDate, { ...staffMarks, [staffId]: { ...prev, status } }, { [staffId]: campusId });
+    designToast("Staff attendance updated", "ok", `${staffName} marked ${STAFF_ATT_LABEL[status]} for ${fdate(staffDate)}.`);
+  };
+  const exportStaffCsv = () => {
+    downloadCSV(`ilmchain-staff-attendance-${staffDate}.csv`, [
+      ["Date", "Campus", "Staff Name", "Role", "Assignment", "Status", "Remark"],
+      ...scopedStaff.map((s) => {
+        const entry = staffMarks[s.id];
+        return [
+          staffDate,
+          s.campusName,
+          s.name,
+          s.role,
+          s.assignment || "",
+          entry?.status ? STAFF_ATT_LABEL[entry.status] : "Unmarked",
+          entry?.note || "",
+        ];
+      }),
+    ]);
+    designToast("Staff attendance exported", "ok", `ilmchain-staff-attendance-${staffDate}.csv · ${scopedStaff.length} rows`);
+  };
+  const schoolName = activeSchool?.name ?? "your school";
   const replyOf = (id: string) => issues.find((x) => x.id === id)?.response || "";
 
   const rawIssues = items.flatMap((x) =>
@@ -62,15 +110,20 @@ export function OperationsAttendanceView() {
     <>
       <GpHead
         title="Attendance And Issues"
-        sub="Monitor daily campus attendance and resolve student, parent, and staff issues across Beaconwood Academy."
+        sub={`Monitor daily student & staff attendance and resolve student, parent, and staff issues across ${schoolName}.`}
         actions={
           <button type="button" className="btn" onClick={() => router.push("/executive")}>
             Back To Overview
           </button>
         }
       />
-      <div className="stats">
+      <div className="stats stats-4">
         <GpStat label="Attendance today" value={mk ? Math.round((pres / mk) * 1000) / 10 + "%" : "—"} sub={`${pres} of ${mk} students present`} />
+        <GpStat
+          label="Staff attendance"
+          value={allStaffSummary.ratePct !== null ? `${allStaffSummary.ratePct}%` : "—"}
+          sub={`${allStaffSummary.present + allStaffSummary.late} of ${allStaffSummary.total} on duty · ${allStaffSummary.leave} leave · ${allStaffSummary.absent} absent`}
+        />
         <GpStat
           label="Open issues"
           value={rawIssues.filter((k) => k.status !== "Resolved").length}
@@ -157,6 +210,141 @@ export function OperationsAttendanceView() {
           </div>
         </div>
       </div>
+      <div className="card mb">
+        <div className="card-head" style={{ flexWrap: "wrap", gap: 10 }}>
+          <div>
+            <h3>
+              <span className="h-ic t-navy">
+                <Icon name="users" size={15} />
+              </span>
+              Staff Attendance Across Campuses
+            </h3>
+            <p>
+              Daily staff register for {fdate(staffDate)} · {allStaffSummary.present} present, {allStaffSummary.late} late, {allStaffSummary.leave} on leave, {allStaffSummary.absent} absent
+            </p>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <CalendarFilter
+              type="date"
+              value={staffDate}
+              max={DEMO_TODAY}
+              clearable={false}
+              minWidth={168}
+              ariaLabel="Staff attendance date"
+              onChange={(val) => val && setStaffDate(val)}
+            />
+            <select
+              className="input"
+              style={{ width: "auto", height: 34 }}
+              value={staffRole}
+              onChange={(e) => setStaffRole(e.target.value)}
+              aria-label="Filter staff attendance by role"
+            >
+              <option value="all">All Roles</option>
+              <option value="School Admin">School Admin</option>
+              <option value="Accountant">Accountant</option>
+              <option value="Teacher">Teacher</option>
+            </select>
+            <button type="button" className="btn btn-sm" onClick={exportStaffCsv}>
+              <Icon name="download" size={13} />
+              Export CSV
+            </button>
+          </div>
+        </div>
+        <div className="card-body" style={{ borderBottom: "1px solid var(--border)" }}>
+          <div className="gp-bars">
+            {items.map((x, idx) => {
+              const cStaffIds = staff.filter((s) => s.campus_id === x.c.id).map((s) => s.id);
+              const sum = summarizeStaffAtt(cStaffIds, staffMarks);
+              const p = sum.ratePct;
+              return (
+                <div
+                  key={x.c.id}
+                  className="gp-bar-row"
+                  data-tip={tipHTML(`${x.c.name} · Staff Attendance`, [
+                    ["var(--emerald)", "Present", String(sum.present)],
+                    ["var(--amber)", "Late", String(sum.late)],
+                    ["var(--blue)", "On Leave", String(sum.leave)],
+                    ["var(--rose)", "Absent", String(sum.absent)],
+                  ])}
+                >
+                  <span className="gb-l">{opsShort[idx]}</span>
+                  <span className="gb-track">
+                    <span className={`gb-fill ${p != null && p < 90 ? "warn" : ""}`} style={{ width: `${p ?? 0}%` }} />
+                    <i className="gb-target" style={{ left: "95%" }} />
+                  </span>
+                  <b className="gb-v">{p != null ? `${p}%` : "—"}</b>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Staff Member</th>
+                <th>Campus</th>
+                <th>Role</th>
+                <th>Assignment</th>
+                <th>Status ({fdate(staffDate)})</th>
+                <th>Remark</th>
+              </tr>
+            </thead>
+            <tbody>
+              {scopedStaff.length ? (
+                scopedStaff.map((s) => {
+                  const entry = staffMarks[s.id];
+                  const st = entry?.status;
+                  return (
+                    <tr key={s.id}>
+                      <td>
+                        <Person name={s.name} sub={s.email} />
+                      </td>
+                      <td className="strong nw">{s.campusName}</td>
+                      <td>
+                        <RoleBadge role={s.role} />
+                      </td>
+                      <td className="sm">{s.assignment || "—"}</td>
+                      <td>
+                        <div className="att-btns" role="radiogroup" aria-label={`Staff attendance for ${s.name}`}>
+                          {(["P", "A", "L", "Lv"] as StaffAttStatus[]).map((mk) => (
+                            <button
+                              type="button"
+                              key={mk}
+                              className={`${mk} ${st === mk ? "on" : ""}`}
+                              aria-pressed={st === mk}
+                              onClick={() => updateStaffStatus(s.id, s.campus_id, s.name, mk)}
+                            >
+                              {STAFF_ATT_LABEL[mk]}
+                            </button>
+                          ))}
+                        </div>
+                      </td>
+                      <td className="sm muted">
+                        {entry?.note ? (
+                          entry.note
+                        ) : st ? (
+                          <GpBadge t={STAFF_ATT_LABEL[st]} kind={STAFF_ATT_KIND[st]} />
+                        ) : (
+                          "Unmarked"
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td colSpan={6} className="empty-row">
+                    No staff members match the selected filters.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div className="card">
         <div className="card-head" style={{ flexWrap: "wrap", gap: 12 }}>
           <div>
@@ -181,20 +369,25 @@ export function OperationsAttendanceView() {
             <Icon name="search" size={15} />
             <input type="search" placeholder="Search issue, ID, or campus" value={ui.gpOpsQ} onChange={(e) => setUi({ gpOpsQ: e.target.value })} aria-label="Search issues" />
           </div>
-          <select className="input" style={{ width: "auto", height: 34 }} value={fCamp} onChange={(e) => setUi({ gpOpsCamp: e.target.value })} aria-label="Filter issues by campus">
-            <option value="all">All Campuses</option>
-            {C.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-          <select className="input" style={{ width: "auto", height: 34 }} value={fStat} onChange={(e) => setUi({ gpOpsStat: e.target.value })} aria-label="Filter issue status">
-            <option value="all">All Statuses</option>
-            <option value="open">Open And In Review</option>
-            <option value="In Review">In Review Only</option>
-            <option value="Resolved">Resolved Only</option>
-          </select>
+          <SearchSelect
+            compact
+            opts={[["all", "All Campuses"], ...C.map((c) => [c.id, c.name] as [string, string])]}
+            value={fCamp}
+            onChange={(val) => setUi({ gpOpsCamp: val })}
+            aria-label="Filter issues by campus"
+          />
+          <SearchSelect
+            compact
+            opts={[
+              ["all", "All Statuses"],
+              ["open", "Open And In Review"],
+              ["In Review", "In Review Only"],
+              ["Resolved", "Resolved Only"],
+            ]}
+            value={fStat}
+            onChange={(val) => setUi({ gpOpsStat: val })}
+            aria-label="Filter issue status"
+          />
           {filtered ? (
             <button type="button" className="btn btn-sm" onClick={() => setUi({ gpOpsTab: "all", gpOpsCamp: "all", gpOpsStat: "all", gpOpsQ: "" })}>
               Reset

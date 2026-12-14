@@ -12,17 +12,36 @@ import { useAdminUi, useAdminView, type AdEvent } from "@/components/admin/admin
 import { famSuggestions, testClashDays } from "@/components/admin/adDerive";
 
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const CLASS_CODE: Record<string, string> = { Nursery: "N", Prep: "P", "Class One": "1", "Class Two": "2", "Class Three": "3" };
+const CLASS_CODE: Record<string, string> = {
+  Playgroup: "PG",
+  Nursery: "N",
+  Prep: "P",
+  KG: "K",
+  "Class One": "1",
+  "Class Two": "2",
+  "Class Three": "3",
+  "Class Four": "4",
+  "Class Five": "5",
+  "Class Six": "6",
+  "Class Seven": "7",
+  "Class Eight": "8",
+  "Class Nine": "9",
+  "Class Ten": "10",
+};
+const GRADE_KEYS = Object.keys(CLASS_CODE);
 const EV_META: Record<string, [string, string]> = { Exam: ["award", "t-amber"], Event: ["users", "t-blue"], Holiday: ["sun", "t-green"], Academic: ["book", "t-navy"] };
 const dow = (iso: string) => new Date(`${iso}T00:00:00`).getDay();
-const gradeNum = (g: string) => (g === "Nursery" ? 0 : g === "Prep" ? 0.5 : Object.keys(CLASS_CODE).indexOf(g) - 1);
+const gradeNum = (g: string) => {
+  const idx = GRADE_KEYS.indexOf(g);
+  return idx >= 0 ? idx : GRADE_KEYS.length;
+};
 /** Design cTotal(): billed amount of a challan. */
 export const cTotal = (c: { tuition: number; activity: number; computer: number; discountAmount: number; fine: number; extraCharges?: Array<{ amount: number }> }) =>
   c.tuition + c.activity + c.computer + (c.extraCharges ?? []).reduce((a, x) => a + x.amount, 0) - c.discountAmount + c.fine;
 
-/** Design upcomingHTML(ro): next 6 calendar events. `onDel` adds the remove button (School Setup). */
+/** Design upcomingHTML(ro): next 4 calendar events. `onDel` adds the remove button (School Setup). */
 export function UpcomingList({ events, today, onDel }: { events: AdEvent[]; today: string; onDel?: (e: AdEvent) => void }) {
-  const list = events.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 6);
+  const list = events.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
   if (!list.length) return <div className="empty-row">Nothing scheduled. Add exams, events and holidays to the calendar.</div>;
   return (
     <>
@@ -87,11 +106,12 @@ export function AdminOverview() {
       </StatClick>
     );
   if (feat("fees")) {
-    const dec = v.challans.filter((c) => c.month === "2026-12");
+    const curMonth = today.slice(0, 7);
+    const dec = v.challans.filter((c) => c.month === curMonth);
     const billed = dec.reduce((a, c) => a + cTotal(c), 0), got = dec.reduce((a, c) => a + Math.min(c.paid, cTotal(c)), 0);
     stats.push(
       <StatClick key="fee" title="Open Fee & School Reports" onClick={() => go("/admin/reports")}>
-        <AdStat label="December fee collection" value={usd(got)} sub={`${billed ? Math.round((got / billed) * 100) : 0}% of ${usd(billed)} billed`} />
+        <AdStat label={`${monthLabel(curMonth).split(" ")[0]} fee collection`} value={usd(got)} sub={`${billed ? Math.round((got / billed) * 100) : 0}% of ${usd(billed)} billed`} />
       </StatClick>
     );
   }
@@ -155,7 +175,7 @@ export function AdminOverview() {
               <div className="cap-row" key={c.id} data-tip={tipVal}>
                 <div className="cap-top">
                   <span className="cls-ic">
-                    {CLASS_CODE[c.grade] || gradeNum(cl[i]!)}
+                    {CLASS_CODE[c.grade] || c.grade.slice(0, 2).toUpperCase()}
                     {c.section}
                   </span>
                   <b>{cl[i]}</b>

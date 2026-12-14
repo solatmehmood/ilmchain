@@ -9,7 +9,10 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/design/Icon";
+import { CalendarFilter } from "@/components/design/CalendarFilter";
 import { usd } from "@/lib/design/charts";
+
+export { CalendarFilter } from "@/components/design/CalendarFilter";
 
 /** head(t, sub, actions) — Super Admin crumb. */
 export function PageHead({
@@ -451,24 +454,15 @@ export function DateWrap({
   onChange: (v: string) => void;
 }) {
   return (
-    <span className="sg-date-wrap" title={title}>
-      <input
-        type={type}
-        className="input"
-        value={value}
-        onClick={(e) => {
-          try {
-            (e.currentTarget as HTMLInputElement & { showPicker?: () => void }).showPicker?.();
-          } catch {
-            /* picker not supported */
-          }
-        }}
-        onChange={(e) => onChange(e.target.value)}
-        aria-label={ariaLabel}
-        style={value ? { width, borderColor: "var(--blue)", background: "var(--blue-bg)" } : { width }}
-      />
-      <span className={`sg-date-ph ${value ? "has-val" : ""}`}>{label}</span>
-    </span>
+    <CalendarFilter
+      type={type}
+      title={title}
+      ariaLabel={ariaLabel}
+      minWidth={Math.max(width, 168)}
+      value={value}
+      label={label}
+      onChange={onChange}
+    />
   );
 }
 

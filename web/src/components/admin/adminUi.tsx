@@ -8,8 +8,8 @@
 
 import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { useAdmin } from "@/lib/services/adminStore";
-import { DEFAULT_SESSION, MOCK_CHALLANS } from "@/lib/services/mockData";
+import { useAdmin, type CampusPtm } from "@/lib/services/adminStore";
+import { DEFAULT_SESSION } from "@/lib/services/mockData";
 import { DEMO_TODAY } from "@/lib/services/authService";
 import { SCHOOL_TICKER_EVENTS } from "@/lib/config/navigation";
 import { designToast } from "@/lib/design/toasts";
@@ -18,6 +18,7 @@ import { CAMPUS_SEEDS } from "@/lib/services/executiveCampus";
 /** Overlays opened from anywhere (pages, quick search). */
 export type AdOverlay =
   | { kind: "add-student" }
+  | { kind: "import-students" }
   | { kind: "add-expense" }
   | { kind: "add-asset" }
   | { kind: "add-event" }
@@ -26,6 +27,7 @@ export type AdOverlay =
   | { kind: "edit-staff"; id: string }
   | { kind: "add-class" }
   | { kind: "edit-class"; id: string }
+  | { kind: "del-class"; id: string }
   | { kind: "student"; id: string }
   | { kind: "complaint"; id: string }
   | { kind: "add-test" }
@@ -49,21 +51,7 @@ export type AdOverlay =
  * calendar events, removed events / staff, campus profile + session edits. Never persisted, never seeded.
  */
 /** Parent-teacher meeting (design state.ptms shape). The app store has none; Schedule PTM adds session-only rows. */
-export interface AdPtm {
-  id: string;
-  date: string;
-  start: string;
-  end: string;
-  cls: string;
-  teacher: string;
-  sids: string[];
-  mode: "In person" | "Online";
-  venue: string;
-  link: string;
-  agenda: string;
-  notes: string;
-  status: "Upcoming" | "Completed" | "Cancelled";
-}
+export type AdPtm = CampusPtm;
 export interface AdExt {
   events: AdEvent[];
   ptms: AdPtm[];
@@ -178,14 +166,16 @@ export function useAdminView() {
     const feat = (k: string) => feats[k] !== false;
     const classLabel = (c: { grade: string; section: string }) => `${c.grade}-${c.section}`;
     const classLabels = admin.classes.map(classLabel);
-    const challans = MOCK_CHALLANS.filter((c) => c.campus_id === campusId);
+    const challans = admin.challans.filter((c) => !c.campus_id || c.campus_id === campusId);
     const seed = CAMPUS_SEEDS[campusId];
     const profile = {
+      logo: activeSchool?.logoUrl ?? "",
       address: seed?.area ?? campus?.city ?? "",
       phone: seed?.phone ?? "",
       email: seed?.email ?? "",
       website: `ilmchain.com/${activeSchool?.slug ?? ""}`,
       motto: `${activeSchool?.city ?? ""}, ${activeSchool?.country ?? ""}`,
+      ...admin.campusProfile,
       ...ext.profile,
     };
     const sess = { ...DEFAULT_SESSION, days: "Monday – Friday", ...ext.session };

@@ -13,6 +13,7 @@ Login: `/beacons/login` → `admin.c1@beacons.edu` / `Beacons@2026`. Demo today 
 | ad-online | `/admin/online` | `OnlineClassesView.tsx` |
 | ad-tests | `/admin/test-schedule` | `TestScheduleView.tsx` |
 | ad-test-reports | `/admin/test-reports` | `TestReportsView.tsx` |
+| **app-only** Exams & Results | `/admin/exams` | `ExamsResultsView.tsx` (tracking, rankings, individual & bulk A4 result card print) |
 | ad-ptm | `/admin/ptm` | `PtmView.tsx` |
 | ad-reports | `/admin/reports` | `OperationalReportsView.tsx` |
 | ad-expenses | `/admin/expenses` | `ExpensesAssetsView.tsx` |
@@ -78,3 +79,25 @@ A1/A2 verified with `formcheck.cjs` (ROLE=admin): expense, admit, family, test, 
 
 ## Backend (Supabase mode, 2026-12-12)
 With `NEXT_PUBLIC_BACKEND=supabase` `adminStore.tsx` loads rules, classes, students, expenses, assets and complaints from the API (`lib/services/adminApi.ts`) and writes through (rules, class fee, admit student, expense, asset, complaint reply). Staff, tests, online classes and the `adminUi` session-only extras stay local. Troubleshooting: failed write → red toast with the API error + store reloads from DB. Check: `scripts/qa-knowledge/supabase-admin-check.cjs`; seed: `scripts/supabase/seed-demo-data.mjs`. See `docs/progress/backend.md`.
+
+## Major Enhancements & Cross-Role Standards (2026-12-14)
+- **Live APIs & Security**:
+  - `GET/PATCH /api/admin/branding` persists `schools.name`, `schools.logo_url`, `schools.accent_color`, and `campus_profile:<schoolId>:<campusId>`.
+  - `GET/PUT /api/admin/subjects` persists campus subjects (`subjects:<schoolId>:<campusId>`); managed in School Setup and synced into Staff, Teacher, and Exam Marks forms.
+  - `DELETE /api/admin/classes` deletes classes via centered `ConfirmPopup` (`No / Yes, Delete`).
+  - Server-side **Last-Active-Admin Lock** on `/api/executive/staff`; campus-scoped PTMs + URL sanitization on `/api/admin/ptms`.
+  - Monthly attendance query (`?month=YYYY-MM`) on `/api/admin/staff-attendance` and `/api/teacher/attendance`; campus exam marks query limit raised to `5000` on `/api/teacher/exam-marks`.
+- **New & Redesigned Admin Views**:
+  - **Exams & Result Cards** (`/admin/exams`, `ExamsResultsView.tsx` + `lib/utils/resultCardPrint.ts`): Student Results with class rankings, Exam Progress tracker per class, Student Result Card drawer, and **individual + bulk A4 result card printing** (`page-break-after: always`) + CSV export.
+  - **Monthly Attendance Track** (`AttendanceView.tsx`): `Daily Register` / `Monthly Track` toggle for both Students (monthly totals + CSV) and Staff Payroll (`Payable Days = P + L + Lv` + `Export Payroll CSV`).
+  - **School Reports** (`OperationalReportsView.tsx`): Redesigned into a clean executive KPI strip + tabbed workspace (`Fees & Defaulters`, `Attendance`, `Expenses & Assets`, `Complaints`) wired to live monthly attendance and campus assets.
+  - **Overview**: Caps upcoming events display at 4.
+  - **Students & Admissions**: `Concession` column header, full admission date (`DD Mon YYYY`), short search placeholders, fixed filterbar layout, and sibling-link search icon padding.
+- **Shared Cross-Role UI Standards**:
+  - `TablePagination.tsx` (`DEFAULT_PAGE_SIZE = 20`) mounted in `ShellFrame.tsx`: every table across all 6 roles with >20 rows auto-paginates from one constant.
+  - `SearchSelect.tsx`: single inline type-and-search combobox (no inner search box, no auto-open on bare `onFocus`).
+  - `ConfirmPopup.tsx`: centered `No / Yes, Delete` confirmation popup across Super Admin, School Admin, and Executive Principal.
+  - `CalendarFilter.tsx`: portaled to `document.body` (`z-index: 9999`, viewport-clamped, upward flip).
+  - `minTodayIso()` (`lib/design/charts.ts`): disables past dates on all future/current-date forms (Tests, PTMs, Events, Online Classes, Homework Due Dates, Challan Due Dates) across all roles.
+  - Add Staff displays a hardcoded email-credentials info notice (no checkbox) and Teacher Class + Subject dropdowns with `Add Class & Subject`.
+- **Full-Coverage QA Suite**: `cd web && APP_URL=http://127.0.0.1:3011 node --env-file=.env.local scripts/qa-knowledge/supabase-admin-full-qa.cjs`.

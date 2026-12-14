@@ -96,6 +96,7 @@ interface CreateClassPayload {
   section?: string;
   room?: string;
   capacity?: number;
+  teacher_id?: string | null;
   tuition_pkr?: number;
   activity_pkr?: number;
   computer_pkr?: number;
@@ -120,6 +121,10 @@ export async function POST(request: Request) {
   const section = body.section?.trim().toUpperCase() ?? "";
   const room = body.room?.trim() ?? "";
   const capacity = Number(body.capacity ?? 32);
+  const hasExplicitFee =
+    body.tuition_pkr !== undefined ||
+    body.activity_pkr !== undefined ||
+    body.computer_pkr !== undefined;
   const tuition = Number(body.tuition_pkr ?? 14000);
   const activity = Number(body.activity_pkr ?? 1000);
   const computer = Number(body.computer_pkr ?? 500);
@@ -153,6 +158,22 @@ export async function POST(request: Request) {
     return apiError("Active academic session not found for this school.", 400);
   }
 
+  let verifiedTeacherId: string | null = null;
+  if (typeof body.teacher_id === "string" && body.teacher_id.trim()) {
+    const { data: teacherRow } = await guard.supabase
+      .from("profiles")
+      .select("id")
+      .eq("id", body.teacher_id.trim())
+      .eq("school_id", schoolId)
+      .eq("campus_id", campusId)
+      .eq("role", "teacher")
+      .maybeSingle();
+    if (!teacherRow) {
+      return apiError("Selected teacher does not belong to your campus.", 403);
+    }
+    verifiedTeacherId = teacherRow.id;
+  }
+
   const { data: createdClass, error: clsErr } = await guard.supabase
     .from("classes_sections")
     .insert({
@@ -163,6 +184,7 @@ export async function POST(request: Request) {
       section: section.slice(0, 10),
       room: room.slice(0, 40),
       capacity,
+      teacher_id: verifiedTeacherId,
     })
     .select()
     .single();
@@ -177,27 +199,59 @@ export async function POST(request: Request) {
     );
   }
 
-  const { data: feeRow, error: feeErr } = await guard.supabase
+  // Only create/update the grade-level fee structure if none exists yet or fees were explicitly supplied,
+  // preserving existing activity/computer heads when adding another section of an existing grade.
+  const { data: existingFee } = await guard.supabase
     .from("fee_structures")
-    .upsert(
-      {
-        school_id: schoolId,
-        campus_id: campusId,
-        session_id: session.id,
-        grade: createdClass.grade,
-        tuition_pkr: Math.round(tuition),
-        activity_pkr: Math.round(activity),
-        computer_pkr: Math.round(computer),
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "campus_id,session_id,grade" }
-    )
-    .select()
-    .single();
+    .select("*")
+    .eq("campus_id", campusId)
+    .eq("session_id", session.id)
+    .eq("grade", createdClass.grade)
+    .maybeSingle();
 
-  if (feeErr) {
-    await guard.supabase.from("classes_sections").delete().eq("id", createdClass.id);
-    return apiError(`Class fee structure creation failed: ${feeErr.message}`, 500);
+  let feeRow = existingFee;
+  if (!existingFee || hasExplicitFee) {
+    const nextActivity =
+      body.activity_pkr !== undefined
+        ? Math.round(activity)
+        : existingFee
+          ? Number(existingFee.activity_pkr)
+          : Math.round(activity);
+    const nextComputer =
+      body.computer_pkr !== undefined
+        ? Math.round(computer)
+        : existingFee
+          ? Number(existingFee.computer_pkr)
+          : Math.round(computer);
+    const nextTuition =
+      body.tuition_pkr !== undefined
+        ? Math.round(tuition)
+        : existingFee
+          ? Number(existingFee.tuition_pkr)
+          : Math.round(tuition);
+    const { data: upsertedFee, error: feeErr } = await guard.supabase
+      .from("fee_structures")
+      .upsert(
+        {
+          school_id: schoolId,
+          campus_id: campusId,
+          session_id: session.id,
+          grade: createdClass.grade,
+          tuition_pkr: nextTuition,
+          activity_pkr: nextActivity,
+          computer_pkr: nextComputer,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "campus_id,session_id,grade" }
+      )
+      .select()
+      .single();
+
+    if (feeErr) {
+      await guard.supabase.from("classes_sections").delete().eq("id", createdClass.id);
+      return apiError(`Class fee structure creation failed: ${feeErr.message}`, 500);
+    }
+    feeRow = upsertedFee;
   }
 
   return apiOk({ classSection: createdClass, feeStructure: feeRow }, 201);
@@ -210,6 +264,7 @@ interface UpdateClassFeePayload {
   computer_pkr?: number;
   room?: string;
   capacity?: number;
+  teacher_id?: string | null;
 }
 
 export async function PATCH(request: Request) {
@@ -241,15 +296,15 @@ export async function PATCH(request: Request) {
   }
 
   if (
-    (body.room !== undefined || body.capacity !== undefined) &&
+    (body.room !== undefined || body.capacity !== undefined || body.teacher_id !== undefined) &&
     guard.profile.role !== "admin"
   ) {
-    return apiError("Only School Admin can modify class room or capacity.", 403);
+    return apiError("Only School Admin can modify class room, capacity, or teacher.", 403);
   }
 
   if (
     guard.profile.role === "admin" &&
-    (body.room !== undefined || body.capacity !== undefined)
+    (body.room !== undefined || body.capacity !== undefined || body.teacher_id !== undefined)
   ) {
     const classPatch: Record<string, unknown> = {};
     if (typeof body.room === "string") classPatch.room = body.room.trim().slice(0, 40);
@@ -259,6 +314,24 @@ export async function PATCH(request: Request) {
         return apiError("capacity must be an integer between 1 and 200.", 400);
       }
       classPatch.capacity = cap;
+    }
+    if (body.teacher_id !== undefined) {
+      if (body.teacher_id === null || body.teacher_id === "") {
+        classPatch.teacher_id = null;
+      } else if (typeof body.teacher_id === "string") {
+        const { data: teacherRow } = await guard.supabase
+          .from("profiles")
+          .select("id")
+          .eq("id", body.teacher_id.trim())
+          .eq("school_id", schoolId)
+          .eq("campus_id", campusId)
+          .eq("role", "teacher")
+          .maybeSingle();
+        if (!teacherRow) {
+          return apiError("Selected teacher does not belong to your campus.", 403);
+        }
+        classPatch.teacher_id = teacherRow.id;
+      }
     }
     const { error: upClsErr } = await guard.supabase
       .from("classes_sections")
@@ -303,4 +376,44 @@ export async function PATCH(request: Request) {
   }
 
   return apiOk({ updated: true });
+}
+
+export async function DELETE(request: Request) {
+  const guard = await requireApiAuth({
+    allowedRoles: ["admin"],
+    allowMockRead: false,
+    requireWritable: true,
+  });
+  if (!guard.ok) return guard.response;
+
+  const schoolId = guard.profile.school_id;
+  const campusId = guard.profile.campus_id;
+  if (!schoolId || !campusId) return apiError("Campus scope missing.", 403);
+
+  const id = new URL(request.url).searchParams.get("id");
+  if (!id) return apiError("class_id (id) is required.", 400);
+
+  const { data: target, error: fetchErr } = await guard.supabase
+    .from("classes_sections")
+    .select("id, grade, section")
+    .eq("id", id)
+    .eq("school_id", schoolId)
+    .eq("campus_id", campusId)
+    .maybeSingle();
+
+  if (fetchErr) return apiError(fetchErr.message, 500);
+  if (!target) return apiError("Class section not found in your campus.", 404);
+
+  const { data: deletedRow, error: delErr } = await guard.supabase
+    .from("classes_sections")
+    .delete()
+    .eq("id", target.id)
+    .eq("school_id", schoolId)
+    .eq("campus_id", campusId)
+    .select("id")
+    .maybeSingle();
+
+  if (delErr) return apiError(delErr.message, 500);
+  if (!deletedRow) return apiError("Class section could not be deleted.", 403);
+  return apiOk({ deleted: deletedRow.id });
 }

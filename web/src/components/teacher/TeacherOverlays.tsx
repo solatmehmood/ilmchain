@@ -11,7 +11,7 @@ import React, { useEffect, useState } from "react";
 import { DesignDrawer, DesignModal, Field, FormError } from "@/components/design/kit";
 import { Icon } from "@/components/design/Icon";
 import { designToast } from "@/lib/design/toasts";
-import { addDays, fdate } from "@/lib/design/charts";
+import { addDays, fdate, minTodayIso } from "@/lib/design/charts";
 import { TC_HEX } from "@/lib/design/tcMarkup";
 import { CancelBtn, FI, FSeg, Sel } from "@/components/admin/AdminOverlays";
 import { TEST_KINDS } from "@/components/admin/TestScheduleView";
@@ -73,12 +73,14 @@ function DiaryForm({ open, onClose }: OP) {
   const { guard, setExt, setUi } = useTcUi();
   const cls0 = v.ctClasses[0] || v.myClasses[0] || "";
   const subj0 = (c: string) => (v.mySubjects(c).includes("English") ? "English" : v.mySubjects(c)[0] ?? "");
-  const [f, setF] = useState({ type: "Homework" as "Homework" | "Diary" | "Notice", cls: cls0, subject: subj0(cls0), title: "", body: "", due: addDays(v.today, 3), notify: true });
+  const minDate = minTodayIso(v.today);
+  const [f, setF] = useState({ type: "Homework" as "Homework" | "Diary" | "Notice", cls: cls0, subject: subj0(cls0), title: "", body: "", due: addDays(minDate, 3), notify: true });
   const [err, setErr] = useState("");
   const up = (x: Partial<typeof f>) => setF((y) => ({ ...y, ...x }));
   const save = () => {
     if (!guard()) return;
     if (!f.title.trim() || !f.body.trim()) return setErr("Add a title and details.");
+    if (f.type === "Homework" && f.due && f.due < minDate) return setErr("Homework due date must be today or later.");
     const title = f.title.trim();
     v.store.addDiaryEntry({ date: v.today, className: f.cls, subject: f.type === "Notice" ? "" : f.subject, title, instructions: f.body.trim() });
     setExt((e) => ({ ...e, diaryMeta: { ...e.diaryMeta, [`${v.today}|${f.cls}|${title}`]: { type: f.type, due: f.type === "Homework" ? f.due : "" } } }));
@@ -118,7 +120,7 @@ function DiaryForm({ open, onClose }: OP) {
             <textarea name="body" placeholder="Instructions for students and parents" value={f.body} onChange={(e) => up({ body: e.target.value })} />
           </Field>
           <Field label="Due Date" cls="diary-due" ic="calendar" style={f.type === "Homework" ? undefined : { display: "none" }}>
-            <input type="date" name="due" value={f.due} onChange={(e) => up({ due: e.target.value })} />
+            <input type="date" name="due" value={f.due} min={minDate} onChange={(e) => up({ due: e.target.value })} />
           </Field>
           <label className="check span2">
             <input type="checkbox" name="notify" checked={f.notify} onChange={(e) => up({ notify: e.target.checked })} /> Notify parents by app and WhatsApp
@@ -292,15 +294,16 @@ function FbView({ id, open, onClose }: OP & { id: string }) {
 function OnlineForm({ open, onClose }: OP) {
   const v = useTcView();
   const { guard, setExt } = useTcUi();
-  const subsOf = (c: string) => OC_SUBJ[c] ?? SUBJECTS;
+  const subsOf = (_c?: string) => v.subjects;
   const cls0 = v.myClasses[0] ?? "";
-  const [f, setF] = useState({ cls: cls0, subject: subsOf(cls0)[0] ?? "", platform: "Zoom", date: addDays(v.today, 3), start: "10:00", dur: "40" });
+  const minDate = minTodayIso(v.today);
+  const [f, setF] = useState({ cls: cls0, subject: subsOf(cls0)[0] ?? "", platform: "Zoom", date: addDays(minDate, 3), start: "10:00", dur: "40" });
   const [err, setErr] = useState("");
   const up = (x: Partial<typeof f>) => setF((y) => ({ ...y, ...x }));
   const save = () => {
     if (!guard()) return;
     if (!f.date || !f.start) return setErr("Choose a date and a start time.");
-    if (f.date < v.today || (f.date === v.today && toMin(f.start) <= toMin(DEMO_NOW))) return setErr("Pick a time later than now — online classes can’t be scheduled in the past.");
+    if (f.date < minDate || (f.date === v.today && toMin(f.start) <= toMin(DEMO_NOW))) return setErr("Pick a time later than now — online classes can’t be scheduled in the past.");
     const s0 = toMin(f.start), e0 = s0 + +f.dur;
     const over = (o: V["online"][number]) => !o.cancelled && o.date === f.date && toMin(o.start) < e0 && toMin(o.start) + o.dur > s0;
     const c1 = v.online.find((o) => o.cls === f.cls && over(o));
@@ -349,7 +352,7 @@ function OnlineForm({ open, onClose }: OP) {
           <Field label="Platform">
             <Sel name="platform" opts={["Zoom", "Google Meet"]} value={f.platform} onChange={(x) => up({ platform: x })} />
           </Field>
-          <FI label="Date" req type="date" name="date" value={f.date} min={v.today} onChange={(e) => up({ date: e.target.value })} />
+          <FI label="Date" req type="date" name="date" value={f.date} min={minDate} onChange={(e) => up({ date: e.target.value })} />
           <FI label="Start Time" req type="time" name="start" value={f.start} onChange={(e) => up({ start: e.target.value })} />
           <Field label="Duration">
             <Sel name="dur" opts={["30", "35", "40", "45", "60"].map((m) => [m, `${m} minutes`] as [string, string])} value={f.dur} onChange={(x) => up({ dur: x })} />
@@ -655,12 +658,13 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
   const v = useTcView();
   const { guard, setExt } = useTcUi();
   const t = id ? v.tests.find((x) => x.id === id) : undefined;
+  const minDate = minTodayIso(v.today);
   const [f, setF] = useState({
     cls: t?.cls ?? (v.myClasses.includes("Class One-A") ? "Class One-A" : v.myClasses[0] ?? ""),
     subject: t?.subject ?? "English",
     kind: t?.kind ?? "Quiz",
     marks: String(t?.marks ?? 20),
-    date: t?.date ?? addDays(v.today, 5),
+    date: t?.date ?? addDays(minDate, 5),
     time: t?.time ?? "09:00",
     dur: String(t?.dur ?? 20),
     title: t?.title ?? "",
@@ -684,7 +688,7 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
   const save = () => {
     if (!guard()) return;
     if (!f.title.trim() || !f.topics.trim() || !f.date || !f.time || !(+f.marks > 0)) return setErr("Add a title, syllabus topics, date, time and total marks.");
-    if (f.date < v.today) return setErr("Tests can only be scheduled from today onwards.");
+    if (f.date < minDate) return setErr("Tests can only be scheduled from today onwards.");
     if ([0, 6].includes(dow(f.date))) return setErr(`${fdate(f.date)} is a ${WEEKDAY[dow(f.date)]} — pick a school day.`);
     const vals: Partial<TcTest> = { cls: f.cls, subject: f.subject, kind: f.kind, title: f.title.trim(), topics: f.topics.trim(), date: f.date, time: f.time, dur: +f.dur || 20, marks: +f.marks, teacher: v.TEACHER };
     if (t) setExt((e) => ({ ...e, testMeta: { ...e.testMeta, [t.id]: { ...(e.testMeta[t.id] ?? {}), ...vals } } }));
@@ -726,13 +730,13 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
             <Sel name="cls" opts={v.myClasses} value={f.cls} onChange={(x) => up({ cls: x })} />
           </Field>
           <Field label="Subject">
-            <Sel name="subject" opts={SUBJECTS} value={f.subject} onChange={(x) => up({ subject: x })} />
+            <Sel name="subject" opts={v.subjects} value={f.subject} onChange={(x) => up({ subject: x })} />
           </Field>
           <Field label="Type">
             <Sel name="kind" opts={TEST_KINDS} value={f.kind} onChange={(x) => up({ kind: x })} />
           </Field>
           <FI label="Total Marks" req type="number" name="marks" min={5} max={100} value={f.marks} onChange={(e) => up({ marks: e.target.value })} />
-          <FI label="Date" req type="date" name="date" value={f.date} min={v.today} onChange={(e) => up({ date: e.target.value })} />
+          <FI label="Date" req type="date" name="date" value={f.date} min={minDate} onChange={(e) => up({ date: e.target.value })} />
           <FI label="Start Time" req type="time" name="time" value={f.time} onChange={(e) => up({ time: e.target.value })} />
           <FI label="Duration (minutes)" type="number" name="dur" min={10} max={180} value={f.dur} onChange={(e) => up({ dur: e.target.value })} />
           <Field label="Teacher" div>
@@ -758,8 +762,9 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
   const v = useTcView();
   const { guard, ext, setExt } = useTcUi();
   const p = id ? ext.ptms.find((x) => x.id === id) : undefined;
+  const minDate = minTodayIso(v.today);
   const [f, setF] = useState<Omit<TcPtm, "id">>(
-    p ?? { date: addDays(v.today, 4), start: "14:30", end: "14:50", cls: v.myClasses[0] || "Class One-A", teacher: v.TEACHER, sids: [], mode: "In person", venue: "", link: "", agenda: "", status: "Upcoming", notes: "" }
+    p ?? { date: addDays(minDate, 4), start: "14:30", end: "14:50", cls: v.myClasses[0] || "Class One-A", teacher: v.TEACHER, sids: [], mode: "In person", venue: "", link: "", agenda: "", status: "Upcoming", notes: "" }
   );
   const [sibs, setSibs] = useState(true);
   const [q, setQ] = useState("");
@@ -774,8 +779,8 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
     if (!guard()) return;
     if (!f.date || !f.start || !f.end || !f.agenda.trim()) return setErr("Add a date, start and end time, and the agenda.");
     if (toMin(f.end) <= toMin(f.start)) return setErr("The end time must be after the start time.");
-    if (f.status === "Upcoming" && f.date < v.today) return setErr("Upcoming meetings need today’s date or later. Mark past meetings Completed or Cancelled.");
-    if (f.status === "Completed" && f.date > v.today) return setErr("A meeting can’t be completed before its date.");
+    if (f.status === "Upcoming" && f.date < minDate) return setErr("Upcoming meetings need today’s date or later. Mark past meetings Completed or Cancelled.");
+    if (f.status === "Completed" && f.date > minDate) return setErr("A meeting can’t be completed before its date.");
     if (f.mode === "Online" && !/^https?:\/\/\S+/.test(f.link.trim())) return setErr("Online meetings need a meeting link (https://…).");
     let kids = f.sids;
     if (sibs && v.feat("siblings")) kids = [...new Set(kids.flatMap((sid) => (famOf(sid).length ? famOf(sid).map((s) => s.id) : [sid])))];
@@ -808,7 +813,7 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
       <form id="ptm-form" noValidate onSubmit={(e) => (e.preventDefault(), save())}>
         <input type="hidden" name="id" value={p?.id ?? ""} />
         <div className="form-grid">
-          <FI label="Date" req type="date" name="date" value={f.date} onChange={(e) => up({ date: e.target.value })} />
+          <FI label="Date" req type="date" name="date" value={f.date} min={f.status === "Upcoming" ? minDate : undefined} onChange={(e) => up({ date: e.target.value })} />
           <Field label="Status">
             <Sel name="status" opts={["Upcoming", "Completed"]} value={f.status} onChange={(x) => up({ status: x as TcPtm["status"] })} />
           </Field>

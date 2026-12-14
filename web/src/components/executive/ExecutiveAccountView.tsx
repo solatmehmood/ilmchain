@@ -11,6 +11,7 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { ChangePasswordCard } from "@/components/design/ChangePasswordCard";
 import { Icon } from "@/components/design/Icon";
 import { designToast } from "@/lib/design/toasts";
 import { ACCENT_PRESETS, DEFAULT_ACCENT, avatarTone, crestSVG, initials } from "@/lib/design/markup";
@@ -34,6 +35,10 @@ export function ExecutiveAccountView({
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [avatar, setAvatar] = useState<string | undefined>();
+  const [forcePw, setForcePw] = useState(false);
+  useEffect(() => {
+    setForcePw(new URLSearchParams(window.location.search).get("forcePasswordChange") === "1");
+  }, []);
 
   useEffect(() => {
     if (!session) return;
@@ -102,6 +107,8 @@ export function ExecutiveAccountView({
         ),
       })}
       <div className={canBrand ? "grid-2" : ""}>
+        {/* First sign-in: the password form comes first, it is the one thing the user must do. */}
+        {forcePw ? <ChangePasswordCard forced homeHref={homeHref} /> : null}
         <div className="card" style={canBrand ? {} : { maxWidth: 640 }}>
           <div className="card-head">
             <div>
@@ -242,6 +249,11 @@ export function ExecutiveAccountView({
         </div>
         ) : null}
       </div>
+      {!forcePw ? (
+        <div style={{ marginTop: 16, maxWidth: canBrand ? undefined : 640 }}>
+          <ChangePasswordCard forced={false} homeHref={homeHref} />
+        </div>
+      ) : null}
     </>
   );
 }

@@ -1,0 +1,271 @@
+import {
+  apiError,
+  apiOk,
+  isValidEmail,
+  parseJsonBody,
+  requireApiAuth,
+} from "@/lib/supabase/apiGuard";
+
+const ALLOWED_CONCESSIONS = new Set([
+  "None",
+  "Sibling",
+  "Merit",
+  "Teacher Child",
+  "Reference",
+  "Custom",
+]);
+
+const MAX_BATCH = 500;
+
+interface BulkRowPayload {
+  rowNum?: number;
+  full_name?: string;
+  class_name?: string;
+  guardian_name?: string;
+  guardian_email?: string;
+  guardian_phone?: string;
+  concession_type?: string;
+  concession_value?: number;
+  concession_unit?: "pct" | "pkr";
+  concession_note?: string;
+}
+
+interface BulkImportPayload {
+  rows?: BulkRowPayload[];
+  gen_challan?: boolean;
+}
+
+export async function POST(request: Request) {
+  const guard = await requireApiAuth({
+    allowedRoles: ["admin"],
+    allowMockRead: false,
+    requireWritable: true,
+  });
+  if (!guard.ok) return guard.response;
+
+  const schoolId = guard.profile.school_id;
+  const campusId = guard.profile.campus_id;
+  if (!schoolId || !campusId) return apiError("Campus scope missing.", 403);
+
+  const body = await parseJsonBody<BulkImportPayload>(request);
+  if (!body || !Array.isArray(body.rows) || body.rows.length === 0) {
+    return apiError("rows array is required and must contain at least one student.", 400);
+  }
+  if (body.rows.length > MAX_BATCH) {
+    return apiError(`Maximum ${MAX_BATCH} students per CSV import batch.`, 400);
+  }
+
+  // Load campus session, classes, discount rules, and fee structures once.
+  const [{ data: session, error: sessErr }, { data: classRows }, { data: rules }, { data: feeRows }] =
+    await Promise.all([
+      guard.supabase
+        .from("academic_sessions")
+        .select("id")
+        .eq("school_id", schoolId)
+        .eq("is_default", true)
+        .limit(1)
+        .single(),
+      guard.supabase
+        .from("classes_sections")
+        .select("id, grade, section")
+        .eq("school_id", schoolId)
+        .eq("campus_id", campusId),
+      guard.supabase
+        .from("discount_rules")
+        .select("reference_max_pct, custom_max_pct")
+        .eq("school_id", schoolId)
+        .eq("campus_id", campusId)
+        .maybeSingle(),
+      guard.supabase
+        .from("fee_structures")
+        .select("session_id, grade, tuition_pkr, activity_pkr, computer_pkr")
+        .eq("school_id", schoolId)
+        .eq("campus_id", campusId),
+    ]);
+
+  if (sessErr || !session) {
+    return apiError("Active academic session not found.", 400);
+  }
+
+  const classMap = new Map<string, { id: string; grade: string; label: string }>();
+  for (const c of classRows ?? []) {
+    const label = `${c.grade}-${c.section}`;
+    classMap.set(label.toLowerCase(), { id: c.id, grade: c.grade, label });
+  }
+  const feeMap = new Map<string, { tuition: number; activity: number; computer: number }>();
+  for (const f of (feeRows ?? []).filter((r) => r.session_id === session.id)) {
+    feeMap.set(String(f.grade).toLowerCase(), {
+      tuition: Number(f.tuition_pkr ?? 14000),
+      activity: Number(f.activity_pkr ?? 1000),
+      computer: Number(f.computer_pkr ?? 500),
+    });
+  }
+
+  const failed: Array<{ rowNum: number; name: string; error: string }> = [];
+  const toInsert: Array<{
+    rowNum: number;
+    insert: Record<string, unknown>;
+    grade: string;
+    concessionType: string;
+    concessionValue: number;
+    concessionUnit: "pct" | "pkr";
+    concessionNote: string;
+    admissionNo: string;
+  }> = [];
+
+  const batchTag = Date.now().toString().slice(-5);
+
+  body.rows.forEach((raw, idx) => {
+    const rowNum = Number(raw.rowNum ?? idx + 2);
+    const fullName = raw.full_name?.trim() ?? "";
+    const rawClass = raw.class_name?.trim() ?? "";
+    const guardianName = raw.guardian_name?.trim() ?? "";
+    const guardianEmail = raw.guardian_email?.trim().toLowerCase() ?? "";
+    const guardianPhone = raw.guardian_phone?.trim() ?? "";
+    const concessionType = raw.concession_type?.trim() || "None";
+    const concessionUnit: "pct" | "pkr" = raw.concession_unit === "pkr" ? "pkr" : "pct";
+    const concessionValue = concessionType === "None" ? 0 : Number(raw.concession_value ?? 0);
+    const concessionNote = raw.concession_note?.trim() ?? "";
+
+    if (!fullName || !rawClass || !guardianName) {
+      failed.push({ rowNum, name: fullName || "(unnamed)", error: "Name, class, and guardian are required." });
+      return;
+    }
+    if (guardianEmail && !isValidEmail(guardianEmail)) {
+      failed.push({ rowNum, name: fullName, error: "Invalid guardian email." });
+      return;
+    }
+    if (!ALLOWED_CONCESSIONS.has(concessionType)) {
+      failed.push({ rowNum, name: fullName, error: `Invalid concession type "${concessionType}".` });
+      return;
+    }
+    if (!Number.isFinite(concessionValue) || concessionValue < 0 || (concessionUnit === "pct" && concessionValue > 100)) {
+      failed.push({ rowNum, name: fullName, error: "Invalid concession value." });
+      return;
+    }
+    if ((concessionType === "Reference" || concessionType === "Custom") && !concessionNote) {
+      failed.push({ rowNum, name: fullName, error: `Note required for ${concessionType} discount.` });
+      return;
+    }
+
+    const cls = classMap.get(rawClass.toLowerCase());
+    if (classMap.size > 0 && !cls) {
+      failed.push({ rowNum, name: fullName, error: `Class "${rawClass}" not found on this campus.` });
+      return;
+    }
+    const resolvedGrade = cls?.grade ?? (rawClass.split("-")[0]?.trim() || rawClass);
+    const resolvedClassName = cls?.label ?? rawClass;
+
+    if (rules && (concessionType === "Reference" || concessionType === "Custom")) {
+      const maxPct =
+        concessionType === "Reference"
+          ? Number(rules.reference_max_pct)
+          : Number(rules.custom_max_pct);
+      if (concessionUnit === "pct" && concessionValue > maxPct) {
+        failed.push({ rowNum, name: fullName, error: `${concessionType} discount exceeds campus cap (${maxPct}%).` });
+        return;
+      }
+      if (concessionUnit === "pkr") {
+        const baseTuition = feeMap.get(resolvedGrade.toLowerCase())?.tuition ?? 14000;
+        const maxPKR = Math.round((baseTuition * maxPct) / 100);
+        if (concessionValue > maxPKR) {
+          failed.push({ rowNum, name: fullName, error: `${concessionType} discount exceeds campus cap (PKR ${maxPKR}).` });
+          return;
+        }
+      }
+    }
+
+    const admissionNo = `STU-${batchTag}${String(idx + 1).padStart(3, "0")}`;
+    toInsert.push({
+      rowNum,
+      admissionNo,
+      grade: resolvedGrade,
+      concessionType,
+      concessionValue,
+      concessionUnit,
+      concessionNote,
+      insert: {
+        admission_no: admissionNo,
+        school_id: schoolId,
+        campus_id: campusId,
+        session_id: session.id,
+        class_id: cls?.id ?? null,
+        class_name: resolvedClassName,
+        full_name: fullName.slice(0, 120),
+        guardian_name: guardianName.slice(0, 120),
+        guardian_email: guardianEmail || null,
+        guardian_phone: guardianPhone.slice(0, 40),
+        concession_type: concessionType,
+        concession_value: concessionValue,
+        concession_unit: concessionUnit,
+        concession_note: concessionNote || null,
+      },
+    });
+  });
+
+  if (toInsert.length === 0) {
+    return apiError(failed[0]?.error ?? "No valid student rows to import.", 400);
+  }
+
+  const { data: inserted, error: insErr } = await guard.supabase
+    .from("students")
+    .insert(toInsert.map((x) => x.insert))
+    .select("id, admission_no, full_name, class_name");
+
+  if (insErr || !inserted) {
+    return apiError(insErr?.message ?? "Failed to import students.", 500);
+  }
+
+  // Optional current-month fee challan generation
+  let challansCreated = 0;
+  let challanError: string | null = null;
+  if (body.gen_challan && inserted.length > 0) {
+    const month = new Date().toISOString().slice(0, 7);
+    const metaByAdm = new Map(toInsert.map((x) => [x.admissionNo, x]));
+    const challanRows = inserted.map((stu) => {
+      const m = metaByAdm.get(stu.admission_no);
+      const fee = feeMap.get((m?.grade ?? "").toLowerCase()) ?? { tuition: 14000, activity: 1000, computer: 500 };
+      const base = fee.tuition + fee.activity + fee.computer;
+      const cType = m?.concessionType ?? "None";
+      const cVal = m?.concessionValue ?? 0;
+      const cUnit = m?.concessionUnit ?? "pct";
+      const discountAmount =
+        cType === "None"
+          ? 0
+          : cUnit === "pct"
+            ? Math.min(base, Math.round((base * cVal) / 100))
+            : Math.min(base, Math.round(cVal));
+      return {
+        school_id: schoolId,
+        campus_id: campusId,
+        session_id: session.id,
+        student_id: stu.id,
+        billing_month: month,
+        due_date: `${month}-10`,
+        challan_no: `CH-${month.replace("-", "")}-${stu.admission_no}`,
+        tuition_pkr: fee.tuition,
+        activity_pkr: fee.activity,
+        computer_pkr: fee.computer,
+        discount_type: cType,
+        discount_reason: m?.concessionNote || null,
+        discount_amount_pkr: discountAmount,
+        fine_pkr: 0,
+        paid_pkr: 0,
+        status: "Unpaid",
+      };
+    });
+    const { error: chErr } = await guard.supabase.from("fee_challans").insert(challanRows);
+    if (chErr) challanError = chErr.message;
+    else challansCreated = challanRows.length;
+  }
+
+  return apiOk(
+    {
+      imported: inserted.length,
+      challansCreated,
+      ...(challanError ? { challanError } : {}),
+      failed,
+    },
+    201
+  );
+}

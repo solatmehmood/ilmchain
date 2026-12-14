@@ -2,8 +2,9 @@
 
 /** School Admin · School Setup — exact port of design P['ad-setup'] (school-admin-locked.html). */
 
-import React from "react";
+import React, { useState } from "react";
 import { Icon } from "@/components/design/Icon";
+import { ConfirmPopup } from "@/components/design/ConfirmPopup";
 import { crestSVG } from "@/lib/design/markup";
 import { fdate, usd } from "@/lib/design/charts";
 import { AdBadge, AdExportBtn, AdHead, AdRoleBadge, Person, Segx, dlCSV, fshort } from "@/components/admin/adKit";
@@ -11,7 +12,7 @@ import { useAdminUi, useAdminView } from "@/components/admin/adminUi";
 import { UpcomingList } from "@/components/admin/AdminOverview";
 import { designToast } from "@/lib/design/toasts";
 
-const CLASS_CODE: Record<string, string> = { Nursery: "N", Prep: "P", "Class One": "1", "Class Two": "2", "Class Three": "3" };
+const CLASS_CODE: Record<string, string> = { Nursery: "N", Prep: "P", "Class One": "1", "Class Two": "2", "Class Three": "3", "Class Four": "4", "Class Five": "5" };
 const GRADES = ["Nursery", "Prep", "Class One", "Class Two", "Class Three"];
 const gradeNum = (g: string) => GRADES.indexOf(g);
 const DISC_BOX: React.CSSProperties = { padding: "10px 12px", borderRadius: 10, border: "1px solid var(--border)", background: "var(--fill-2)", textAlign: "center" };
@@ -22,7 +23,31 @@ const DISC_CSS =
 export function SchoolSetupView() {
   const { open, ui, setUi, setExt, guard } = useAdminUi();
   const v = useAdminView();
-  const { classes, staff, students, sess, profile, discountRules: pol, lateFinePKR, feat } = v;
+  const { classes, staff, students, sess, profile, discountRules: pol, lateFinePKR, feat, subjects } = v;
+  const [newSub, setNewSub] = useState("");
+  const [delSubAsk, setDelSubAsk] = useState<string | null>(null);
+  const handleAddSubject = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!guard()) return;
+    const res = v.addSubject(newSub);
+    if (!res.ok) {
+      designToast(res.error ?? "Could not add subject.", "error");
+      return;
+    }
+    designToast("Subject added", "ok", `${newSub.trim()} is now available across classes, teachers, and tests.`);
+    setNewSub("");
+  };
+  const confirmDeleteSubject = () => {
+    if (!delSubAsk || !guard()) return;
+    const name = delSubAsk;
+    const res = v.deleteSubject(name);
+    setDelSubAsk(null);
+    if (!res.ok) {
+      designToast(res.error ?? "Could not delete subject.", "error");
+      return;
+    }
+    designToast("Subject deleted", "ok", `${name} removed from ${v.campusName}.`);
+  };
   const cls = v.classLabels;
   const unassigned = classes.filter((c) => !c.teacher || c.teacher === "Unassigned").length;
   const hasAccountant = staff.some((x) => x.role === "Accountant" && x.status === "Active");
@@ -65,7 +90,18 @@ export function SchoolSetupView() {
           </div>
           <div className="card-body">
             <div style={{ display: "flex", alignItems: "center", gap: 14, paddingBottom: 14, borderBottom: "1px solid var(--border)", marginBottom: 14 }}>
-              <div style={{ flex: "none" }} dangerouslySetInnerHTML={{ __html: crestSVG(52) }} />
+              {profile.logo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={profile.logo}
+                  alt={v.school}
+                  width={52}
+                  height={52}
+                  style={{ flex: "none", width: 52, height: 52, borderRadius: 12, objectFit: "cover", border: "1px solid var(--border)" }}
+                />
+              ) : (
+                <div style={{ flex: "none" }} dangerouslySetInnerHTML={{ __html: crestSVG(52) }} />
+              )}
               <div style={{ minWidth: 0 }}>
                 <div className="strong" style={{ fontSize: "15.5px", color: "var(--text)" }}>
                   {v.school}
@@ -247,18 +283,33 @@ export function SchoolSetupView() {
                         </span>
                       </div>
                     </td>
-                    <td className="r">
-                      <button
-                        className="icon-btn"
-                        title="Edit section"
-                        aria-label={`Edit ${k}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          open({ kind: "edit-class", id: c.id });
-                        }}
-                      >
-                        <Icon name="edit" size={16} />
-                      </button>
+                    <td className="r nw">
+                      <div className="row-acts">
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          title="Edit section"
+                          aria-label={`Edit ${k}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            open({ kind: "edit-class", id: c.id });
+                          }}
+                        >
+                          <Icon name="edit" size={16} />
+                        </button>
+                        <button
+                          type="button"
+                          className="icon-btn danger"
+                          title={`Delete ${k}`}
+                          aria-label={`Delete ${k}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            open({ kind: "del-class", id: c.id });
+                          }}
+                        >
+                          <Icon name="trash" size={16} />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );
@@ -267,6 +318,71 @@ export function SchoolSetupView() {
           </table>
         </div>
       </div>
+
+      <div className="card mb" id="su-subjects">
+        <div className="card-head" style={{ flexWrap: "wrap", gap: 10 }}>
+          <div>
+            <h3>
+              <span className="h-ic t-green">
+                <Icon name="book" size={15} />
+              </span>
+              Subjects
+            </h3>
+            <p>{subjects.length} subjects · available in staff assignments, tests, diary, and exam marks</p>
+          </div>
+          <form onSubmit={handleAddSubject} style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <input
+              type="text"
+              className="input"
+              style={{ width: 220, height: 34 }}
+              placeholder="Add subject (e.g. Islamiat)"
+              value={newSub}
+              onChange={(e) => setNewSub(e.target.value)}
+              aria-label="New subject name"
+            />
+            <button type="submit" className="btn btn-sm btn-primary">
+              <Icon name="plus" size={14} />
+              Add Subject
+            </button>
+          </form>
+        </div>
+        <div className="card-body" style={{ padding: "14px 18px" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {subjects.map((sub) => (
+              <span
+                key={sub}
+                className="chip"
+                style={{ height: 30, padding: "0 8px 0 12px", gap: 6, fontSize: 12.5 }}
+              >
+                <Icon name="book" size={12} />
+                <span>{sub}</span>
+                {subjects.length > 1 ? (
+                  <button
+                    type="button"
+                    className="icon-btn danger"
+                    style={{ width: 20, height: 20 }}
+                    title={`Delete ${sub}`}
+                    aria-label={`Delete ${sub}`}
+                    onClick={() => setDelSubAsk(sub)}
+                  >
+                    <Icon name="x" size={12} />
+                  </button>
+                ) : null}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <ConfirmPopup
+        open={Boolean(delSubAsk)}
+        onClose={() => setDelSubAsk(null)}
+        onConfirm={confirmDeleteSubject}
+        title="Delete subject?"
+        sub={delSubAsk ?? undefined}
+        heading={delSubAsk ? `Are you sure you want to delete ${delSubAsk}?` : ""}
+        description="Existing tests and marks for this subject are kept, and it will be removed from new subject pickers."
+      />
 
       <div className="card mb" id="su-discounts">
         <style dangerouslySetInnerHTML={{ __html: DISC_CSS }} />

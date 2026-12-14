@@ -13,11 +13,18 @@ import { useRouter } from "next/navigation";
 import { useExecutive, useGpCampuses, type ExecutiveStaffMember, type ExecutiveUi, type StaffRoleLabel } from "@/lib/services/executiveStore";
 import { DEMO_TODAY } from "@/lib/services/authService";
 import { Icon } from "@/components/design/Icon";
-import { Chart, EmptyState } from "@/components/design/kit";
+import { CalendarFilter, Chart, EmptyState } from "@/components/design/kit";
 import { SER, colChart, fdate, lineChart, monthLabel, tipAttr, tipHTML, usd } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
-import { CTONE, avgOf, campusScore, cvOpen, cvRate, cvToday, gpGrade, type CampusView, type GpCampus } from "@/lib/services/executiveCampus";
-import { ExportBtn, GpBadge, GpHead, GpStat, Person, Segx, amp, fshort, kTick, pf, tblEmpty } from "@/components/executive/gpKit";
+import { CTONE, avgOf, campusScore, campusScoreTip, cvOpen, cvRate, cvToday, gpGrade, type CampusView, type GpCampus } from "@/lib/services/executiveCampus";
+import {
+  STAFF_ATT_KIND,
+  STAFF_ATT_LABEL,
+  summarizeStaffAtt,
+  useStaffAttendance,
+  type StaffAttStatus,
+} from "@/lib/services/staffAttendance";
+import { ExportBtn, GpBadge, GpHead, GpStat, Person, RoleBadge, Segx, amp, fshort, kTick, pf, tblEmpty } from "@/components/executive/gpKit";
 import {
   AddExpenseModal,
   EditCampusModal,
@@ -185,7 +192,10 @@ export function CampusSelectorView() {
                         <div className="sm muted">{it.fee}% collected</div>
                       </td>
                       <td style={{ minWidth: 130 }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <div
+                          data-tip={campusScoreTip(it.x.name, it)}
+                          style={{ display: "flex", alignItems: "center", gap: 8, cursor: "help" }}
+                        >
                           <div style={{ flex: 1, height: 7, borderRadius: 999, background: "var(--fill)", overflow: "hidden" }}>
                             <div style={{ height: "100%", width: `${it.score}%`, background: it.barColor, borderRadius: 999 }} />
                           </div>
@@ -357,7 +367,12 @@ export function CampusSelectorView() {
                 Revenue Month Filter — {c.name}
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                <input type="month" className="input" style={{ width: "auto", height: 34 }} value={fMon} onChange={(e) => setUi({ gpCampRevMon: e.target.value })} aria-label="Select revenue month" />
+                <CalendarFilter
+                  type="month"
+                  value={fMon}
+                  onChange={(val) => setUi({ gpCampRevMon: val || "2026-12" })}
+                  ariaLabel="Select revenue month"
+                />
                 <span className="pill st-Active" style={{ height: 24, fontSize: "11.5px" }}>
                   Collected: {usd(Math.round(v.fees.collected * mult))} / {usd(Math.round(v.fees.billed * mult))}
                 </span>
@@ -478,7 +493,11 @@ export function CampusSelectorView() {
               <option value="Mid-Term">Session {sessionName} · Mid-Term</option>
             </select>
           </div>
-          <span className={`pill ${item.standingCls}`} style={{ height: 24, fontSize: "11.5px" }}>
+          <span
+            className={`pill ${item.standingCls}`}
+            data-tip={campusScoreTip(c.name, item)}
+            style={{ height: 24, fontSize: "11.5px", cursor: "help" }}
+          >
             {item.standingLbl} · {item.score}/100
           </span>
         </div>
@@ -980,14 +999,29 @@ function ResultsBody({ c, v }: { c: GpCampus; v: CampusView }) {
 }
 
 function AttendanceBody({ c, v, noCount }: { c: GpCampus; v: CampusView; noCount: boolean }) {
+  const { staff } = useExecutive();
+  const guard = useGuard();
+  const [staffDate, setStaffDate] = useState(DEMO_TODAY);
+  const cStaff = staff.filter((s) => s.campus_id === c.id);
+  const { marks: staffMarks, saveDayMarks } = useStaffAttendance(staffDate, cStaff);
+  const staffSum = summarizeStaffAtt(
+    cStaff.map((s) => s.id),
+    staffMarks
+  );
   const W = v.att.weeks.filter((w) => w.pct != null) as Array<{ w: string; pct: number }>;
   const t = cvToday(v);
   return (
     <>
-      <div className="stats">
+      <div className="stats stats-4">
         <GpStat noCount={noCount} label="Attendance today" value={t != null ? t + "%" : "—"} sub={`${v.att.present} of ${v.att.marked} students present`} />
         <GpStat noCount={noCount} label="Term attendance" value={v.att.term != null ? v.att.term + "%" : "—"} sub="Since 01 Oct · target 90%" />
         <GpStat noCount={noCount} label="Sections not marked" value={v.att.secUn} sub={v.att.secUn ? "Class teachers have been reminded" : "All sections marked today"} />
+        <GpStat
+          noCount={noCount}
+          label="Staff attendance"
+          value={staffSum.ratePct !== null ? `${staffSum.ratePct}%` : "—"}
+          sub={`${staffSum.present + staffSum.late} of ${staffSum.total} staff on duty · ${staffSum.leave} leave`}
+        />
       </div>
       <div className="grid-2 mb gp-pair">
         <div className="card">
@@ -1064,6 +1098,88 @@ function AttendanceBody({ c, v, noCount }: { c: GpCampus; v: CampusView; noCount
               </tbody>
             </table>
           </div>
+        </div>
+      </div>
+      <div className="card mb">
+        <div className="card-head" style={{ flexWrap: "wrap", gap: 10 }}>
+          <div>
+            <h3>
+              <span className="h-ic t-navy">
+                <Icon name="users" size={15} />
+              </span>
+              Staff Attendance — {c.name}
+            </h3>
+            <p>
+              {fdate(staffDate)} · {staffSum.present} present, {staffSum.late} late, {staffSum.leave} on leave, {staffSum.absent} absent
+            </p>
+          </div>
+          <CalendarFilter
+            type="date"
+            value={staffDate}
+            max={DEMO_TODAY}
+            clearable={false}
+            minWidth={168}
+            ariaLabel={`Staff attendance date for ${c.name}`}
+            onChange={(val) => val && setStaffDate(val)}
+          />
+        </div>
+        <div className="table-wrap">
+          <table className="table compact">
+            <thead>
+              <tr>
+                <th>Staff Member</th>
+                <th>Role</th>
+                <th>Assignment</th>
+                <th>Status</th>
+                <th>Remark</th>
+              </tr>
+            </thead>
+            <tbody>
+              {cStaff.length
+                ? cStaff.map((s) => {
+                    const entry = staffMarks[s.id];
+                    const st = entry?.status;
+                    return (
+                      <tr key={s.id}>
+                        <td>
+                          <Person name={s.name} sub={s.email} />
+                        </td>
+                        <td>
+                          <RoleBadge role={s.role} />
+                        </td>
+                        <td className="sm">{s.assignment || "—"}</td>
+                        <td>
+                          <div className="att-btns" role="radiogroup" aria-label={`Attendance for ${s.name}`}>
+                            {(["P", "A", "L", "Lv"] as StaffAttStatus[]).map((mk) => (
+                              <button
+                                type="button"
+                                key={mk}
+                                className={`${mk} ${st === mk ? "on" : ""}`}
+                                aria-pressed={st === mk}
+                                onClick={() => {
+                                  if (!guard()) return;
+                                  void saveDayMarks(
+                                    staffDate,
+                                    { ...staffMarks, [s.id]: { ...entry, status: mk } },
+                                    { [s.id]: c.id }
+                                  );
+                                  designToast("Staff attendance updated", "ok", `${s.name} marked ${STAFF_ATT_LABEL[mk]} for ${fdate(staffDate)}.`);
+                                }}
+                              >
+                                {STAFF_ATT_LABEL[mk]}
+                              </button>
+                            ))}
+                          </div>
+                        </td>
+                        <td className="sm muted">
+                          {entry?.note ? entry.note : st ? <GpBadge t={STAFF_ATT_LABEL[st]} kind={STAFF_ATT_KIND[st]} /> : "Unmarked"}
+                        </td>
+                      </tr>
+                    );
+                  })
+                : tblEmpty(5, "No staff assigned to this campus yet.")}
+            </tbody>
+          </table>
         </div>
       </div>
     </>

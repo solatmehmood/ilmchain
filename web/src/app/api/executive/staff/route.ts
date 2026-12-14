@@ -7,12 +7,13 @@ import {
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { sendEmailAndLog } from "@/lib/services/notifyEmail";
 
 const ASSIGNABLE_STAFF_ROLES = new Set(["admin", "accountant", "teacher"]);
 
 export async function GET(request: Request) {
   const guard = await requireApiAuth({
-    allowedRoles: ["group"],
+    allowedRoles: ["group", "admin"],
     allowMockRead: true,
   });
   if (!guard.ok) return guard.response;
@@ -68,6 +69,12 @@ export async function GET(request: Request) {
     query = query.eq("role", roleFilter);
   }
 
+  // A School Admin only sees staff on their own campus.
+  if (guard.profile.role === "admin") {
+    if (!guard.profile.campus_id) return apiError("Campus scope missing.", 403);
+    query = query.eq("campus_id", guard.profile.campus_id);
+  }
+
   const { data, error } = await query;
   if (error) return apiError(error.message, 500);
   return apiOk({ mode: "supabase", staff: data ?? [] });
@@ -81,11 +88,13 @@ interface CreateStaffPayload {
   campus_id?: string;
   title?: string;
   assignment?: string;
+  /** Email the credentials (default true). */
+  notify?: boolean;
 }
 
 export async function POST(request: Request) {
   const guard = await requireApiAuth({
-    allowedRoles: ["group"],
+    allowedRoles: ["group", "admin"],
     allowMockRead: false,
     requireWritable: true,
   });
@@ -101,7 +110,7 @@ export async function POST(request: Request) {
   const email = body.email?.trim().toLowerCase() ?? "";
   const phone = body.phone?.trim() ?? "";
   const role = body.role ?? "teacher";
-  const campusId = body.campus_id?.trim() ?? "";
+  const campusId = guard.profile.role === "admin" ? (guard.profile.campus_id ?? "") : (body.campus_id?.trim() ?? "");
 
   if (!fullName || !isValidEmail(email)) {
     return apiError("Full name and a valid email address are required.", 400);
@@ -168,10 +177,32 @@ export async function POST(request: Request) {
     return apiError(profErr.message, 500);
   }
 
+  // Email the credentials (best effort) and report the real delivery status; the password is also
+  // returned once as the fallback.
+  const adminForSchool = createSupabaseAdminClient();
+  const { data: schoolRow } = await adminForSchool.from("schools").select("name, slug").eq("id", schoolId).single();
+  const loginUrl = `${process.env.NEXT_PUBLIC_APP_URL || "https://ilmchain.com"}/${schoolRow?.slug ?? ""}/login`;
+  const emailStatus =
+    body.notify === false
+      ? null
+      : await sendEmailAndLog({
+          to: email,
+          eventType: "credentials",
+          schoolId,
+          campusId,
+          schoolName: schoolRow?.name ?? "Ilmchain School",
+          payload: { recipientName: fullName, roleLabel: defaultTitle, loginUrl, email, tempPassword },
+        });
+
   return apiOk(
     {
       staff: createdProfile,
-      onboarding: { email, mustChangePassword: true },
+      onboarding: {
+        email,
+        tempPassword,
+        mustChangePassword: true,
+        emailStatus,
+      },
     },
     201
   );
@@ -190,7 +221,7 @@ interface UpdateStaffPayload {
 
 export async function PATCH(request: Request) {
   const guard = await requireApiAuth({
-    allowedRoles: ["group"],
+    allowedRoles: ["group", "admin"],
     allowMockRead: false,
     requireWritable: true,
   });
@@ -214,6 +245,10 @@ export async function PATCH(request: Request) {
     patch.role = body.role;
   }
   if (body.campus_id !== undefined) {
+    // A School Admin cannot move staff out of their campus.
+    if (guard.profile.role === "admin" && body.campus_id !== guard.profile.campus_id) {
+      return apiError("School Admin can only manage staff on their own campus.", 403);
+    }
     const { data: campus } = await guard.supabase
       .from("campuses")
       .select("id")
@@ -238,12 +273,40 @@ export async function PATCH(request: Request) {
     return apiError("No valid fields provided to update.", 400);
   }
 
-  const { data, error } = await guard.supabase
+  // Enforce Last-Active-Admin Lock server-side when demoting or deactivating an active School Admin
+  if ((patch.role !== undefined && patch.role !== "admin") || patch.is_active === false) {
+    const adminCheck = createSupabaseAdminClient();
+    const { data: targetRow } = await adminCheck
+      .from("profiles")
+      .select("id, role, is_active, campus_id")
+      .eq("id", body.id)
+      .eq("school_id", schoolId)
+      .maybeSingle();
+    if (targetRow?.role === "admin" && targetRow.is_active && targetRow.campus_id) {
+      const { count } = await adminCheck
+        .from("profiles")
+        .select("id", { count: "exact", head: true })
+        .eq("school_id", schoolId)
+        .eq("campus_id", targetRow.campus_id)
+        .eq("role", "admin")
+        .eq("is_active", true);
+      if ((count ?? 0) <= 1) {
+        return apiError(
+          "Last-active-admin lock: campus must keep at least one active School Admin.",
+          409
+        );
+      }
+    }
+  }
+
+  let upd = guard.supabase
     .from("profiles")
     .update(patch)
     .eq("id", body.id)
     .eq("school_id", schoolId)
-    .in("role", ["admin", "accountant", "teacher"])
+    .in("role", ["admin", "accountant", "teacher"]);
+  if (guard.profile.role === "admin") upd = upd.eq("campus_id", guard.profile.campus_id ?? "");
+  const { data, error } = await upd
     .select("id, school_id, campus_id, role, full_name, email, phone, title, assignment, is_active")
     .single();
 
@@ -261,7 +324,7 @@ export async function PATCH(request: Request) {
 
 export async function DELETE(request: Request) {
   const guard = await requireApiAuth({
-    allowedRoles: ["group"],
+    allowedRoles: ["group", "admin"],
     allowMockRead: false,
     requireWritable: true,
   });
@@ -277,12 +340,30 @@ export async function DELETE(request: Request) {
   const adminClient = createSupabaseAdminClient();
   const { data: target } = await adminClient
     .from("profiles")
-    .select("id")
+    .select("id, role, is_active, campus_id")
     .eq("id", id)
     .eq("school_id", schoolId)
     .in("role", ["admin", "accountant", "teacher"])
     .maybeSingle();
   if (!target) return apiError("Staff member not found or cannot be removed.", 404);
+  if (guard.profile.role === "admin" && target.campus_id !== guard.profile.campus_id) {
+    return apiError("School Admin can only remove staff on their own campus.", 403);
+  }
+  if (target.role === "admin" && target.is_active && target.campus_id) {
+    const { count } = await adminClient
+      .from("profiles")
+      .select("id", { count: "exact", head: true })
+      .eq("school_id", schoolId)
+      .eq("campus_id", target.campus_id)
+      .eq("role", "admin")
+      .eq("is_active", true);
+    if ((count ?? 0) <= 1) {
+      return apiError(
+        "Last-active-admin lock: campus must keep at least one active School Admin.",
+        409
+      );
+    }
+  }
 
   const { error: profErr } = await adminClient.from("profiles").delete().eq("id", id);
   if (profErr) return apiError(profErr.message, 500);

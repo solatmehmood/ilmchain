@@ -4,6 +4,7 @@
 
 import React from "react";
 import { Icon } from "@/components/design/Icon";
+import { SearchSelect } from "@/components/design/SearchSelect";
 import { Tween } from "@/components/design/kit";
 import { addDays, fdate } from "@/lib/design/charts";
 import { exportPrintPDF } from "@/lib/utils/format";
@@ -218,31 +219,37 @@ export function OnlineClassesView() {
               ["past", `History (${pastCount})`],
             ]}
           />
-          <select name="cls" value={ui.ocCls} onChange={(e) => setUi({ ocCls: e.target.value })} aria-label="Filter by class">
-            <option value="all">All classes</option>
-            {v.classLabels.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-          <select className="input" style={{ width: "auto", height: 34 }} value={ui.ocTeacher} onChange={(e) => setUi({ ocTeacher: e.target.value })} aria-label="Filter by teacher">
-            <option value="all">All teachers</option>
-            {teachers.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
+          <SearchSelect
+            name="cls"
+            compact
+            opts={[["all", "All classes"], ...v.classLabels]}
+            value={ui.ocCls}
+            onChange={(val) => setUi({ ocCls: val })}
+            aria-label="Filter by class"
+          />
+          <SearchSelect
+            compact
+            opts={[["all", "All teachers"], ...teachers]}
+            value={ui.ocTeacher}
+            onChange={(val) => setUi({ ocTeacher: val })}
+            aria-label="Filter by teacher"
+          />
           <DateWrap type="date" title="Filter by exact date" ariaLabel="Filter by exact class date" width={148} value={ui.ocDate} label={ui.ocDate ? fdate(ui.ocDate) : "Select Date"} onChange={(x) => setUi({ ocDate: x })} />
-          <select name="plat" value={ui.ocPlat} onChange={(e) => setUi({ ocPlat: e.target.value })} aria-label="Filter by platform">
-            <option value="all">All platforms</option>
-            <option value="Zoom">Zoom</option>
-            <option value="Google Meet">Google Meet</option>
-          </select>
+          <SearchSelect
+            name="plat"
+            compact
+            opts={[
+              ["all", "All platforms"],
+              ["Zoom", "Zoom"],
+              ["Google Meet", "Google Meet"],
+            ]}
+            value={ui.ocPlat}
+            onChange={(val) => setUi({ ocPlat: val })}
+            aria-label="Filter by platform"
+          />
           <div className="search">
             <Icon name="search" size={15} />
-            <input type="search" placeholder="Search subject, teacher, class…" value={ui.ocQ} onChange={(e) => setUi({ ocQ: e.target.value })} aria-label="Search online classes" />
+            <input type="search" placeholder="Search classes…" value={ui.ocQ} onChange={(e) => setUi({ ocQ: e.target.value })} aria-label="Search online classes" />
           </div>
           {hasFilter ? (
             <button type="button" className="btn btn-sm btn-ghost" onClick={() => cardFilter("all")}>

@@ -3,10 +3,12 @@ import {
   apiOk,
   generateTempPassword,
   isValidEmail,
+  isValidIsoDate,
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { sendEmailAndLog } from "@/lib/services/notifyEmail";
 import { MOCK_STUDENTS } from "@/lib/services/mockData";
 
 const ALLOWED_CONCESSIONS = new Set([
@@ -100,10 +102,12 @@ interface AdmitStudentPayload {
   guardian_name?: string;
   guardian_email?: string;
   guardian_phone?: string;
+  gen_challan?: unknown;
   concession_type?: string;
   concession_value?: number;
   concession_unit?: "pct" | "pkr";
   concession_note?: string;
+  admitted_on?: string;
 }
 
 export async function POST(request: Request) {
@@ -228,7 +232,8 @@ export async function POST(request: Request) {
     }
   }
 
-  const admissionNo = `STU-${Date.now().toString().slice(-6)}`;
+  const rand = String(Math.floor(10 + Math.random() * 90));
+  const admissionNo = `STU-${Date.now().toString().slice(-6)}${rand}`;
   const { data: student, error: stuErr } = await guard.supabase
     .from("students")
     .insert({
@@ -247,6 +252,7 @@ export async function POST(request: Request) {
       concession_value: concessionValue,
       concession_unit: concessionUnit,
       concession_note: concessionNote || null,
+      ...(body.admitted_on && isValidIsoDate(body.admitted_on) ? { admitted_on: body.admitted_on } : {}),
     })
     .select()
     .single();
@@ -260,6 +266,8 @@ export async function POST(request: Request) {
     guardianId: string;
     reusedExisting: boolean;
     email: string;
+    tempPassword?: string;
+    emailStatus?: Awaited<ReturnType<typeof sendEmailAndLog>> | null;
   } | null = null;
 
   if (guardianEmail) {
@@ -274,9 +282,11 @@ export async function POST(request: Request) {
 
     let parentId = existingParent?.id ?? null;
     let createdNewAuthUser = false;
+    let generatedTempPassword: string | undefined;
 
     if (!parentId) {
       const tempPassword = generateTempPassword();
+      generatedTempPassword = tempPassword;
       const { data: authUser, error: authErr } =
         await adminClient.auth.admin.createUser({
           email: guardianEmail,
@@ -333,12 +343,86 @@ export async function POST(request: Request) {
       return apiError(`Failed to link guardian to student: ${linkErr.message}`, 500);
     }
 
+    let emailStatus: Awaited<ReturnType<typeof sendEmailAndLog>> | null = null;
+    if (createdNewAuthUser && generatedTempPassword) {
+      const { data: schoolRow } = await adminClient
+        .from("schools")
+        .select("name, slug")
+        .eq("id", schoolId)
+        .single();
+      const loginUrl = `${process.env.NEXT_PUBLIC_APP_URL || "https://ilmchain.com"}/${schoolRow?.slug ?? ""}/login`;
+      emailStatus = await sendEmailAndLog({
+        to: guardianEmail,
+        eventType: "credentials",
+        schoolId,
+        campusId,
+        schoolName: schoolRow?.name ?? "Ilmchain School",
+        payload: {
+          recipientName: guardianName,
+          roleLabel: "Parent / Guardian",
+          loginUrl,
+          email: guardianEmail,
+          tempPassword: generatedTempPassword,
+        },
+      });
+    }
+
     guardianProvisioned = {
       guardianId: parentId,
       reusedExisting: !createdNewAuthUser,
       email: guardianEmail,
+      ...(createdNewAuthUser && generatedTempPassword
+        ? { tempPassword: generatedTempPassword, emailStatus }
+        : {}),
     };
   }
 
-  return apiOk({ student, guardian: guardianProvisioned }, 201);
+  // Optional first fee challan (the admit form's "Generate ... challan" checkbox).
+  let challanCreated: string | null = null;
+  if (body.gen_challan) {
+    const month = new Date().toISOString().slice(0, 7);
+    const { data: fee } = await guard.supabase
+      .from("fee_structures")
+      .select("tuition_pkr, activity_pkr, computer_pkr")
+      .eq("school_id", schoolId)
+      .eq("campus_id", campusId)
+      .eq("session_id", session.id)
+      .eq("grade", resolvedGrade)
+      .maybeSingle();
+    const tuition = Number(fee?.tuition_pkr ?? 14000);
+    const activity = Number(fee?.activity_pkr ?? 1000);
+    const computer = Number(fee?.computer_pkr ?? 500);
+    const base = tuition + activity + computer;
+    const discountAmount =
+      concessionType === "None"
+        ? 0
+        : concessionUnit === "pct"
+          ? Math.min(base, Math.round((base * concessionValue) / 100))
+          : Math.min(base, Math.round(concessionValue));
+    const challanNo = `CH-${month.replace("-", "")}-${admissionNo}`;
+    const { error: chErr } = await guard.supabase.from("fee_challans").insert({
+      school_id: schoolId,
+      campus_id: campusId,
+      session_id: session.id,
+      student_id: student.id,
+      billing_month: month,
+      due_date: `${month}-10`,
+      challan_no: challanNo,
+      tuition_pkr: tuition,
+      activity_pkr: activity,
+      computer_pkr: computer,
+      discount_type: concessionType,
+      discount_reason: concessionNote || null,
+      discount_amount_pkr: discountAmount,
+      fine_pkr: 0,
+      paid_pkr: 0,
+      status: "Unpaid",
+    });
+    if (chErr) {
+      return apiError(`Student admitted, but the fee challan could not be created: ${chErr.message}`, 500);
+    }
+    challanCreated = challanNo;
+  }
+
+  return apiOk({ student, guardian: guardianProvisioned, challan: challanCreated }, 201);
 }

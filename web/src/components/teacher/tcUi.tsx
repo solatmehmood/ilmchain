@@ -7,9 +7,10 @@
  * Design writes without an app store action live in session-only `ext` (never persisted).
  */
 
-import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useTeacher, type AttendanceStatus } from "@/lib/services/teacherStore";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { DEFAULT_SESSION, MOCK_PROFILES } from "@/lib/services/mockData";
 import { DEMO_TODAY } from "@/lib/services/authService";
 import { designToast } from "@/lib/design/toasts";
@@ -128,6 +129,7 @@ interface TcUiValue {
   locked: boolean;
   ext: TcExt;
   setExt: (f: (e: TcExt) => TcExt) => void;
+  subjects: string[];
 }
 
 const Ctx = createContext<TcUiValue | null>(null);
@@ -143,8 +145,35 @@ export function TeacherUiProvider({ children }: { children: React.ReactNode }) {
   const [readNotifs, setRead] = useState<Record<string, boolean>>({});
   const [tkPaused, setTkPaused] = useState(false);
   const [ext, setExtState] = useState<TcExt>(EXT0);
+  const [subjects, setSubjects] = useState<string[]>(SUBJECTS);
   const setExt = useCallback((f: (e: TcExt) => TcExt) => setExtState(f), []);
-  const { activeSchool } = useAuth();
+  const { activeSchool, session } = useAuth();
+  useEffect(() => {
+    if (isSupabaseConfigured()) {
+      if (!session) return;
+      let alive = true;
+      fetch("/api/admin/subjects", { credentials: "same-origin" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j: { ok?: boolean; subjects?: unknown } | null) => {
+          if (!alive || !j?.ok || !Array.isArray(j.subjects)) return;
+          const list = j.subjects.map((x) => String(x).trim()).filter(Boolean);
+          if (list.length > 0) setSubjects(list);
+        })
+        .catch(() => {});
+      return () => {
+        alive = false;
+      };
+    }
+    try {
+      const raw = window.localStorage.getItem("ilmchain_ad_subjects_v1");
+      if (raw) {
+        const parsed = JSON.parse(raw) as string[];
+        if (Array.isArray(parsed) && parsed.length > 0) setSubjects(parsed);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [session]);
   const locked = activeSchool?.status === "Locked";
   /** Design guard(): read-only lockout blocks every write. */
   const guard = useCallback(() => {
@@ -172,8 +201,8 @@ export function TeacherUiProvider({ children }: { children: React.ReactNode }) {
   );
   const markNotifsRead = useCallback((ids: string[]) => setRead((r) => ({ ...r, ...Object.fromEntries(ids.map((i) => [i, true])) })), []);
   const value = useMemo(
-    () => ({ overlay, open, close, ui, setUi, readNotifs, markNotifsRead, tkPaused, setTkPaused, guard, locked, ext, setExt }),
-    [overlay, open, close, ui, setUi, readNotifs, markNotifsRead, tkPaused, guard, locked, ext, setExt]
+    () => ({ overlay, open, close, ui, setUi, readNotifs, markNotifsRead, tkPaused, setTkPaused, guard, locked, ext, setExt, subjects }),
+    [overlay, open, close, ui, setUi, readNotifs, markNotifsRead, tkPaused, guard, locked, ext, setExt, subjects]
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
@@ -191,7 +220,7 @@ const kindOf = (title: string) => (/quiz/i.test(title) ? "Quiz" : /practical/i.t
 export function useTcView() {
   const { session, activeSchool } = useAuth();
   const st = useTeacher();
-  const { ext } = useTcUi();
+  const { ext, subjects } = useTcUi();
   return useMemo(() => {
     const TEACHER = session?.user.name ?? "";
     const campusId = session?.user.campus_id ?? "cmp-1";
@@ -224,7 +253,7 @@ export function useTcView() {
     const ctClasses = myTeach.filter((x) => x.ct).map((x) => x.cls);
     const mySubjects = (cls: string) => {
       const t = myTeach.find((x) => x.cls === cls);
-      return t && t.subjects.length ? t.subjects : t && t.ct ? SUBJECTS.filter((x) => (TEST_SUBJ[cls] || SUBJECTS).includes(x)) : [];
+      return t && t.subjects.length ? [...new Set([...t.subjects, ...subjects])] : t && t.ct ? subjects : subjects;
     };
 
     /* attendance registers: the app register = today's saved register per class; session saves override */
@@ -331,6 +360,7 @@ export function useTcView() {
       myClasses,
       ctClasses,
       mySubjects,
+      subjects,
       registers,
       attSummary,
       diary,
@@ -345,7 +375,7 @@ export function useTcView() {
       store: st,
       toStoreAtt: TO_STORE,
     };
-  }, [session, activeSchool, st, ext]);
+  }, [session, activeSchool, st, ext, subjects]);
 }
 export type TcView = ReturnType<typeof useTcView>;
 export type TcStudent = TcView["students"][number];

@@ -4,6 +4,7 @@
 
 import React from "react";
 import { Icon } from "@/components/design/Icon";
+import { SearchSelect } from "@/components/design/SearchSelect";
 import { Tween } from "@/components/design/kit";
 import { addDays, daysBetween, fdate } from "@/lib/design/charts";
 import { exportPrintPDF, downloadCSV } from "@/lib/utils/format";
@@ -14,7 +15,7 @@ import { DT } from "@/components/admin/OnlineClassesView";
 import { t12 } from "@/components/admin/adDerive";
 import type { CampusTest } from "@/lib/services/adminStore";
 
-const CLASS_CODE: Record<string, string> = { Nursery: "N", Prep: "P", "Class One": "1", "Class Two": "2", "Class Three": "3" };
+const CLASS_CODE: Record<string, string> = { Nursery: "N", Prep: "P", "Class One": "1", "Class Two": "2", "Class Three": "3", "Class Four": "4", "Class Five": "5" };
 export const TEST_KINDS = ["Quiz", "Unit Test", "Practical"];
 const dow = (iso: string) => new Date(`${iso}T00:00:00`).getDay();
 export const wkStart = (d: string) => addDays(d, -((dow(d) + 6) % 7));
@@ -235,42 +236,40 @@ export function TestScheduleView() {
           </span>
         </div>
         <div className="toolbar" style={{ flexWrap: "wrap", gap: 8, background: "var(--fill-2)" }}>
-          <select name="cls" value={ui.tsCls} onChange={(e) => setUi({ tsCls: e.target.value })} aria-label="Filter by class">
-            <option value="all">All classes</option>
-            {v.classLabels.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-          <select name="sub" value={ui.tsSub} onChange={(e) => setUi({ tsSub: e.target.value })} aria-label="Filter by subject">
-            <option value="all">All subjects</option>
-            {subs.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-          <select className="input" style={{ width: "auto", height: 34 }} value={ui.tsKind} onChange={(e) => setUi({ tsKind: e.target.value })} aria-label="Filter by test type">
-            <option value="all">All types</option>
-            {TEST_KINDS.map((k) => (
-              <option key={k} value={k}>
-                {k}
-              </option>
-            ))}
-          </select>
-          <select className="input" style={{ width: "auto", height: 34 }} value={ui.tsTeacher} onChange={(e) => setUi({ tsTeacher: e.target.value })} aria-label="Filter by teacher">
-            <option value="all">All teachers</option>
-            {teachers.map((k) => (
-              <option key={k} value={k}>
-                {k}
-              </option>
-            ))}
-          </select>
+          <SearchSelect
+            name="cls"
+            compact
+            opts={[["all", "All classes"], ...v.classLabels]}
+            value={ui.tsCls}
+            onChange={(val) => setUi({ tsCls: val })}
+            aria-label="Filter by class"
+          />
+          <SearchSelect
+            name="sub"
+            compact
+            opts={[["all", "All subjects"], ...subs]}
+            value={ui.tsSub}
+            onChange={(val) => setUi({ tsSub: val })}
+            aria-label="Filter by subject"
+          />
+          <SearchSelect
+            compact
+            opts={[["all", "All types"], ...TEST_KINDS]}
+            value={ui.tsKind}
+            onChange={(val) => setUi({ tsKind: val })}
+            aria-label="Filter by test type"
+          />
+          <SearchSelect
+            compact
+            opts={[["all", "All teachers"], ...teachers]}
+            value={ui.tsTeacher}
+            onChange={(val) => setUi({ tsTeacher: val })}
+            aria-label="Filter by teacher"
+          />
           <DateWrap type="date" title="Filter by exact test date" ariaLabel="Filter by exact test date" width={148} value={ui.tsDate} label={ui.tsDate ? fdate(ui.tsDate) : "Select Date"} onChange={(x) => setUi({ tsDate: x })} />
           <div className="search">
             <Icon name="search" size={15} />
-            <input type="search" placeholder="Search title, topic, teacher…" value={ui.tsQ} onChange={(e) => setUi({ tsQ: e.target.value })} aria-label="Search tests" />
+            <input type="search" placeholder="Search tests…" value={ui.tsQ} onChange={(e) => setUi({ tsQ: e.target.value })} aria-label="Search tests" />
           </div>
           {hasFilter ? (
             <button type="button" className="btn btn-sm btn-ghost" onClick={() => setUi({ tsCls: "all", tsSub: "all", tsKind: "all", tsTeacher: "all", tsDate: "", tsQ: "" })}>

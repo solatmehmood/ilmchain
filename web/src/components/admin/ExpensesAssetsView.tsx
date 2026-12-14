@@ -13,31 +13,61 @@ import { downloadCSV, exportPrintPDF } from "@/lib/utils/format";
 import { designToast } from "@/lib/design/toasts";
 import { AdExportBtn, AdHead, AdStat, DateWrap, Segx, StatClick, dlCSV, money } from "@/components/admin/adKit";
 import { useAdminUi, useAdminView } from "@/components/admin/adminUi";
-import type { CampusExpense } from "@/lib/services/adminStore";
+import type { CampusAsset, CampusExpense } from "@/lib/services/adminStore";
 
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-export const CAPEX_CATS = ["Furniture", "Computers & IT", "Lab Equipment", "Sports Equipment", "Vehicles", "Building Improvements"];
+export const CAPEX_CATS = ["Furniture", "Computers & IT", "Lab Equipment", "Sports Equipment", "Vehicles", "Building Improvements", "IT & Labs", "Sports", "Facility"];
 export const CAT_IC: Record<string, string> = {
   Electricity: "bolt", Internet: "wifi", "Kitchen & Supplies": "coffee", Water: "droplet", Stationery: "edit", "Maintenance & Repairs": "tool", "Transport Fuel": "truck",
-  Furniture: "box", "Computers & IT": "monitor", "Lab Equipment": "activity", "Sports Equipment": "flag", Vehicles: "truck", "Building Improvements": "building",
+  Utilities: "bolt", Maintenance: "tool", Supplies: "coffee", Events: "calendar", Salaries: "wallet",
+  Furniture: "box", "Computers & IT": "monitor", "IT & Labs": "monitor", "Lab Equipment": "activity", "Sports Equipment": "flag", Sports: "flag", Vehicles: "truck", "Building Improvements": "building", Facility: "building",
 };
-/** App expense → design shape. */
-export const expType = (_x: CampusExpense) => "OpEx" as "OpEx" | "CapEx";
+
+interface LedgerRow {
+  id: string;
+  kind: "OpEx" | "CapEx";
+  date: string;
+  category: string;
+  title: string;
+  amountPKR: number;
+  subInfo?: string;
+}
+
+/** App expense / asset → design shape. */
+export const expType = (x: Pick<LedgerRow, "kind"> | CampusExpense) =>
+  ("kind" in x ? x.kind : "OpEx") as "OpEx" | "CapEx";
 
 export function ExpensesAssetsView() {
   const { open, ui: U, setUi } = useAdminUi();
   const v = useAdminView();
-  const all = v.expenses;
-  const sum = (a: CampusExpense[]) => a.reduce((s, x) => s + x.amountPKR, 0);
-  const months = [...new Set(all.map((x) => x.date.slice(0, 7)))].sort();
+  const opexRows: LedgerRow[] = v.expenses.map((x) => ({
+    id: x.id,
+    kind: "OpEx",
+    date: x.date,
+    category: x.category,
+    title: x.title,
+    amountPKR: x.amountPKR,
+  }));
+  const capexRows: LedgerRow[] = v.assets.map((a: CampusAsset) => ({
+    id: a.id,
+    kind: "CapEx",
+    date: v.today,
+    category: a.category,
+    title: a.qty > 1 ? `${a.name} (×${a.qty})` : a.name,
+    amountPKR: a.valuePKR,
+    subInfo: a.condition,
+  }));
+  const all: LedgerRow[] = [...opexRows, ...capexRows];
+  const sum = (a: LedgerRow[]) => a.reduce((s, x) => s + x.amountPKR, 0);
+  const months = [...new Set(opexRows.map((x) => x.date.slice(0, 7)))].sort();
   const expType_ = U.expType || "all", expQ = U.expQ || "";
   const M = U.expMonth && (U.expMonth === "all" || months.includes(U.expMonth)) ? U.expMonth : "all";
-  const inM = (x: CampusExpense) => M === "all" || x.date.startsWith(M);
+  const inM = (x: LedgerRow) => M === "all" || x.kind === "CapEx" || x.date.startsWith(M);
   const mLbl = M === "all" ? "session to date" : monthLabel(M);
   const monthAll = all.filter(inM), opexM = monthAll.filter((x) => expType(x) === "OpEx"), capexM = monthAll.filter((x) => expType(x) === "CapEx");
-  const opexAll = all.filter((x) => expType(x) === "OpEx");
+  const opexAll = opexRows;
   const q = expQ.trim().toLowerCase();
-  const list = all.filter((x) => (expType_ === "all" || expType(x) === expType_) && (M === "all" || x.date.startsWith(M)) && (!q || `${x.title} ${x.category} ${x.id}`.toLowerCase().includes(q)));
+  const list = all.filter((x) => (expType_ === "all" || expType(x) === expType_) && inM(x) && (!q || `${x.title} ${x.category} ${x.id} ${x.subInfo ?? ""}`.toLowerCase().includes(q)));
   const scope = monthAll.filter((x) => expType_ === "all" || expType(x) === expType_);
   const byCat: Record<string, number> = {};
   scope.forEach((x) => (byCat[x.category] = (byCat[x.category] || 0) + x.amountPKR));
@@ -56,7 +86,7 @@ export function ExpensesAssetsView() {
     );
   }
   const customMo = M !== "all" ? M : "";
-  const fList = all.filter((x) => (M === "all" || x.date.startsWith(M)) && (expType_ === "all" || expType(x) === expType_));
+  const fList = all.filter((x) => inM(x) && (expType_ === "all" || expType(x) === expType_));
   const exportCSV = () => {
     downloadCSV(`ilmchain-expenses-${M}.csv`, [["Date", "Type", "Category", "Description", "Vendor", "Amount (PKR)"], ...fList.map((x) => [x.date, expType(x), x.category, x.title, "", x.amountPKR])]);
     designToast(`Expenses report exported (${fList.length} records).`, "ok");
@@ -227,7 +257,7 @@ export function ExpensesAssetsView() {
           </span>
           <div className="search">
             <Icon name="search" size={15} />
-            <input type="search" placeholder="Search vendor, item or tag" value={expQ} onChange={(e) => setUi({ expQ: e.target.value })} aria-label="Search expenses" />
+            <input type="search" placeholder="Search expenses…" value={expQ} onChange={(e) => setUi({ expQ: e.target.value })} aria-label="Search expenses" />
           </div>
           <span className="grow" />
           <span className="sm muted" id="exp-count">

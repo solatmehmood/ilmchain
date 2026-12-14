@@ -4,6 +4,7 @@
 
 import React from "react";
 import { Icon } from "@/components/design/Icon";
+import { SearchSelect } from "@/components/design/SearchSelect";
 import { Tween } from "@/components/design/kit";
 import { fdate } from "@/lib/design/charts";
 import { downloadCSV, exportPrintPDF } from "@/lib/utils/format";
@@ -101,20 +102,32 @@ export function AdminComplaintsView() {
               ["Resolved", `Resolved (${res})`],
             ]}
           />
-          <select className="input" style={{ width: "auto", height: 34 }} value={fSrc} onChange={(e) => setUi({ cmpSource: e.target.value })} aria-label="Filter by role">
-            <option value="all">All Roles</option>
-            <option value="Parent">Parents</option>
-            <option value="Teacher">Teachers</option>
-          </select>
-          <select className="input" style={{ width: "auto", height: 34 }} value={fType} onChange={(e) => setUi({ cmpType: e.target.value })} aria-label="Filter by category">
-            <option value="all">All Categories</option>
-            <option value="Complaint">Complaint</option>
-            <option value="Suggestion">Suggestion</option>
-            <option value="Feedback">Feedback</option>
-          </select>
+          <SearchSelect
+            compact
+            opts={[
+              ["all", "All Roles"],
+              ["Parent", "Parents"],
+              ["Teacher", "Teachers"],
+            ]}
+            value={fSrc}
+            onChange={(val) => setUi({ cmpSource: val })}
+            aria-label="Filter by role"
+          />
+          <SearchSelect
+            compact
+            opts={[
+              ["all", "All Categories"],
+              ["Complaint", "Complaint"],
+              ["Suggestion", "Suggestion"],
+              ["Feedback", "Feedback"],
+            ]}
+            value={fType}
+            onChange={(val) => setUi({ cmpType: val })}
+            aria-label="Filter by category"
+          />
           <div className="search">
             <Icon name="search" size={15} />
-            <input type="search" placeholder="Search name, subject, ID…" value={U.cmpQ || ""} onChange={(e) => setUi({ cmpQ: e.target.value })} aria-label="Search complaints and feedback" />
+            <input type="search" placeholder="Search complaints…" value={U.cmpQ || ""} onChange={(e) => setUi({ cmpQ: e.target.value })} aria-label="Search complaints and feedback" />
           </div>
           {hasF ? (
             <button type="button" className="btn btn-sm btn-ghost" onClick={() => setUi({ cmpStatus: "all", cmpSource: "all", cmpType: "all", cmpQ: "" })}>

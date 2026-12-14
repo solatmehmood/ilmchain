@@ -17,6 +17,7 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const attDate = url.searchParams.get("date");
+  const month = url.searchParams.get("month");
   const studentId = url.searchParams.get("studentId");
   const campusFilter = url.searchParams.get("campusId");
 
@@ -58,13 +59,18 @@ export async function GET(request: Request) {
     query = query.eq("campus_id", guard.profile.campus_id);
   }
 
-  if (attDate) {
+  if (month) {
+    if (!/^\d{4}-\d{2}$/.test(month)) return apiError("month must be YYYY-MM.", 400);
+    const [y, m] = month.split("-").map(Number) as [number, number];
+    const lastDay = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+    query = query.gte("att_date", `${month}-01`).lte("att_date", lastDay);
+  } else if (attDate) {
     if (!isValidIsoDate(attDate)) return apiError("date must be YYYY-MM-DD.", 400);
     query = query.eq("att_date", attDate);
   }
   if (studentId) query = query.eq("student_id", studentId);
 
-  const { data, error } = await query.limit(500);
+  const { data, error } = await query.limit(month ? 5000 : 500);
   if (error) return apiError(error.message, 500);
   return apiOk({ mode: "supabase", attendance: data ?? [] });
 }

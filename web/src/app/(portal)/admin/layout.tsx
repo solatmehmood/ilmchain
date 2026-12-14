@@ -5,8 +5,10 @@ import "@/styles/design-admin.css";
 import "@/styles/theme-ilmchain.css";
 import "@/styles/theme-ilmchain-admin.css";
 import "@/styles/ilmchain-palette.css";
+import "@/styles/design-fixes.css";
 import { AdminProvider } from "@/lib/services/adminStore";
 import { AdminUiProvider } from "@/components/admin/adminUi";
+import { AdminFeatureGuard } from "@/components/admin/AdminFeatureGuard";
 import { DesignShell } from "@/components/design/DesignShell";
 
 export const metadata: Metadata = { title: "Ilmchain · School Admin" };
@@ -19,7 +21,9 @@ export default function AdminLayout({
   return (
     <AdminProvider>
       <AdminUiProvider>
-        <DesignShell role="admin">{children}</DesignShell>
+        <DesignShell role="admin">
+          <AdminFeatureGuard>{children}</AdminFeatureGuard>
+        </DesignShell>
       </AdminUiProvider>
     </AdminProvider>
   );

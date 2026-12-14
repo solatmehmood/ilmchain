@@ -8,6 +8,7 @@
 
 import React from "react";
 import { Icon } from "@/components/design/Icon";
+import { SearchSelect } from "@/components/design/SearchSelect";
 import { Stat } from "@/components/design/kit";
 import { AdHead, AdExportBtn, dlCSV, money } from "@/components/admin/adKit";
 import { amp, fshort, pf, WEEKDAY } from "@/components/executive/gpKit";
@@ -62,19 +63,19 @@ export function Seg({ opts, cur, onPick }: { opts: Array<[string, string]>; cur:
   );
 }
 
-/** Design sel(name, options, value, attrs). */
+/** Design sel(name, options, value, attrs) — inline type-and-search combobox. */
 export function PSel({ name, opts, value, onChange, label, style }: { name: string; opts: Array<[string, string] | string>; value: string; onChange: (v: string) => void; label?: string; style?: React.CSSProperties }) {
   return (
-    <select name={name} value={value} style={style} aria-label={label} onChange={(e) => onChange(e.target.value)}>
-      {opts.map((o) => {
-        const [val, l] = Array.isArray(o) ? o : [o, o];
-        return (
-          <option key={val} value={val}>
-            {amp(l)}
-          </option>
-        );
-      })}
-    </select>
+    <SearchSelect
+      name={name}
+      compact
+      opts={opts}
+      value={value}
+      style={style}
+      aria-label={label}
+      onChange={onChange}
+      formatLabel={amp}
+    />
   );
 }
 

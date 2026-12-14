@@ -219,3 +219,9 @@ export const addDays = (iso: string, n: number) => {
 };
 export const daysBetween = (a: string, b: string) =>
   Math.round((new Date(b + "T00:00:00Z").getTime() - new Date(a + "T00:00:00Z").getTime()) / 86400000);
+/** Today's local YYYY-MM-DD, never earlier than fallbackToday — used as `min` for future/current date pickers. */
+export const minTodayIso = (fallbackToday: string) => {
+  const n = new Date();
+  const local = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+  return local > fallbackToday ? local : fallbackToday;
+};
