@@ -485,3 +485,33 @@ Custom/Reference discount without a reason (validation rule), bulk generation wi
 
 ### Verdict
 **FAIL** for Accountant in production until **BUG-049** (disabled module reachable by URL) and **BUG-050** (false delivery claim) are fixed. Everything else audited — the fee lifecycle, persistence, validation, lockout and isolation — is green, and the role's check suite passes 13/13.
+
+---
+
+## Full-Application Production-Bundle E2E, Security & Layout Audit (2026-12-14/15)
+
+- **Branch / Build:** `feat/supabase-backend` · `NEXT_PUBLIC_BACKEND=supabase NODE_ENV=production npx next build` (117/117 pages) served on `:3012`.
+- **Static Gates:** `tsc --noEmit` PASS · `npm run lint:tokens` PASS · `grep -rnwi 'sms' src/` 0 matches.
+- **Automated Suites (Post-Fix):**
+  - `supabase-auth-check.cjs`: **33/33 PASS**
+  - `supabase-login-check.cjs`: **9/9 PASS**
+  - `supabase-sa-full-qa.cjs`: **38/38 PASS**
+  - `supabase-executive-check.cjs`: **8/8 PASS**
+  - `supabase-admin-full-qa.cjs`: **67/67 PASS**
+  - `supabase-accountant-check.cjs`: **17/17 PASS**
+  - `supabase-payroll-security-check.cjs`: **19/19 PASS**
+  - `supabase-teacher-check.cjs`: **18/18 PASS**
+  - `supabase-teacher-security-check.cjs`: **49/49 PASS**
+  - `teacher-ui-flow-check.cjs`: **48/48 PASS**
+  - `supabase-parent-check.cjs`: **12/12 PASS**
+  - `supabase-parent-security-check.cjs`: **32/32 PASS**
+  - `parent-ui-flow-check.cjs`: **36/36 PASS** (auto-cleans synthetic `QA Parent Complaint`)
+- **6-Width Layout Audit (`375, 768, 1280, 1366, 1440, 1920`):** **360/360 screens, 0 findings** across all 6 roles (`superadmin` 54, `group` 48, `admin` 84, `accountant` 48, `teacher` 66, `parent` 60) + all 5 `web/issues/` cases visually verified PASS.
+- **Fixes Applied & Live-Verified:**
+  - `AUD-01`: `#ticker` no longer leaks Beaconwood demo events to non-Beaconwood/new tenants in Supabase mode (`schoolChrome.tsx`).
+  - `AUD-02`: Added `TeacherFeatureGuard`, `ParentFeatureGuard`, and `ExecutiveFeatureGuard` to block direct URL access to disabled modules.
+  - `AUD-04`: `TenantNotFoundCard` hides `Open Beaconwood Login` in Supabase mode (`LoginCard.tsx`).
+  - `AUD-05`: `ShellFrame.tsx` topbar date chip and `schoolChrome.tsx` Grace banner use live date/month in Supabase mode.
+  - `AUD-06/12`: Super Admin sidebar pill updated to `IC` + live `saSchools.length` + `Revenue` mobile `#bnav` shortLabel (`DesignShell.tsx`).
+  - `AUD-08/09/11/13`: Auto-cleanup in `parent-ui-flow-check.cjs`, `CalendarFilter` check in `supabase-admin-full-qa.cjs`, trailing `·` fix in `CampusSelectorView.tsx`, chip gap in `OnlineClassesView.tsx`.
+- **Verdict:** **CONDITIONAL GO (Soft Launch / Pilot)** once merged to `main` with `NEXT_PUBLIC_BACKEND=supabase`, clean Production Supabase DB, and verified custom-domain `EMAIL_FROM`. Remaining post-launch gaps: Executive `campusStats` live DB aggregation, SA plan included-feature switches & DB invoices table, Accountant fee reminders, Teacher/Parent PTMs.

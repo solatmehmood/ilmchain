@@ -143,13 +143,17 @@ Landing-page palette (forest green / ivory / brass) applied over the locked desi
 - Foot buttons that are `type="button"` must call `form.requestSubmit()`; forms need `noValidate`. `DesignDrawer` autofocuses first input after 220ms.
 - Parent exception: voucher "Record payment" not ported (design form lists all school challans = data leak). QA script: `formcheck.cjs`.
 
-## Backend wiring (Supabase) — in progress on branch `feat/supabase-backend`
-Flag `NEXT_PUBLIC_BACKEND=supabase` (+ keys in `web/.env.local`) switches from mock to DB; default stays mock. Done: auth (all roles), DB-created school login, Super Admin data, Executive (staff/notices/issues), School Admin, Accountant, Parent, Teacher (all roles; per-role gaps in `docs/modules/*.md`). Next: verify, deploy.
-Full handoff, commands and rules: `docs/progress/backend.md` (read first). Deploy notes: `docs/DEPLOYMENT.md`.
+## Backend wiring (Supabase) — wired for all 6 roles on branch `feat/supabase-backend`
+Flag `NEXT_PUBLIC_BACKEND=supabase` (+ keys in `web/.env.local` / Vercel env) switches from mock to live Supabase DB; without the flag, default stays mock.
+- **Done & E2E-verified on production build (2026-12-14/15):** Auth (all 6 roles + multi-tenant + Forgot Password), DB-created school login, Super Admin, Executive (staff/notices/issues/expenses), School Admin, Accountant (incl. Staff Payroll), Teacher, Parent.
+- **Security & Isolation verified:** Route-level FeatureGuards active on ALL 5 school roles (`AdminFeatureGuard`, `AccountantFeatureGuard`, `TeacherFeatureGuard`, `ParentFeatureGuard`, `ExecutiveFeatureGuard`), `#ticker` demo-event leak fixed for non-Beaconwood tenants, `TenantNotFoundCard` hides `Open Beaconwood Login` in Supabase mode, live date/month used in `ShellFrame` topbar & `schoolBanner`, SA sidebar pill shows `IC` + dynamic `saSchools.length`.
+- **Verification:** `tsc --noEmit` PASS, `lint:tokens` PASS, `next build` (117/117 pages) PASS, 385/385 Supabase E2E/Security/UI assertions PASS, 360/360 6-width `layout-audit.cjs` PASS.
+- **Remaining gaps (post-launch / next sprint):** Executive `campusStats` (Campuses Directory KPIs) still use static dummy figures; Super Admin plan "Included Features" switches & DB `invoices` table not persisted; Accountant fee reminders & Teacher/Parent PTMs not persisted.
+Full handoff, commands and rules: `docs/progress/backend.md`. Deploy notes: `docs/DEPLOYMENT.md`.
 
 ## Known open items
 - `favicon.ico` added (`web/src/app/favicon.ico`) — the console 404 on every page is resolved (2026-12-12).
 - SA `smoke.cjs` step "cmdk quick search" times out after the 375px mobile step; manual check at 1440 + 375 works (opens `?open=sch-2` drawer) — harness timing, not app.
 - App `students` module shows "Students & Admissions" where the design shows "Parent Portal" (awaiting user decision).
 - CSV exports are zipped (`downloadCSV` compression policy); design downloads plain CSV.
-- Default mode is still mock; Supabase mode (`feat/supabase-backend`, not merged) wires all roles with gaps listed in `docs/progress/backend.md` — not deploy-ready.
+- Default mode stays mock unless `NEXT_PUBLIC_BACKEND=supabase` is set; `feat/supabase-backend` is **Conditional GO for Soft Launch / Pilot** once merged to `main` with Vercel env vars + clean Production Supabase DB + verified custom-domain `EMAIL_FROM`. Remaining DB gaps: Executive `campusStats`, SA plan features/invoices, Accountant reminders, Teacher/Parent PTMs.

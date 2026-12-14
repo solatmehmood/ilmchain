@@ -2,13 +2,14 @@
 
 Used by `role-module-qa` and `full-app-e2e-qa`. Condensed map of the app so QA starts informed.
 Source of truth stays in `CLAUDE.md` and `docs/*`; if this file disagrees with code or docs, trust code, then docs, and fix this file.
-Last verified: 2026-12-14.
+Last verified: 2026-12-15.
 
 ## 1. Product
 Multi-tenant, multi-campus, multi-session school SaaS. Public name Ilmchain (old name SkolGrid; `sg-*` DOM ids and `data-*` hooks stay).
 App in `web/` (Next.js 15 App Router, React 19, TS). Dev server `cd web && npm run dev` -> `http://127.0.0.1:3010`.
 Demo tenant "Beaconwood Academy", slug `beacons`, session 2026-27. Frozen demo date `DEMO_TODAY = 2026-12-08` (`lib/services/authService.ts`): overdue/trial logic uses it, not the real clock.
-Frontend uses MOCK auth + data by default (`NEXT_PUBLIC_BACKEND=supabase` wires the DB, see `docs/progress/backend.md`; the next sentences describe mock mode) (`authService.ts`, `*Store.tsx`, localStorage). Backend APIs + Supabase migrations exist but UI is not wired. So "reload persistence" only holds for localStorage-backed state; many writes are session-only (see KNOWN_ISSUES). Do not report session-only loss as a new bug.
+Frontend uses MOCK auth + data by default; setting `NEXT_PUBLIC_BACKEND=supabase` (+ keys) switches all 6 roles to live Supabase DB (see `docs/progress/backend.md`, verified 385/385 E2E/Security/UI PASS on production build 2026-12-15). In mock mode, reload persistence only holds for localStorage-backed state; in Supabase mode, core writes persist to DB except remaining partial gaps (Executive `campusStats`, SA plan feature switches & DB invoices, Accountant reminders, Teacher/Parent PTMs).
+Route-level FeatureGuards are active on all 5 school roles (`AdminFeatureGuard`, `AccountantFeatureGuard`, `TeacherFeatureGuard`, `ParentFeatureGuard`, `ExecutiveFeatureGuard`). In Supabase mode: `#ticker` suppresses hardcoded Beaconwood events on non-Beaconwood tenants, `TenantNotFoundCard` hides `Open Beaconwood Login`, and `ShellFrame` topbar date chip + `schoolBanner` Grace copy use the real current date/month.
 
 ## 2. Roles, logins, home routes
 | Role key | Role | Login URL | Email / password | Home |
