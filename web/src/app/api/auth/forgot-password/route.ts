@@ -64,7 +64,7 @@ export async function POST(request: Request) {
       });
 
       // Avoid account enumeration: always return ok: true even if email is not registered.
-      if (error || !data?.properties?.action_link) {
+      if (error || !data?.properties?.hashed_token) {
         return apiOk({ sent: true });
       }
 
@@ -73,7 +73,8 @@ export async function POST(request: Request) {
         eventType: "password_reset",
         schoolId: null,
         schoolName,
-        payload: { resetUrl: data.properties.action_link },
+        // Our page verifies the token itself: action_link returns a hash session the PKCE browser client rejects.
+        payload: { resetUrl: `${resetRedirect}&token_hash=${data.properties.hashed_token}` },
       });
 
       if (emailStatus.status === "failed") {

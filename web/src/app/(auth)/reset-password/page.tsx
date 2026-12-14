@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BRAND_MARK_SVG, BRAND_NAME } from "@/lib/design/markup";
@@ -23,6 +23,8 @@ function ResetPasswordForm() {
   const [showPw, setShowPw] = useState(false);
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
+  // The emailed token works once, so remember it was accepted if the password update then fails.
+  const verified = useRef(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,6 +40,17 @@ function ResetPasswordForm() {
     try {
       if (isSupabaseConfigured()) {
         const supabase = createSupabaseBrowserClient();
+        // Verified on submit, not on load, so email link scanners cannot use the token up.
+        // Without a token we stop: updateUser would change whoever is already signed in here.
+        if (!verified.current) {
+          const token_hash = searchParams.get("token_hash");
+          const link = token_hash ? await supabase.auth.verifyOtp({ type: "recovery", token_hash }) : null;
+          if (!link || link.error) {
+            toast("Reset link is invalid or expired.", "error", "Request a new link from the sign-in page.");
+            return;
+          }
+          verified.current = true;
+        }
         const { error } = await supabase.auth.updateUser({ password });
         if (error) {
           toast(error.message || "Reset link is invalid or expired.", "error");
