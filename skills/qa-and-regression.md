@@ -78,6 +78,7 @@
 23. `SA-LOG-23` `[Checkable Now in UI Preview]` — Regression lock for `BUG-006`: Malformed email cannot bypass `sgSignIn()`.
 24. `SA-LOG-24` `[Checkable Now in UI Preview]` — Regression lock for `BUG-007`: `.toasts` renders above `.sg-login-page` so login/logout toasts are always visible.
 25. `SA-LOG-25` `[Checkable Now in UI Preview]` — Regression lock for `BUG-008`: Password `Show`/`Hide` updates `aria-label` accurately (`Show password` / `Hide password`) and resets to masked state on logout.
+26. `SA-LOG-26` `[Checkable Now in UI Preview + Backend]` — **Shared Forgot Password Flow (All Login Pages):** Clicking `Forgot password?` inside `LoginCard` (`/login`, `/[schoolSlug]/login`, `/[schoolSlug]/[campusSlug]/login`) switches to the inline Reset Password view, submits to `/api/auth/forgot-password`, sends a standard-font reset email with a link to `/reset-password`, and `/reset-password` updates the password and routes back to the originating login page.
 
 ---
 
@@ -106,7 +107,7 @@
 4. `SA-MOD-04` `[Checkable Now in UI Preview]` — **Plans & Pricing (`sa-plans`):** Selecting `Starter`, `Growth`, or `Enterprise` updates monthly PKR price, student cap, tagline, and 14-module Included/Excluded toggles live across Overview, Revenue, Schools, and Feature Toggles.
 5. `SA-MOD-05` `[Checkable Now in UI Preview]` — **Feature Toggles (`sa-features`):** Clean 2-column layout grouped by plan tier (`Starter` → `Growth` → `Enterprise`) with Whole School vs. Per-Campus scope, Module Search, Plan Tier & ON/OFF filters, and instant toggle persistence.
 6. `SA-MOD-06` `[Checkable Now in UI Preview]` — **Billing & Lockout Rules + Bell + Account Settings:** First-Payment Anniversary 3-step lifecycle, editable Sender/Reply-To emails & 4 automated email templates (`2 days before due`, `On due date`, `Daily in grace`, `On Lockout`), `Blur Mode Lockout` vs `Force Sign-Out & Block` selector, scrollable 4-item Billing Bell with `Read` / `Mark All Read`, and Profile dropdown (`Account Settings` → full screen for Name/Phone/Email/Picture, `Logout` → `/login`).
-7. `SA-MOD-07` `[Check Later on Full Backend/RLS/Server Guards]` — Creating a school sends a real transactional email containing `ilmchain.com/[slug]/login`, principal email, and one-time temporary password, and persists `school_id`, `campus_id` rows, and `trial_ends_at = now() + 15 days` in PostgreSQL.
+7. `SA-MOD-07` `[Checkable Now + Full Backend]` — Creating a school sends a real transactional onboarding email (standard `Arial, Helvetica, sans-serif` font) containing a warm thank-you message, `ilmchain.com/[slug]/login`, principal email, and one-time temporary password (no credentials popup card shown in the UI), and persists `school_id`, `campus_id` rows, `address`, `logo_url`, and `trial_ends_at = now() + 15 days` in PostgreSQL.
 8. `SA-MOD-08` `[Check Later on Full Backend/RLS/Server Guards]` — First confirmed subscription payment stamps `billing_anchor_date` per school and schedules automated reminder cron jobs (`-2d`, `0d`, daily grace, lockout).
 
 ### Negative / Invalid Inputs
@@ -115,7 +116,7 @@
 11. `SA-MOD-11` `[Checkable Now in UI Preview]` — **Plans & Pricing Validation:** Negative or non-numeric monthly PKR price is rejected with an error toast.
 12. `SA-MOD-12` `[Checkable Now in UI Preview]` — **Account Settings Validation:** Empty Full Name or malformed Email Address blocks `Save Changes` with an error toast.
 13. `SA-MOD-13` `[Check Later on Full Backend/RLS/Server Guards]` — Server rejects invalid sender email domains, negative plan prices, or campus counts outside `1–30`.
-14. `SA-MOD-14` `[Check Later on Full Backend/RLS/Server Guards]` — Delete School requires exact school name confirmation and server-side Super Admin authorization before soft-deleting for 30-day retention.
+14. `SA-MOD-14` `[Checkable Now + Full Backend]` — Delete School opens a compact centered Yes/No confirmation popup (no type-to-confirm input), requires server-side Super Admin authorization, and soft-deletes into 30-day retention.
 
 ### Empty & Error States
 15. `SA-MOD-15` `[Checkable Now in UI Preview]` — Filtering `Schools & Billing`, `Revenue & Growth`, `Feature Toggles`, or `Plans & Pricing` to zero matches displays a clean empty-row message without breaking layout.
@@ -164,9 +165,22 @@
 44. `SA-MOD-44` `[Checkable Now in UI Preview]` — **Plain-English Deleted Schools & Restore Flow:** `Deleted Schools` displays plain-English labels (`Deleting forever soon`, `Time Left To Restore`, `Monthly value (PKR)`), filters by Plan, and restores a deleted school back to `Schools & Billing`.
 45. `SA-MOD-45` `[Check Later on Full Backend/RLS/Server Guards]` — **End-to-End Multi-Campus Slug & RLS Lock:** Registering a multi-campus school (`ilmchain.com/[schoolSlug]/[campusSlug]` across `Campus 1, 2, 3`) provisions isolated `campus_id` rows with PostgreSQL RLS blocking any cross-campus read, update, overwrite, or delete.
 46. `SA-MOD-46` `[Checkable Now in UI Preview]` — **School Detail Drawer & Status Change Modal (Sub-View 7):** Clicking a school row opens full school details, campus list, invoice ledger, and status-change confirmation modal (`Active` / `Grace Period` / `Read-Only Lockout`).
-47. `SA-MOD-47` `[Checkable Now in UI Preview]` — **Delete School Type-To-Confirm Guard (Sub-View 7):** `Delete school` button stays disabled until the exact school name is typed, then soft-deletes into `Deleted Schools` with 30-day restore retention.
+47. `SA-MOD-47` `[Checkable Now in UI Preview]` — **Delete School & Delete Forever Compact Yes/No Confirmation Popup (Sub-View 7 & Page 11):** Clicking Delete opens a compact centered `420px` popup (`Are you sure you want to delete <School>?` with `No` / `Yes, Delete` buttons — no type-to-confirm input), then soft-deletes into `Deleted Schools` with 30-day restore retention.
 48. `SA-MOD-48` `[Checkable Now in UI Preview]` — **Per-School Grace Exception Modal (Page 10):** Adding/editing a school-specific grace exception updates that school's grace window without altering global platform defaults.
 49. `SA-MOD-49` `[Check Later on Full Backend/RLS/Server Guards]` — **Profile Dropdown Logout Session Revocation (Sub-View 14):** Clicking `Logout` inside `#profile-menu` invalidates the Super Admin server session and redirects to `ilmchain.com/login`.
+
+### Super Admin Enhancements & Regression Locks (`SA-MOD-50`–`SA-MOD-60`, Added 2026-12-13)
+50. `SA-MOD-50` `[Checkable Now + Full Backend]` — **School Joining Date Logged & Displayed:** Creating a school stamps `createdAt` (`YYYY-MM-DD`), displays it in the **Joining Date** column of `Schools & Billing`, inside the School Drawer's Subscription details, and in `schools.csv` export.
+51. `SA-MOD-51` `[Checkable Now + Full Backend]` — **Add/Edit School Logo Upload & Address:** Both `Add School` and `Edit School` drawers include `School Address` and `School Logo` upload (compressed via `school-logo` preset); uploaded logos render cleanly scaled inside `34×34` table/drawer crests (`object-fit: contain`) without overflowing to full image size.
+52. `SA-MOD-52` `[Checkable Now in UI Preview]` — **Full-Name Subdomain Auto-Fill:** Entering a school name (e.g., `Greenfield Grammar School`) auto-fills the subdomain with the full slugified name (`greenfield-grammar-school`, 3–48 chars) without stripping words like `school` or `grammar`.
+53. `SA-MOD-53` `[Checkable Now in UI Preview]` — **Onboarding Email Only (No Credentials Card):** Submitting `Add School` closes the drawer, flashes the new row, and sends the onboarding email (thank-you note + Principal/Admin credentials in `Arial, Helvetica, sans-serif`) without opening a credentials card popup.
+54. `SA-MOD-54` `[Checkable Now in UI Preview]` — **Revenue & Growth Single Month/Year Calendar Filter:** Toolbar has a single calendar filter showing `"Select month & year"` placeholder (never native `----`); clicking opens a Month & Year popover to filter KPIs, chart, report, and ledger to any month of any year, cleared via `×` or `Reset Filters`.
+55. `SA-MOD-55` `[Checkable Now in UI Preview]` — **Overview Renew / Bill Row Highlight:** Clicking `Renew / Bill` on a school in `Subscriptions Ending Within 7 Days` navigates to `/super-admin/schools?highlight=<id>`, clears active filters, scrolls to the row, and highlights that school.
+56. `SA-MOD-56` `[Checkable Now in UI Preview]` — **Edit School Billing Status & Compact Yes/No Confirm:** `Edit School` includes selectable Billing Status cards (`15-Day Trial`, `Active`, `Grace Period`, `Read-Only Lockout` + Lockout Behaviour toggle when `Locked`); changing billing status from either the Billing tab or Edit School opens a compact centered Yes/No confirmation popup (`Are you sure...`, not a drawer).
+57. `SA-MOD-57` `[Checkable Now + Full Backend]` — **Billing Status Change Email to Principal:** Confirming a billing status change automatically sends a standard-font notification email to `school.principalEmail` via `/api/super-admin/billing-status-email`.
+58. `SA-MOD-58` `[Checkable Now + Full Backend]` — **Delete Campus Button & Guard:** Each campus row on the `Campuses` tab shows a Delete button that opens a compact Yes/No confirmation popup and removes the campus (`DELETE /api/super-admin/schools/[id]/campuses`); disabled when only 1 campus remains.
+59. `SA-MOD-59` `[Checkable Now in UI Preview]` — **Centered Feature Tile Icons:** Feature icons on `Plans & Pricing` and `Feature Toggles` (`.sg-ft-info > .h-ic`) are centered inside their tiles and vertically aligned with the feature title and description.
+60. `SA-MOD-60` `[Checkable Now in UI Preview]` — **Full-Height Left Sidebar (All Roles):** `.sidebar` extends to `bottom: 0` across all 6 role layouts with zero bottom gap.
 
 ---
 
@@ -504,3 +518,189 @@
 ## Design Auditor Regression Locks — Parent / Student (`design-preview/parent-locked.html`)
 1. `PAR-AUD-01` `[Checkable Now in UI Preview]` — **Regression Lock (`BUG-040`):** On `375px` mobile viewports, `#bell-menu` stays strictly within viewport bounds (`left >= 8px`, `right <= 367px`, `0px` off-screen clipping).
 2. `PAR-AUD-02` `[Checkable Now in UI Preview]` — **Regression Lock (`BUG-041`):** `p-guides` nav label and `<h1>` use word-by-word capitalized `How To Use`.
+
+
+---
+
+## Module QA Audit — School Admin (`ROLE=admin`, 2026-12-12, Supabase backend)
+
+Scope: 14 routes (`/admin`, `setup`, `students`, `siblings`, `attendance`, `online`, `test-schedule`, `test-reports`, `ptm`, `reports`, `expenses`, `complaints`, `guides`, `settings`), 401 UI element instances inspected (35 headings, 194 buttons, 37 inputs, 78 table headers, 38 KPI tiles, 19 badges), live viewports 1280×800 / 768×1024 / 375×812.
+Evidence: `docs/qa-report.md` → School Admin; scratch runs under the QA session; `supabase-admin-check.cjs` 13/15 (2 count/filter assertions).
+
+### Positive flows
+1. `ADM-QA-01` `[Checkable Now in UI Preview]` — Login `admin.c1@beacons.edu` at `/beacons/login` lands on `/admin`; no console/API errors.
+2. `ADM-QA-02` `[Checkable Now in UI Preview]` — Overview: 6 KPI tiles render and navigate to their pages.
+3. `ADM-QA-03` `[Checkable Now in UI Preview]` — Students: admit "Zara Khan" succeeds, shows "Student Admitted … joins Prep-A (roll 01)", persists after reload and in the DB (`STU-567715`).
+4. `ADM-QA-04` `[Checkable Now in UI Preview]` — Setup: Edit Rules → sibling 12% → Save persists to `discount_rules` and survives reload.
+5. `ADM-QA-05` `[Checkable Now in UI Preview]` — Expenses: Record Expense PKR 24,500 persists to `expenses` and survives reload.
+6. `ADM-QA-06` `[Checkable Now in UI Preview]` — Expenses: Record Asset (CapEx) persists to `assets`.
+7. `ADM-QA-07` `[Checkable Now in UI Preview]` — Complaints: reply with a response updates the issue in `issues` and survives reload.
+8. `ADM-QA-08` `[Checkable Now in UI Preview]` — Settings: profile phone saves through `PATCH /api/auth/me` and is visible in a fresh browser.
+9. `ADM-QA-09` `[Checkable Now in UI Preview]` — Logout from the profile menu returns to the branded `/beacons/login`.
+10. `ADM-QA-10` `[Checkable Now in UI Preview]` — How To Use: role guides render from the platform settings store.
+11. `ADM-QA-11` `[Checkable Now in UI Preview]` — Attendance (app-only): marks save in-page.
+12. `ADM-QA-12` `[Checkable Now in UI Preview]` — Reports: period/month filters and per-card CSV/PDF exports render and respond.
+13. `ADM-QA-13` `[Checkable Now in UI Preview]` — Test Reports: By test / By subject / Student trend tabs render.
+14. `ADM-QA-14` `[Checkable Now in UI Preview]` — Online Classes: view-only rows open the class drawer and export log.
+
+### Negative / invalid inputs
+15. `ADM-QA-15` `[Checkable Now in UI Preview]` — Students: empty admit → "Enter the student name, guardian name and a valid phone number.", 3 `.invalid` marks, drawer stays open.
+16. `ADM-QA-16` `[Checkable Now in UI Preview]` — Expenses: empty record → "Enter a description and an amount greater than zero.", 2 marks.
+17. `ADM-QA-17` `[Checkable Now in UI Preview]` — Setup: duplicate section rejected ("Class Two-A already exists.").
+18. `ADM-QA-18` `[Checkable Now in UI Preview]` — Setup: duplicate staff email rejected ("Another staff member already uses this email.").
+19. `ADM-QA-19` `[Checkable Now in UI Preview]` — Tests: empty schedule → "Add a title, syllabus topics, date, time and total marks.", 2 marks; drawer stays open.
+20. `ADM-QA-20` `[Checkable Now in UI Preview]` — PTM: empty schedule → "Add a date, start and end time, and the agenda."
+21. `ADM-QA-21` `[Checkable Now in UI Preview]` — Complaints: empty reply must be rejected with "Enter a response before sending." — **FAIL (`BUG-044`)**: the app saves a status-only update, closes the drawer and toasts "Issue … updated".
+
+### Empty / error states
+22. `ADM-QA-22` `[Checkable Now in UI Preview]` — PTM with no meetings shows the design empty branch.
+23. `ADM-QA-23` `[Checkable Now in UI Preview]` — Test Reports without per-student scores renders "—".
+24. `ADM-QA-24` `[Checkable Now in UI Preview]` — Feature OFF: gated page shows the feature-off state instead of module controls — **FAIL (`BUG-045`)**: `/admin/siblings` still renders the full module.
+
+### Boundary & overflow
+25. `ADM-QA-25` `[Checkable Now in UI Preview]` — 1280×800, 768×1024, 375×812: `0px` horizontal overflow on all 14 pages; no `.card/.stats/.page-head/.toolbar/#bnav` overflow; bnav present.
+26. `ADM-QA-26` `[Checkable Now in UI Preview]` — Sample record cap: student table shows 5 seeded + 2 added rows (demo data, not the 3–5 cap). Classified DATA, not a defect.
+
+### Role / permission boundaries
+27. `ADM-QA-27` `[Checkable Now in UI Preview]` — Parent session on `/api/admin/students` → 403; Super Admin → 403.
+28. `ADM-QA-28` `[Checkable Now in UI Preview]` — Executive / Teacher / Accountant read `/api/admin/students` scoped to school/campus (by design, 200).
+29. `ADM-QA-29` `[Checkable Now in UI Preview]` — Profile PATCH with `role`/`school_id` leaves both unchanged (role stays `admin`, same school).
+30. `ADM-QA-30` `[Checkable Now in UI Preview]` — Admin POST student with a `class_id` from another campus → 403 "Selected class_id does not belong to your campus."
+
+### Cross-campus / tenant isolation
+31. `ADM-QA-31` `[Checkable Now in UI Preview]` — Executive `GET /api/admin/students?campusId=<foreign school campus>` → 200 with **0 rows** (no leak).
+32. `ADM-QA-32` `[Checkable Now in UI Preview]` — Teacher `campusId` parameter is ignored; only own-campus rows returned.
+33. `ADM-QA-33` `[Check Later on Full Backend/RLS/Server Guards]` — RLS read/write policies for `students`, `expenses`, `assets`, `classes_sections` under a cross-campus JWT.
+
+### Read-only lockout
+34. `ADM-QA-34` `[Checkable Now in UI Preview]` — Locked school (`blur`): `body.is-locked` + red lockout banner; Record Expense blocked with "Action blocked — read-only lockout", form does not open.
+35. `ADM-QA-35` `[Check Later on Full Backend/RLS/Server Guards]` — Locked school: direct `POST /api/admin/expenses-assets` must be rejected by `requireWritable` (UI path verified; raw API not exercised).
+36. `ADM-QA-36` `[Checkable Now in UI Preview]` — Grace: amber banner, full write access retained.
+
+### Feature toggles
+37. `ADM-QA-37` `[Checkable Now in UI Preview]` — Sibling Linking OFF persists to `schools.features` and the admin sidebar hides "Sibling Links"; restored ON afterwards.
+38. `ADM-QA-38` `[CheckLater]` — Server-side enforcement of a disabled module (no admin API exists for siblings).
+
+### Regression locks
+39. `ADM-QA-39` `[Checkable Now in UI Preview]` — **Regression Lock (`BUG-046`)**: Add Staff must not claim "A login invitation was sent"; the member is session-only.
+40. `ADM-QA-40` `[Checkable Now in UI Preview]` — **Regression Lock (`BUG-047`)**: class sections, tests and PTMs must persist across sessions (currently session-only).
+
+### Fixes verified after the audit (2026-12-12)
+- `ADM-QA-21` / `BUG-044` — **Fixed:** empty reply blocked with "Enter a response before sending."; design success toast; notify checkbox wired to email delivery.
+- `ADM-QA-24`, `ADM-QA-37` / `BUG-045` — **Fixed:** `AdminFeatureGuard` gates every admin route by feature key (`data-feature-off`).
+- `ADM-QA-39` / `BUG-046` — **Fixed:** admin staff create/update/delete persist through `/api/executive/staff`; one-time credentials panel with true email status.
+- `ADM-QA-40` / `BUG-047` — **Fixed:** classes (`POST/PATCH /api/admin/classes`), tests (`/api/admin/tests`), PTMs (`/api/admin/ptms` on `platform_settings`) persist across sessions.
+
+
+---
+
+## Module QA Audit — Accountant (`ROLE=accountant`, 2026-12-12, Supabase backend)
+
+Scope: 7 routes (`/accountant`, `class-fees`, `challans` + Structure tab, `collections`, `defaulters`, `guides`, `settings`), class-sheet sub-view, 173 UI element instances inspected (12 headings, 89 buttons, 15 inputs, 37 table headers, 20 KPI tiles), live viewports 1280×800 / 768×1024 / 375×812.
+Evidence: `docs/qa-report.md` → Accountant; `supabase-accountant-check.cjs` **13/13**.
+
+### Positive flows
+1. `ACC-QA-01` `[Checkable Now in UI Preview]` — Login `accounts.c1@beacons.edu` at `/beacons/login` lands on `/accountant`; no console/API errors.
+2. `ACC-QA-02` `[Checkable Now in UI Preview]` — Overview renders 4 KPIs and 15 actions; KPI cards navigate.
+3. `ACC-QA-03` `[Checkable Now in UI Preview]` — Class fees directory: a class row opens the fee sheet with month, print/remind/generate actions.
+4. `ACC-QA-04` `[Checkable Now in UI Preview]` — Challans → Register lists issued challans with statuses.
+5. `ACC-QA-05` `[Checkable Now in UI Preview]` — Challans → Fee Structure tab renders class fee structures and concession rules.
+6. `ACC-QA-06` `[Checkable Now in UI Preview]` — Collections lists payments and receipts.
+7. `ACC-QA-07` `[Checkable Now in UI Preview]` — Defaulters lists overdue balances with aging buckets.
+8. `ACC-QA-08` `[Checkable Now in UI Preview]` — How To Use and Account Settings render for this role.
+9. `ACC-QA-09` `[Checkable Now in UI Preview]` — CSV/PDF export controls trigger downloads (app zip policy).
+10. `ACC-QA-10` `[Checkable Now in UI Preview]` — Fee structure edit persists to `fee_structures` and survives a new session (14500 → 15000).
+11. `ACC-QA-11` `[Checkable Now in UI Preview]` — Monthly activity charge is written to `monthly_activities`, applied to open challans, survives a new session, and its removal persists.
+12. `ACC-QA-12` `[Checkable Now in UI Preview]` — Recording a payment writes `fee_payments` + updates the challan; receipt number on screen equals the DB (`supabase-accountant-check`).
+13. `ACC-QA-13` `[Checkable Now in UI Preview]` — Customized voucher (extra charge, installments) persists in `fee_challans`.
+14. `ACC-QA-14` `[Checkable Now in UI Preview]` — Generate Bulk Challans for an unbilled month creates one per active student with the extra charge (n=5, expected=5).
+15. `ACC-QA-15` `[Checkable Now in UI Preview]` — Discount rules edit persists to `discount_rules` and survives a new session.
+
+### Negative / invalid inputs
+16. `ACC-QA-16` `[Checkable Now in UI Preview]` — Activity charge with no name → "Enter an activity name and valid PKR amount." with `.invalid` marks (regression lock `BUG-051`, fixed).
+17. `ACC-QA-17` `[Checkable Now in UI Preview]` — Partial payment with an empty amount → "Enter an amount greater than zero."; drawer stays open.
+18. `ACC-QA-18` `[Checkable Now in UI Preview]` — Fee structure with a negative amount → "Enter valid amounts (0 or more)."
+19. `ACC-QA-19` `[Checkable Now in UI Preview]` — Custom/Reference discount without a reason must be rejected (design `requireReasonForCustomAndRef`).
+20. `ACC-QA-20` `[Checkable Now in UI Preview]` — Bulk generation with no grade selected must be rejected.
+
+### Empty & error states
+21. `ACC-QA-21` `[Checkable Now in UI Preview]` — Class sheet with no unpaid fee rows hides the Remind action.
+22. `ACC-QA-22` `[Checkable Now in UI Preview]` — Defaulters/Collections empty branches render the design empty text.
+
+### Boundary & overflow
+23. `ACC-QA-23` `[Checkable Now in UI Preview]` — 1280×800, 768×1024, 375×812: `0px` horizontal overflow on all 7 routes; no card/toolbar/table overflow; bottom nav present.
+24. `ACC-QA-24` `[Checkable Now in UI Preview]` — Seeded record volume stays small (5 challans / 5 students / 4 grades).
+
+### Role permission boundaries
+25. `ACC-QA-25` `[Checkable Now in UI Preview]` — Parent, Teacher and Super Admin on `/api/accountant/challans` → 403.
+26. `ACC-QA-26` `[Checkable Now in UI Preview]` — School Admin and Executive read the accountant API by route design (200, school/campus scoped).
+27. `ACC-QA-27` `[Checkable Now in UI Preview]` — No session → 401.
+28. `ACC-QA-28` `[Checkable Now in UI Preview]` — Payment against an unknown/foreign challan → 404 "Fee challan not found in your campus."
+
+### Cross-campus isolation
+29. `ACC-QA-29` `[Check Later on Full Backend/RLS/Server Guards]` — RLS read/write with a foreign campus JWT for fees, challans, payments and activities.
+
+### Read-only lockout
+30. `ACC-QA-30` `[Checkable Now in UI Preview]` — Locked school: `body.is-locked`, read-only banner, Record payment blocked with "Action blocked — read-only lockout".
+31. `ACC-QA-31` `[Check Later on Full Backend/RLS/Server Guards]` — Locked school: raw `POST /api/accountant/payments` rejected by `requireWritable`.
+
+### Feature toggles
+32. `ACC-QA-32` `[Checkable Now in UI Preview]` — Fees module OFF hides the fees pages from the accountant sidebar (side note lists them).
+33. `ACC-QA-33` `[Checkable Now in UI Preview]` — **FAIL (`BUG-049`)**: with Fees OFF, `/accountant/challans` still renders the full module (no route gate like the School Admin guard).
+34. `ACC-QA-34` `[Check Later on Full Backend/RLS/Server Guards]` — A disabled `fees` module must also reject fee write APIs server-side.
+
+### Delivery honesty
+35. `ACC-QA-35` `[Checkable Now in UI Preview]` — **FAIL (`BUG-050`)**: the reminder toast says guardians "were sent WhatsApp and email", but no `notification_logs` row is written and nothing is sent.
+
+### Regression locks
+36. `ACC-QA-36` `[Checkable Now in UI Preview]` — **Regression Lock (`BUG-051`, fixed):** Activity/Gene­rate fields use the design required marker (`req`) and empty submits mark `.invalid` fields.
+
+
+---
+
+## Module QA Matrix — School Admin Module (2026-12-14 Full Coverage, All 15 Surfaces)
+- **Routes Audited (`15`):** `/admin`, `/admin/setup`, `/admin/students`, `/admin/siblings`, `/admin/attendance`, `/admin/online`, `/admin/test-schedule`, `/admin/test-reports`, `/admin/exams`, `/admin/ptm`, `/admin/reports`, `/admin/expenses`, `/admin/complaints`, `/admin/guides`, `/admin/settings`.
+- **Automated Suite:** `web/scripts/qa-knowledge/supabase-admin-full-qa.cjs` (mirrors `supabase-sa-full-qa.cjs`).
+- **Total QA Cases (`32`):** `22` `[Checkable Now in UI Preview + Live Backend]` · `10` `[Backend/RLS/Security Guards]`.
+
+### Positive Flows & DB Persistence
+1. `ADM-FULL-01` `[Checkable Now in UI Preview + Live Backend]` — Real Supabase login (`admin.c1@beacons.edu` at `/beacons/login`) routes to `/admin`; all 15 `/admin/*` routes render an `<h1>` with zero console/page/5xx errors.
+2. `ADM-FULL-02` `[Checkable Now in UI Preview + Live Backend]` — Overview displays at most 4 upcoming events.
+3. `ADM-FULL-03` `[Checkable Now in UI Preview + Live Backend]` — School Setup: updating Campus Profile / Branding (`PATCH /api/admin/branding`) persists in `schools` and `platform_settings` (`campus_profile:<schoolId>:<campusId>`) and survives reload.
+4. `ADM-FULL-04` `[Checkable Now in UI Preview + Live Backend]` — School Setup: adding/removing a subject (`PUT /api/admin/subjects`) persists in `platform_settings` (`subjects:<schoolId>:<campusId>`) and syncs to Staff & Teacher dropdowns.
+5. `ADM-FULL-05` `[Checkable Now in UI Preview + Live Backend]` — School Setup: creating a Class & Section persists in `classes_sections`; deleting opens the centered `No / Yes, Delete` `ConfirmPopup` and removes the row via `DELETE /api/admin/classes`.
+6. `ADM-FULL-06` `[Checkable Now in UI Preview + Live Backend]` — School Setup: Discount Rules & Late Fine (`PATCH /api/admin/discount-rules`) persist in `discount_rules` and survive reload.
+7. `ADM-FULL-07` `[Checkable Now in UI Preview + Live Backend]` — School Setup Staff: Add Staff shows hardcoded email credentials notice (no checkbox) and Teacher Class + Subject dropdowns (`Add Class & Subject`); Edit Staff Save button enables immediately when editing.
+8. `ADM-FULL-08` `[Checkable Now in UI Preview + Live Backend]` — Students & Admissions: table displays `Concession` column header, full admission date (`DD Mon YYYY`) in Student Profile drawer and CSV exports, and admitting a student persists to `students` with `school_id`, `campus_id`, and `class_id`.
+9. `ADM-FULL-09` `[Checkable Now in UI Preview + Live Backend]` — Students & Admissions: Bulk Import CSV modal opens cleanly without errors.
+10. `ADM-FULL-10` `[Checkable Now in UI Preview + Live Backend]` — Attendance: switching to **Monthly Track** on Students renders monthly totals (`Days Marked`, `Present`, `Late`, `Leave`, `Absent`, `Attendance %`, `Export Monthly CSV`); on Staff renders Payroll summary (`Payable Days = P + L + Lv`, `Export Payroll CSV`).
+11. `ADM-FULL-11` `[Checkable Now in UI Preview + Live Backend]` — Test Schedule: scheduling a future test persists in `tests`; opening a scheduled test form does **not** auto-open the Class dropdown.
+12. `ADM-FULL-12` `[Checkable Now in UI Preview + Live Backend]` — PTM: scheduling a future PTM persists via `PUT /api/admin/ptms`.
+13. `ADM-FULL-13` `[Checkable Now in UI Preview + Live Backend]` — Exams & Result Cards (`/admin/exams`): displays Student Results with class rankings, opens Student Result Card drawer (`View Card` → `Print Result Card`), supports checkbox/filtered **Bulk Print Cards** (1 student per A4 page), and **Exam Progress** tab with per-class **Print Class (N)** and CSV export.
+14. `ADM-FULL-14` `[Checkable Now in UI Preview + Live Backend]` — School Reports (`/admin/reports`): renders clean 4-card KPI strip + tabbed workspace (`Fees & Defaulters`, `Attendance`, `Expenses & Assets`, `Complaints`) with live monthly attendance and real campus asset valuation.
+15. `ADM-FULL-15` `[Checkable Now in UI Preview + Live Backend]` — Expenses, Assets & Complaints: creating an OpEx expense, creating a CapEx asset, and replying to a complaint all persist in Supabase and survive reload.
+16. `ADM-FULL-16` `[Checkable Now in UI Preview + Live Backend]` — Account Settings (`/admin/settings`): renders personal profile form and `Change Password` card.
+
+### Negative Inputs & Date / Form Guards
+17. `ADM-FULL-17` `[Backend/RLS/Security Guards]` — `POST /api/admin/students` with empty `full_name` returns `400`.
+18. `ADM-FULL-18` `[Checkable Now in UI Preview + Live Backend]` — Past dates are disabled (`min >= today` via `minTodayIso`) and rejected on submit in Test Schedule, PTM Schedule (Upcoming), Calendar Events, Online Classes, Homework Due Dates, and Challan Due Dates across all roles.
+19. `ADM-FULL-19` `[Backend/RLS/Security Guards]` — `PUT /api/admin/ptms` rejects or strips `javascript:` / non-HTTP(S) meeting URLs.
+
+### UI Standards, Global Pagination & Responsiveness
+20. `ADM-FULL-20` `[Checkable Now in UI Preview + Live Backend]` — Global 20-records-per-page pagination (`TablePagination.tsx`, `DEFAULT_PAGE_SIZE = 20`) applies automatically to every table with >20 rows across all 6 roles; changing `DEFAULT_PAGE_SIZE` updates all tables from one file.
+21. `ADM-FULL-21` `[Checkable Now in UI Preview + Live Backend]` — `SearchSelect` uses a single inline combobox (no separate inner search field inside `.ss-menu`) and never auto-opens on programmatic `onFocus`.
+22. `ADM-FULL-22` `[Checkable Now in UI Preview + Live Backend]` — Online Classes `Select Date` `CalendarFilter` portals to `document.body` (`z-index >= 9999`) within viewport bounds with zero clipping/overlap.
+23. `ADM-FULL-23` `[Checkable Now in UI Preview + Live Backend]` — Sibling Link drawer search input maintains `>= 30px` left padding so the search icon never overlaps placeholder/input text; all search placeholders stay concise.
+24. `ADM-FULL-24` `[Checkable Now in UI Preview + Live Backend]` — Full-height left sidebar on desktop (`1440px`), visible `.bnav` on mobile (`390px`), and `0px` horizontal overflow (`scrollWidth <= innerWidth + 2`) across all 15 admin routes on desktop and key routes on mobile.
+
+### Security, Role Boundaries & Cross-Campus Isolation
+25. `ADM-FULL-25` `[Backend/RLS/Security Guards]` — Unauthenticated requests to all 20 `/api/admin/*` endpoints (`GET/POST/PATCH/PUT/DELETE`) return `401`.
+26. `ADM-FULL-26` `[Backend/RLS/Security Guards]` — Non-admin role (Teacher) receives `403` on admin-only APIs (`/api/admin/staff-attendance`, `/api/admin/branding`, `/api/admin/subjects`, `/api/admin/classes`, `/api/admin/discount-rules`) and is redirected away from `/admin/setup` to `/teacher`.
+27. `ADM-FULL-27` `[Backend/RLS/Security Guards]` — School Admin visiting `/super-admin/schools` redirects back to `/admin`, and calling `/api/super-admin/schools` returns `403`.
+28. `ADM-FULL-28` `[Backend/RLS/Security Guards]` — Cross-campus IDOR protection: Campus 1 Admin attempting `DELETE /api/admin/classes` on a Campus 2 class returns `403`/`404`.
+29. `ADM-FULL-29` `[Backend/RLS/Security Guards]` — **Last-Active-Admin Lock**: server rejects (`400`/`409`) deactivating or deleting the last active School Admin of a campus via `/api/executive/staff`.
+30. `ADM-FULL-30` `[Backend/RLS/Security Guards]` — Monthly attendance (`GET /api/admin/staff-attendance?month=YYYY-MM`, `GET /api/teacher/attendance?month=YYYY-MM`) and exam marks (`GET /api/teacher/exam-marks`) enforce campus scope and return `200`.
+
+### Telemetry & Regression Locks
+31. `ADM-FULL-31` `[Checkable Now in UI Preview + Live Backend]` — Zero `pageerror`, `console.error`, or `5xx` API responses across the entire School Admin E2E run.
+32. `ADM-FULL-32` `[Backend/RLS/Security Guards]` — Synthetic test records (student, class, subject, test, PTM, expense, asset, rules, branding, complaint reply) are cleanly restored/deleted before and after every QA run.

@@ -9,14 +9,16 @@
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { BillingState, Campus, EnabledRoles, FeatureKey, PlanTier, School } from "@/lib/types/domain";
+import type { BillingState, Campus, EnabledRoles, FeatureKey, LockoutMode, PlanTier, School } from "@/lib/types/domain";
 import { FEATURE_CATALOG, useSuperAdmin } from "@/lib/services/superAdminStore";
 import { MOCK_SCHOOLS } from "@/lib/services/mockData";
 import { DEMO_TODAY } from "@/lib/services/authService";
 import { useToast } from "@/components/ui/ToastProvider";
 import { downloadCSV } from "@/lib/utils/format";
+import { compressImageFile } from "@/lib/utils/imageCompression";
 import { Icon } from "@/components/design/Icon";
-import { Badge, DesignDrawer, DesignModal, Field, PageHead, PlanBadge, FormError } from "@/components/design/kit";
+import { Badge, DesignDrawer, DesignModal, Field, PageHead, PlanBadge, FormError, ModalAsDrawerContext } from "@/components/design/kit";
+import { ConfirmPopup } from "@/components/design/ConfirmPopup";
 import { AddSchoolDrawer, COUNTRIES, PLAN_LOCK, RolesSection, Segx, SlugField } from "@/components/super-admin/AddSchoolDrawer";
 import { MOD_AFF, MOD_IC, affRoles } from "@/components/design/modIcons";
 import { DEMO_CREST_SVG, avatarTone, initials } from "@/lib/design/markup";
@@ -74,6 +76,14 @@ function campusCode(c: Campus, i: number) {
 type Dr = { id: string; tab: "billing" | "modules" | "campuses"; mode: "view" | "edit" };
 
 function SchoolCrestCell({ x }: { x: School }) {
+  if (x.logoUrl) {
+    return (
+      <span className="crest-logo" style={{ padding: 2 }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={x.logoUrl} alt={x.name} className="school-logo-img" />
+      </span>
+    );
+  }
   if (x.id === DEMO_ID) return <span className="crest-logo" dangerouslySetInnerHTML={{ __html: DEMO_CREST_SVG }} />;
   const ini = initials(x.name);
   return (
@@ -85,7 +95,7 @@ function SchoolCrestCell({ x }: { x: School }) {
 
 export function SchoolsBillingView() {
   const router = useRouter();
-  const { schools, plans, billingRules, deletedSchools, editSchool, saveCampus, softDeleteSchool, restoreSchool, toggleSchoolFeature } =
+  const { schools, plans, billingRules, deletedSchools, editSchool, saveCampus, deleteCampus, softDeleteSchool, restoreSchool, toggleSchoolFeature } =
     useSuperAdmin();
   const { toast } = useToast();
 
@@ -114,20 +124,52 @@ export function SchoolsBillingView() {
   // ---------- drawers / modals ----------
   const [dr, setDr] = useState<Dr | null>(null);
   const [flashId, setFlashId] = useState<string | null>(null);
+  const [highlightId, setHighlightId] = useState<string | null>(null);
   useEffect(() => {
     if (!flashId) return;
     const t = setTimeout(() => setFlashId(null), 1900);
     return () => clearTimeout(t);
   }, [flashId]);
+  useEffect(() => {
+    if (!highlightId) return;
+    const scrollT = setTimeout(() => {
+      document
+        .querySelector<HTMLTableRowElement>(`tr[data-school-id="${CSS.escape(highlightId)}"]`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 120);
+    const clearT = setTimeout(() => setHighlightId(null), 6000);
+    return () => {
+      clearTimeout(scrollT);
+      clearTimeout(clearT);
+    };
+  }, [highlightId]);
   const [addOpen, setAddOpen] = useState(false);
   const [delId, setDelId] = useState<string | null>(null);
+  const [delCampusAsk, setDelCampusAsk] = useState<{ sid: string; cid: string; name: string } | null>(null);
   const [statusAsk, setStatusAsk] = useState<{ id: string; v: BillingState } | null>(null);
+  const [editStatusConfirm, setEditStatusConfirm] = useState<null | (() => void)>(null);
+  const [statusLockMode, setStatusLockMode] = useState<LockoutMode>("blur");
+  const [statusNote, setStatusNote] = useState("");
+  const [statusNotify, setStatusNotify] = useState(true);
   const [campusForm, setCampusForm] = useState<{ sid: string; cid: string | null } | null>(null);
+  const openStatusAsk = (x: School, v: BillingState) => {
+    setStatusLockMode(x.lockoutMode || billingRules.defaultLockoutMode || "blur");
+    setStatusNote("");
+    setStatusNotify(true);
+    setStatusAsk({ id: x.id, v });
+  };
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
     if (p.get("new") === "1") openAdd();
-    const openId = p.get("open"), editId = p.get("edit");
+    const openId = p.get("open"), editId = p.get("edit"), hlId = p.get("highlight");
+    if (hlId) {
+      setSaQ("");
+      setSaFilter("all");
+      setSaPlan("all");
+      setSaCampType("all");
+      setHighlightId(hlId);
+    }
     if (openId) {
       setDr({ id: openId, tab: "billing", mode: "view" });
       setFlashId(openId);
@@ -168,8 +210,8 @@ export function SchoolsBillingView() {
 
   const exportCsv = () => {
     downloadCSV("schools.csv", [
-      ["ID", "School", "City", "Country", "Plan", "Students", "Admin email", "Next invoice", "Status", "Modules on"],
-      ...S.map((x) => [x.id, x.name, x.city, x.country, x.plan, studentsOf(x), x.principalEmail, nextBill(), x.status, modCount(x)]),
+      ["ID", "School", "City", "Country", "Address", "Plan", "Students", "Admin email", "Joining date", "Next invoice", "Status", "Modules on"],
+      ...S.map((x) => [x.id, x.name, x.city, x.country, x.address || "", x.plan, studentsOf(x), x.principalEmail, x.createdAt || "", nextBill(), x.status, modCount(x)]),
     ]);
     toast("Report exported", "ok", `schools.csv · ${S.length} row${S.length === 1 ? "" : "s"}`);
   };
@@ -183,8 +225,8 @@ export function SchoolsBillingView() {
   const slugCheck = (v: string, id: string | null) => {
     v = String(v || "").trim();
     if (!v) return "Choose a subdomain for the school portal.";
-    if (!/^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])$/.test(v))
-      return "Subdomains use 3–30 lowercase letters, numbers or hyphens, and can’t start or end with a hyphen.";
+    if (!/^[a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9])$/.test(v))
+      return "Subdomains use 3–48 lowercase letters, numbers or hyphens, and can’t start or end with a hyphen.";
     if (["admin", "www", "app", "api", "mail", "help", "status", "login"].includes(v))
       return `“${v}” is reserved by Ilmchain — choose another subdomain.`;
     if (S.some((s) => s.id !== id && s.slug === v) || deletedSchools.some((d) => d.school.slug === v))
@@ -198,8 +240,12 @@ export function SchoolsBillingView() {
     slug: string;
     city: string;
     country: string;
+    address: string;
+    logoUrl: string;
     admin: string;
     plan: PlanTier;
+    status: BillingState;
+    lockoutMode: LockoutMode;
     students: number;
     method: string;
     roles: EnabledRoles;
@@ -211,8 +257,12 @@ export function SchoolsBillingView() {
     slug: x.slug,
     city: x.city,
     country: x.country,
+    address: x.address || "",
+    logoUrl: x.logoUrl || "",
     admin: x.principalEmail,
     plan: x.plan,
+    status: x.status,
+    lockoutMode: x.lockoutMode || "blur",
     students: studentsOf(x),
     method: x.paymentMethod || "",
     roles: { ...x.enabledRoles },
@@ -226,8 +276,12 @@ export function SchoolsBillingView() {
       slug: "Subdomain",
       city: "City",
       country: "Country",
+      address: "Address",
+      logoUrl: "School logo",
       admin: "Admin email",
       plan: "Plan",
+      status: "Billing status",
+      lockoutMode: "Lockout mode",
       students: "Students",
       method: "Payment method",
     };
@@ -237,6 +291,18 @@ export function SchoolsBillingView() {
     if (src.roles.group !== ef.roles.group || src.roles.accountant !== ef.roles.accountant || src.roles.parent !== ef.roles.parent)
       ch.push("Enabled roles");
     return ch;
+  };
+  const onEditLogoPick = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const r = await compressImageFile(file, "school-logo");
+      setEf((cur) => (cur ? { ...cur, logoUrl: r.dataUrl } : cur));
+      setEditTouched(true);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Could not read that logo image.", "error");
+    }
   };
   const [discardAsk, setDiscardAsk] = useState<null | (() => void)>(null);
   const openEdit = (id: string) => {
@@ -273,51 +339,60 @@ export function SchoolsBillingView() {
       toast("No changes to save", "info", "Change a field first — Save becomes active as soon as something is different.");
       return;
     }
-    const features = { ...x.features, students: ef.roles.parent };
-    const off = PLAN_LOCK[ef.plan].filter((k) => features[k]);
-    off.forEach((k) => (features[k] = false));
-    editSchool(x.id, {
-      name: ef.name.trim(),
-      slug: ef.slug.trim(),
-      city: ef.city.trim(),
-      country: ef.country,
-      principalEmail: ef.admin.trim(),
-      plan: ef.plan,
-      monthlyFeePKR: priceOf(ef.plan),
-      studentLimit: capOf(ef.plan),
-      studentsCount: Math.round(+ef.students),
-      paymentMethod: ef.method,
-      enabledRoles: { ...ef.roles, admin: true, teacher: true },
-      features,
-      activityLog: log(x, `Details updated · ${ch.map((c) => c.toLowerCase()).join(", ")}`),
-    });
-    if (off.length)
-      setTimeout(
-        () =>
-          toast(
-            `${off.length} module${off.length > 1 ? "s" : ""} switched off`,
-            "warn",
-            `${off.map((k) => FEATURE_CATALOG.find((m) => m.key === k)?.name).join(", ")} ${off.length > 1 ? "are" : "is"} not included in the ${ef.plan} plan.`
-          ),
-        400
-      );
-    setDr({ id: x.id, tab: dr?.tab ?? "billing", mode: "view" });
-    toast("School details saved", "ok", `${ef.name.trim()} · ${ch.join(" · ")}`);
+    const applyEditSave = () => {
+      const features = { ...x.features, students: ef.roles.parent };
+      const off = PLAN_LOCK[ef.plan].filter((k) => features[k]);
+      off.forEach((k) => (features[k] = false));
+      editSchool(x.id, {
+        name: ef.name.trim(),
+        slug: ef.slug.trim(),
+        city: ef.city.trim(),
+        country: ef.country,
+        address: ef.address.trim() || undefined,
+        logoUrl: ef.logoUrl || undefined,
+        principalEmail: ef.admin.trim(),
+        plan: ef.plan,
+        status: ef.status,
+        lockoutMode: ef.lockoutMode,
+        monthlyFeePKR: priceOf(ef.plan),
+        studentLimit: capOf(ef.plan),
+        studentsCount: Math.round(+ef.students),
+        paymentMethod: ef.method,
+        enabledRoles: { ...ef.roles, admin: true, teacher: true },
+        features,
+        activityLog: log(x, `Details updated · ${ch.map((c) => c.toLowerCase()).join(", ")}`),
+      });
+      if (off.length)
+        setTimeout(
+          () =>
+            toast(
+              `${off.length} module${off.length > 1 ? "s" : ""} switched off`,
+              "warn",
+              `${off.map((k) => FEATURE_CATALOG.find((m) => m.key === k)?.name).join(", ")} ${off.length > 1 ? "are" : "is"} not included in the ${ef.plan} plan.`
+            ),
+          400
+        );
+      setDr({ id: x.id, tab: dr?.tab ?? "billing", mode: "view" });
+      toast("School details saved", "ok", `${ef.name.trim()} · ${ch.join(" · ")}`);
+    };
+    if (ef.status !== x.status) {
+      setEditStatusConfirm(() => applyEditSave);
+      return;
+    }
+    applyEditSave();
   };
 
   // ---------- delete ----------
   const delSchool = delId ? S.find((s) => s.id === delId) ?? null : null;
   const [delReason, setDelReason] = useState("Contract ended");
-  const [delConfirm, setDelConfirm] = useState("");
   const openDelete = (id: string) => {
     if (id === DEMO_ID) return;
     setDelId(id);
     setDelReason("Contract ended");
-    setDelConfirm("");
   };
   const submitDelete = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!delSchool || delConfirm.trim() !== delSchool.name) return;
+    if (!delSchool) return;
     softDeleteSchool(delSchool.id, delReason);
     setDelId(null);
     setDr(null);
@@ -331,6 +406,20 @@ export function SchoolsBillingView() {
       },
     });
   };
+  const confirmDeleteCampus = () => {
+    if (!delCampusAsk) return;
+    const x = S.find((s) => s.id === delCampusAsk.sid);
+    if (!x || x.campuses.length <= 1) {
+      setDelCampusAsk(null);
+      return;
+    }
+    deleteCampus(x.id, delCampusAsk.cid);
+    editSchool(x.id, {
+      activityLog: log(x, `Campus deleted · ${delCampusAsk.name}`),
+    });
+    toast(`Campus deleted`, "ok", `${delCampusAsk.name} removed from ${x.name}.`);
+    setDelCampusAsk(null);
+  };
 
   // ---------- status ----------
   const confirmStatus = () => {
@@ -338,7 +427,16 @@ export function SchoolsBillingView() {
     const x = S.find((s) => s.id === statusAsk.id);
     if (!x) return;
     const prev = x.status, st = statusAsk.v;
-    editSchool(x.id, { status: st, activityLog: log(x, `Billing status changed: ${STATUS_LABEL[prev]} → ${STATUS_LABEL[st]}`) });
+    const noteClean = statusNote.trim();
+    const patch: Partial<School> = {
+      status: st,
+      ...(st === "Locked" ? { lockoutMode: statusLockMode } : {}),
+      activityLog: log(
+        x,
+        `Billing status changed: ${STATUS_LABEL[prev]} → ${STATUS_LABEL[st]}${noteClean ? ` · ${noteClean}` : ""}`
+      ),
+    };
+    editSchool(x.id, patch, { statusNote: noteClean || undefined, notifyPrincipal: statusNotify });
     const bi = billInfo(x);
     const T: Record<string, [string, "ok" | "warn" | "locked", string]> = {
       Active: ["Access restored", "ok", `${x.name} is Active again with full access to every enabled module.`],
@@ -347,7 +445,13 @@ export function SchoolsBillingView() {
         "warn",
         `${x.name} keeps full access with a payment warning banner${bi.lockOn && B.autoLock ? ` until ${fdate(addDays(bi.lockOn, -1))}` : ""}.`,
       ],
-      Locked: ["Read-only lockout applied", "locked", `${x.name} can view records but can’t create or edit anything until billing is restored.`],
+      Locked: [
+        statusLockMode === "blur" ? "Read-only lockout applied" : "Force sign-out lockout applied",
+        "locked",
+        statusLockMode === "blur"
+          ? `${x.name} can view records but can’t create or edit anything until billing is restored.`
+          : `All users at ${x.name} are signed out and blocked until billing is restored.`,
+      ],
       Trial: ["Trial started", "ok", `${x.name} is on a 15-day trial.`],
     };
     const t = T[st];
@@ -355,7 +459,7 @@ export function SchoolsBillingView() {
       label: "Undo",
       icon: "undo",
       onClick: () => {
-        editSchool(x.id, { status: prev });
+        editSchool(x.id, { status: prev }, { notifyPrincipal: statusNotify });
         toast("Change undone", "info", `${x.name} is ${STATUS_LABEL[prev]} again.`);
       },
     });
@@ -495,8 +599,10 @@ export function SchoolsBillingView() {
     return (
       <tr
         key={x.id}
-        className={`clickable ${locked ? "tr-locked" : ""} ${flashId === x.id ? "tr-flash" : ""}`}
+        data-school-id={x.id}
+        className={`clickable ${locked ? "tr-locked" : ""} ${flashId === x.id ? "tr-flash" : ""} ${highlightId === x.id ? "tr-highlight" : ""}`}
         onClick={(e) => {
+          if (highlightId === x.id) setHighlightId(null);
           if ((e.target as Element).closest("button, a, input, select")) return;
           setDr({ id: x.id, tab: "billing", mode: "view" });
         }}
@@ -533,6 +639,9 @@ export function SchoolsBillingView() {
         <td className="nw" data-label="Campuses">
           <span className="num strong">{x.campuses.length}</span>
           <span className="cell-sub">{x.campuses.length > 1 ? "Multi-campus" : "Single campus"}</span>
+        </td>
+        <td className="nw sc-join" data-label="Joining Date">
+          {x.createdAt ? fdate(x.createdAt) : "—"}
         </td>
         <td className="nw" data-label="Next Invoice">
           <span className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
@@ -646,7 +755,7 @@ export function SchoolsBillingView() {
             ])}
             cur={x.status}
             onPick={(v) => {
-              if (v !== x.status) setStatusAsk({ id: x.id, v: v as BillingState });
+              if (v !== x.status) openStatusAsk(x, v as BillingState);
             }}
           />
           <p className="sm muted mt-s">{help[x.status]}</p>
@@ -656,7 +765,7 @@ export function SchoolsBillingView() {
               <span>
                 Billing rules recommend <strong>{STATUS_LABEL[b.rec]}</strong>.
               </span>
-              <button className="btn-link" onClick={() => setStatusAsk({ id: x.id, v: b.rec })}>
+              <button className="btn-link" onClick={() => openStatusAsk(x, b.rec)}>
                 Apply
               </button>
             </div>
@@ -710,6 +819,20 @@ export function SchoolsBillingView() {
               <Icon name="card" size={14} />
               {x.paymentMethod || "—"}
             </dd>
+            <dt>Joining date</dt>
+            <dd className="row" style={{ gap: 7 }}>
+              <Icon name="calendar" size={14} />
+              {x.createdAt ? fdate(x.createdAt) : "—"}
+            </dd>
+            {x.address ? (
+              <>
+                <dt>Address</dt>
+                <dd className="row" style={{ gap: 7 }}>
+                  <Icon name="pin" size={14} />
+                  {x.address}
+                </dd>
+              </>
+            ) : null}
             <dt>Admin contact</dt>
             <dd className="row" style={{ gap: 7 }}>
               <Icon name="mail" size={14} />
@@ -886,10 +1009,21 @@ export function SchoolsBillingView() {
                     {campusModCount(x, c)}/{campusMods} Modules
                   </span>
                 </div>
-                <button className="btn btn-sm" onClick={() => openCampus(x.id, c.id)}>
-                  <Icon name="edit" size={13} />
-                  Edit
-                </button>
+                <div className="row" style={{ gap: 6 }}>
+                  <button className="btn btn-sm" onClick={() => openCampus(x.id, c.id)}>
+                    <Icon name="edit" size={13} />
+                    Edit
+                  </button>
+                  <button
+                    className={`icon-btn danger${x.campuses.length <= 1 ? " is-disabled" : ""}`}
+                    disabled={x.campuses.length <= 1}
+                    title={x.campuses.length <= 1 ? "A school must keep at least one campus" : `Delete ${c.name}`}
+                    aria-label={`Delete ${c.name}`}
+                    onClick={() => setDelCampusAsk({ sid: x.id, cid: c.id, name: c.name })}
+                  >
+                    <Icon name="trash" size={14} />
+                  </button>
+                </div>
               </div>
             </div>
           ))}
@@ -922,9 +1056,7 @@ export function SchoolsBillingView() {
       return {
         titleNode: (
           <span className="row" style={{ gap: 12, flexWrap: "nowrap" }}>
-            <span className="crest" data-tone={avatarTone(eIni)}>
-              {eIni}
-            </span>
+            <SchoolCrestCell x={x} />
             <span>Edit school</span>
           </span>
         ),
@@ -951,6 +1083,59 @@ export function SchoolsBillingView() {
                   ))}
                 </select>
               </Field>
+              <Field label="School Address" cls="span2" ic="pin">
+                <input
+                  type="text"
+                  name="address"
+                  placeholder="e.g. Plot 14, DHA Phase 6, Karachi"
+                  value={ef.address}
+                  onChange={(e) => setEf({ ...ef, address: e.target.value })}
+                />
+              </Field>
+              <div className="field span2">
+                <span className="lbl">School Logo</span>
+                <div className="row" style={{ gap: 12, alignItems: "center" }}>
+                  <span
+                    className="crest"
+                    style={{
+                      width: 44,
+                      height: 44,
+                      overflow: "hidden",
+                      flexShrink: 0,
+                      padding: ef.logoUrl ? 3 : undefined,
+                      background: ef.logoUrl ? "var(--surface)" : undefined,
+                      border: ef.logoUrl ? "1px solid var(--border)" : undefined,
+                    }}
+                  >
+                    {ef.logoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={ef.logoUrl} alt={ef.name} className="school-logo-img" />
+                    ) : (
+                      initials(ef.name || x.name)
+                    )}
+                  </span>
+                  <div className="row" style={{ gap: 8 }}>
+                    <label className="btn btn-sm" style={{ cursor: "pointer" }}>
+                      <Icon name="upload" size={13} />
+                      {ef.logoUrl ? "Change Logo" : "Upload Logo"}
+                      <input type="file" name="logo" accept="image/*" hidden onChange={onEditLogoPick} />
+                    </label>
+                    {ef.logoUrl ? (
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        onClick={() => {
+                          setEf({ ...ef, logoUrl: "" });
+                          setEditTouched(true);
+                        }}
+                      >
+                        <Icon name="x" size={13} />
+                        Remove
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
               <Field
                 label="Admin email"
                 req
@@ -983,6 +1168,56 @@ export function SchoolsBillingView() {
                   ))}
                 </div>
                 <span className="hint">A new price applies from the next invoice on {fdate(nextBill())}.</span>
+              </div>
+              <div className="field span2" id="status-field">
+                <span className="lbl">Billing Status</span>
+                <div className="plan-pick">
+                  {(
+                    [
+                      ["Trial", "15-Day Trial", "clock", "Full access during 15-day evaluation period."],
+                      ["Active", "Active", "check-circle", "Full access to all enabled modules."],
+                      ["Grace", "Grace Period", "alert", `Full access with renewal warning for ${B.grace} days.`],
+                      ["Locked", "Read-Only Lockout", "lock", "Access restricted until payment is restored."],
+                    ] as Array<[BillingState, string, string, string]>
+                  ).map(([stKey, stTitle, stIc, stDesc]) => (
+                    <button
+                      key={stKey}
+                      type="button"
+                      className={`rcard ${ef.status === stKey ? "on" : ""}`}
+                      onClick={() => {
+                        setEf({ ...ef, status: stKey });
+                        setEditTouched(true);
+                      }}
+                    >
+                      <span className="rdot" />
+                      <span>
+                        <b style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                          <Icon name={stIc} size={13} />
+                          {stTitle}
+                        </b>
+                        <span className="rc-d">{stDesc}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                {ef.status === "Locked" ? (
+                  <div className="mt-s">
+                    <span className="lbl" style={{ marginBottom: 6, display: "block" }}>
+                      Lockout Behaviour
+                    </span>
+                    <Segx
+                      opts={[
+                        ["blur", <><Icon name="eye" size={13} />Blur / Read-Only</>],
+                        ["force_signout", <><Icon name="lock" size={13} />Force Sign-Out</>],
+                      ]}
+                      cur={ef.lockoutMode}
+                      onPick={(v) => {
+                        setEf({ ...ef, lockoutMode: v as LockoutMode });
+                        setEditTouched(true);
+                      }}
+                    />
+                  </div>
+                ) : null}
               </div>
               <Field label="Students" req ic="users">
                 <input
@@ -1042,9 +1277,7 @@ export function SchoolsBillingView() {
     return {
       titleNode: (
         <span className="row" style={{ gap: 12, flexWrap: "nowrap" }}>
-          <span className="crest" data-tone={avatarTone(vIni)}>
-            {vIni}
-          </span>
+          <SchoolCrestCell x={x} />
           <span>{x.name}</span>
           <Badge kind={STATUS_TONE[x.status]}>{STATUS_LABEL[x.status]}</Badge>
         </span>
@@ -1200,6 +1433,7 @@ export function SchoolsBillingView() {
                 <th>Plan</th>
                 <th>Students</th>
                 <th>Campuses</th>
+                <th>Joining Date</th>
                 <th>Next Invoice</th>
                 <th>Status</th>
                 <th className="r">Modules · Actions</th>
@@ -1210,7 +1444,7 @@ export function SchoolsBillingView() {
                 list.map(row)
               ) : (
                 <tr>
-                  <td colSpan={7}>
+                  <td colSpan={8}>
                     <div className="empty-row">No schools match this search or filter.</div>
                   </td>
                 </tr>
@@ -1243,124 +1477,163 @@ export function SchoolsBillingView() {
         onView={(id) => setDr({ id, tab: "billing", mode: "view" })}
       />
 
-      {/* Delete school */}
-      <DesignModal
-        open={Boolean(delSchool)}
-        onClose={() => setDelId(null)}
-        title="Delete school"
-        sub={delSchool ? `${delSchool.name} · ${delSchool.city}, ${delSchool.country}` : undefined}
-        width={520}
-        foot={
-          <>
-            <button className="btn" onClick={() => setDelId(null)}>
-              <Icon name="x" size={15} />
-              Cancel
-            </button>
-            <button
-              className="btn btn-danger"
-              type="submit"
-              form="del-school-form"
-              id="del-school-btn"
-              disabled={!delSchool || delConfirm.trim() !== delSchool.name}
-            >
-              <Icon name="trash" size={15} />
-              Delete school
-            </button>
-          </>
-        }
-      >
-        {delSchool ? (
-          <form id="del-school-form" onSubmit={submitDelete} noValidate>
-            <input type="hidden" name="id" value={delSchool.id} />
-            <div className="danger-box">
-              <Icon name="alert" size={18} />
-              <div>
-                <b>The school moves to Deleted Schools and loses access immediately.</b>
-                <ul className="danger-list">
-                  <li>{studentsOf(delSchool).toLocaleString("en-US")} student records, staff logins and parent accounts</li>
-                  <li>
-                    {delSchool.plan} subscription ({usd(priceOf(delSchool.plan))}/month) is cancelled; no further invoices
-                  </li>
-                  {(() => {
-                    const on = FEATURE_CATALOG.filter((m) => delSchool.features[m.key]).map((m) => m.name);
-                    return (
-                      <li>
-                        {on.length} enabled module{on.length === 1 ? "" : "s"}
-                        {on.length ? `: ${on.join(", ")}` : ""}
-                      </li>
-                    );
-                  })()}
-                  <li>Data is kept for 30 days and can be restored, then purged for good</li>
-                </ul>
+      {/* Delete school — centered Yes / No confirmation popup */}
+      <ModalAsDrawerContext.Provider value={false}>
+        {/* Delete school — compact Yes / No confirmation popup */}
+        <DesignModal
+          open={Boolean(delSchool)}
+          onClose={() => setDelId(null)}
+          title="Delete school?"
+          sub={delSchool ? delSchool.name : undefined}
+          width={420}
+          foot={
+            <>
+              <button type="button" className="btn" onClick={() => setDelId(null)}>
+                <Icon name="x" size={15} />
+                No
+              </button>
+              <button
+                className="btn btn-danger"
+                type="submit"
+                form="del-school-form"
+                id="del-school-btn"
+              >
+                <Icon name="trash" size={15} />
+                Yes, Delete
+              </button>
+            </>
+          }
+        >
+          {delSchool ? (
+            <form id="del-school-form" onSubmit={submitDelete} noValidate>
+              <input type="hidden" name="id" value={delSchool.id} />
+              <div className="danger-box">
+                <Icon name="alert" size={18} />
+                <div>
+                  <b>Are you sure you want to delete {delSchool.name}?</b>
+                  <p className="sm muted mt-s" style={{ marginBottom: 0 }}>
+                    It will move to Deleted Schools and can be restored within 30 days.
+                  </p>
+                </div>
               </div>
-            </div>
-            <div className="field mt">
-              <span className="lbl">Reason</span>
-              <select name="reason" value={delReason} onChange={(e) => setDelReason(e.target.value)}>
-                {[
-                  "Contract ended",
-                  "School closed",
-                  "Moved to another provider",
-                  "Duplicate tenant created by mistake",
-                  "Non-payment",
-                  "Other",
-                ].map((r) => (
-                  <option key={r} value={r}>
-                    {r}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="field mt">
-              <span className="lbl">
-                Type <strong style={{ color: "var(--text)" }}>{delSchool.name}</strong> to confirm
-              </span>
-              <input
-                type="text"
-                name="confirm"
-                autoComplete="off"
-                placeholder={delSchool.name}
-                value={delConfirm}
-                onChange={(e) => setDelConfirm(e.target.value)}
-                autoFocus
-              />
-            </div>
-            <p className="sm muted mt-s">Only want to pause access? Set the billing status to Read-Only Lockout instead.</p>
-            <div className="form-error mt-s" />
-          </form>
-        ) : null}
-      </DesignModal>
+              <div className="field mt">
+                <span className="lbl">Reason (optional)</span>
+                <select name="reason" value={delReason} onChange={(e) => setDelReason(e.target.value)}>
+                  {[
+                    "Contract ended",
+                    "School closed",
+                    "Moved to another provider",
+                    "Duplicate tenant created by mistake",
+                    "Non-payment",
+                    "Other",
+                  ].map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </form>
+          ) : null}
+        </DesignModal>
 
-      {/* Status change confirm */}
-      <DesignModal
-        open={Boolean(statusSchool)}
-        onClose={() => setStatusAsk(null)}
-        title={statusAsk ? `Change Status To ${STATUS_LABEL[statusAsk.v]}?` : ""}
-        sub={statusSchool ? `${statusSchool.name} · currently ${STATUS_LABEL[statusSchool.status]}` : undefined}
-        width={480}
-        foot={
-          <>
-            <button className="btn" onClick={() => setStatusAsk(null)}>
-              <Icon name="x" size={15} />
-              Cancel
-            </button>
-            <button className={`btn ${statusAsk?.v === "Locked" ? "btn-danger" : "btn-primary"}`} onClick={confirmStatus}>
-              <Icon name={statusAsk?.v === "Locked" ? "lock" : "check"} size={15} />
-              Change To {statusAsk ? STATUS_LABEL[statusAsk.v] : ""}
-            </button>
-          </>
-        }
-      >
-        {statusAsk && statusSchool ? (
-          <>
+        {/* Delete campus — shared centered Yes / No confirmation popup */}
+        <ConfirmPopup
+          open={Boolean(delCampusAsk)}
+          onClose={() => setDelCampusAsk(null)}
+          onConfirm={confirmDeleteCampus}
+          title="Delete campus?"
+          sub={delCampusAsk ? delCampusAsk.name : undefined}
+          heading={delCampusAsk ? `Are you sure you want to delete ${delCampusAsk.name}?` : ""}
+          description="This campus will be removed from the school. Any remaining campuses will stay active."
+        />
+      </ModalAsDrawerContext.Provider>
+
+      {/* Billing status change — compact centered Yes / No confirmation popup */}
+      <ModalAsDrawerContext.Provider value={false}>
+        <DesignModal
+          open={Boolean(statusSchool && statusAsk)}
+          onClose={() => setStatusAsk(null)}
+          title="Change Billing Status?"
+          sub={statusSchool ? statusSchool.name : undefined}
+          width={420}
+          foot={
+            <>
+              <button type="button" className="btn" onClick={() => setStatusAsk(null)}>
+                <Icon name="x" size={15} />
+                No
+              </button>
+              <button
+                type="button"
+                className={`btn ${statusAsk?.v === "Locked" ? "btn-danger" : "btn-primary"}`}
+                onClick={confirmStatus}
+              >
+                <Icon name="check" size={15} />
+                Yes
+              </button>
+            </>
+          }
+        >
+          {statusAsk && statusSchool ? (
             <div className={statusAsk.v === "Locked" ? "danger-box" : "info-box"}>
               <Icon name={statusAsk.v === "Locked" ? "lock" : "info"} size={18} />
-              <div>{statusWhat[statusAsk.v]}</div>
+              <div>
+                <b>
+                  Are you sure you want to change {statusSchool.name} from {STATUS_LABEL[statusSchool.status]} to{" "}
+                  {STATUS_LABEL[statusAsk.v]}?
+                </b>
+                <p className="sm muted mt-s" style={{ marginBottom: 0 }}>
+                  The principal ({statusSchool.principalEmail}) will be notified by email.
+                </p>
+              </div>
             </div>
-            <p className="sm muted mt">The school admin ({statusSchool.principalEmail}) is notified by email.</p>
-          </>
-        ) : null}
-      </DesignModal>
+          ) : null}
+        </DesignModal>
+
+        {/* Edit School billing status change — compact centered Yes / No confirmation popup */}
+        <DesignModal
+          open={Boolean(editStatusConfirm && drSchool && ef)}
+          onClose={() => setEditStatusConfirm(null)}
+          title="Change Billing Status?"
+          sub={drSchool ? drSchool.name : undefined}
+          width={420}
+          foot={
+            <>
+              <button type="button" className="btn" onClick={() => setEditStatusConfirm(null)}>
+                <Icon name="x" size={15} />
+                No
+              </button>
+              <button
+                type="button"
+                className={`btn ${ef?.status === "Locked" ? "btn-danger" : "btn-primary"}`}
+                onClick={() => {
+                  const fn = editStatusConfirm;
+                  setEditStatusConfirm(null);
+                  fn?.();
+                }}
+              >
+                <Icon name="check" size={15} />
+                Yes
+              </button>
+            </>
+          }
+        >
+          {drSchool && ef ? (
+            <div className={ef.status === "Locked" ? "danger-box" : "info-box"}>
+              <Icon name={ef.status === "Locked" ? "lock" : "info"} size={18} />
+              <div>
+                <b>
+                  Are you sure you want to change {drSchool.name} from {STATUS_LABEL[drSchool.status]} to{" "}
+                  {STATUS_LABEL[ef.status]}?
+                </b>
+                <p className="sm muted mt-s" style={{ marginBottom: 0 }}>
+                  The principal ({drSchool.principalEmail}) will be notified by email.
+                </p>
+              </div>
+            </div>
+          ) : null}
+        </DesignModal>
+      </ModalAsDrawerContext.Provider>
 
       {/* Discard edit confirm */}
       <DesignModal

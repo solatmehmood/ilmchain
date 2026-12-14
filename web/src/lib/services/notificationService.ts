@@ -2,21 +2,27 @@ export type NotificationChannel = "email" | "whatsapp";
 
 export type NotificationEventType =
   | "credentials"
+  | "billing_status"
+  | "password_reset"
   | "fee_voucher"
   | "payment_receipt"
   | "overdue_reminder"
   | "meeting_link"
   | "event_notice"
-  | "absence_alert";
+  | "absence_alert"
+  | "issue_reply";
 
 export const ALLOWED_NOTIFICATION_EVENTS = new Set<NotificationEventType>([
   "credentials",
+  "billing_status",
+  "password_reset",
   "fee_voucher",
   "payment_receipt",
   "overdue_reminder",
   "meeting_link",
   "event_notice",
   "absence_alert",
+  "issue_reply",
 ]);
 
 export interface SchoolWhatsAppConfig {
@@ -100,13 +106,49 @@ export function renderNotificationTemplate(
 
   switch (eventType) {
     case "credentials": {
-      const name = str(payload, "recipientName", "User");
-      const role = str(payload, "roleLabel", "Member");
+      const name = str(payload, "recipientName", "Principal / Admin");
+      const role = str(payload, "roleLabel", "Principal / School Admin");
       const loginUrl = str(payload, "loginUrl", "https://ilmchain.com/login");
       const email = str(payload, "email");
       const tempPassword = str(payload, "tempPassword", "(set via portal)");
-      subject = `Welcome to ${safeSchool} — Your Ilmchain Login Credentials`;
-      text = `Assalam-o-Alaikum ${name},\nYour ${role} account for ${safeSchool} is ready.\nLogin URL: ${loginUrl}\nEmail: ${email}\nTemporary Password: ${tempPassword}\nPlease change your password on first login.`;
+      subject = `Welcome to Ilmchain — ${safeSchool} Onboarding & Login Credentials`;
+      text =
+        `Assalam-o-Alaikum ${name},\n\n` +
+        `Thank you for choosing Ilmchain! We are delighted to welcome ${safeSchool} to the Ilmchain platform. Your ${role} account has been created and is ready to use.\n\n` +
+        `Principal / Admin Login Credentials:\n` +
+        `• Portal Login URL: ${loginUrl}\n` +
+        `• Email: ${email}\n` +
+        `• Temporary Password: ${tempPassword}\n\n` +
+        `For your security, please sign in using the link above and change your password on your first login.\n\n` +
+        `Thank you for partnering with us,\nThe Ilmchain Team`;
+      break;
+    }
+    case "billing_status": {
+      const prevStatus = str(payload, "previousStatus", "Previous");
+      const newStatus = str(payload, "newStatus", "Active");
+      const summary = str(payload, "summary", "Your school billing status has been updated.");
+      const loginUrl = str(payload, "loginUrl", "https://ilmchain.com/login");
+      subject = `Billing Status Updated (${newStatus}) — ${safeSchool}`;
+      text =
+        `Assalam-o-Alaikum,\n\n` +
+        `The billing status for ${safeSchool} on Ilmchain has been updated.\n\n` +
+        `Previous Status: ${prevStatus}\n` +
+        `New Status: ${newStatus}\n` +
+        `Details: ${summary}\n` +
+        `Portal URL: ${loginUrl}\n\n` +
+        `If you have any questions regarding your subscription or billing, please contact Ilmchain Support.\n\n` +
+        `Regards,\nThe Ilmchain Team`;
+      break;
+    }
+    case "password_reset": {
+      const resetUrl = str(payload, "resetUrl", "https://ilmchain.com/reset-password");
+      subject = `Reset Your Password — ${safeSchool}`;
+      text =
+        `Assalam-o-Alaikum,\n\n` +
+        `We received a request to reset your password for ${safeSchool} on Ilmchain.\n\n` +
+        `Click the link below to set a new password:\n${resetUrl}\n\n` +
+        `This link will expire in 1 hour. If you did not request a password reset, you can safely ignore this email.\n\n` +
+        `Regards,\nThe Ilmchain Team`;
       break;
     }
     case "fee_voucher": {
@@ -161,13 +203,133 @@ export function renderNotificationTemplate(
       text = `${safeSchool}: Your child ${student} was marked Absent on ${attDate}. Please contact the campus office if this is unexpected.`;
       break;
     }
+    case "issue_reply": {
+      const issueId = str(payload, "issueId", "");
+      const issueSubject = str(payload, "issueSubject", "your issue");
+      const status = str(payload, "status", "In Review");
+      const response = str(payload, "response", "");
+      subject = `Re: ${issueSubject} — ${safeSchool}`;
+      text = `${safeSchool}: Your issue ${issueId} ("${issueSubject}") was updated to ${status}.\n\nResponse:\n${response}`;
+      break;
+    }
   }
 
-  const html = `<div style="font-family:Inter,system-ui,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#0F172A;border:1px solid #E2E8F0;border-radius:12px">
-    <div style="font-weight:700;font-size:16px;color:#162B4D;margin-bottom:12px">${escapeHtml(safeSchool)}</div>
-    <p style="white-space:pre-line;line-height:1.6;margin:0;font-size:14px">${escapeHtml(text)}</p>
+  const FONT = "Arial, Helvetica, sans-serif";
+  let bodyHtml = `<p style="font-family:${FONT};font-size:14px;font-style:normal;font-weight:400;line-height:1.6;color:#1E293B;margin:0;white-space:pre-line">${escapeHtml(text)}</p>`;
+
+  if (eventType === "credentials") {
+    const name = str(payload, "recipientName", "Principal / Admin");
+    const role = str(payload, "roleLabel", "Principal / School Admin");
+    const loginUrl = str(payload, "loginUrl", "https://ilmchain.com/login");
+    const email = str(payload, "email");
+    const tempPassword = str(payload, "tempPassword", "(set via portal)");
+    bodyHtml = `
+      <p style="font-family:${FONT};font-size:14px;font-style:normal;font-weight:400;line-height:1.6;color:#1E293B;margin:0 0 14px">
+        Assalam-o-Alaikum ${escapeHtml(name)},
+      </p>
+      <p style="font-family:${FONT};font-size:14px;font-style:normal;font-weight:400;line-height:1.6;color:#1E293B;margin:0 0 16px">
+        Thank you for choosing <strong>Ilmchain</strong>! We are delighted to welcome <strong>${escapeHtml(safeSchool)}</strong> to the Ilmchain platform. Your ${escapeHtml(role)} account has been created and is ready to use.
+      </p>
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;margin:0 0 16px">
+        <tr>
+          <td colspan="2" style="font-family:${FONT};font-size:13px;font-style:normal;font-weight:700;color:#0F172A;padding:12px 16px 8px;border-bottom:1px solid #E2E8F0">
+            Principal / Admin Login Credentials
+          </td>
+        </tr>
+        <tr>
+          <td style="font-family:${FONT};font-size:13px;font-style:normal;font-weight:600;color:#475569;padding:10px 16px 6px;width:150px">Portal Login URL</td>
+          <td style="font-family:${FONT};font-size:13px;font-style:normal;font-weight:400;color:#0F172A;padding:10px 16px 6px"><a href="${escapeHtml(loginUrl)}" style="color:#1D4ED8;text-decoration:underline">${escapeHtml(loginUrl)}</a></td>
+        </tr>
+        <tr>
+          <td style="font-family:${FONT};font-size:13px;font-style:normal;font-weight:600;color:#475569;padding:6px 16px">Email</td>
+          <td style="font-family:${FONT};font-size:13px;font-style:normal;font-weight:400;color:#0F172A;padding:6px 16px">${escapeHtml(email)}</td>
+        </tr>
+        <tr>
+          <td style="font-family:${FONT};font-size:13px;font-style:normal;font-weight:600;color:#475569;padding:6px 16px 12px">Temporary Password</td>
+          <td style="font-family:${FONT};font-size:13px;font-style:normal;font-weight:700;color:#0F172A;padding:6px 16px 12px">${escapeHtml(tempPassword)}</td>
+        </tr>
+      </table>
+      <p style="font-family:${FONT};font-size:14px;font-style:normal;font-weight:400;line-height:1.6;color:#1E293B;margin:0 0 14px">
+        For your security, please sign in using the link above and change your password on your first login.
+      </p>
+      <p style="font-family:${FONT};font-size:14px;font-style:normal;font-weight:400;line-height:1.6;color:#1E293B;margin:0">
+        Thank you for partnering with us,<br />
+        <strong>The Ilmchain Team</strong>
+      </p>`;
+  } else if (eventType === "billing_status") {
+    const prevStatus = str(payload, "previousStatus", "Previous");
+    const newStatus = str(payload, "newStatus", "Active");
+    const summary = str(payload, "summary", "Your school billing status has been updated.");
+    const loginUrl = str(payload, "loginUrl", "https://ilmchain.com/login");
+    bodyHtml = `
+      <p style="font-family:${FONT};font-size:14px;font-style:normal;font-weight:400;line-height:1.6;color:#1E293B;margin:0 0 14px">
+        Assalam-o-Alaikum,
+      </p>
+      <p style="font-family:${FONT};font-size:14px;font-style:normal;font-weight:400;line-height:1.6;color:#1E293B;margin:0 0 16px">
+        The subscription billing status for <strong>${escapeHtml(safeSchool)}</strong> on Ilmchain has been updated.
+      </p>
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;margin:0 0 16px">
+        <tr>
+          <td colspan="2" style="font-family:${FONT};font-size:13px;font-style:normal;font-weight:700;color:#0F172A;padding:12px 16px 8px;border-bottom:1px solid #E2E8F0">
+            Billing Status Summary
+          </td>
+        </tr>
+        <tr>
+          <td style="font-family:${FONT};font-size:13px;font-style:normal;font-weight:600;color:#475569;padding:10px 16px 6px;width:150px">Previous Status</td>
+          <td style="font-family:${FONT};font-size:13px;font-style:normal;font-weight:400;color:#0F172A;padding:10px 16px 6px">${escapeHtml(prevStatus)}</td>
+        </tr>
+        <tr>
+          <td style="font-family:${FONT};font-size:13px;font-style:normal;font-weight:600;color:#475569;padding:6px 16px">New Status</td>
+          <td style="font-family:${FONT};font-size:13px;font-style:normal;font-weight:700;color:#0F172A;padding:6px 16px">${escapeHtml(newStatus)}</td>
+        </tr>
+        <tr>
+          <td style="font-family:${FONT};font-size:13px;font-style:normal;font-weight:600;color:#475569;padding:6px 16px">Details</td>
+          <td style="font-family:${FONT};font-size:13px;font-style:normal;font-weight:400;color:#0F172A;padding:6px 16px">${escapeHtml(summary)}</td>
+        </tr>
+        <tr>
+          <td style="font-family:${FONT};font-size:13px;font-style:normal;font-weight:600;color:#475569;padding:6px 16px 12px">Portal URL</td>
+          <td style="font-family:${FONT};font-size:13px;font-style:normal;font-weight:400;color:#0F172A;padding:6px 16px 12px"><a href="${escapeHtml(loginUrl)}" style="color:#1D4ED8;text-decoration:underline">${escapeHtml(loginUrl)}</a></td>
+        </tr>
+      </table>
+      <p style="font-family:${FONT};font-size:14px;font-style:normal;font-weight:400;line-height:1.6;color:#1E293B;margin:0 0 14px">
+        If you have any questions regarding your subscription or billing, please contact Ilmchain Support.
+      </p>
+      <p style="font-family:${FONT};font-size:14px;font-style:normal;font-weight:400;line-height:1.6;color:#1E293B;margin:0">
+        Regards,<br />
+        <strong>The Ilmchain Team</strong>
+      </p>`;
+  } else if (eventType === "password_reset") {
+    const resetUrl = str(payload, "resetUrl", "https://ilmchain.com/reset-password");
+    bodyHtml = `
+      <p style="font-family:${FONT};font-size:14px;font-style:normal;font-weight:400;line-height:1.6;color:#1E293B;margin:0 0 14px">
+        Assalam-o-Alaikum,
+      </p>
+      <p style="font-family:${FONT};font-size:14px;font-style:normal;font-weight:400;line-height:1.6;color:#1E293B;margin:0 0 18px">
+        We received a request to reset your password for <strong>${escapeHtml(safeSchool)}</strong> on Ilmchain. Click the button below to choose a new password:
+      </p>
+      <div style="margin:0 0 18px">
+        <a href="${escapeHtml(resetUrl)}" style="display:inline-block;font-family:${FONT};font-size:14px;font-style:normal;font-weight:700;color:#FFFFFF;background:#162B4D;text-decoration:none;padding:11px 22px;border-radius:8px">
+          Reset Password
+        </a>
+      </div>
+      <p style="font-family:${FONT};font-size:13px;font-style:normal;font-weight:400;line-height:1.6;color:#475569;margin:0 0 14px">
+        Or copy and paste this link into your browser:<br />
+        <a href="${escapeHtml(resetUrl)}" style="color:#1D4ED8;text-decoration:underline;word-break:break-all">${escapeHtml(resetUrl)}</a>
+      </p>
+      <p style="font-family:${FONT};font-size:13px;font-style:normal;font-weight:400;line-height:1.6;color:#64748B;margin:0 0 14px">
+        This link expires in 1 hour. If you did not request a password reset, you can safely ignore this email.
+      </p>
+      <p style="font-family:${FONT};font-size:14px;font-style:normal;font-weight:400;line-height:1.6;color:#1E293B;margin:0">
+        Regards,<br />
+        <strong>The Ilmchain Team</strong>
+      </p>`;
+  }
+
+  const html = `<div style="font-family:${FONT};font-size:14px;font-style:normal;font-weight:400;max-width:560px;margin:0 auto;padding:24px;color:#0F172A;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px">
+    <div style="font-family:${FONT};font-size:18px;font-style:normal;font-weight:700;color:#162B4D;margin:0 0 16px;padding-bottom:12px;border-bottom:1px solid #E2E8F0">${escapeHtml(safeSchool)}</div>
+    ${bodyHtml}
     <hr style="border:none;border-top:1px solid #E2E8F0;margin:20px 0 12px" />
-    <div style="font-size:11px;color:#64748B">Sent via Ilmchain Campus Platform</div>
+    <div style="font-family:${FONT};font-size:12px;font-style:normal;font-weight:400;color:#64748B">Sent via Ilmchain Campus Platform</div>
   </div>`;
 
   return { subject, text, html };

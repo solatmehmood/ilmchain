@@ -8,7 +8,7 @@ import { useSuperAdmin } from "@/lib/services/superAdminStore";
 import { useToast } from "@/components/ui/ToastProvider";
 import { downloadCSV } from "@/lib/utils/format";
 import { Icon } from "@/components/design/Icon";
-import { Badge, Chart, PageHead, PlanBadge, Stat, Tween } from "@/components/design/kit";
+import { Badge, CalendarFilter, Chart, PageHead, PlanBadge, Stat, Tween } from "@/components/design/kit";
 import { fdate, lineChart, monthLabel, usd } from "@/lib/design/charts";
 
 const FALLBACK_MONTHS = ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"];
@@ -28,8 +28,20 @@ function invoicesFor(school: School): SchoolInvoice[] {
   }));
 }
 
-type Range = "all" | "latest" | "prev";
 type PayStat = "all" | "paid" | "unpaid";
+
+function sixMonthsEndingAt(period: string): string[] {
+  const [yStr, mStr] = period.split("-");
+  const y = Number(yStr);
+  const m = Number(mStr);
+  if (!y || !m) return FALLBACK_MONTHS;
+  const out: string[] = [];
+  for (let offset = 5; offset >= 0; offset--) {
+    const dt = new Date(Date.UTC(y, m - 1 - offset, 1));
+    out.push(`${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}`);
+  }
+  return out;
+}
 
 interface LedgerRow {
   school: string;
@@ -44,7 +56,7 @@ interface LedgerRow {
 export function RevenueGrowthView() {
   const { schools: S, plans } = useSuperAdmin();
   const { toast } = useToast();
-  const [fRange, setRange] = useState<Range>("all");
+  const [fMonth, setMonth] = useState<string>("");
   const [fPlan, setPlan] = useState<"all" | PlanTier>("all");
   const [fStat, setStat] = useState<PayStat>("all");
 
@@ -52,8 +64,7 @@ export function RevenueGrowthView() {
 
   const d = useMemo(() => {
     const allMonths = [...new Set(S.flatMap((x) => invoicesFor(x).map((i) => i.period)))].sort().slice(-6);
-    const activeMonths =
-      fRange === "latest" ? allMonths.slice(-1) : fRange === "prev" ? allMonths.slice(-2, -1) : allMonths;
+    const activeMonths = fMonth ? [fMonth] : allMonths;
     const filteredSchools = S.filter((x) => fPlan === "all" || x.plan === fPlan);
     const ledger: LedgerRow[] = [];
     filteredSchools.forEach((x) => {
@@ -83,20 +94,41 @@ export function RevenueGrowthView() {
       .filter((x) => x.status === "Locked")
       .reduce((a, x) => a + (priceOf(x.plan) || x.monthlyFeePKR), 0);
 
-    const baseHistory = [
-      { period: "2026-07", invoiced: 90000, collected: 75000 },
-      { period: "2026-08", invoiced: 105000, collected: 90000 },
-      { period: "2026-09", invoiced: 150000, collected: 150000 },
-      { period: "2026-10", invoiced: 120000, collected: 105000 },
-      { period: "2026-11", invoiced: 135000, collected: 120000 },
-      { period: "2026-12", invoiced: Math.max(totalInv, 150000), collected: Math.max(totalCol, 135000) },
-    ];
+    const baseHistoryMap = new Map<string, { invoiced: number; collected: number }>([
+      ["2026-07", { invoiced: 90000, collected: 75000 }],
+      ["2026-08", { invoiced: 105000, collected: 90000 }],
+      ["2026-09", { invoiced: 150000, collected: 150000 }],
+      ["2026-10", { invoiced: 120000, collected: 105000 }],
+      ["2026-11", { invoiced: 135000, collected: 120000 }],
+      ["2026-12", { invoiced: Math.max(totalInv, 150000), collected: Math.max(totalCol, 135000) }],
+    ]);
+    const invoicePeriodTotals = new Map<string, { invoiced: number; collected: number }>();
+    filteredSchools.forEach((x) => {
+      invoicesFor(x).forEach((i) => {
+        const cur = invoicePeriodTotals.get(i.period) ?? { invoiced: 0, collected: 0 };
+        cur.invoiced += i.amount;
+        if (i.paidOn) cur.collected += i.amount;
+        invoicePeriodTotals.set(i.period, cur);
+      });
+    });
     const planMult = fPlan === "Starter" ? 0.25 : fPlan === "Growth" ? 0.45 : fPlan === "Enterprise" ? 0.6 : 1;
-    const hist = baseHistory.map((h) => ({
-      period: h.period,
-      invoiced: Math.round(h.invoiced * planMult),
-      collected: Math.round(h.collected * planMult),
-    }));
+    const windowMonths = fMonth ? sixMonthsEndingAt(fMonth) : FALLBACK_MONTHS;
+    const hist = windowMonths.map((period) => {
+      const base = baseHistoryMap.get(period);
+      if (base) {
+        return {
+          period,
+          invoiced: Math.round(base.invoiced * planMult),
+          collected: Math.round(base.collected * planMult),
+        };
+      }
+      const actual = invoicePeriodTotals.get(period);
+      return {
+        period,
+        invoiced: actual?.invoiced ?? 0,
+        collected: actual?.collected ?? 0,
+      };
+    });
     const maxItem = hist.reduce((a, b) => (b.collected > a.collected ? b : a), hist[0]);
     const minItem = hist.reduce((a, b) => (b.collected < a.collected ? b : a), hist[0]);
     const curCol = hist[hist.length - 1].collected;
@@ -116,7 +148,7 @@ export function RevenueGrowthView() {
       pts: hist.map((h) => ({ l: monthLabel(h.period).split(" ")[0], v: h.collected })),
       h: 210,
       min: 0,
-      max: Math.ceil((maxItem.collected * 1.15) / 10000) * 10000,
+      max: Math.max(10000, Math.ceil((maxItem.collected * 1.15) / 10000) * 10000),
       fmt: usd,
       tickFmt: (v) => (v >= 1000 ? Math.round(v / 1000) + "k" : String(Math.round(v))),
       target: Math.round(hist.reduce((a, b) => a + b.collected, 0) / hist.length),
@@ -129,7 +161,7 @@ export function RevenueGrowthView() {
       hist, maxItem, minItem, delta, trendState, trendSub, chartSvg,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [S, plans, fRange, fPlan, fStat]);
+  }, [S, plans, fMonth, fPlan, fStat]);
 
   const exportCsv = () => {
     if (!d.ledger.length) {
@@ -144,7 +176,7 @@ export function RevenueGrowthView() {
   };
 
   const reset = () => {
-    setRange("all");
+    setMonth("");
     setPlan("all");
     setStat("all");
   };
@@ -196,21 +228,13 @@ export function RevenueGrowthView() {
       </div>
       <div className="card mb">
         <div className="toolbar" style={{ flexWrap: "wrap", gap: 10 }}>
-          <select
-            className="input"
-            style={{ width: "auto", minWidth: 170, height: 34 }}
-            value={fRange}
-            onChange={(e) => setRange(e.target.value as Range)}
-            aria-label="Filter time range"
-          >
-            <option value="all">All Recent Months (6 mo)</option>
-            <option value="latest">
-              Latest Month ({d.allMonths.length ? monthLabel(d.allMonths[d.allMonths.length - 1]) : "Current"})
-            </option>
-            <option value="prev">
-              Previous Month ({d.allMonths.length > 1 ? monthLabel(d.allMonths[d.allMonths.length - 2]) : "Prior"})
-            </option>
-          </select>
+          <CalendarFilter
+            type="month"
+            value={fMonth}
+            onChange={setMonth}
+            minWidth={195}
+            ariaLabel="Filter by specific month and year"
+          />
           <select
             className="input"
             style={{ width: "auto", minWidth: 150, height: 34 }}
@@ -306,6 +330,11 @@ export function RevenueGrowthView() {
                     <div>
                       <div className="strong">
                         {monthLabel(h.period)}
+                        {fMonth && h.period === fMonth ? (
+                          <span className="pill st-Grace" style={{ height: 20, fontSize: "10.5px", marginLeft: 6 }}>
+                            Selected
+                          </span>
+                        ) : null}
                         {isHi ? (
                           <span className="pill st-Active" style={{ height: 20, fontSize: "10.5px", marginLeft: 6 }}>
                             Peak High

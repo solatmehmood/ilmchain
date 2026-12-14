@@ -636,13 +636,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Overview|",
-   "tag": "button",
+   "key": "sidebar|a|Overview|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Overview",
    "icon": "svg",
    "attrs": {
-    "title": "Overview"
+    "title": "Overview",
+    "href": "/super-admin"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -662,13 +663,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Revenue And Growth|",
-   "tag": "button",
+   "key": "sidebar|a|Revenue And Growth|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Revenue And Growth",
    "icon": "svg",
    "attrs": {
-    "title": "Revenue And Growth"
+    "title": "Revenue And Growth",
+    "href": "/super-admin/revenue"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -688,13 +690,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Schools And Billing|",
-   "tag": "button",
+   "key": "sidebar|a|Schools And Billing|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Schools And Billing",
    "icon": "svg",
    "attrs": {
-    "title": "Schools And Billing"
+    "title": "Schools And Billing",
+    "href": "/super-admin/schools"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -714,13 +717,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Plans And Pricing|",
-   "tag": "button",
+   "key": "sidebar|a|Plans And Pricing|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Plans And Pricing",
    "icon": "svg",
    "attrs": {
-    "title": "Plans And Pricing"
+    "title": "Plans And Pricing",
+    "href": "/super-admin/plans"
    },
    "style": {
     "color": "rgb(255, 255, 255)",
@@ -740,13 +744,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Feature Toggles|",
-   "tag": "button",
+   "key": "sidebar|a|Feature Toggles|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Feature Toggles",
    "icon": "svg",
    "attrs": {
-    "title": "Feature Toggles"
+    "title": "Feature Toggles",
+    "href": "/super-admin/features"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -766,13 +771,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Billing And Lockout Rules|",
-   "tag": "button",
+   "key": "sidebar|a|Billing And Lockout Rules|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Billing And Lockout Rules",
    "icon": "svg",
    "attrs": {
-    "title": "Billing And Lockout Rules"
+    "title": "Billing And Lockout Rules",
+    "href": "/super-admin/billing"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -792,13 +798,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Deleted Schools 3|",
-   "tag": "button",
+   "key": "sidebar|a|Deleted Schools 3|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Deleted Schools 3",
    "icon": "svg",
    "attrs": {
-    "title": "Deleted Schools"
+    "title": "Deleted Schools",
+    "href": "/super-admin/deleted"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -818,13 +825,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|How To Use|",
-   "tag": "button",
+   "key": "sidebar|a|How To Use|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "How To Use",
    "icon": "svg",
    "attrs": {
-    "title": "How To Use"
+    "title": "How To Use",
+    "href": "/super-admin/guides"
    },
    "style": {
     "color": "rgb(228, 219, 200)",

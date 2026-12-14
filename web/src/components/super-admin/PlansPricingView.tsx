@@ -269,7 +269,7 @@ export function PlansPricingView() {
                 return (
                   <div key={m.key} className={`sg-ft-tile ${isIncluded ? "" : "off"}`}>
                     <div className="sg-ft-info">
-                      <span className={`h-ic ${isIncluded ? "t-blue" : "t-navy"}`} style={{ flex: "none", marginTop: 1 }}>
+                      <span className={`h-ic ${isIncluded ? "t-blue" : "t-navy"}`} style={{ flex: "none" }}>
                         <Icon name={MOD_IC[m.key] || "grid"} size={15} />
                       </span>
                       <div style={{ minWidth: 0 }}>

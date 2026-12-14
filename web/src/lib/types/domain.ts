@@ -69,6 +69,7 @@ export interface School {
   name: string; // e.g. "Beaconwood Academy"
   city: string;
   country: string;
+  address?: string;
   principalEmail: string;
   plan: PlanTier;
   monthlyFeePKR: number;
@@ -208,6 +209,54 @@ export interface FeePayment {
   date: string;
   amount: number;
   method: "Bank Transfer" | "Cash" | "Online (1Link)" | "Card" | "Cheque";
+}
+
+export type PayrollStatus = "Draft" | "Approved" | "Paid";
+export type PayrollPaymentMethod = "Bank Transfer" | "Cash" | "Cheque";
+export type PayrollStaffRole = "Teacher" | "School Admin" | "Accountant" | "Support";
+
+export interface PayrollStaffMember {
+  id: string;
+  school_id: string;
+  campus_id: string;
+  name: string;
+  email: string;
+  phone: string;
+  role: PayrollStaffRole;
+  assignment: string;
+  status: "Active" | "On Leave" | "Inactive";
+}
+
+export interface StaffSalaryConfig {
+  staff_id: string;
+  baseSalary: number;
+  allowances: number;
+  defaultDeduction: number;
+  workingDaysPerMonth: number;
+  bankName: string;
+  bankAccount: string;
+}
+
+export interface PayrollSlip {
+  id: string; // slip_no e.g. "PAY-2612-01"
+  school_id: string;
+  campus_id: string;
+  session_id: string;
+  staff_id: string;
+  month: string; // "YYYY-MM"
+  baseSalary: number;
+  allowances: number;
+  bonus: number;
+  workingDays: number;
+  absentDays: number;
+  attendanceDeduction: number;
+  otherDeduction: number;
+  deductionNote?: string;
+  netPayable: number;
+  status: PayrollStatus;
+  paidDate?: string;
+  paymentMethod?: PayrollPaymentMethod;
+  paymentRef?: string;
 }
 
 export interface NotificationItem {

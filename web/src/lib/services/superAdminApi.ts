@@ -40,7 +40,7 @@ interface DbSchool {
   features: School["features"]; next_invoice_date: string; trial_ends_at: string | null; deleted_at: string | null;
   delete_reason: string | null; created_at: string; campuses?: DbCampus[];
   students?: DbCount[]; profiles?: DbCount[];
-  extra?: { paymentMethod?: string; graceOverride?: School["graceOverride"] | null } | null;
+  extra?: { paymentMethod?: string; address?: string; graceOverride?: School["graceOverride"] | null } | null;
 }
 
 export function dbSchoolToSchool(r: DbSchool): School {
@@ -81,6 +81,7 @@ export function dbSchoolToSchool(r: DbSchool): School {
         features: c.features ?? {},
       })),
     paymentMethod: r.extra?.paymentMethod,
+    address: r.extra?.address,
     graceOverride: r.extra?.graceOverride ?? undefined,
   };
 }
@@ -123,6 +124,8 @@ export async function apiCreateSchool(input: NewSchoolInput, school: School): Pr
     slug: school.slug,
     city: school.city,
     country: school.country,
+    address: school.address,
+    logoUrl: school.logoUrl,
     plan: input.plan,
     status: school.status,
     paymentMethod: school.paymentMethod,
@@ -165,6 +168,38 @@ export async function apiSaveCampusFeatures(schoolId: string, campusId: string, 
   await call("PATCH", `/api/super-admin/schools/${toDbId(schoolId)}/campuses`, { campusId: toDbId(campusId), features });
 }
 
+export async function apiDeleteCampus(schoolId: string, campusId: string): Promise<void> {
+  await call(
+    "DELETE",
+    `/api/super-admin/schools/${toDbId(schoolId)}/campuses?campusId=${encodeURIComponent(String(toDbId(campusId) ?? campusId))}`
+  );
+}
+
+export async function apiSendOnboardingEmail(params: {
+  schoolName: string;
+  recipientName?: string;
+  roleLabel?: string;
+  loginUrl: string;
+  email: string;
+  tempPassword: string;
+}): Promise<EmailDelivery> {
+  const j = await call("POST", "/api/super-admin/onboarding-email", params);
+  return (j.emailStatus as EmailDelivery) ?? { status: "queued", provider: "unconfigured" };
+}
+
+export async function apiSendBillingStatusEmail(params: {
+  schoolId: string;
+  schoolName: string;
+  email: string;
+  previousStatus: string;
+  newStatus: string;
+  summary: string;
+  loginUrl: string;
+}): Promise<EmailDelivery> {
+  const j = await call("POST", "/api/super-admin/billing-status-email", params);
+  return (j.emailStatus as EmailDelivery) ?? { status: "queued", provider: "unconfigured" };
+}
+
 export async function apiFetchBillingRules(): Promise<Partial<BillingRuleConfig> | null> {
   const j = await call("GET", "/api/super-admin/billing-rules");
   return (j.rules as Partial<BillingRuleConfig> | null) ?? null;
@@ -180,6 +215,8 @@ export async function apiPatchSchool(id: string, patch: Partial<School>): Promis
   if (patch.city !== undefined) body.city = patch.city;
   if (patch.slug !== undefined) body.slug = patch.slug;
   if (patch.country !== undefined) body.country = patch.country;
+  if (patch.address !== undefined) body.address = patch.address;
+  if ("logoUrl" in patch) body.logo_url = patch.logoUrl ?? null;
   if (patch.principalEmail !== undefined) body.principal_email = patch.principalEmail;
   if (patch.paymentMethod !== undefined) body.payment_method = patch.paymentMethod;
   // "in": removing an exception sends graceOverride: undefined, which must reach the server as null.

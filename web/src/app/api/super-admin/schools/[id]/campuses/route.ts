@@ -117,3 +117,48 @@ export async function PATCH(
   if (!data) return apiError("Campus not found for this school.", 404);
   return apiOk({ campus: data });
 }
+
+export async function DELETE(
+  request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const guard = await requireApiAuth({
+    allowedRoles: ["superadmin"],
+    allowMockRead: false,
+  });
+  if (!guard.ok) return guard.response;
+
+  const { id } = await context.params;
+  if (!UUID_RE.test(id)) return apiError("A valid school ID is required.", 400);
+
+  const url = new URL(request.url);
+  let campusId = asTrimmedString(url.searchParams.get("campusId"));
+  if (!campusId) {
+    const body = await parseJsonBody<{ campusId?: unknown }>(request);
+    campusId = asTrimmedString(body?.campusId);
+  }
+  if (!UUID_RE.test(campusId)) return apiError("A valid campusId is required.", 400);
+
+  const admin = createSupabaseAdminClient();
+  const { data: list, error: listErr } = await admin
+    .from("campuses")
+    .select("id")
+    .eq("school_id", id);
+
+  if (listErr) return apiError(listErr.message, 500);
+  if (!list || list.length <= 1) {
+    return apiError("A school must keep at least one campus.", 400);
+  }
+
+  const { data, error } = await admin
+    .from("campuses")
+    .delete()
+    .eq("id", campusId)
+    .eq("school_id", id)
+    .select("id")
+    .maybeSingle();
+
+  if (error) return apiError(error.message, 500);
+  if (!data) return apiError("Campus not found for this school.", 404);
+  return apiOk({ deleted: true, id: data.id });
+}

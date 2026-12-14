@@ -24,6 +24,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { designToast } from "@/lib/design/toasts";
 import {
   apiCreateSchool,
+  apiDeleteCampus,
   apiFetchBillingRules,
   apiFetchPlans,
   apiFetchSchools,
@@ -34,6 +35,8 @@ import {
   apiRestore,
   apiSaveBillingRules,
   apiSaveCampus,
+  apiSendBillingStatusEmail,
+  apiSendOnboardingEmail,
   apiSoftDelete,
   type SchoolOnboarding,
 } from "./superAdminApi";
@@ -250,9 +253,12 @@ interface SuperAdminContextValue {
   addSchool: (input: NewSchoolInput) => School;
   /** Persist a campus add/rename through the API (falls back to local state in mock mode). */
   saveCampus: (schoolId: string, campus: Campus, mode: "add" | "edit") => void;
+  /** Delete a campus from a school (must keep at least 1 campus). */
+  deleteCampus: (schoolId: string, campusId: string) => void;
   editSchool: (
     schoolId: string,
-    patch: Partial<School>
+    patch: Partial<School>,
+    opts?: { statusNote?: string; notifyPrincipal?: boolean }
   ) => void;
   softDeleteSchool: (schoolId: string, reason?: string) => void;
   restoreSchool: (schoolId: string) => void;
@@ -421,7 +427,7 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
           complaints: true,
           guides: true,
         },
-        createdAt: "2026-12-08",
+        createdAt: new Date().toISOString().slice(0, 10),
         nextInvoiceDate: input.startTrial ? "2026-12-23" : "2027-01-08",
         trialEndsAt: input.startTrial ? "2026-12-23" : undefined,
         campuses: [
@@ -451,21 +457,62 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
           }
         : created;
       persistSchools([full, ...schoolsRef.current]);
-      writeThrough(async () => {
-        const onboarding = await apiCreateSchool(input, full);
-        if (onboarding) setLastOnboarding({ ...onboarding, schoolName: full.name });
-        await syncFromDb();
-      });
+      if (backend) {
+        writeThrough(async () => {
+          const onboarding = await apiCreateSchool(input, full);
+          if (onboarding?.emailStatus?.status === "failed") {
+            designToast(
+              `Onboarding email failed for ${full.principalEmail}`,
+              "error",
+              onboarding.emailStatus.error
+            );
+          }
+          await syncFromDb();
+        });
+      } else {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+        let rand = "";
+        for (let i = 0; i < 6; i++) rand += chars[Math.floor(Math.random() * chars.length)];
+        const tempPassword = `Ilm@${rand}!9`;
+        const origin = typeof window !== "undefined" ? window.location.origin : "https://ilmchain.com";
+        const loginUrl = `${origin}/${full.slug}/login`;
+        void apiSendOnboardingEmail({
+          schoolName: full.name,
+          recipientName: `${full.name} Principal`,
+          roleLabel: "Principal / School Admin",
+          loginUrl,
+          email: full.principalEmail,
+          tempPassword,
+        })
+          .then((emailStatus) => {
+            if (emailStatus.status === "failed") {
+              designToast(
+                `Onboarding email failed for ${full.principalEmail}`,
+                "error",
+                emailStatus.error
+              );
+            }
+          })
+          .catch((err) => {
+            designToast(
+              `Onboarding email failed for ${full.principalEmail}`,
+              "error",
+              err instanceof Error ? err.message : "Could not send email."
+            );
+          });
+      }
       return full;
     },
-    [billingRules.defaultLockoutMode, localSchools, persistSchools, plans, syncFromDb, writeThrough]
+    [backend, billingRules.defaultLockoutMode, localSchools, persistSchools, plans, syncFromDb, writeThrough]
   );
 
   const editSchool = useCallback(
     (
       schoolId: string,
-      patch: Partial<School>
+      patch: Partial<School>,
+      opts?: { statusNote?: string; notifyPrincipal?: boolean }
     ) => {
+      const prevSchool = schoolsRef.current.find((s) => s.id === schoolId);
       const next = schoolsRef.current.map((s) =>
         s.id === schoolId ? { ...s, ...patch } : s
       );
@@ -476,6 +523,61 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
           status: patch.status,
           lockoutMode: patch.lockoutMode,
         });
+      }
+      const shouldNotify = opts?.notifyPrincipal !== false;
+      if (shouldNotify && prevSchool && patch.status && patch.status !== prevSchool.status) {
+        const statusLabel: Record<BillingState, string> = {
+          Trial: "15-Day Trial",
+          Active: "Active",
+          Grace: "Grace Period",
+          Locked: "Read-Only Lockout",
+        };
+        const graceDays = prevSchool.graceOverride?.days ?? billingRulesRef.current.graceDays;
+        const lockoutMode = patch.lockoutMode ?? prevSchool.lockoutMode ?? billingRulesRef.current.defaultLockoutMode;
+        const summaryByStatus: Record<BillingState, string> = {
+          Trial: "Your school is on a 15-day free trial with full access to enabled modules.",
+          Active: "Full access has been restored across all enabled modules for your school.",
+          Grace: `Your school keeps full access with a renewal warning banner for up to ${graceDays} days.`,
+          Locked:
+            lockoutMode === "blur"
+              ? "Your school is in Read-Only Lockout mode until billing is restored."
+              : "Sign-in is suspended for school users until billing is restored.",
+        };
+        const noteText = opts?.statusNote?.trim();
+        const summary = noteText
+          ? `${summaryByStatus[patch.status]} Note: ${noteText}`
+          : summaryByStatus[patch.status];
+        const recipient = (patch.principalEmail ?? prevSchool.principalEmail).trim();
+        const schoolName = (patch.name ?? prevSchool.name).trim();
+        const slug = (patch.slug ?? prevSchool.slug).trim();
+        const origin = typeof window !== "undefined" ? window.location.origin : "https://ilmchain.com";
+        if (recipient) {
+          void apiSendBillingStatusEmail({
+            schoolId,
+            schoolName,
+            email: recipient,
+            previousStatus: statusLabel[prevSchool.status],
+            newStatus: statusLabel[patch.status],
+            summary,
+            loginUrl: `${origin}/${slug}/login`,
+          })
+            .then((emailStatus) => {
+              if (emailStatus.status === "failed") {
+                designToast(
+                  `Billing status email failed for ${recipient}`,
+                  "error",
+                  emailStatus.error
+                );
+              }
+            })
+            .catch((err) => {
+              designToast(
+                `Billing status email failed for ${recipient}`,
+                "error",
+                err instanceof Error ? err.message : "Could not send email."
+              );
+            });
+        }
       }
     },
     [localSchools, persistSchools, updateSchoolState, writeThrough]
@@ -495,6 +597,20 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
       persistSchools(schoolsRef.current.map((s) => (s.id === schoolId ? { ...s, campuses } : s)));
       writeThrough(async () => {
         await apiSaveCampus(schoolId, campus, mode);
+        await syncFromDb();
+      });
+    },
+    [persistSchools, syncFromDb, writeThrough]
+  );
+
+  const deleteCampus = useCallback(
+    (schoolId: string, campusId: string) => {
+      const school = schoolsRef.current.find((s) => s.id === schoolId);
+      if (!school || school.campuses.length <= 1) return;
+      const campuses = school.campuses.filter((c) => c.id !== campusId);
+      persistSchools(schoolsRef.current.map((s) => (s.id === schoolId ? { ...s, campuses } : s)));
+      writeThrough(async () => {
+        await apiDeleteCampus(schoolId, campusId);
         await syncFromDb();
       });
     },
@@ -622,6 +738,7 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
       clearOnboarding: () => setLastOnboarding(null),
       addSchool,
       saveCampus,
+      deleteCampus,
       editSchool,
       softDeleteSchool,
       restoreSchool,
@@ -634,6 +751,7 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
     [
       addSchool,
       billingRules,
+      deleteCampus,
       deletedSchools,
       editSchool,
       lastOnboarding,

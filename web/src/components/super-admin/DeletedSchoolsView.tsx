@@ -9,7 +9,7 @@ import { useSuperAdmin, type DeletedSchoolRecord } from "@/lib/services/superAdm
 import { useToast } from "@/components/ui/ToastProvider";
 import { downloadCSV } from "@/lib/utils/format";
 import { Icon } from "@/components/design/Icon";
-import { DesignModal, EmptyState, PageHead, PlanBadge, Stat, Tween, FormError } from "@/components/design/kit";
+import { DesignModal, EmptyState, ModalAsDrawerContext, PageHead, PlanBadge, Stat, Tween } from "@/components/design/kit";
 import { avatarTone } from "@/lib/design/markup";
 import { addDays, fdate, usd } from "@/lib/design/charts";
 
@@ -41,8 +41,6 @@ export function DeletedSchoolsView() {
   const [delPlan, setDelPlan] = useState<"all" | PlanTier>("all");
   const [q, setQ] = useState("");
   const [purge, setPurge] = useState<DeletedSchoolRecord | null>(null);
-  const [confirmText, setConfirmText] = useState("");
-  const [purgeError, setPurgeError] = useState("");
   const [restoring, setRestoring] = useState<string | null>(null);
 
   const priceOf = (rec: DeletedSchoolRecord) =>
@@ -100,17 +98,11 @@ export function DeletedSchoolsView() {
 
   const openPurge = (d: DeletedSchoolRecord) => {
     setPurge(d);
-    setConfirmText("");
-    setPurgeError("");
   };
   const closePurge = () => setPurge(null);
   const submitPurge = (e: React.FormEvent) => {
     e.preventDefault();
     if (!purge) return;
-    if (confirmText.trim() !== purge.school.name) {
-      setPurgeError("The name you typed does not match.");
-      return;
-    }
     permanentlyDeleteSchool(purge.school.id);
     toast(`${purge.school.name} was permanently deleted.`, "info");
     setPurge(null);
@@ -317,66 +309,47 @@ export function DeletedSchoolsView() {
         </EmptyState>
       )}
 
-      <DesignModal
-        open={Boolean(purge)}
-        onClose={closePurge}
-        title="Delete forever"
-        sub={purge ? `${purge.school.name} · ${purge.school.city}, ${purge.school.country}` : undefined}
-        width={520}
-        foot={
-          <>
-            <button className="btn" onClick={closePurge}>
-              <Icon name="x" size={15} />
-              Cancel
-            </button>
-            <button
-              className="btn btn-danger"
-              type="submit"
-              form="purge-form"
-              id="purge-btn"
-              disabled={!purge || confirmText.trim() !== purge.school.name}
-            >
-              <Icon name="trash" size={15} />
-              Delete forever
-            </button>
-          </>
-        }
-      >
-        {purge ? (
-          <form id="purge-form" onSubmit={submitPurge} noValidate>
-            <input type="hidden" name="id" value={purge.school.id} />
-            <div className="danger-box">
-              <Icon name="alert" size={18} />
-              <div>
-                <b>This can’t be undone.</b>
-                <ul className="danger-list">
-                  <li>
-                    {(purge.school.studentsCount ?? 0).toLocaleString("en-US")} student records, staff logins and parent
-                    accounts are erased
-                  </li>
-                  <li>Invoices and activity history are erased</li>
-                  <li>The school can no longer be restored</li>
-                </ul>
+      <ModalAsDrawerContext.Provider value={false}>
+        <DesignModal
+          open={Boolean(purge)}
+          onClose={closePurge}
+          title="Delete forever?"
+          sub={purge ? `${purge.school.name} · ${purge.school.city}, ${purge.school.country}` : undefined}
+          width={480}
+          foot={
+            <>
+              <button type="button" className="btn" onClick={closePurge}>
+                <Icon name="x" size={15} />
+                No
+              </button>
+              <button className="btn btn-danger" type="submit" form="purge-form" id="purge-btn">
+                <Icon name="trash" size={15} />
+                Yes, Delete Forever
+              </button>
+            </>
+          }
+        >
+          {purge ? (
+            <form id="purge-form" onSubmit={submitPurge} noValidate>
+              <input type="hidden" name="id" value={purge.school.id} />
+              <div className="danger-box">
+                <Icon name="alert" size={18} />
+                <div>
+                  <b>Are you sure you want to permanently delete {purge.school.name}? This can’t be undone.</b>
+                  <ul className="danger-list">
+                    <li>
+                      {(purge.school.studentsCount ?? 0).toLocaleString("en-US")} student records, staff logins and parent
+                      accounts are erased
+                    </li>
+                    <li>Invoices and activity history are erased</li>
+                    <li>The school can no longer be restored</li>
+                  </ul>
+                </div>
               </div>
-            </div>
-            <div className="field mt">
-              <span className="lbl">
-                Type <strong style={{ color: "var(--text)" }}>{purge.school.name}</strong> to confirm
-              </span>
-              <input
-                type="text"
-                name="confirm"
-                autoComplete="off"
-                placeholder={purge.school.name}
-                value={confirmText}
-                onChange={(e) => setConfirmText(e.target.value)}
-                autoFocus
-              />
-            </div>
-            <FormError msg={purgeError} cls="mt-s" />
-          </form>
-        ) : null}
-      </DesignModal>
+            </form>
+          ) : null}
+        </DesignModal>
+      </ModalAsDrawerContext.Provider>
     </>
   );
 }

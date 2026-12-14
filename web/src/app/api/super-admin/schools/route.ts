@@ -88,6 +88,8 @@ interface CreateSchoolPayload {
   slug?: unknown;
   city?: unknown;
   country?: unknown;
+  address?: unknown;
+  logoUrl?: unknown;
   plan?: unknown;
   status?: unknown;
   principalName?: unknown;
@@ -132,6 +134,14 @@ export async function POST(request: Request) {
   const slug = asTrimmedString(body.slug).toLowerCase();
   const city = asTrimmedString(body.city);
   const country = asTrimmedString(body.country) || "Pakistan";
+  const address = asTrimmedString(body.address).slice(0, 240);
+  const rawLogo = asTrimmedString(body.logoUrl);
+  const logoUrl =
+    rawLogo &&
+    (rawLogo.startsWith("https://") || rawLogo.startsWith("data:image/")) &&
+    rawLogo.length <= 450_000
+      ? rawLogo
+      : null;
   const plan = asTrimmedString(body.plan) || "Growth";
   const status = asTrimmedString(body.status) || "Trial";
   const principalName = asTrimmedString(body.principalName) || `${name} Principal`;
@@ -242,6 +252,7 @@ export async function POST(request: Request) {
       student_limit: resolvedStudentLimit,
       monthly_fee_pkr: planCfg.monthly_fee_pkr,
       assistant_name: assistantName.slice(0, 40),
+      logo_url: logoUrl,
       trial_ends_at: trialEndsAt,
       enabled_roles: enabledRoles,
       features,
@@ -347,7 +358,10 @@ export async function POST(request: Request) {
   }
 
   const paymentMethod = asTrimmedString(body.paymentMethod).slice(0, 80);
-  if (paymentMethod) await saveSchoolExtra(school.id, { paymentMethod });
+  const extraPatch: { paymentMethod?: string; address?: string } = {};
+  if (paymentMethod) extraPatch.paymentMethod = paymentMethod;
+  if (address) extraPatch.address = address;
+  if (Object.keys(extraPatch).length) await saveSchoolExtra(school.id, extraPatch);
 
   const loginUrl = `${process.env.NEXT_PUBLIC_APP_URL || "https://ilmchain.com"}/${slug}/login`;
   // Email the credentials (best effort) and return the true delivery status; the password is also
@@ -359,7 +373,7 @@ export async function POST(request: Request) {
     schoolName: name,
     payload: {
       recipientName: principalName,
-      roleLabel: "Executive Principal",
+      roleLabel: "Principal / School Admin",
       loginUrl,
       email: principalEmail,
       tempPassword,

@@ -50,18 +50,18 @@ async function cleanup() {
   row = (await rest('schools?select=city&name=eq.' + encodeURIComponent(NAME)))[0];
   rec('edit: city saved to DB', row?.city === 'Multan', JSON.stringify(row));
 
-  // soft delete
+  // soft delete (Yes/No confirmation popup)
   await p.goto(APP + '/super-admin/schools', { waitUntil: 'networkidle' }); await sleep(2000);
-  await p.click(`#sa-body tr:has-text("${NAME}") .icon-btn.danger`); await p.waitForSelector('#del-school-form');
-  await p.fill('#del-school-form input[name=confirm]', NAME); await p.click('#del-school-btn'); await sleep(3000);
+  await p.click(`#sa-body tr:has-text("${NAME}") .icon-btn.danger`); await p.waitForSelector('.modal.open #del-school-form');
+  await p.click('#del-school-btn'); await sleep(3000);
   row = (await rest('schools?select=deleted_at&name=eq.' + encodeURIComponent(NAME)))[0];
   rec('soft delete: deleted_at set in DB', !!row?.deleted_at, JSON.stringify(row));
   await p.goto(APP + '/super-admin/deleted', { waitUntil: 'networkidle' }); await sleep(2500);
   rec('soft delete: listed on Deleted page after reload', await p.locator(`tr:has-text("${NAME}")`).count() > 0);
 
-  // purge
-  await p.click(`tr:has-text("${NAME}") .icon-btn.danger`); await p.waitForSelector('#purge-form');
-  await p.fill('#purge-form input[name=confirm]', NAME); await p.click('#purge-btn'); await sleep(3000);
+  // purge (Yes/No confirmation popup)
+  await p.click(`tr:has-text("${NAME}") .icon-btn.danger`); await p.waitForSelector('.modal.open #purge-form');
+  await p.click('#purge-btn'); await sleep(3000);
   rec('purge: row gone from DB', (await rest('schools?select=id&name=eq.' + encodeURIComponent(NAME))).length === 0);
 
   // plan save (no-op value change) + reload

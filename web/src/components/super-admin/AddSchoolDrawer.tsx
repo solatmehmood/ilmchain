@@ -10,6 +10,8 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { Icon } from "@/components/design/Icon";
 import { DesignDrawer, Field, FormError } from "@/components/design/kit";
 import { addDays, fdate, usd } from "@/lib/design/charts";
+import { compressImageFile } from "@/lib/utils/imageCompression";
+import { initials } from "@/lib/design/markup";
 
 const TODAY = DEMO_TODAY;
 export const PLAN_LOCK: Record<PlanTier, FeatureKey[]> = {
@@ -18,11 +20,16 @@ export const PLAN_LOCK: Record<PlanTier, FeatureKey[]> = {
   Enterprise: [],
 };
 export const COUNTRIES = ["Pakistan", "UAE", "Saudi Arabia", "Sri Lanka", "Bangladesh", "United Kingdom", "Other"];
-const SLUG_STOP = ["school", "schools", "academy", "the", "of", "and", "system", "public", "grammar", "international", "college", "montessori", "high"];
 export function slugify(n: string) {
-  const w = String(n || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9\s-]/g, " ").trim().split(/\s+/).filter(Boolean);
-  const keep = w.filter((x) => !SLUG_STOP.includes(x));
-  return (keep.length ? keep.slice(0, 2).join("") : w.join("-")).slice(0, 30);
+  return String(n || "")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9\s-]/g, " ")
+    .trim()
+    .replace(/[\s-]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 48)
+    .replace(/-$/g, "");
 }
 
 /** Design slugCheck(v, id). */
@@ -31,8 +38,8 @@ export function useSlugCheck() {
   return (v: string, id: string | null) => {
     v = String(v || "").trim();
     if (!v) return "Choose a subdomain for the school portal.";
-    if (!/^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])$/.test(v))
-      return "Subdomains use 3–30 lowercase letters, numbers or hyphens, and can’t start or end with a hyphen.";
+    if (!/^[a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9])$/.test(v))
+      return "Subdomains use 3–48 lowercase letters, numbers or hyphens, and can’t start or end with a hyphen.";
     if (["admin", "www", "app", "api", "mail", "help", "status", "login"].includes(v))
       return `“${v}” is reserved by Ilmchain — choose another subdomain.`;
     if (S.some((s) => s.id !== id && s.slug === v) || deletedSchools.some((d) => d.school.slug === v))
@@ -195,25 +202,8 @@ export function AddSchoolDrawer({
   onCreated?: (id: string) => void;
   onView?: (id: string) => void;
 }) {
-  const { plans, addSchool, lastOnboarding, clearOnboarding } = useSuperAdmin();
+  const { plans, addSchool } = useSuperAdmin();
   const { toast } = useToast();
-  // Only the instance that created the school shows the one-time credentials drawer.
-  const [showCreds, setShowCreds] = useState(false);
-  const closeCreds = () => {
-    setShowCreds(false);
-    clearOnboarding();
-  };
-  const [copied, setCopied] = useState("");
-  const copyCred = (label: string, value: string) => {
-    navigator.clipboard
-      ?.writeText(value)
-      .then(() => {
-        setCopied(label);
-        toast(`${label} copied`, "ok");
-        setTimeout(() => setCopied(""), 1600);
-      })
-      .catch(() => toast("Copy the value below", "warn", value));
-  };
   const slugCheck = useSlugCheck();
   const priceOf = (tier: PlanTier) => plans.find((p) => p.tier === tier)?.monthlyFeePKR ?? 0;
   const capOf = (tier: PlanTier) => plans.find((p) => p.tier === tier)?.studentLimit ?? null;
@@ -223,6 +213,8 @@ export function AddSchoolDrawer({
     slugTouched: false,
     city: "",
     country: "Pakistan",
+    address: "",
+    logoUrl: "",
     admin: "",
     plan: "Growth" as PlanTier,
     students: 800,
@@ -245,6 +237,8 @@ export function AddSchoolDrawer({
       slugTouched: false,
       city: "",
       country: "Pakistan",
+      address: "",
+      logoUrl: "",
       admin: "",
       plan: "Growth",
       students: capOf("Growth") ?? 800,
@@ -257,6 +251,17 @@ export function AddSchoolDrawer({
     });
     setAddErr("");
   }
+  const onLogoPick = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const r = await compressImageFile(file, "school-logo");
+      setAf((cur) => ({ ...cur, logoUrl: r.dataUrl }));
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Could not read that logo image.", "error");
+    }
+  };
   const submitAdd = (e: React.FormEvent) => {
     e.preventDefault();
     if (!af.name.trim() || !af.city.trim() || !/^\S+@\S+\.\S+$/.test(af.admin))
@@ -311,6 +316,8 @@ export function AddSchoolDrawer({
       enabledRoles: { ...af.roles, admin: true, teacher: true },
       extra: {
         country: af.country,
+        address: af.address.trim() || undefined,
+        logoUrl: af.logoUrl || undefined,
         studentsCount: stuVal,
         paymentMethod: af.method,
         status: af.status,
@@ -324,19 +331,18 @@ export function AddSchoolDrawer({
               (isTrial
                 ? `15-Day Free Trial started (ends ${fdate(trialEnd)}; auto-logout & login blocked after 15 days until plan purchased)`
                 : `School registered on ${af.plan} plan`) +
-              ` · Enabled roles: ${roleNames} · Principal login credentials generated (shown to the Super Admin)`,
+              ` · Enabled roles: ${roleNames} · Onboarding email with principal credentials sent to ${af.admin.trim()}`,
             by: "Super Admin",
           },
         ],
       },
     });
-    setShowCreds(true);
     onClose();
     onCreated?.(created.id);
     toast(
       `${af.name.trim()} created (${isTrial ? "15-Day Free Trial" : af.plan + " Plan"}).`,
       "ok",
-      `Principal credentials for ${af.admin.trim()} are ready — copy them from the next screen.`,
+      `Onboarding email with login credentials is being sent to ${af.admin.trim()}.`,
       { label: "View", icon: "arrow", onClick: () => onView?.(created.id) }
     );
   };
@@ -392,12 +398,59 @@ export function AddSchoolDrawer({
                 ))}
               </select>
             </Field>
+            <Field label="School Address" cls="span2" ic="pin">
+              <input
+                type="text"
+                name="address"
+                placeholder="e.g. Plot 14, DHA Phase 6, Karachi"
+                value={af.address}
+                onChange={(e) => setAf({ ...af, address: e.target.value })}
+              />
+            </Field>
+            <div className="field span2">
+              <span className="lbl">School Logo</span>
+              <div className="row" style={{ gap: 12, alignItems: "center" }}>
+                <span
+                  className="crest"
+                  style={{
+                    width: 44,
+                    height: 44,
+                    overflow: "hidden",
+                    flexShrink: 0,
+                    padding: af.logoUrl ? 3 : undefined,
+                    background: af.logoUrl ? "var(--surface)" : undefined,
+                    border: af.logoUrl ? "1px solid var(--border)" : undefined,
+                  }}
+                >
+                  {af.logoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={af.logoUrl} alt="School logo preview" className="school-logo-img" />
+                  ) : (
+                    initials(af.name || "SC")
+                  )}
+                </span>
+                <div className="row" style={{ gap: 8 }}>
+                  <label className="btn btn-sm" style={{ cursor: "pointer" }}>
+                    <Icon name="upload" size={13} />
+                    {af.logoUrl ? "Change Logo" : "Upload Logo"}
+                    <input type="file" name="logo" accept="image/*" hidden onChange={onLogoPick} />
+                  </label>
+                  {af.logoUrl ? (
+                    <button type="button" className="btn btn-sm" onClick={() => setAf({ ...af, logoUrl: "" })}>
+                      <Icon name="x" size={13} />
+                      Remove
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+              <span className="hint">Optional. PNG, JPG or WebP — compressed automatically for login &amp; portal headers.</span>
+            </div>
             <Field
               label="Principal Email"
               req
               cls="span2"
               ic="mail"
-              hint="Login credentials (ilmchain.com/[slug]/login, email & temporary password) are generated here and shown to you once, so you can hand them to the principal securely."
+              hint="An onboarding email with a thank-you note and login credentials (portal URL, email & temporary password) is sent automatically to this address."
             >
               <input
                 type="email"
@@ -505,79 +558,6 @@ export function AddSchoolDrawer({
             <FormError msg={addErr} cls="span2" />
           </div>
         </form>
-      </DesignDrawer>
-
-      {/* App-only: the temporary password is generated server-side and no email provider is wired,
-          so the Super Admin must receive it here before the account is handed over. */}
-      <DesignDrawer
-        open={showCreds && Boolean(lastOnboarding)}
-        onClose={closeCreds}
-        title="Principal login credentials"
-        sub={lastOnboarding ? `${lastOnboarding.schoolName} · shown once` : undefined}
-        foot={
-          <button type="button" className="btn btn-primary" onClick={closeCreds}>
-            <Icon name="check" size={15} />
-            Done
-          </button>
-        }
-      >
-        {lastOnboarding ? (
-          <div className="form-grid">
-            <div className="form-section span2">Hand these to the school principal</div>
-            <div className="field span2">
-              <span className="lbl">Login URL</span>
-              <div className="row" style={{ gap: 8 }}>
-                <input className="sg-input" readOnly value={lastOnboarding.loginUrl} style={{ flex: 1 }} />
-                <button type="button" className="btn btn-sm" onClick={() => copyCred("Login URL", lastOnboarding.loginUrl)}>
-                  <Icon name="link" size={13} />
-                  Copy
-                </button>
-              </div>
-            </div>
-            <div className="field span2">
-              <span className="lbl">Email</span>
-              <div className="row" style={{ gap: 8 }}>
-                <input className="sg-input" readOnly value={lastOnboarding.principalEmail} style={{ flex: 1 }} />
-                <button type="button" className="btn btn-sm" onClick={() => copyCred("Email", lastOnboarding.principalEmail)}>
-                  <Icon name="mail" size={13} />
-                  Copy
-                </button>
-              </div>
-            </div>
-            <div className="field span2">
-              <span className="lbl">Temporary password</span>
-              <div className="row" style={{ gap: 8 }}>
-                <input className="sg-input" readOnly value={lastOnboarding.tempPassword} style={{ flex: 1 }} />
-                <button type="button" className="btn btn-sm" onClick={() => copyCred("Password", lastOnboarding.tempPassword)}>
-                  <Icon name="lock" size={13} />
-                  Copy
-                </button>
-              </div>
-              <span className="hint">
-                The principal is asked to change this password at first sign-in. It is not stored anywhere and cannot be shown again.
-              </span>
-            </div>
-            <div className="span2">
-              <span
-                style={{ textTransform: "none" }}
-                className={`badge ${
-                  lastOnboarding.emailStatus?.status === "sent"
-                    ? "b-Active"
-                    : lastOnboarding.emailStatus?.status === "failed"
-                      ? "b-Locked"
-                      : "b-Grace"
-                }`}
-              >
-                {lastOnboarding.emailStatus?.status === "sent"
-                  ? `Emailed to ${lastOnboarding.principalEmail}`
-                  : lastOnboarding.emailStatus?.status === "failed"
-                    ? `Email failed — share these manually${lastOnboarding.emailStatus.error ? ` (${lastOnboarding.emailStatus.error})` : ""}`
-                    : "Email queued — no provider connected yet; share these manually."}
-              </span>
-            </div>
-            {copied ? <span className="sm muted span2">{copied} copied to the clipboard.</span> : null}
-          </div>
-        ) : null}
       </DesignDrawer>
     </>
   );

@@ -3,6 +3,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 /** Server-only: school settings that have no column in `schools`, kept in platform_settings (`school_extra:<uuid>`). */
 export interface SchoolExtra {
   paymentMethod?: string;
+  address?: string;
   graceOverride?: { days: number; reason: string } | null;
 }
 

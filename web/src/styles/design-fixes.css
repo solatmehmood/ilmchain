@@ -13,8 +13,14 @@
 /* Plan badge and price no longer touch. */
 .plan-cell .sg-plan-badge { margin-right: 8px; }
 
-/* Feature tile icon sits level with its title and description. */
+/* Feature tile icon sits level with its title and description, and centers the SVG inside its tile. */
 .sg-ft-info { align-items: center; }
+.sg-ft-info > .h-ic {
+  display: inline-grid !important;
+  place-items: center !important;
+  margin: 0 !important;
+}
+.sg-ft-info > .h-ic > svg { display: block; }
 
 /* "Peak High" / "Low" pill sits on the month line with room below. */
 .row-between .strong:has(> .pill) { display: flex; align-items: center; margin-bottom: 4px; }
@@ -29,14 +35,34 @@
   .table:has(.plan-cell) .cell-sub.dom-sub { font-size: 11px; }
 }
 
-/* Narrow laptops (1280, 1366): wrap inside cells so the row actions stay on screen. */
+/* Narrow laptops (1280, 1366, 1440): tighten 8-column Schools table so row actions stay on screen. */
+@media (min-width: 901px) and (max-width: 1500px) {
+  .table.sa-schools th, .table.sa-schools td { padding-left: 4px; padding-right: 4px; font-size: 11.5px; }
+  .table.sa-schools td.sc-school { padding-left: 8px; max-width: 168px; }
+  .table.sa-schools td.sc-join { white-space: nowrap; font-size: 11.5px; }
+  .table.sa-schools td.sc-act { padding-right: 8px; }
+  .table.sa-schools td.sc-act .act-cell { gap: 3px; }
+  .table.sa-schools td.sc-act .btn-sm { padding: 0 6px; font-size: 11px; height: 26px; }
+  .table.sa-schools td.sc-act .icon-btn { width: 26px; height: 26px; }
+  .table.sa-schools .badge { padding: 2px 7px; font-size: 11px; }
+}
+@media (min-width: 901px) and (max-width: 1340px) {
+  .table.sa-schools th, .table.sa-schools td { padding-left: 3px; padding-right: 3px; font-size: 11px; }
+  .table.sa-schools td.sc-school { max-width: 146px; padding-left: 6px; }
+  .table.sa-schools td.sc-school .person { gap: 6px; }
+  .table.sa-schools td.sc-school .crest,
+  .table.sa-schools td.sc-school .crest-logo { width: 28px; height: 28px; font-size: 10.5px; }
+  .table.sa-schools td.sc-join { white-space: normal; max-width: 62px; }
+  .table.sa-schools .badge { white-space: normal; height: auto !important; line-height: 1.25; text-align: center; font-size: 10.5px !important; padding: 3px 7px !important; max-width: 92px; }
+  .table.sa-schools td.sc-act { max-width: 100px; padding-right: 6px; }
+}
 @media (min-width: 901px) and (max-width: 1400px) {
-  .table:has(.plan-cell) th, .table:has(.plan-cell) td { padding-left: 4px; padding-right: 4px; font-size: 12px; white-space: normal; }
-  .table:has(.plan-cell) td:first-child { padding-left: 10px; max-width: 190px; }
-  .table:has(.plan-cell) .cell-sub.dom-sub { font-size: 10.5px; overflow-wrap: anywhere; }
+  .table:has(.plan-cell) th, .table:has(.plan-cell) td { padding-left: 3px; padding-right: 3px; font-size: 11.5px; white-space: normal; }
+  .table:has(.plan-cell) td:first-child { padding-left: 8px; max-width: 158px; }
+  .table:has(.plan-cell) .cell-sub.dom-sub { font-size: 10px; overflow-wrap: anywhere; }
   .table:has(.plan-cell) .plan-cell .sg-plan-badge + span { white-space: normal; }
   .table:has(.plan-cell) td:last-child > * { flex-wrap: wrap; justify-content: center; row-gap: 4px; }
-  .table:has(.plan-cell) td:last-child { max-width: 130px; }
+  .table:has(.plan-cell) td:last-child { max-width: 115px; }
 }
 
 /* Wide action tables (accountant defaulters): keep the last action on screen on laptops. */
@@ -48,9 +74,9 @@
 }
 
 /* Tab bars too wide for their box wrap onto more lines (lib/design/fit.ts sets data-wrap). */
-.segx[data-wrap] { display: flex; flex-wrap: wrap; max-width: 100%; }
+.segx[data-wrap] { display: flex; flex-wrap: wrap; max-width: 100%; row-gap: 4px; }
 .segx[data-wrap] .segx-thumb { display: none; }
-.segx[data-wrap] button { flex: 1 0 auto; }
+.segx[data-wrap] button { flex: 0 1 auto; }
 .segx[data-wrap] button.on { background: var(--surface); box-shadow: 0 0 0 1px var(--border); }
 
 /* Tables that would scroll sideways on a laptop tighten up (lib/design/fit.ts sets data-tight). */
@@ -62,3 +88,301 @@
 
 /* A pill beside a name ("2 Siblings") keeps clear of the line under it. */
 .cell-title:has(> .pill), .strong:has(> .pill):has(+ .muted) { margin-bottom: 4px; }
+
+/* Highlighted school row navigated from Overview -> Renew / Bill. */
+.table tbody tr.tr-highlight {
+  background: var(--amber-bg, var(--fill)) !important;
+  box-shadow: inset 4px 0 0 var(--amber, var(--navy));
+  transition: background 0.35s ease, box-shadow 0.35s ease;
+}
+.table tbody tr.tr-highlight td {
+  background: transparent !important;
+}
+
+/* Constrain uploaded school logos to the exact crest slot size without cropping. */
+.crest-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.crest-logo img,
+.crest img.school-logo-img {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* Left sidebar extends full height to the bottom of the viewport across all roles (footer is hidden). */
+.sidebar,
+body.side-open .scrim {
+  bottom: 0 !important;
+}
+
+/* Executive Overview: 4 KPI stat cards per row on desktop (2 / 1 on smaller viewports via design-executive.css). */
+.stats.stats-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Prefetched <Link> items in sidebar & mobile bottom nav match button appearance without underline. */
+a.nav-item,
+a.bn-it {
+  text-decoration: none;
+}
+
+/* Prevent vertical overlap/touching between stacked chips, badges, and pills in tables and lists. */
+.ta-line {
+  row-gap: 5px;
+  column-gap: 6px;
+  line-height: 1.4;
+}
+.ta-line + .ta-line {
+  margin-top: 6px;
+}
+.ta-line .chip {
+  height: auto;
+  min-height: 20px;
+  padding: 2px 8px;
+  line-height: 1.25;
+}
+.table td > div:has(.chip, .badge, .pill, .tag) + div:has(.chip, .badge, .pill, .tag) {
+  margin-top: 6px;
+}
+.table td .kid-wrap,
+.fs-kids,
+.pn-kids,
+.sc-tags,
+.profile-head .chips,
+.te-subs {
+  row-gap: 6px;
+  column-gap: 6px;
+}
+.te-cls {
+  gap: 6px;
+}
+
+/* Inline type-to-search combobox (SearchSelect). */
+.ss-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 8px 0 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.ss-wrap:hover:not(.disabled) {
+  border-color: var(--border-2);
+}
+.ss-wrap.open,
+.ss-wrap:focus-within {
+  border-color: var(--blue-line, var(--navy));
+  box-shadow: 0 0 0 3px var(--blue-soft, rgba(0, 0, 0, 0.06));
+}
+.ss-wrap.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.ss-wrap.compact {
+  width: auto;
+  min-width: 124px;
+  max-width: 210px;
+  min-height: 34px;
+  height: 34px;
+  padding: 0 6px 0 10px;
+}
+.fb-sel .ss-wrap.compact {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 0 8px 0 34px;
+  min-width: 158px;
+  max-width: 220px;
+  height: 36px;
+  min-height: 36px;
+}
+.fb-sel.on .ss-wrap.compact {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--blue-tx);
+  font-weight: 600;
+}
+.fb-sel > .ic {
+  z-index: 2;
+}
+
+/* Prevent search icon overlapping input text inside modals and drawers across all roles. */
+.modal .search,
+.drawer .search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.modal .search input[type="search"],
+.drawer .search input[type="search"] {
+  width: 100% !important;
+  padding-left: 36px !important;
+  padding-right: 12px !important;
+}
+.modal .search .ic,
+.drawer .search .ic,
+.modal .search svg,
+.drawer .search svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 2;
+  color: var(--muted);
+}
+.ss-wrap .ss-input,
+.field .ss-wrap input.ss-input,
+.modal .ss-wrap input.ss-input,
+.drawer .ss-wrap input.ss-input,
+.field .ss-wrap input.ss-input:focus,
+.modal .ss-wrap input.ss-input:focus,
+.drawer .ss-wrap input.ss-input:focus,
+.ss-wrap input.ss-input:hover {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 100% !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: inherit;
+  font: inherit;
+  font-size: 13.5px;
+  padding: 0 !important;
+  margin: 0 !important;
+  text-overflow: ellipsis;
+}
+.ss-wrap.compact .ss-input,
+.field .ss-wrap.compact input.ss-input {
+  font-size: 13px;
+}
+.ss-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.ss-wrap.open .ss-input::placeholder {
+  color: var(--text-2);
+  opacity: 0.7;
+}
+.ss-chev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  padding: 2px;
+  color: var(--muted);
+  flex: none;
+  cursor: pointer;
+  transform: rotate(90deg);
+  transition: transform 140ms ease;
+}
+.ss-wrap.open .ss-chev {
+  transform: rotate(-90deg);
+}
+.ss-menu {
+  position: fixed;
+  z-index: 9999;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.ss-menu.flip-up {
+  transform: translateY(-100%);
+}
+.ss-list {
+  max-height: 230px;
+  overflow-y: auto;
+  padding: 4px;
+}
+.ss-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.ss-opt.hi {
+  background: var(--fill);
+}
+.ss-opt.on {
+  font-weight: 600;
+  color: var(--navy);
+  background: var(--blue-soft, var(--fill));
+}
+.ss-opt-lbl {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ss-empty {
+  padding: 12px 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Global table pagination (TablePagination.tsx) */
+tr[data-pg-hidden="1"] {
+  display: none !important;
+}
+.sg-auto-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.sg-auto-pager .sg-pg-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.sg-auto-pager .sg-pg-num {
+  font-size: 12.5px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}

@@ -42,15 +42,64 @@ export function LoginCard({
   );
   const [showPassword, setShowPassword] = useState(false);
   const [keepSignedIn, setKeepSignedIn] = useState(true);
+  const [forgotMode, setForgotMode] = useState(false);
+  const [resetEmail, setResetEmail] = useState(defaultEmail);
+  const [resetSending, setResetSending] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
 
   // Reset masked password whenever the login route mounts (BUG-008 lock)
   useEffect(() => {
     setShowPassword(false);
+    setForgotMode(false);
+    setResetSent(false);
   }, [mode, school?.slug, campus?.slug]);
 
   useEffect(() => {
-    if (defaultEmail) setEmail(defaultEmail);
+    if (defaultEmail) {
+      setEmail(defaultEmail);
+      setResetEmail(defaultEmail);
+    }
   }, [defaultEmail]);
+
+  const handleForgotSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const target = resetEmail.trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(target)) {
+      toast("Please enter a valid email address.", "error");
+      return;
+    }
+    setResetSending(true);
+    try {
+      const returnTo =
+        mode === "superadmin"
+          ? "/login"
+          : campus && school
+            ? `/${school.slug}/${campus.slug}/login`
+            : school
+              ? `/${school.slug}/login`
+              : "/login";
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: target,
+          schoolName: mode === "superadmin" ? "Ilmchain Platform" : school?.name || "Ilmchain School",
+          returnTo,
+        }),
+      });
+      const json = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+      if (!res.ok || !json?.ok) {
+        toast(json?.error || "Could not send password reset email.", "error");
+        return;
+      }
+      setResetSent(true);
+      toast("Password reset link sent.", "ok", `Check ${target} for instructions.`);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Could not send password reset email.", "error");
+    } finally {
+      setResetSending(false);
+    }
+  };
 
   const headerBg =
     mode === "superadmin" ? "var(--navy)" : school?.accentColor || "var(--navy)";
@@ -173,6 +222,79 @@ export function LoginCard({
         </div>
 
         {/* Form Body — Strictly White Surface & Locked High-Contrast Typography */}
+        {forgotMode ? (
+          <form
+            noValidate
+            onSubmit={handleForgotSubmit}
+            className="bg-surface p-5 text-ink sm:p-7"
+          >
+            <h1 className="font-display text-[20px] font-bold tracking-tight text-ink">
+              Reset Your Password
+            </h1>
+            <p className="mt-1 mb-[22px] text-[13px] text-ink-muted">
+              Enter your account email and we will send you a password reset link.
+            </p>
+
+            {resetSent ? (
+              <div className="mb-5 rounded-xl border border-line bg-fill-2 px-4 py-3.5 text-[13px] text-ink">
+                <strong className="font-semibold">Reset link sent.</strong> If an account exists for{" "}
+                <strong>{resetEmail.trim()}</strong>, a password reset email has been sent. Please check your inbox and spam folder.
+              </div>
+            ) : (
+              <div className="mb-5">
+                <label
+                  htmlFor="sg-forgot-email"
+                  className="mb-1.5 block text-[13px] font-medium text-[var(--btn-text)]"
+                >
+                  Email Address
+                </label>
+                <input
+                  id="sg-forgot-email"
+                  type="email"
+                  value={resetEmail}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                  placeholder={
+                    mode === "superadmin"
+                      ? "owner@ilmchain.com"
+                      : `principal@${school?.slug ?? "school"}.edu`
+                  }
+                  autoComplete="email"
+                  required
+                  className="block h-[42px] w-full rounded-[9px] border border-line-2 bg-surface px-[13px] text-[14px] text-ink transition-all duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring-soft)]"
+                />
+              </div>
+            )}
+
+            {!resetSent ? (
+              <button
+                type="submit"
+                disabled={resetSending}
+                className="h-[42px] w-full rounded-lg text-[14px] font-semibold text-white shadow-sg-xs transition-all duration-150 hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
+                style={{
+                  backgroundColor:
+                    mode === "superadmin" ? "var(--blue)" : headerBg,
+                }}
+              >
+                {resetSending ? "Sending Reset Link…" : "Send Reset Link"}
+              </button>
+            ) : null}
+
+            <button
+              type="button"
+              onClick={() => {
+                setForgotMode(false);
+                setResetSent(false);
+              }}
+              className="mt-3 h-[38px] w-full rounded-lg border border-line bg-surface text-[13px] font-medium text-ink transition-colors hover:bg-fill-2"
+            >
+              Back To Sign In
+            </button>
+
+            <div className="mt-4 text-center text-[12px] text-ink-muted">
+              {mode === "superadmin" ? "Ilmchain Platform" : "Powered by Ilmchain"}
+            </div>
+          </form>
+        ) : (
         <form
           noValidate
           onSubmit={handleSignIn}
@@ -230,12 +352,25 @@ export function LoginCard({
           </div>
 
           <div className="mb-4">
-            <label
-              htmlFor="sg-login-pass"
-              className="mb-1.5 block text-[13px] font-medium text-[var(--btn-text)]"
-            >
-              Password
-            </label>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <label
+                htmlFor="sg-login-pass"
+                className="block text-[13px] font-medium text-[var(--btn-text)]"
+              >
+                Password
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  setResetEmail(email || defaultEmail);
+                  setResetSent(false);
+                  setForgotMode(true);
+                }}
+                className="text-[12.5px] font-semibold text-brand hover:underline"
+              >
+                Forgot password?
+              </button>
+            </div>
             <div className="relative w-full">
               <input
                 id="sg-login-pass"
@@ -284,6 +419,7 @@ export function LoginCard({
             {mode === "superadmin" ? "Ilmchain Platform" : "Powered by Ilmchain"}
           </div>
         </form>
+        )}
       </div>
     </section>
   );

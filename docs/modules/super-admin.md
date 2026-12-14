@@ -32,25 +32,26 @@ Demo "today": `DEMO_TODAY` (`lib/services/authService.ts`, 2026-12-08) drives da
 - Buttons: **Schools And Billing** → `/schools`; **Add School** → `AddSchoolDrawer` in place (toast View → `/schools?open=id`).
 - Stats (clickable): Registered schools / Total students → `/schools`; MRR → `/revenue`; Overdue → `/schools?status=Locked|Grace`. Values count up.
 - Billing And Revenue Progress chart (hover tooltip), status mix bar; Plans breakdown + **Edit Plans** → `/plans`.
-- Subscriptions Ending table: plan filter, **Manage Billing** / **Renew / Bill** → `/schools`.
+- Subscriptions Ending table: plan filter, **Manage Billing** → `/schools`, **Renew / Bill** → `/schools?highlight=<id>` (scrolls to and highlights that school row).
 
 ## Revenue And Growth (`RevenueGrowthView.tsx`)
 - **Export Report (CSV)** / **Export CSV** → `ilmchain-revenue-report.csv` (zipped by `downloadCSV`).
-- Filters: range (all 4 mo / latest / previous), plan, payment status; **Reset Filters**.
+- Filters: single calendar month/year picker (`input[type="month"]` for any month of any year; empty shows recent 6 months), plan, payment status; **Reset Filters**.
 - High/Low line chart (avg target line, hover crosshair), Month-By-Month report, ledger (top 5).
 
 ## Schools And Billing (`SchoolsBillingView.tsx` + `AddSchoolDrawer.tsx`)
-- **Export** → `schools.csv`. **Add School** → drawer. `/` focuses search. URL params: `?new=1`, `?status=`, `?open=id`, `?edit=id`.
+- **Export** → `schools.csv` (includes Joining Date & Address). **Add School** → drawer. `/` focuses search. URL params: `?new=1`, `?status=`, `?open=id`, `?edit=id`, `?highlight=id`.
+- Table columns: School (shows uploaded logo if set), Plan, Students, Campuses, **Joining Date** (`createdAt`), Next Invoice, Status, Modules · Actions.
 - Toolbar: search, status segx (All/Trial/Active/Grace/Locked + counts), plan, campus type, count, **Reset**.
-- Row click → school drawer. Row buttons: modules `n/14` → `/features?school=id`; Edit → edit drawer; Delete → modal (demo tenant `sch-1` disabled).
+- Row click → school drawer. Row buttons: modules `n/14` → `/features?school=id`; Edit → edit drawer; Delete → Yes/No confirmation popup (demo tenant `sch-1` disabled).
 - **School drawer** tabs:
-  - Billing: banner (Grace/Locked), status segx → confirm modal → toast (Undo); rec-note **Apply**; Change plan; invoices **Mark paid** (all paid → Active); Activity log.
+  - Billing: banner (Grace/Locked), status segx → confirm modal → emails principal via `/api/super-admin/billing-status-email` + toast (Undo); rec-note **Apply**; Subscription details (including Joining date & Address); Change plan; invoices **Mark paid** (all paid → Active); Activity log.
   - Modules: switches (plan-locked → toast **Change Plan** → edit), **Open Feature Toggles**.
-  - Campuses: **Add Campus** / **Edit** modal (name, code, area, principal, email, phone, status); **Campus Feature Toggles**.
+  - Campuses: **Add Campus** / **Edit** modal (name, code, area, principal, email, phone, status) and **Delete** button (Yes/No confirmation popup; disabled when only 1 campus remains); **Campus Feature Toggles**.
   - Foot: Delete school, Close, Edit details, Record payment (all unpaid).
-- **Edit drawer**: name, slug (live check), city, country, admin email, plan cards, students, payment method, roles; Save disabled until edited; dirty note; Cancel/close with changes → "Discard unsaved changes?" modal. Plan downgrade switches locked modules off (+warn toast).
-- **Add drawer**: name (auto slug via `slugify`), slug check (format/reserved/taken), city, country, principal email, plan (students clamped to cap), payment method, status Trial/Active/Grace, single/multi campus (count 2–30), roles, enable all modules. Create → toast View + row flash.
-- **Delete modal**: reason select + type exact name → soft delete → toast Undo (restore).
+- **Edit drawer**: name, slug (live check, up to 48 chars), city, country, address, school logo upload/remove, admin email, plan cards, **Billing Status** cards (Trial/Active/Grace/Locked + Lockout Behaviour toggle when Locked), students, payment method, roles; Save disabled until edited; dirty note; Cancel/close with changes → "Discard unsaved changes?" modal. Plan downgrade switches locked modules off (+warn toast).
+- **Add drawer**: name (auto full-name slug via `slugify`, up to 48 chars), slug check (format/reserved/taken), city, country, address, school logo upload (`compressImageFile` `"school-logo"`), principal email, plan (students clamped to cap), payment method, status Trial/Active/Grace, single/multi campus (count 2–30), roles, enable all modules. Create logs joining date (`YYYY-MM-DD`), sends onboarding email (thank-you message + Principal/Admin credentials via Brevo/Resend in both Supabase and local dev mock mode via `/api/super-admin/onboarding-email`), closes the drawer without showing a credentials popup, and flashes the new row.
+- **Delete popup**: centered Yes/No confirmation popup (optional reason select, no type-to-confirm) → soft delete → toast Undo (restore).
 
 ## Plans And Pricing (`PlansPricingView.tsx`)
 - 3 tier cards select tier; config price / student limit / tagline → **Save <Tier> Plan** (`updatePlanConfig`).
@@ -70,7 +71,7 @@ Demo "today": `DEMO_TODAY` (`lib/services/authService.ts`, 2026-12-08) drives da
 
 ## Deleted Schools (`DeletedSchoolsView.tsx`)
 - **Export** → `deleted-schools.csv`. Stats, info box, plan filter, search.
-- Row: download archive CSV; **Restore** (row animation → toast View → `/schools?open=id`); **Delete forever** modal (type name).
+- Row: download archive CSV; **Restore** (row animation → toast View → `/schools?open=id`); **Delete forever** centered Yes/No confirmation popup.
 - Retention 30 days; purge bar turns amber ≤7 days.
 
 ## How To Use (`SuperAdminGuidesView.tsx`)

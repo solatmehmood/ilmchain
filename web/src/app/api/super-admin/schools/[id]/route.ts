@@ -34,6 +34,8 @@ interface UpdateSchoolPayload {
   trial_ends_at?: unknown;
   slug?: unknown;
   country?: unknown;
+  address?: unknown;
+  logo_url?: unknown;
   principal_email?: unknown;
   payment_method?: unknown;
   grace_override?: unknown;
@@ -150,11 +152,27 @@ export async function PATCH(
 
   if (body.slug !== undefined) {
     const slug = asTrimmedString(body.slug).toLowerCase();
-    if (!isValidSlug(slug) || slug.length > 30) return apiError("Subdomains use 3–30 lowercase letters, numbers or hyphens.", 400);
+    if (!isValidSlug(slug)) return apiError("Subdomains use 3–48 lowercase letters, numbers or hyphens.", 400);
     if (RESERVED_SLUGS.has(slug)) return apiError(`"${slug}" is reserved.`, 400);
     const { data: taken } = await guard.supabase.from("schools").select("id").eq("slug", slug).neq("id", id).maybeSingle();
     if (taken) return apiError(`Slug "${slug}" is already in use.`, 409);
     patch.slug = slug;
+  }
+
+  if (body.logo_url !== undefined) {
+    if (body.logo_url === null || body.logo_url === "") {
+      patch.logo_url = null;
+    } else {
+      const rawLogo = asTrimmedString(body.logo_url);
+      if (
+        (rawLogo.startsWith("https://") || rawLogo.startsWith("data:image/")) &&
+        rawLogo.length <= 450_000
+      ) {
+        patch.logo_url = rawLogo;
+      } else {
+        return apiError("Invalid logo image.", 400);
+      }
+    }
   }
 
   // Student limit may never exceed the cap of the school's (new or current) plan; a null cap means unlimited.
@@ -171,8 +189,9 @@ export async function PATCH(
     }
   }
 
-  const extra: { paymentMethod?: string; graceOverride?: { days: number; reason: string } | null } = {};
+  const extra: { paymentMethod?: string; address?: string; graceOverride?: { days: number; reason: string } | null } = {};
   if (body.payment_method !== undefined) extra.paymentMethod = asTrimmedString(body.payment_method).slice(0, 80);
+  if (body.address !== undefined) extra.address = asTrimmedString(body.address).slice(0, 240);
   if (body.grace_override !== undefined) {
     if (body.grace_override === null) extra.graceOverride = null;
     else {

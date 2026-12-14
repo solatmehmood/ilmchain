@@ -150,7 +150,7 @@ export function authenticateSuperAdmin(
       error: `School accounts must sign in at ilmchain.com${slugHint}.`,
     };
   }
-  if (!found || found.role !== "superadmin") {
+  if (!found || found.role !== "superadmin" || v.pass !== found.passwordHint) {
     return { ok: false, error: "Invalid Super Admin email or password." };
   }
 
@@ -218,7 +218,7 @@ export function authenticateSchoolUser(params: {
       error: "Platform owners must sign in at ilmchain.com/login.",
     };
   }
-  if (!found || found.school_id !== school.id) {
+  if (!found || found.school_id !== school.id || v.pass !== found.passwordHint) {
     return {
       ok: false,
       error: `Invalid email or password for ${school.name}.`,
@@ -283,6 +283,7 @@ export function applySchoolBillingOverride(
   schools: School[],
   schoolId: string,
   patch: {
+    name?: string;
     status?: BillingState;
     lockoutMode?: LockoutMode;
     trialEndsAt?: string;

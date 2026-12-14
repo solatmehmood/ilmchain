@@ -33,11 +33,15 @@ For every selected role/module, before testing:
 
 ## Step 2: Exhaustive E2E & Side-Effect Regression Sweep (Selected Scope)
 Once confirmed, run real browser automation (Playwright) against the live/local app and verify every detail—never treating "page rendered" as passing:
-- **User Journeys & Reload Persistence:** Test navigation, clicks, forms, filters/search/sort/pagination, modals/drawers, back/forward, double-submit protection, and `page.reload()` persistence against the backend/database.
+- **User Journeys & Reload Persistence:** Test navigation, clicks, forms, filters/search/sort/pagination (including global 20-records-per-page pagination via `TablePagination.tsx`, inline `SearchSelect` comboboxes without inner search inputs or focus auto-open, portaled `CalendarFilter` popovers, and `minTodayIso` past-date disable on all future/current-date forms), modals/drawers (including compact centered `No / Yes, Delete` `ConfirmPopup` across Super Admin, School Admin, and Executive Principal), bulk A4 Result Card printing (`/admin/exams`), Monthly Attendance Track & Staff Payroll CSV (`/admin/attendance`), back/forward, double-submit protection, transactional email triggers (onboarding, billing status change, Forgot Password across `LoginCard`), and `page.reload()` persistence against the backend/database.
+- **Full-Coverage Automated Role Suites:** Run `web/scripts/qa-knowledge/supabase-sa-full-qa.cjs` (Super Admin) and `web/scripts/qa-knowledge/supabase-admin-full-qa.cjs` (School Admin) against the live Supabase-wired dev server whenever those roles or shared components change.
 - **Validation & Edge States:** Test blank/required fields, invalid/boundary inputs, empty/loading/error states, and ensure no raw `undefined`, `null`, `NaN`, or `[object Object]` appears.
 - **API & Silent Telemetry:** Check HTTP status codes and response payloads; fail/flag any unexpected `4xx`/`5xx` network call, `console.error`, `pageerror`, `unhandledrejection`, or broken image/asset (`naturalWidth === 0`).
 - **Role & Tenant/Campus Boundaries:** Verify authorized actions work for the selected role(s) and unauthorized roles or cross-tenant/cross-campus accesses are blocked cleanly.
 - **Neighbor & Minor UI Details:** Check shared components/neighbor workflows for side-effect regressions, plus desktop and mobile overflow (`scrollWidth > clientWidth`), clipping, overlap, copy/casing/formatting, and baseline screenshot diffs where available.
+
+## Step 2b: Visual and Truth Checks (Mandatory)
+Read `.claude/skills/_shared/visual-and-truth-checks.md` in full and run all of it: `layout-audit.cjs` at five widths, screenshots opened one by one, `web/issues/` cases, toast truth table, new-tenant journey, and the after-fix gates.
 
 ## Step 3: Integrity & Report Format
 - Never weaken assertions, delete failing checks, ignore console/network errors silently, or add arbitrary `waitForTimeout` sleeps to force a pass. Clean up synthetic test data after verification.
@@ -47,3 +51,4 @@ Once confirmed, run real browser automation (Playwright) against the live/local 
   2. **Target Change / Flow Verification** (`PASS` / `FAIL` / `PARTIAL` + evidence)
   3. **Additional Regressions Found (Side Effects)** (Severity, Where, Expected vs. Actual, Reproduction Steps—or `None observed across tested flows and telemetry`)
   4. **Passed Checks, Gaps & Next Steps**
+  5. **Visual and truth evidence** (REQUIRED, section 7 of `visual-and-truth-checks.md`): screens opened, issue cases, audit SUMMARY and findings, toast truth table, paths NOT RUN. A missing part makes the verdict `PARTIAL`.

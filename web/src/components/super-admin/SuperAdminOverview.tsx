@@ -494,7 +494,10 @@ export function SuperAdminOverview() {
                       <Badge>{x.status === "Trial" ? "15-Day Trial" : x.status}</Badge>
                     </td>
                     <td className="r">
-                      <button className="btn btn-sm" onClick={goSchools}>
+                      <button
+                        className="btn btn-sm"
+                        onClick={() => router.push(`/super-admin/schools?highlight=${encodeURIComponent(x.id)}`)}
+                      >
                         Renew / Bill
                       </button>
                     </td>
