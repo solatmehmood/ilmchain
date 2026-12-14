@@ -134,6 +134,11 @@ export async function POST(request: Request) {
 
 interface UpdateTestPayload {
   id?: string;
+  class_name?: string;
+  subject?: string;
+  test_date?: string;
+  title?: string;
+  total_marks?: number;
   status?: "Scheduled" | "Completed";
   avg_score?: number | null;
   pass_pct?: number | null;
@@ -155,24 +160,51 @@ export async function PATCH(request: Request) {
   if (!body?.id) return apiError("id is required.", 400);
 
   const patch: Record<string, unknown> = {};
+  if (body.class_name !== undefined) {
+    const cls = typeof body.class_name === "string" ? body.class_name.trim() : "";
+    if (!cls) return apiError("class_name cannot be empty.", 400);
+    patch.class_name = cls.slice(0, 60);
+  }
+  if (body.subject !== undefined) {
+    const sub = typeof body.subject === "string" ? body.subject.trim() : "";
+    if (!sub) return apiError("subject cannot be empty.", 400);
+    patch.subject = sub.slice(0, 80);
+  }
+  if (body.test_date !== undefined) {
+    const dt = typeof body.test_date === "string" ? body.test_date.trim() : "";
+    if (!isValidIsoDate(dt)) return apiError("test_date must be YYYY-MM-DD.", 400);
+    patch.test_date = dt;
+  }
+  if (body.title !== undefined) {
+    const ttl = typeof body.title === "string" ? body.title.trim() : "";
+    if (!ttl) return apiError("title cannot be empty.", 400);
+    patch.title = ttl.slice(0, 160);
+  }
+  if (body.total_marks !== undefined) {
+    if (typeof body.total_marks !== "number" || !Number.isInteger(body.total_marks) || body.total_marks <= 0 || body.total_marks > 1000) {
+      return apiError("total_marks must be an integer between 1 and 1000.", 400);
+    }
+    patch.total_marks = body.total_marks;
+  }
   if (body.status !== undefined) {
     if (!ALLOWED_STATUSES.has(body.status)) return apiError("Invalid status.", 400);
     patch.status = body.status;
   }
   if (body.avg_score !== undefined) {
-    if (body.avg_score !== null && (!Number.isFinite(Number(body.avg_score)) || Number(body.avg_score) < 0)) {
-      return apiError("avg_score must be non-negative or null.", 400);
+    if (
+      body.avg_score !== null &&
+      (typeof body.avg_score !== "number" || !Number.isFinite(body.avg_score) || body.avg_score < 0 || body.avg_score > 1000)
+    ) {
+      return apiError("avg_score must be a number between 0 and 1000 or null.", 400);
     }
     patch.avg_score = body.avg_score;
   }
   if (body.pass_pct !== undefined) {
     if (
       body.pass_pct !== null &&
-      (!Number.isFinite(Number(body.pass_pct)) ||
-        Number(body.pass_pct) < 0 ||
-        Number(body.pass_pct) > 100)
+      (typeof body.pass_pct !== "number" || !Number.isFinite(body.pass_pct) || body.pass_pct < 0 || body.pass_pct > 100)
     ) {
-      return apiError("pass_pct must be between 0 and 100 or null.", 400);
+      return apiError("pass_pct must be a number between 0 and 100 or null.", 400);
     }
     patch.pass_pct = body.pass_pct;
   }

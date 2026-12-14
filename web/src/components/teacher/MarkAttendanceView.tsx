@@ -4,11 +4,13 @@
 
 import React, { useState } from "react";
 import { Icon } from "@/components/design/Icon";
+import { SearchSelect } from "@/components/design/SearchSelect";
+import { CalendarFilter } from "@/components/design/kit";
 import { fdate } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
 import { TC_HEX } from "@/lib/design/tcMarkup";
 import { useTcUi, useTcView, att2label, dow, nowTime, pad, type AttV } from "@/components/teacher/tcUi";
-import { Person, Segx, StatClick, TcBadge, TcExportBtn, TcHead, TcStat, fshort, pf, tcCSV, tcPDF } from "@/components/teacher/tcKit";
+import { Person, Segx, StatClick, TcBadge, TcHead, TcStat, fshort, pf, tcPDF } from "@/components/teacher/tcKit";
 
 const ATT_KEYS: AttV[] = ["P", "A", "L", "Lv"];
 
@@ -37,14 +39,6 @@ export function MarkAttendanceView() {
   const rowShown = (sid: string, qs: string) => (ui.attF === "all" || (d[sid] || "none") === ui.attF) && (!q || qs.includes(q));
   const shownN = list.filter((s) => rowShown(s.id, `${s.name} ${s.id} ${pad(s.roll)}`.toLowerCase())).length;
 
-  const attCsv = () => {
-    const rows: Array<Array<string | number>> = [["Roll", "Student ID", "Student Name", "Class", "Date", "Status", "Term Attendance"]];
-    list.forEach((s) => {
-      const a = v.attSummary(s);
-      rows.push([pad(s.roll), s.id, s.name, cls, ui.att.date, d[s.id] ? att2label[d[s.id]!]! : "Unmarked", a.pct === null ? "—" : `${a.pct}%`]);
-    });
-    tcCSV(`attendance-${cls.toLowerCase().replace(/\s+/g, "-")}-${ui.att.date}.csv`, rows, "Attendance CSV downloaded.");
-  };
   const attPdf = () => {
     const rows = list.map((s) => {
       const a = v.attSummary(s);
@@ -70,11 +64,10 @@ export function MarkAttendanceView() {
     if (missing.length) return designToast(`Mark all students before saving — ${missing.length} still unmarked.`, "error");
     const rec = Object.fromEntries(list.map((s) => [s.id, d[s.id]!])) as Record<string, AttV>;
     setExt((e) => ({ ...e, att: { ...e.att, [key]: rec } }));
-    if (ui.att.date === v.today)
-      list.forEach((s) => {
-        const sv = v.toStoreAtt[rec[s.id]!];
-        if (sv) v.store.setStudentAttendance(s.id, sv);
-      });
+    list.forEach((s) => {
+      const sv = v.toStoreAtt[rec[s.id]!];
+      if (sv) v.store.setStudentAttendance(s.id, sv, ui.att.date);
+    });
     setUi((u) => ({ att: { ...u.att, cls, draft: null, savedAt: nowTime() } }));
     const abs = list.filter((s) => d[s.id] === "A").length;
     designToast(pf(`Attendance saved for ${cls} · ${fdate(ui.att.date)}.${abs ? ` ${abs} parent${abs > 1 ? "s" : ""} notified of absence.` : ""}`));
@@ -88,15 +81,14 @@ export function MarkAttendanceView() {
         sub={`Mark daily attendance for ${cls} — parents are notified automatically on absences.`}
         actions={
           <>
-            <TcExportBtn onClick={() => open({ kind: "export", k: "att" })} />
-            <button type="button" className="btn btn-sm" onClick={attCsv}>
+            <button type="button" className="btn" onClick={() => open({ kind: "export", k: "att" })}>
               <Icon name="download" size={14} />
-              CSV
-            </button>{" "}
-            <button type="button" className="btn btn-sm" onClick={attPdf}>
+              Export CSV
+            </button>
+            <button type="button" className="btn" onClick={attPdf}>
               <Icon name="file" size={14} />
-              PDF
-            </button>{" "}
+              Export PDF
+            </button>
             <button type="button" className="btn btn-primary" onClick={allPresent}>
               <Icon name="tick" size={14} />
               Mark All Present
@@ -159,27 +151,26 @@ export function MarkAttendanceView() {
           </div>
         </div>
         <div className="t-att-tb1">
-          <select name="cls" aria-label="Class and section" value={cls} onChange={(e) => setUi((u) => ({ att: { ...u.att, cls: e.target.value, draft: null, savedAt: null } }))}>
-            {v.myTeach.map((x) => (
-              <option key={x.cls} value={x.cls}>
-                {x.cls} · {x.ct ? "Class Teacher" : x.subjects.join(", ")}
-              </option>
-            ))}
-          </select>
-          <div className="sg-date-wrap">
-            <input
-              type="date"
-              value={ui.att.date}
-              max={v.today}
-              aria-label="Attendance date"
-              onChange={(e) => {
-                const val = e.target.value;
-                if (!val) return;
-                setUi((u) => ({ att: { ...u.att, cls, date: val > v.today ? v.today : val, draft: null, savedAt: null } }));
-              }}
-            />
-            <span className="sg-date-ph has-val">{fdate(ui.att.date)}</span>
-          </div>
+          <SearchSelect
+            name="cls"
+            compact
+            aria-label="Class and section"
+            opts={v.myTeach.map((x) => [x.cls, `${x.cls} · ${x.ct ? "Class Teacher" : x.subjects.join(", ")}`] as [string, string])}
+            value={cls}
+            onChange={(val) => setUi((u) => ({ att: { ...u.att, cls: val, draft: null, savedAt: null } }))}
+          />
+          <CalendarFilter
+            type="date"
+            value={ui.att.date}
+            max={v.today}
+            clearable={false}
+            ariaLabel="Attendance date"
+            minWidth={168}
+            onChange={(val) => {
+              if (!val) return;
+              setUi((u) => ({ att: { ...u.att, cls, date: val > v.today ? v.today : val, draft: null, savedAt: null } }));
+            }}
+          />
           <div className="search">
             <Icon name="search" size={15} />
             <input type="search" placeholder="Search student name, roll or ID…" value={ui.attQ || ""} aria-label="Find a student" onChange={(e) => setUi({ attQ: e.target.value })} />

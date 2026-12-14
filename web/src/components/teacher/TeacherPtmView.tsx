@@ -4,9 +4,10 @@
 
 import React from "react";
 import { Icon } from "@/components/design/Icon";
+import { SearchSelect } from "@/components/design/SearchSelect";
 import { addDays, fdate } from "@/lib/design/charts";
 import { useTcUi, useTcView, type TcPtm } from "@/components/teacher/tcUi";
-import { Segx, StatClick, TcBadge, TcExportBtn, TcHead, TcStat, dlCSV, exportDef, fshort, ptmFiltered, ptmKids, t12, tcCSV, tcPDF } from "@/components/teacher/tcKit";
+import { Segx, StatClick, TcBadge, TcHead, TcStat, fshort, ptmFiltered, ptmKids, t12, tcCSV, tcPDF } from "@/components/teacher/tcKit";
 
 const PTM_K: Record<string, string> = { Upcoming: "blue", Completed: "green", Cancelled: "gray" };
 
@@ -42,10 +43,6 @@ export function TeacherPtmView() {
       ["Date", "Time", "Class", "Students", "Agenda", "Format", "Status"],
       list.map((p) => [fdate(p.date), `${t12(p.start)}–${t12(p.end)}`, p.cls, ptmKids(v, p).map((k) => k.name).join(", ") || "All families", p.agenda, p.mode === "Online" ? "Online" : p.venue || "In-person", p.status])
     );
-  const exp = () => {
-    const o = exportDef("ptm", v, ui).opts[0]!;
-    dlCSV(o.file, o.rows());
-  };
 
   return (
     <>
@@ -55,14 +52,13 @@ export function TeacherPtmView() {
         sub={`Schedule and track parent-teacher meetings for ${v.myClasses.join(" and ")}.`}
         actions={
           <>
-            <TcExportBtn onClick={exp} />
-            <button type="button" className="btn btn-sm" onClick={csv}>
+            <button type="button" className="btn" onClick={csv}>
               <Icon name="download" size={14} />
-              CSV
+              Export CSV
             </button>
-            <button type="button" className="btn btn-sm" onClick={pdf}>
+            <button type="button" className="btn" onClick={pdf}>
               <Icon name="file" size={14} />
-              PDF
+              Export PDF
             </button>
             <button type="button" className="btn btn-primary" onClick={() => open({ kind: "ptm" })}>
               <Icon name="plus" size={14} />
@@ -99,13 +95,14 @@ export function TeacherPtmView() {
           </span>
         </div>
         <div className="t-att-tb1">
-          <select name="cls" aria-label="Filter by class" value={ptmCls} onChange={(e) => setUi({ ptmCls: e.target.value })}>
-            {[["all", "All Classes"], ...v.myClasses.map((c) => [c, c])].map(([val, l]) => (
-              <option key={val} value={val}>
-                {l}
-              </option>
-            ))}
-          </select>
+          <SearchSelect
+            name="cls"
+            compact
+            aria-label="Filter by class"
+            opts={[["all", "All Classes"], ...v.myClasses]}
+            value={ptmCls}
+            onChange={(val) => setUi({ ptmCls: val })}
+          />
           <div className="search">
             <Icon name="search" size={15} />
             <input type="search" placeholder="Search student or agenda…" value={ui.ptmQ || ""} aria-label="Search meetings" onChange={(e) => setUi({ ptmQ: e.target.value })} />
@@ -153,7 +150,7 @@ export function TeacherPtmView() {
                       </td>
                       <td className="nw">
                         {p.mode === "Online" ? (
-                          <a className="ptm-link" href={p.link} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>
+                          <a className="ptm-link" href={p.link} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
                             <Icon name="video" size={13} />
                             Online
                           </a>

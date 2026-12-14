@@ -4,9 +4,10 @@
 
 import React from "react";
 import { Icon } from "@/components/design/Icon";
+import { SearchSelect } from "@/components/design/SearchSelect";
 import { fdate } from "@/lib/design/charts";
 import { useTcUi, useTcView } from "@/components/teacher/tcUi";
-import { OcBadge, PlatIc, Segx, StatClick, TcExportBtn, TcHead, TcStat, dlCSV, exportDef, fshort, t12, tblEmpty, tcCSV, tcPDF } from "@/components/teacher/tcKit";
+import { OcBadge, PlatIc, Segx, StatClick, TcHead, TcStat, fshort, t12, tblEmpty, tcCSV, tcPDF } from "@/components/teacher/tcKit";
 
 export function TeacherOnlineView() {
   const { ui, setUi, open } = useTcUi();
@@ -35,10 +36,6 @@ export function TeacherOnlineView() {
   };
   const pdf = () =>
     tcPDF(v, "Teacher Online Classes", `${L.length} sessions · ${v.TEACHER}`, ["Date", "Time", "Class", "Subject", "Platform", "Status"], L.map((o) => [fdate(o.date), t12(o.start), o.cls, o.subject, o.platform, v.ocStatus(o)]));
-  const exp = () => {
-    const o = exportDef("online", v, ui).opts[0]!;
-    dlCSV(o.file, o.rows());
-  };
 
   return (
     <>
@@ -48,14 +45,13 @@ export function TeacherOnlineView() {
         sub={`Zoom and Google Meet classes for ${mine.join(" and ")} — attendance is captured automatically from join logs.`}
         actions={
           <>
-            <TcExportBtn onClick={exp} />
-            <button type="button" className="btn btn-sm" onClick={csv}>
+            <button type="button" className="btn" onClick={csv}>
               <Icon name="download" size={14} />
-              CSV
+              Export CSV
             </button>
-            <button type="button" className="btn btn-sm" onClick={pdf}>
+            <button type="button" className="btn" onClick={pdf}>
               <Icon name="file" size={14} />
-              PDF
+              Export PDF
             </button>
             <button type="button" className="btn btn-primary" onClick={() => open({ kind: "add-online" })}>
               <Icon name="plus" size={14} />
@@ -91,20 +87,22 @@ export function TeacherOnlineView() {
           </span>
         </div>
         <div className="t-att-tb1">
-          <select name="cls" aria-label="Filter by class" value={fCls} onChange={(e) => setUi({ tOcCls: e.target.value })}>
-            {[["all", "All Classes"], ...mine.map((c) => [c, c])].map(([val, l]) => (
-              <option key={val} value={val}>
-                {l}
-              </option>
-            ))}
-          </select>
-          <select name="plat" aria-label="Filter by platform" value={fPlat} onChange={(e) => setUi({ tOcPlat: e.target.value })}>
-            {[["all", "All Platforms"], ["Zoom", "Zoom"], ["Google Meet", "Google Meet"]].map(([val, l]) => (
-              <option key={val} value={val}>
-                {l}
-              </option>
-            ))}
-          </select>
+          <SearchSelect
+            name="cls"
+            compact
+            aria-label="Filter by class"
+            opts={[["all", "All Classes"], ...mine]}
+            value={fCls}
+            onChange={(val) => setUi({ tOcCls: val })}
+          />
+          <SearchSelect
+            name="plat"
+            compact
+            aria-label="Filter by platform"
+            opts={[["all", "All Platforms"], ["Zoom", "Zoom"], ["Google Meet", "Google Meet"]]}
+            value={fPlat}
+            onChange={(val) => setUi({ tOcPlat: val })}
+          />
           <div className="search">
             <Icon name="search" size={15} />
             <input type="search" placeholder="Search subject or class…" value={ui.tOcQ || ""} aria-label="Search online classes" onChange={(e) => setUi({ tOcQ: e.target.value })} />

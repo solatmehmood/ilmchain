@@ -81,13 +81,13 @@ Stores: `superAdminStore` (all portal routes), `shellStore` (root), `adminStore`
 - `ilmchain-palette.css`: colour only, visual spot check.
 - `lib/config/navigation.ts`, `PortalShell.tsx`: sidebar/bnav on all roles.
 - `auth/LoginCard.tsx`, `api/auth/forgot-password`, `(auth)/reset-password`: all three login pages (`/login`, `/[schoolSlug]/login`, `/[schoolSlug]/[campusSlug]/login`) + Forgot Password flow.
-- `styles/design-fixes.css`: all six roles (full-height sidebar, crest logo sizing, feature tile icons, highlighted school row).
+- `styles/design-fixes.css`: all six roles (full-height sidebar, crest logo sizing, feature tile icons, highlighted school row, uniform `36px` `.page-actions` button alignment, `40px` `.d-foot/.m-foot` footer buttons, `.row-acts/.act-cell` centering).
 - `authService.ts`/`middleware.ts`/`apiGuard.ts`: login matrix, role redirects, tenant/campus isolation.
 - `notificationService.ts`: no SMS channel, email (`Arial, Helvetica, sans-serif`) + WhatsApp only (onboarding, billing status, password reset).
 
 ## 10. Existing QA tooling (`web/scripts/design-qa/`, details in its README + `docs/QA_PLAYBOOK.md`)
 Run from a scratch dir, e.g. `/tmp/skolgrid-qa/<role>`, with `ROLE=<superadmin|group|admin|accountant|teacher|parent>`. Chrome `/usr/bin/google-chrome` + `playwright-core`.
-`scripts/qa-knowledge/layout-audit.cjs` (clipping, alignment, overlap at 6 widths; rules in `.claude/skills/_shared/visual-and-truth-checks.md`), `capture.cjs` (design reference), `inventory.cjs` (design behaviour inventory), `strict.cjs` (page tag/class/text/icon diff), `overlaydiff2.cjs` (drawers/modals), `anim.cjs`, `smoke.cjs` -> `smoke-<role>.cjs` (click-through + console errors; counts SA 30, group ~70, admin ~104, accountant 95, teacher 109, parent 78), `formcheck.cjs` (form-error parity), `roles.cjs` (role config).
+`scripts/qa-knowledge/layout-audit.cjs` (clipping, alignment, overlap at 6 widths; rules in `.claude/skills/_shared/visual-and-truth-checks.md`), `scripts/qa-knowledge/supabase-teacher-security-check.cjs` (Teacher API contract, validation, RBAC, ownership, campus isolation, lockout), `scripts/qa-knowledge/teacher-ui-flow-check.cjs` (Teacher routes, UI, `Export CSV`/`Export PDF` button naming & alignment, flows), `capture.cjs` (design reference), `inventory.cjs` (design behaviour inventory), `strict.cjs` (page tag/class/text/icon diff), `overlaydiff2.cjs` (drawers/modals), `anim.cjs`, `smoke.cjs` -> `smoke-<role>.cjs` (click-through + console errors; counts SA 30, group ~70, admin ~104, accountant 95, teacher 107, parent 78), `formcheck.cjs` (form-error parity), `roles.cjs` (role config).
 Also: `npm run typecheck`, `npm run lint:tokens`, `NODE_ENV=production npx next build` (stop dev server first, restart after; build kills dev server on same `.next`).
 Diff classification: every non-zero diff line is DATA (allowed) or GAP (fix). Never say "match" without diff output. Only stop processes you started. Design side: `design-preview/<role>-locked.html?autologin=1`.
 Evidence goes under `/tmp/skolgrid-qa/<role>/` (diffs, logs, screenshots).

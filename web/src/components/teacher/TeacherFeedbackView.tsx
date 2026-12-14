@@ -4,9 +4,10 @@
 
 import React from "react";
 import { Icon } from "@/components/design/Icon";
+import { SearchSelect } from "@/components/design/SearchSelect";
 import { fdate } from "@/lib/design/charts";
 import { useTcUi, useTcView } from "@/components/teacher/tcUi";
-import { Segx, StatClick, TcBadge, TcExportBtn, TcHead, TcStat, dlCSV, exportDef, tcCSV, tcPDF } from "@/components/teacher/tcKit";
+import { Segx, StatClick, TcBadge, TcHead, TcStat, tcCSV, tcPDF } from "@/components/teacher/tcKit";
 
 export function TeacherFeedbackView() {
   const { ui, setUi, open } = useTcUi();
@@ -28,10 +29,6 @@ export function TeacherFeedbackView() {
   };
   const pdf = () =>
     tcPDF(v, "Teacher Feedback Submissions", `${mine.length} submissions · ${v.TEACHER}`, ["ID", "Date", "Category", "Subject", "Status", "Replies"], mine.map((c) => [c.id, fdate(c.date), c.category, c.subject, c.status, c.thread.length]));
-  const exp = () => {
-    const o = exportDef("mycf", v, ui).opts[0]!;
-    dlCSV(o.file, o.rows());
-  };
 
   return (
     <>
@@ -41,14 +38,13 @@ export function TeacherFeedbackView() {
         sub="Share feedback or raise concerns with school administration and track responses."
         actions={
           <>
-            <TcExportBtn onClick={exp} />
-            <button type="button" className="btn btn-sm" onClick={csv}>
+            <button type="button" className="btn" onClick={csv}>
               <Icon name="download" size={14} />
-              CSV
+              Export CSV
             </button>
-            <button type="button" className="btn btn-sm" onClick={pdf}>
+            <button type="button" className="btn" onClick={pdf}>
               <Icon name="file" size={14} />
-              PDF
+              Export PDF
             </button>
             <button type="button" className="btn btn-primary" onClick={() => open({ kind: "add-feedback" })}>
               <Icon name="plus" size={14} />
@@ -85,13 +81,14 @@ export function TeacherFeedbackView() {
           </span>
         </div>
         <div className="t-att-tb1">
-          <select name="cat" aria-label="Filter by category" value={cat} onChange={(e) => setUi({ tFbCat: e.target.value })}>
-            {[["all", "All Categories"], ...cats.map((c) => [c, c])].map(([val, l]) => (
-              <option key={val} value={val}>
-                {l}
-              </option>
-            ))}
-          </select>
+          <SearchSelect
+            name="cat"
+            compact
+            aria-label="Filter by category"
+            opts={[["all", "All Categories"], ...cats]}
+            value={cat}
+            onChange={(val) => setUi({ tFbCat: val })}
+          />
           <div className="search">
             <Icon name="search" size={15} />
             <input type="search" placeholder="Search subject or ID…" value={ui.tFbQ || ""} aria-label="Search submissions" onChange={(e) => setUi({ tFbQ: e.target.value })} />

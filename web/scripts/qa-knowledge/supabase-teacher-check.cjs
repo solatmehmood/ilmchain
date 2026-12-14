@@ -19,7 +19,8 @@ async function cleanup() {
   await del('tests?' + like('title'));
   await del('issues?' + like('subject'));
   await del('online_classes?class_date=gte.2026-12-10&meeting_url=like.https%3A%2F%2Fzoom.us%2Fj%2F8*&id=not.in.(cccccccc-cccc-cccc-cccc-cccccccccc01,cccccccc-cccc-cccc-cccc-cccccccccc02)');
-  await patch(`attendance?student_id=eq.${ST2}&att_date=eq.2026-12-08`, { status: 'Present' });
+  await del(`attendance?student_id=eq.${ST2}&att_date=eq.2026-12-05`);
+  await patch(`attendance?student_id=eq.${ST2}&att_date=eq.2026-12-08`, { status: 'Present', note: null });
   await patch(`exam_marks?student_id=eq.${ST2}&term=eq.Mid-Term&subject=eq.Mathematics`, { obtained_marks: 79, grade: 'B' });
 }
 (async () => {
@@ -45,6 +46,14 @@ async function cleanup() {
   rec('attendance saved to DB', att?.status === 'Absent' && att?.marked_by === me, JSON.stringify(att));
   await open('/teacher/attendance');
   rec('attendance survives reload', (await p.locator('#att-body tr:has-text("Hoorain Raza") .att-btns button.on').getAttribute('class'))?.startsWith('A'));
+
+  // Leave status persistence (stored as status='Absent', note='Leave')
+  await p.click('#att-body tr:has-text("Hoorain Raza") .att-btns button.Lv');
+  await p.click('button:has-text("Save Attendance") >> nth=0'); await sleep(3500);
+  const attLv = (await rest(`attendance?select=status,note&student_id=eq.${ST2}&att_date=eq.2026-12-08`))[0];
+  rec('Leave status saved to DB', attLv?.status === 'Absent' && attLv?.note === 'Leave', JSON.stringify(attLv));
+  await open('/teacher/attendance');
+  rec('Leave status survives reload', (await p.locator('#att-body tr:has-text("Hoorain Raza") .att-btns button.on').getAttribute('class'))?.startsWith('Lv'));
 
   // marks
   await open('/teacher/exams');

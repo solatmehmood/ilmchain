@@ -158,7 +158,10 @@ export async function DELETE(request: Request) {
     query = query.eq("posted_by", guard.profile.id);
   }
 
-  const { error } = await query;
+  const { data: deleted, error } = await query.select("id");
   if (error) return apiError(error.message, 500);
+  if (!deleted || deleted.length === 0) {
+    return apiError("Diary entry not found or you do not have permission to delete it.", 404);
+  }
   return apiOk({ deleted: true, id });
 }

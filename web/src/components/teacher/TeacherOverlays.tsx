@@ -691,8 +691,10 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
     if (f.date < minDate) return setErr("Tests can only be scheduled from today onwards.");
     if ([0, 6].includes(dow(f.date))) return setErr(`${fdate(f.date)} is a ${WEEKDAY[dow(f.date)]} — pick a school day.`);
     const vals: Partial<TcTest> = { cls: f.cls, subject: f.subject, kind: f.kind, title: f.title.trim(), topics: f.topics.trim(), date: f.date, time: f.time, dur: +f.dur || 20, marks: +f.marks, teacher: v.TEACHER };
-    if (t) setExt((e) => ({ ...e, testMeta: { ...e.testMeta, [t.id]: { ...(e.testMeta[t.id] ?? {}), ...vals } } }));
-    else {
+    if (t) {
+      v.store.updateTest(t.id, { className: f.cls, subject: f.subject, date: f.date, title: vals.title!, totalMarks: +f.marks });
+      setExt((e) => ({ ...e, testMeta: { ...e.testMeta, [t.id]: { ...(e.testMeta[t.id] ?? {}), ...vals } } }));
+    } else {
       v.store.addTest({ date: f.date, className: f.cls, subject: f.subject, title: vals.title!, totalMarks: +f.marks });
       setExt((e) => ({ ...e, testMeta: { ...e.testMeta, [`${f.date}|${f.cls}|${f.subject}|${vals.title}`]: { kind: f.kind, time: f.time, dur: vals.dur, topics: vals.topics } } }));
     }
@@ -781,7 +783,7 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
     if (toMin(f.end) <= toMin(f.start)) return setErr("The end time must be after the start time.");
     if (f.status === "Upcoming" && f.date < minDate) return setErr("Upcoming meetings need today’s date or later. Mark past meetings Completed or Cancelled.");
     if (f.status === "Completed" && f.date > minDate) return setErr("A meeting can’t be completed before its date.");
-    if (f.mode === "Online" && !/^https?:\/\/\S+/.test(f.link.trim())) return setErr("Online meetings need a meeting link (https://…).");
+    if (f.mode === "Online" && !/^https:\/\/\S+/.test(f.link.trim())) return setErr("Online meetings need a secure meeting link (https://…).");
     let kids = f.sids;
     if (sibs && v.feat("siblings")) kids = [...new Set(kids.flatMap((sid) => (famOf(sid).length ? famOf(sid).map((s) => s.id) : [sid])))];
     const tch = v.TEACHER;

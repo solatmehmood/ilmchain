@@ -95,8 +95,7 @@ export function useTeacherShell(): Omit<ShellFrameProps, "children"> {
       ] as Array<[string, string, () => void]>
     ).forEach(([t, ic, run]) => it.push({ g: "Actions", ic, tone: "t-green", t, d: "Quick action", run }));
     return it;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pages.length, router, open]);
+  }, [pages, feat, router, open]);
 
   return {
     role: "teacher",

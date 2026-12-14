@@ -188,14 +188,18 @@ export async function PATCH(request: Request) {
 
   if (Object.keys(patch).length === 0) return apiError("No valid fields provided.", 400);
 
-  const { data, error } = await guard.supabase
+  let updateQuery = guard.supabase
     .from("online_classes")
     .update(patch)
     .eq("id", body.id)
     .eq("school_id", schoolId)
-    .eq("campus_id", campusId)
-    .select()
-    .single();
+    .eq("campus_id", campusId);
+
+  if (guard.profile.role === "teacher") {
+    updateQuery = updateQuery.eq("teacher_id", guard.profile.id);
+  }
+
+  const { data, error } = await updateQuery.select().single();
 
   if (error) {
     if (error.code === "PGRST116") return apiError("Online class not found.", 404);

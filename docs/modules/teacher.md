@@ -43,13 +43,13 @@ Display derivations (app data never changed): diary type Homework / no due / by 
 
 ## Pages — buttons → behaviour
 - **Overview**: 4 stat buttons (attendance → `useTGo('t-attendance', cls)`, My Classes → reset filters, Upcoming Tests → tests, Parent Meetings → ptm); class / subject filters + Reset; agenda rows + Open / Join; To Do rows → page (preselect class); trend "Daily Attendance"; low-attendance rows; activity tabs (tests / online / ptm / diary) + "All …" button. Card-head buttons: "Online Classes" (Today's agenda) → `/teacher/online`; "Attendance" (Daily Attendance trend and Low Attendance Students cards) → `useTGo('t-attendance', focus class)`; activity card "All …" → that tab's page.
-- **Attendance**: Export → `export att` overlay; CSV / PDF; Mark All Present (draft); stat filters; class / date / search / Reset; Segx filter; per-student Present/Absent/Late/Leave (draft); Discard; Save Attendance (validation toasts; `ext.att` + store for today).
-- **Diary**: Export (dlCSV diary.csv); CSV / PDF; Post Diary / Notice → `add-diary`; stats filter type; seg tabs; class / subject / search / Reset; row → `diary-view`.
-- **Online**: Export; CSV / PDF; Schedule Online Class → `add-online`; stats → Today/All/Upcoming; Segx; class / platform / search / Reset; row / Log → `online`.
-- **Tests**: Export; CSV / PDF; Schedule Test → `add-test`; stats; Segx; class / subject / search / Reset; row / Edit / View → `test`.
-- **Exam marks**: Export → `export marks`; Export CSV / Export PDF; term / class / subject; pending chips; inputs (draft, invalid class); Save Marks (validation toasts; `ext.marks`).
-- **Feedback**: Export (my-submissions.csv); CSV / PDF; Submit Feedback → `add-feedback`; stats; Segx; category / search / Reset; row → `fb-view`.
-- **PTM**: Export (parent-meetings.csv); CSV / PDF; Schedule PTM → `ptm`; stats; Segx; class / search / Reset; row → `ptm {id}`.
+- **Attendance**: Export CSV → `export att` overlay (This Day / Monthly Register / Term Summary); Export PDF; Mark All Present (draft); stat filters; class / date / search / Reset; Segx filter; per-student Present/Absent/Late/Leave (draft); Discard; Save Attendance (validation toasts; persists any selected date including `Leave` to store/DB).
+- **Diary**: Export CSV / Export PDF; Post Diary / Notice → `add-diary`; stats filter type; seg tabs; class / subject / search / Reset; row → `diary-view`.
+- **Online**: Export CSV / Export PDF; Schedule Online Class → `add-online`; stats → Today/All/Upcoming; Segx; class / platform / search / Reset; row / Log → `online`.
+- **Tests**: Export CSV / Export PDF; Schedule Test → `add-test`; stats; Segx; class / subject / search / Reset; row / Edit / View → `test` (edits persist to DB via `PATCH /api/teacher/tests`).
+- **Exam marks**: Export CSV → `export marks` overlay (Current Subject / All Subjects); Export PDF; term / class / subject; pending chips; inputs (draft, invalid class); Save Marks (validation toasts; `ext.marks` + DB).
+- **Feedback**: Export CSV / Export PDF; Submit Feedback → `add-feedback`; stats; Segx; category / search / Reset; row → `fb-view`.
+- **PTM**: Export CSV / Export PDF; Schedule PTM → `ptm`; stats; Segx; class / search / Reset; row → `ptm {id}` (online links require `https://`).
 - **Guides** (`SuperAdminGuidesView` viewer `teacher`): search; card → player (design guide modal as drawer); player "Open <page>" button → that teacher page (`t-exams`→`t-marks` mapping, `t-students` skipped); Esc closes.
 - **Settings** (`ExecutiveAccountView`, `canBrand={false}`): avatar upload / remove, Full Name / Phone / Email, Save → "Account settings saved." (desc "Your name, phone, email, and picture have been updated."); empty name → error "Full Name is required."; bad email → "Enter a valid email address." (design `sgSaveAccountSettings`); Back → overview; Logout.
 
@@ -79,9 +79,11 @@ Display derivations (app data never changed): diary type Homework / no due / by 
 ## Form errors (QA verified 2026-12-11)
 Teacher forms (diary, feedback, PTM, test) use the shared kit `FormError` = design `formError()`: verbatim message, `.show` replay on same-message resubmit, scroll into view, `.invalid` on empty required fields (cleared on next input), invalid input keeps the drawer open. Verified design vs app with `web/scripts/design-qa/formcheck.cjs` (ROLE=teacher). Foot buttons that are `type="button"` must call `form.requestSubmit()` and the form needs `noValidate`.
 
-## Supabase mode (`NEXT_PUBLIC_BACKEND=supabase`, wired 2026-12-12)
-- `TeacherProvider` starts empty and hydrates (role `teacher`) through `teacherApi.ts`; every write re-syncs. Mock mode unchanged.
-- Saved: today's attendance (one batched POST), exam marks, diary (incl. Notice), new online class, new test, feedback.
-- Not persisted: "Leave" status, past-date registers, written/practical split (total only, re-split 70:30), diary type and due date, online duration and cancel, test edits and deletes, feedback category, PTMs, absence notifications.
+## Supabase mode (`NEXT_PUBLIC_BACKEND=supabase`, updated 2026-12-14)
+- `TeacherProvider` starts empty and hydrates (role `teacher`) through `teacherApi.ts`; tracks in-flight `pendingWrites` and re-syncs once concurrent writes settle (or on error). Exposes `loading` and `attendanceByDate`. Mock mode unchanged.
+- Saved: attendance for today and past dates (batched per date; `"Leave"` stored as `status='Absent', note='Leave'` and re-hydrated as `"Leave"`), exam marks, diary (incl. Notice), new online class, new & edited tests (`PATCH /api/teacher/tests`), feedback.
+- API hardening (2026-12-14): attendance `month` validated `01`–`12`; batch attendance & exam-marks deduplicate `student_id` before upsert; `DELETE /api/teacher/diary` returns `404` if no row deleted; `PATCH /api/teacher/online-classes` enforces `teacher_id` ownership for teachers; `PATCH /api/teacher/tests` enforces strict numeric types and bounds.
+- Not persisted: written/practical split (total only, re-split 70:30), diary type and due date, online duration and cancel, test deletes, feedback category, PTMs, absence notifications.
 - Scope: the teacher sees all students of the campus (not only assigned classes).
-- Seed: `seed-demo-data.mjs`, `seed-parent-data.mjs`, then `seed-teacher-data.mjs`. Check: `qa-knowledge/supabase-teacher-check.cjs`.
+- Seed: `seed-demo-data.mjs`, `seed-parent-data.mjs`, then `seed-teacher-data.mjs`.
+- QA suites: `qa-knowledge/supabase-teacher-check.cjs` (DB E2E), `qa-knowledge/supabase-teacher-security-check.cjs` (API contract, validation, RBAC, ownership, lockout), `qa-knowledge/teacher-ui-flow-check.cjs` (UI, routes, button alignment/naming, flows), `design-qa/smoke-teacher.cjs`.

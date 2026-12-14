@@ -8,7 +8,7 @@ import { SearchSelect } from "@/components/design/SearchSelect";
 import { designToast } from "@/lib/design/toasts";
 import { TC_HEX } from "@/lib/design/tcMarkup";
 import { useTcUi, useTcView, EXAM_TERMS, SUBJECTS, TEST_SUBJ, gradeKind, pad, type MarkCell } from "@/components/teacher/tcUi";
-import { Person, TcBadge, TcExportBtn, TcHead, pf, rowCalc, tcCSV, tcPDF, validP, validW } from "@/components/teacher/tcKit";
+import { Person, TcBadge, TcHead, pf, rowCalc, tcPDF, validP, validW } from "@/components/teacher/tcKit";
 
 /** Design TEST_TEACH: who teaches each subject of a class (class-teacher view of the other subjects). */
 const TEST_TEACH: Record<string, Record<string, string>> = {};
@@ -23,7 +23,7 @@ export function ExamMarksView() {
   const mine = v.myTeach.find((x) => x.cls === cls) || { subjects: [] as string[], ct: false };
   const myPending = v.myTeach.flatMap((x) => (x.subjects.length ? x.subjects : []).filter((sub) => !v.marks[`${term}|${x.cls}|${sub}`]).map((sub) => [x.cls, sub] as [string, string]));
   const others = mine.ct ? v.subjects.filter((sub) => !mine.subjects.includes(sub)) : [];
-  const d: Record<string, MarkCell> = ui.marks.draft ?? JSON.parse(JSON.stringify(v.marks[key] || {}));
+  const d: Record<string, MarkCell> = ui.marks.draft ?? { ...(v.marks[key] || {}) };
   const list = v.studentsIn(cls);
   const dis = locked;
   const setSheet = (patch: Partial<typeof ui.marks>) => setUi((u) => ({ marks: { ...u.marks, cls, subject, ...patch, draft: null, dirty: false } }));
@@ -50,14 +50,6 @@ export function ExamMarksView() {
     setUi((u) => ({ marks: { ...u.marks, cls, subject, draft: null, dirty: false } }));
     designToast(pf(`${subject} marks saved for ${Object.keys(clean).length} students · ${term}.`));
   };
-  const csv = () => {
-    const rows: Array<Array<string | number>> = [["Roll", "Student ID", "Student Name", "Term", "Class", "Subject", "Written / 70", "Practical / 30", "Total / 100", "Grade"]];
-    list.forEach((s) => {
-      const m = d[s.id] || {}, r = rowCalc(m);
-      rows.push([pad(s.roll), s.id, s.name, term, cls, subject, m.w ?? "", m.p ?? "", r ? r.t : "", r ? r.g : "Pending"]);
-    });
-    tcCSV(`exam-marks-${cls.toLowerCase().replace(/\s+/g, "-")}-${subject.toLowerCase().replace(/\s+/g, "-")}.csv`, rows, "Exam Marks CSV downloaded.");
-  };
   const pdf = () => {
     const rows = list.map((s) => {
       const m = d[s.id] || {}, r = rowCalc(m);
@@ -74,12 +66,11 @@ export function ExamMarksView() {
         sub="Enter written and practical marks. Totals and grades are calculated automatically."
         actions={
           <>
-            <TcExportBtn onClick={() => open({ kind: "export", k: "marks" })} />
-            <button type="button" className="btn btn-sm" onClick={csv}>
+            <button type="button" className="btn" onClick={() => open({ kind: "export", k: "marks" })}>
               <Icon name="download" size={14} />
               Export CSV
             </button>
-            <button type="button" className="btn btn-sm btn-primary" onClick={pdf}>
+            <button type="button" className="btn btn-primary" onClick={pdf}>
               <Icon name="file" size={14} />
               Export PDF
             </button>

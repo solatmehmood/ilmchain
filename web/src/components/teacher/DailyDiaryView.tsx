@@ -4,9 +4,10 @@
 
 import React from "react";
 import { Icon } from "@/components/design/Icon";
+import { SearchSelect } from "@/components/design/SearchSelect";
 import { fdate } from "@/lib/design/charts";
 import { useTcUi, useTcView } from "@/components/teacher/tcUi";
-import { StatClick, TcBadge, TcExportBtn, TcHead, TcStat, diaryVisible, dlCSV, exportDef, fshort, tcCSV, tcPDF } from "@/components/teacher/tcKit";
+import { StatClick, TcBadge, TcHead, TcStat, diaryVisible, fshort, tcCSV, tcPDF } from "@/components/teacher/tcKit";
 
 /** Design seg(action, opts, cur): `.seg` tab strip (not titleFixed). */
 export function Seg({ opts, cur, onPick }: { opts: Array<[string, string]>; cur: string; onPick: (v: string) => void }) {
@@ -42,10 +43,6 @@ export function DailyDiaryView() {
     const rows = list.map((e) => [fdate(e.date), e.type, e.cls, e.subject || "—", e.title, e.due ? fshort(e.due) : "—", e.by]);
     tcPDF(v, "Daily Diary & Notices", `${list.length} entries · ${ui.diaryCls === "all" ? "All assigned classes" : ui.diaryCls}`, ["Date", "Type", "Class", "Subject", "Title", "Due", "By"], rows);
   };
-  const exp = () => {
-    const o = exportDef("diary", v, ui).opts[0]!;
-    dlCSV(o.file, o.rows());
-  };
 
   return (
     <>
@@ -55,14 +52,13 @@ export function DailyDiaryView() {
         sub="Publish homework, class diary updates, and notices for your students and parents."
         actions={
           <>
-            <TcExportBtn onClick={exp} />
-            <button type="button" className="btn btn-sm" onClick={csv}>
+            <button type="button" className="btn" onClick={csv}>
               <Icon name="download" size={14} />
-              CSV
+              Export CSV
             </button>
-            <button type="button" className="btn btn-sm" onClick={pdf}>
+            <button type="button" className="btn" onClick={pdf}>
               <Icon name="file" size={14} />
-              PDF
+              Export PDF
             </button>
             <button type="button" className="btn btn-primary" onClick={() => open({ kind: "add-diary" })}>
               <Icon name="plus" size={14} />
@@ -102,20 +98,22 @@ export function DailyDiaryView() {
           </span>
         </div>
         <div className="t-att-tb1">
-          <select name="cls" aria-label="Filter by class" value={ui.diaryCls} onChange={(e) => setUi({ diaryCls: e.target.value })}>
-            {[["all", "All Classes"], ...v.myClasses.map((c) => [c, c])].map(([val, l]) => (
-              <option key={val} value={val}>
-                {l}
-              </option>
-            ))}
-          </select>
-          <select name="dsub" aria-label="Filter by subject" value={ui.dSub} onChange={(e) => setUi({ dSub: e.target.value })}>
-            {[["all", "All Subjects"], ...subs.map((c) => [c, c])].map(([val, l]) => (
-              <option key={val} value={val}>
-                {l}
-              </option>
-            ))}
-          </select>
+          <SearchSelect
+            name="cls"
+            compact
+            aria-label="Filter by class"
+            opts={[["all", "All Classes"], ...v.myClasses]}
+            value={ui.diaryCls}
+            onChange={(val) => setUi({ diaryCls: val })}
+          />
+          <SearchSelect
+            name="dsub"
+            compact
+            aria-label="Filter by subject"
+            opts={[["all", "All Subjects"], ...subs]}
+            value={ui.dSub}
+            onChange={(val) => setUi({ dSub: val })}
+          />
           <div className="search">
             <Icon name="search" size={15} />
             <input type="search" placeholder="Search diary…" value={ui.dQ || ""} aria-label="Search diary" onChange={(e) => setUi({ dQ: e.target.value })} />

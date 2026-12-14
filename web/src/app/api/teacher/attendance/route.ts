@@ -62,6 +62,7 @@ export async function GET(request: Request) {
   if (month) {
     if (!/^\d{4}-\d{2}$/.test(month)) return apiError("month must be YYYY-MM.", 400);
     const [y, m] = month.split("-").map(Number) as [number, number];
+    if (m < 1 || m > 12) return apiError("month must be YYYY-MM with month 01-12.", 400);
     const lastDay = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
     query = query.gte("att_date", `${month}-01`).lte("att_date", lastDay);
   } else if (attDate) {
@@ -151,11 +152,17 @@ export async function POST(request: Request) {
     );
   }
 
-  const rows = body.entries.map((e) => ({
+  // Deduplicate by student_id (last entry wins) to avoid Postgres ON CONFLICT duplicate-row 500s
+  const deduped = new Map<string, AttendanceEntryInput>();
+  for (const e of body.entries) {
+    deduped.set(e.student_id!.trim(), e);
+  }
+
+  const rows = Array.from(deduped.entries()).map(([sid, e]) => ({
     school_id: schoolId,
     campus_id: campusId,
     session_id: session.id,
-    student_id: e.student_id!.trim(),
+    student_id: sid,
     att_date: attDate,
     status: e.status!,
     note: e.note?.trim().slice(0, 240) || null,

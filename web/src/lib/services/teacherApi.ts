@@ -30,6 +30,8 @@ export interface TeacherSnapshot {
   /** admission no -> student row uuid (attendance / marks writes need it). */
   dbIds: Record<string, string>;
   attendance: Record<string, AttendanceStatus>;
+  /** ISO date -> admission no -> status (all fetched dates). */
+  attendanceByDate: Record<string, Record<string, AttendanceStatus>>;
   diary: DiaryEntry[];
   onlineClasses: TeacherOnlineClass[];
   tests: TeacherTest[];
@@ -57,23 +59,37 @@ export async function apiFetchTeacher(userId: string): Promise<TeacherSnapshot> 
     return x as Student;
   });
 
-  // Today's register + each student's attendance % over the returned records.
+  // Today's register + all fetched dates + each student's attendance % over the returned records.
   const attendance: Record<string, AttendanceStatus> = {};
+  const attendanceByDate: Record<string, Record<string, AttendanceStatus>> = {};
   const seen: Record<string, { in: number; all: number }> = {};
   rows(att.attendance).forEach((a) => {
     const id = byUuid[str(a.student_id)];
     if (!id) return;
+    const rawStatus = str(a.status);
+    const status: AttendanceStatus =
+      rawStatus === "Absent" && str(a.note) === "Leave"
+        ? "Leave"
+        : (rawStatus as AttendanceStatus);
     const c = (seen[id] ||= { in: 0, all: 0 });
     c.all++;
-    if (str(a.status) !== "Absent") c.in++;
-    if (str(a.att_date) === DEMO_TODAY) attendance[id] = str(a.status) as AttendanceStatus;
+    if (rawStatus !== "Absent") c.in++;
+    const attDate = str(a.att_date);
+    if (attDate) (attendanceByDate[attDate] ||= {})[id] = status;
+    if (attDate === DEMO_TODAY) attendance[id] = status;
   });
   students.forEach((x) => {
     const c = seen[x.id];
     if (c) x.attendancePct = Math.round((c.in / c.all) * 1000) / 10;
   });
 
-  const scope = (x: Row) => ({ id: str(x.id), school_id: "sch-1", campus_id: "cmp-1", className: str(x.class_name), subject: str(x.subject) });
+  const scope = (x: Row) => ({
+    id: str(x.id),
+    school_id: str(x.school_id) || "sch-1",
+    campus_id: str(x.campus_id) || "cmp-1",
+    className: str(x.class_name),
+    subject: str(x.subject),
+  });
   const mine = (owner: unknown) => !owner || owner === userId;
 
   const diary: DiaryEntry[] = rows(d.diary)
@@ -98,7 +114,8 @@ export async function apiFetchTeacher(userId: string): Promise<TeacherSnapshot> 
     const st = x.students as Row | null;
     const id = str(st?.admission_no);
     if (!id) return;
-    const total = Math.round((num(x.obtained_marks) / num(x.total_marks)) * 100);
+    const totalMarks = num(x.total_marks);
+    const total = totalMarks > 0 ? Math.round((num(x.obtained_marks) / totalMarks) * 100) : 0;
     (markSheets[`${str(x.term)}|${str(st?.class_name)}|${str(x.subject)}`] ||= {})[id] = total;
     examMarks[id] ??= total; // newest first
   });
@@ -106,16 +123,30 @@ export async function apiFetchTeacher(userId: string): Promise<TeacherSnapshot> 
   // Newest first from the API; display ids count up from the oldest.
   const issues = rows(fb.issues);
   const feedback: TeacherFeedbackItem[] = issues.map((x, i) => ({
-    id: `CF-${1000 + issues.length - i}`, school_id: "sch-1", campus_id: "cmp-1", date: str(x.created_at).slice(0, 10),
-    type: str(x.type) as TeacherFeedbackItem["type"], subject: str(x.subject), detail: str(x.detail),
-    status: str(x.status) as TeacherFeedbackItem["status"], response: x.official_response ? str(x.official_response) : undefined,
+    id: `CF-${1000 + issues.length - i}`,
+    school_id: str(x.school_id) || "sch-1",
+    campus_id: str(x.campus_id) || "cmp-1",
+    date: str(x.created_at).slice(0, 10),
+    type: str(x.type) as TeacherFeedbackItem["type"],
+    subject: str(x.subject),
+    detail: str(x.detail),
+    status: str(x.status) as TeacherFeedbackItem["status"],
+    response: x.official_response ? str(x.official_response) : undefined,
   }));
 
-  return { students, dbIds, attendance, diary, onlineClasses, tests, markSheets, examMarks, feedback };
+  return { students, dbIds, attendance, attendanceByDate, diary, onlineClasses, tests, markSheets, examMarks, feedback };
 }
 
-export async function apiSaveAttendance(entries: Array<{ student_id: string; status: AttendanceStatus }>): Promise<void> {
-  await call("POST", "/api/teacher/attendance", { att_date: DEMO_TODAY, entries });
+export async function apiSaveAttendance(
+  entries: Array<{ student_id: string; status: AttendanceStatus }>,
+  attDate: string = DEMO_TODAY
+): Promise<void> {
+  const payload = entries.map((e) =>
+    e.status === "Leave"
+      ? { student_id: e.student_id, status: "Absent", note: "Leave" }
+      : { student_id: e.student_id, status: e.status, note: null }
+  );
+  await call("POST", "/api/teacher/attendance", { att_date: attDate, entries: payload });
 }
 
 export async function apiAddDiary(e: Omit<DiaryEntry, "id" | "school_id" | "campus_id">): Promise<void> {
@@ -128,6 +159,20 @@ export async function apiAddOnline(o: Omit<TeacherOnlineClass, "id" | "school_id
 
 export async function apiAddTest(t: Omit<TeacherTest, "id" | "school_id" | "campus_id" | "status">): Promise<void> {
   await call("POST", "/api/teacher/tests", { class_name: t.className, subject: t.subject, test_date: t.date, title: t.title, total_marks: t.totalMarks });
+}
+
+export async function apiUpdateTest(
+  id: string,
+  patch: Partial<Pick<TeacherTest, "className" | "subject" | "date" | "title" | "totalMarks" | "status">>
+): Promise<void> {
+  const body: Record<string, unknown> = { id };
+  if (patch.className !== undefined) body.class_name = patch.className;
+  if (patch.subject !== undefined) body.subject = patch.subject;
+  if (patch.date !== undefined) body.test_date = patch.date;
+  if (patch.title !== undefined) body.title = patch.title;
+  if (patch.totalMarks !== undefined) body.total_marks = patch.totalMarks;
+  if (patch.status !== undefined) body.status = patch.status;
+  await call("PATCH", "/api/teacher/tests", body);
 }
 
 export async function apiSaveMarks(term: string, subject: string, entries: Array<{ student_id: string; obtained_marks: number }>): Promise<void> {

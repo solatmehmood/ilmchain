@@ -51,3 +51,10 @@
   - Verified against `reference/SKOLGRID_BIBLE.md` in `design-preview/super-admin-locked.html`: unified Ilmchain Navy (`#162B4D`) / Blue (`#2563EB`) / Gold (`#FBBF24`) / Emerald (`#059669`) palette, PKR tabular numerals (`tabular-nums`), compact `k` Y-axis chart ticks, `180ms–240ms` staggered animations (reduced-motion safe), plan-specific badges (`Starter`, `Growth`, `Enterprise`), zero role-switcher/demo clutter, and full desktop/tablet/mobile responsiveness.
 - **Branded School Login & Executive Principal Visual Alignment Verification (All 8 Surfaces — 🔒 LOCKED):**
   - Verified against `reference/SKOLGRID_BIBLE.md` in `design-preview/executive-principal-locked.html`: full responsiveness across desktop (`1280px+`), tablet (`768px–960px`), and mobile (`360px–640px`) with `min-width: 0` grid guards, viewport-clamped dropdowns, clean Issue Details Drawer, 3-level Campus Selector, and synced School Accent Color strictly scoped to login header + `Sign In` button.
+
+---
+
+## 5. Action Button Alignment & Export Naming Standards (All Roles)
+- **Uniform Header Action Buttons (`.page-actions`):** Every button in `.page-actions` must share the exact same height (`36px`), padding (`0 14px`), font size (`13.5px`), and vertical center (`align-items: center`). Never mix `32px` `.btn-sm` buttons with `36px` `.btn` / `.btn-primary` buttons in a page header. Enforced globally across all six roles in `web/src/styles/design-fixes.css`.
+- **Drawer & Modal Footers (`.d-foot`, `.m-foot`) & Row Actions (`.row-acts`, `.act-cell`):** All action containers must set `align-items: center`; drawer/modal footer buttons normalize to `40px` height; button icons (`svg`, `.ic`) use `flex: none`.
+- **Clear, Non-Redundant Export Labels:** Never place duplicate `Export` and `CSV` buttons side-by-side. Use explicit, consistent action labels: **`Export CSV`** (direct download or multi-report CSV modal) and **`Export PDF`** (printable PDF report).

@@ -4,9 +4,10 @@
 
 import React from "react";
 import { Icon } from "@/components/design/Icon";
+import { SearchSelect } from "@/components/design/SearchSelect";
 import { fdate } from "@/lib/design/charts";
 import { useTcUi, useTcView, dow } from "@/components/teacher/tcUi";
-import { DT, Segx, StatClick, TcBadge, TcExportBtn, TcHead, TcStat, WEEKDAY, dlCSV, exportDef, fshort, t12, tblEmpty, tcCSV, tcPDF } from "@/components/teacher/tcKit";
+import { DT, Segx, StatClick, TcBadge, TcHead, TcStat, WEEKDAY, fshort, t12, tblEmpty, tcCSV, tcPDF } from "@/components/teacher/tcKit";
 
 export function TeacherTestsView() {
   const { ui, setUi, open } = useTcUi();
@@ -38,10 +39,6 @@ export function TeacherTestsView() {
     const l = exportList(), fSub = ui.tTsSub || "all";
     tcPDF(v, "Teacher Test Schedule", `${l.length} tests · ${fCls === "all" ? "All Classes" : fCls}${fSub !== "all" ? " · " + fSub : ""}`, ["Date", "Class", "Subject", "Type", "Title", "Time", "Marks", "Status"], l.map((t) => [fdate(t.date), t.cls, t.subject, t.kind, t.title, t12(t.time), t.marks, t.done ? `Avg ${Math.round(t.avg)}%` : "Scheduled"]));
   };
-  const exp = () => {
-    const o = exportDef("tests", v, ui).opts[0]!;
-    dlCSV(o.file, o.rows());
-  };
 
   return (
     <>
@@ -51,14 +48,13 @@ export function TeacherTestsView() {
         sub={`Tests and quizzes for ${mine.join(" and ")}. Clashes with other tests are flagged when you save.`}
         actions={
           <>
-            <TcExportBtn onClick={exp} />
-            <button type="button" className="btn btn-sm" onClick={csv}>
+            <button type="button" className="btn" onClick={csv}>
               <Icon name="download" size={14} />
-              CSV
+              Export CSV
             </button>
-            <button type="button" className="btn btn-sm" onClick={pdf}>
+            <button type="button" className="btn" onClick={pdf}>
               <Icon name="file" size={14} />
-              PDF
+              Export PDF
             </button>
             <button type="button" className="btn btn-primary" onClick={() => open({ kind: "add-test" })}>
               <Icon name="plus" size={14} />
@@ -94,20 +90,22 @@ export function TeacherTestsView() {
           </span>
         </div>
         <div className="t-att-tb1">
-          <select name="cls" aria-label="Filter by class" value={fCls} onChange={(e) => setUi({ tTsCls: e.target.value, tTsSub: "all" })}>
-            {[["all", "All Classes"], ...mine.map((c) => [c, c])].map(([val, l]) => (
-              <option key={val} value={val}>
-                {l}
-              </option>
-            ))}
-          </select>
-          <select name="sub" aria-label="Filter by subject" value={activeSub} onChange={(e) => setUi({ tTsSub: e.target.value })}>
-            {[["all", "All Subjects"], ...subs.map((c) => [c, c])].map(([val, l]) => (
-              <option key={val} value={val}>
-                {l}
-              </option>
-            ))}
-          </select>
+          <SearchSelect
+            name="cls"
+            compact
+            aria-label="Filter by class"
+            opts={[["all", "All Classes"], ...mine]}
+            value={fCls}
+            onChange={(val) => setUi({ tTsCls: val, tTsSub: "all" })}
+          />
+          <SearchSelect
+            name="sub"
+            compact
+            aria-label="Filter by subject"
+            opts={[["all", "All Subjects"], ...subs]}
+            value={activeSub}
+            onChange={(val) => setUi({ tTsSub: val })}
+          />
           <div className="search">
             <Icon name="search" size={15} />
             <input type="search" placeholder="Search test title or subject…" value={ui.tTsQ || ""} aria-label="Search tests" onChange={(e) => setUi({ tTsQ: e.target.value })} />

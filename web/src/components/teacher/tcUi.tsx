@@ -29,8 +29,8 @@ export const OC_SUBJ: Record<string, string[]> = {
 };
 export const att2label: Record<string, string> = { P: "Present", A: "Absent", L: "Late", Lv: "Leave" };
 export type AttV = "P" | "A" | "L" | "Lv";
-const FROM_STORE: Record<AttendanceStatus, AttV> = { Present: "P", Absent: "A", Late: "L" };
-const TO_STORE: Partial<Record<AttV, AttendanceStatus>> = { P: "Present", A: "Absent", L: "Late" };
+const FROM_STORE: Record<AttendanceStatus, AttV> = { Present: "P", Absent: "A", Late: "L", Leave: "Lv" };
+const TO_STORE: Record<AttV, AttendanceStatus> = { P: "Present", A: "Absent", L: "Late", Lv: "Leave" };
 
 const EARLY: Record<string, number> = { Nursery: -1, Prep: 0, "Class One": 1, "Class Two": 2, "Class Three": 3 };
 export const gradeNum = (cls: string) => {
@@ -253,19 +253,33 @@ export function useTcView() {
     const ctClasses = myTeach.filter((x) => x.ct).map((x) => x.cls);
     const mySubjects = (cls: string) => {
       const t = myTeach.find((x) => x.cls === cls);
-      return t && t.subjects.length ? [...new Set([...t.subjects, ...subjects])] : t && t.ct ? subjects : subjects;
+      return t && t.subjects.length ? [...new Set([...t.subjects, ...subjects])] : subjects;
     };
 
-    /* attendance registers: the app register = today's saved register per class; session saves override */
+    /* attendance registers: hydrate all dates from store (with today's attendance fallback); session saves override */
     const registers: Record<string, Record<string, AttV>> = {};
-    clsList.forEach((cls) => {
-      const rec: Record<string, AttV> = {};
-      studentsIn(cls).forEach((s) => {
-        const a = st.attendance[s.id];
-        if (a) rec[s.id] = FROM_STORE[a];
+    const byDateEntries = Object.entries(st.attendanceByDate);
+    if (byDateEntries.length > 0) {
+      byDateEntries.forEach(([attDate, byStudent]) => {
+        clsList.forEach((cls) => {
+          const rec: Record<string, AttV> = {};
+          studentsIn(cls).forEach((s) => {
+            const a = byStudent[s.id];
+            if (a && FROM_STORE[a]) rec[s.id] = FROM_STORE[a];
+          });
+          if (Object.keys(rec).length) registers[`${cls}|${attDate}`] = rec;
+        });
       });
-      if (Object.keys(rec).length) registers[`${cls}|${today}`] = rec;
-    });
+    } else {
+      clsList.forEach((cls) => {
+        const rec: Record<string, AttV> = {};
+        studentsIn(cls).forEach((s) => {
+          const a = st.attendance[s.id];
+          if (a && FROM_STORE[a]) rec[s.id] = FROM_STORE[a];
+        });
+        if (Object.keys(rec).length) registers[`${cls}|${today}`] = rec;
+      });
+    }
     Object.assign(registers, ext.att);
     /** Design attSummary(): counts from the registers; term % = the app's attendance figure. */
     const attSummary = (s: Student & { cls: string }) => {
@@ -300,7 +314,7 @@ export function useTcView() {
       });
 
     /* complaints (app feedback rows → design complaint shape; admin response → one thread message) */
-    const adminName = MOCK_PROFILES.admin?.name ?? "School Admin";
+    const adminName = isSupabaseConfigured() ? "School Admin" : (MOCK_PROFILES.admin?.name ?? "School Admin");
     const complaints: TcCf[] = st.feedback.map((f) => ({
       id: f.id, source: "Teacher", type: f.type, from: TEACHER, category: ext.cfMeta[`${f.date}|${f.subject}`]?.category ?? "General", subject: f.subject, body: f.detail, date: f.date, status: f.status,
       thread: f.response ? [{ by: adminName, role: "School Admin", date: f.date, text: f.response }] : [],

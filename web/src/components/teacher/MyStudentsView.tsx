@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import { Eye, Phone, Search } from "lucide-react";
 import type { Student } from "@/lib/types/domain";
 import { useTeacher } from "@/lib/services/teacherStore";
+import { useTcView } from "@/components/teacher/tcUi";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { DataTable, type Column } from "@/components/ui/DataTable";
@@ -12,6 +13,7 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 
 export function MyStudentsView() {
   const { students, examMarks } = useTeacher();
+  const v = useTcView();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Student | null>(null);
 
@@ -81,7 +83,7 @@ export function MyStudentsView() {
   return (
     <div className="space-y-[18px]">
       <div className="pb-[4px]">
-        <Breadcrumbs items={["Beaconwood Academy", "DHA Campus", "Teacher"]} />
+        <Breadcrumbs items={[v.school || "School", v.campusName || "Campus", "Teacher"]} />
         <h1 className="font-display text-[26px] font-bold leading-[1.2] tracking-[-0.02em] text-ink">
           My Students
         </h1>
@@ -98,7 +100,7 @@ export function MyStudentsView() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search student or guardian…"
-            className="h-9 w-full rounded-lg border border-line-2 bg-fill-2 pl-9 pr-3 text-[13px] text-ink focus:border-brand focus:bg-surface focus:outline-none"
+            className="h-9 w-full rounded-lg border border-line-2 bg-fill-2 !pl-9 pr-3 text-[13px] text-ink focus:border-brand focus:bg-surface focus:outline-none"
           />
         </div>
       </div>
@@ -138,7 +140,7 @@ export function MyStudentsView() {
                   Latest Exam Score
                 </div>
                 <div className="mt-1 font-mono text-[18px] font-bold text-navy">
-                  {examMarks[selected.id] ?? 85} / 100
+                  {examMarks[selected.id] != null ? `${examMarks[selected.id]} / 100` : "—"}
                 </div>
               </div>
             </div>

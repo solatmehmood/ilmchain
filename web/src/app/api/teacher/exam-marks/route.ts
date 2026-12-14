@@ -152,15 +152,21 @@ export async function POST(request: Request) {
     );
   }
 
+  // Deduplicate by student_id (last entry wins) to avoid Postgres ON CONFLICT duplicate-row 500s
+  const deduped = new Map<string, MarkEntryInput>();
+  for (const e of body.entries) {
+    deduped.set(e.student_id!.trim(), e);
+  }
+
   const nowIso = new Date().toISOString();
-  const rows = body.entries.map((e) => {
+  const rows = Array.from(deduped.entries()).map(([sid, e]) => {
     const total = Number(e.total_marks ?? 100);
     const obtained = Number(e.obtained_marks);
     return {
       school_id: schoolId,
       campus_id: campusId,
       session_id: session.id,
-      student_id: e.student_id!.trim(),
+      student_id: sid,
       term: term.slice(0, 40),
       subject: subject.slice(0, 80),
       obtained_marks: obtained,

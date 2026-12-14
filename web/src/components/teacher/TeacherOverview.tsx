@@ -5,6 +5,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/design/Icon";
+import { SearchSelect } from "@/components/design/SearchSelect";
 import { Chart, Tween } from "@/components/design/kit";
 import { addDays, daysBetween, fdate, lineChart } from "@/lib/design/charts";
 import { useTcUi, useTcView, dow, type TcOnline, type TcView } from "@/components/teacher/tcUi";
@@ -117,7 +118,7 @@ export function TeacherOverview() {
 
   const totCt = ctState.reduce((a, x) => a + x.n, 0), presCt = ctState.reduce((a, x) => a + x.p, 0);
   const attVal = !ctState.length ? "Subject only" : unmarked.length ? "Pending" : `${presCt}/${totCt}`;
-  const attSub = !ctState.length ? `${focus[0]} · no homeroom duty` : unmarked.length ? `${unmarked.map((x) => x.c).join(", ")} · due before 9:00 am` : `${Math.round((presCt / totCt) * 100)}% present · ${ctState.map((x) => x.c).join(", ")}`;
+  const attSub = !ctState.length ? `${focus[0]} · no homeroom duty` : unmarked.length ? `${unmarked.map((x) => x.c).join(", ")} · due before 9:00 am` : `${totCt > 0 ? Math.round((presCt / totCt) * 100) : 0}% present · ${ctState.map((x) => x.c).join(", ")}`;
   const t14 = upTests.filter((t) => t.date <= addDays(TODAY, 14)).length;
   const ss = v.sess, wk = Math.floor(daysBetween(ss.startDate, TODAY) / 7) + 1, totWk = Math.ceil(daysBetween(ss.startDate, ss.endDate) / 7);
 
@@ -170,7 +171,7 @@ export function TeacherOverview() {
             </div>
             <OcBadge st={v.ocStatus(o)} />
             {o.link ? (
-              <a className="btn btn-sm" href={o.link} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>
+              <a className="btn btn-sm" href={o.link} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
                 <Icon name="video" size={13} />
                 Join
               </a>
@@ -283,23 +284,23 @@ export function TeacherOverview() {
 
       <div className="t-ov-bar">
         <div className="t-ov-filters">
-          <select aria-label="Filter by class" value={tCls} onChange={(e) => setUi({ tCls: e.target.value, tSub: "all" })}>
-            <option value="all">All My Classes ({cls.length})</option>
-            {T.map((x) => (
-              <option key={x.cls} value={x.cls}>
-                {x.cls}
-                {x.ct ? " (Class Teacher)" : ""}
-              </option>
-            ))}
-          </select>
-          <select aria-label="Filter by subject" value={subF} onChange={(e) => setUi({ tSub: e.target.value })}>
-            <option value="all">All Subjects ({availSubs.length})</option>
-            {availSubs.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
+          <SearchSelect
+            compact
+            aria-label="Filter by class"
+            opts={[
+              ["all", `All My Classes (${cls.length})`],
+              ...T.map((x) => [x.cls, `${x.cls}${x.ct ? " (Class Teacher)" : ""}`] as [string, string]),
+            ]}
+            value={tCls}
+            onChange={(val) => setUi({ tCls: val, tSub: "all" })}
+          />
+          <SearchSelect
+            compact
+            aria-label="Filter by subject"
+            opts={[["all", `All Subjects (${availSubs.length})`], ...availSubs]}
+            value={subF}
+            onChange={(val) => setUi({ tSub: val })}
+          />
           {hasFilter ? (
             <button type="button" className="btn btn-sm btn-ghost" onClick={() => setUi({ tCls: "all", tSub: "all" })}>
               Reset
@@ -332,7 +333,7 @@ export function TeacherOverview() {
           {ag.length ? (
             <div className="tday">
               {ag.map((x, i) => (
-                <div key={i} className={`td-it t-click-row ${x.done ? "done" : ""}`} title={`Open ${x.pg || "item"}`} onClick={x.pg ? () => tGo(x.pg!, x.cls) : undefined}>
+                <div key={`${x.t}-${x.b}-${i}`} className={`td-it t-click-row ${x.done ? "done" : ""}`} title={`Open ${x.pg || "item"}`} onClick={x.pg ? () => tGo(x.pg!, x.cls) : undefined}>
                   <span className="td-t">{t12(x.t)}</span>
                   <span className="td-line">
                     <i className={x.tone} />
@@ -343,7 +344,7 @@ export function TeacherOverview() {
                   </div>
                   {x.badge ? <OcBadge st={x.badge} /> : null}
                   {x.link ? (
-                    <a className="btn btn-sm" href={x.link} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>
+                    <a className="btn btn-sm" href={x.link} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
                       <Icon name="video" size={13} />
                       Join
                     </a>

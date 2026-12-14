@@ -386,3 +386,44 @@ tr[data-pg-hidden="1"] {
   color: var(--text-2);
   font-variant-numeric: tabular-nums;
 }
+
+/* Global button alignment across all roles (Super Admin, Executive, Admin, Accountant, Teacher, Parent). */
+.btn > svg,
+.btn > .ic {
+  flex: none;
+}
+.page-actions {
+  align-items: center;
+}
+.page-actions .btn,
+.page-actions a.btn,
+.page-actions .btn.btn-sm,
+.page-actions a.btn.btn-sm {
+  height: 36px !important;
+  padding: 0 14px !important;
+  font-size: 13.5px !important;
+  line-height: 1;
+  border-radius: var(--r-sm) !important;
+}
+.d-foot,
+.m-foot {
+  align-items: center;
+}
+.d-foot .btn.btn-sm,
+.m-foot .btn.btn-sm {
+  height: 40px !important;
+  padding: 0 16px !important;
+  font-size: 13.5px !important;
+  border-radius: var(--r-sm) !important;
+}
+.row-acts,
+.act-cell {
+  align-items: center;
+}
+.toolbar .btn,
+.t-att-tb1 .btn,
+.t-att-tb2 .btn,
+.card-head .btn,
+.card-foot .btn {
+  align-self: center;
+}

@@ -57,12 +57,12 @@ const ONLY = process.env.GROUPS ? process.env.GROUPS.split(',') : null; // e.g. 
   await step('shell: sidebar order matches design', async()=>{ const order = await p.$$eval('#sidebar .nav-item', els => els.map(e => e.getAttribute('title') || e.textContent.trim())); const want = Object.values(R.labels); const got = order.filter(x => want.includes(x)); if (got.join('|') !== want.join('|')) throw new Error('order: ' + order.join(' | ')); });
   for (const [id, label] of Object.entries(R.labels)) await step(`nav: sidebar "${label}"`, async()=>{ await p.click(`#sidebar .nav-item[title="${label}"]`); await onPage(id); await p.waitForTimeout(400); });
 
-  // ---- injected page Export (design injectExport): attendance/marks open a modal, others toast
+  // ---- page Export CSV (attendance/marks open a modal; other pages download CSV directly)
   grp = 'export';
   for (const [pg, t] of [['t-attendance','Export Attendance'],['t-marks','Export Marks']])
-    await step(`export: ${pg} Export → modal → Download CSV toast`, async()=>{ await go(pg); await clearToasts(); await click('.page-actions button:text-is("Export")'); await ov(t); await click(`${OV} :is(.m-foot,.d-foot) .btn-primary`); await toast(/Report Exported/); });
-  for (const pg of ['t-diary','t-online','t-tests','t-feedback','t-ptm'])
-    await step(`export: ${pg} Export toast`, async()=>{ await go(pg); await clearToasts(); await click('.page-actions button:text-is("Export")'); await toast(/Report Exported/); });
+    await step(`export: ${pg} Export CSV → modal → Download CSV toast`, async()=>{ await go(pg); await clearToasts(); await click(DESIGN ? '.page-actions button:text-is("Export")' : '.page-actions button:text-is("Export CSV")'); await ov(t); await click(`${OV} :is(.m-foot,.d-foot) .btn-primary`); await toast(/Report Exported/); });
+  for (const [pg, re] of [['t-diary', /Daily Diary CSV downloaded|Report Exported/], ['t-online', /Online Classes CSV downloaded|Report Exported/], ['t-tests', /Test Schedule CSV downloaded|Report Exported/], ['t-feedback', /Feedback CSV downloaded|Report Exported/], ['t-ptm', /Parent Meetings CSV downloaded|Report Exported/]])
+    await step(`export: ${pg} Export CSV toast`, async()=>{ await go(pg); await clearToasts(); await click(DESIGN ? '.page-actions button:text-is("Export")' : '.page-actions button:text-is("Export CSV")'); await toast(re); });
 
   // ---- overview
   grp = 'overview';
@@ -81,8 +81,7 @@ const ONLY = process.env.GROUPS ? process.env.GROUPS.split(',') : null; // e.g. 
 
   // ---- attendance
   grp = 'attendance';
-  await step('attendance: CSV toast', async()=>{ await go('t-attendance'); await csv('.page-actions button:text-is(\"CSV\")', /Attendance CSV downloaded/); });
-  await step('attendance: PDF toast', async()=>{ await go('t-attendance'); await clearToasts(); await click('.page-actions button:text-is("PDF")'); await toast(PDF); });
+  await step('attendance: PDF toast', async()=>{ await go('t-attendance'); await clearToasts(); await click(DESIGN ? '.page-actions button:text-is("PDF")' : '.page-actions button:text-is("Export PDF")'); await toast(PDF); });
   await step('attendance: Save with unmarked → error toast', async()=>{ await go('t-attendance'); await clearToasts(); await click('#content .card-foot button:has-text("Save Attendance")'); await toast(/Mark all students before saving|Attendance saved for/); });
   await step('attendance: mark Absent → Unsaved + Discard', async()=>{ await go('t-attendance'); await click('#content .att-btns >> nth=0 >> button:has-text("Absent")'); await p.waitForSelector('#content .att-btns button.on:has-text("Absent")'); await click('#content .card-foot button:text-is("Discard")'); });
   await step('attendance: Mark All Present → Save → toast', async()=>{ await go('t-attendance'); await clearToasts(); await click('.page-actions button:has-text("Mark All Present")'); await click('#content .card-foot button:has-text("Save Attendance")'); await toast(/Attendance saved for/); await p.waitForSelector('#content .saved-note'); });
@@ -93,8 +92,8 @@ const ONLY = process.env.GROUPS ? process.env.GROUPS.split(',') : null; // e.g. 
 
   // ---- diary
   grp = 'diary';
-  await step('diary: CSV toast', async()=>{ await go('t-diary'); await csv('.page-actions button:text-is(\"CSV\")', /Daily Diary CSV downloaded/); });
-  await step('diary: PDF toast', async()=>{ await go('t-diary'); await clearToasts(); await click('.page-actions button:text-is("PDF")'); await toast(PDF); });
+  await step('diary: CSV toast', async()=>{ await go('t-diary'); await csv(DESIGN ? '.page-actions button:text-is("CSV")' : '.page-actions button:text-is("Export CSV")', /Daily Diary CSV downloaded/); });
+  await step('diary: PDF toast', async()=>{ await go('t-diary'); await clearToasts(); await click(DESIGN ? '.page-actions button:text-is("PDF")' : '.page-actions button:text-is("Export PDF")'); await toast(PDF); });
   await step('diary: stat Homework → Reset', async()=>{ await go('t-diary'); await stat('Homework'); await reset(); });
   await step('diary: type seg + class/subject + search', async()=>{ await go('t-diary'); await seg('Notice ('); await p.waitForTimeout(250); await seg('All ('); await p.selectOption('#content select[aria-label="Filter by class"]', {index:1}); await p.waitForTimeout(250); await p.fill('#content input[type=search]', 'a'); await p.waitForTimeout(300); await reset(); });
   await step('diary: row → entry drawer + Close', async()=>{ await go('t-diary'); await click('#content tbody tr.click >> nth=0'); await p.waitForSelector(`${OV}:has-text("Posted by")`); await click(`${OV} :is(.m-foot,.d-foot) button:has-text("Close")`); await noOv(); });
@@ -104,8 +103,8 @@ const ONLY = process.env.GROUPS ? process.env.GROUPS.split(',') : null; // e.g. 
 
   // ---- online
   grp = 'online';
-  await step('online: CSV toast', async()=>{ await go('t-online'); await csv('.page-actions button:text-is(\"CSV\")', /Online Classes CSV downloaded/); });
-  await step('online: PDF toast', async()=>{ await go('t-online'); await clearToasts(); await click('.page-actions button:text-is("PDF")'); await toast(PDF); });
+  await step('online: CSV toast', async()=>{ await go('t-online'); await csv(DESIGN ? '.page-actions button:text-is("CSV")' : '.page-actions button:text-is("Export CSV")', /Online Classes CSV downloaded/); });
+  await step('online: PDF toast', async()=>{ await go('t-online'); await clearToasts(); await click(DESIGN ? '.page-actions button:text-is("PDF")' : '.page-actions button:text-is("Export PDF")'); await toast(PDF); });
   await step('online: stat Upcoming → seg All', async()=>{ await go('t-online'); await stat('Upcoming Classes'); await p.waitForTimeout(300); await seg('All ('); });
   await step('online: class/platform/search → Reset', async()=>{ await go('t-online'); await p.selectOption('#content select[aria-label="Filter by platform"]', {index:1}); await p.waitForTimeout(300); await reset(); });
   await step('online: row → log drawer', async()=>{ await go('t-online'); await seg('All ('); await p.waitForTimeout(400); await click('#content tbody tr.click >> nth=0'); await p.waitForSelector(`${OV} :is(.d-foot,.m-foot)`); });
@@ -116,8 +115,8 @@ const ONLY = process.env.GROUPS ? process.env.GROUPS.split(',') : null; // e.g. 
 
   // ---- tests
   grp = 'tests';
-  await step('tests: CSV toast', async()=>{ await go('t-tests'); await csv('.page-actions button:text-is(\"CSV\")', /Test Schedule CSV downloaded/); });
-  await step('tests: PDF toast', async()=>{ await go('t-tests'); await clearToasts(); await click('.page-actions button:text-is("PDF")'); await toast(PDF); });
+  await step('tests: CSV toast', async()=>{ await go('t-tests'); await csv(DESIGN ? '.page-actions button:text-is("CSV")' : '.page-actions button:text-is("Export CSV")', /Test Schedule CSV downloaded/); });
+  await step('tests: PDF toast', async()=>{ await go('t-tests'); await clearToasts(); await click(DESIGN ? '.page-actions button:text-is("PDF")' : '.page-actions button:text-is("Export PDF")'); await toast(PDF); });
   await step('tests: stat Completed → seg All', async()=>{ await go('t-tests'); await stat('Tests Completed'); await p.waitForTimeout(300); await seg('All ('); });
   await step('tests: class/subject/search → Reset', async()=>{ await go('t-tests'); await p.fill('#content input[type=search]', 'zzzz'); await p.waitForTimeout(400); await p.waitForSelector('#content :text("No tests match this filter.")'); await reset(); });
   await step('tests: upcoming row → Edit Test drawer', async()=>{ await go('t-tests'); await seg('Upcoming ('); await p.waitForTimeout(400); await click('#content tbody tr.clickable >> nth=0'); await ov('Edit Test'); });
@@ -127,7 +126,6 @@ const ONLY = process.env.GROUPS ? process.env.GROUPS.split(',') : null; // e.g. 
 
   // ---- marks
   grp = 'marks';
-  await step('marks: Export CSV toast', async()=>{ await go('t-marks'); await csv('.page-actions button:has-text("Export CSV")', /Exam Marks CSV downloaded/); });
   await step('marks: Export PDF toast', async()=>{ await go('t-marks'); await clearToasts(); await click('.page-actions button:has-text("Export PDF")'); await toast(PDF); });
   await step('marks: out-of-range → error toast', async()=>{ await go('t-marks'); await clearToasts(); await p.fill('#content input.marks-in >> nth=0', '99'); await p.waitForTimeout(200); await click('#content .card-foot button:has-text("Save Marks")'); await toast(/Fix out-of-range marks/); });
   await step('marks: valid marks → Unsaved → Save → toast', async()=>{ await go('t-marks'); await clearToasts(); await p.fill('#content input.marks-in >> nth=0', '60'); await p.fill('#content input.marks-in >> nth=1', '25'); await p.waitForTimeout(300); await p.waitForSelector('#content .dirty-note:visible'); await click('#content .card-foot button:has-text("Save Marks")'); await toast(/marks saved for/); });
@@ -136,8 +134,8 @@ const ONLY = process.env.GROUPS ? process.env.GROUPS.split(',') : null; // e.g. 
 
   // ---- feedback
   grp = 'feedback';
-  await step('feedback: CSV toast', async()=>{ await go('t-feedback'); await csv('.page-actions button:text-is(\"CSV\")', /Feedback CSV downloaded/); });
-  await step('feedback: PDF toast', async()=>{ await go('t-feedback'); await clearToasts(); await click('.page-actions button:text-is("PDF")'); await toast(PDF); });
+  await step('feedback: CSV toast', async()=>{ await go('t-feedback'); await csv(DESIGN ? '.page-actions button:text-is("CSV")' : '.page-actions button:text-is("Export CSV")', /Feedback CSV downloaded/); });
+  await step('feedback: PDF toast', async()=>{ await go('t-feedback'); await clearToasts(); await click(DESIGN ? '.page-actions button:text-is("PDF")' : '.page-actions button:text-is("Export PDF")'); await toast(PDF); });
   await step('feedback: stat Open → Reset', async()=>{ await go('t-feedback'); await stat('Open'); await reset(); });
   await step('feedback: status seg + category + search', async()=>{ await go('t-feedback'); await seg('Resolved ('); await p.waitForTimeout(400); await seg('All ('); await p.waitForTimeout(400); await p.fill('#content input[type=search]', 'zzzz'); await p.waitForTimeout(400); await p.waitForSelector('#content :text("No submissions match this filter.")'); await reset(); });
   await step('feedback: row → details drawer', async()=>{ await go('t-feedback'); await click('#content tbody tr.click >> nth=0'); await p.waitForSelector(`${OV}:has-text("Administration Responses")`); });
@@ -146,8 +144,8 @@ const ONLY = process.env.GROUPS ? process.env.GROUPS.split(',') : null; // e.g. 
 
   // ---- ptm
   grp = 'ptm';
-  await step('ptm: CSV toast', async()=>{ await go('t-ptm'); await csv('.page-actions button:text-is(\"CSV\")', /Parent Meetings CSV downloaded/); });
-  await step('ptm: PDF toast', async()=>{ await go('t-ptm'); await clearToasts(); await click('.page-actions button:text-is("PDF")'); await toast(PDF); });
+  await step('ptm: CSV toast', async()=>{ await go('t-ptm'); await csv(DESIGN ? '.page-actions button:text-is("CSV")' : '.page-actions button:text-is("Export CSV")', /Parent Meetings CSV downloaded/); });
+  await step('ptm: PDF toast', async()=>{ await go('t-ptm'); await clearToasts(); await click(DESIGN ? '.page-actions button:text-is("PDF")' : '.page-actions button:text-is("Export PDF")'); await toast(PDF); });
   await step('ptm: stat Completed → seg All', async()=>{ await go('t-ptm'); await stat('Completed'); await p.waitForTimeout(300); await seg('All ('); });
   await step('ptm: search → no-match row; class filter → Reset', async()=>{ await go('t-ptm'); await p.fill('#content input[type=search]', 'zzzz'); await p.waitForTimeout(400); await p.waitForSelector('#content :text("No parent meetings match this filter.")', {state:'visible', timeout:3000}); await go('t-ptm'); await p.selectOption('#content select[aria-label="Filter by class"]', {index:1}); await p.waitForTimeout(300); await reset(); });
   await step('ptm: Schedule PTM → empty agenda → form error', async()=>{ await go('t-ptm'); await click('.page-actions button:has-text("Schedule PTM")'); await ov('Schedule PTM'); await p.fill(`${OV} textarea[name=agenda]`, ''); await submit(); await formErr(/agenda/); });
