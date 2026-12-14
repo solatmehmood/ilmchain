@@ -3,6 +3,7 @@
 Check here before debugging. Items are classified: **APP** (real, open), **DATA** (dummy-data limitation), **HARNESS** (QA tooling), **DOC** (stale text), **DECISION** (waiting on the user).
 
 ## Product / backend
+- **APP** (production, 2026-12-15) Month pickers and defaults are fixed to the demo range (Executive finance `2026-12`, Parent overview Oct–Dec 2026, Accountant activity Dec 2026–Mar 2027). Derive from `getAppToday()` before January 2027.
 - **APP** (Supabase mode) SA-R0..R10 fixed 2026-12-13. Open: plan "included features" switches not persisted, no invoices table for DB schools, no campus email/phone/status columns.
 - **FIXED 2026-12-14** (Supabase mode) Upcoming ticker (`schoolChrome.tsx`) no longer shows Beaconwood demo events on non-Beaconwood / brand-new schools; `TeacherFeatureGuard`, `ParentFeatureGuard`, and `ExecutiveFeatureGuard` added to match Admin/Accountant route-level feature gates.
 - **QA** `docs/qa-specs` baselines predate the current mock data for group, admin, accountant, teacher, parent (diffs identical before and after the 2026-12-13 fixes). Re-baseline after review. Settings and app-only baselines added 2026-12-13.

@@ -40,7 +40,7 @@ export function LoginCard({
   const initialEmail = liveBackend ? "" : defaultEmail;
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState(
-    liveBackend ? "" : mode === "superadmin" ? "Ilmchain@2026" : "Beacons@2026"
+    process.env.NEXT_PUBLIC_BACKEND === "supabase" ? "" : mode === "superadmin" ? "Ilmchain@2026" : "Beacons@2026"
   );
   const [showPassword, setShowPassword] = useState(false);
   const [keepSignedIn, setKeepSignedIn] = useState(true);

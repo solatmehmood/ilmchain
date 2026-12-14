@@ -7,6 +7,7 @@
  */
 
 import React, { useState } from "react";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { useExecutive, useGpCampuses } from "@/lib/services/executiveStore";
 import { Icon } from "@/components/design/Icon";
 import { fdate } from "@/lib/design/charts";
@@ -16,6 +17,7 @@ import { NewAnnouncementModal } from "@/components/executive/ExecutiveOverlays";
 
 export function NoticesPtmView() {
   const { notices, ui, setUi } = useExecutive();
+  const schoolName = useAuth().activeSchool?.name ?? "";
   const { C } = useGpCampuses();
   const [open, setOpen] = useState(false);
   // Email delivery is not wired yet, so every notice is in-app only; a future date reads as Upcoming, as in the design seed.
@@ -38,7 +40,7 @@ export function NoticesPtmView() {
         }
       />
       <div className="stats">
-        <GpStat label="Announcements" value={all.length} sub="Published across Beaconwood Academy" />
+        <GpStat label="Announcements" value={all.length} sub={`Published across ${schoolName}`} />
         <GpStat label="All-campus broadcasts" value={all.filter((n) => n.scope === "All Campuses").length} sub="Visible to every campus" />
         <GpStat label="Email delivery" value="—" sub="Recorded per send in notification logs" />
       </div>

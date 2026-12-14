@@ -72,5 +72,8 @@ export async function POST(request: Request) {
     );
   }
 
-  return NextResponse.json({ ok: true });
+  const done = NextResponse.json({ ok: true });
+  // The middleware caches must_change_password for 45s; drop it so the portal opens straight away.
+  done.cookies.delete("ilm_mw_v");
+  return done;
 }

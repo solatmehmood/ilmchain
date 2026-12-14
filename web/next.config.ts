@@ -1,5 +1,10 @@
 import type { NextConfig } from "next";
 
+// A Vercel production deploy must never ship the mock demo app (public demo logins, fake data).
+if (process.env.VERCEL_ENV === "production" && process.env.NEXT_PUBLIC_BACKEND !== "supabase") {
+  throw new Error("Production requires NEXT_PUBLIC_BACKEND=supabase and the Supabase keys.");
+}
+
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   devIndicators: false,

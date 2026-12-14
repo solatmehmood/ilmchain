@@ -354,6 +354,8 @@ export interface ExecutiveUi {
   gpNotScope: string;
 }
 
+const NO_CAMPUS_STATS: CampusFinanceSummary[] = [];
+
 const INITIAL_UI: ExecutiveUi = {
   gpCampusOpen: false, gpCampus: null, gpCampusSub: null, gpCampQ: "", gpCampSt: "all", gpCampPerf: "all",
   gpTerm: "First Term", gpStuCls: "all", gpStuStand: "all", gpStuQ: "", gpStRole: "all", gpStQ: "",
@@ -404,9 +406,9 @@ function persist(key: string, value: unknown) {
 }
 
 export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
-  const [staff, setStaff] = useState<ExecutiveStaffMember[]>(INITIAL_STAFF);
-  const [notices, setNotices] = useState<ExecutiveNotice[]>(INITIAL_NOTICES);
-  const [issues, setIssues] = useState<ExecutiveIssue[]>(INITIAL_ISSUES);
+  const [staff, setStaff] = useState<ExecutiveStaffMember[]>(isSupabaseConfigured() ? [] : INITIAL_STAFF);
+  const [notices, setNotices] = useState<ExecutiveNotice[]>(isSupabaseConfigured() ? [] : INITIAL_NOTICES);
+  const [issues, setIssues] = useState<ExecutiveIssue[]>(isSupabaseConfigured() ? [] : INITIAL_ISSUES);
   const [addedExpenses, setAddedExpenses] = useState<AddedExpense[]>([]);
   const [staffOnboarding, setStaffOnboarding] =
     useState<(StaffOnboarding & { staffName: string; campusName: string }) | null>(null);
@@ -647,7 +649,7 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<ExecutiveContextValue>(
     () => ({
-      campusStats: INITIAL_CAMPUS_STATS,
+      campusStats: isSupabaseConfigured() ? NO_CAMPUS_STATS : INITIAL_CAMPUS_STATS,
       staff,
       notices,
       issues,

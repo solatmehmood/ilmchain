@@ -5,6 +5,7 @@
  * group STAT_META icons, badge(), person(), segx() and the PKR formatters.
  */
 
+import { useAuth } from "@/components/auth/AuthProvider";
 import React from "react";
 import { Icon } from "@/components/design/Icon";
 import { Stat } from "@/components/design/kit";
@@ -35,11 +36,12 @@ export function GpStat({ label, value, sub, noCount }: { label: string; value: R
 
 /** head(t, sub, actions) for role group. */
 export function GpHead({ title, sub, actions }: { title: React.ReactNode; sub?: React.ReactNode; actions?: React.ReactNode }) {
+  const { activeSchool } = useAuth();
   return (
     <div className="page-head">
       <div>
         <div className="crumbs">
-          Beaconwood Academy<span>/</span>All Campuses<span>/</span>Executive Principal
+          {activeSchool?.name}<span>/</span>All Campuses<span>/</span>Executive Principal
         </div>
         <h1>{title}</h1>
         {sub ? <p>{sub}</p> : null}

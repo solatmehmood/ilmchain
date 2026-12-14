@@ -8,6 +8,7 @@
  * and (later) the staff directory / finance pages.
  */
 
+import { emailPlaceholder } from "@/lib/config/emailPlaceholder";
 import React, { useEffect, useState } from "react";
 import { DesignDrawer, DesignModal, Field, FormError, ModalAsDrawerContext } from "@/components/design/kit";
 import { Icon } from "@/components/design/Icon";
@@ -488,7 +489,7 @@ export function StaffFormDrawer({
             <input type="text" name="assign" value={v.assign} placeholder="e.g. Class One-B · English, Mathematics" onChange={set("assign")} />
           </Field>
           <Field label="Email" req ic="mail" hint="Must be unique across the school (duplicate emails blocked).">
-            <input type="email" name="email" value={v.email} placeholder="name@beacons.edu" onChange={set("email")} />
+            <input type="email" name="email" value={v.email} placeholder={emailPlaceholder()} onChange={set("email")} />
           </Field>
           <Field label="Phone" ic="phone">
             <input type="text" name="phone" value={v.phone} placeholder="+92 3xx xxx xxxx" onChange={set("phone")} />
@@ -684,6 +685,7 @@ export function StaffDeleteModal({ open, onClose, staffId }: { open: boolean; on
 
 /* ---------- Export Campus Data (EXPORTS.campuses / openExport) ---------- */
 export function ExportCampusesModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const schoolName = useAuth().activeSchool?.name ?? "";
   const { C, V } = useGpCampuses();
   const [pick, setPick] = useState(0);
   useEffect(() => {
@@ -728,7 +730,7 @@ export function ExportCampusesModal({ open, onClose }: { open: boolean; onClose:
       open={open}
       onClose={onClose}
       title="Export Campus Data"
-      sub="Beaconwood Academy · all campuses"
+      sub={`${schoolName} · all campuses`}
       width={520}
       foot={
         <>
@@ -879,7 +881,7 @@ export function ReplaceAdminModal({ open, onClose, cid }: { open: boolean; onClo
               <input type="text" name="nname" placeholder="e.g. Ms. Sana Riaz" value={nname} onChange={(e) => setNname(e.target.value)} />
             </Field>
             <Field label="Email">
-              <input type="email" name="nemail" placeholder="name@beacons.edu" value={nemail} onChange={(e) => setNemail(e.target.value)} />
+              <input type="email" name="nemail" placeholder={emailPlaceholder()} value={nemail} onChange={(e) => setNemail(e.target.value)} />
             </Field>
           </div>
           <Field label={`What happens to ${a.name}`} cls="span2">

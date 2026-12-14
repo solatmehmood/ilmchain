@@ -282,7 +282,7 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
   const [localSchools, setLocalSchools] = useState<School[]>(authSchools);
   const [plans, setPlans] = useState<PlanConfig[]>(INITIAL_PLANS);
   const [deletedSchools, setDeletedSchools] =
-    useState<DeletedSchoolRecord[]>(INITIAL_DELETED);
+    useState<DeletedSchoolRecord[]>(isSupabaseConfigured() ? [] : INITIAL_DELETED);
   const [billingRules, setBillingRules] =
     useState<BillingRuleConfig>(INITIAL_BILLING_RULES);
   const [lastOnboarding, setLastOnboarding] =

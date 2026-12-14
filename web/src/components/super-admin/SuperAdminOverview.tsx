@@ -2,6 +2,7 @@
 
 /* Exact DOM port of design-preview/super-admin-locked.html → P['sa-overview'] (final definition). */
 
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { PlanTier, School, SchoolInvoice } from "@/lib/types/domain";
@@ -33,7 +34,8 @@ function daysUntil(iso: string): number {
 
 function invoicesFor(school: School): SchoolInvoice[] {
   if (school.invoices?.length) return school.invoices;
-  if (school.status === "Trial") return [];
+  // No invoice table yet: production shows no invoices rather than invented history.
+  if (school.status === "Trial" || isSupabaseConfigured()) return [];
   return FALLBACK_MONTHS.map((period, index) => ({
     id: `${school.id}-${period}`,
     period,

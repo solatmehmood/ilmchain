@@ -8,6 +8,7 @@
  * lib/design/markup.ts (no raw hex in src/components).
  */
 
+import { emailPlaceholder } from "@/lib/config/emailPlaceholder";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -58,7 +59,7 @@ export function ExecutiveAccountView({
   const home = () => router.push(homeHref);
   const person = session.user.name;
   const shownInitials = initials(avatar ? person : name || person);
-  const logoutUrl = `ilmchain.com/${activeSchool?.slug ?? "beacons"}/login`;
+  const logoutUrl = `ilmchain.com/${activeSchool?.slug ?? ""}/login`;
   const setAccent = (hex: string) => activeSchool && updateSchoolState(activeSchool.id, { accentColor: hex });
 
   const onAvatar = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -159,7 +160,7 @@ export function ExecutiveAccountView({
               <div className="sg-field" style={{ margin: 0 }}>
                 <label htmlFor="sg-prof-email">Email Address</label>
                 {/* Sign-in email is the account identity in the app, so it stays read-only (same as SA). */}
-                <input className="sg-input" id="sg-prof-email" type="email" value={email} placeholder="name@beacons.edu" readOnly />
+                <input className="sg-input" id="sg-prof-email" type="email" value={email} placeholder={emailPlaceholder()} readOnly />
               </div>
             </div>
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>

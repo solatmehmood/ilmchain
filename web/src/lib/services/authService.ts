@@ -33,7 +33,8 @@ export interface AuthDirectoryEntry extends UserProfile {
   passwordHint: string;
 }
 
-export const AUTH_USERS: AuthDirectoryEntry[] = [
+// Demo accounts exist only in mock builds. The env check is written inline so Supabase builds strip the passwords.
+export const AUTH_USERS: AuthDirectoryEntry[] = process.env.NEXT_PUBLIC_BACKEND === "supabase" ? [] : [
   { ...MOCK_PROFILES.superadmin, passwordHint: "Ilmchain@2026" },
   { ...MOCK_PROFILES.group, passwordHint: "Beacons@2026" },
   { ...MOCK_PROFILES.admin, passwordHint: "Beacons@2026" },

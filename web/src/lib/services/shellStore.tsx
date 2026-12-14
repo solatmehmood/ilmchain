@@ -365,7 +365,7 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
   const backend = isSupabaseConfigured();
   const [bgColor, setBgColorState] = useState<string>(BACKGROUND_PRESETS[0].hex);
   const [notifications, setNotifications] =
-    useState<NotificationItem[]>(MOCK_NOTIFICATIONS);
+    useState<NotificationItem[]>(isSupabaseConfigured() ? [] : MOCK_NOTIFICATIONS);
   const [guides, setGuides] = useState<VideoGuide[]>(DEFAULT_VIDEO_GUIDES);
   const guidesRef = useRef(guides);
   guidesRef.current = guides;

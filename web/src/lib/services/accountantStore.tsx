@@ -471,7 +471,7 @@ export function AccountantProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const [classFees, setClassFees] = useState<ClassFeeRule[]>(INITIAL_CLASS_FEES);
+  const [classFees, setClassFees] = useState<ClassFeeRule[]>(isSupabaseConfigured() ? [] : INITIAL_CLASS_FEES);
   const [discountRules, setDiscountRules] = useState<DiscountRuleConfig>(
     INITIAL_DISCOUNT_RULES
   );
@@ -479,14 +479,14 @@ export function AccountantProvider({
   const [monthlyActivities, setMonthlyActivities] = useState<
     MonthlyActivityRule[]
   >([]);
-  const [challans, setChallans] = useState<FeeChallan[]>(INITIAL_CHALLANS);
-  const [payments, setPayments] = useState<FeePayment[]>(INITIAL_PAYMENTS);
+  const [challans, setChallans] = useState<FeeChallan[]>(isSupabaseConfigured() ? [] : INITIAL_CHALLANS);
+  const [payments, setPayments] = useState<FeePayment[]>(isSupabaseConfigured() ? [] : INITIAL_PAYMENTS);
   const [remindedIds, setRemindedIds] = useState<Record<string, string>>({});
 
-  const [students, setStudents] = useState<Student[]>(DEMO_STUDENTS);
-  const [staff, setStaff] = useState<PayrollStaffMember[]>(INITIAL_PAYROLL_STAFF);
-  const [staffSalaries, setStaffSalaries] = useState<StaffSalaryConfig[]>(INITIAL_STAFF_SALARIES);
-  const [payrollSlips, setPayrollSlips] = useState<PayrollSlip[]>(INITIAL_PAYROLL_SLIPS);
+  const [students, setStudents] = useState<Student[]>(isSupabaseConfigured() ? [] : DEMO_STUDENTS);
+  const [staff, setStaff] = useState<PayrollStaffMember[]>(isSupabaseConfigured() ? [] : INITIAL_PAYROLL_STAFF);
+  const [staffSalaries, setStaffSalaries] = useState<StaffSalaryConfig[]>(isSupabaseConfigured() ? [] : INITIAL_STAFF_SALARIES);
+  const [payrollSlips, setPayrollSlips] = useState<PayrollSlip[]>(isSupabaseConfigured() ? [] : INITIAL_PAYROLL_SLIPS);
   const [dbStaffAtt, setDbStaffAtt] = useState<Record<string, StaffAttendanceTally>>({});
   const { session } = useAuth();
   const backend = isSupabaseConfigured();
@@ -510,8 +510,8 @@ export function AccountantProvider({
       setMonthlyActivities(snap.activities);
       setChallans(snap.challans);
       setPayments(snap.payments);
-      if (snap.staff.length) setStaff(snap.staff);
-      if (snap.staffSalaries.length) setStaffSalaries(snap.staffSalaries);
+      setStaff(snap.staff);
+      setStaffSalaries(snap.staffSalaries);
       setPayrollSlips(snap.payrollSlips);
       setDbStaffAtt(snap.staffAttendanceByStaff);
     } catch (err) {

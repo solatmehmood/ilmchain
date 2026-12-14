@@ -306,26 +306,26 @@ const AdminContext = createContext<AdminContextValue | null>(null);
 export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [discountRules, setDiscountRules] = useState<DiscountRuleConfig>(INITIAL_DISCOUNT_RULES);
   const [lateFinePKR, setLateFinePKR] = useState<number>(100);
-  const [classes, setClasses] = useState<CampusClassSection[]>(INITIAL_CLASSES);
-  const [staff, setStaff] = useState<CampusStaffMember[]>(INITIAL_STAFF);
+  const [classes, setClasses] = useState<CampusClassSection[]>(isSupabaseConfigured() ? [] : INITIAL_CLASSES);
+  const [staff, setStaff] = useState<CampusStaffMember[]>(isSupabaseConfigured() ? [] : INITIAL_STAFF);
   const [staffOnboarding, setStaffOnboarding] =
     useState<(StaffOnboarding & { staffName: string }) | null>(null);
-  const [students, setStudents] = useState<AdminStudent[]>(INITIAL_STUDENTS);
-  const [onlineClasses, setOnlineClasses] = useState<OnlineClassLog[]>(INITIAL_ONLINE);
-  const [challans, setChallans] = useState<FeeChallan[]>(DEMO_CHALLANS);
+  const [students, setStudents] = useState<AdminStudent[]>(isSupabaseConfigured() ? [] : INITIAL_STUDENTS);
+  const [onlineClasses, setOnlineClasses] = useState<OnlineClassLog[]>(isSupabaseConfigured() ? [] : INITIAL_ONLINE);
+  const [challans, setChallans] = useState<FeeChallan[]>(isSupabaseConfigured() ? [] : DEMO_CHALLANS);
   const [feeParts, setFeeParts] = useState<FeeParts>({});
-  const [tests, setTests] = useState<CampusTest[]>(INITIAL_TESTS);
+  const [tests, setTests] = useState<CampusTest[]>(isSupabaseConfigured() ? [] : INITIAL_TESTS);
   const [ptms, setPtms] = useState<CampusPtm[]>([]);
-  const [expenses, setExpenses] = useState<CampusExpense[]>(INITIAL_EXPENSES);
-  const [assets, setAssets] = useState<CampusAsset[]>(INITIAL_ASSETS);
-  const [issues, setIssues] = useState<CampusIssue[]>(INITIAL_ISSUES);
+  const [expenses, setExpenses] = useState<CampusExpense[]>(isSupabaseConfigured() ? [] : INITIAL_EXPENSES);
+  const [assets, setAssets] = useState<CampusAsset[]>(isSupabaseConfigured() ? [] : INITIAL_ASSETS);
+  const [issues, setIssues] = useState<CampusIssue[]>(isSupabaseConfigured() ? [] : INITIAL_ISSUES);
   const [campusProfile, setCampusProfile] = useState<CampusProfileData>({});
   const [subjects, setSubjects] = useState<string[]>(INITIAL_SUBJECTS);
 
   const { session } = useAuth();
   const backend = isSupabaseConfigured();
   const feePartsRef = useRef<FeeParts>({});
-  const classesRef = useRef<CampusClassSection[]>(INITIAL_CLASSES);
+  const classesRef = useRef<CampusClassSection[]>(isSupabaseConfigured() ? [] : INITIAL_CLASSES);
   const defaultPctRef = useRef<(type: FeeDiscountType) => number>(() => 0);
   classesRef.current = classes;
 

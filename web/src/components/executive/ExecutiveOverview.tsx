@@ -34,7 +34,7 @@ export function ExecutiveOverview() {
   const [exportOpen, setExportOpen] = useState(false);
   const [sessOpen, setSessOpen] = useState(false);
   const sessRef = useRef<HTMLDivElement | null>(null);
-  const school = activeSchool?.name ?? "Beaconwood Academy";
+  const school = activeSchool?.name ?? "";
   const principal = session?.user.name ?? "";
 
   useEffect(() => {

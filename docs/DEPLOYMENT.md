@@ -1,7 +1,7 @@
 # Deployment — Vercel project setup for `web/`
 
 Goal: every push to `main` on GitHub deploys `web/` to Vercel production; other branches get preview URLs.
-Status (2026-12-12): the UI still uses mock auth/data (see `KNOWN_ISSUES.md`), so a deploy shows the demo app with demo logins. Not production-ready until the backend is wired.
+Status (2026-12-14): without `NEXT_PUBLIC_BACKEND=supabase` a deploy is the mock demo app with demo logins. With it, the app uses Supabase (gaps: `progress/backend.md`). Demo passwords are in the repo and client bundle, so production needs its own Supabase project with no demo users. Vercel project: `ilmchain-app` (team `ilm-chain`), production URL `https://ilmchain-app.vercel.app`; `marketing` is a separate project.
 
 ## One-time setup (Vercel dashboard)
 1. Push the repo to GitHub (`git push origin main`; remote `https://github.com/solatmehmood/skolgrid.git`).
@@ -9,12 +9,13 @@ Status (2026-12-12): the UI still uses mock auth/data (see `KNOWN_ISSUES.md`), s
 3. **Root Directory = `web`** (the Next.js app is not at the repo root). Framework preset: Next.js (auto-detected).
 4. Build settings (defaults): install `npm install`, build `next build`, output default. Node.js 22.x or newer.
 5. Environment Variables (Production + Preview), names from `web/.env.example`:
+   - `NEXT_PUBLIC_BACKEND=supabase` (required for real auth/data; omit for the mock demo)
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (public)
    - `SUPABASE_SERVICE_ROLE_KEY` (secret, server only, never `NEXT_PUBLIC_`)
    - `NEXT_PUBLIC_APP_URL` (the production URL / custom domain)
    - `RESEND_API_KEY` or `BREVO_API_KEY`, `EMAIL_FROM`
    - `GEMINI_API_KEY`
-   Without the Supabase keys the app runs in mock/preview mode (`isSupabaseConfigured()` false; middleware passes through).
+   Without the flag and Supabase keys the app runs in mock/preview mode (`isSupabaseConfigured()` false; middleware passes through).
 6. Settings -> Git: Production Branch = `main`.
 7. Deploy. Later: Settings -> Domains to attach a custom domain.
 

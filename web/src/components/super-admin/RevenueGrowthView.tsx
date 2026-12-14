@@ -2,6 +2,7 @@
 
 /* Exact DOM port of design-preview/super-admin-locked.html → P['sa-revenue'] (final definition). */
 
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React, { useMemo, useState } from "react";
 import type { PlanTier, School, SchoolInvoice } from "@/lib/types/domain";
 import { useSuperAdmin } from "@/lib/services/superAdminStore";
@@ -15,7 +16,8 @@ const FALLBACK_MONTHS = ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", 
 
 function invoicesFor(school: School): SchoolInvoice[] {
   if (school.invoices?.length) return school.invoices;
-  if (school.status === "Trial") return [];
+  // No invoice table yet: production shows no invoices rather than invented history.
+  if (school.status === "Trial" || isSupabaseConfigured()) return [];
   return FALLBACK_MONTHS.map((period, i) => ({
     id: `${school.id}-${period}`,
     period,
@@ -94,7 +96,7 @@ export function RevenueGrowthView() {
       .filter((x) => x.status === "Locked")
       .reduce((a, x) => a + (priceOf(x.plan) || x.monthlyFeePKR), 0);
 
-    const baseHistoryMap = new Map<string, { invoiced: number; collected: number }>([
+    const baseHistoryMap = new Map<string, { invoiced: number; collected: number }>(isSupabaseConfigured() ? [] : [
       ["2026-07", { invoiced: 90000, collected: 75000 }],
       ["2026-08", { invoiced: 105000, collected: 90000 }],
       ["2026-09", { invoiced: 150000, collected: 150000 }],
