@@ -137,8 +137,30 @@ export function acClassRows(v: AcView, classes: string[], month: string) {
   return rows;
 }
 
+export function payrollList(v: AcView, ui: AcUiState, ignoreStatus = false) {
+  const q = ui.prQ.trim().toLowerCase();
+  return v.payrollSlips
+    .filter((p) => {
+      const s = v.getStaff(p.staff_id);
+      if (!s) return false;
+      if (ui.prMonth !== "all" && p.month !== ui.prMonth) return false;
+      if (ui.prRole !== "all" && s.role !== ui.prRole) return false;
+      if (!ignoreStatus && ui.prStatus !== "all" && p.status !== ui.prStatus) return false;
+      return !q || `${p.id} ${s.name} ${s.role} ${s.assignment} ${s.email}`.toLowerCase().includes(q);
+    })
+    .sort((a, b) => b.month.localeCompare(a.month) || (v.getStaff(a.staff_id)?.name ?? "").localeCompare(v.getStaff(b.staff_id)?.name ?? ""));
+}
+
 /** Design EXPORTS (accountant keys): every one has a single option → direct dlCSV ("Report exported"). */
-export function runExport(k: "acfeed" | "acclass" | "challans" | "payments" | "defaulters", v: AcView, ui: AcUiState, log: AcLogItem[]) {
+export function runExport(k: "acfeed" | "acclass" | "challans" | "payments" | "defaulters" | "payroll", v: AcView, ui: AcUiState, log: AcLogItem[]) {
+  if (k === "payroll")
+    return dlCSV(`payroll-${ui.prMonth || "all"}.csv`, [
+      ["Payslip", "Month", "Staff", "Role", "Assignment", "Base Salary", "Allowances", "Bonus", "Working Days", "Absent Days", "Attendance Deduction", "Other Deduction", "Net Payable", "Status", "Paid Date", "Method", "Reference"],
+      ...payrollList(v, ui).map((p) => {
+        const s = v.getStaff(p.staff_id);
+        return [p.id, p.month, s?.name ?? p.staff_id, s?.role ?? "", s?.assignment ?? "", p.baseSalary, p.allowances, p.bonus, p.workingDays, p.absentDays, p.attendanceDeduction, p.otherDeduction, p.netPayable, p.status, p.paidDate ?? "", p.paymentMethod ?? "", p.paymentRef ?? ""];
+      }),
+    ]);
   if (k === "payments")
     return dlCSV("collections.csv", [
       ["Receipt", "Date", "Student", "Class", "Voucher", "Month", "Method", "Amount", "Reference", "Received by"],

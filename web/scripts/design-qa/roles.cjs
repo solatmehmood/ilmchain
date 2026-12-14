@@ -61,6 +61,8 @@ const ROLES = {
     labels: { 'ac-overview': 'Overview', 'ac-classes': 'Class Fees', 'ac-challans': 'Fees And Challans', 'ac-collections': 'Collections And Receipts', 'ac-defaulters': 'Defaulters List', 'ac-guides': 'How To Use' },
     regions: ['#content', '#sidebar', '.topbar', '#bnav', '#ticker'],
     refDir: 'accountant/ref',
+    // app-only pages (no design page): smoke only
+    appOnly: { 'ac-payroll': '/accountant/payroll' },
     subviews: [
       ['class-sheet', 'ac-classes', "ui.acCls='Class One-A';ui.acView='sheet';ui.acSt='all';render()", ['#content tr.click:has-text("Class One-A")']],
       ['challans-structure', 'ac-challans', "ui.chTab='structure';render()", ['#content button:has-text("Fee Structure")']],

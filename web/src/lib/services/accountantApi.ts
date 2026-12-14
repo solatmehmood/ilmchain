@@ -1,4 +1,17 @@
-import type { DiscountRuleConfig, ExtraChargeItem, FeeChallan, FeePayment, InstallmentPlanItem, Student } from "@/lib/types/domain";
+import type {
+  DiscountRuleConfig,
+  ExtraChargeItem,
+  FeeChallan,
+  FeePayment,
+  InstallmentPlanItem,
+  PayrollPaymentMethod,
+  PayrollSlip,
+  PayrollStaffMember,
+  PayrollStaffRole,
+  PayrollStatus,
+  StaffSalaryConfig,
+  Student,
+} from "@/lib/types/domain";
 import { fromDbId } from "@/lib/supabase/idMap";
 import { mapStudentRows } from "./adminApi";
 import type { ClassFeeRule, MonthlyActivityRule } from "./accountantStore";
@@ -21,6 +34,13 @@ async function call(method: string, url: string, body?: unknown): Promise<Row> {
   return json;
 }
 
+export interface StaffAttendanceTally {
+  present: number;
+  late: number;
+  leave: number;
+  absent: number;
+}
+
 export interface AccountantSnapshot {
   rules: DiscountRuleConfig | null;
   lateFinePKR: number;
@@ -33,19 +53,47 @@ export interface AccountantSnapshot {
   challans: FeeChallan[];
   dbIds: Record<string, string>;
   payments: FeePayment[];
+  staff: PayrollStaffMember[];
+  staffSalaries: StaffSalaryConfig[];
+  payrollSlips: PayrollSlip[];
+  /** `id` = slip_no; `payrollDbIds[id]` = row uuid. */
+  payrollDbIds: Record<string, string>;
+  staffAttendanceByStaff: Record<string, StaffAttendanceTally>;
 }
+
+const ROLE_LABEL: Record<string, PayrollStaffRole> = {
+  teacher: "Teacher",
+  admin: "School Admin",
+  accountant: "Accountant",
+};
+
+const DEFAULT_BASE: Record<PayrollStaffRole, number> = {
+  "School Admin": 95000,
+  Accountant: 65000,
+  Teacher: 52000,
+  Support: 32000,
+};
 
 const GRADE_ORDER = ["Playgroup", "Nursery", "Prep", "KG", "Class One", "Class Two", "Class Three", "Class Four", "Class Five", "Class Six", "Class Seven", "Class Eight", "Class Nine", "Class Ten"];
 const rank = (g: string) => { const k = GRADE_ORDER.indexOf(g); return k < 0 ? GRADE_ORDER.length : k; };
 
-export async function apiFetchAccountant(): Promise<AccountantSnapshot> {
-  const [r, s, c, a, ch, p] = await Promise.all([
+export async function apiFetchAccountant(payrollMonth?: string): Promise<AccountantSnapshot> {
+  const payrollUrl = payrollMonth
+    ? `/api/accountant/payroll?month=${encodeURIComponent(payrollMonth)}`
+    : "/api/accountant/payroll";
+  const [r, s, c, a, ch, p, pr] = await Promise.all([
     call("GET", "/api/admin/discount-rules"),
     call("GET", "/api/admin/students"),
     call("GET", "/api/admin/classes"),
     call("GET", "/api/accountant/activities"),
     call("GET", "/api/accountant/challans"),
     call("GET", "/api/accountant/payments"),
+    call("GET", payrollUrl).catch(() => ({
+      staff: [],
+      salaries: [],
+      slips: [],
+      attendanceByStaff: {},
+    }) as Row),
   ]);
 
   const rr = r.rules as Row | null;
@@ -120,7 +168,77 @@ export async function apiFetchAccountant(): Promise<AccountantSnapshot> {
     method: str(x.method) as FeePayment["method"],
   }));
 
-  return { rules, lateFinePKR: rr ? num(rr.late_fine_pkr) : 500, students: mapStudentRows(s.students as Row[]), classFees, classIds, activities, challans, dbIds, payments };
+  const staff: PayrollStaffMember[] = ((pr.staff as Row[]) ?? []).map((x) => ({
+    id: str(x.id),
+    school_id: fromDbId(str(x.school_id)) as string,
+    campus_id: fromDbId(str(x.campus_id)) as string,
+    name: str(x.full_name),
+    email: str(x.email),
+    phone: str(x.phone),
+    role: ROLE_LABEL[str(x.role)] ?? "Teacher",
+    assignment: str(x.assignment) || str(x.title) || "Campus Staff",
+    status: x.is_active === false ? "Inactive" : "Active",
+  }));
+
+  const salMap = new Map<string, Row>(((pr.salaries as Row[]) ?? []).map((x) => [str(x.staff_id), x]));
+  const staffSalaries: StaffSalaryConfig[] = staff.map((st) => {
+    const row = salMap.get(st.id);
+    return {
+      staff_id: st.id,
+      baseSalary: row ? num(row.base_salary_pkr) : DEFAULT_BASE[st.role],
+      allowances: row ? num(row.allowances_pkr) : 5000,
+      defaultDeduction: row ? num(row.default_deduction_pkr) : 0,
+      workingDaysPerMonth: row ? num(row.working_days_per_month) || 26 : 26,
+      bankName: row ? str(row.bank_name) : "",
+      bankAccount: row ? str(row.bank_account) : "",
+    };
+  });
+
+  const payrollDbIds: Record<string, string> = {};
+  const payrollSlips: PayrollSlip[] = ((pr.slips as Row[]) ?? []).map((x) => {
+    const id = str(x.slip_no);
+    payrollDbIds[id] = str(x.id);
+    return {
+      id,
+      school_id: fromDbId(str(x.school_id)) as string,
+      campus_id: fromDbId(str(x.campus_id)) as string,
+      session_id: "ses-2026-27",
+      staff_id: str(x.staff_id),
+      month: str(x.payroll_month),
+      baseSalary: num(x.base_salary_pkr),
+      allowances: num(x.allowances_pkr),
+      bonus: num(x.bonus_pkr),
+      workingDays: num(x.working_days) || 26,
+      absentDays: num(x.absent_days),
+      attendanceDeduction: num(x.attendance_deduction_pkr),
+      otherDeduction: num(x.other_deduction_pkr),
+      deductionNote: x.deduction_note ? str(x.deduction_note) : undefined,
+      netPayable: num(x.net_payable_pkr),
+      status: str(x.status) as PayrollStatus,
+      paidDate: x.paid_date ? str(x.paid_date) : undefined,
+      paymentMethod: x.payment_method ? (str(x.payment_method) as PayrollPaymentMethod) : undefined,
+      paymentRef: x.payment_ref ? str(x.payment_ref) : undefined,
+    };
+  });
+
+  const staffAttendanceByStaff = (pr.attendanceByStaff ?? {}) as Record<string, StaffAttendanceTally>;
+
+  return {
+    rules,
+    lateFinePKR: rr ? num(rr.late_fine_pkr) : 500,
+    students: mapStudentRows(s.students as Row[]),
+    classFees,
+    classIds,
+    activities,
+    challans,
+    dbIds,
+    payments,
+    staff,
+    staffSalaries,
+    payrollSlips,
+    payrollDbIds,
+    staffAttendanceByStaff,
+  };
 }
 
 export async function apiSaveFeeStructure(classId: string, fee: Omit<ClassFeeRule, "grade">): Promise<void> {
@@ -152,4 +270,61 @@ export async function apiCustomizeChallan(dbId: string, c: FeeChallan): Promise<
 
 export async function apiRecordPayment(dbId: string, p: FeePayment): Promise<void> {
   await call("POST", "/api/accountant/payments", { challan_id: dbId, amount_pkr: p.amount, method: p.method, paid_date: p.date, receipt_no: p.id });
+}
+
+export async function apiSaveStaffSalary(cfg: StaffSalaryConfig): Promise<void> {
+  await call("PATCH", "/api/accountant/payroll/salaries", {
+    staff_id: cfg.staff_id,
+    base_salary_pkr: cfg.baseSalary,
+    allowances_pkr: cfg.allowances,
+    default_deduction_pkr: cfg.defaultDeduction,
+    working_days_per_month: cfg.workingDaysPerMonth,
+    bank_name: cfg.bankName,
+    bank_account: cfg.bankAccount,
+  });
+}
+
+export async function apiGeneratePayroll(x: { month: string; role?: string; useAttendanceDeductions: boolean }): Promise<void> {
+  const roleApi =
+    x.role === "Teacher"
+      ? "teacher"
+      : x.role === "School Admin"
+      ? "admin"
+      : x.role === "Accountant"
+      ? "accountant"
+      : "all";
+  await call("POST", "/api/accountant/payroll", {
+    payroll_month: x.month,
+    role: roleApi,
+    use_attendance_deductions: x.useAttendanceDeductions,
+  });
+}
+
+export async function apiUpdatePayslip(dbId: string, s: PayrollSlip): Promise<void> {
+  await call("PATCH", "/api/accountant/payroll", {
+    action: "update",
+    id: dbId,
+    base_salary_pkr: s.baseSalary,
+    allowances_pkr: s.allowances,
+    bonus_pkr: s.bonus,
+    working_days: s.workingDays,
+    absent_days: s.absentDays,
+    attendance_deduction_pkr: s.attendanceDeduction,
+    other_deduction_pkr: s.otherDeduction,
+    deduction_note: s.deductionNote ?? null,
+    status: s.status,
+  });
+}
+
+export async function apiPayPayslips(
+  dbIds: string[],
+  input: { method: PayrollPaymentMethod; paidDate: string; ref?: string }
+): Promise<void> {
+  await call("PATCH", "/api/accountant/payroll", {
+    action: "pay",
+    ids: dbIds,
+    payment_method: input.method,
+    paid_date: input.paidDate,
+    payment_ref: input.ref ?? null,
+  });
 }

@@ -27,6 +27,11 @@ export type AcOverlay =
   | { kind: "activity" }
   | { kind: "gen-class" }
   | { kind: "print-class" }
+  | { kind: "payslip"; id: string }
+  | { kind: "edit-payslip"; id: string }
+  | { kind: "pay-slip"; ids: string[] }
+  | { kind: "gen-payroll" }
+  | { kind: "edit-salary"; staffId: string }
   | null;
 
 /** Design ui defaults (initUI / addonUI) for the accountant pages. */
@@ -49,6 +54,11 @@ const UI0 = {
   collMeth: "all",
   collCls: "all",
   collQ: "",
+  prTab: "run",
+  prMonth: DEMO_TODAY.slice(0, 7),
+  prRole: "all",
+  prStatus: "all",
+  prQ: "",
 };
 export type AcUiState = typeof UI0;
 
@@ -105,8 +115,8 @@ export function AccountantUiProvider({ children }: { children: React.ReactNode }
   }, [locked, activeSchool]);
   const open = useCallback(
     (o: Exclude<AcOverlay, null>) => {
-      // Design data-write guard: read-only views (receipt, voucher, print) stay open while locked.
-      const read = o.kind === "receipt" || o.kind === "voucher" || o.kind === "print-class";
+      // Design data-write guard: read-only views (receipt, voucher, print, payslip) stay open while locked.
+      const read = o.kind === "receipt" || o.kind === "voucher" || o.kind === "print-class" || o.kind === "payslip";
       if (!read && !guard()) return;
       setOverlay(o);
     },
@@ -135,7 +145,7 @@ export function useAcUi() {
 
 /* ---------- design challan maths (applied to app challans) ---------- */
 const EARLY: Record<string, number> = { Nursery: -1, Prep: 0, "Class One": 1, "Class Two": 2, "Class Three": 3 };
-export const CLASS_CODE: Record<string, string> = { Nursery: "N", Prep: "P", "Class One": "1", "Class Two": "2", "Class Three": "3" };
+export const CLASS_CODE: Record<string, string> = { Nursery: "N", Prep: "P", "Class One": "1", "Class Two": "2", "Class Three": "3", "Class Four": "4", "Class Five": "5" };
 export const gradeOf = (cls: string) => cls.split("-")[0]!;
 export const gradeNum = (cls: string) => {
   const g = gradeOf(cls);
@@ -150,6 +160,7 @@ export const isOverdue = (c: FeeChallan, today = DEMO_TODAY) => cBal(c) > 0 && c
 /** Design feeSt(). */
 export const feeSt = (c: FeeChallan | undefined) => (!c ? "No voucher" : cBal(c) === 0 ? "Paid" : isOverdue(c) ? "Overdue" : c.paid > 0 ? "Partial" : "Due");
 export const FEE_K: Record<string, string> = { Paid: "green", Partial: "amber", Due: "blue", Overdue: "red", "No voucher": "gray" };
+export const PAY_K: Record<string, string> = { Paid: "green", Approved: "blue", Draft: "amber" };
 /** Design challan.issued: app challans carry no issue date → first of the voucher month. */
 export const issuedOf = (c: FeeChallan) => `${c.month}-01`;
 export const nextMonth = (m: string) => {
@@ -172,6 +183,7 @@ export function useAcView() {
     const studentsIn = (cls: string) => students.filter((s) => s.className === cls).sort((a, b) => a.roll - b.roll || a.name.localeCompare(b.name));
     const stu = (id: string) => students.find((s) => s.id === id);
     const challan = (id: string) => st.challans.find((c) => c.id === id);
+    const payslip = (id: string) => st.payrollSlips.find((p) => p.id === id);
     const pays = st.payments.slice().sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
     const paymentsFor = (cid: string): FeePayment[] => pays.filter((p) => p.challan_id === cid);
     const clsFee = (cls: string, month: string) => {
@@ -200,6 +212,7 @@ export function useAcView() {
       studentsIn,
       stu,
       challan,
+      payslip,
       payments: pays,
       paymentsFor,
       clsFee,

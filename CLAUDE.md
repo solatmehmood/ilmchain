@@ -27,6 +27,7 @@ Allowed differences only:
 3. **No SMS** wording anywhere (email + WhatsApp only).
 4. App-only needs, each approved by the user (e.g. SA Change Password card for `forcePasswordChange`).
 5. **All modals open as the right-side drawer** in every role (user, 2026-12-11) — `kit.tsx` `ModalAsDrawerContext` default `true`; `DesignModal` renders `DesignDrawer`. Port design modals with `DesignModal`; never hand-build a centre modal.
+6. **Visual fixes over the design** live only in `web/src/styles/design-fixes.css` (imported last by every portal layout): school/person columns left-aligned (supersedes the earlier centre alignment, BUG-024), plan badge spacing, feature tile icon alignment, Peak High/Low pill, school tables fitted to laptop widths; tab bars that do not fit wrap, and tables that would scroll on laptops tighten (`lib/design/fit.ts`, run by `ShellFrame`, sets `data-wrap` / `data-tight`). Also app-only: forced first sign-in shows `design/ChangePasswordCard.tsx` on the settings page; Revenue graph covers 6 months.
 
 ## Architecture decision (user-approved 2026-12-10) — shared shell for all roles
 
@@ -81,7 +82,7 @@ App-only page: `/admin/attendance`. Full knowledge base: `docs/modules/school-ad
 
 Route group `web/src/app/(portal)/accountant/*` (role `accountant`, login `/beacons/login` · `accounts.c1@beacons.edu` / `Beacons@2026`).
 Shell config `components/accountant/accountantShellConfig.tsx`, CSS `styles/design-accountant.css`, kit `accountant/acKit.tsx`, UI state `accountant/acUi.tsx`,
-overlays `accountant/AccountantOverlays.tsx`. App-only: `[...slug]` placeholder. Knowledge base: `docs/modules/accountant.md`. QA: `ROLE=accountant`.
+overlays `accountant/AccountantOverlays.tsx`. App-only: `/accountant/payroll` (`PayrollView.tsx`, full-stack Staff Payroll) + `[...slug]` placeholder. Knowledge base: `docs/modules/accountant.md`. QA: `ROLE=accountant`.
 
 **Data rule (user, 2026-12-11):** app data is dummy — never change or reseed it during a port; only layout is verified. QA reports structural GAPs only.
 
@@ -147,7 +148,7 @@ Flag `NEXT_PUBLIC_BACKEND=supabase` (+ keys in `web/.env.local`) switches from m
 Full handoff, commands and rules: `docs/progress/backend.md` (read first). Deploy notes: `docs/DEPLOYMENT.md`.
 
 ## Known open items
-- No `favicon.ico` in `web/` → console 404 on every page (seen in smoke).
+- `favicon.ico` added (`web/src/app/favicon.ico`) — the console 404 on every page is resolved (2026-12-12).
 - SA `smoke.cjs` step "cmdk quick search" times out after the 375px mobile step; manual check at 1440 + 375 works (opens `?open=sch-2` drawer) — harness timing, not app.
 - App `students` module shows "Students & Admissions" where the design shows "Parent Portal" (awaiting user decision).
 - CSV exports are zipped (`downloadCSV` compression policy); design downloads plain CSV.

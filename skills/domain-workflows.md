@@ -52,7 +52,8 @@
 
 ### Accountant
 - **Class Fee Setup & Vouchers (Exclusive Owner):** Owns all class fee structures (`Tuition`, `Activity`, `Computer` in PKR), discounts, late-fee fines, bulk challan generation, payment recording, receipts, and defaulters.
-- **Defaulters & Parent Fee SMS:** Filter overdue accounts; trigger parent SMS notifications (`Voucher Created`, `Due / Defaulter Reminder`, `Payment Received`).
+- **Defaulters & Parent Fee Reminders:** Filter overdue accounts; trigger parent reminders via Email/WhatsApp (`Voucher Created`, `Due / Defaulter Reminder`, `Payment Received`).
+- **Staff Payroll (`/accountant/payroll`):** Manage per-staff Salary Structures (base salary, allowances, default deductions, working days/month, bank account/IBAN) for all campus staff (Teachers, School Admin, Accountant, Support), generate monthly payroll runs with automatic absent-day deductions pulled from Staff Attendance (with manual override, bonuses, Draft/Approved status), disburse single or bulk approved payslips (`Bank Transfer`, `Cash`, `Cheque`), export CSV/PDF, and print formatted payslips.
 - **Expenses (`OpEx` vs. `CapEx`):** Log operational vs. capital expenses with category and campus scope.
 
 ### Teacher

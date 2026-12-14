@@ -29,6 +29,7 @@ const AC_NAV: Array<{ id: string; f?: string }> = [
   { id: "ac-challans", f: "fees" },
   { id: "ac-collections", f: "fees" },
   { id: "ac-defaulters", f: "fees" },
+  { id: "ac-payroll", f: "fees" },
   { id: "ac-guides", f: "guides" },
 ];
 const MODULE_NAME: Record<string, string> = { fees: "Fees & Challans", guides: "How to Use Guides" };
@@ -56,9 +57,11 @@ export function useAccountantShell(): Omit<ShellFrameProps, "children"> {
   // Design NAV_COUNT for role accountant.
   const odStudents = new Set(v.challans.filter((c) => isOverdue(c)).map((c) => c.student_id)).size;
   const noVoucher = v.students.filter((s) => !v.challans.some((c) => c.student_id === s.id && c.month === v.curMonth)).length;
+  const pendingPayroll = v.payrollSlips.filter((p) => p.month === v.curMonth && p.status !== "Paid").length;
   const navCount: Record<string, [number | string, string]> = {
     "ac-defaulters": [odStudents, "red"],
     "ac-class-fees": [noVoucher, "amber"],
+    ...(pendingPayroll ? { "ac-payroll": [pendingPayroll, "amber"] as [number, string] } : {}),
   };
 
   // Design notifications() accountant branch (max 6).
@@ -85,6 +88,7 @@ export function useAccountantShell(): Omit<ShellFrameProps, "children"> {
       [
         ["Record a payment", "wallet", () => open({ kind: "pay" })],
         ["Generate bulk challans", "file", () => open({ kind: "bulk" })],
+        ["Generate monthly payroll", "briefcase", () => open({ kind: "gen-payroll" })],
       ] as Array<[string, string, () => void]>
     ).forEach(([t, ic, run]) => it.push({ g: "Actions", ic, tone: "t-green", t, d: "Quick action", run }));
     return it;

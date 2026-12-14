@@ -16,9 +16,16 @@ import type {
   FeeDiscountType,
   FeePayment,
   InstallmentPlanItem,
+  PayrollPaymentMethod,
+  PayrollSlip,
+  PayrollStaffMember,
+  PayrollStaffRole,
+  PayrollStatus,
+  StaffSalaryConfig,
   Student,
 } from "@/lib/types/domain";
-import { MOCK_CHALLANS, MOCK_STUDENTS } from "@/lib/services/mockData";
+import { MOCK_CHALLANS } from "@/lib/services/mockData";
+import { DEMO_EXTRA_CHALLANS, DEMO_RECEIPTS, DEMO_SECTIONS, DEMO_STUDENTS } from "@/lib/services/demoRoster";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { designToast } from "@/lib/design/toasts";
@@ -28,9 +35,14 @@ import {
   apiCustomizeChallan,
   apiFetchAccountant,
   apiGenerateChallans,
+  apiGeneratePayroll,
+  apiPayPayslips,
   apiRecordPayment,
   apiRemoveActivity,
   apiSaveFeeStructure,
+  apiSaveStaffSalary,
+  apiUpdatePayslip,
+  type StaffAttendanceTally,
 } from "./accountantApi";
 
 export interface ClassFeeRule {
@@ -49,10 +61,13 @@ export interface MonthlyActivityRule {
 }
 
 const INITIAL_CLASS_FEES: ClassFeeRule[] = [
-  { grade: "Nursery", tuition: 11000, activity: 1500, computer: 0 },
-  { grade: "Prep", tuition: 12000, activity: 1500, computer: 0 },
-  { grade: "Class One", tuition: 14000, activity: 1500, computer: 1000 },
-  { grade: "Class Two", tuition: 14500, activity: 1500, computer: 1000 },
+  { grade: "Nursery", tuition: 1500, activity: 0, computer: 0 },
+  { grade: "Prep", tuition: 1500, activity: 0, computer: 0 },
+  { grade: "Class One", tuition: 1500, activity: 0, computer: 0 },
+  { grade: "Class Two", tuition: 1500, activity: 0, computer: 0 },
+  { grade: "Class Three", tuition: 1500, activity: 0, computer: 0 },
+  { grade: "Class Four", tuition: 1500, activity: 0, computer: 0 },
+  { grade: "Class Five", tuition: 1500, activity: 0, computer: 0 },
 ];
 
 const INITIAL_DISCOUNT_RULES: DiscountRuleConfig = {
@@ -94,15 +109,15 @@ const INITIAL_CHALLANS: FeeChallan[] = [
     student_id: "ST-2603",
     month: "2026-12",
     dueDate: "2026-12-10",
-    tuition: 14000,
-    activity: 1500,
-    computer: 1000,
+    tuition: 1500,
+    activity: 0,
+    computer: 0,
     extraCharges: [],
     discountType: "Merit",
     discountReason: "Top Term 1 Score",
-    discountAmount: 2100,
+    discountAmount: 225,
     fine: 0,
-    paid: 14400,
+    paid: 1275,
     status: "Paid",
   },
   {
@@ -113,17 +128,18 @@ const INITIAL_CHALLANS: FeeChallan[] = [
     student_id: "ST-2604",
     month: "2026-12",
     dueDate: "2026-12-10",
-    tuition: 11000,
-    activity: 1500,
+    tuition: 1500,
+    activity: 0,
     computer: 0,
     extraCharges: [],
     discountType: "Sibling",
     discountReason: "Family ID FAM-101",
-    discountAmount: 1100,
+    discountAmount: 150,
     fine: 0,
     paid: 0,
     status: "Unpaid",
   },
+  ...DEMO_EXTRA_CHALLANS.map((c) => ({ ...c, extraCharges: [] })),
 ];
 
 export const INITIAL_PAYMENTS: FeePayment[] = [
@@ -135,7 +151,7 @@ export const INITIAL_PAYMENTS: FeePayment[] = [
     challan_id: "CH-2611-01",
     student_id: "ST-2601",
     date: "2026-11-08",
-    amount: 15100,
+    amount: 1350,
     method: "Bank Transfer",
   },
   {
@@ -146,7 +162,7 @@ export const INITIAL_PAYMENTS: FeePayment[] = [
     challan_id: "CH-2612-02",
     student_id: "ST-2602",
     date: "2026-12-04",
-    amount: 8000,
+    amount: 800,
     method: "Cash",
   },
   {
@@ -157,10 +173,184 @@ export const INITIAL_PAYMENTS: FeePayment[] = [
     challan_id: "CH-2612-03",
     student_id: "ST-2603",
     date: "2026-12-06",
-    amount: 14400,
+    amount: 1275,
     method: "Online (1Link)",
   },
+  ...DEMO_RECEIPTS.map((r, i) => ({ id: `RC-${10044 + i}`, school_id: "sch-1", campus_id: "cmp-1", session_id: "ses-2026-27", ...r })),
 ];
+
+/* ---------- Staff Payroll seeds (IDs match School Admin INITIAL_STAFF for Staff Attendance sync) ---------- */
+const INITIAL_PAYROLL_STAFF: PayrollStaffMember[] = [
+  { id: "st-1", school_id: "sch-1", campus_id: "cmp-1", name: "Dr. Nadia Karim", email: "admin.c1@beacons.edu", phone: "+92 300 331 5566", role: "School Admin", assignment: "Campus Head · DHA", status: "Active" },
+  { id: "st-2", school_id: "sch-1", campus_id: "cmp-1", name: "Bilal Ahmed", email: "accounts.c1@beacons.edu", phone: "+92 300 441 6677", role: "Accountant", assignment: "Fees & Challans Desk", status: "Active" },
+  { id: "st-3", school_id: "sch-1", campus_id: "cmp-1", name: "Ms. Sarah Ahmed", email: "sarah.ahmed@beacons.edu", phone: "+92 300 551 7788", role: "Teacher", assignment: "Class One-A · Prep-A", status: "Active" },
+  { id: "st-4", school_id: "sch-1", campus_id: "cmp-1", name: "Ms. Sana Tariq", email: "sana.tariq@beacons.edu", phone: "+92 321 442 1190", role: "Teacher", assignment: "Nursery-A", status: "Active" },
+  { id: "st-5", school_id: "sch-1", campus_id: "cmp-1", name: "Mr. Kamran Ali", email: "kamran.ali@beacons.edu", phone: "+92 333 771 2233", role: "Teacher", assignment: "Class Two-A · Math", status: "Active" },
+  ...[
+    ...DEMO_SECTIONS.slice(4).map(([g, s, , , , , t]) => [t, `${g}-${s}`, "Teacher"] as const),
+    ...[
+      ["Ms. Kiran Shahzad", "English", "Teacher"],
+      ["Mr. Zeeshan Haider", "Mathematics", "Teacher"],
+      ["Ms. Uzma Rafiq", "Science", "Teacher"],
+      ["Mr. Waleed Akram", "Computer", "Teacher"],
+      ["Ms. Bushra Naz", "Urdu", "Teacher"],
+      ["Mr. Sohail Anjum", "Physical Education", "Teacher"],
+      ["Mr. Tariq Jamil", "Campus Maintenance", "Support"],
+      ["Mr. Rashid Khan", "Security & Gate", "Support"],
+    ] as const,
+  ].map(([name, assignment, role], i) => ({
+    id: `st-${i + 6}`,
+    school_id: "sch-1",
+    campus_id: "cmp-1",
+    name,
+    email: `${name.replace(/^\w+\.\s/, "").toLowerCase().replace(/\s+/g, ".")}@beacons.edu`,
+    phone: `+92 300 ${600 + i} ${4100 + i * 7}`,
+    role: role as PayrollStaffRole,
+    assignment,
+    status: "Active" as const,
+  })),
+];
+
+const INITIAL_STAFF_SALARIES: StaffSalaryConfig[] = INITIAL_PAYROLL_STAFF.map((s, i) => {
+  const baseSalary =
+    s.role === "School Admin"
+      ? 110000
+      : s.role === "Accountant"
+      ? 72000
+      : s.role === "Support"
+      ? 34000
+      : 50000 + (i % 5) * 4000;
+  const allowances =
+    s.role === "School Admin" ? 15000 : s.role === "Accountant" ? 8000 : s.role === "Support" ? 4000 : 6000;
+  return {
+    staff_id: s.id,
+    baseSalary,
+    allowances,
+    defaultDeduction: s.role === "Support" ? 0 : 1000,
+    workingDaysPerMonth: 26,
+    bankName: i % 3 === 0 ? "Meezan Bank" : i % 3 === 1 ? "HBL" : "UBL",
+    bankAccount: `PK${String(14 + i).padStart(2, "0")}MEZN000101${String(104000 + i * 137)}`,
+  };
+});
+
+export function payslipNet(p: {
+  baseSalary: number;
+  allowances: number;
+  bonus: number;
+  attendanceDeduction: number;
+  otherDeduction: number;
+}): number {
+  return Math.max(
+    0,
+    Math.round(p.baseSalary + p.allowances + p.bonus - p.attendanceDeduction - p.otherDeduction)
+  );
+}
+
+const INITIAL_PAYROLL_SLIPS: PayrollSlip[] = [
+  // December 2026 (current month): mix of Paid, Approved, and Draft with realistic attendance deductions
+  ...INITIAL_PAYROLL_STAFF.slice(0, 12).map((s, i): PayrollSlip => {
+    const cfg = INITIAL_STAFF_SALARIES.find((x) => x.staff_id === s.id)!;
+    const absentDays = i === 3 ? 2 : i === 6 ? 1 : i === 9 ? 3 : 0;
+    const attendanceDeduction = absentDays
+      ? Math.round((cfg.baseSalary / cfg.workingDaysPerMonth) * absentDays)
+      : 0;
+    const bonus = i === 2 ? 5000 : 0;
+    const status: PayrollStatus = i < 4 ? "Paid" : i < 8 ? "Approved" : "Draft";
+    const netPayable = payslipNet({
+      baseSalary: cfg.baseSalary,
+      allowances: cfg.allowances,
+      bonus,
+      attendanceDeduction,
+      otherDeduction: cfg.defaultDeduction,
+    });
+    return {
+      id: `PAY-2612-${String(i + 1).padStart(2, "0")}`,
+      school_id: "sch-1",
+      campus_id: "cmp-1",
+      session_id: "ses-2026-27",
+      staff_id: s.id,
+      month: "2026-12",
+      baseSalary: cfg.baseSalary,
+      allowances: cfg.allowances,
+      bonus,
+      workingDays: cfg.workingDaysPerMonth,
+      absentDays,
+      attendanceDeduction,
+      otherDeduction: cfg.defaultDeduction,
+      deductionNote: absentDays ? `${absentDays} absent day(s) auto-deducted` : cfg.defaultDeduction ? "EOBI / Staff welfare" : undefined,
+      netPayable,
+      status,
+      ...(status === "Paid"
+        ? {
+            paidDate: "2026-12-05",
+            paymentMethod: i === 1 ? ("Cash" as const) : ("Bank Transfer" as const),
+            paymentRef: i === 1 ? "CASH-DEC-02" : `FT-261205-${101 + i}`,
+          }
+        : {}),
+    };
+  }),
+  // November 2026: all Paid historical run
+  ...INITIAL_PAYROLL_STAFF.slice(0, 8).map((s, i): PayrollSlip => {
+    const cfg = INITIAL_STAFF_SALARIES.find((x) => x.staff_id === s.id)!;
+    const absentDays = i === 4 ? 1 : 0;
+    const attendanceDeduction = absentDays
+      ? Math.round((cfg.baseSalary / cfg.workingDaysPerMonth) * absentDays)
+      : 0;
+    const netPayable = payslipNet({
+      baseSalary: cfg.baseSalary,
+      allowances: cfg.allowances,
+      bonus: 0,
+      attendanceDeduction,
+      otherDeduction: cfg.defaultDeduction,
+    });
+    return {
+      id: `PAY-2611-${String(i + 1).padStart(2, "0")}`,
+      school_id: "sch-1",
+      campus_id: "cmp-1",
+      session_id: "ses-2026-27",
+      staff_id: s.id,
+      month: "2026-11",
+      baseSalary: cfg.baseSalary,
+      allowances: cfg.allowances,
+      bonus: 0,
+      workingDays: cfg.workingDaysPerMonth,
+      absentDays,
+      attendanceDeduction,
+      otherDeduction: cfg.defaultDeduction,
+      deductionNote: absentDays ? "1 absent day auto-deducted" : undefined,
+      netPayable,
+      status: "Paid",
+      paidDate: "2026-11-30",
+      paymentMethod: "Bank Transfer",
+      paymentRef: `FT-261130-${201 + i}`,
+    };
+  }),
+];
+
+/** Read local Staff Attendance register (shared with School Admin AttendanceView) for a given YYYY-MM. */
+function readLocalStaffAbsentCounts(month: string): Record<string, StaffAttendanceTally> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem("ilmchain_staff_attendance_v1");
+    if (!raw) return {};
+    const reg = JSON.parse(raw) as Record<string, Record<string, { status: string }>>;
+    const out: Record<string, StaffAttendanceTally> = {};
+    const prefix = `${month}-`;
+    for (const [dt, day] of Object.entries(reg)) {
+      if (!dt.startsWith(prefix)) continue;
+      for (const [sid, entry] of Object.entries(day)) {
+        const cur = (out[sid] ??= { present: 0, late: 0, leave: 0, absent: 0 });
+        if (entry.status === "P") cur.present += 1;
+        else if (entry.status === "L") cur.late += 1;
+        else if (entry.status === "Lv") cur.leave += 1;
+        else if (entry.status === "A") cur.absent += 1;
+      }
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
 
 export function challanExtraTotal(c: FeeChallan): number {
   return (c.extraCharges ?? []).reduce((a, x) => a + x.amount, 0);
@@ -239,6 +429,37 @@ interface AccountantContextValue {
   }) => FeePayment | null;
   markReminded: (studentId: string) => void;
   getStudent: (studentId: string) => Student | undefined;
+  /* ---- Staff Payroll ---- */
+  staff: PayrollStaffMember[];
+  staffSalaries: StaffSalaryConfig[];
+  payrollSlips: PayrollSlip[];
+  getStaff: (staffId: string) => PayrollStaffMember | undefined;
+  getStaffSalary: (staffId: string) => StaffSalaryConfig | undefined;
+  getStaffAttendanceTally: (staffId: string, month: string) => StaffAttendanceTally;
+  updateStaffSalary: (staffId: string, patch: Omit<StaffSalaryConfig, "staff_id">) => void;
+  generateMonthlyPayroll: (input: {
+    month: string;
+    roleFilter: string;
+    useAttendanceDeductions: boolean;
+  }) => number;
+  customizePayslip: (
+    slipId: string,
+    patch: {
+      baseSalary: number;
+      allowances: number;
+      bonus: number;
+      workingDays: number;
+      absentDays: number;
+      attendanceDeduction: number;
+      otherDeduction: number;
+      deductionNote: string;
+      status: "Draft" | "Approved";
+    }
+  ) => void;
+  markPayslipsPaid: (
+    slipIds: string[],
+    input: { method: PayrollPaymentMethod; paidDate: string; ref?: string }
+  ) => number;
 }
 
 const AD_RULES_KEY = "ilmchain_ad_discount_rules_v1";
@@ -254,7 +475,7 @@ export function AccountantProvider({
   const [discountRules, setDiscountRules] = useState<DiscountRuleConfig>(
     INITIAL_DISCOUNT_RULES
   );
-  const [lateFinePKR, setLateFinePKR] = useState<number>(500);
+  const [lateFinePKR, setLateFinePKR] = useState<number>(100);
   const [monthlyActivities, setMonthlyActivities] = useState<
     MonthlyActivityRule[]
   >([]);
@@ -262,10 +483,15 @@ export function AccountantProvider({
   const [payments, setPayments] = useState<FeePayment[]>(INITIAL_PAYMENTS);
   const [remindedIds, setRemindedIds] = useState<Record<string, string>>({});
 
-  const [students, setStudents] = useState<Student[]>(MOCK_STUDENTS);
+  const [students, setStudents] = useState<Student[]>(DEMO_STUDENTS);
+  const [staff, setStaff] = useState<PayrollStaffMember[]>(INITIAL_PAYROLL_STAFF);
+  const [staffSalaries, setStaffSalaries] = useState<StaffSalaryConfig[]>(INITIAL_STAFF_SALARIES);
+  const [payrollSlips, setPayrollSlips] = useState<PayrollSlip[]>(INITIAL_PAYROLL_SLIPS);
+  const [dbStaffAtt, setDbStaffAtt] = useState<Record<string, StaffAttendanceTally>>({});
   const { session } = useAuth();
   const backend = isSupabaseConfigured();
   const dbIdsRef = useRef<Record<string, string>>({});
+  const payrollDbIdsRef = useRef<Record<string, string>>({});
   const classIdsRef = useRef<Record<string, string>>({});
   const queueRef = useRef<Promise<unknown>>(Promise.resolve());
   const pendingRef = useRef(0);
@@ -275,6 +501,7 @@ export function AccountantProvider({
     try {
       const snap = await apiFetchAccountant();
       dbIdsRef.current = snap.dbIds;
+      payrollDbIdsRef.current = snap.payrollDbIds;
       classIdsRef.current = snap.classIds;
       if (snap.rules) setDiscountRules(snap.rules);
       setLateFinePKR(snap.lateFinePKR);
@@ -283,6 +510,10 @@ export function AccountantProvider({
       setMonthlyActivities(snap.activities);
       setChallans(snap.challans);
       setPayments(snap.payments);
+      if (snap.staff.length) setStaff(snap.staff);
+      if (snap.staffSalaries.length) setStaffSalaries(snap.staffSalaries);
+      setPayrollSlips(snap.payrollSlips);
+      setDbStaffAtt(snap.staffAttendanceByStaff);
     } catch (err) {
       designToast(err instanceof Error ? err.message : "Could not load data from the server.", "error");
     }
@@ -599,6 +830,185 @@ export function AccountantProvider({
     setRemindedIds((prev) => ({ ...prev, [studentId]: "08 Dec 2026" }));
   }, []);
 
+  /* ---- Staff Payroll actions ---- */
+  const getStaff = useCallback(
+    (staffId: string) => staff.find((s) => s.id === staffId),
+    [staff]
+  );
+
+  const getStaffSalary = useCallback(
+    (staffId: string) => staffSalaries.find((s) => s.staff_id === staffId),
+    [staffSalaries]
+  );
+
+  const getStaffAttendanceTally = useCallback(
+    (staffId: string, month: string): StaffAttendanceTally => {
+      if (backend && dbStaffAtt[staffId]) return dbStaffAtt[staffId]!;
+      const local = readLocalStaffAbsentCounts(month)[staffId];
+      return local ?? { present: 0, late: 0, leave: 0, absent: 0 };
+    },
+    [backend, dbStaffAtt]
+  );
+
+  const updateStaffSalary = useCallback(
+    (staffId: string, patch: Omit<StaffSalaryConfig, "staff_id">) => {
+      const nextCfg: StaffSalaryConfig = { staff_id: staffId, ...patch };
+      setStaffSalaries((prev) => {
+        const exists = prev.some((s) => s.staff_id === staffId);
+        return exists
+          ? prev.map((s) => (s.staff_id === staffId ? nextCfg : s))
+          : [...prev, nextCfg];
+      });
+      writeThrough(() => apiSaveStaffSalary(nextCfg));
+    },
+    [writeThrough]
+  );
+
+  const generateMonthlyPayroll = useCallback(
+    (input: {
+      month: string;
+      roleFilter: string;
+      useAttendanceDeductions: boolean;
+    }): number => {
+      const localAtt = readLocalStaffAbsentCounts(input.month);
+      const created: PayrollSlip[] = [];
+      staff.forEach((s) => {
+        if (s.status === "Inactive") return;
+        if (input.roleFilter !== "all" && s.role !== input.roleFilter) return;
+        if (payrollSlips.some((p) => p.staff_id === s.id && p.month === input.month)) return;
+        const cfg = staffSalaries.find((x) => x.staff_id === s.id) ?? {
+          staff_id: s.id,
+          baseSalary: s.role === "School Admin" ? 95000 : s.role === "Accountant" ? 65000 : s.role === "Support" ? 32000 : 52000,
+          allowances: 5000,
+          defaultDeduction: 0,
+          workingDaysPerMonth: 26,
+          bankName: "",
+          bankAccount: "",
+        };
+        const tally = (backend ? dbStaffAtt[s.id] : undefined) ?? localAtt[s.id];
+        const absentDays = input.useAttendanceDeductions ? (tally?.absent ?? 0) : 0;
+        const attendanceDeduction =
+          input.useAttendanceDeductions && absentDays > 0 && cfg.workingDaysPerMonth > 0
+            ? Math.round((cfg.baseSalary / cfg.workingDaysPerMonth) * absentDays)
+            : 0;
+        const netPayable = payslipNet({
+          baseSalary: cfg.baseSalary,
+          allowances: cfg.allowances,
+          bonus: 0,
+          attendanceDeduction,
+          otherDeduction: cfg.defaultDeduction,
+        });
+        created.push({
+          id: `PAY-${input.month.slice(2, 4)}${input.month.slice(5, 7)}-${String(
+            payrollSlips.length + created.length + 1
+          ).padStart(2, "0")}`,
+          school_id: "sch-1",
+          campus_id: "cmp-1",
+          session_id: "ses-2026-27",
+          staff_id: s.id,
+          month: input.month,
+          baseSalary: cfg.baseSalary,
+          allowances: cfg.allowances,
+          bonus: 0,
+          workingDays: cfg.workingDaysPerMonth,
+          absentDays,
+          attendanceDeduction,
+          otherDeduction: cfg.defaultDeduction,
+          deductionNote: absentDays > 0 ? `${absentDays} absent day(s) auto-deducted` : undefined,
+          netPayable,
+          status: "Draft",
+        });
+      });
+      if (created.length > 0) {
+        setPayrollSlips((prev) => [...created, ...prev]);
+        writeThrough(() =>
+          apiGeneratePayroll({
+            month: input.month,
+            role: input.roleFilter,
+            useAttendanceDeductions: input.useAttendanceDeductions,
+          })
+        );
+      }
+      return created.length;
+    },
+    [backend, dbStaffAtt, payrollSlips, staff, staffSalaries, writeThrough]
+  );
+
+  const customizePayslip = useCallback(
+    (
+      slipId: string,
+      patch: {
+        baseSalary: number;
+        allowances: number;
+        bonus: number;
+        workingDays: number;
+        absentDays: number;
+        attendanceDeduction: number;
+        otherDeduction: number;
+        deductionNote: string;
+        status: "Draft" | "Approved";
+      }
+    ) => {
+      const target = payrollSlips.find((p) => p.id === slipId);
+      if (!target || target.status === "Paid") return;
+      const next: PayrollSlip = {
+        ...target,
+        baseSalary: Math.max(0, Math.round(patch.baseSalary)),
+        allowances: Math.max(0, Math.round(patch.allowances)),
+        bonus: Math.max(0, Math.round(patch.bonus)),
+        workingDays: Math.min(31, Math.max(1, Math.round(patch.workingDays))),
+        absentDays: Math.max(0, Math.round(patch.absentDays)),
+        attendanceDeduction: Math.max(0, Math.round(patch.attendanceDeduction)),
+        otherDeduction: Math.max(0, Math.round(patch.otherDeduction)),
+        deductionNote: patch.deductionNote.trim() || undefined,
+        status: patch.status,
+        netPayable: 0,
+      };
+      next.netPayable = payslipNet(next);
+      setPayrollSlips((prev) => prev.map((p) => (p.id === slipId ? next : p)));
+      writeThrough(() => {
+        const dbId = payrollDbIdsRef.current[slipId];
+        if (!dbId) throw new Error("This payslip is still saving. Try again in a moment.");
+        return apiUpdatePayslip(dbId, next);
+      });
+    },
+    [payrollSlips, writeThrough]
+  );
+
+  const markPayslipsPaid = useCallback(
+    (
+      slipIds: string[],
+      input: { method: PayrollPaymentMethod; paidDate: string; ref?: string }
+    ): number => {
+      const targets = payrollSlips.filter((p) => slipIds.includes(p.id) && p.status !== "Paid");
+      if (!targets.length) return 0;
+      const targetSet = new Set(targets.map((t) => t.id));
+      const cleanRef = input.ref?.trim() || undefined;
+      setPayrollSlips((prev) =>
+        prev.map((p) =>
+          targetSet.has(p.id)
+            ? {
+                ...p,
+                status: "Paid",
+                paidDate: input.paidDate,
+                paymentMethod: input.method,
+                paymentRef: cleanRef,
+              }
+            : p
+        )
+      );
+      writeThrough(() => {
+        const dbIds = targets
+          .map((t) => payrollDbIdsRef.current[t.id])
+          .filter((x): x is string => Boolean(x));
+        if (!dbIds.length) throw new Error("Payslips are still saving. Try again in a moment.");
+        return apiPayPayslips(dbIds, input);
+      });
+      return targets.length;
+    },
+    [payrollSlips, writeThrough]
+  );
+
   const value = useMemo<AccountantContextValue>(
     () => ({
       students,
@@ -618,6 +1028,16 @@ export function AccountantProvider({
       recordPayment,
       markReminded,
       getStudent,
+      staff,
+      staffSalaries,
+      payrollSlips,
+      getStaff,
+      getStaffSalary,
+      getStaffAttendanceTally,
+      updateStaffSalary,
+      generateMonthlyPayroll,
+      customizePayslip,
+      markPayslipsPaid,
     }),
     [
       addMonthlyActivity,
@@ -625,18 +1045,28 @@ export function AccountantProvider({
       challans,
       classFees,
       customizeChallan,
+      customizePayslip,
       discountRules,
       generateBulkChallans,
+      generateMonthlyPayroll,
+      getStaff,
+      getStaffAttendanceTally,
+      getStaffSalary,
       getStudent,
       lateFinePKR,
+      markPayslipsPaid,
       markReminded,
       monthlyActivities,
       payments,
+      payrollSlips,
       recordPayment,
       remindedIds,
       removeMonthlyActivity,
+      staff,
+      staffSalaries,
       updateClassFee,
       updateDiscountRules,
+      updateStaffSalary,
     ]
   );
 

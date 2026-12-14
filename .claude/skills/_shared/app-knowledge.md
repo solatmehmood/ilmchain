@@ -2,7 +2,7 @@
 
 Used by `role-module-qa` and `full-app-e2e-qa`. Condensed map of the app so QA starts informed.
 Source of truth stays in `CLAUDE.md` and `docs/*`; if this file disagrees with code or docs, trust code, then docs, and fix this file.
-Last verified: 2026-12-13.
+Last verified: 2026-12-14.
 
 ## 1. Product
 Multi-tenant, multi-campus, multi-session school SaaS. Public name Ilmchain (old name SkolGrid; `sg-*` DOM ids and `data-*` hooks stay).
@@ -30,13 +30,13 @@ Every role also has a `[...slug]` catch-all (placeholder/redirect). Settings = A
 - **Super Admin** `/super-admin`: (overview), `revenue`, `schools`, `plans`, `features`, `billing`, `deleted`, `guides`, `settings`
 - **Executive** `/executive`: (overview), `campuses`, `staff`, `finance`, `ops`, `complaints` (app-only), `notices`, `guides`, `settings`
 - **Admin** `/admin`: (overview), `setup`, `students`, `siblings`, `attendance` (app-only), `online`, `test-schedule`, `test-reports`, `ptm`, `reports`, `expenses`, `complaints`, `guides`, `settings`
-- **Accountant** `/accountant`: (overview), `class-fees`, `challans`, `collections`, `defaulters`, `guides`, `settings`
+- **Accountant** `/accountant`: (overview), `class-fees`, `challans`, `collections`, `defaulters`, `payroll` (app-only), `guides`, `settings`
 - **Teacher** `/teacher`: (overview), `attendance`, `diary`, `online`, `tests`, `exams` (design "marks"), `students` (app-only), `feedback`, `ptm`, `guides`, `settings`
 - **Parent** `/parent`: (overview), `fees`, `diary`, `online`, `tests`, `report-card`, `complaints`, `ptm`, `guides`, `settings`. Legacy `/parent/exams` -> `/parent/tests`, `/parent/feedback` -> `/parent/complaints`, `/parent/attendance` -> `/parent`.
 Other pages: `/design-system`, `/reset-password`, `/` .
 
 ## 4. API routes (`web/src/app/api/*`, guarded by `lib/supabase/apiGuard.ts` `requireApiAuth`)
-`auth/{me,password,signout,forgot-password}`, `super-admin/{plans,schools,schools/[id],schools/[id]/campuses (POST/PATCH/DELETE),billing-rules,guides,onboarding-email,billing-status-email}`, `executive/{campuses,issues,notices,overview,staff,expenses}`, `admin/{classes,discount-rules,expenses-assets,students,tests,ptms,whatsapp-config}`, `accountant/{activities,challans,payments}`, `teacher/{attendance,diary,exam-marks,online-classes,tests}`, `parent/{children,feedback}`, `notify`, `skolbuddy`, `storage/upload`.
+`auth/{me,password,signout,forgot-password}`, `super-admin/{plans,schools,schools/[id],schools/[id]/campuses (POST/PATCH/DELETE),billing-rules,guides,onboarding-email,billing-status-email}`, `executive/{campuses,issues,notices,overview,staff,expenses}`, `admin/{classes,discount-rules,expenses-assets,students,tests,ptms,whatsapp-config}`, `accountant/{activities,challans,payments,payroll,payroll/salaries}`, `teacher/{attendance,diary,exam-marks,online-classes,tests}`, `parent/{children,feedback}`, `notify`, `skolbuddy`, `storage/upload`.
 Expected guard codes: unauthenticated 401; inactive/role not allowed/`must_change_password`/deleted/expired trial/force-signout 403; Supabase not configured -> mock reads allowed if `allowMockRead`, else 503; `Locked` school blocks writes when `requireWritable`. In mock mode the frontend does not call these (Supabase mode does), so mock-mode API contract checks = direct calls (role matrix, 401/403/validation 400), not UI traffic.
 
 ## 5. Access matrix expectations (what QA must verify)
@@ -59,7 +59,7 @@ CSV exports are zipped (policy), so a `.zip` download is expected, not a bug. To
 
 ## 7. Intentional differences / do NOT report as bugs
 - Parent voucher "Record payment" not ported (cross-family data leak in design).
-- Executive app-only Complaints page; Admin app-only Attendance; Teacher app-only Students; Accountant `[...slug]` placeholder; Change Password card (`design/ChangePasswordCard.tsx`: SA settings always, other roles only on `?forcePasswordChange=1`); `styles/design-fixes.css` (approved visual fixes, imported last).
+- Executive app-only Complaints page; Admin app-only Attendance; Teacher app-only Students; Accountant app-only Staff Payroll (`/accountant/payroll`) + `[...slug]` placeholder; Change Password card (`design/ChangePasswordCard.tsx`: SA settings always, other roles only on `?forcePasswordChange=1`); `styles/design-fixes.css` (approved visual fixes, imported last).
 - Term options "Term 1/2/3" vs design "First/Mid/Final Term" (admin overlays).
 - Students module label "Students & Admissions" vs design "Parent Portal" (awaiting user decision).
 - Super Admin approved enhancements (2026-12-13): onboarding email sent directly via Brevo/Resend (thank-you message + Principal/Admin credentials in `Arial, Helvetica, sans-serif`, no credentials card popup); billing status changes automatically email the principal (`/api/super-admin/billing-status-email`); `Schools & Billing` has **Joining Date** column (`createdAt`); `Add/Edit School` include **School Address** + auto-scaled **School Logo** (`34×34` crest, `object-fit: contain`), full-name subdomain auto-fill (3–48 chars), and **Edit School** Billing Status cards; `Campuses` tab has a **Delete** button (disabled when 1 campus remains); `Revenue & Growth` has a single custom Month & Year calendar popover (`Select month & year` placeholder); `Overview` `Renew / Bill` highlights the target school via `?highlight=<id>`; compact centered Yes/No confirmation popups (`420px`) for delete & billing status changes; shared **Forgot Password** flow in `LoginCard.tsx` + `/reset-password`; full-height left sidebar across all roles; centered `.sg-ft-info > .h-ic` feature icons.
@@ -70,7 +70,7 @@ CSV exports are zipped (policy), so a `.zip` download is expected, not a bug. To
 
 ## 8. State and persistence map (for reload tests)
 Mock mode only; in Supabase mode persistence is the DB (gaps per role in `docs/modules/*.md`).
-Persisted in localStorage: `ilmchain_auth_session_v1`, `ilmchain_schools_state_v1`, `ilmchain_sa_extra_schools_v1`, `ilmchain_sa_deleted_v1`, `ilmchain_sa_plans_v1`, `ilmchain_sa_rules_v1`, `ilmchain_bg_color_v1`, `ilmchain_video_guides_v2`, `ilmchain_ad_discount_rules_v1` (SHARED by admin and accountant), `ilmchain_ad_students_v1`, `ilmchain_ad_staff_v1`, `ilmchain_ex_*_v1` (executive).
+Persisted in localStorage: `ilmchain_auth_session_v1`, `ilmchain_schools_state_v1`, `ilmchain_sa_extra_schools_v1`, `ilmchain_sa_deleted_v1`, `ilmchain_sa_plans_v1`, `ilmchain_sa_rules_v1`, `ilmchain_bg_color_v1`, `ilmchain_video_guides_v2`, `ilmchain_ad_discount_rules_v1` (SHARED by admin and accountant), `ilmchain_staff_attendance_v1` (SHARED by admin attendance and accountant payroll), `ilmchain_ad_students_v1`, `ilmchain_ad_staff_v1`, `ilmchain_ex_*_v1` (executive).
 Session-only (lost on reload, expected): admin/teacher PTMs, expenses and other writes not in the list above. When unsure, check `docs/modules/<role>.md` and `docs/ARCHITECTURE.md` section 5 before calling it a bug.
 Stores: `superAdminStore` (all portal routes), `shellStore` (root), `adminStore`, `accountantStore` (exports `INITIAL_PAYMENTS`), `executiveStore`, `teacherStore`, `parentStore`. Fee logic: challan `dueDate < DEMO_TODAY` = Overdue.
 
