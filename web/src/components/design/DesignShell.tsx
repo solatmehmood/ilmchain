@@ -18,7 +18,7 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ROLE_NAV_ITEMS, MOBILE_BOTTOM_NAV_IDS, type NavItem } from "@/lib/config/navigation";
-import { DEMO_TODAY } from "@/lib/services/authService";
+import { getAppToday } from "@/lib/services/authService";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useSuperAdmin } from "@/lib/services/superAdminStore";
 import { useShell } from "@/lib/services/shellStore";
@@ -84,7 +84,7 @@ function useSuperAdminShell(): ShellConfig {
     const L: Array<{ id: string; tone: NotificationItem["tone"]; icon: string; title: string; detail: string; targetRoute: string }> = [];
     saSchools
       .filter((x) => x.status === "Active" && x.nextInvoiceDate)
-      .map((x) => ({ x, d: daysBetween(DEMO_TODAY, x.nextInvoiceDate) }))
+      .map((x) => ({ x, d: daysBetween(getAppToday(), x.nextInvoiceDate) }))
       .filter(({ d }) => d >= 0 && d <= 7)
       .sort((a, b) => a.d - b.d)
       .forEach(({ x, d }) =>
@@ -164,6 +164,7 @@ function useSuperAdminShell(): ShellConfig {
     isActive,
     navCount: { "sa-deleted": [deletedSchools.length, ""] },
     bnavIds: [...MOBILE_BOTTOM_NAV_IDS.superadmin],
+    shortLabels: { "Revenue And Growth": "Revenue" },
     bell: {
       label: "Billing Notifications",
       heading: "Billing Notifications",
@@ -181,10 +182,12 @@ function useSuperAdminShell(): ShellConfig {
     },
     tenant: (
       <div className="side-tenant">
-        <span className="crest-school platform">SG</span>
+        <span className="crest-school platform">IC</span>
         <div className="st-txt">
           <b>Ilmchain Platform</b>
-          <span>{schools.length} tenant schools</span>
+          <span>
+            {saSchools.length} tenant {saSchools.length === 1 ? "school" : "schools"}
+          </span>
         </div>
       </div>
     ),

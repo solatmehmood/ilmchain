@@ -142,7 +142,7 @@ export function useAccountantShell(): Omit<ShellFrameProps, "children"> {
       </div>
     ) : undefined,
     settingsHref: "/accountant/settings",
-    ticker: schoolTicker(tkPaused, () => setTkPaused(!tkPaused)),
+    ticker: schoolTicker(tkPaused, () => setTkPaused(!tkPaused), activeSchool),
     banner: schoolBanner(activeSchool, billingRules.graceDays),
     locked: activeSchool?.status === "Locked",
     extras: (

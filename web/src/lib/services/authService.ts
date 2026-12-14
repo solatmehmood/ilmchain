@@ -7,9 +7,9 @@ import type {
 } from "@/lib/types/domain";
 import { MOCK_PROFILES, MOCK_SCHOOLS } from "./mockData";
 
-import { DEMO_TODAY } from "@/lib/config/demoDate";
+import { DEMO_TODAY, getAppToday } from "@/lib/config/demoDate";
 
-export { DEMO_TODAY };
+export { DEMO_TODAY, getAppToday };
 
 export const ROLE_LABELS: Record<Role, string> = {
   superadmin: "Super Admin",

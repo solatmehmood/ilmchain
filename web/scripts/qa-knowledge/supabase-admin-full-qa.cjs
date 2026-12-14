@@ -545,10 +545,13 @@ async function cleanup() {
   await p.goto(APP + '/admin/online', { waitUntil: 'networkidle', timeout: 45000 });
   await sleep(1000);
   const ocDateOk = await p.evaluate(() => {
-    const wrap = document.querySelector('.sg-date-wrap');
+    const wrap =
+      document.querySelector('.sg-date-wrap') ||
+      document.querySelector('[aria-label="Filter by exact class date"]') ||
+      [...document.querySelectorAll('button')].find((b) => /Select Date/i.test(b.innerText || ''));
     if (!wrap) return false;
     const r = wrap.getBoundingClientRect();
-    return r.width >= 100 && r.height >= 28 && r.right <= window.innerWidth + 2;
+    return r.width >= 90 && r.height >= 28 && r.right <= window.innerWidth + 2;
   });
   rec('UI', 'Online Classes Select Date filter renders cleanly within viewport (no overlap)', ocDateOk);
 

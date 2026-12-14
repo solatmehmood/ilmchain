@@ -2,23 +2,29 @@
 
 /** Exact port of design P['gp-overview'] (executive-principal-locked.html, final definition). */
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useExecutive, useGpCampuses } from "@/lib/services/executiveStore";
-import { DEMO_TODAY } from "@/lib/services/authService";
+import { getAppToday } from "@/lib/services/authService";
 import { DEFAULT_SESSION } from "@/lib/services/mockData";
 import { Icon } from "@/components/design/Icon";
 import { Chart, Tween } from "@/components/design/kit";
 import { SER, colChart, daysBetween, fdate, tipAttr, tipHTML, usd } from "@/lib/design/charts";
 import { avatarTone, initials } from "@/lib/design/markup";
 import { designToast } from "@/lib/design/toasts";
-import { CTONE, campusScore, cvRate, cvSpend, cvToday } from "@/lib/services/executiveCampus";
+import { CTONE, campusScore, campusScoreTip, cvRate, cvSpend, cvToday } from "@/lib/services/executiveCampus";
 import { ExportBtn, GpStat, WEEKDAY, greet, kTick } from "@/components/executive/gpKit";
 import { ExportCampusesModal } from "@/components/executive/ExecutiveOverlays";
 
 /** Short campus label for charts (design c.name.replace(/ Campus$/, '')). */
 export const shortName = (n: string) => n.replace(/ Campus$/, "").replace(/^Campus \d+ — /, "");
+
+const SESSIONS: Array<{ id: string; tag: string; tone: string; desc: string }> = [
+  { id: "2026–27", tag: "Active", tone: "b-green", desc: "Current academic year" },
+  { id: "2025–26", tag: "Archive", tone: "b-gray", desc: "Completed academic year" },
+  { id: "2027–28", tag: "Upcoming", tone: "b-blue", desc: "Next academic year" },
+];
 
 export function ExecutiveOverview() {
   const router = useRouter();
@@ -26,8 +32,28 @@ export function ExecutiveOverview() {
   const { setUi, sessionName, setSessionName, staff } = useExecutive();
   const { C, V, sfeat } = useGpCampuses();
   const [exportOpen, setExportOpen] = useState(false);
+  const [sessOpen, setSessOpen] = useState(false);
+  const sessRef = useRef<HTMLDivElement | null>(null);
   const school = activeSchool?.name ?? "Beaconwood Academy";
   const principal = session?.user.name ?? "";
+
+  useEffect(() => {
+    if (!sessOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (sessRef.current && !sessRef.current.contains(e.target as Node)) setSessOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSessOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [sessOpen]);
+
+  const curSession = SESSIONS.find((x) => x.id === sessionName) ?? SESSIONS[0]!;
 
   const sum = (f: (v: (typeof V)[number]) => number) => V.reduce((a, v) => a + f(v), 0);
   const stu = sum((v) => v.students), secs = sum((v) => v.sections), staffTotal = sum((v) => v.staff);
@@ -35,7 +61,8 @@ export function ExecutiveOverview() {
   const billed = sum((v) => v.fees.billed), got = sum((v) => v.fees.collected);
   const openCf = sum((v) => v.complaints.filter((x) => x.status !== "Resolved").length);
   const totSpend = sum((v) => cvSpend(v, "OpEx")) + sum((v) => cvSpend(v, "CapEx"));
-  const monthPrefix = DEMO_TODAY.slice(0, 7);
+  const today = getAppToday();
+  const monthPrefix = today.slice(0, 7);
   const monthSpend = (t: "OpEx" | "CapEx") => sum((v) => v.expenses.filter((x) => x.type === t && x.date.startsWith(monthPrefix)).reduce((a, x) => a + x.amount, 0));
   const curOp = monthSpend("OpEx"), curCap = monthSpend("CapEx"), curSpend = curOp + curCap;
   const go = (href: string) => router.push(href);
@@ -62,8 +89,8 @@ export function ExecutiveOverview() {
   }).sort((a, b) => b.score - a.score);
 
   const ss = DEFAULT_SESSION;
-  const wk = Math.floor(daysBetween(ss.startDate, DEMO_TODAY) / 7) + 1, totWk = Math.ceil(daysBetween(ss.startDate, ss.endDate) / 7);
-  const dow = new Date(`${DEMO_TODAY}T00:00:00Z`).getUTCDay();
+  const wk = Math.floor(daysBetween(ss.startDate, today) / 7) + 1, totWk = Math.ceil(daysBetween(ss.startDate, ss.endDate) / 7);
+  const dow = new Date(`${today}T00:00:00Z`).getUTCDay();
 
   return (
     <>
@@ -79,29 +106,67 @@ export function ExecutiveOverview() {
           <p>Everything happening across all {C.length} {school} campuses, at a glance.</p>
           <span className="greet-date">
             <Icon name="calendar" size={13} />
-            {WEEKDAY[dow]}, {fdate(DEMO_TODAY)} · Week {wk} of {totWk} · {ss.term}
+            {WEEKDAY[dow]}, {fdate(today)} · Week {wk} of {totWk} · {ss.term}
           </span>
         </div>
-        <div className="page-actions" style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+        <div className="page-actions" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <ExportBtn onClick={() => setExportOpen(true)} />
-          <select
-            className="input"
-            style={{ width: "auto", height: 34, fontWeight: 600 }}
-            value={sessionName}
-            onChange={(e) => {
-              setSessionName(e.target.value);
-              designToast("Academic session switched.", "info", `Now viewing Session ${e.target.value} across ${school}.`);
-            }}
-            aria-label="Switch academic session"
-          >
-            <option value="2026–27">Session 2026–27 (Active)</option>
-            <option value="2025–26">Session 2025–26 (Archive)</option>
-            <option value="2027–28">Session 2027–28 (Upcoming)</option>
-          </select>
+          <div className="menu-wrap" ref={sessRef}>
+            <button
+              type="button"
+              className="btn"
+              aria-label="Switch academic session"
+              aria-expanded={sessOpen}
+              aria-haspopup="menu"
+              onClick={() => setSessOpen((o) => !o)}
+            >
+              <Icon name="calendar" size={14} />
+              <span>Session {curSession.id}</span>
+              <span className={`badge ${curSession.tone}`} style={{ height: 20, fontSize: 11, padding: "0 7px" }}>
+                {curSession.tag}
+              </span>
+              <Icon name="chevron" size={14} />
+            </button>
+            <div className={`menu${sessOpen ? " open" : ""}`} role="menu" style={{ minWidth: 240 }}>
+              <div className="menu-label">Academic Session</div>
+              {SESSIONS.map((item) => {
+                const on = item.id === curSession.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="menuitem"
+                    className={`menu-item${on ? " on" : ""}`}
+                    onClick={() => {
+                      setSessionName(item.id);
+                      setSessOpen(false);
+                      designToast("Academic session switched.", "info", `Now viewing Session ${item.id} across ${school}.`);
+                    }}
+                  >
+                    <span style={{ minWidth: 0, flex: 1 }}>
+                      <span className="mi-t" style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
+                        Session {item.id}
+                        <span className={`badge ${item.tone}`} style={{ height: 19, fontSize: 10.5, padding: "0 6px" }}>
+                          {item.tag}
+                        </span>
+                      </span>
+                      <br />
+                      <span className="mi-s">{item.desc}</span>
+                    </span>
+                    {on ? (
+                      <span className="tick">
+                        <Icon name="tick" size={14} />
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="stats">
+      <div className="stats stats-4">
         <button type="button" className="sg-stat-click" onClick={() => go("/executive/campuses")} title="Open Campus Selector">
           <GpStat label="Total campuses" value={<Tween k="gp-camp" val={C.length} />} sub={`${C.filter((c) => c.status === "Active").length} active · ${secs} sections`} />
         </button>
@@ -312,7 +377,10 @@ export function ExecutiveOverview() {
                     </div>
                   </td>
                   <td style={{ minWidth: 150 }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <div
+                      data-tip={campusScoreTip(p.c.name, p)}
+                      style={{ display: "flex", alignItems: "center", gap: 10, cursor: "help" }}
+                    >
                       <div style={{ flex: 1, height: 8, borderRadius: 999, background: "var(--fill)", overflow: "hidden" }}>
                         <div style={{ height: "100%", width: `${p.score}%`, background: p.barColor, borderRadius: 999 }} />
                       </div>
@@ -393,7 +461,7 @@ export function ExecutiveOverview() {
                   </span>
                   <span>
                     <Icon name="users" size={11} />
-                    <b>{V[i]!.students}</b> Families
+                    <b>{V[i]!.students}</b> Students
                   </span>
                 </div>
               </div>

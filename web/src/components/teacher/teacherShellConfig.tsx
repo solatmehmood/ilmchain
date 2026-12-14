@@ -144,7 +144,7 @@ export function useTeacherShell(): Omit<ShellFrameProps, "children"> {
       </div>
     ) : undefined,
     settingsHref: "/teacher/settings",
-    ticker: schoolTicker(tkPaused, () => setTkPaused(!tkPaused)),
+    ticker: schoolTicker(tkPaused, () => setTkPaused(!tkPaused), activeSchool),
     banner: schoolBanner(activeSchool, billingRules.graceDays),
     locked: activeSchool?.status === "Locked",
     extras: (

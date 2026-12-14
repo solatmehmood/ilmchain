@@ -1,0 +1,73 @@
+"use client";
+
+import { usePathname, useRouter } from "next/navigation";
+import { usePcView } from "@/components/parent/pcUi";
+import { Icon } from "@/components/design/Icon";
+
+/** Route-level gate for modules the Super Admin switched OFF. The sidebar hides them; this stops deep links. */
+const PAGE_FEATURE: Record<string, string> = {
+  "/parent/fees": "fees",
+  "/parent/diary": "diary",
+  "/parent/online": "online",
+  "/parent/tests": "testsched",
+  "/parent/report-card": "exams",
+  "/parent/complaints": "complaints",
+  "/parent/ptm": "ptm",
+  "/parent/guides": "guides",
+};
+
+const LABELS: Record<string, string> = {
+  portal: "Parent Portal",
+  fees: "Fees And Receipts",
+  diary: "Daily Diary And Notices",
+  online: "Online Classes",
+  testsched: "Tests And Results",
+  exams: "Report Card",
+  complaints: "Complaints And Feedback",
+  ptm: "Parent Meetings",
+  guides: "How To Use",
+};
+
+export function ParentFeatureGuard({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { feat } = usePcView();
+  const norm = (pathname ?? "").replace(/\/$/, "");
+
+  if (norm !== "/parent/settings" && !feat("portal")) {
+    return (
+      <div className="card" data-feature-off="portal">
+        <div className="card-body" style={{ padding: "44px 24px", textAlign: "center" }}>
+          <span className="h-ic t-navy" style={{ margin: "0 auto 14px" }}>
+            <Icon name="lock" size={18} />
+          </span>
+          <h3 style={{ marginBottom: 6 }}>Parent Portal Is Turned Off</h3>
+          <p className="sm muted" style={{ maxWidth: 460, margin: "0 auto 18px" }}>
+            The Parent Portal is currently disabled for your school. Contact your school administration for assistance.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const key = PAGE_FEATURE[norm];
+  if (!key || feat(key)) return <>{children}</>;
+
+  return (
+    <div className="card" data-feature-off={key}>
+      <div className="card-body" style={{ padding: "44px 24px", textAlign: "center" }}>
+        <span className="h-ic t-navy" style={{ margin: "0 auto 14px" }}>
+          <Icon name="lock" size={18} />
+        </span>
+        <h3 style={{ marginBottom: 6 }}>{LABELS[key] ?? "This module"} Is Turned Off</h3>
+        <p className="sm muted" style={{ maxWidth: 460, margin: "0 auto 18px" }}>
+          This module is disabled for your school. Ask your school administration to enable it under Feature Toggles.
+        </p>
+        <button type="button" className="btn btn-primary" onClick={() => router.push("/parent")}>
+          <Icon name="arrow" size={15} />
+          Back To Overview
+        </button>
+      </div>
+    </div>
+  );
+}

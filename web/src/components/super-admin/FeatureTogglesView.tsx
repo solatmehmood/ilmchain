@@ -9,6 +9,7 @@ import {
 } from "@/lib/services/superAdminStore";
 import { useToast } from "@/components/ui/ToastProvider";
 import { Icon } from "@/components/design/Icon";
+import { ConfirmPopup } from "@/components/design/ConfirmPopup";
 import { Badge, DesignModal, PageHead, PlanBadge } from "@/components/design/kit";
 import { MOD_AFF, MOD_IC } from "@/components/design/modIcons";
 import { useRouter } from "next/navigation";
@@ -501,33 +502,17 @@ export function FeatureTogglesView() {
         </div>
       </div>
 
-      <DesignModal
+      <ConfirmPopup
         open={confirmOff}
         onClose={() => setConfirmOff(false)}
+        onConfirm={() => setAll(false, true)}
         title="Disable Every Module?"
         sub={`${school.name}${campus ? ` · ${campus.name}` : ""}`}
-        width={480}
-        foot={
-          <>
-            <button className="btn" onClick={() => setConfirmOff(false)}>
-              <Icon name="x" size={15} />
-              Cancel
-            </button>
-            <button className="btn btn-danger" onClick={() => setAll(false, true)}>
-              <Icon name="slash" size={15} />
-              Disable All Modules
-            </button>
-          </>
-        }
-      >
-        <div className="danger-box">
-          <Icon name="alert" size={18} />
-          <div>
-            <b>All pages that depend on these modules disappear immediately.</b>
-            <div className="sm mt-s">Records are kept and come back when modules are switched on again.</div>
-          </div>
-        </div>
-      </DesignModal>
+        heading="All pages that depend on these modules disappear immediately."
+        description="Records are kept and come back when modules are switched on again."
+        confirmLabel="Yes, Disable All"
+        confirmIcon="slash"
+      />
     </>
   );
 }

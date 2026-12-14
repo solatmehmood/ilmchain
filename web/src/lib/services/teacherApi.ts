@@ -1,5 +1,5 @@
 import type { Student } from "@/lib/types/domain";
-import { DEMO_TODAY } from "@/lib/config/demoDate";
+import { getAppToday } from "@/lib/config/demoDate";
 import { mapStudentRows } from "./adminApi";
 import type { AttendanceStatus, DiaryEntry, TeacherFeedbackItem, TeacherOnlineClass, TeacherTest } from "./teacherStore";
 
@@ -76,7 +76,7 @@ export async function apiFetchTeacher(userId: string): Promise<TeacherSnapshot> 
     if (rawStatus !== "Absent") c.in++;
     const attDate = str(a.att_date);
     if (attDate) (attendanceByDate[attDate] ||= {})[id] = status;
-    if (attDate === DEMO_TODAY) attendance[id] = status;
+    if (attDate === getAppToday()) attendance[id] = status;
   });
   students.forEach((x) => {
     const c = seen[x.id];
@@ -139,7 +139,7 @@ export async function apiFetchTeacher(userId: string): Promise<TeacherSnapshot> 
 
 export async function apiSaveAttendance(
   entries: Array<{ student_id: string; status: AttendanceStatus }>,
-  attDate: string = DEMO_TODAY
+  attDate: string = getAppToday()
 ): Promise<void> {
   const payload = entries.map((e) =>
     e.status === "Leave"

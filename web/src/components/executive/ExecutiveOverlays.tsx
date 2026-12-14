@@ -14,7 +14,7 @@ import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
 import { designToast } from "@/lib/design/toasts";
 import { usd } from "@/lib/design/charts";
-import { DEMO_TODAY } from "@/lib/services/authService";
+import { getAppToday } from "@/lib/services/authService";
 import { MOCK_PROFILES } from "@/lib/services/mockData";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useExecutive, useGpCampuses, type ExecutiveStaffMember, type StaffRoleLabel } from "@/lib/services/executiveStore";
@@ -69,7 +69,7 @@ export function NewAnnouncementModal({ open, onClose }: { open: boolean; onClose
       return;
     }
     const delivery = await addNotice(
-      { campusScope: scope, kind: "Notice", title: t, date: DEMO_TODAY, audience: AUDIENCE_MAP[aud], summary: body.trim() },
+      { campusScope: scope, kind: "Notice", title: t, date: getAppToday(), audience: AUDIENCE_MAP[aud], summary: body.trim() },
       email
     );
     onClose();
@@ -157,7 +157,7 @@ export function AddExpenseModal({ open, onClose, defaultCid }: { open: boolean; 
   const [type, setType] = useState<"OpEx" | "CapEx">("OpEx");
   const [cat, setCat] = useState(OPEX_CATS[0]!);
   const [amt, setAmt] = useState("");
-  const [date, setDate] = useState(DEMO_TODAY);
+  const [date, setDate] = useState(() => getAppToday());
   const [desc, setDesc] = useState("");
   useEffect(() => {
     if (!open) return;
@@ -165,7 +165,7 @@ export function AddExpenseModal({ open, onClose, defaultCid }: { open: boolean; 
     setType("OpEx");
     setCat(OPEX_CATS[0]!);
     setAmt("");
-    setDate(DEMO_TODAY);
+    setDate(getAppToday());
     setDesc("");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -177,7 +177,7 @@ export function AddExpenseModal({ open, onClose, defaultCid }: { open: boolean; 
       return;
     }
     const c = C.find((x) => x.id === cid);
-    addExpense({ campus_id: cid, date: date || DEMO_TODAY, type, cat, desc: desc.trim() || cat + " expense", amount, by: session?.user.name ?? "" });
+    addExpense({ campus_id: cid, date: date || getAppToday(), type, cat, desc: desc.trim() || cat + " expense", amount, by: session?.user.name ?? "" });
     onClose();
     designToast("Expense recorded.", "ok", `${usd(amount)} (${type} · ${cat}) added to ${c ? c.name : "campus"}.`);
   };

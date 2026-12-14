@@ -6,7 +6,7 @@ import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { PlanTier, School, SchoolInvoice } from "@/lib/types/domain";
 import { useSuperAdmin } from "@/lib/services/superAdminStore";
-import { DEMO_TODAY } from "@/lib/services/authService";
+import { getAppToday } from "@/lib/services/authService";
 import { Icon } from "@/components/design/Icon";
 import { Badge, Chart, PageHead, PlanBadge, Stat, Tween } from "@/components/design/kit";
 import { AddSchoolDrawer } from "@/components/super-admin/AddSchoolDrawer";
@@ -26,7 +26,7 @@ function monthLabel(period: string): string {
 
 function daysUntil(iso: string): number {
   return Math.round(
-    (Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${DEMO_TODAY}T00:00:00Z`)) /
+    (Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${getAppToday()}T00:00:00Z`)) /
       DAY_MS
   );
 }
@@ -121,7 +121,7 @@ export function SuperAdminOverview() {
       .sort((a, b) => a.daysLeft - b.daysLeft);
 
     // Design-preview nextBill(): next 1st-of-month on/after today.
-    const todayParts = DEMO_TODAY.split("-").map(Number);
+    const todayParts = getAppToday().split("-").map(Number);
     const nextBillingCycle =
       todayParts[2] >= 1
         ? `${todayParts[1] === 12 ? todayParts[0] + 1 : todayParts[0]}-${String(

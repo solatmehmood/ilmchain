@@ -5,6 +5,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/design/Icon";
+import { SearchSelect } from "@/components/design/SearchSelect";
 import { Badge } from "@/components/design/kit";
 import { fdate, monthLabel } from "@/lib/design/charts";
 import { AcHead, AdExportBtn, AdStat, DateWrap, StatClick, collList, money, pf, runExport, sgCSV, sgPDF } from "@/components/accountant/acKit";
@@ -86,22 +87,22 @@ export function CollectionsView() {
             <input type="search" placeholder="Search receipt, challan or student…" value={ui.collQ} onChange={(e) => setUi({ collQ: e.target.value })} aria-label="Search receipts" />
           </div>
           <DateWrap type="month" title="Filter receipts by any month" ariaLabel="Payment month" width={148} value={collMo} label={collMo ? monthLabel(collMo) : "Select Month"} onChange={selMonth} />
-          <select name="meth" value={ui.collMeth} onChange={(e) => setUi({ collMeth: e.target.value })} aria-label="Payment method">
-            <option value="all">All methods</option>
-            {METHODS.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </select>
-          <select name="cls" value={ui.collCls} onChange={(e) => setUi({ collCls: e.target.value })} aria-label="Class">
-            <option value="all">All classes</option>
-            {v.classLabels.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+          <SearchSelect
+            name="meth"
+            compact
+            opts={[["all", "All methods"], ...METHODS]}
+            value={ui.collMeth}
+            onChange={(val) => setUi({ collMeth: val })}
+            aria-label="Payment method"
+          />
+          <SearchSelect
+            name="cls"
+            compact
+            opts={[["all", "All classes"], ...v.classLabels]}
+            value={ui.collCls}
+            onChange={(val) => setUi({ collCls: val })}
+            aria-label="Class"
+          />
           {hasCollF ? (
             <button type="button" className="btn btn-sm btn-ghost" onClick={() => setUi({ collM: "all", collMeth: "all", collCls: "all", collQ: "" })}>
               <Icon name="x" size={13} />

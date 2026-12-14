@@ -12,7 +12,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { useTeacher, type AttendanceStatus } from "@/lib/services/teacherStore";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { DEFAULT_SESSION, MOCK_PROFILES } from "@/lib/services/mockData";
-import { DEMO_TODAY } from "@/lib/services/authService";
+import { getAppToday } from "@/lib/services/authService";
 import { designToast } from "@/lib/design/toasts";
 import { OC_DUR, to24, toMin, DEMO_NOW } from "@/components/admin/adDerive";
 import type { AdPtm } from "@/components/admin/adminUi";
@@ -68,7 +68,7 @@ export type TcOverlay =
 
 /** Design ui defaults (initUI / addonUI) used by the teacher pages. */
 const UI0 = {
-  att: { cls: "Class One-A", date: DEMO_TODAY, draft: null as Record<string, AttV> | null, savedAt: null as string | null },
+  att: { cls: "Class One-A", date: getAppToday(), draft: null as Record<string, AttV> | null, savedAt: null as string | null },
   attF: "all",
   attQ: "",
   diaryType: "All",
@@ -227,7 +227,7 @@ export function useTcView() {
     const campus = activeSchool?.campuses.find((c) => c.id === campusId);
     const feats = (activeSchool?.features ?? {}) as Record<string, boolean>;
     const feat = (k: string) => feats[k] !== false;
-    const today = DEMO_TODAY;
+    const today = getAppToday();
     const students: Array<Student & { cls: string }> = st.students.map((s) => ({ ...s, cls: s.className }));
     const studentsIn = (cls: string) => students.filter((s) => s.cls === cls).sort((a, b) => a.roll - b.roll);
     const stu = (id: string) => students.find((s) => s.id === id);

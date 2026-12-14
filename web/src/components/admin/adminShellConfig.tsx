@@ -204,7 +204,7 @@ export function useAdminShell(): Omit<ShellFrameProps, "children"> {
       </div>
     ) : undefined,
     settingsHref: "/admin/settings",
-    ticker: schoolTicker(tkPaused, () => setTkPaused(!tkPaused)),
+    ticker: schoolTicker(tkPaused, () => setTkPaused(!tkPaused), activeSchool),
     banner: schoolBanner(activeSchool, billingRules.graceDays),
     locked: activeSchool?.status === "Locked",
     extras: (

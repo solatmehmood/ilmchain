@@ -1,0 +1,186 @@
+import {
+  apiError,
+  apiOk,
+  asTrimmedString,
+  isValidIsoDate,
+  parseJsonBody,
+  requireApiAuth,
+} from "@/lib/supabase/apiGuard";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { fromDbId } from "@/lib/supabase/idMap";
+
+/**
+ * Executive Principal finance rows. Reads use the caller's client (RLS: group may select expenses/assets);
+ * writes use the service-role client because RLS limits expense/asset inserts to admin/accountant, while the
+ * design lets the principal record a campus expense. Role + tenant + campus are validated here first.
+ */
+
+interface DbExpense {
+  id: string;
+  campus_id: string;
+  expense_date: string;
+  category: string;
+  title: string;
+  amount_pkr: number;
+}
+interface DbAsset {
+  id: string;
+  campus_id: string;
+  name: string;
+  category: string;
+  value_pkr: number;
+  created_at: string;
+}
+
+function mapExpense(r: DbExpense) {
+  return {
+    id: r.id,
+    campus_id: fromDbId(r.campus_id) ?? r.campus_id,
+    date: r.expense_date,
+    type: "OpEx" as const,
+    cat: r.category,
+    desc: r.title,
+    amount: r.amount_pkr,
+  };
+}
+
+function mapAsset(r: DbAsset) {
+  return {
+    id: r.id,
+    campus_id: fromDbId(r.campus_id) ?? r.campus_id,
+    date: r.created_at.slice(0, 10),
+    type: "CapEx" as const,
+    cat: r.category,
+    desc: r.name,
+    amount: r.value_pkr,
+  };
+}
+
+export async function GET() {
+  const guard = await requireApiAuth({ allowedRoles: ["group"], allowMockRead: true });
+  if (!guard.ok) return guard.response;
+
+  if (guard.mode === "mock") return apiOk({ mode: "mock", expenses: [] });
+
+  const schoolId = guard.profile.school_id;
+  if (!schoolId) return apiError("No school scope assigned.", 400);
+
+  const [{ data: expenses, error: e1 }, { data: assets, error: e2 }] = await Promise.all([
+    guard.supabase
+      .from("expenses")
+      .select("id, campus_id, expense_date, category, title, amount_pkr")
+      .eq("school_id", schoolId)
+      .order("expense_date", { ascending: false })
+      .limit(500),
+    guard.supabase
+      .from("assets")
+      .select("id, campus_id, name, category, value_pkr, created_at")
+      .eq("school_id", schoolId)
+      .order("created_at", { ascending: false })
+      .limit(500),
+  ]);
+
+  if (e1) return apiError(e1.message, 500);
+  if (e2) return apiError(e2.message, 500);
+
+  return apiOk({
+    mode: "supabase",
+    expenses: [...(expenses ?? []).map(mapExpense), ...(assets ?? []).map(mapAsset)],
+  });
+}
+
+interface CreateExpensePayload {
+  campus_id?: unknown;
+  date?: unknown;
+  type?: unknown;
+  category?: unknown;
+  description?: unknown;
+  amount?: unknown;
+}
+
+export async function POST(request: Request) {
+  const guard = await requireApiAuth({
+    allowedRoles: ["group"],
+    allowMockRead: false,
+    requireWritable: true,
+  });
+  if (!guard.ok) return guard.response;
+
+  const schoolId = guard.profile.school_id;
+  if (!schoolId) return apiError("No school scope assigned.", 400);
+
+  const body = await parseJsonBody<CreateExpensePayload>(request);
+  if (!body) return apiError("Invalid JSON payload.", 400);
+
+  const campusId = asTrimmedString(body.campus_id);
+  const date = asTrimmedString(body.date);
+  const type = asTrimmedString(body.type) || "OpEx";
+  const category = asTrimmedString(body.category);
+  const description = asTrimmedString(body.description);
+  const amount = Number(body.amount);
+
+  if (!campusId) return apiError("campus_id is required.", 400);
+  if (!category || !description) return apiError("Expense title and category are required.", 400);
+  if (!Number.isInteger(amount) || amount <= 0) return apiError("Amount must be a positive integer (PKR).", 400);
+  if (date && !isValidIsoDate(date)) return apiError("Date must be a valid ISO date.", 400);
+  if (type !== "OpEx" && type !== "CapEx") return apiError("type must be OpEx or CapEx.", 400);
+
+  // Campus must belong to the caller's school.
+  const { data: campus } = await guard.supabase
+    .from("campuses")
+    .select("id")
+    .eq("id", campusId)
+    .eq("school_id", schoolId)
+    .maybeSingle();
+  if (!campus) return apiError("Selected campus does not belong to your school.", 403);
+
+  const admin = createSupabaseAdminClient();
+  const expenseDate = date || new Date().toISOString().slice(0, 10);
+
+  if (type === "CapEx") {
+    const { data, error } = await admin
+      .from("assets")
+      .insert({
+        school_id: schoolId,
+        campus_id: campusId,
+        name: description.slice(0, 160),
+        category: category.slice(0, 80),
+        qty: 1,
+        value_pkr: amount,
+        condition: "Good",
+      })
+      .select("id, campus_id, name, category, value_pkr, created_at")
+      .single();
+    if (error) return apiError(error.message, 500);
+    return apiOk({ expense: mapAsset(data as DbAsset) }, 201);
+  }
+
+  // OpEx needs the school's session for the not-null session_id column.
+  const { data: sessions } = await admin
+    .from("academic_sessions")
+    .select("id, is_default, start_date")
+    .eq("school_id", schoolId)
+    .order("is_default", { ascending: false })
+    .order("start_date", { ascending: false })
+    .limit(1);
+  const sessionId = sessions?.[0]?.id;
+  if (!sessionId) return apiError("No academic session is configured for this school.", 400);
+
+  const { data, error } = await admin
+    .from("expenses")
+    .insert({
+      school_id: schoolId,
+      campus_id: campusId,
+      session_id: sessionId,
+      expense_month: expenseDate.slice(0, 7),
+      expense_date: expenseDate,
+      category: category.slice(0, 80),
+      title: description.slice(0, 160),
+      amount_pkr: amount,
+      status: "Paid",
+    })
+    .select("id, campus_id, expense_date, category, title, amount_pkr")
+    .single();
+  if (error) return apiError(error.message, 500);
+  return apiOk({ expense: mapExpense(data as DbExpense) }, 201);
+}

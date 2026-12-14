@@ -36,12 +36,14 @@ Old notes may list `owner@skolgrid.com`/`SkolGrid@2026` — the code (`mockData.
 | `roles.cjs` | ROLES config (design file, login, page→route, sidebar labels, regions, sub-views) | |
 Add a role: entry in `roles.cjs` `ROLES`, cases in `overlaydiff2.cjs`, `smoke-<role>.cjs` hooked in `smoke.cjs`, README section.
 
+**Also mandatory:** `web/scripts/qa-knowledge/layout-audit.cjs` (`ROLE=all`) and the rules in `.claude/skills/_shared/visual-and-truth-checks.md` (screens opened by eye, toast truth table, new-tenant journey, checks after the last edit, removed-lines review).
+
 ## 4. Classifying diffs
 Every non-zero diff line is **DATA** (allowed) or **GAP** (must fix). Never say "match" without showing diff output.
 - DATA: tenant/campus names and slug (`beacons`), dates, PKR amounts, ids (challan/receipt/feedback), row/card counts, class names (app Nursery-A vs design Prep-A,
   Class One-A…), empty-state branches when the app has no such rows (no PTM, no Ended class, no Notice rows, no Live class), nav count badges derived from data,
   bell items, session "Term 1/2/3" option list vs "First/Mid/Final Term" (admin `AdminOverlays.tsx` ~1029), grade badge tones, Merit % hint.
-- Approved non-data diffs: `m-head/m-body/m-foot` → `d-head/d-body/d-foot` (modal-as-drawer), "WhatsApp and email" instead of "SMS and email",
+- Approved non-data diffs: `design-fixes.css` (CLAUDE.md allowed difference 6), Revenue "All Recent Months (6 mo)", password card on `?forcePasswordChange=1`, `m-head/m-body/m-foot` → `d-head/d-body/d-foot` (modal-as-drawer), "WhatsApp and email" instead of "SMS and email",
   Ilmchain brand mark/name + theme colours, no preview role select / "Switch role" quick-search entries, Exec app-only Complaints page + nav item, Admin app-only Attendance nav item,
   SA Change Password card, teacher app-only Students page, executive "Open billing" toast, removed "New Announcement" on Exec Overview/Campuses.
 - GAP examples seen: missing `x` icon on Close, `&` vs `And` in th, missing `.invalid` marks, missing drawer autofocus, wrong toast tone/description (copy-link), toast id

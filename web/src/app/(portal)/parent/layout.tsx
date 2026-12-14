@@ -5,8 +5,10 @@ import "@/styles/design-parent.css";
 import "@/styles/theme-ilmchain.css";
 import "@/styles/theme-ilmchain-parent.css";
 import "@/styles/ilmchain-palette.css";
+import "@/styles/design-fixes.css";
 import { ParentProvider } from "@/lib/services/parentStore";
 import { ParentUiProvider } from "@/components/parent/pcUi";
+import { ParentFeatureGuard } from "@/components/parent/ParentFeatureGuard";
 import { DesignShell } from "@/components/design/DesignShell";
 
 export const metadata: Metadata = { title: "Ilmchain · Parent" };
@@ -19,7 +21,9 @@ export default function ParentLayout({
   return (
     <ParentProvider>
       <ParentUiProvider>
-        <DesignShell role="parent">{children}</DesignShell>
+        <DesignShell role="parent">
+          <ParentFeatureGuard>{children}</ParentFeatureGuard>
+        </DesignShell>
       </ParentUiProvider>
     </ParentProvider>
   );

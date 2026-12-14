@@ -109,3 +109,50 @@ export async function POST(request: Request) {
 
   return apiOk({ campus }, 201);
 }
+
+interface UpdateCampusPayload {
+  campusId?: unknown;
+  name?: unknown;
+  city?: unknown;
+  head_name?: unknown;
+}
+
+/** Rename / relocate a campus. Email, phone and "setting up" status have no column in the schema. */
+export async function PATCH(request: Request) {
+  const guard = await requireApiAuth({
+    allowedRoles: ["group"],
+    allowMockRead: false,
+    requireWritable: true,
+  });
+  if (!guard.ok) return guard.response;
+
+  const schoolId = guard.profile.school_id;
+  if (!schoolId) return apiError("No school scope assigned.", 400);
+
+  const body = await parseJsonBody<UpdateCampusPayload>(request);
+  if (!body) return apiError("Invalid JSON payload.", 400);
+
+  const campusId = asTrimmedString(body.campusId);
+  if (!campusId) return apiError("campusId is required.", 400);
+
+  const patch: Record<string, unknown> = {};
+  const name = asTrimmedString(body.name);
+  const city = asTrimmedString(body.city);
+  const headName = asTrimmedString(body.head_name);
+  if (name) patch.name = name.slice(0, 120);
+  if (city) patch.city = city.slice(0, 80);
+  if (headName !== undefined) patch.head_name = headName.slice(0, 120);
+  if (Object.keys(patch).length === 0) return apiError("Nothing to update.", 400);
+
+  const { data, error } = await guard.supabase
+    .from("campuses")
+    .update(patch)
+    .eq("id", campusId)
+    .eq("school_id", schoolId)
+    .select("id, school_id, slug, name, city, head_name, features, created_at")
+    .maybeSingle();
+
+  if (error) return apiError(error.message, 500);
+  if (!data) return apiError("Campus not found for your school.", 404);
+  return apiOk({ campus: data });
+}

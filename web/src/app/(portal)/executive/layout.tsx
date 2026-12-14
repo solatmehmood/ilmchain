@@ -5,7 +5,9 @@ import "@/styles/design-executive.css";
 import "@/styles/theme-ilmchain.css";
 import "@/styles/theme-ilmchain-executive.css";
 import "@/styles/ilmchain-palette.css";
+import "@/styles/design-fixes.css";
 import { ExecutiveProvider } from "@/lib/services/executiveStore";
+import { ExecutiveFeatureGuard } from "@/components/executive/ExecutiveFeatureGuard";
 import { DesignShell } from "@/components/design/DesignShell";
 
 export const metadata: Metadata = { title: "Ilmchain · Executive Principal" };
@@ -17,7 +19,9 @@ export default function ExecutiveLayout({
 }) {
   return (
     <ExecutiveProvider>
-      <DesignShell role="group">{children}</DesignShell>
+      <DesignShell role="group">
+        <ExecutiveFeatureGuard>{children}</ExecutiveFeatureGuard>
+      </DesignShell>
     </ExecutiveProvider>
   );
 }

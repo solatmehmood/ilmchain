@@ -146,7 +146,7 @@ export function useParentShell(): Omit<ShellFrameProps, "children"> {
       </div>
     ) : undefined,
     settingsHref: "/parent/settings",
-    ticker: schoolTicker(tkPaused, () => setTkPaused(!tkPaused)),
+    ticker: schoolTicker(tkPaused, () => setTkPaused(!tkPaused), activeSchool),
     banner: schoolBanner(activeSchool, billingRules.graceDays),
     locked: activeSchool?.status === "Locked",
     extras: (

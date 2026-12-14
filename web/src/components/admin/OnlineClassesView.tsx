@@ -118,7 +118,7 @@ export function OnlineClassesView() {
               <Icon name="file" size={14} />
               PDF
             </button>
-            <span className="chip">
+            <span className="chip" style={{ gap: 5 }}>
               <Icon name="eye" size={13} />
               View only · scheduled by Teachers
             </span>

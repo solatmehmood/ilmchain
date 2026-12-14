@@ -168,6 +168,14 @@ const PARENT_ROUTES = [
     rec('runtime: zero console/page/API 4xx+ errors', consoleErrs.length === 0 && pageErrs.length === 0 && apiErrs.length === 0, [...consoleErrs, ...pageErrs, ...apiErrs].slice(0, 5).join(' || '));
   } finally {
     await browser.close();
+    const U = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const K = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (U && K) {
+      await fetch(U + '/rest/v1/issues?subject=eq.' + encodeURIComponent('QA Parent Complaint'), {
+        method: 'DELETE',
+        headers: { apikey: K, Authorization: 'Bearer ' + K },
+      }).catch(() => {});
+    }
   }
 
   const failed = results.filter((x) => !x).length;

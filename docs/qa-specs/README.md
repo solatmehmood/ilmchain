@@ -1,5 +1,7 @@
 # QA specs — UI baselines per role/page
 
+`snapshot.cjs` also covers settings and app-only pages. Appearance is not covered here: run `layout-audit.cjs`.
+
 Machine-readable "expected UI" captured from the live app by `web/scripts/qa-knowledge/snapshot.cjs`.
 File: `docs/qa-specs/<role>/<page-id>.<desktop|mobile>.json` (desktop 1440x900, mobile 375x812).
 Each element (every link, button, input, select, `[data-action]`, `[onclick]` in `#content #sidebar .topbar #bnav #ticker`) records:

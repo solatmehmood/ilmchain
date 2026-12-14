@@ -10,7 +10,7 @@ import React, { createContext, useCallback, useContext, useMemo, useState } from
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useAdmin, type CampusPtm } from "@/lib/services/adminStore";
 import { DEFAULT_SESSION } from "@/lib/services/mockData";
-import { DEMO_TODAY } from "@/lib/services/authService";
+import { DEMO_TODAY, getAppToday } from "@/lib/services/authService";
 import { SCHOOL_TICKER_EVENTS } from "@/lib/config/navigation";
 import { designToast } from "@/lib/design/toasts";
 import { CAMPUS_SEEDS } from "@/lib/services/executiveCampus";
@@ -201,7 +201,7 @@ export function useAdminView() {
       classLabels,
       challans,
       events,
-      today: DEMO_TODAY,
+      today: getAppToday(),
     };
   }, [session, activeSchool, admin, ext]);
 }

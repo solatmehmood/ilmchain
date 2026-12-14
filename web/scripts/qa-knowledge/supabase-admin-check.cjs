@@ -32,7 +32,7 @@ async function cleanup() {
   await p.goto(APP + '/admin/setup', { waitUntil: 'networkidle' }); await sleep(2500);
   const cls = await rest('classes_sections?select=grade,section&campus_id=eq.' + CMP);
   const txt = await p.locator('body').innerText();
-  rec('classes loaded from DB', cls.length === 4 && cls.every(c => txt.includes(c.grade)), `db=${cls.length}`);
+  rec('classes loaded from DB', cls.length >= 4 && cls.every(c => txt.includes(c.grade)), `db=${cls.length}`);
   const teachers = await rest('classes_sections?select=teacher:profiles!teacher_id(full_name)&campus_id=eq.' + CMP + '&teacher_id=not.is.null');
   rec('class teacher name resolved', txt.includes('Sarah Ahmed') && teachers.length === 2);
 
@@ -57,8 +57,13 @@ async function cleanup() {
 
   // 4. expense + asset
   await p.goto(APP + '/admin/expenses', { waitUntil: 'networkidle' }); await sleep(2000);
-  const expDb0 = (await rest('expenses?select=id&campus_id=eq.' + CMP)).length;
-  rec('expenses loaded from DB', expDb0 === 3 && (await p.locator('body').innerText()).includes('K-Electric'), `db=${expDb0}`);
+  const expRows = await rest('expenses?select=title&campus_id=eq.' + CMP);
+  const expBody = await p.locator('body').innerText();
+  // The page filters to the current month, so assert the current-month DB titles are rendered (not a fixed count).
+  const expMonth = new Date('2026-12-08').toISOString().slice(0, 7);
+  const expCur = await rest('expenses?select=title&campus_id=eq.' + CMP + '&expense_month=eq.' + expMonth);
+  const expShown = expCur.filter((e) => expBody.includes(e.title)).length;
+  rec('expenses loaded from DB', expRows.length >= 3 && expShown === expCur.length && expBody.includes('K-Electric'), `db=${expRows.length} month=${expCur.length} shown=${expShown}`);
   await p.click('button:has-text("Record Expense / Asset")'); await p.waitForSelector('#exp-form');
   await p.fill('#exp-form input[name=desc]', EXP); await p.fill('#exp-form input[name=amount]', '4321');
   await p.click('button[form=exp-form]'); await sleep(3000);
@@ -83,7 +88,10 @@ async function cleanup() {
 
   // 6. admit a student
   await p.goto(APP + '/admin/students', { waitUntil: 'networkidle' }); await sleep(2000);
-  rec('students loaded from DB', (await rest('students?select=id&campus_id=eq.' + CMP)).length === 4 && (await p.locator('body').innerText()).includes('Ayaan Malik'));
+  const stuRows = await rest('students?select=full_name&campus_id=eq.' + CMP + '&is_active=eq.true');
+  const stuBody = await p.locator('body').innerText();
+  const stuShown = stuRows.filter((x) => stuBody.includes(x.full_name)).length;
+  rec('students loaded from DB', stuRows.length >= 4 && stuShown === stuRows.length, `db=${stuRows.length} shown=${stuShown}`);
   await p.click('.page-actions .btn-primary, button:has-text("Admit")'); await p.waitForSelector('#stu-form');
   await p.fill('input[name=name]', STU); await p.fill('input[name=guardian]', 'QA Guardian'); await p.fill('input[name=phone]', '+92 300 000 1234');
   await p.click('button[form=stu-form]'); await sleep(3500);

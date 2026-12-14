@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import type { Role } from "@/lib/types/domain";
 import { ROLE_HOME_ROUTE } from "@/lib/services/authService";
 import { getSupabasePublicEnv, isSupabaseConfigured } from "@/lib/supabase/env";
-import { DEMO_TODAY } from "@/lib/config/demoDate";
+import { getAppToday } from "@/lib/config/demoDate";
 
 const PORTAL_PREFIX_ROLE: Array<{ prefix: string; role: Role }> = [
   { prefix: "/super-admin", role: "superadmin" },
@@ -13,6 +13,77 @@ const PORTAL_PREFIX_ROLE: Array<{ prefix: string; role: Role }> = [
   { prefix: "/teacher", role: "teacher" },
   { prefix: "/parent", role: "parent" },
 ];
+
+/** Short-lived HMAC-signed cookie so rapid in-portal navigations skip redundant Supabase round-trips. */
+const MW_CACHE_COOKIE = "ilm_mw_v";
+const MW_CACHE_TTL_MS = 45_000;
+
+interface MwCachePayload {
+  uid: string;
+  role: Role;
+  mcp: boolean;
+  exp: number;
+}
+
+function mwSecret(): string | null {
+  const secret =
+    process.env.MW_CACHE_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+  return secret.length >= 16 ? secret : null;
+}
+
+function toBase64Url(bytes: Uint8Array): string {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]!);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function fromBase64Url(str: string): Uint8Array {
+  const b64 = str.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((str.length + 3) % 4);
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function hmacSign(data: string, secret: string): Promise<string> {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(data));
+  return toBase64Url(new Uint8Array(sig));
+}
+
+async function encodeMwCache(payload: MwCachePayload): Promise<string | null> {
+  const secret = mwSecret();
+  if (!secret) return null;
+  const body = toBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
+  const sig = await hmacSign(body, secret);
+  return `${body}.${sig}`;
+}
+
+async function decodeMwCache(raw: string | undefined): Promise<MwCachePayload | null> {
+  const secret = mwSecret();
+  if (!raw || !secret) return null;
+  const dot = raw.indexOf(".");
+  if (dot <= 0) return null;
+  const body = raw.slice(0, dot);
+  const sig = raw.slice(dot + 1);
+  try {
+    const expected = await hmacSign(body, secret);
+    if (sig !== expected) return null;
+    const parsed = JSON.parse(new TextDecoder().decode(fromBase64Url(body))) as MwCachePayload;
+    if (!parsed?.uid || !parsed?.role || typeof parsed.exp !== "number") return null;
+    if (Date.now() > parsed.exp) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
 
 export async function middleware(request: NextRequest) {
   // Pass through cleanly when Supabase env keys are not yet configured (local preview mode)
@@ -49,6 +120,33 @@ export async function middleware(request: NextRequest) {
     (p) => pathname === p.prefix || pathname.startsWith(`${p.prefix}/`)
   );
 
+  // Fast path for in-portal navigation & prefetches: verify HMAC-signed short-lived cookie
+  // against the local session cookie (0 remote Supabase round-trips).
+  if (matchedPortal) {
+    const cached = await decodeMwCache(request.cookies.get(MW_CACHE_COOKIE)?.value);
+    if (cached) {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (session?.user?.id === cached.uid) {
+        const homeRoute = ROLE_HOME_ROUTE[cached.role];
+        if (cached.role !== matchedPortal.role) {
+          const homeUrl = request.nextUrl.clone();
+          homeUrl.pathname = homeRoute;
+          return NextResponse.redirect(homeUrl);
+        }
+        const settingsRoute = `${homeRoute}/settings`;
+        if (cached.mcp && pathname !== settingsRoute) {
+          const pwdUrl = request.nextUrl.clone();
+          pwdUrl.pathname = settingsRoute;
+          pwdUrl.searchParams.set("forcePasswordChange", "1");
+          return NextResponse.redirect(pwdUrl);
+        }
+        return response;
+      }
+    }
+  }
+
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -80,7 +178,9 @@ export async function middleware(request: NextRequest) {
   if (!user) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
-    return NextResponse.redirect(loginUrl);
+    const redir = NextResponse.redirect(loginUrl);
+    redir.cookies.delete(MW_CACHE_COOKIE);
+    return redir;
   }
 
   // Fetch verified profile + school billing state (protected by RLS)
@@ -94,7 +194,9 @@ export async function middleware(request: NextRequest) {
     await supabase.auth.signOut();
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
-    return NextResponse.redirect(loginUrl);
+    const redir = NextResponse.redirect(loginUrl);
+    redir.cookies.delete(MW_CACHE_COOKIE);
+    return redir;
   }
 
   const userRole = profile.role as Role;
@@ -114,7 +216,7 @@ export async function middleware(request: NextRequest) {
       .single();
 
     if (school) {
-      const today = DEMO_TODAY;
+      const today = getAppToday();
       const isDeleted = Boolean(school.deleted_at);
       const trialExpired =
         school.status === "Trial" &&
@@ -130,7 +232,9 @@ export async function middleware(request: NextRequest) {
           "reason",
           isDeleted ? "deleted" : trialExpired ? "trial_expired" : "locked"
         );
-        return NextResponse.redirect(originUrl);
+        const redir = NextResponse.redirect(originUrl);
+        redir.cookies.delete(MW_CACHE_COOKIE);
+        return redir;
       }
     }
   }
@@ -142,6 +246,23 @@ export async function middleware(request: NextRequest) {
     pwdUrl.pathname = settingsRoute;
     pwdUrl.searchParams.set("forcePasswordChange", "1");
     return NextResponse.redirect(pwdUrl);
+  }
+
+  // Stamp short-lived verified cache cookie so subsequent sidebar clicks don't block on Supabase
+  const token = await encodeMwCache({
+    uid: user.id,
+    role: userRole,
+    mcp: Boolean(profile.must_change_password),
+    exp: Date.now() + MW_CACHE_TTL_MS,
+  });
+  if (token) {
+    response.cookies.set(MW_CACHE_COOKIE, token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: Math.ceil(MW_CACHE_TTL_MS / 1000),
+    });
   }
 
   return response;

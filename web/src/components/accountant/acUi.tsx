@@ -11,7 +11,7 @@ import React, { createContext, useCallback, useContext, useMemo, useState } from
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useAccountant, challanBalance, challanTotal } from "@/lib/services/accountantStore";
 import { DEFAULT_SESSION } from "@/lib/services/mockData";
-import { DEMO_TODAY } from "@/lib/services/authService";
+import { getAppToday } from "@/lib/services/authService";
 import { designToast } from "@/lib/design/toasts";
 import type { FeeChallan, FeePayment, Student } from "@/lib/types/domain";
 
@@ -38,12 +38,12 @@ export type AcOverlay =
 const UI0 = {
   acView: "directory",
   acCls: "",
-  acMonth: DEMO_TODAY.slice(0, 7),
+  acMonth: getAppToday().slice(0, 7),
   acSt: "all",
   acQ: "",
   acClsQ: "",
   chTab: "challans",
-  chMonth: DEMO_TODAY.slice(0, 7),
+  chMonth: getAppToday().slice(0, 7),
   chCls: "all",
   chStatus: "all",
   chQ: "",
@@ -55,7 +55,7 @@ const UI0 = {
   collCls: "all",
   collQ: "",
   prTab: "run",
-  prMonth: DEMO_TODAY.slice(0, 7),
+  prMonth: getAppToday().slice(0, 7),
   prRole: "all",
   prStatus: "all",
   prQ: "",
@@ -127,7 +127,7 @@ export function AccountantUiProvider({ children }: { children: React.ReactNode }
   const markNotifsRead = useCallback((ids: string[]) => setRead((r) => ({ ...r, ...Object.fromEntries(ids.map((i) => [i, true])) })), []);
   const person = session?.user.name ?? "";
   const acLog = useCallback(
-    (kind: AcLogItem["kind"], t: string, d = "") => setLog((l) => [{ date: DEMO_TODAY, time: nowTime(), kind, t, d, by: person }, ...l]),
+    (kind: AcLogItem["kind"], t: string, d = "") => setLog((l) => [{ date: getAppToday(), time: nowTime(), kind, t, d, by: person }, ...l]),
     [person]
   );
   const value = useMemo(
@@ -156,7 +156,7 @@ export const cTotal = (c: FeeChallan) => challanTotal(c);
 export const cBal = (c: FeeChallan) => challanBalance(c);
 /** Design cStatus(): Paid / Partial / Due (no overdue). */
 export const cStatus = (c: FeeChallan) => (c.paid >= cTotal(c) ? "Paid" : c.paid > 0 ? "Partial" : "Due");
-export const isOverdue = (c: FeeChallan, today = DEMO_TODAY) => cBal(c) > 0 && c.dueDate < today;
+export const isOverdue = (c: FeeChallan, today = getAppToday()) => cBal(c) > 0 && c.dueDate < today;
 /** Design feeSt(). */
 export const feeSt = (c: FeeChallan | undefined) => (!c ? "No voucher" : cBal(c) === 0 ? "Paid" : isOverdue(c) ? "Overdue" : c.paid > 0 ? "Partial" : "Due");
 export const FEE_K: Record<string, string> = { Paid: "green", Partial: "amber", Due: "blue", Overdue: "red", "No voucher": "gray" };
@@ -206,8 +206,8 @@ export function useAcView() {
       email: session?.user.email ?? "",
       sess: DEFAULT_SESSION,
       feat,
-      today: DEMO_TODAY,
-      curMonth: DEMO_TODAY.slice(0, 7),
+      today: getAppToday(),
+      curMonth: getAppToday().slice(0, 7),
       classLabels,
       studentsIn,
       stu,

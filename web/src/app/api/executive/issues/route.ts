@@ -4,6 +4,8 @@ import {
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { sendEmailAndLog } from "@/lib/services/notifyEmail";
 
 const ALLOWED_ISSUE_STATUSES = new Set(["Open", "In Review", "Resolved"]);
 
@@ -68,6 +70,8 @@ interface UpdateIssuePayload {
   status?: "Open" | "In Review" | "Resolved";
   official_response?: string;
   response?: string;
+  /** Email the response to the reporter (default true). */
+  notify?: boolean;
 }
 
 export async function PATCH(request: Request) {
@@ -112,5 +116,32 @@ export async function PATCH(request: Request) {
 
   const { data, error } = await query.select().single();
   if (error) return apiError(error.message, 400);
-  return apiOk({ issue: data });
+
+  // Email the reporter when there is an account email for them (best effort).
+  let emailStatus: Awaited<ReturnType<typeof sendEmailAndLog>> | null = null;
+  const responseText = typeof nextResponse === "string" ? nextResponse.trim() : data.official_response;
+  if (body.notify !== false && data.reporter_id && responseText) {
+    const admin = createSupabaseAdminClient();
+    const [{ data: reporter }, { data: schoolRow }] = await Promise.all([
+      admin.from("profiles").select("email").eq("id", data.reporter_id).maybeSingle(),
+      admin.from("schools").select("name").eq("id", schoolId).single(),
+    ]);
+    if (reporter?.email) {
+      emailStatus = await sendEmailAndLog({
+        to: reporter.email,
+        eventType: "issue_reply",
+        schoolId,
+        campusId: data.campus_id,
+        schoolName: schoolRow?.name ?? "Ilmchain School",
+        payload: {
+          issueId: data.id,
+          issueSubject: data.subject,
+          status: data.status,
+          response: responseText,
+        },
+      });
+    }
+  }
+
+  return apiOk({ issue: data, emailStatus });
 }

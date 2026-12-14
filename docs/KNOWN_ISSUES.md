@@ -3,9 +3,14 @@
 Check here before debugging. Items are classified: **APP** (real, open), **DATA** (dummy-data limitation), **HARNESS** (QA tooling), **DOC** (stale text), **DECISION** (waiting on the user).
 
 ## Product / backend
+- **APP** (Supabase mode) SA-R0..R10 fixed 2026-12-13. Open: plan "included features" switches not persisted, no invoices table for DB schools, no campus email/phone/status columns.
+- **FIXED 2026-12-14** (Supabase mode) Upcoming ticker (`schoolChrome.tsx`) no longer shows Beaconwood demo events on non-Beaconwood / brand-new schools; `TeacherFeatureGuard`, `ParentFeatureGuard`, and `ExecutiveFeatureGuard` added to match Admin/Accountant route-level feature gates.
+- **QA** `docs/qa-specs` baselines predate the current mock data for group, admin, accountant, teacher, parent (diffs identical before and after the 2026-12-13 fixes). Re-baseline after review. Settings and app-only baselines added 2026-12-13.
+- **APP** Layout defects found by `layout-audit.cjs` fixed 2026-12-13 (tab wrap and table tightening via `lib/design/fit.ts` + `design-fixes.css`). Phones keep sideways table scroll (intended).
+- **APP** Fee reminders need `guardian_email`; DEV demo students have none, so reminders report "No guardian email on file".
 - **APP** Frontend still uses mock auth/data (`authService.ts`, `*Store.tsx`); backend APIs (`src/app/api/*`) and Supabase migrations exist but the UI is not wired → not deploy-ready.
 - **APP** Many role writes are session-only (lost on reload): admin/teacher PTMs, expenses etc. Persistence only for the localStorage keys listed in ARCHITECTURE §5.
-- **APP** `favicon.ico` missing in `web/` → console 404 on every page (the only expected console error).
+- **FIXED 2026-12-12** `favicon.ico` added at `web/src/app/favicon.ico`; pages now load it from `/favicon.ico` (200) and the console is clean.
 - **APP** CSV exports are zipped (`downloadCSV` compression policy, user decision); design downloads plain CSV.
 - **APP** Legacy Tailwind `AppShell`, legacy `components/parent/Parent{Attendance,Exams,Feedback}View.tsx`, `ChildSwitcher.tsx` still in the tree (unused by ported routes). Safe cleanup candidates only after the user agrees.
 - **APP** Admin session term options are hardcoded "Term 1/2/3" (`AdminOverlays.tsx` ~1029); the design shows seed terms "First Term/Mid-Term/Final Term" (classified DATA).

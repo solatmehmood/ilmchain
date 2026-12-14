@@ -14,7 +14,7 @@ import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
 import { CalendarFilter, Chart } from "@/components/design/kit";
 import { SER, colChart, fdate, tipAttr, tipHTML } from "@/lib/design/charts";
-import { DEMO_TODAY } from "@/lib/services/authService";
+import { getAppToday } from "@/lib/services/authService";
 import { designToast } from "@/lib/design/toasts";
 import { downloadCSV } from "@/lib/utils/format";
 import { cvToday } from "@/lib/services/executiveCampus";
@@ -38,7 +38,7 @@ export function OperationsAttendanceView() {
   const { C, V } = useGpCampuses();
   const guard = useGuard();
   const [open, setOpen] = useState<{ id: string; toExec: boolean } | null>(null);
-  const [staffDate, setStaffDate] = useState(DEMO_TODAY);
+  const [staffDate, setStaffDate] = useState(() => getAppToday());
   const [staffRole, setStaffRole] = useState("all");
   const { marks: staffMarks, saveDayMarks } = useStaffAttendance(staffDate, staff);
   const fCamp = ui.gpOpsCamp || "all", fStat = ui.gpOpsStat || "all", fTab = ui.gpOpsTab || "all", fQ = (ui.gpOpsQ || "").trim().toLowerCase();
@@ -227,7 +227,7 @@ export function OperationsAttendanceView() {
             <CalendarFilter
               type="date"
               value={staffDate}
-              max={DEMO_TODAY}
+              max={getAppToday()}
               clearable={false}
               minWidth={168}
               ariaLabel="Staff attendance date"
@@ -412,7 +412,7 @@ export function OperationsAttendanceView() {
                   <tr key={k.id} className="clickable" onClick={() => setOpen({ id: k.id, toExec: k.toExec })}>
                     <td className="nw">
                       <div className="mono strong">{k.id}</div>
-                      <div className="sm muted">{fdate(k.date || DEMO_TODAY)}</div>
+                      <div className="sm muted">{fdate(k.date || getAppToday())}</div>
                     </td>
                     <td className="strong nw">{k.campus}</td>
                     <td className="nw">

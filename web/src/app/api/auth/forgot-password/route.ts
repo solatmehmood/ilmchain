@@ -2,6 +2,7 @@ import {
   apiError,
   apiOk,
   asTrimmedString,
+  checkRateLimit,
   isValidEmail,
   parseJsonBody,
 } from "@/lib/supabase/apiGuard";
@@ -32,10 +33,25 @@ export async function POST(request: Request) {
     return apiError("Please enter a valid email address.", 400);
   }
 
-  const origin =
-    request.headers.get("origin") ||
-    process.env.NEXT_PUBLIC_APP_URL ||
-    "https://ilmchain.com";
+  const clientIp =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip")?.trim() ||
+    "unknown";
+  const WINDOW_MS = 15 * 60 * 1000;
+  if (
+    !checkRateLimit(`forgot:ip:${clientIp}`, 8, WINDOW_MS) ||
+    !checkRateLimit(`forgot:email:${email}`, 3, WINDOW_MS)
+  ) {
+    return apiError(
+      "Too many password reset requests. Please wait a few minutes before trying again.",
+      429
+    );
+  }
+
+  const configuredBase = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  const reqOrigin = request.headers.get("origin")?.trim() || "";
+  const isLocalDevOrigin = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(reqOrigin);
+  const origin = configuredBase || (isLocalDevOrigin ? reqOrigin : "https://ilmchain.com");
   const resetRedirect = `${origin.replace(/\/$/, "")}/reset-password?from=${encodeURIComponent(safeReturn)}`;
 
   if (isSupabaseConfigured()) {

@@ -11,7 +11,7 @@
 import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useExecutive, useGpCampuses, type ExecutiveStaffMember, type ExecutiveUi, type StaffRoleLabel } from "@/lib/services/executiveStore";
-import { DEMO_TODAY } from "@/lib/services/authService";
+import { getAppToday } from "@/lib/services/authService";
 import { Icon } from "@/components/design/Icon";
 import { CalendarFilter, Chart, EmptyState } from "@/components/design/kit";
 import { SER, colChart, fdate, lineChart, monthLabel, tipAttr, tipHTML, usd } from "@/lib/design/charts";
@@ -175,7 +175,7 @@ export function CampusSelectorView() {
                           <div>
                             <div className="strong">{it.x.name}</div>
                             <div className="sm muted">
-                              {it.x.area} · {it.x.head}
+                              {[it.x.area, it.x.head].filter(Boolean).join(" · ")}
                             </div>
                           </div>
                         </div>
@@ -242,7 +242,7 @@ export function CampusSelectorView() {
   if (!item) return <EmptyState icon="building" title="No Campuses Yet" text="Campuses appear here once they are added." />;
   const c = item.x, i = item.idx, v = item.v;
   const sub = ui.gpCampusSub;
-  const monthPre = DEMO_TODAY.slice(0, 7);
+  const monthPre = getAppToday().slice(0, 7);
   const decOp = v.expenses.filter((e) => e.type === "OpEx" && e.date.startsWith(monthPre)).reduce((a, e) => a + e.amount, 0);
   const decCap = v.expenses.filter((e) => e.type === "CapEx" && e.date.startsWith(monthPre)).reduce((a, e) => a + e.amount, 0);
   const decExp = decOp + decCap;
@@ -851,7 +851,7 @@ function OnlineBody({ c }: { c: GpCampus }) {
               </span>
               Daily Diary And Homework Compliance — {c.name}
             </h3>
-            <p>Live oversight of teacher daily diary submissions for {fdate(DEMO_TODAY)}</p>
+            <p>Live oversight of teacher daily diary submissions for {fdate(getAppToday())}</p>
           </div>
         </div>
         <div className="table-wrap">
@@ -1001,7 +1001,7 @@ function ResultsBody({ c, v }: { c: GpCampus; v: CampusView }) {
 function AttendanceBody({ c, v, noCount }: { c: GpCampus; v: CampusView; noCount: boolean }) {
   const { staff } = useExecutive();
   const guard = useGuard();
-  const [staffDate, setStaffDate] = useState(DEMO_TODAY);
+  const [staffDate, setStaffDate] = useState(() => getAppToday());
   const cStaff = staff.filter((s) => s.campus_id === c.id);
   const { marks: staffMarks, saveDayMarks } = useStaffAttendance(staffDate, cStaff);
   const staffSum = summarizeStaffAtt(
@@ -1116,7 +1116,7 @@ function AttendanceBody({ c, v, noCount }: { c: GpCampus; v: CampusView; noCount
           <CalendarFilter
             type="date"
             value={staffDate}
-            max={DEMO_TODAY}
+            max={getAppToday()}
             clearable={false}
             minWidth={168}
             ariaLabel={`Staff attendance date for ${c.name}`}

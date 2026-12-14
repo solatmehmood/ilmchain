@@ -5,7 +5,7 @@
 import React, { useEffect, useState } from "react";
 import type { Campus, EnabledRoles, FeatureKey, PlanTier, School } from "@/lib/types/domain";
 import { useSuperAdmin } from "@/lib/services/superAdminStore";
-import { DEMO_TODAY } from "@/lib/services/authService";
+import { getAppToday } from "@/lib/services/authService";
 import { useToast } from "@/components/ui/ToastProvider";
 import { Icon } from "@/components/design/Icon";
 import { DesignDrawer, Field, FormError } from "@/components/design/kit";
@@ -13,7 +13,7 @@ import { addDays, fdate, usd } from "@/lib/design/charts";
 import { compressImageFile } from "@/lib/utils/imageCompression";
 import { initials } from "@/lib/design/markup";
 
-const TODAY = DEMO_TODAY;
+const TODAY = getAppToday();
 export const PLAN_LOCK: Record<PlanTier, FeatureKey[]> = {
   Starter: ["expenses", "online", "testreports"],
   Growth: [],

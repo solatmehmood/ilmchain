@@ -241,3 +241,6 @@ Supabase not configured → mock mode for reads (`allowMockRead: true`) else 503
 
 ## 11. Open product decisions / next phase
 Backend wiring (B2+: credential emails, WhatsApp, SkolBuddy), real auth instead of mock, replacing session-only stores. See `docs/KNOWN_ISSUES.md`.
+
+## Layout fit pass
+`ShellFrame` runs `lib/design/fit.ts`: it marks overflowing `.segx` (`data-wrap`) and `.table-wrap > table` (`data-tight` 1 or 2, above 900px only); styling is in `styles/design-fixes.css`. Data attributes, so React re-renders do not remove them.

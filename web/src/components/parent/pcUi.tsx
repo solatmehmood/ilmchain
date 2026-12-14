@@ -12,7 +12,7 @@ import React, { createContext, useCallback, useContext, useMemo, useState } from
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useParent } from "@/lib/services/parentStore";
 import { DEFAULT_SESSION } from "@/lib/services/mockData";
-import { DEMO_TODAY } from "@/lib/services/authService";
+import { getAppToday } from "@/lib/services/authService";
 import { designToast } from "@/lib/design/toasts";
 import { to24, toMin, DEMO_NOW } from "@/components/admin/adDerive";
 import { cBal, cStatus, cTotal, isOverdue } from "@/components/accountant/acUi";
@@ -59,7 +59,7 @@ export type PcOverlay =
 
 /** Design ui defaults (initUI / addonUI) used by the parent pages. */
 const UI0 = {
-  pMonth: DEMO_TODAY.slice(0, 7),
+  pMonth: getAppToday().slice(0, 7),
   pAttF: "all",
   pfTab: "challans",
   pfSt: "all",
@@ -150,7 +150,7 @@ export function usePcView() {
     const campus = activeSchool?.campuses.find((c) => c.id === campusId);
     const feats = (activeSchool?.features ?? {}) as Record<string, boolean>;
     const feat = (k: string) => feats[k] !== false;
-    const today = DEMO_TODAY;
+    const today = getAppToday();
     const kids: Student[] = st.childrenList;
     const child = st.activeChild;
     const kidIds = new Set(kids.map((k) => k.id));

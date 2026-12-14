@@ -7,6 +7,7 @@
 
 import React from "react";
 import { Icon } from "@/components/design/Icon";
+import { SearchSelect } from "@/components/design/SearchSelect";
 import { Badge, Tween } from "@/components/design/kit";
 import { daysBetween, fdate, monthLabel } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
@@ -338,14 +339,14 @@ export function FeesChallansView() {
             cur={ui.chStatus}
             onPick={(x) => setUi({ chStatus: x })}
           />
-          <select name="cls" value={ui.chCls} onChange={(e) => setUi({ chCls: e.target.value })} aria-label="Filter by class">
-            <option value="all">All classes</option>
-            {v.classLabels.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+          <SearchSelect
+            name="cls"
+            compact
+            opts={[["all", "All classes"], ...v.classLabels]}
+            value={ui.chCls}
+            onChange={(val) => setUi({ chCls: val })}
+            aria-label="Filter by class"
+          />
           <DateWrap type="month" title="Filter challans by any month" ariaLabel="Filter challans by month" width={148} value={chMo} label={chMo ? monthLabel(chMo) : "Select Month"} onChange={(x) => setUi({ chMonth: x || "all" })} />
           <div className="search">
             <Icon name="search" size={15} />

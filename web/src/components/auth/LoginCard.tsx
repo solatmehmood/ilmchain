@@ -8,7 +8,7 @@ import { DEFAULT_SESSION } from "@/lib/services/mockData";
 import {
   authenticateSchoolUser,
   authenticateSuperAdmin,
-  DEMO_TODAY,
+  getAppToday,
   isSchoolForceLockedOut,
   isSchoolTrialExpired,
   ROLE_LABELS,
@@ -36,14 +36,16 @@ export function LoginCard({
   const { signInWithSession } = useAuth();
   const { toast } = useToast();
 
-  const [email, setEmail] = useState(defaultEmail);
+  const liveBackend = isSupabaseConfigured();
+  const initialEmail = liveBackend ? "" : defaultEmail;
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState(
-    mode === "superadmin" ? "Ilmchain@2026" : "Beacons@2026"
+    liveBackend ? "" : mode === "superadmin" ? "Ilmchain@2026" : "Beacons@2026"
   );
   const [showPassword, setShowPassword] = useState(false);
   const [keepSignedIn, setKeepSignedIn] = useState(true);
   const [forgotMode, setForgotMode] = useState(false);
-  const [resetEmail, setResetEmail] = useState(defaultEmail);
+  const [resetEmail, setResetEmail] = useState(initialEmail);
   const [resetSending, setResetSending] = useState(false);
   const [resetSent, setResetSent] = useState(false);
 
@@ -55,11 +57,11 @@ export function LoginCard({
   }, [mode, school?.slug, campus?.slug]);
 
   useEffect(() => {
-    if (defaultEmail) {
+    if (!liveBackend && defaultEmail) {
       setEmail(defaultEmail);
       setResetEmail(defaultEmail);
     }
-  }, [defaultEmail]);
+  }, [defaultEmail, liveBackend]);
 
   const handleForgotSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,9 +106,10 @@ export function LoginCard({
   const headerBg =
     mode === "superadmin" ? "var(--navy)" : school?.accentColor || "var(--navy)";
 
-  const trialExpired = school ? isSchoolTrialExpired(school, DEMO_TODAY) : false;
+  const today = getAppToday();
+  const trialExpired = school ? isSchoolTrialExpired(school, today) : false;
   const forceLocked =
-    school ? isSchoolForceLockedOut(school, DEMO_TODAY) && !trialExpired : false;
+    school ? isSchoolForceLockedOut(school, today) && !trialExpired : false;
 
   const handleSignIn = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -119,7 +122,7 @@ export function LoginCard({
           keepSignedIn,
           school,
           campusSlug: campus?.slug,
-          today: DEMO_TODAY,
+          today,
         })
       : mode === "superadmin"
         ? authenticateSuperAdmin(email, password, keepSignedIn)
@@ -130,7 +133,7 @@ export function LoginCard({
             keepSignedIn,
             school,
             campusSlug: campus?.slug,
-            today: DEMO_TODAY,
+            today,
           })
         : { ok: false as const, error: "School portal not found." };
 
@@ -450,17 +453,23 @@ export function TenantNotFoundCard({
           .
         </p>
         <div className="mt-5 flex flex-wrap justify-center gap-2.5">
-          <Link
-            href="/beacons/login"
-            className="inline-flex h-9 items-center rounded-lg bg-brand px-4 text-[13px] font-semibold text-white hover:bg-brand-hover"
-          >
-            Open Beaconwood Login
-          </Link>
+          {!isSupabaseConfigured() && (
+            <Link
+              href="/beacons/login"
+              className="inline-flex h-9 items-center rounded-lg bg-brand px-4 text-[13px] font-semibold text-white hover:bg-brand-hover"
+            >
+              Open Beaconwood Login
+            </Link>
+          )}
           <Link
             href="/login"
-            className="inline-flex h-9 items-center rounded-lg border border-line bg-surface px-4 text-[13px] font-medium text-ink hover:bg-fill-2"
+            className={
+              isSupabaseConfigured()
+                ? "inline-flex h-9 items-center rounded-lg bg-brand px-4 text-[13px] font-semibold text-white hover:bg-brand-hover"
+                : "inline-flex h-9 items-center rounded-lg border border-line bg-surface px-4 text-[13px] font-medium text-ink hover:bg-fill-2"
+            }
           >
-            Super Admin Login
+            Platform Login
           </Link>
         </div>
       </div>

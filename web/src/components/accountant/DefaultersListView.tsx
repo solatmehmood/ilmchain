@@ -4,8 +4,11 @@
 
 import React, { useState } from "react";
 import { Icon } from "@/components/design/Icon";
+import { SearchSelect } from "@/components/design/SearchSelect";
 import { daysBetween, fdate, monthLabel } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
+import { reminderSummary, sendFeeReminder } from "@/lib/services/feeReminder";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { AcHead, AdExportBtn, AdStat, StatClick, defaulterGroups, money, pf, runExport, sgCSV, sgPDF } from "@/components/accountant/acKit";
 import { cBal, cStatus, isOverdue, useAcUi, useAcView } from "@/components/accountant/acUi";
 
@@ -24,20 +27,38 @@ export function DefaultersListView() {
         return d >= lo && d <= hi;
       })
       .reduce((a, c) => a + cBal(c), 0);
-  const remind = (sid: string) => {
+  // Supabase mode sends real email and reports the outcome; mock mode keeps the design's demo wording.
+  const sendTo = (g: { s: { name: string; guardianEmail?: string }; bal: number; oldest: { dueDate: string } }) =>
+    sendFeeReminder(g.s.guardianEmail, "overdue_reminder", { studentName: g.s.name, amountPKR: Math.round(g.bal), dueDate: g.oldest.dueDate });
+  const remind = async (sid: string) => {
     if (!guard()) return;
-    const s = v.stu(sid);
-    if (!s) return;
-    v.markReminded(s.id);
-    acLog("remind", `Reminder sent to ${s.guardianName}`, `${s.name} · ${s.className} · WhatsApp and email`);
-    designToast(`Reminder sent to ${s.guardianName} by WhatsApp and email.`, "ok");
+    const g = allGroups.find((x) => x.s.id === sid);
+    if (!g) return;
+    v.markReminded(g.s.id);
+    if (!isSupabaseConfigured()) {
+      acLog("remind", `Reminder sent to ${g.s.guardianName}`, `${g.s.name} · ${g.s.className} · WhatsApp and email`);
+      designToast(`Reminder sent to ${g.s.guardianName} by WhatsApp and email.`, "ok");
+      return;
+    }
+    const sum = reminderSummary([await sendTo(g)]);
+    acLog("remind", `${sum.text} · ${g.s.guardianName}`, `${g.s.name} · ${g.s.className}`);
+    designToast(sum.text, sum.ok ? "ok" : "warn", `${g.s.guardianName} · ${g.s.name}`);
   };
-  const remindAll = () => {
+  const remindAll = async () => {
     if (!guard()) return;
-    const g = defaulterGroups(v, ui);
-    g.forEach((x) => v.markReminded(x.s.id));
-    acLog("remind", `${g.length} payment reminders sent to defaulters`, "WhatsApp and email to every overdue guardian");
-    designToast(`${g.length} payment reminders sent to guardians.`, "ok");
+    const all = defaulterGroups(v, ui);
+    if (!isSupabaseConfigured()) {
+      all.forEach((x) => v.markReminded(x.s.id));
+      acLog("remind", `${all.length} payment reminders sent to defaulters`, "WhatsApp and email to every overdue guardian");
+      designToast(`${all.length} payment reminders sent to guardians.`, "ok");
+      return;
+    }
+    const batch = all.slice(0, 25);
+    batch.forEach((x) => v.markReminded(x.s.id));
+    const sum = reminderSummary(await Promise.all(batch.map(sendTo)));
+    const rest = all.length > batch.length ? `First ${batch.length} of ${all.length} defaulters` : `${all.length} defaulters`;
+    acLog("remind", sum.text, `${rest} · email delivery`);
+    designToast(sum.text, sum.ok ? "ok" : "warn", rest);
   };
   const csv = () =>
     sgCSV(
@@ -101,14 +122,14 @@ export function DefaultersListView() {
               </button>
             ))}
           </div>
-          <select name="cls" value={ui.defCls} onChange={(e) => setUi({ defCls: e.target.value })} aria-label="Filter by class">
-            <option value="all">All classes</option>
-            {v.classLabels.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+          <SearchSelect
+            name="cls"
+            compact
+            opts={[["all", "All classes"], ...v.classLabels]}
+            value={ui.defCls}
+            onChange={(val) => setUi({ defCls: val })}
+            aria-label="Filter by class"
+          />
           <div className="search">
             <Icon name="search" size={15} />
             <input type="search" placeholder="Search student or guardian…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search defaulters" />
@@ -125,7 +146,7 @@ export function DefaultersListView() {
           </span>
         </div>
         <div className="table-wrap">
-          <table className="table">
+          <table className="table sg-tight">
             <thead>
               <tr>
                 <th>Student</th>

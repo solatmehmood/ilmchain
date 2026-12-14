@@ -13,7 +13,7 @@ import type { Student } from "@/lib/types/domain";
 import { DEMO_STUDENTS } from "@/lib/services/demoRoster";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { apiAddDiary, apiAddFeedback, apiAddOnline, apiAddTest, apiFetchTeacher, apiSaveAttendance, apiSaveMarks, apiUpdateTest, type MarkSheets } from "@/lib/services/teacherApi";
-import { DEMO_TODAY } from "@/lib/config/demoDate";
+import { getAppToday } from "@/lib/config/demoDate";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { designToast } from "@/lib/design/toasts";
 
@@ -246,7 +246,7 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
     seed<Record<string, AttendanceStatus>>(initialMockAttendance, {})
   );
   const [attendanceByDate, setAttendanceByDate] = useState<Record<string, Record<string, AttendanceStatus>>>(
-    seed<Record<string, Record<string, AttendanceStatus>>>({ [DEMO_TODAY]: initialMockAttendance }, {})
+    seed<Record<string, Record<string, AttendanceStatus>>>({ [getAppToday()]: initialMockAttendance }, {})
   );
   const [diary, setDiary] = useState<DiaryEntry[]>(seed(INITIAL_DIARY, []));
   const [onlineClasses, setOnlineClasses] =
@@ -307,7 +307,7 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
 
   /** The register saves one student at a time: collect them per date and send one request per date. */
   const queueAttendance = useCallback(
-    (studentId: string, status: AttendanceStatus, date: string = DEMO_TODAY) => {
+    (studentId: string, status: AttendanceStatus, date: string = getAppToday()) => {
       if (!backend) return;
       const first = Object.keys(attQueue.current).length === 0;
       (attQueue.current[date] ||= {})[studentId] = status;
@@ -343,8 +343,8 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
   );
 
   const setStudentAttendance = useCallback(
-    (studentId: string, status: AttendanceStatus, date: string = DEMO_TODAY) => {
-      if (date === DEMO_TODAY) {
+    (studentId: string, status: AttendanceStatus, date: string = getAppToday()) => {
+      if (date === getAppToday()) {
         setAttendance((prev) => ({ ...prev, [studentId]: status }));
       }
       setAttendanceByDate((prev) => ({
@@ -357,8 +357,8 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
   );
 
   const markAllPresent = useCallback(
-    (studentIds: string[], date: string = DEMO_TODAY) => {
-      if (date === DEMO_TODAY) {
+    (studentIds: string[], date: string = getAppToday()) => {
+      if (date === getAppToday()) {
         setAttendance((prev) => {
           const next = { ...prev };
           studentIds.forEach((id) => {

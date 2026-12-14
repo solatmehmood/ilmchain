@@ -1,7 +1,7 @@
 import type { Role, School, UserProfile } from "@/lib/types/domain";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { fromDbId } from "@/lib/supabase/idMap";
-import { DEMO_TODAY } from "@/lib/config/demoDate";
+import { getAppToday } from "@/lib/config/demoDate";
 import {
   ROLE_HOME_ROUTE,
   ROLE_LABELS,
@@ -68,7 +68,7 @@ export async function authenticateWithSupabase(params: {
   campusSlug?: string;
   today?: string;
 }): Promise<AuthResult> {
-  const { mode, rawEmail, rawPass, keepSignedIn, school, campusSlug, today = DEMO_TODAY } = params;
+  const { mode, rawEmail, rawPass, keepSignedIn, school, campusSlug, today = getAppToday() } = params;
   const v = validateCredentialsFormat(rawEmail, rawPass);
   if (!v.ok) return v;
 

@@ -10,7 +10,7 @@ import React, { useState } from "react";
 import { useExecutive, useGpCampuses } from "@/lib/services/executiveStore";
 import { Icon } from "@/components/design/Icon";
 import { fdate } from "@/lib/design/charts";
-import { DEMO_TODAY } from "@/lib/services/authService";
+import { getAppToday } from "@/lib/services/authService";
 import { GpBadge, GpHead, GpStat } from "@/components/executive/gpKit";
 import { NewAnnouncementModal } from "@/components/executive/ExecutiveOverlays";
 
@@ -18,9 +18,9 @@ export function NoticesPtmView() {
   const { notices, ui, setUi } = useExecutive();
   const { C } = useGpCampuses();
   const [open, setOpen] = useState(false);
-  // App notices are always emailed (no SMS); a future date reads as Upcoming, as in the design seed.
+  // Email delivery is not wired yet, so every notice is in-app only; a future date reads as Upcoming, as in the design seed.
   const all = notices
-    .map((n) => ({ id: n.id, date: n.date, scope: n.campusScope, audience: n.audience, title: n.title, body: n.summary, emailSent: true, status: n.date > DEMO_TODAY ? "Upcoming" : "Published" }))
+    .map((n) => ({ id: n.id, date: n.date, scope: n.campusScope, audience: n.audience, title: n.title, body: n.summary, emailSent: false, status: n.date > getAppToday() ? "Upcoming" : "Published" }))
     .sort((a, b) => b.date.localeCompare(a.date));
   const fScope = ui.gpNotScope || "all";
   const list = all.filter((n) => fScope === "all" || n.scope === fScope);
@@ -29,7 +29,7 @@ export function NoticesPtmView() {
     <>
       <GpHead
         title="Announcements"
-        sub="Broadcast notices to all campuses or specific campuses with automatic email notifications."
+        sub="Broadcast in-app notices to all campuses or specific campuses."
         actions={
           <button type="button" className="btn btn-primary" onClick={() => setOpen(true)}>
             <Icon name="plus" size={14} />
@@ -40,7 +40,7 @@ export function NoticesPtmView() {
       <div className="stats">
         <GpStat label="Announcements" value={all.length} sub="Published across Beaconwood Academy" />
         <GpStat label="All-campus broadcasts" value={all.filter((n) => n.scope === "All Campuses").length} sub="Visible to every campus" />
-        <GpStat label="Email alerts sent" value={all.filter((n) => n.emailSent).length} sub="Delivered via email notification" />
+        <GpStat label="Email delivery" value="—" sub="Recorded per send in notification logs" />
       </div>
       <div className="card">
         <div className="card-head" style={{ flexWrap: "wrap", gap: 10 }}>
@@ -88,8 +88,8 @@ export function NoticesPtmView() {
                       {n.body ? <div className="sm muted">{n.body}</div> : null}
                     </td>
                     <td>
-                      <span className={`pill ${n.emailSent ? "st-Active" : "st-Grace"}`} style={{ height: 22, fontSize: 11 }}>
-                        {n.emailSent ? "Email Sent" : "In-App Only"}
+                      <span className="pill st-Grace" style={{ height: 22, fontSize: 11 }}>
+                        In-App
                       </span>
                     </td>
                     <td>

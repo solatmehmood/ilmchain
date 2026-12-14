@@ -33,7 +33,9 @@ const COLLECT = (STYLE) => {
   for (const key of keys) {
     process.env.ROLE = key;
     delete require.cache[require.resolve(dq + '/roles.cjs')];
-    const { PW, R, appLogin, appUrl } = require(dq + '/roles.cjs');
+    const { PW, R, APP, appLogin, appUrl } = require(dq + '/roles.cjs');
+    // app-only pages and settings have no design page but still need a baseline
+    const extra = { ...(R.appOnly || {}), settings: R.base + '/settings' };
     const { chromium } = require(PW);
     const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true });
     for (const vp of [{ n: 'desktop', w: 1440, h: 900 }, { n: 'mobile', w: 375, h: 812 }]) {
@@ -41,15 +43,15 @@ const COLLECT = (STYLE) => {
       const page = await ctx.newPage();
       const errs = []; page.on('pageerror', e => errs.push('pageerror ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/favicon/.test(m.text())) errs.push('console ' + m.text().slice(0, 120)); });
       await appLogin(page);
-      const ids = (process.env.PAGES ? process.env.PAGES.split(',') : Object.keys(R.pages));
+      const ids = (process.env.PAGES ? process.env.PAGES.split(',') : [...Object.keys(R.pages), ...Object.keys(extra)]);
       for (const id of ids) {
-        await page.goto(appUrl(id), { waitUntil: 'networkidle', timeout: 60000 }).catch(() => {});
+        await page.goto(extra[id] ? APP + extra[id] : appUrl(id), { waitUntil: 'networkidle', timeout: 60000 }).catch(() => {});
         await page.waitForTimeout(800);
         const cur = await page.evaluate(COLLECT, STYLE);
         const dir = path.join(OUT, key); fs.mkdirSync(dir, { recursive: true });
         const f = path.join(dir, `${id}.${vp.n}.json`);
         if (process.env.UPDATE || !fs.existsSync(f)) {
-          fs.writeFileSync(f, JSON.stringify({ role: key, page: id, route: R.base + R.pages[id], viewport: vp.n, count: cur.length, elements: cur }, null, 1));
+          fs.writeFileSync(f, JSON.stringify({ role: key, page: id, route: extra[id] || R.base + R.pages[id], viewport: vp.n, count: cur.length, elements: cur }, null, 1));
           console.log(`BASELINE ${key}/${id} ${vp.n}: ${cur.length} elements`);
         } else {
           const base = JSON.parse(fs.readFileSync(f, 'utf8')).elements, bm = new Map(base.map(e => [e.key, e])), cm = new Map(cur.map(e => [e.key, e]));

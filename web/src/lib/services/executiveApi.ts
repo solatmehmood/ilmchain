@@ -99,14 +99,69 @@ export async function apiFetchIssues(campusName: CampusName): Promise<ExecutiveI
   });
 }
 
-export async function apiCreateStaff(m: Omit<ExecutiveStaffMember, "id" | "school_id">): Promise<void> {
-  await call("POST", "/api/executive/staff", {
+export interface EmailDelivery {
+  status: "sent" | "queued" | "failed";
+  provider: string;
+  error?: string;
+}
+
+export interface BulkDelivery {
+  attempted: number;
+  sent: number;
+  queued: number;
+  failed: number;
+}
+
+export interface StaffOnboarding {
+  email: string;
+  tempPassword: string;
+  mustChangePassword: boolean;
+  emailStatus?: EmailDelivery | null;
+}
+
+export async function apiCreateStaff(m: Omit<ExecutiveStaffMember, "id" | "school_id">): Promise<StaffOnboarding | null> {
+  const j = await call("POST", "/api/executive/staff", {
     full_name: m.name,
     email: m.email,
     phone: m.phone,
     role: LABEL_TO_ROLE[m.role],
     campus_id: toDbId(m.campus_id),
     assignment: m.assignment,
+  });
+  return (j.onboarding as StaffOnboarding | undefined) ?? null;
+}
+
+/** Campus rename/city/head. Other campus fields (email, phone, status) have no DB column. */
+export async function apiPatchCampus(
+  campusId: string,
+  patch: { name?: string; city?: string; head_name?: string }
+): Promise<void> {
+  await call("PATCH", "/api/executive/campuses", { campusId: toDbId(campusId), ...patch });
+}
+
+export interface DbExpenseRow {
+  id: string;
+  campus_id: string;
+  date: string;
+  type: "OpEx" | "CapEx";
+  cat: string;
+  desc: string;
+  amount: number;
+}
+
+export async function apiFetchExpenses(): Promise<DbExpenseRow[]> {
+  const j = await call("GET", "/api/executive/expenses");
+  return (j.expenses as DbExpenseRow[]) ?? [];
+}
+
+export async function apiCreateExpense(row: Omit<DbExpenseRow, "id">): Promise<void> {
+  await call("POST", "/api/executive/expenses", {
+    campus_id: toDbId(row.campus_id),
+    date: row.date,
+    type: row.type,
+    category: row.cat,
+    description: row.desc,
+    amount: row.amount,
   });
 }
 
@@ -126,17 +181,32 @@ export async function apiDeleteStaff(id: string): Promise<void> {
   await call("DELETE", `/api/executive/staff?id=${encodeURIComponent(id)}`);
 }
 
-export async function apiCreateNotice(n: Omit<ExecutiveNotice, "id" | "school_id">, campusIdByName: (name: string) => string | null): Promise<void> {
-  await call("POST", "/api/executive/notices", {
+export async function apiCreateNotice(
+  n: Omit<ExecutiveNotice, "id" | "school_id">,
+  campusIdByName: (name: string) => string | null,
+  notify = true
+): Promise<BulkDelivery | null> {
+  const j = await call("POST", "/api/executive/notices", {
     kind: n.kind,
     title: n.title,
     summary: n.summary,
     audience: n.audience,
     event_date: n.date,
     campus_id: n.campusScope === "All Campuses" ? null : toDbId(campusIdByName(n.campusScope)),
+    notify,
   });
+  return (j.delivery as BulkDelivery | undefined) ?? null;
 }
 
-export async function apiPatchIssue(id: string, patch: { status: IssueStatus; response: string }): Promise<void> {
-  await call("PATCH", "/api/executive/issues", { id, status: patch.status, official_response: patch.response });
+export async function apiPatchIssue(
+  id: string,
+  patch: { status: IssueStatus; response: string; notify?: boolean }
+): Promise<EmailDelivery | null> {
+  const j = await call("PATCH", "/api/executive/issues", {
+    id,
+    status: patch.status,
+    official_response: patch.response,
+    notify: patch.notify !== false,
+  });
+  return (j.emailStatus as EmailDelivery | undefined) ?? null;
 }

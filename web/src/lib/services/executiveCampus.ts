@@ -9,7 +9,7 @@
  */
 
 import type { ExecutiveIssue, ExecutiveStaffMember, CampusFinanceSummary } from "@/lib/services/executiveStore";
-import { addDays } from "@/lib/design/charts";
+import { addDays, tipHTML } from "@/lib/design/charts";
 
 export type CampusStatus = "Active" | "Setting Up";
 
@@ -61,40 +61,44 @@ export const CAMPUS_SEEDS: Record<string, CampusSeed> = {
     tests: [["2026-11-20", "Class One-D", "Mathematics", "Unit Test", 79, 97, 56], ["2026-11-27", "Prep-D", "English", "Quiz", 84, 100, 68], ["2026-12-03", "Class One-D", "Science", "Quiz", 81, 96, 62]],
     upcoming: 3,
     expenses: [
-      { date: "2026-11-05", type: "OpEx", cat: "Electricity", desc: "K-Electric bill — October", amount: 642000 },
-      { date: "2026-11-18", type: "CapEx", cat: "Furniture", desc: "Classroom desks and chairs (40 sets)", amount: 960000 },
-      { date: "2026-12-01", type: "OpEx", cat: "Internet", desc: "Fibre internet — December", amount: 180000 },
-      { date: "2026-12-03", type: "OpEx", cat: "Kitchen & Supplies", desc: "Kitchen supplies — December", amount: 106000 },
+      { date: "2026-11-05", type: "OpEx", cat: "Electricity", desc: "K-Electric Bill — October", amount: 142000 },
+      { date: "2026-11-18", type: "OpEx", cat: "Stationery", desc: "Classroom Stationery Restock", amount: 28000 },
+      { date: "2026-11-22", type: "OpEx", cat: "Maintenance & Repairs", desc: "Washroom Plumbing Repairs", amount: 15000 },
+      { date: "2026-12-01", type: "OpEx", cat: "Internet", desc: "Fibre Internet — December", amount: 8000 },
+      { date: "2026-12-03", type: "OpEx", cat: "Kitchen & Supplies", desc: "Kitchen Supplies — December", amount: 14000 },
+      { date: "2026-12-04", type: "OpEx", cat: "Electricity", desc: "K-Electric Monthly Bill", amount: 145000 },
+      { date: "2026-12-05", type: "OpEx", cat: "Events", desc: "Sports Week Banners & Kits", amount: 35000 },
+      { date: "2026-12-07", type: "OpEx", cat: "Maintenance & Repairs", desc: "Generator Service & Filters", amount: 18000 },
     ],
     ptms: [["2026-10-24", "Term-start orientation for families", "All classes", "Completed"], ["2026-11-21", "Progress check — Class One-D", "Class One-D", "Completed"], ["2026-12-19", "Term 2 progress meetings", "All classes", "Upcoming"]],
   },
   "cmp-2": {
     code: "CLF", area: "Block 5, Clifton, Karachi", email: "clifton@beacons.edu", phone: "+92 21 3587 2200", opened: "2018",
     sections: 11, att: { present: 291, marked: 302, secUn: 1, weeks: [92.4, 91.0, 92.8, 90.6, 91.5, 91.8] },
-    novFees: [4880000, 4560000],
+    novFees: [492000, 462000],
     results: [["English", 79], ["Mathematics", 72], ["Science", 81], ["Urdu", 70]],
     tests: [["2026-11-19", "Class One-C", "English", "Quiz", 76, 94, 55], ["2026-11-26", "Prep-C", "Mathematics", "Quiz", 71, 92, 48], ["2026-12-02", "Class One-C", "Science", "Unit Test", 78, 95, 57]],
     upcoming: 2,
     expenses: [
-      { date: "2026-11-04", type: "OpEx", cat: "Electricity", desc: "K-Electric bill — October", amount: 518000 },
-      { date: "2026-11-22", type: "CapEx", cat: "Computers & IT", desc: "Computer lab upgrade (12 PCs)", amount: 1780000 },
-      { date: "2026-12-02", type: "OpEx", cat: "Water", desc: "Water tanker and bottled water — December", amount: 64000 },
-      { date: "2026-12-03", type: "OpEx", cat: "Maintenance & Repairs", desc: "Classroom fan repairs", amount: 134000 },
+      { date: "2026-11-04", type: "OpEx", cat: "Electricity", desc: "K-Electric bill — October", amount: 118000 },
+      { date: "2026-11-22", type: "CapEx", cat: "Computers & IT", desc: "Computer lab upgrade (12 PCs)", amount: 380000 },
+      { date: "2026-12-02", type: "OpEx", cat: "Water", desc: "Water tanker and bottled water — December", amount: 14000 },
+      { date: "2026-12-03", type: "OpEx", cat: "Maintenance & Repairs", desc: "Classroom fan repairs", amount: 22000 },
     ],
     ptms: [["2026-10-31", "Term-start orientation for families", "All classes", "Completed"], ["2026-11-28", "Science lab follow-up — Grade 6-B", "Grade 6-B", "Completed"], ["2026-12-19", "Term 2 progress meetings", "All classes", "Upcoming"]],
   },
   "cmp-3": {
     code: "PEC", area: "Block 2, PECHS, Karachi", email: "pechs@beacons.edu", phone: "+92 21 3455 9100", opened: "2021",
     sections: 10, att: { present: 268, marked: 281, secUn: 1, weeks: [93.9, 92.7, 93.5, 94.1, 92.8, 93.2] },
-    novFees: [4390000, 4210000],
+    novFees: [442500, 424500],
     results: [["English", 80], ["Mathematics", 75], ["Science", 77], ["Urdu", 78]],
     tests: [["2026-11-18", "Class One-P", "Urdu", "Quiz", 77, 93, 58], ["2026-11-25", "Prep-P", "Mathematics", "Unit Test", 74, 90, 51], ["2026-12-01", "Class One-P", "English", "Quiz", 82, 98, 63]],
     upcoming: 2,
     expenses: [
-      { date: "2026-11-06", type: "OpEx", cat: "Electricity", desc: "K-Electric bill — October", amount: 455000 },
-      { date: "2026-11-20", type: "CapEx", cat: "Lab Equipment", desc: "Science lab microscopes (10)", amount: 420000 },
-      { date: "2026-12-02", type: "OpEx", cat: "Stationery", desc: "Stationery restock — December", amount: 86000 },
-      { date: "2026-12-04", type: "OpEx", cat: "Transport Fuel", desc: "School van fuel — December", amount: 152000 },
+      { date: "2026-11-06", type: "OpEx", cat: "Electricity", desc: "K-Electric bill — October", amount: 104000 },
+      { date: "2026-11-20", type: "CapEx", cat: "Lab Equipment", desc: "Science lab microscopes (10)", amount: 95000 },
+      { date: "2026-12-02", type: "OpEx", cat: "Stationery", desc: "Stationery restock — December", amount: 19000 },
+      { date: "2026-12-04", type: "OpEx", cat: "Transport Fuel", desc: "School van fuel — December", amount: 38000 },
     ],
     ptms: [["2026-10-30", "Term-start orientation for families", "All classes", "Completed"], ["2026-11-27", "Weekend revision review", "All classes", "Completed"], ["2026-12-19", "Term 2 progress meetings", "All classes", "Upcoming"]],
   },
@@ -132,7 +136,7 @@ export function wkStart(iso: string): string {
 export const CW = (today: string) => Array.from({ length: 6 }, (_, i) => wkStart(addDays(today, -7 * (5 - i))));
 
 export interface BuildCampusInput {
-  campus: { id: string; name: string; headName: string; studentsCount: number; features: Partial<Record<string, boolean>> };
+  campus: { id: string; name: string; city?: string; headName: string; studentsCount: number; features: Partial<Record<string, boolean>> };
   index: number;
   stats?: CampusFinanceSummary;
   staff: ExecutiveStaffMember[];
@@ -146,7 +150,8 @@ export function buildGpCampus({ campus, index, staff, override }: BuildCampusInp
     id: campus.id,
     code: seed?.code ?? derivedCode(campus.name, index),
     name: campus.name,
-    area: seed?.area ?? "",
+    // DB city wins so Campus Information edits survive a reload; the design seed is the fallback.
+    area: campus.city || seed?.area || "",
     head: admin?.name ?? campus.headName ?? "To be assigned",
     email: seed?.email ?? "",
     phone: seed?.phone ?? "",
@@ -228,6 +233,21 @@ export function campusScore(v: CampusView) {
   const standingCls = score >= 82 ? "st-Active" : score >= 70 ? "st-Grace" : "st-Locked";
   const barColor = score >= 82 ? "var(--emerald)" : score >= 70 ? "var(--amber)" : "var(--rose)";
   return { att, fee, acad, open, score, standing, standingLbl, standingCls, barColor };
+}
+
+/** Hover tooltip markup explaining how a campus's 0–100 performance score is calculated. */
+export function campusScoreTip(campusName: string, s: ReturnType<typeof campusScore>): string {
+  const attPts = Math.round(s.att * 0.35 * 10) / 10;
+  const feePts = Math.round(s.fee * 0.35 * 10) / 10;
+  const acadPts = Math.round(s.acad * 0.3 * 10) / 10;
+  const penPts = s.open * 2;
+  return tipHTML(`${campusName} · Score ${s.score}/100`, [
+    ["var(--blue)", "Attendance (35%)", `${s.att}% (+${attPts})`],
+    ["var(--emerald)", "Fee Collection (35%)", `${s.fee}% (+${feePts})`],
+    ["var(--navy)", "Academic Avg (30%)", `${s.acad}% (+${acadPts})`],
+    ["var(--rose)", "Open Issues (−2 ea)", s.open ? `${s.open} (−${penPts})` : "0 (0)"],
+    ["", "Standing", `${s.standingLbl} (82+ Well · 70+ Steady)`],
+  ]);
 }
 
 /** Design OPEX_CATS / CAPEX_CATS. */

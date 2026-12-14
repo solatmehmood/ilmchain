@@ -5,6 +5,8 @@ import {
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { sendEmailBatch } from "@/lib/services/notifyEmail";
 
 const ALLOWED_AUDIENCES = new Set(["Parents & Staff", "All Staff", "Parents Only", "All", "Parents", "Teachers", "Staff"]);
 
@@ -64,6 +66,8 @@ interface CreateNoticePayload {
   campus_id?: string | null;
   is_ptm?: boolean;
   event_date?: string | null;
+  /** Email the audience (default true). */
+  notify?: boolean;
 }
 
 export async function POST(request: Request) {
@@ -130,5 +134,50 @@ export async function POST(request: Request) {
     .single();
 
   if (error) return apiError(error.message, 500);
-  return apiOk({ notice: data }, 201);
+
+  // Email the audience (best effort). Without a provider key every send is recorded as "queued".
+  const emailEnabled = payload.notify !== false;
+  const wantsStaff =
+    emailEnabled &&
+    (audience === "Parents & Staff" || audience === "All Staff" || audience === "Staff" || audience === "Teachers" || audience === "All");
+  const wantsParents =
+    emailEnabled &&
+    (audience === "Parents & Staff" || audience === "Parents Only" || audience === "Parents" || audience === "All");
+  const admin = createSupabaseAdminClient();
+  const recipients: string[] = [];
+
+  if (wantsStaff) {
+    let q = admin
+      .from("profiles")
+      .select("email")
+      .eq("school_id", schoolId)
+      .eq("is_active", true)
+      .in("role", ["group", "admin", "accountant", "teacher"]);
+    if (targetCampusId) q = q.or(`campus_id.eq.${targetCampusId},campus_id.is.null`);
+    const { data: staffRows } = await q;
+    for (const r of staffRows ?? []) if (r.email) recipients.push(r.email);
+  }
+  if (wantsParents) {
+    let q = admin
+      .from("students")
+      .select("guardian_email")
+      .eq("school_id", schoolId)
+      .eq("is_active", true)
+      .not("guardian_email", "is", null);
+    if (targetCampusId) q = q.eq("campus_id", targetCampusId);
+    const { data: studentRows } = await q;
+    for (const r of studentRows ?? []) if (r.guardian_email) recipients.push(r.guardian_email);
+  }
+
+  const { data: schoolRow } = await admin.from("schools").select("name").eq("id", schoolId).single();
+  const delivery = await sendEmailBatch({
+    recipients,
+    eventType: "event_notice",
+    schoolId,
+    campusId: targetCampusId,
+    schoolName: schoolRow?.name ?? "Ilmchain School",
+    payload: { title, summary: summaryText, eventDate },
+  });
+
+  return apiOk({ notice: data, delivery }, 201);
 }

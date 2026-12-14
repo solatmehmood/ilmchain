@@ -19,7 +19,7 @@ import type {
 import { MOCK_SCHOOLS } from "@/lib/services/mockData";
 import {
   applySchoolBillingOverride,
-  DEMO_TODAY,
+  getAppToday,
   isSchoolForceLockedOut,
   isSchoolTrialExpired,
   type AuthSession,
@@ -162,7 +162,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!hydrated || !session || !activeSchool) return;
     if (session.user.role === "superadmin") return;
-    if (isSchoolTrialExpired(activeSchool, DEMO_TODAY)) {
+    const today = getAppToday();
+    if (isSchoolTrialExpired(activeSchool, today)) {
       const origin = session.loginOriginPath;
       setPendingRedirect(origin);
       persistSession(null);
@@ -173,7 +174,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       router.replace(origin);
       return;
     }
-    if (isSchoolForceLockedOut(activeSchool, DEMO_TODAY)) {
+    if (isSchoolForceLockedOut(activeSchool, today)) {
       const origin = session.loginOriginPath;
       setPendingRedirect(origin);
       persistSession(null);

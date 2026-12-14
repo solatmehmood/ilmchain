@@ -13,6 +13,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { NavItem } from "@/lib/config/navigation";
 import { ROLE_HOME_ROUTE, DEMO_TODAY } from "@/lib/services/authService";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Icon } from "@/components/design/Icon";
 import { BRAND_MARK_SVG, BRAND_NAME, avatarTone, dateChipLabel } from "@/lib/design/markup";
@@ -141,7 +142,10 @@ export function ShellFrame({
     if (session.user.role !== role) router.replace(ROLE_HOME_ROUTE[session.user.role]);
   }, [hydrated, pendingRedirect, router, session, role]);
 
-  useEffect(() => setToday(dateChipLabel(new Date(`${DEMO_TODAY}T00:00:00`))), []);
+  useEffect(
+    () => setToday(dateChipLabel(isSupabaseConfigured() ? new Date() : new Date(`${DEMO_TODAY}T00:00:00`))),
+    []
+  );
 
   // Close mobile sidebar + menus on navigation (design: set-role / nav close side-open).
   useEffect(() => {

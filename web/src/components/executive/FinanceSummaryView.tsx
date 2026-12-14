@@ -10,9 +10,9 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useExecutive, useGpCampuses } from "@/lib/services/executiveStore";
 import { Icon } from "@/components/design/Icon";
-import { Chart } from "@/components/design/kit";
+import { CalendarFilter, Chart } from "@/components/design/kit";
 import { SER, colChart, fdate, monthLabel, tipAttr, usd } from "@/lib/design/charts";
-import { DEMO_TODAY } from "@/lib/services/authService";
+import { getAppToday } from "@/lib/services/authService";
 import { cvRate } from "@/lib/services/executiveCampus";
 import { GpBadge, GpHead, GpStat, kTick } from "@/components/executive/gpKit";
 import { AddExpenseModal } from "@/components/executive/ExecutiveOverlays";
@@ -23,7 +23,7 @@ export function FinanceSummaryView() {
   const { ui, setUi } = useExecutive();
   const { C, V } = useGpCampuses();
   const [expOpen, setExpOpen] = useState(false);
-  const thisMon = DEMO_TODAY.slice(0, 7);
+  const thisMon = getAppToday().slice(0, 7);
   const fCamp = ui.gpFinCamp || "all", fType = ui.gpFinType || "all", fMon = ui.gpFinMon || thisMon;
   const monLbl = monthLabel(fMon);
   const monMult = fMon === thisMon ? 1 : fMon === "2026-11" ? 0.92 : 0.85;
@@ -71,7 +71,13 @@ export function FinanceSummaryView() {
           <span className="strong sm" style={{ color: "var(--navy)" }}>
             Filter Revenue &amp; Expenses:
           </span>
-          <input type="month" className="input" style={{ width: "auto", height: 34, fontWeight: 600 }} value={fMon} onChange={(e) => setUi({ gpFinMon: e.target.value })} aria-label="Select month" />
+          <CalendarFilter
+            type="month"
+            value={fMon}
+            onChange={(val) => setUi({ gpFinMon: val || thisMon })}
+            ariaLabel="Select month"
+            fontWeight={600}
+          />
           <select className="input" style={{ width: "auto", height: 34 }} value={fCamp} onChange={(e) => setUi({ gpFinCamp: e.target.value })} aria-label="Filter by campus">
             <option value="all">All Campuses</option>
             {C.map((c) => (
@@ -312,7 +318,7 @@ export function FinanceSummaryView() {
                   <div className="sm muted">{cn(1)} · Class One-B</div>
                 </td>
                 <td className="strong" style={{ color: "var(--red-tx)" }}>
-                  PKR 12,500
+                  PKR 3,000
                 </td>
                 <td>
                   <span className="pill st-Grace" style={{ height: 22, fontSize: 11 }}>
@@ -330,7 +336,7 @@ export function FinanceSummaryView() {
                   <div className="sm muted">{cn(2)} · Class One-C</div>
                 </td>
                 <td className="strong" style={{ color: "var(--red-tx)" }}>
-                  PKR 14,000
+                  PKR 1,500
                 </td>
                 <td>
                   <span className="pill st-Grace" style={{ height: 22, fontSize: 11 }}>

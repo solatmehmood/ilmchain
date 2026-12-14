@@ -38,6 +38,9 @@ Using Playwright against the running app:
 - **Zero-Tolerance Telemetry Audit:** Fail or flag every `console.error`, `pageerror`, `unhandledrejection`, unexpected `4xx`/`5xx` API/network call, and broken image/asset (`naturalWidth === 0`).
 - **Minor UI & Layout Details:** Check desktop and mobile viewports for horizontal overflow (`scrollWidth > clientWidth`), text clipping/overlap, broken tables/modals, copy/casing/formatting issues, and visual screenshot diffs where baselines exist.
 
+## Step 2b: Visual and Truth Checks (Mandatory)
+Read `.claude/skills/_shared/visual-and-truth-checks.md` in full and run all of it: `layout-audit.cjs` at five widths, screenshots opened one by one, `web/issues/` cases, toast truth table, new-tenant journey, and the after-fix gates.
+
 ## Step 3: Integrity & Report Format
 - Never weaken assertions, delete failing checks, silence console/network errors, or rely on arbitrary `waitForTimeout` sleeps to mask timing issues. Clean up synthetic test records afterward.
 - If a finding changes behaviour, decisions or QA method, update the matching doc in `docs/` as CLAUDE.md requires.
@@ -46,3 +49,4 @@ Using Playwright against the running app:
   2. **Core Flows & Change Verification** (`PASS` / `FAIL` / `PARTIAL` + evidence)
   3. **Additional Regressions Found (Side Effects)** (Severity, Where, Expected vs. Actual, Reproduction Steps—or `None observed across tested flows and telemetry`)
   4. **Passed Checks, Remaining Gaps & Next Steps**
+  5. **Visual and truth evidence** (REQUIRED, section 7 of `visual-and-truth-checks.md`): screens opened, issue cases, audit SUMMARY and findings, toast truth table, paths NOT RUN. A missing part makes the verdict `PARTIAL`.

@@ -8,9 +8,11 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/design/Icon";
+import { SearchSelect } from "@/components/design/SearchSelect";
 import { Badge, Tween } from "@/components/design/kit";
 import { fdate, monthLabel } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
+import { reminderSummary, sendFeeReminder } from "@/lib/services/feeReminder";
 import { AcHead, AdExportBtn, AdStat, DateWrap, Person, Segx, StatClick, fshort, money, pf, runExport, sgCSV, sgPDF, acClassRows } from "@/components/accountant/acKit";
 import { cBal, cTotal, FEE_K, feeSt, pad2, useAcUi, useAcView } from "@/components/accountant/acUi";
 import { dlCSV } from "@/components/admin/adKit";
@@ -174,20 +176,32 @@ export function ClassFeesView() {
   const rows = f.kids
     .map((s, i) => ({ s, c: f.ch[i], st: feeSt(f.ch[i]) }))
     .filter((r) => (ui.acSt === "all" || r.st === ui.acSt) && (!q || `${r.s.name} ${r.s.id} ${r.s.guardianName} ${r.c?.id || ""}`.toLowerCase().includes(q)));
-  const remind = (sid: string) => {
+  const sendReminderEmail = (s: { name: string; guardianEmail?: string }, c: typeof f.ch[number]) =>
+    c
+      ? sendFeeReminder(s.guardianEmail, "fee_voucher", { studentName: s.name, billingMonth: monthLabel(month), amountPKR: Math.round(cBal(c)), dueDate: c.dueDate, challanNo: c.id })
+      : Promise.resolve("none" as const);
+  const remind = async (sid: string) => {
     if (!guard()) return;
     const s = v.stu(sid);
     if (!s) return;
+    const c = f.ch[f.kids.findIndex((k) => k.id === sid)];
     v.markReminded(s.id);
-    acLog("remind", `Reminder sent to ${s.guardianName}`, `${s.name} · ${s.className} · WhatsApp and email`);
-    designToast(`Reminder sent to ${s.guardianName} by WhatsApp and email.`, "ok");
+    const status = await sendReminderEmail(s, c);
+    acLog("remind", `Reminder ${status === "sent" ? "emailed" : status === "queued" ? "queued" : status === "none" ? "not sent (no email)" : "failed"} · ${s.guardianName}`, `${s.name} · ${s.className} · ${monthLabel(month)}`);
+    const sum = reminderSummary([status]);
+    designToast(sum.text, sum.ok ? "ok" : "warn", `${s.guardianName} · ${s.name}`);
   };
-  const remindClass = () => {
+  const remindClass = async () => {
     if (!guard()) return;
-    const un = f.kids.filter((_, i) => f.ch[i] && cBal(f.ch[i]!) > 0);
-    un.forEach((s) => v.markReminded(s.id));
-    acLog("remind", `${un.length} payment reminders sent · ${acCls}`, `${monthLabel(month)} vouchers · WhatsApp and email to guardians`);
-    designToast(`${un.length} reminders sent`, "ok", `${acCls} · guardians with an unpaid ${monthLabel(month)} voucher were sent WhatsApp and email.`);
+    const un = f.kids
+      .map((s, i) => ({ s, c: f.ch[i] }))
+      .filter(({ c }) => c && cBal(c) > 0)
+      .slice(0, 25);
+    un.forEach(({ s }) => v.markReminded(s.id));
+    const statuses = await Promise.all(un.map(({ s, c }) => sendReminderEmail(s, c)));
+    const sum = reminderSummary(statuses);
+    acLog("remind", `${un.length} payment reminders processed · ${acCls}`, `${monthLabel(month)} vouchers · email delivery`);
+    designToast(sum.text, sum.ok ? "ok" : "warn", `${acCls} · ${monthLabel(month)} · ${un.length} unpaid voucher${un.length === 1 ? "" : "s"}`);
   };
   const genOne = (sid: string) => {
     if (!guard()) return;
@@ -210,13 +224,14 @@ export function ClassFeesView() {
             <button type="button" className="btn btn-sm" onClick={() => setUi({ acView: "directory" })}>
               ← All Classes
             </button>
-            <select className="input" style={{ width: "auto", minWidth: 190, height: 32, fontWeight: 600 }} value={acCls} onChange={(e) => setUi({ acCls: e.target.value, acSt: "all" })} aria-label="Switch class">
-              {allStats.map((x) => (
-                <option key={x.cls} value={x.cls}>
-                  {x.cls} ({Math.round(x.rate)}%)
-                </option>
-              ))}
-            </select>
+            <SearchSelect
+              compact
+              style={{ minWidth: 190, fontWeight: 600 }}
+              opts={allStats.map((x) => [x.cls, `${x.cls} (${Math.round(x.rate)}%)`] as [string, string])}
+              value={acCls}
+              onChange={(val) => setUi({ acCls: val, acSt: "all" })}
+              aria-label="Switch class"
+            />
             {monthPicker}
           </div>
           <h1>{acCls} · Fee Sheet</h1>

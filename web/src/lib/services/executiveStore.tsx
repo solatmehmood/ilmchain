@@ -10,18 +10,24 @@ import React, {
   useState,
 } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { DEMO_TODAY } from "@/lib/services/authService";
+import { getAppToday } from "@/lib/services/authService";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { designToast } from "@/lib/design/toasts";
 import {
+  apiCreateExpense,
   apiCreateNotice,
   apiCreateStaff,
   apiDeleteStaff,
+  apiFetchExpenses,
   apiFetchIssues,
   apiFetchNotices,
   apiFetchStaff,
+  apiPatchCampus,
   apiPatchIssue,
   apiPatchStaff,
+  type BulkDelivery,
+  type EmailDelivery,
+  type StaffOnboarding,
 } from "@/lib/services/executiveApi";
 import {
   buildGpCampus,
@@ -106,9 +112,9 @@ const INITIAL_CAMPUS_STATS: CampusFinanceSummary[] = [
     campusName: "Campus 2 — Clifton",
     headName: "Mr. Tariq Mahmood",
     studentsCount: 328,
-    billedPKR: 4920000,
-    collectedPKR: 4310000,
-    overduePKR: 610000,
+    billedPKR: 492000,
+    collectedPKR: 443000,
+    overduePKR: 49000,
     attendancePct: 91.8,
     onlineClassesCount: 22,
     testsCompleted: 15,
@@ -118,9 +124,9 @@ const INITIAL_CAMPUS_STATS: CampusFinanceSummary[] = [
     campusName: "Campus 3 — PECHS",
     headName: "Ms. Hina Qureshi",
     studentsCount: 295,
-    billedPKR: 4425000,
-    collectedPKR: 3980000,
-    overduePKR: 445000,
+    billedPKR: 442500,
+    collectedPKR: 402000,
+    overduePKR: 40500,
     attendancePct: 93.2,
     onlineClassesCount: 18,
     testsCompleted: 14,
@@ -369,16 +375,20 @@ interface ExecutiveContextValue {
   setUi: (patch: Partial<ExecutiveUi>) => void;
   setSessionName: (name: string) => void;
   markNotifsRead: (ids: string[]) => void;
+  /** Credentials for the staff member that was just created (shown once, then cleared). */
+  lastStaffOnboarding: (StaffOnboarding & { staffName: string; campusName: string }) | null;
+  clearStaffOnboarding: () => void;
   addStaffMember: (member: Omit<ExecutiveStaffMember, "id" | "school_id">) => void;
   updateStaffMember: (id: string, patch: Partial<Omit<ExecutiveStaffMember, "id" | "school_id">>) => void;
   /** Removes a staff member; returns what Undo needs to restore it. */
   deleteStaffMember: (id: string) => { member: ExecutiveStaffMember; index: number } | null;
   restoreStaffMember: (member: ExecutiveStaffMember, index: number) => void;
-  addNotice: (notice: Omit<ExecutiveNotice, "id" | "school_id">) => void;
+  /** Resolves with the email delivery summary in Supabase mode; null in mock mode. */
+  addNotice: (notice: Omit<ExecutiveNotice, "id" | "school_id">, emailNotify?: boolean) => Promise<BulkDelivery | null>;
   updateIssue: (
     id: string,
-    patch: { status: IssueStatus; response: string }
-  ) => void;
+    patch: { status: IssueStatus; response: string; notify?: boolean }
+  ) => Promise<EmailDelivery | null>;
   updateCampusInfo: (campusId: string, patch: Partial<GpCampus>) => void;
   addExpense: (row: Omit<AddedExpense, "id">) => void;
 }
@@ -398,6 +408,8 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
   const [notices, setNotices] = useState<ExecutiveNotice[]>(INITIAL_NOTICES);
   const [issues, setIssues] = useState<ExecutiveIssue[]>(INITIAL_ISSUES);
   const [addedExpenses, setAddedExpenses] = useState<AddedExpense[]>([]);
+  const [staffOnboarding, setStaffOnboarding] =
+    useState<(StaffOnboarding & { staffName: string; campusName: string }) | null>(null);
   const [campusOverrides, setCampusOverrides] = useState<Record<string, Partial<GpCampus>>>({});
   const [sessionName, setSessionName] = useState("2026–27");
   const [ui, setUiState] = useState<ExecutiveUi>(INITIAL_UI);
@@ -416,11 +428,17 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
   const syncFromDb = useCallback(async () => {
     const cname = (id: string) => campusesRef.current.find((c) => c.id === id)?.name ?? "";
     try {
-      const [st, no, is] = await Promise.all([apiFetchStaff(cname), apiFetchNotices(cname), apiFetchIssues(cname)]);
+      const [st, no, is, ex] = await Promise.all([
+        apiFetchStaff(cname),
+        apiFetchNotices(cname),
+        apiFetchIssues(cname),
+        apiFetchExpenses(),
+      ]);
       staffRef.current = st;
       setStaff(st);
       setNotices(no);
       setIssues(is);
+      setAddedExpenses(ex.map((e) => ({ id: e.id, campus_id: e.campus_id, date: e.date, type: e.type, cat: e.cat, desc: e.desc, amount: e.amount, by: "" })));
     } catch (err) {
       designToast(err instanceof Error ? err.message : "Could not load data from the server.", "error");
     }
@@ -492,7 +510,12 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
   const addStaffMember = useCallback(
     (member: Omit<ExecutiveStaffMember, "id" | "school_id">) => {
       writeStaff([{ ...member, id: `stf-${Date.now()}`, school_id: "sch-1" }, ...staffRef.current]);
-      writeThrough(() => apiCreateStaff(member), true);
+      writeThrough(async () => {
+        const onboarding = await apiCreateStaff(member);
+        if (onboarding) {
+          setStaffOnboarding({ ...onboarding, staffName: member.name, campusName: member.campusName });
+        }
+      }, true);
     },
     [writeStaff, writeThrough]
   );
@@ -529,7 +552,7 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
   );
 
   const addNotice = useCallback(
-    (notice: Omit<ExecutiveNotice, "id" | "school_id">) => {
+    async (notice: Omit<ExecutiveNotice, "id" | "school_id">, emailNotify = true): Promise<BulkDelivery | null> => {
       setNotices((prev) => {
         const next: ExecutiveNotice[] = [
           { ...notice, id: `not-${Date.now()}`, school_id: "sch-1" },
@@ -538,16 +561,29 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
         if (!backend) persist(EX_NOTICES_KEY, next);
         return next;
       });
-      writeThrough(
-        () => apiCreateNotice(notice, (name) => campusesRef.current.find((c) => c.name === name)?.id ?? null),
-        true
-      );
+      if (!backend) return null;
+      try {
+        const delivery = await apiCreateNotice(
+          notice,
+          (name) => campusesRef.current.find((c) => c.name === name)?.id ?? null,
+          emailNotify
+        );
+        await syncFromDb();
+        return delivery;
+      } catch (err) {
+        designToast(err instanceof Error ? err.message : "Could not publish the announcement.", "error");
+        await syncFromDb();
+        return null;
+      }
     },
-    [backend, writeThrough]
+    [backend, syncFromDb]
   );
 
   const updateIssue = useCallback(
-    (id: string, patch: { status: IssueStatus; response: string }) => {
+    async (
+      id: string,
+      patch: { status: IssueStatus; response: string; notify?: boolean }
+    ): Promise<EmailDelivery | null> => {
       setIssues((prev) => {
         const next = prev.map((item) =>
           item.id === id ? { ...item, ...patch } : item
@@ -555,26 +591,59 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
         if (!backend) persist(EX_ISSUES_KEY, next);
         return next;
       });
-      writeThrough(() => apiPatchIssue(id, patch));
+      if (!backend) return null;
+      try {
+        const delivery = await apiPatchIssue(id, patch);
+        await syncFromDb();
+        return delivery;
+      } catch (err) {
+        designToast(err instanceof Error ? err.message : "Could not save the response.", "error");
+        await syncFromDb();
+        return null;
+      }
+    },
+    [backend, syncFromDb]
+  );
+
+  const updateCampusInfo = useCallback(
+    (campusId: string, patch: Partial<GpCampus>) => {
+      setCampusOverrides((prev) => {
+        const next = { ...prev, [campusId]: { ...prev[campusId], ...patch } };
+        persist(EX_CAMPUS_KEY, next);
+        return next;
+      });
+      // Only the columns the schema has: name, city (area) and head. Email/phone/status stay as local overrides.
+      const dbPatch: { name?: string; city?: string; head_name?: string } = {};
+      if (patch.name !== undefined) dbPatch.name = patch.name;
+      if (patch.area !== undefined) dbPatch.city = patch.area;
+      if (patch.head !== undefined) dbPatch.head_name = patch.head;
+      if (Object.keys(dbPatch).length > 0) writeThrough(() => apiPatchCampus(campusId, dbPatch));
+    },
+    [writeThrough]
+  );
+
+  const addExpense = useCallback(
+    (row: Omit<AddedExpense, "id">) => {
+      setAddedExpenses((prev) => {
+        const next = [{ ...row, id: `EXP-${Date.now() % 10000}` }, ...prev];
+        if (!backend) persist(EX_EXPENSES_KEY, next);
+        return next;
+      });
+      writeThrough(
+        () =>
+          apiCreateExpense({
+            campus_id: row.campus_id,
+            date: row.date,
+            type: row.type,
+            cat: row.cat,
+            desc: row.desc,
+            amount: row.amount,
+          }),
+        true
+      );
     },
     [backend, writeThrough]
   );
-
-  const updateCampusInfo = useCallback((campusId: string, patch: Partial<GpCampus>) => {
-    setCampusOverrides((prev) => {
-      const next = { ...prev, [campusId]: { ...prev[campusId], ...patch } };
-      persist(EX_CAMPUS_KEY, next);
-      return next;
-    });
-  }, []);
-
-  const addExpense = useCallback((row: Omit<AddedExpense, "id">) => {
-    setAddedExpenses((prev) => {
-      const next = [{ ...row, id: `EXP-${Date.now() % 10000}` }, ...prev];
-      persist(EX_EXPENSES_KEY, next);
-      return next;
-    });
-  }, []);
 
   const value = useMemo<ExecutiveContextValue>(
     () => ({
@@ -590,6 +659,8 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
       setUi,
       setSessionName,
       markNotifsRead,
+      lastStaffOnboarding: staffOnboarding,
+      clearStaffOnboarding: () => setStaffOnboarding(null),
       addStaffMember,
       updateStaffMember,
       deleteStaffMember,
@@ -599,7 +670,7 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
       updateCampusInfo,
       addExpense,
     }),
-    [staff, notices, issues, addedExpenses, campusOverrides, sessionName, ui, readNotifs, setUi, markNotifsRead,
+    [staff, notices, issues, addedExpenses, campusOverrides, sessionName, ui, readNotifs, setUi, markNotifsRead, staffOnboarding,
       addStaffMember, updateStaffMember, deleteStaffMember, restoreStaffMember, addNotice, updateIssue, updateCampusInfo, addExpense]
   );
 
@@ -636,7 +707,7 @@ export function useGpCampuses(): {
       buildGpCampus({ campus, index, staff, override: campusOverrides[campus.id] })
     );
     const V = C.map((c) =>
-      campusView(c, DEMO_TODAY, campusStats.find((s) => s.campus_id === c.id), staff, issues, addedExpenses)
+      campusView(c, getAppToday(), campusStats.find((s) => s.campus_id === c.id), staff, issues, addedExpenses)
     );
     const feats = (activeSchool?.features ?? {}) as Record<string, boolean>;
     const sfeat = (k: string) => !!feats[k];

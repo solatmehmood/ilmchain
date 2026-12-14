@@ -10,11 +10,18 @@ import React from "react";
 import { SCHOOL_TICKER_EVENTS } from "@/lib/config/navigation";
 import { Icon } from "@/components/design/Icon";
 import { DEMO_TODAY } from "@/lib/services/authService";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { addDays, fdate } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
 import type { School } from "@/lib/types/domain";
 
-export function schoolTicker(paused: boolean, onToggle: () => void): React.ReactNode {
+export function schoolTicker(
+  paused: boolean,
+  onToggle: () => void,
+  school?: School | null
+): React.ReactNode {
+  // Never leak hardcoded Beaconwood demo calendar events to other tenants in live Supabase mode.
+  if (isSupabaseConfigured() && school?.slug !== "beacons") return undefined;
   const items = SCHOOL_TICKER_EVENTS;
   if (!items.length) return undefined;
   const one = (hidden: boolean) => (
@@ -83,12 +90,17 @@ export function schoolBanner(school: School | null | undefined, defaultGraceDays
         </button>
       </div>
     );
-  if (st === "Grace")
+  if (st === "Grace") {
+    const live = isSupabaseConfigured();
+    const refDate = live ? new Date().toISOString().slice(0, 10) : DEMO_TODAY;
+    const monthLabel = live
+      ? new Date().toLocaleString("en-US", { month: "long" })
+      : "December";
     return (
       <div className="banner grace">
         <Icon name="clock" size={18} />
         <div className="b-txt">
-          <b>Grace period.</b> The December subscription invoice is overdue. Full access continues until {fdate(addDays(DEMO_TODAY, graceDays))}, after which the account becomes read-only.
+          <b>Grace period.</b> The {monthLabel} subscription invoice is overdue. Full access continues until {fdate(addDays(refDate, graceDays))}, after which the account becomes read-only.
         </div>
         <button className="btn btn-sm" onClick={openBilling}>
           <Icon name="card" size={14} />
@@ -96,5 +108,6 @@ export function schoolBanner(school: School | null | undefined, defaultGraceDays
         </button>
       </div>
     );
+  }
   return undefined;
 }

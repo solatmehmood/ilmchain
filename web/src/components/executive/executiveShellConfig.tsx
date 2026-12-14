@@ -11,7 +11,7 @@ import React, { useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ROLE_NAV_ITEMS, type NavItem } from "@/lib/config/navigation";
 import { schoolBanner, schoolTicker } from "@/components/design/schoolChrome";
-import { DEMO_TODAY } from "@/lib/services/authService";
+import { getAppToday } from "@/lib/services/authService";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useSuperAdmin } from "@/lib/services/superAdminStore";
 import { useExecutive, useGpCampuses } from "@/lib/services/executiveStore";
@@ -75,7 +75,7 @@ export function useExecutiveShell(): Omit<ShellFrameProps, "children"> {
       if (o && sfeat("complaints"))
         L.push({ icon: "inbox", tone: "t-red", title: `${c.name} · ${o} open complaint${o > 1 ? "s" : ""}`, detail: "Awaiting a first response from the campus", onGo: go });
       if (v.att.secUn && sfeat("attendance"))
-        L.push({ icon: "check", tone: "t-amber", title: `${c.name} · ${v.att.secUn} section${v.att.secUn > 1 ? "s" : ""} not marked`, detail: `Attendance for ${fdate(DEMO_TODAY)}`, onGo: go });
+        L.push({ icon: "check", tone: "t-amber", title: `${c.name} · ${v.att.secUn} section${v.att.secUn > 1 ? "s" : ""} not marked`, detail: `Attendance for ${fdate(getAppToday())}`, onGo: go });
     });
     return L.slice(0, 6).map((n, i) => {
       const id = `group-${i}-${n.title.slice(0, 18)}`;
@@ -84,7 +84,7 @@ export function useExecutiveShell(): Omit<ShellFrameProps, "children"> {
   }, [C, V, sfeat, readNotifs, router, setUi]);
 
   // Design renderTicker(): school calendar strip (shared with every school role).
-  const ticker = schoolTicker(!!ui.tkPaused, () => setUi({ tkPaused: !ui.tkPaused }));
+  const ticker = schoolTicker(!!ui.tkPaused, () => setUi({ tkPaused: !ui.tkPaused }), activeSchool);
 
   // Design banner(): Grace / Locked tenant status (shared with every school role).
   const st = activeSchool?.status;

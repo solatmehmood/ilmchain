@@ -12,7 +12,7 @@ import { useRouter } from "next/navigation";
 import type { BillingState, Campus, EnabledRoles, FeatureKey, LockoutMode, PlanTier, School } from "@/lib/types/domain";
 import { FEATURE_CATALOG, useSuperAdmin } from "@/lib/services/superAdminStore";
 import { MOCK_SCHOOLS } from "@/lib/services/mockData";
-import { DEMO_TODAY } from "@/lib/services/authService";
+import { getAppToday } from "@/lib/services/authService";
 import { useToast } from "@/components/ui/ToastProvider";
 import { downloadCSV } from "@/lib/utils/format";
 import { compressImageFile } from "@/lib/utils/imageCompression";
@@ -24,7 +24,7 @@ import { MOD_AFF, MOD_IC, affRoles } from "@/components/design/modIcons";
 import { DEMO_CREST_SVG, avatarTone, initials } from "@/lib/design/markup";
 import { addDays, daysBetween, fdate, monthLabel, usd } from "@/lib/design/charts";
 
-const TODAY = DEMO_TODAY;
+const TODAY = getAppToday();
 const DEMO_ID = MOCK_SCHOOLS[0]?.id;
 const TOTAL_MODS = FEATURE_CATALOG.length;
 const STATUS_LABEL: Record<BillingState, string> = {
