@@ -46,6 +46,12 @@ export const initials = (n: string) =>
 export const crestSVG = (size = 36) =>
   DEMO_CREST_SVG.replace('width="32" height="35"', `width="${size}" height="${Math.round(size * 1.1)}"`);
 
+/** The school's uploaded logo, else the default crest. */
+export const schoolLogoHTML = (size: number, logoUrl?: string) =>
+  logoUrl
+    ? `<img src="${logoUrl.replace(/"/g, "&quot;")}" alt="School logo" style="width:${size}px;height:${size}px;object-fit:contain;border-radius:8px;display:block">`
+    : crestSVG(size).replace("Beaconwood Academy crest", "School crest");
+
 /** Design account-settings accent presets (hex kept here: no raw hex in src/components). */
 export const ACCENT_PRESETS: Array<[string, string]> = [
   ["#162B4D", "Classic Navy"],

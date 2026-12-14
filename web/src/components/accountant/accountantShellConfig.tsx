@@ -16,7 +16,7 @@ import { Icon } from "@/components/design/Icon";
 import { QuickSearchBox, type QuickSearchItem } from "@/components/design/QuickSearch";
 import type { ShellBellItem, ShellFrameProps } from "@/components/design/ShellFrame";
 import { schoolBanner, schoolTicker } from "@/components/design/schoolChrome";
-import { crestSVG, initials } from "@/lib/design/markup";
+import { schoolLogoHTML, initials } from "@/lib/design/markup";
 import { designToast } from "@/lib/design/toasts";
 import { pf } from "@/components/executive/gpKit";
 import { cStatus, isOverdue, useAcUi, useAcView } from "@/components/accountant/acUi";
@@ -123,7 +123,7 @@ export function useAccountantShell(): Omit<ShellFrameProps, "children"> {
     },
     tenant: (
       <div className="side-tenant">
-        <span className="crest-logo" dangerouslySetInnerHTML={{ __html: crestSVG(34) }} />
+        <span className="crest-logo" dangerouslySetInnerHTML={{ __html: schoolLogoHTML(34, activeSchool?.logoUrl) }} />
         <div className="st-txt">
           <b>{v.school}</b>
           <span>

@@ -17,7 +17,7 @@ import { Icon } from "@/components/design/Icon";
 import { QuickSearchBox, type QuickSearchItem } from "@/components/design/QuickSearch";
 import type { ShellBellItem, ShellFrameProps } from "@/components/design/ShellFrame";
 import { schoolBanner, schoolTicker } from "@/components/design/schoolChrome";
-import { crestSVG, initials } from "@/lib/design/markup";
+import { schoolLogoHTML, initials } from "@/lib/design/markup";
 import { designToast } from "@/lib/design/toasts";
 import { addDays, fdate } from "@/lib/design/charts";
 import { useTcUi, useTcView } from "@/components/teacher/tcUi";
@@ -125,7 +125,7 @@ export function useTeacherShell(): Omit<ShellFrameProps, "children"> {
     },
     tenant: (
       <div className="side-tenant">
-        <span className="crest-logo" dangerouslySetInnerHTML={{ __html: crestSVG(34) }} />
+        <span className="crest-logo" dangerouslySetInnerHTML={{ __html: schoolLogoHTML(34, activeSchool?.logoUrl) }} />
         <div className="st-txt">
           <b>{v.school}</b>
           <span>

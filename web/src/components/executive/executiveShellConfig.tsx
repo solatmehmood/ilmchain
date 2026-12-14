@@ -18,7 +18,7 @@ import { useExecutive, useGpCampuses } from "@/lib/services/executiveStore";
 import { Icon } from "@/components/design/Icon";
 import { QuickSearchBox, type QuickSearchItem } from "@/components/design/QuickSearch";
 import type { ShellBellItem, ShellFrameProps } from "@/components/design/ShellFrame";
-import { crestSVG, initials } from "@/lib/design/markup";
+import { schoolLogoHTML, initials } from "@/lib/design/markup";
 import { fdate } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
 import { StaffFormDrawer, useGuard } from "@/components/executive/ExecutiveOverlays";
@@ -150,7 +150,7 @@ export function useExecutiveShell(): Omit<ShellFrameProps, "children"> {
     },
     tenant: (
       <div className="side-tenant">
-        <span className="crest-logo" dangerouslySetInnerHTML={{ __html: crestSVG(34) }} />
+        <span className="crest-logo" dangerouslySetInnerHTML={{ __html: schoolLogoHTML(34, activeSchool?.logoUrl) }} />
         <div className="st-txt">
           <b>{activeSchool?.name}</b>
           <span>

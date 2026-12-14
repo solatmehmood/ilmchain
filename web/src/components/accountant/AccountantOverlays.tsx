@@ -8,12 +8,13 @@
  * Writes go through the accountant store (lib/services/accountantStore.tsx).
  */
 
+import { useAuth } from "@/components/auth/AuthProvider";
 import React, { useEffect, useState } from "react";
 import { DesignDrawer, DesignModal, Field, FormError } from "@/components/design/kit";
 import { Icon } from "@/components/design/Icon";
 import { designToast } from "@/lib/design/toasts";
 import { fdate, minTodayIso, monthLabel } from "@/lib/design/charts";
-import { crestSVG } from "@/lib/design/markup";
+import { schoolLogoHTML } from "@/lib/design/markup";
 import { SCHOOL_BANK, VC_INST_BOX, VC_INST_HEAD } from "@/lib/design/acMarkup";
 import { CAMPUS_SEEDS } from "@/lib/services/executiveCampus";
 import { CancelBtn, FI, FSeg, Sel } from "@/components/admin/AdminOverlays";
@@ -255,6 +256,7 @@ function ReceiptModal({ id, open, onClose }: OP & { id: string }) {
 
 /** Printable fee receipt (receiptHTML): shared by the accountant and parent portals. */
 export function ReceiptDoc({ v, p }: { v: FeeDocCtx; p: FeePayment }) {
+  const { activeSchool } = useAuth();
   const c = v.challan(p.challan_id), s = v.stu(p.student_id);
   if (!c || !s) return null;
   const ps = v.paymentsFor(c.id), idx = ps.findIndex((x) => x.id === p.id);
@@ -267,7 +269,7 @@ export function ReceiptDoc({ v, p }: { v: FeeDocCtx; p: FeePayment }) {
             <div
               className="row"
               style={{ gap: 10 }}
-              dangerouslySetInnerHTML={{ __html: `${crestSVG(42)}<div><h4>${esc(v.school)}</h4><div class="sm muted">${esc(`${seed?.area ?? v.campusName} · ${seed?.phone ?? ""}`)}</div></div>` }}
+              dangerouslySetInnerHTML={{ __html: `${schoolLogoHTML(42, activeSchool?.logoUrl)}<div><h4>${esc(v.school)}</h4><div class="sm muted">${esc(`${seed?.area ?? v.campusName} · ${seed?.phone ?? ""}`)}</div></div>` }}
             />
           </div>
           <div style={{ textAlign: "right" }}>
@@ -367,6 +369,7 @@ export function ReceiptDoc({ v, p }: { v: FeeDocCtx; p: FeePayment }) {
 
 /* ---------- fee voucher, 3 copies (voucherHTML) ---------- */
 export function VoucherDoc({ v, c }: { v: FeeDocCtx; c: FeeChallan }) {
+  const { activeSchool } = useAuth();
   const s = v.stu(c.student_id);
   if (!s) return null;
   const st = feeSt(c);
@@ -376,7 +379,7 @@ export function VoucherDoc({ v, c }: { v: FeeDocCtx; c: FeeChallan }) {
   const copy = (lbl: string) => (
     <div className="vc" key={lbl}>
       <div className="vc-h">
-        <span className="vc-logo" dangerouslySetInnerHTML={{ __html: crestSVG(30) }} />
+        <span className="vc-logo" dangerouslySetInnerHTML={{ __html: schoolLogoHTML(30, activeSchool?.logoUrl) }} />
         <div>
           <b>{v.school}</b>
           <span>{SCHOOL_BANK.bank}</span>
@@ -969,6 +972,7 @@ function PrintClass({ open, onClose }: OP) {
 const PAYROLL_METHODS: PayrollPaymentMethod[] = ["Bank Transfer", "Cash", "Cheque"];
 
 function PayslipDoc({ v, p }: { v: AcView; p: PayrollSlip }) {
+  const { activeSchool } = useAuth();
   const s = v.getStaff(p.staff_id);
   const cfg = v.getStaffSalary(p.staff_id);
   if (!s) return null;
@@ -984,7 +988,7 @@ function PayslipDoc({ v, p }: { v: AcView; p: PayrollSlip }) {
             className="row"
             style={{ gap: 10 }}
             dangerouslySetInnerHTML={{
-              __html: `${crestSVG(42)}<div><h4>${esc(v.school)}</h4><div class="sm muted">${esc(`${seed?.area ?? v.campusName} · ${seed?.phone ?? ""}`)}</div></div>`,
+              __html: `${schoolLogoHTML(42, activeSchool?.logoUrl)}<div><h4>${esc(v.school)}</h4><div class="sm muted">${esc(`${seed?.area ?? v.campusName} · ${seed?.phone ?? ""}`)}</div></div>`,
             }}
           />
         </div>
