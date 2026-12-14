@@ -1,6 +1,7 @@
 .env*
 .next*
 node_modules
-issues
-*.png
+# leading slash = web/ root only; a bare "issues" also dropped src/app/api/executive/issues
+/issues
+/*.png
 tsconfig.tsbuildinfo

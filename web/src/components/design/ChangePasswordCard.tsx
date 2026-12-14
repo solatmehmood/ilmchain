@@ -12,6 +12,22 @@ export function ChangePasswordCard({ forced, homeHref, standalone }: { forced: b
   const [next, setNext] = useState("");
   const [conf, setConf] = useState("");
   const [busy, setBusy] = useState(false);
+  const [shown, setShown] = useState<Record<string, boolean>>({});
+
+  const pwInput = (id: string, label: string, value: string, set: (v: string) => void) => (
+    <div style={{ position: "relative" }}>
+      <input className="sg-input" id={id} type={shown[id] ? "text" : "password"} value={value} onChange={(e) => set(e.target.value)} style={{ paddingRight: 40 }} />
+      <button
+        type="button"
+        aria-label={`${shown[id] ? "Hide" : "Show"} ${label}`}
+        aria-pressed={!!shown[id]}
+        onClick={() => setShown((s) => ({ ...s, [id]: !s[id] }))}
+        style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", display: "grid", placeItems: "center", background: "none", border: 0, padding: 4, cursor: "pointer", color: shown[id] ? "var(--blue)" : "inherit", opacity: shown[id] ? 1 : 0.55 }}
+      >
+        <Icon name="eye" size={16} />
+      </button>
+    </div>
+  );
 
   const savePw = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,16 +77,16 @@ export function ChangePasswordCard({ forced, homeHref, standalone }: { forced: b
       <form className="card-body" onSubmit={savePw} noValidate>
         <div className="sg-field">
           <label htmlFor="sg-pw-cur">Current Password</label>
-          <input className="sg-input" id="sg-pw-cur" type="password" value={cur} onChange={(e) => setCur(e.target.value)} />
+          {pwInput("sg-pw-cur", "current password", cur, setCur)}
         </div>
         <div className="sg-grid-2" style={{ marginBottom: 18 }}>
           <div className="sg-field" style={{ margin: 0 }}>
             <label htmlFor="sg-pw-new">New Password</label>
-            <input className="sg-input" id="sg-pw-new" type="password" value={next} onChange={(e) => setNext(e.target.value)} />
+            {pwInput("sg-pw-new", "new password", next, setNext)}
           </div>
           <div className="sg-field" style={{ margin: 0 }}>
             <label htmlFor="sg-pw-conf">Confirm New Password</label>
-            <input className="sg-input" id="sg-pw-conf" type="password" value={conf} onChange={(e) => setConf(e.target.value)} />
+            {pwInput("sg-pw-conf", "confirm password", conf, setConf)}
           </div>
         </div>
         <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
