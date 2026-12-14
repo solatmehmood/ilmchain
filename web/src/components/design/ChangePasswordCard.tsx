@@ -62,7 +62,7 @@ export function ChangePasswordCard({ forced, homeHref, standalone }: { forced: b
   };
 
   return (
-    <div className={standalone ? "card mt" : "card"} style={standalone ? { maxWidth: 640 } : undefined}>
+    <div className={standalone ? "card mt" : "card"} style={{ maxWidth: 480 }}>
       <div className="card-head">
         <div>
           <h3>
