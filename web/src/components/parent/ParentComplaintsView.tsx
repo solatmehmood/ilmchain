@@ -22,13 +22,13 @@ export function ParentComplaintsView() {
       <PcHead
         v={v}
         title="Complaints And Feedback"
-        sub="Send a message or concern to the school and read replies."
+        sub="Submit a complaint or feedback to the school and read replies."
         actions={
           <>
             <PcExport v={v} k="mycf" />
             <button type="button" className="btn btn-primary" onClick={() => open({ kind: "add-cf" })}>
               <Icon name="plus" size={14} />
-              Send Message
+              Submit Complaint / Feedback
             </button>
           </>
         }

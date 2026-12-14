@@ -37,7 +37,7 @@ const cleanup = () => fetch(`${U}/rest/v1/issues?subject=eq.${encodeURIComponent
   t = await body('/parent/report-card'); rec('report card from DB', t.includes('General Science') && t.includes('92'));
   t = await body('/parent/complaints'); rec('own complaints only', t.includes('Gate 2') && !t.includes('Reading Corner'));
 
-  await p.click('.page-head button:has-text("Send Message")'); await p.waitForSelector('#fb-form');
+  await p.click('.page-head button:has-text("Submit Complaint / Feedback")'); await p.waitForSelector('#fb-form');
   await p.fill('#fb-form input[name=subject]', SUBJ); await p.fill('#fb-form textarea', 'Synthetic row, safe to delete.');
   await p.click('button[form=fb-form]'); await sleep(3500);
   const row = (await rest('issues?select=type,status,reporter_role,campus_id,reporter:profiles!reporter_id(email)&subject=eq.' + encodeURIComponent(SUBJ)))[0];

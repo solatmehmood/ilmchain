@@ -40,7 +40,8 @@ Display derivations (app data never changed): diary type Homework / no due / by 
 - Reads: `GET /api/parent/children` (once per child: attendance, diary, online + teacher name, exam marks, challans, tests, receipts) and `GET /api/parent/feedback`. Write: `POST /api/parent/feedback` (re-sync after save or failure).
 - Ids: child = admission no, challan = challan no, receipt = receipt no, complaint = `CF-<1000 + age rank>` (the DB id is a uuid).
 - Not persisted: complaint category and child (no columns), per-student test scores (no table; completed tests show no score), PTMs (none), online join logs.
-- Seed: `seed-demo-data.mjs`, then `seed-parent-data.mjs`. Check: `qa-knowledge/supabase-parent-check.cjs` 12/12.
+- Seed: `seed-demo-data.mjs`, then `seed-parent-data.mjs`.
+- QA suites: `qa-knowledge/supabase-parent-check.cjs` (DB E2E), `qa-knowledge/supabase-parent-security-check.cjs` (API contract, RBAC, child/family isolation, reporter isolation, lockout), `qa-knowledge/parent-ui-flow-check.cjs` (UI, routes, redirects, alignment, flows), `design-qa/smoke-parent.cjs`.
 
 ## Shell — buttons → behaviour
 - **Bell**: items from the design parent branch ("PKR … fee due" → `/parent/fees`; diary/notice items → `/parent/diary`); item click → its page; **Mark All Read** → toast "All notifications marked as read" and clears the dot.
@@ -54,7 +55,7 @@ Display derivations (app data never changed): diary type Homework / no due / by 
 - **Online**: stats (Attended / Missed / Upcoming → status filter); Segx All / Upcoming / Past; subject select; live card + Join links; row → oc-view drawer.
 - **Tests**: stats → tab; tabs Upcoming Tests / Test Results (results gated by `testreports`); subject select; row → ts-view drawer.
 - **Report card**: Download PDF (toast) · Print (`printEl(#report-doc)`); 4 stat buttons (`p-rep-kpi` filter; Class Position → `/parent/tests` results tab); term seg First Term / Mid-Term.
-- **Complaints**: Export (my-submissions.csv) · Send Message → `add-cf`; stats toggle the status filter; Segx All / Open / In Review / Resolved; row → fb-view drawer.
+- **Complaints**: Export (my-submissions.csv) · Submit Complaint / Feedback → `add-cf`; stats toggle the status filter; Segx All / Open / In Review / Resolved; row → fb-view drawer.
 - **PTM**: stats / Segx All / Upcoming / Past; child select (2+ children); row → ptm-view drawer; online upcoming meeting shows Join.
 - **Guides** (`SuperAdminGuidesView` viewer `parent`): search; card → player; "Open <page>" → that parent page.
 - **Settings**: shared `ExecutiveAccountView` (Personal Profile only).
