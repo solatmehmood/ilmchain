@@ -4,6 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "NODE_ENV=development next dev --port 3010",
+    "dev:local": "set -a; . ./.env.localdb.local; set +a; NODE_ENV=development NEXT_DIST_DIR=.next-test NEXT_PUBLIC_BACKEND=supabase NEXT_PUBLIC_APP_URL=http://localhost:3011 next dev --port 3011",
+    "db:start": "cd .. && npx --yes supabase@latest start -x studio,logflare,vector,imgproxy,edge-runtime,realtime,supavisor,postgres-meta",
+    "db:stop": "cd .. && npx --yes supabase@latest stop",
+    "deploy:staging": "url=$(npx --yes vercel@latest deploy --yes | grep -oE 'https://ilmchain-[a-z0-9]+-ilm-chain[.]vercel[.]app' | head -1) && npx --yes vercel@latest alias set $url ilmchain-staging.vercel.app",
+    "deploy:prod": "npx --yes vercel@latest deploy --prod --yes",
     "build": "next build",
     "start": "next start --port 3010",
     "lint": "next lint",

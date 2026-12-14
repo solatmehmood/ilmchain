@@ -3,6 +3,13 @@
 Goal: every push to `main` on GitHub deploys `web/` to Vercel production; other branches get preview URLs.
 Status (2026-12-14): without `NEXT_PUBLIC_BACKEND=supabase` a deploy is the mock demo app with demo logins. With it, the app uses Supabase (gaps: `progress/backend.md`). Demo passwords are in the repo and client bundle, so production needs its own Supabase project with no demo users. Vercel project: `ilmchain-app` (team `ilm-chain`), production URL `https://ilmchain-app.vercel.app`; `marketing` is a separate project.
 
+## Release flow (user, 2026-12-15): local, then staging, then production
+Run from `web/`. Each step only after the owner confirms.
+1. Local: `npm run db:start` (Supabase in Docker: migrations + `prod-seed.sql`), then `npm run dev:local` (http://localhost:3011, keys in `web/.env.localdb.local`; data survives `npm run db:stop`).
+2. Staging: `npm run deploy:staging` (https://ilmchain-staging.vercel.app, Vercel Preview env, cloud test database, behind Vercel sign-in).
+3. Production: `npm run deploy:prod` (https://ilmchain-app.vercel.app, `ilmchain-prod` database).
+Deploys upload the working folder, so commit what you deploy. Vercel is not connected to git.
+
 ## One-time setup (Vercel dashboard)
 1. Push the repo to GitHub (`git push origin main`; remote `https://github.com/solatmehmood/skolgrid.git`).
 2. Vercel -> Add New -> Project -> import the GitHub repo (authorize the Vercel GitHub app for it).
