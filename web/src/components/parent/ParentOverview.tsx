@@ -2,6 +2,7 @@
 
 /** Exact port of design P['p-overview'] (parent-locked.html ~6415) + A['p-att-f' / 'p-month'] + CHILD_PAGES child bar. */
 
+import { monthWindow, shortMonthYear } from "@/lib/config/months";
 import React from "react";
 import { Icon } from "@/components/design/Icon";
 import { EmptyState } from "@/components/design/kit";
@@ -55,9 +56,10 @@ export function ParentOverview() {
   const todayRec = recent.find((r) => r[0] === v.today)?.[1];
   const logRows = recent.filter(([, x]) => ui.pAttF === "all" || x === ui.pAttF).slice(0, 8);
   const toggle = (x: string) => setUi((u) => ({ pAttF: u.pAttF === x ? "all" : x }));
+  const months = monthWindow(-2, 0);
   const goMonth = (d: number) => {
     const dt = new Date(Date.UTC(y, m - 1 + d, 1)), k = dt.toISOString().slice(0, 7);
-    if (k >= "2026-10" && k <= "2026-12") setUi({ pMonth: k });
+    if (k >= months[0] && k <= months[2]) setUi({ pMonth: k });
   };
 
   return (
@@ -93,11 +95,11 @@ export function ParentOverview() {
               </p>
             </div>
             <div className="row" style={{ gap: 6 }}>
-              <PSel name="pmon" label="Select month" style={{ height: 32, minWidth: 110 }} opts={[["2026-10", "Oct 2026"], ["2026-11", "Nov 2026"], ["2026-12", "Dec 2026"]]} value={ui.pMonth} onChange={(x) => setUi({ pMonth: x })} />
-              <button type="button" className="icon-btn" aria-label="Previous month" disabled={ui.pMonth <= "2026-10"} style={ui.pMonth <= "2026-10" ? { opacity: 0.35, cursor: "default" } : undefined} onClick={() => goMonth(-1)}>
+              <PSel name="pmon" label="Select month" style={{ height: 32, minWidth: 110 }} opts={months.map((k): [string, string] => [k, shortMonthYear(k)])} value={ui.pMonth} onChange={(x) => setUi({ pMonth: x })} />
+              <button type="button" className="icon-btn" aria-label="Previous month" disabled={ui.pMonth <= months[0]} style={ui.pMonth <= months[0] ? { opacity: 0.35, cursor: "default" } : undefined} onClick={() => goMonth(-1)}>
                 <Icon name="chevL" size={16} />
               </button>
-              <button type="button" className="icon-btn" aria-label="Next month" disabled={ui.pMonth >= "2026-12"} style={ui.pMonth >= "2026-12" ? { opacity: 0.35, cursor: "default" } : undefined} onClick={() => goMonth(1)}>
+              <button type="button" className="icon-btn" aria-label="Next month" disabled={ui.pMonth >= months[2]} style={ui.pMonth >= months[2] ? { opacity: 0.35, cursor: "default" } : undefined} onClick={() => goMonth(1)}>
                 <Icon name="chevR" size={16} />
               </button>
             </div>

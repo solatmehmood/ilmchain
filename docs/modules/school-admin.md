@@ -101,3 +101,6 @@ With `NEXT_PUBLIC_BACKEND=supabase` `adminStore.tsx` loads rules, classes, stude
   - `minTodayIso()` (`lib/design/charts.ts`): disables past dates on all future/current-date forms (Tests, PTMs, Events, Online Classes, Homework Due Dates, Challan Due Dates) across all roles.
   - Add Staff displays a hardcoded email-credentials info notice (no checkbox) and Teacher Class + Subject dropdowns with `Add Class & Subject`.
 - **Full-Coverage QA Suite**: `cd web && APP_URL=http://127.0.0.1:3011 node --env-file=.env.local scripts/qa-knowledge/supabase-admin-full-qa.cjs`.
+
+## 2026-12-15
+`ext` persists in Supabase mode (`usePersistedState`, `/api/ui-state`).

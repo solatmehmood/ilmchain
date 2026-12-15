@@ -8,6 +8,8 @@
  * docs/progress/parent.md ("Derivations"); PTMs do not exist in the app (empty state).
  */
 
+import { useSharedPtms } from "@/lib/services/useSharedPtms";
+import type { AdPtm } from "@/components/admin/adminUi";
 import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useParent } from "@/lib/services/parentStore";
@@ -143,6 +145,7 @@ const platformOf = (url: string) => (/zoom/i.test(url) ? "Zoom" : "Google Meet")
 /** Parent view model: the design getters (child, attSummary, challans, diary, online, tests, report, complaints) over the app store. */
 export function usePcView() {
   const { session, activeSchool } = useAuth();
+  const [sharedPtms] = useSharedPtms<AdPtm>(session?.user.id);
   const st = useParent();
   return useMemo(() => {
     const PARENT = session?.user.name ?? "";
@@ -235,8 +238,8 @@ export function usePcView() {
       rel: `Parent · ${(m.childId ? stu(m.childId) : child)?.name ?? ""}, ${(m.childId ? stu(m.childId) : child)?.className ?? ""}`,
     }));
 
-    /* PTMs: the app has none → empty (design rows exist for data that is added later) */
-    const ptms: PcPtm[] = [];
+    /* PTMs: the campus list, already narrowed to this parent's children by the API (empty in mock mode) */
+    const ptms: PcPtm[] = sharedPtms.map((p) => ({ ...p, mode: p.mode === "Online" ? "Online" : "In-person" }));
     const ptmForKid = (p: PcPtm, k: Student) => (p.sids.length ? p.sids.includes(k.id) : p.cls === "All classes" || p.cls === k.className);
 
     return {
@@ -282,6 +285,6 @@ export function usePcView() {
       ptmForKid,
       remarkOf: () => "Keep up the consistent effort.",
     };
-  }, [session, activeSchool, st]);
+  }, [session, activeSchool, st, sharedPtms]);
 }
 export type PcView = ReturnType<typeof usePcView>;

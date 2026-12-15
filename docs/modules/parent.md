@@ -83,3 +83,6 @@ Display derivations (app data never changed): diary type Homework / no due / by 
 - Row missing → check the derivation in `usePcView` (`pcUi.tsx`).
 - Receipt/voucher look different → `ReceiptDoc` / `VoucherDoc` live in `accountant/AccountantOverlays.tsx` (shared with the Accountant role; re-run accountant overlaydiff2).
 - QA: `ROLE=parent` on every `web/scripts/design-qa/` script; overlay cases `CASES_PARENT` in `overlaydiff2.cjs`; smoke `smoke-parent.cjs`. The lead's `:3010` may be a stale `next start`; run QA against a fresh build or dev copy.
+
+## 2026-12-15
+Meetings come from `/api/admin/ptms`, filtered to own children. Month picker is the last 3 months.

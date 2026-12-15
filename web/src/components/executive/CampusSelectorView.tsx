@@ -8,6 +8,8 @@
  * Level/campus/sub state lives in the executive store `ui` (design global `ui`).
  */
 
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { curMon, curMonth, curMonYear, thisMonth } from "@/lib/config/months";
 import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useExecutive, useGpCampuses, type ExecutiveStaffMember, type ExecutiveUi, type StaffRoleLabel } from "@/lib/services/executiveStore";
@@ -115,7 +117,7 @@ export function CampusSelectorView() {
             <GpStat noCount={noCount} label="Needs attention" value={attnCnt} sub={attnCnt ? "Campuses below target" : "All campuses steady or strong"} />
           </button>
           <button type="button" className="sg-stat-click" onClick={() => goPage("/executive/finance")} title="View full revenue & expenses">
-            <GpStat noCount={noCount} label="Dec 2026 fee revenue" value={usd(totalRev)} sub={`${totalBilled ? Math.round((totalRev / totalBilled) * 100) : 0}% of ${usd(totalBilled)} billed`} />
+            <GpStat noCount={noCount} label={`${curMonYear()} fee revenue`} value={usd(totalRev)} sub={`${totalBilled ? Math.round((totalRev / totalBilled) * 100) : 0}% of ${usd(totalBilled)} billed`} />
           </button>
         </div>
         <div className="card">
@@ -159,7 +161,7 @@ export function CampusSelectorView() {
                   <th>Campus And School Admin</th>
                   <th>Students</th>
                   <th>Attendance</th>
-                  <th>Dec Revenue (PKR)</th>
+                  <th>{curMon()} Revenue (PKR)</th>
                   <th>Progress</th>
                   <th>Standing</th>
                   <th className="r">Action</th>
@@ -355,8 +357,9 @@ export function CampusSelectorView() {
         </div>
       );
     } else if (sub === "fees") {
-      const fMon = ui.gpCampRevMon || "2026-12";
-      const mult = fMon === "2026-12" ? 1 : fMon === "2026-11" ? 0.92 : 0.85;
+      const fMon = ui.gpCampRevMon || thisMonth();
+      // Production has figures for the current month only; the demo scales them for earlier months.
+      const mult = fMon === thisMonth() ? 1 : isSupabaseConfigured() ? 0 : fMon === "2026-11" ? 0.92 : 0.85;
       body = !cfeat(c, "fees") ? (
         <EmptyState icon="toggle" title={`Fees Is Turned Off For ${c.name}`} text="Turn it on under Feature Toggles." />
       ) : (
@@ -370,7 +373,7 @@ export function CampusSelectorView() {
                 <CalendarFilter
                   type="month"
                   value={fMon}
-                  onChange={(val) => setUi({ gpCampRevMon: val || "2026-12" })}
+                  onChange={(val) => setUi({ gpCampRevMon: val || thisMonth() })}
                   ariaLabel="Select revenue month"
                 />
                 <span className="pill st-Active" style={{ height: 24, fontSize: "11.5px" }}>
@@ -561,10 +564,10 @@ export function CampusSelectorView() {
           <GpStat noCount={noCount} label="Campus staff" value={cStaff} sub="School Admin, Accountants & Teachers · CRUD" />
         </button>
         <button type="button" className="sg-stat-click" onClick={() => openSub("fees")} title="Open Campus Fee Revenue page">
-          <GpStat noCount={noCount} label="Dec 2026 fee revenue" value={usd(v.fees.collected)} sub={`${cvRate(v)}% of ${usd(v.fees.billed)} billed · open fees`} />
+          <GpStat noCount={noCount} label={`${curMonYear()} fee revenue`} value={usd(v.fees.collected)} sub={`${cvRate(v)}% of ${usd(v.fees.billed)} billed · open fees`} />
         </button>
         <button type="button" className="sg-stat-click" onClick={() => openSub("expenses")} title="Open Campus Expenses page">
-          <GpStat noCount={noCount} label="Dec 2026 expenses" value={usd(decExp)} sub={`OpEx ${usd(decOp)} · CapEx ${usd(decCap)}`} />
+          <GpStat noCount={noCount} label={`${curMonYear()} expenses`} value={usd(decExp)} sub={`OpEx ${usd(decOp)} · CapEx ${usd(decCap)}`} />
         </button>
         <button type="button" className="sg-stat-click" onClick={() => openSub("attendance")} title="Open Attendance, Diary & Online Classes">
           <GpStat noCount={noCount} label="Attendance & online" value={v.att.term != null ? v.att.term + "%" : "—"} sub="Term avg · daily diary & Zoom/Meet logs" />
@@ -1191,9 +1194,9 @@ function FeesBody({ c, v, noCount }: { c: GpCampus; v: CampusView; noCount: bool
   return (
     <>
       <div className="stats">
-        <GpStat noCount={noCount} label="December billed" value={usd(v.fees.billed)} sub="All sections" />
-        <GpStat noCount={noCount} label="Collected in December" value={usd(v.fees.collected)} sub={`${rate}% collection rate`} />
-        <GpStat noCount={noCount} label="Outstanding" value={usd(v.fees.billed - v.fees.collected)} sub="December vouchers" />
+        <GpStat noCount={noCount} label={`${curMonth()} billed`} value={usd(v.fees.billed)} sub="All sections" />
+        <GpStat noCount={noCount} label={`Collected in ${curMonth()}`} value={usd(v.fees.collected)} sub={`${rate}% collection rate`} />
+        <GpStat noCount={noCount} label="Outstanding" value={usd(v.fees.billed - v.fees.collected)} sub={`${curMonth()} vouchers`} />
         <GpStat noCount={noCount} label="Overdue students" value={v.fees.overdue} sub="Past the 10th of the month" />
       </div>
       <div className="grid-2 mb gp-pair">

@@ -99,3 +99,6 @@ Demo "today": `DEMO_TODAY` (`lib/services/authService.ts`, 2026-12-08) drives da
 
 ## App-only change (2026-12-11)
 - **App-only (user, 2026-12-11), ALL roles:** every modal opens as the right-side drawer (same DOM, style and animation as Add School). `kit.tsx` `ModalAsDrawerContext` (default `true`) → `DesignModal` renders `DesignDrawer`; the design's centre modal (`CentreModal`) only renders inside `<ModalAsDrawerContext.Provider value={false}>`. QA: smoke selectors use `:is(.modal,.drawer).open`; overlaydiff2 modal cases show `modal`/`m-*` vs `drawer`/`d-*` class diffs — expected, not GAP.
+
+## 2026-12-15
+Plan "included features" switches persist (`/api/ui-state`); still not applied to schools. New schools get Multi-Campus on.

@@ -2,6 +2,7 @@
 
 /* Exact DOM port of design-preview/super-admin-locked.html → P['sa-revenue'] (final definition). */
 
+import { monthWindow } from "@/lib/config/months";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React, { useMemo, useState } from "react";
 import type { PlanTier, School, SchoolInvoice } from "@/lib/types/domain";
@@ -12,7 +13,7 @@ import { Icon } from "@/components/design/Icon";
 import { Badge, CalendarFilter, Chart, PageHead, PlanBadge, Stat, Tween } from "@/components/design/kit";
 import { fdate, lineChart, monthLabel, usd } from "@/lib/design/charts";
 
-const FALLBACK_MONTHS = ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"];
+const FALLBACK_MONTHS = monthWindow(-5, 0);
 
 function invoicesFor(school: School): SchoolInvoice[] {
   if (school.invoices?.length) return school.invoices;

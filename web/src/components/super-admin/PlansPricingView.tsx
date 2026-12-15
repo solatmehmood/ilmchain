@@ -2,6 +2,8 @@
 
 /* Exact DOM port of design-preview/super-admin-locked.html → P['sa-plans'] (final definition). */
 
+import { usePersistedState } from "@/lib/services/usePersistedState";
+import { useAuth } from "@/components/auth/AuthProvider";
 import React, { useMemo, useState } from "react";
 import type { PlanTier } from "@/lib/types/domain";
 import {
@@ -55,9 +57,7 @@ export function PlansPricingView() {
   const [fee, setFee] = useState<number | null>(null);
   const [cap, setCap] = useState<string | null>(null);
   const [tagline, setTagline] = useState<string | null>(null);
-  const [included, setIncluded] = useState<Record<PlanTier, string[]>>(
-    DEFAULT_INCLUDED
-  );
+  const [included, setIncluded] = usePersistedState<Record<PlanTier, string[]>>("planIncluded", DEFAULT_INCLUDED, useAuth().session?.user.id);
   const [search, setSearch] = useState("");
   const [incFilter, setIncFilter] = useState<"all" | "included" | "excluded">("all");
 

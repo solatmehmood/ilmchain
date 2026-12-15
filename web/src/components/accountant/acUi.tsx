@@ -7,6 +7,7 @@
  * (never reseeded — user rule 2026-12-11).
  */
 
+import { usePersistedState } from "@/lib/services/usePersistedState";
 import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useAccountant, challanBalance, challanTotal } from "@/lib/services/accountantStore";
@@ -93,12 +94,15 @@ const Ctx = createContext<AcUiValue | null>(null);
 /** Design nowTime(): "10:20 AM" style clock for reminders / log entries. */
 export const nowTime = () => new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
 
+const NO_LOG: AcLogItem[] = [];
+
 export function AccountantUiProvider({ children }: { children: React.ReactNode }) {
+  const userId = useAuth().session?.user.id;
   const [overlay, setOverlay] = useState<AcOverlay>(null);
   const [ui, setUiState] = useState<AcUiState>(UI0);
   const [readNotifs, setRead] = useState<Record<string, boolean>>({});
   const [tkPaused, setTkPaused] = useState(false);
-  const [log, setLog] = useState<AcLogItem[]>([]);
+  const [log, setLog] = usePersistedState<AcLogItem[]>("acLog", NO_LOG, userId);
   const { activeSchool, session } = useAuth();
   const locked = activeSchool?.status === "Locked";
   /** Design guard(): read-only lockout blocks every write. */
@@ -127,7 +131,7 @@ export function AccountantUiProvider({ children }: { children: React.ReactNode }
   const markNotifsRead = useCallback((ids: string[]) => setRead((r) => ({ ...r, ...Object.fromEntries(ids.map((i) => [i, true])) })), []);
   const person = session?.user.name ?? "";
   const acLog = useCallback(
-    (kind: AcLogItem["kind"], t: string, d = "") => setLog((l) => [{ date: getAppToday(), time: nowTime(), kind, t, d, by: person }, ...l]),
+    (kind: AcLogItem["kind"], t: string, d = "") => setLog((l) => [{ date: getAppToday(), time: nowTime(), kind, t, d, by: person }, ...l].slice(0, 200)),
     [person]
   );
   const value = useMemo(

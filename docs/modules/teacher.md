@@ -87,3 +87,6 @@ Teacher forms (diary, feedback, PTM, test) use the shared kit `FormError` = desi
 - Scope: the teacher sees all students of the campus (not only assigned classes).
 - Seed: `seed-demo-data.mjs`, `seed-parent-data.mjs`, then `seed-teacher-data.mjs`.
 - QA suites: `qa-knowledge/supabase-teacher-check.cjs` (DB E2E), `qa-knowledge/supabase-teacher-security-check.cjs` (API contract, validation, RBAC, ownership, lockout), `qa-knowledge/teacher-ui-flow-check.cjs` (UI, routes, button alignment/naming, flows), `design-qa/smoke-teacher.cjs`.
+
+## 2026-12-15
+`ext` persists in Supabase mode; meetings use the shared campus list (`useSharedPtms`, `/api/admin/ptms`).

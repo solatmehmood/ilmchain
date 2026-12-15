@@ -1,4 +1,5 @@
 import { fromDbId, toDbId } from "@/lib/supabase/idMap";
+import type { CampusFinanceSummary } from "@/lib/services/executiveStore";
 import type {
   ExecutiveIssue,
   ExecutiveNotice,
@@ -147,6 +148,12 @@ export interface DbExpenseRow {
   cat: string;
   desc: string;
   amount: number;
+}
+
+/** Live per-campus figures, keyed with the UI's campus ids. */
+export async function apiFetchCampusStats(): Promise<CampusFinanceSummary[]> {
+  const j = await call("GET", "/api/executive/overview");
+  return ((j.campusStats as CampusFinanceSummary[]) ?? []).map((s) => ({ ...s, campus_id: fromDbId(s.campus_id) ?? s.campus_id }));
 }
 
 export async function apiFetchExpenses(): Promise<DbExpenseRow[]> {

@@ -63,3 +63,6 @@ Also: email provider key (`RESEND_API_KEY` or `BREVO_API_KEY`), `GEMINI_API_KEY`
 - 2026-12-12: Phase 1 auth DONE (flag-gated, 33/33 `supabase-auth-check.cjs`).
 - 2026-12-12: plan written; seed script `web/scripts/supabase/seed-auth-users.mjs` added. Next: user completes Phase 0.
 - 2026-12-13: SA-R0..R10, campus override, visual issues and Accountant BUG-049/050 fixed and verified on DEV. Not committed. Next: decide plan-features / invoices / campus columns, then deploy.
+
+## 2026-12-15 — unsaved data and campus figures (local commit, not deployed)
+Campus figures live from `/api/executive/overview`; screen data in `platform_settings` via `/api/ui-state`; meetings shared via `/api/admin/ptms`; Multi-Campus on for new schools. No migration. Still open: see `CLAUDE.md` "Remaining gaps". Browser save-and-reload check passed on the local database (admin calendar event, teacher meeting seen by parent and admin).

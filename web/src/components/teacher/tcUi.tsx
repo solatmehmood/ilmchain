@@ -7,6 +7,8 @@
  * Design writes without an app store action live in session-only `ext` (never persisted).
  */
 
+import { useSharedPtms } from "@/lib/services/useSharedPtms";
+import { usePersistedState } from "@/lib/services/usePersistedState";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useTeacher, type AttendanceStatus } from "@/lib/services/teacherStore";
@@ -144,10 +146,23 @@ export function TeacherUiProvider({ children }: { children: React.ReactNode }) {
   const [ui, setUiState] = useState<TcUiState>(UI0);
   const [readNotifs, setRead] = useState<Record<string, boolean>>({});
   const [tkPaused, setTkPaused] = useState(false);
-  const [ext, setExtState] = useState<TcExt>(EXT0);
   const [subjects, setSubjects] = useState<string[]>(SUBJECTS);
-  const setExt = useCallback((f: (e: TcExt) => TcExt) => setExtState(f), []);
   const { activeSchool, session } = useAuth();
+  const [local, setExtState] = usePersistedState<TcExt>("teacher", EXT0, session?.user.id, ["att", "marks", "ptms"]);
+  // Meetings live in the campus list the office and families read, not in this teacher's own data.
+  const [shared, saveShared, sharedRef] = useSharedPtms<TcPtm>(session?.user.id);
+  const live = isSupabaseConfigured();
+  const ext = useMemo(() => (live ? { ...local, ptms: shared } : local), [live, local, shared]);
+  const setExt = useCallback(
+    (f: (e: TcExt) => TcExt) => {
+      if (!live) return setExtState(f);
+      const base = { ...local, ptms: sharedRef.current };
+      const next = f(base);
+      if (next.ptms !== base.ptms) saveShared(next.ptms);
+      setExtState((e) => ({ ...f({ ...e, ptms: base.ptms }), ptms: e.ptms }));
+    },
+    [live, local, saveShared, sharedRef, setExtState]
+  );
   useEffect(() => {
     if (isSupabaseConfigured()) {
       if (!session) return;

@@ -2,6 +2,7 @@
 
 /** Exact port of design P['gp-overview'] (executive-principal-locked.html, final definition). */
 
+import { curMon, curMonth, curMonYear } from "@/lib/config/months";
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -178,17 +179,17 @@ export function ExecutiveOverview() {
         </button>
         {sfeat("fees") ? (
           <button type="button" className="sg-stat-click" onClick={() => go("/executive/finance")} title="Open Fees & Expenses">
-            <GpStat label="Dec 2026 fee revenue" value={usd(got)} sub={`${billed ? Math.round((got / billed) * 100) : 0}% of ${usd(billed)} billed this month`} />
+            <GpStat label={`${curMonYear()} fee revenue`} value={usd(got)} sub={`${billed ? Math.round((got / billed) * 100) : 0}% of ${usd(billed)} billed this month`} />
           </button>
         ) : null}
         {sfeat("expenses") ? (
           <button type="button" className="sg-stat-click" onClick={() => go("/executive/finance")} title="Open Current Month Expenses">
-            <GpStat label="Dec 2026 expenses" value={usd(curSpend)} sub={`OpEx ${usd(curOp)} · CapEx ${usd(curCap)} · Session ${usd(totSpend)}`} />
+            <GpStat label={`${curMonYear()} expenses`} value={usd(curSpend)} sub={`OpEx ${usd(curOp)} · CapEx ${usd(curCap)} · Session ${usd(totSpend)}`} />
           </button>
         ) : null}
         {sfeat("fees") ? (
-          <button type="button" className="sg-stat-click" onClick={() => go("/executive/finance")} title="View Dec 2026 Net Surplus">
-            <GpStat label="Dec 2026 net surplus" value={usd(got - curSpend)} sub="Dec revenue minus Dec expenses" />
+          <button type="button" className="sg-stat-click" onClick={() => go("/executive/finance")} title={`View ${curMonYear()} Net Surplus`}>
+            <GpStat label={`${curMonYear()} net surplus`} value={usd(got - curSpend)} sub={`${curMon()} revenue minus ${curMon()} expenses`} />
           </button>
         ) : null}
         {sfeat("attendance") ? (
@@ -213,7 +214,7 @@ export function ExecutiveOverview() {
                     <span className="h-ic t-green">
                       <Icon name="wallet" size={15} />
                     </span>
-                    Dec 2026 Fee Revenue By Campus
+                    {curMonYear()} Fee Revenue By Campus
                   </h3>
                   <p>Billed vs. collected in PKR</p>
                 </div>
@@ -239,7 +240,7 @@ export function ExecutiveOverview() {
                     fmt: usd,
                     tickFmt: kTick,
                     tips: (i) => tipAttr(C[i]!.name, [[SER.b, "Billed", usd(V[i]!.fees.billed)], [SER.a, "Collected", usd(V[i]!.fees.collected)], ["", "Collection rate", cvRate(V[i]!) + "%"]]),
-                    aria: "December fee billed and collected by campus",
+                    aria: `${curMonth()} fee billed and collected by campus`,
                   })}
                 />
               </div>

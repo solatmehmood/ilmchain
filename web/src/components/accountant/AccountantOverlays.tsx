@@ -8,6 +8,7 @@
  * Writes go through the accountant store (lib/services/accountantStore.tsx).
  */
 
+import { monthWindow } from "@/lib/config/months";
 import { useAuth } from "@/components/auth/AuthProvider";
 import React, { useEffect, useState } from "react";
 import { DesignDrawer, DesignModal, Field, FormError } from "@/components/design/kit";
@@ -611,9 +612,9 @@ function BulkForm({ open, onClose }: OP) {
   const { guard, setUi } = useAcUi();
   const grades = v.classFees.map((f) => f.grade).sort((a, b) => gradeNum(a) - gradeNum(b));
   const minDate = minTodayIso(v.today);
-  const months = ["2026-12", "2027-01", "2027-02", "2027-03"];
-  const [month, setMonth] = useState("2027-01");
-  const [due, setDue] = useState("2027-01-10");
+  const months = monthWindow(0, 3);
+  const [month, setMonth] = useState(months[1]);
+  const [due, setDue] = useState(`${months[1]}-10`);
   const [extraLabel, setExtraLabel] = useState("");
   const [extraAmt, setExtraAmt] = useState("");
   const [picked, setPicked] = useState<string[]>(grades);
@@ -1341,7 +1342,7 @@ function PaySlipForm({ ids, open, onClose }: OP & { ids: string[] }) {
 function GenPayrollForm({ open, onClose }: OP) {
   const v = useAcView();
   const { guard, setUi, acLog } = useAcUi();
-  const months = ["2026-11", "2026-12", "2027-01", "2027-02"];
+  const months = monthWindow(-1, 2);
   const [month, setMonth] = useState(v.curMonth);
   const [roleFilter, setRoleFilter] = useState("all");
   const [useAtt, setUseAtt] = useState(true);

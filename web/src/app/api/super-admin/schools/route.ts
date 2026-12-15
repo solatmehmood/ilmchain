@@ -104,7 +104,7 @@ interface CreateSchoolPayload {
 }
 
 const DEFAULT_FEATURES: Record<string, boolean> = {
-  campuses: false,
+  campuses: true,
   students: true,
   siblings: true,
   attendance: true,
@@ -169,7 +169,8 @@ export async function POST(request: Request) {
           Object.entries(body.features as Record<string, unknown>).filter(([, v]) => typeof v === "boolean")
         )
       : {};
-  if (campusCount > 1) featuresInput.campuses = true;
+  // The principal is the only account a new school gets, and Staff Directory sits behind this feature.
+  featuresInput.campuses = true;
   const features = { ...DEFAULT_FEATURES, ...featuresInput };
 
   if (!name || !city) {

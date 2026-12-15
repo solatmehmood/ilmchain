@@ -412,7 +412,7 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
           teacher: true,
         },
         features: {
-          campuses: input.plan === "Enterprise",
+          campuses: true,
           students: true,
           siblings: input.plan !== "Starter",
           attendance: true,

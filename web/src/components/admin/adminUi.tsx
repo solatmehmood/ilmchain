@@ -6,6 +6,7 @@
  * App data stays in lib/services/adminStore.tsx (never reseeded — user rule 2026-12-11).
  */
 
+import { usePersistedState } from "@/lib/services/usePersistedState";
 import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useAdmin, type CampusPtm } from "@/lib/services/adminStore";
@@ -89,9 +90,9 @@ export function AdminUiProvider({ children }: { children: React.ReactNode }) {
   const [ui, setUiState] = useState<Record<string, string>>({});
   const [readNotifs, setRead] = useState<Record<string, boolean>>({});
   const [tkPaused, setTkPaused] = useState(false);
-  const [ext, setExtState] = useState<AdExt>(EXT0);
   const setExt = useCallback((f: (e: AdExt) => AdExt) => setExtState(f), []);
-  const { activeSchool } = useAuth();
+  const { activeSchool, session } = useAuth();
+  const [ext, setExtState] = usePersistedState<AdExt>("admin", EXT0, session?.user.id, ["fam"]);
   const locked = activeSchool?.status === "Locked";
   /** Design guard(): read-only lockout blocks every write. */
   const guard = useCallback(() => {

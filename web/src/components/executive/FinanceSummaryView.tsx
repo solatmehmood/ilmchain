@@ -6,6 +6,8 @@
  * records, campus fee collection summary and the read-only defaulters sample.
  */
 
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { curMonthYear } from "@/lib/config/months";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useExecutive, useGpCampuses } from "@/lib/services/executiveStore";
@@ -26,7 +28,7 @@ export function FinanceSummaryView() {
   const thisMon = getAppToday().slice(0, 7);
   const fCamp = ui.gpFinCamp || "all", fType = ui.gpFinType || "all", fMon = ui.gpFinMon || thisMon;
   const monLbl = monthLabel(fMon);
-  const monMult = fMon === thisMon ? 1 : fMon === "2026-11" ? 0.92 : 0.85;
+  const monMult = fMon === thisMon ? 1 : isSupabaseConfigured() ? 0 : fMon === "2026-11" ? 0.92 : 0.85;
   const items = C.map((c, i) => ({ c, v: V[i]! })).filter((x) => fCamp === "all" || x.c.id === fCamp);
   const billed = Math.round(items.reduce((a, x) => a + x.v.fees.billed, 0) * monMult);
   const got = Math.round(items.reduce((a, x) => a + x.v.fees.collected, 0) * monMult);
@@ -234,7 +236,7 @@ export function FinanceSummaryView() {
               ) : (
                 <tr>
                   <td colSpan={5} className="empty-row">
-                    No December 2026 expenses match the selected filters.
+                    No {curMonthYear()} expenses match the selected filters.
                   </td>
                 </tr>
               )}
@@ -251,7 +253,7 @@ export function FinanceSummaryView() {
               </span>
               Campus Fee Collection Summary
             </h3>
-            <p>December 2026 billing and collection rate per campus</p>
+            <p>{curMonthYear()} billing and collection rate per campus</p>
           </div>
         </div>
         <div className="table-wrap">

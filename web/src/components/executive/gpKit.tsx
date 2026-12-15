@@ -5,6 +5,7 @@
  * group STAT_META icons, badge(), person(), segx() and the PKR formatters.
  */
 
+import { curMonth, curMonYear } from "@/lib/config/months";
 import { useAuth } from "@/components/auth/AuthProvider";
 import React from "react";
 import { Icon } from "@/components/design/Icon";
@@ -30,7 +31,9 @@ const GP_STAT: Record<string, [string, string]> = {
 
 /** stat(label, value, sub) — label "&" rendered as "And" (design titleFix on .stat-label). */
 export function GpStat({ label, value, sub, noCount }: { label: string; value: React.ReactNode; sub?: React.ReactNode; noCount?: boolean }) {
-  const [ic, tone] = GP_STAT[label] ?? ["info", "blue"];
+  // Icons are keyed on the design's December labels; match them whatever the current month is.
+  const key = label.replace(curMonYear(), "Dec 2026").replace(`Collected in ${curMonth()}`, "Collected in December").replace(`${curMonth()} billed`, "December billed");
+  const [ic, tone] = GP_STAT[key] ?? ["info", "blue"];
   return <Stat label={label.replace(/ & /g, " And ")} value={value} sub={sub} icon={ic} tone={tone} noCount={noCount} />;
 }
 

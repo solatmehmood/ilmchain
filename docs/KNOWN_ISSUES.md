@@ -4,7 +4,7 @@ Check here before debugging. Items are classified: **APP** (real, open), **DATA*
 
 ## Product / backend
 - **APP** (production, 2026-12-15) Month pickers and defaults are fixed to the demo range (Executive finance `2026-12`, Parent overview Oct–Dec 2026, Accountant activity Dec 2026–Mar 2027). Derive from `getAppToday()` before January 2027.
-- **APP** (Supabase mode) SA-R0..R10 fixed 2026-12-13. Open: plan "included features" switches not persisted, no invoices table for DB schools, no campus email/phone/status columns.
+- **APP** (Supabase mode) SA-R0..R10 fixed 2026-12-13. Open: plan "included features" switches saved but not applied, no invoices table for DB schools, no campus email/phone/status columns.
 - **FIXED 2026-12-14** (Supabase mode) Upcoming ticker (`schoolChrome.tsx`) no longer shows Beaconwood demo events on non-Beaconwood / brand-new schools; `TeacherFeatureGuard`, `ParentFeatureGuard`, and `ExecutiveFeatureGuard` added to match Admin/Accountant route-level feature gates.
 - **QA** `docs/qa-specs` baselines predate the current mock data for group, admin, accountant, teacher, parent (diffs identical before and after the 2026-12-13 fixes). Re-baseline after review. Settings and app-only baselines added 2026-12-13.
 - **APP** Layout defects found by `layout-audit.cjs` fixed 2026-12-13 (tab wrap and table tightening via `lib/design/fit.ts` + `design-fixes.css`). Phones keep sideways table scroll (intended).
@@ -44,3 +44,14 @@ Production build kills any dev server on the same `.next`.
 - Shared file edits ripple to all roles (see QA_PLAYBOOK §8).
 - Accountant and admin share localStorage `ilmchain_ad_discount_rules_v1` (mock mode only; Supabase mode uses the DB).
 - `DEMO_TODAY` (2026-12-08) drives all date logic; a challan with `dueDate < 2026-12-08` is Overdue.
+
+
+## 2026-12-15: saved data in Supabase mode
+- Screen data without a table is stored per tenant and role in `platform_settings` via `/api/ui-state` + `usePersistedState` (admin and teacher extras, accountant activity log and reminder dates, Executive campus info and session name, SA plan "included features"). Mock mode is unchanged (session state).
+- Session-only on purpose: teacher attendance and marks extras (real data is in tables), admin family links (not written to `students.family_id` yet, lost on reload).
+- Meetings are shared through `/api/admin/ptms` (admin and teacher write, parent reads own children only). Last write wins.
+- Executive campus figures come from `campusStats` in `/api/executive/overview`.
+- Still not saved: SA invoices (no invoices table and nothing issues them), teacher written/practical split beyond the stored extras, parent complaint category/child (no columns).
+- Saved admin extras (events, deleted tests, family links, profile, session) are seen by School Admin only; other roles read their own tables.
+- Plan "included features" switches are remembered but still not applied to schools.
+- Production has fee figures for the current month only; earlier months show 0 in Executive month filters.

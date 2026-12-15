@@ -1,5 +1,7 @@
 "use client";
 
+import { usePersistedState } from "@/lib/services/usePersistedState";
+import { thisMonth } from "@/lib/config/months";
 import React, {
   createContext,
   useCallback,
@@ -19,6 +21,7 @@ import {
   apiCreateStaff,
   apiDeleteStaff,
   apiFetchExpenses,
+  apiFetchCampusStats,
   apiFetchIssues,
   apiFetchNotices,
   apiFetchStaff,
@@ -354,13 +357,12 @@ export interface ExecutiveUi {
   gpNotScope: string;
 }
 
-const NO_CAMPUS_STATS: CampusFinanceSummary[] = [];
-
+const NO_OVERRIDES: Record<string, Partial<GpCampus>> = {};
 const INITIAL_UI: ExecutiveUi = {
   gpCampusOpen: false, gpCampus: null, gpCampusSub: null, gpCampQ: "", gpCampSt: "all", gpCampPerf: "all",
   gpTerm: "First Term", gpStuCls: "all", gpStuStand: "all", gpStuQ: "", gpStRole: "all", gpStQ: "",
-  gpCampRevMon: "2026-12", gpExp: "all", gpCf: "all", tkPaused: false, gsCampus: "all",
-  gsQ: "", gsRole: "all", gpFinMon: "2026-12", gpFinCamp: "all", gpFinType: "all",
+  gpCampRevMon: thisMonth(), gpExp: "all", gpCf: "all", tkPaused: false, gsCampus: "all",
+  gsQ: "", gsRole: "all", gpFinMon: thisMonth(), gpFinCamp: "all", gpFinType: "all",
   gpOpsCamp: "all", gpOpsStat: "all", gpOpsTab: "all", gpOpsQ: "", cfType: "all", cfCamp: "all", gpNotScope: "all",
 };
 
@@ -408,12 +410,14 @@ function persist(key: string, value: unknown) {
 export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
   const [staff, setStaff] = useState<ExecutiveStaffMember[]>(isSupabaseConfigured() ? [] : INITIAL_STAFF);
   const [notices, setNotices] = useState<ExecutiveNotice[]>(isSupabaseConfigured() ? [] : INITIAL_NOTICES);
+  const [liveStats, setLiveStats] = useState<CampusFinanceSummary[]>([]);
   const [issues, setIssues] = useState<ExecutiveIssue[]>(isSupabaseConfigured() ? [] : INITIAL_ISSUES);
   const [addedExpenses, setAddedExpenses] = useState<AddedExpense[]>([]);
   const [staffOnboarding, setStaffOnboarding] =
     useState<(StaffOnboarding & { staffName: string; campusName: string }) | null>(null);
-  const [campusOverrides, setCampusOverrides] = useState<Record<string, Partial<GpCampus>>>({});
-  const [sessionName, setSessionName] = useState("2026–27");
+  const userId = useAuth().session?.user.id;
+  const [campusOverrides, setCampusOverrides] = usePersistedState<Record<string, Partial<GpCampus>>>("campusInfo", NO_OVERRIDES, userId);
+  const [sessionName, setSessionName] = usePersistedState<string>("sessionName", "2026–27", userId);
   const [ui, setUiState] = useState<ExecutiveUi>(INITIAL_UI);
   const [readNotifs, setReadNotifs] = useState<Record<string, boolean>>({});
 
@@ -430,12 +434,14 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
   const syncFromDb = useCallback(async () => {
     const cname = (id: string) => campusesRef.current.find((c) => c.id === id)?.name ?? "";
     try {
-      const [st, no, is, ex] = await Promise.all([
+      const [st, no, is, ex, stats] = await Promise.all([
         apiFetchStaff(cname),
         apiFetchNotices(cname),
         apiFetchIssues(cname),
         apiFetchExpenses(),
+        apiFetchCampusStats(),
       ]);
+      setLiveStats(stats);
       staffRef.current = st;
       setStaff(st);
       setNotices(no);
@@ -649,7 +655,7 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<ExecutiveContextValue>(
     () => ({
-      campusStats: isSupabaseConfigured() ? NO_CAMPUS_STATS : INITIAL_CAMPUS_STATS,
+      campusStats: isSupabaseConfigured() ? liveStats : INITIAL_CAMPUS_STATS,
       staff,
       notices,
       issues,
@@ -672,7 +678,7 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
       updateCampusInfo,
       addExpense,
     }),
-    [staff, notices, issues, addedExpenses, campusOverrides, sessionName, ui, readNotifs, setUi, markNotifsRead, staffOnboarding,
+    [liveStats, staff, notices, issues, addedExpenses, campusOverrides, sessionName, ui, readNotifs, setUi, markNotifsRead, staffOnboarding,
       addStaffMember, updateStaffMember, deleteStaffMember, restoreStaffMember, addNotice, updateIssue, updateCampusInfo, addExpense]
   );
 

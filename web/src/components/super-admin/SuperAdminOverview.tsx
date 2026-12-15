@@ -2,6 +2,7 @@
 
 /* Exact DOM port of design-preview/super-admin-locked.html → P['sa-overview'] (final definition). */
 
+import { monthWindow } from "@/lib/config/months";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -14,7 +15,7 @@ import { AddSchoolDrawer } from "@/components/super-admin/AddSchoolDrawer";
 import { SER, colChart, fdate, monthLabel as dMonthLabel, tipAttr, usd } from "@/lib/design/charts";
 
 const DAY_MS = 86_400_000;
-const FALLBACK_MONTHS = ["2026-10", "2026-11", "2026-12"];
+const FALLBACK_MONTHS = monthWindow(-2, 0);
 
 function monthLabel(period: string): string {
   const [year, month] = period.split("-").map(Number);

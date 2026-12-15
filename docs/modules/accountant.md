@@ -61,3 +61,6 @@ QA layout-only PASS: 6 pages + 3 sub-views + account settings strict data-only; 
 Persisted: payments, voucher customize, monthly activity add/remove, bulk and per-class challans, fee structure, discount rules + late fine, **staff salary structures (`staff_salaries`) and monthly payroll slips (`payroll_slips`, auto-linked to `staff_attendance`)**.
 Local only: fee reminders, activity log. Details and API changes: `docs/progress/backend.md`.
 QA: `scripts/supabase/seed-demo-data.mjs`, migration `supabase/migrations/202612140001_staff_payroll.sql`, then `scripts/qa-knowledge/supabase-accountant-check.cjs` and `scripts/qa-knowledge/supabase-payroll-security-check.cjs` (19/19 API, RBAC, isolation, validation, lifecycle & lockout checks).
+
+## 2026-12-15
+Activity log and reminder dates persist; month lists follow today.

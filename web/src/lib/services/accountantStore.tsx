@@ -1,5 +1,7 @@
 "use client";
 
+import { getAppToday } from "@/lib/config/demoDate";
+import { usePersistedState } from "@/lib/services/usePersistedState";
 import React, {
   createContext,
   useCallback,
@@ -466,6 +468,10 @@ const AD_RULES_KEY = "ilmchain_ad_discount_rules_v1";
 
 const AccountantContext = createContext<AccountantContextValue | null>(null);
 
+const NO_REMINDERS: Record<string, string> = {};
+/** "2026-12-08" -> "08 Dec 2026" */
+const dateChipDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
+
 export function AccountantProvider({
   children,
 }: {
@@ -481,7 +487,7 @@ export function AccountantProvider({
   >([]);
   const [challans, setChallans] = useState<FeeChallan[]>(isSupabaseConfigured() ? [] : INITIAL_CHALLANS);
   const [payments, setPayments] = useState<FeePayment[]>(isSupabaseConfigured() ? [] : INITIAL_PAYMENTS);
-  const [remindedIds, setRemindedIds] = useState<Record<string, string>>({});
+  const [remindedIds, setRemindedIds] = usePersistedState<Record<string, string>>("reminded", NO_REMINDERS, useAuth().session?.user.id);
 
   const [students, setStudents] = useState<Student[]>(isSupabaseConfigured() ? [] : DEMO_STUDENTS);
   const [staff, setStaff] = useState<PayrollStaffMember[]>(isSupabaseConfigured() ? [] : INITIAL_PAYROLL_STAFF);
@@ -827,7 +833,7 @@ export function AccountantProvider({
   );
 
   const markReminded = useCallback((studentId: string) => {
-    setRemindedIds((prev) => ({ ...prev, [studentId]: "08 Dec 2026" }));
+    setRemindedIds((prev) => ({ ...prev, [studentId]: dateChipDay(getAppToday()) }));
   }, []);
 
   /* ---- Staff Payroll actions ---- */

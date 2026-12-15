@@ -1,4 +1,5 @@
 import { apiError, apiOk, isValidIsoDate, parseJsonBody, requireApiAuth } from "@/lib/supabase/apiGuard";
+import { fromDbId } from "@/lib/supabase/idMap";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -20,8 +21,10 @@ function sanitizeHttpUrl(raw: unknown): string {
   }
 }
 
+type Ptm = { id: string; cls: string; teacher: string; sids: string[] } & Record<string, unknown>;
+
 export async function GET(request: Request) {
-  const guard = await requireApiAuth({ allowedRoles: ["admin", "group"], allowMockRead: true });
+  const guard = await requireApiAuth({ allowedRoles: ["admin", "group", "teacher", "parent"], allowMockRead: true });
   if (!guard.ok) return guard.response;
 
   if (guard.mode === "mock") return apiOk({ mode: "mock", ptms: [] });
@@ -31,7 +34,8 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   let campusId: string | null = guard.profile.campus_id;
-  if (guard.profile.role === "admin") {
+  if (guard.profile.role === "parent") return parentMeetings(guard.profile.id, schoolId);
+  if (guard.profile.role === "admin" || guard.profile.role === "teacher") {
     if (!campusId) return apiError("Campus scope missing.", 403);
   } else {
     campusId = url.searchParams.get("campusId") || null;
@@ -46,8 +50,31 @@ export async function GET(request: Request) {
   return apiOk({ ptms: Array.isArray(data?.value) ? data.value : [] });
 }
 
+/** Only the meetings that concern the signed-in parent's own children, without other families' ids. */
+async function parentMeetings(parentId: string, schoolId: string) {
+  const admin = createSupabaseAdminClient();
+  const { data: links, error } = await admin.from("parent_students").select("student_id").eq("parent_id", parentId).eq("school_id", schoolId);
+  if (error) return apiError("Could not load meetings.", 500);
+  const ids = (links ?? []).map((l) => l.student_id as string);
+  if (!ids.length) return apiOk({ ptms: [] });
+  const { data: kids, error: kidErr } = await admin.from("students").select("id, campus_id, class_name").eq("school_id", schoolId).in("id", ids);
+  if (kidErr) return apiError("Could not load meetings.", 500);
+
+  const ptms: Ptm[] = [];
+  for (const campusId of new Set((kids ?? []).map((k) => k.campus_id as string))) {
+    const here = (kids ?? []).filter((k) => k.campus_id === campusId);
+    const own = new Set(here.flatMap((k) => [k.id as string, fromDbId(k.id) ?? ""]));
+    const { data } = await admin.from("platform_settings").select("value").eq("key", keyFor(schoolId, campusId)).maybeSingle();
+    for (const p of (Array.isArray(data?.value) ? data.value : []) as Ptm[]) {
+      const mine = p.sids.filter((s) => own.has(s));
+      if (p.sids.length ? mine.length : p.cls === "All classes" || here.some((k) => k.class_name === p.cls)) ptms.push({ ...p, sids: mine });
+    }
+  }
+  return apiOk({ ptms });
+}
+
 export async function PUT(request: Request) {
-  const guard = await requireApiAuth({ allowedRoles: ["admin"], allowMockRead: false, requireWritable: true });
+  const guard = await requireApiAuth({ allowedRoles: ["admin", "teacher"], allowMockRead: false, requireWritable: true });
   if (!guard.ok) return guard.response;
 
   const schoolId = guard.profile.school_id;
@@ -80,9 +107,20 @@ export async function PUT(request: Request) {
     });
 
   const admin = createSupabaseAdminClient();
+  let value = clean;
+  if (guard.profile.role === "teacher") {
+    // A teacher may only add or change their own meetings; everyone else's stay as stored.
+    const me = guard.profile.full_name;
+    const { data, error: readErr } = await admin.from("platform_settings").select("value").eq("key", keyFor(schoolId, campusId)).maybeSingle();
+    if (readErr) return apiError("Could not save the meeting.", 500);
+    const stored = (Array.isArray(data?.value) ? data.value : []) as typeof clean;
+    const others = stored.filter((p) => p.teacher !== me);
+    const taken = new Set(others.map((p) => p.id));
+    value = [...others, ...clean.filter((p) => p.teacher === me && !taken.has(p.id))];
+  }
   const { error } = await admin
     .from("platform_settings")
-    .upsert({ key: keyFor(schoolId, campusId), value: clean, updated_at: new Date().toISOString() }, { onConflict: "key" });
+    .upsert({ key: keyFor(schoolId, campusId), value, updated_at: new Date().toISOString() }, { onConflict: "key" });
 
   if (error) {
     if (error.code === "42P01" || error.code === "PGRST205") {
@@ -90,5 +128,5 @@ export async function PUT(request: Request) {
     }
     return apiError(error.message, 500);
   }
-  return apiOk({ saved: true, ptms: clean });
+  return apiOk({ saved: true, ptms: value });
 }

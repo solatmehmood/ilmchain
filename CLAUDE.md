@@ -148,7 +148,7 @@ Flag `NEXT_PUBLIC_BACKEND=supabase` (+ keys in `web/.env.local` / Vercel env) sw
 - **Done & E2E-verified on production build (2026-12-14/15):** Auth (all 6 roles + multi-tenant + Forgot Password), DB-created school login, Super Admin, Executive (staff/notices/issues/expenses), School Admin, Accountant (incl. Staff Payroll), Teacher, Parent.
 - **Security & Isolation verified:** Route-level FeatureGuards active on ALL 5 school roles (`AdminFeatureGuard`, `AccountantFeatureGuard`, `TeacherFeatureGuard`, `ParentFeatureGuard`, `ExecutiveFeatureGuard`), `#ticker` demo-event leak fixed for non-Beaconwood tenants, `TenantNotFoundCard` hides `Open Beaconwood Login` in Supabase mode, live date/month used in `ShellFrame` topbar & `schoolBanner`, SA sidebar pill shows `IC` + dynamic `saSchools.length`.
 - **Verification:** `tsc --noEmit` PASS, `lint:tokens` PASS, `next build` (117/117 pages) PASS, 385/385 Supabase E2E/Security/UI assertions PASS, 360/360 6-width `layout-audit.cjs` PASS.
-- **Remaining gaps (post-launch / next sprint):** Executive `campusStats` (Campuses Directory KPIs) still use static dummy figures; Super Admin plan "Included Features" switches & DB `invoices` table not persisted; Accountant fee reminders & Teacher/Parent PTMs not persisted.
+- **Remaining gaps:** DB `invoices` table not persisted (nothing issues invoices); parent complaint category/child columns; plan "Included Features" switches saved but not applied; admin family links not written to `students.family_id`; earlier months show 0 in Executive month filters. Executive campus figures are live; screen data persists via `/api/ui-state`; meetings are shared via `/api/admin/ptms` (2026-12-15).
 Full handoff, commands and rules: `docs/progress/backend.md`. Deploy notes: `docs/DEPLOYMENT.md`.
 
 ## Known open items
@@ -156,4 +156,4 @@ Full handoff, commands and rules: `docs/progress/backend.md`. Deploy notes: `doc
 - SA `smoke.cjs` step "cmdk quick search" times out after the 375px mobile step; manual check at 1440 + 375 works (opens `?open=sch-2` drawer) — harness timing, not app.
 - App `students` module shows "Students & Admissions" where the design shows "Parent Portal" (awaiting user decision).
 - CSV exports are zipped (`downloadCSV` compression policy); design downloads plain CSV.
-- Default mode stays mock unless `NEXT_PUBLIC_BACKEND=supabase` is set; `feat/supabase-backend` is **Conditional GO for Soft Launch / Pilot** once merged to `main` with Vercel env vars + clean Production Supabase DB + verified custom-domain `EMAIL_FROM`. Remaining DB gaps: Executive `campusStats`, SA plan features/invoices, Accountant reminders, Teacher/Parent PTMs.
+- Default mode stays mock unless `NEXT_PUBLIC_BACKEND=supabase` is set; `feat/supabase-backend` is **Conditional GO for Soft Launch / Pilot** once merged to `main` with Vercel env vars + clean Production Supabase DB + verified custom-domain `EMAIL_FROM`. Remaining DB gaps: see "Remaining gaps" above.
