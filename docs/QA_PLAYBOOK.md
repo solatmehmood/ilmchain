@@ -96,3 +96,11 @@ is only final after the form-error and focus checks).
 ## One-command role QA (Supabase, local)
 From `web/`: `npm run qa:run` (role defaults to Super Admin; `ROLE=<role>` otherwise). Snapshots the local DB, builds, runs inventory + UX + layout + fuzz on :3013, restores and verifies the DB, about 9 minutes.
 Re-check one fix: `QA_EXTRA_ONLY=<script>.cjs npm run qa:run` (add `-- --no-build` only if no app code or CSS changed since the last build). Read every child's exit code: a crashed check is not a pass.
+
+## Pre-production QA rules (owner, 2026-12-16)
+- One role at a time. Test only the role in scope, even if a fix touches shared code; note cross-role impact for that role's own turn.
+- Do not test email delivery; the owner tests it by hand. Test everything else in the role, including Forgot/Reset Password without delivery.
+- Cycle per role: test, fix, re-test locally, commit and deploy to staging when the owner asks. No production deploy until the owner says so.
+- A new migration must be applied to the staging database (owner, SQL Editor) for the deployed code to work; say so before or with the deploy.
+- Reference implementation of a role run: `web/scripts/qa-knowledge/ex-setup.cjs` + `ex-fixes.cjs`, `ex-more.cjs`, `ex-rest.cjs`, `ex-sec.cjs`; report `docs/progress/qa-executive-run1.md`.
+- Stored `docs/qa-specs` baselines can be stale: compare against a clean build of HEAD before calling a UI diff a regression.

@@ -99,3 +99,9 @@ Evidence goes under `/tmp/skolgrid-qa/<role>/` (diffs, logs, screenshots).
 - Per page buttons -> behaviour -> file/store function, toasts, gaps: `docs/modules/<super-admin|executive-principal|school-admin|accountant|teacher|parent>.md`. History: `docs/progress/<role>.md`.
 - Product/security spec: `SKOLGRID_BIBLE.md`. Locked UI spec: `design-preview/<role>-locked.html`. DB: `supabase/migrations/*.sql`.
 - Old BUG matrices (historical, not current method): `skills/qa-and-regression.md`.
+
+## Changes from Executive QA (2026-12-16)
+- New routes: `GET /api/executive/campus-detail` (group only), `GET /api/notices` (teacher, accountant, parent; audience filtered; feeds their bell via `lib/services/useSchoolNotices.ts`).
+- DB: `staff_attendance` table, `profiles.on_leave` (leave status; `is_active` is login access). Migration `202612160001`.
+- Middleware sets cookie `ilm_school` (school slug) so an expired session returns to the school's own login with `?next=`.
+- One-campus schools are not gated by Multi-Campus Oversight (`lib/supabase/schoolFeatures.ts`).

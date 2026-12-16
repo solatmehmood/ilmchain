@@ -70,3 +70,11 @@ Update `docs/progress/<role>.md` (status log + next action) whenever you finish 
 - Prefer fixing in the shared component/helper so the bug cannot recur (one field-with-icon component, one toast helper, shared Add/Edit field definition) when the change stays small and within scope.
 - Before handoff run `npm run qa:ux`, `npm run qa:layout`, `npm run qa:inventory` for the role and diff the inventory against the last one in `docs/progress/qa/`: every changed/new row must be intended. Name each fix's ripple surface (what else reads the same data/component) and test it. QA will diff too: ripple defects you could have predicted count against the gate.
 - Before handoff run `npm run qa:auto` for the role (inventory, ux, layout, fuzz). It must show 0 fuzz findings and 0 ux findings; this is the same check QA runs first, so QA's round starts clean. A new role needs `scripts/qa-knowledge/fuzz-targets/<role>.json` (targets: url, scope, save button, opener, tables to restore; fixtures named QA-Test).
+
+## Pre-production QA rules (owner, 2026-12-16)
+- One role at a time. Test only the role in scope, even if a fix touches shared code; note cross-role impact for that role's own turn.
+- Do not test email delivery; the owner tests it by hand. Test everything else in the role, including Forgot/Reset Password without delivery.
+- Cycle per role: test, fix, re-test locally, commit and deploy to staging when the owner asks. No production deploy until the owner says so.
+- A new migration must be applied to the staging database (owner, SQL Editor) for the deployed code to work; say so before or with the deploy.
+- Reference implementation of a role run: `web/scripts/qa-knowledge/ex-setup.cjs` + `ex-fixes.cjs`, `ex-more.cjs`, `ex-rest.cjs`, `ex-sec.cjs`; report `docs/progress/qa-executive-run1.md`.
+- Stored `docs/qa-specs` baselines can be stale: compare against a clean build of HEAD before calling a UI diff a regression.

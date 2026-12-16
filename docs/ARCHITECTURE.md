@@ -244,3 +244,8 @@ Backend wiring (B2+: credential emails, WhatsApp, SkolBuddy), real auth instead 
 
 ## Layout fit pass
 `ShellFrame` runs `lib/design/fit.ts`: it marks overflowing `.segx` (`data-wrap`) and `.table-wrap > table` (`data-tight` 1 or 2, above 900px only); styling is in `styles/design-fixes.css`. Data attributes, so React re-renders do not remove them.
+
+## Additions 2026-12-16
+- `staff_attendance` (migration `202612160001`) is the store for staff marks in Supabase mode; no localStorage fallback. `profiles.on_leave` is separate from `is_active`.
+- `/api/executive/campus-detail` serves a campus's students, diary and online classes to the principal; `/api/notices` serves audience-filtered announcements to teacher, accountant and parent.
+- `middleware.ts` keeps the last school slug in cookie `ilm_school` to pick the branded login page after a lost session.

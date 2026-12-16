@@ -222,3 +222,6 @@ Linked to `skills/qa-and-regression.md` for mandatory regression lock rules.
 ## Notable Commits (Revert Reference · `feat/supabase-backend`)
 - **`e8d4b9f`** (2026-12-14) — `chore(git): ignore temporary Next.js dist directories (.next-*/)`: Added `.next-*/` to `.gitignore` (1 line, no files deleted) so temporary QA build caches (`web/.next-qa/`, `web/.next-saqa/`, etc.) stay out of Git status. Revert with `git revert e8d4b9f`.
 - **`4babe16`** (2026-12-14) — `fix(teacher): harden APIs, persist past-date & Leave attendance, unify button alignment/labels, and add QA suites`: Teacher API validation/dedup/ownership fixes, multi-date & `Leave` attendance persistence, test edit persistence, global `.page-actions` / footer button alignment in `web/src/styles/design-fixes.css`, `Export CSV` / `Export PDF` button cleanup, new `supabase-teacher-security-check.cjs` (49/49 PASS) and `teacher-ui-flow-check.cjs` (48/48 PASS), plus updated docs & skills.
+
+## 2026-12-16 Executive Principal pre-production QA
+Closed locally and deployed to staging (`7df68e3`, migration `202612160001`). Production on hold by owner. Next role: School Admin, when the owner says start.

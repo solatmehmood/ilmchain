@@ -147,3 +147,11 @@ EVIDENCE: <paths to diff files / screenshots>
 PASS only when GAPS is empty.
 
 - **Owner-lens section (required)**: one line per class in `_tester-eye.md` (landing, composition, dead controls, toast count, live KPI, Add->Edit round trip, derived fields, Add/Edit parity, duplicates, read state, contrast) with PASS/FINDING/NOT RUN and evidence. A missing line makes the verdict PARTIAL.
+
+## Pre-production QA rules (owner, 2026-12-16)
+- One role at a time. Test only the role in scope, even if a fix touches shared code; note cross-role impact for that role's own turn.
+- Do not test email delivery; the owner tests it by hand. Test everything else in the role, including Forgot/Reset Password without delivery.
+- Cycle per role: test, fix, re-test locally, commit and deploy to staging when the owner asks. No production deploy until the owner says so.
+- A new migration must be applied to the staging database (owner, SQL Editor) for the deployed code to work; say so before or with the deploy.
+- Reference implementation of a role run: `web/scripts/qa-knowledge/ex-setup.cjs` + `ex-fixes.cjs`, `ex-more.cjs`, `ex-rest.cjs`, `ex-sec.cjs`; report `docs/progress/qa-executive-run1.md`.
+- Stored `docs/qa-specs` baselines can be stale: compare against a clean build of HEAD before calling a UI diff a regression.

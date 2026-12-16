@@ -66,3 +66,6 @@ Also: email provider key (`RESEND_API_KEY` or `BREVO_API_KEY`), `GEMINI_API_KEY`
 
 ## 2026-12-15 — unsaved data and campus figures (local commit, not deployed)
 Campus figures live from `/api/executive/overview`; screen data in `platform_settings` via `/api/ui-state`; meetings shared via `/api/admin/ptms`; Multi-Campus on for new schools. No migration. Still open: see `CLAUDE.md` "Remaining gaps". Browser save-and-reload check passed on the local database (admin calendar event, teacher meeting seen by parent and admin).
+
+## 2026-12-16
+Executive QA fixes: commit `7df68e3`, on staging. Migration `202612160001` applied to staging, not to production. Details: `docs/progress/qa-executive-run1.md`.

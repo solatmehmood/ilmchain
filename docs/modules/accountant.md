@@ -64,3 +64,6 @@ QA: `scripts/supabase/seed-demo-data.mjs`, migration `supabase/migrations/202612
 
 ## 2026-12-15
 Activity log and reminder dates persist; month lists follow today.
+
+## School announcements in the bell (2026-12-16)
+In Supabase mode the bell lists Executive announcements for this role first (`GET /api/notices` via `lib/services/useSchoolNotices.ts`, merged in the role's shell config). Added during Executive QA; verify in this role's own QA turn.

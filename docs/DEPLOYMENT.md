@@ -42,3 +42,7 @@ Deploys upload the working folder, so commit what you deploy. Vercel is not conn
 - Build fails on types: run `npm run typecheck` locally first.
 - Login redirect loops after adding Supabase keys: `middleware.ts` becomes active (role-prefix checks); confirm profiles exist and migrations are applied.
 - Console `favicon.ico` 404 is a known open item.
+
+## Database migrations per release
+Deploys do not touch the database. A new file in `supabase/migrations/` must be run in the target project's Supabase SQL Editor (staging first).
+- `202612160001_profile_reactivation_guard.sql`: applied to staging by the owner on 2026-12-16. **Not applied to production.**

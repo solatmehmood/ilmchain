@@ -31,3 +31,11 @@ Deploys upload the working folder, so the work must be committed first (you do n
 ## Report format
 `COMMIT` · `GATES` (typecheck / lint:tokens / build: pass|fail + first error) · `MIGRATIONS PENDING` · `STAGING URL` · `SMOKE` (x/y with failures) · `VERDICT: READY FOR QA ON STAGING | FAILED (why, who should fix)`
 On failure, say which file/step failed so the coordinator can send it back to senior-developer.
+
+## Pre-production QA rules (owner, 2026-12-16)
+- One role at a time. Test only the role in scope, even if a fix touches shared code; note cross-role impact for that role's own turn.
+- Do not test email delivery; the owner tests it by hand. Test everything else in the role, including Forgot/Reset Password without delivery.
+- Cycle per role: test, fix, re-test locally, commit and deploy to staging when the owner asks. No production deploy until the owner says so.
+- A new migration must be applied to the staging database (owner, SQL Editor) for the deployed code to work; say so before or with the deploy.
+- Reference implementation of a role run: `web/scripts/qa-knowledge/ex-setup.cjs` + `ex-fixes.cjs`, `ex-more.cjs`, `ex-rest.cjs`, `ex-sec.cjs`; report `docs/progress/qa-executive-run1.md`.
+- Stored `docs/qa-specs` baselines can be stale: compare against a clean build of HEAD before calling a UI diff a regression.

@@ -90,3 +90,6 @@ Teacher forms (diary, feedback, PTM, test) use the shared kit `FormError` = desi
 
 ## 2026-12-15
 `ext` persists in Supabase mode; meetings use the shared campus list (`useSharedPtms`, `/api/admin/ptms`).
+
+## School announcements in the bell (2026-12-16)
+In Supabase mode the bell lists Executive announcements for this role first (`GET /api/notices` via `lib/services/useSchoolNotices.ts`, merged in the role's shell config). Added during Executive QA; verify in this role's own QA turn.
