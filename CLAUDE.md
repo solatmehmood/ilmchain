@@ -29,6 +29,8 @@ Allowed differences only:
 5. **All modals open as the right-side drawer** in every role (user, 2026-12-11) — `kit.tsx` `ModalAsDrawerContext` default `true`; `DesignModal` renders `DesignDrawer`. Port design modals with `DesignModal`; never hand-build a centre modal.
 6. **Visual fixes over the design** live only in `web/src/styles/design-fixes.css` (imported last by every portal layout): school/person columns left-aligned (supersedes the earlier centre alignment, BUG-024), plan badge spacing, feature tile icon alignment, Peak High/Low pill, school tables fitted to laptop widths; tab bars that do not fit wrap, and tables that would scroll on laptops tighten (`lib/design/fit.ts`, run by `ShellFrame`, sets `data-wrap` / `data-tight`). Also app-only: forced first sign-in shows `design/ChangePasswordCard.tsx` on the settings page; Revenue graph covers 6 months.
 
+7. User-approved (2026-12-16): at 641-900px the sidebar is a closed overlay drawer (all roles); SA Schools rows are cards at 901-1300px; SA campus drawer has no email, phone or status fields.
+
 ## Architecture decision (user-approved 2026-12-10) — shared shell for all roles
 
 - **One shell**: `components/design/DesignShell.tsx` is role-config driven (nav, tenant pill, bell source, profile, bnav, quick-search actions).
@@ -94,6 +96,12 @@ Mock login: `owner@ilmchain.com` / `Ilmchain@2026`.
 3. `anim.cjs` — running animations. 4. `smoke.cjs` — click-through + console errors.
 5. `npm run typecheck`, `npm run lint:tokens`, `NODE_ENV=production npx next build` (stop dev server first; restart after).
 Every non-zero diff line is classified DATA or GAP; zero GAPs = done. Never report "match" without the diff output.
+
+## Pre-production QA and release (user, 2026-12-16)
+
+One role at a time (Super Admin closed locally 2026-12-16). Developer self-QA, then QA reports to the owner, developer fixes only what the owner confirms. Email flows are tested by the owner manually.
+QA run: `cd web && npm run qa:run` (see `docs/QA_PLAYBOOK.md`); open items per role: `docs/KNOWN_ISSUES.md`, `docs/qa-cases/<role>/_carried-over.md`.
+Release: owner tests local → deploy to staging only on owner OK → production only after owner says staging is fully tested.
 
 ## Team workflow (senior agents, parallel)
 

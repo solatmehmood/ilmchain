@@ -4,7 +4,7 @@ Check here before debugging. Items are classified: **APP** (real, open), **DATA*
 
 ## Product / backend
 - **APP** (production, 2026-12-15) Month pickers and defaults are fixed to the demo range (Executive finance `2026-12`, Parent overview Oct–Dec 2026, Accountant activity Dec 2026–Mar 2027). Derive from `getAppToday()` before January 2027.
-- **APP** (Supabase mode) SA-R0..R10 fixed 2026-12-13. Open: plan "included features" switches saved but not applied, no invoices table for DB schools, no campus email/phone/status columns.
+- **APP** (Supabase mode) SA-R0..R10 fixed 2026-12-13. Open: plan "included features" switches saved but not applied, no invoices table for DB schools.
 - **FIXED 2026-12-14** (Supabase mode) Upcoming ticker (`schoolChrome.tsx`) no longer shows Beaconwood demo events on non-Beaconwood / brand-new schools; `TeacherFeatureGuard`, `ParentFeatureGuard`, and `ExecutiveFeatureGuard` added to match Admin/Accountant route-level feature gates.
 - **QA** `docs/qa-specs` baselines predate the current mock data for group, admin, accountant, teacher, parent (diffs identical before and after the 2026-12-13 fixes). Re-baseline after review. Settings and app-only baselines added 2026-12-13.
 - **APP** Layout defects found by `layout-audit.cjs` fixed 2026-12-13 (tab wrap and table tightening via `lib/design/fit.ts` + `design-fixes.css`). Phones keep sideways table scroll (intended).
@@ -64,3 +64,10 @@ Production build kills any dev server on the same `.next`.
 - Bell (all roles): notifications are marked read when the panel closes; read ones are not dimmed.
 - Open: Brevo bounce webhook + `bounced` status needs a migration (`notification_logs.status` CHECK). Production Supabase must set the password policy (min 8, letters + digits) and Auth rate limits by hand in the dashboard (local `supabase/config.jsonc` only affects local).
 - Optimistic UI stays after a failed Edit save (error toast shown; the school list re-syncs when the server is reachable).
+
+## Open after Super Admin QA (2026-12-16)
+- Forced first sign-in fires blocked (403) requests in Accountant, Teacher, Parent (`accountantStore.tsx`, `teacherStore.tsx`, `parentStore.tsx`); fix as in `adminStore.tsx` when each role is taken up.
+- School Admin Settings: two success toasts on save; clearing the phone says saved but keeps the old number.
+- Teacher Overview shows "undefined · no homeroom duty" (`TeacherOverview.tsx`).
+- Brevo bounce webhook answers 400 to a batched (array) payload (`app/api/webhooks/brevo/route.ts`). Owner tests email flows manually.
+- Password policy (8 characters, letters and digits) is set only in local `supabase/config.jsonc`; staging and production need it in the Supabase dashboard.

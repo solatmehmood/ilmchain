@@ -1,7 +1,7 @@
 # SkolGrid Project Memory (`MEMORY.md`)
 
 ## Current Phase
-- **2026-12-16 Super Admin QA fix round 4** (R4-01..R4-09): implemented, awaiting QA. See `docs/progress/superadmin-dev-handoff-4.md`.
+- **2026-12-16 Super Admin pre-production QA closed locally**: fixes verified, commit `9db932a` on `prod`, deployed to staging; owner testing next, production not deployed. See `docs/progress/superadmin.md`, open items in `docs/KNOWN_ISSUES.md`.
 - **2026-12-12 Supabase wiring** (`feat/supabase-backend`): Super Admin, Executive, School Admin, Accountant, Parent, Teacher done (all roles). See `docs/progress/backend.md`.
 - **Phase:** **Backend Build Phase (`supabase/` + `web/` — Supabase Free Tier PostgreSQL + RLS + Auth)** — Frontend `M0`–`M8` + `SkolBuddy` ALL 🔒 LOCKED · Backend `B1 Schema & Seed Migrations` 🔒 LOCKED · `B2 Multi-Tenant RLS & DB Guards` 🔒 LOCKED · `B3 Supabase Auth & middleware.ts` 🔒 LOCKED · Ready for `B4 Super Admin & Executive Principal API Wiring`
 - **Active Academic Session Default:** `2026–27`

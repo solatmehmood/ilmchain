@@ -142,14 +142,13 @@ Button -> behaviour -> file:
 - **Save success only after the write** (R3-03 class): Billing rules, Plans, Exceptions and Delete campus toast after the store promise resolves true (`updateBillingRules`, `updatePlanConfig`, `editSchool`, `deleteCampus` now return `Promise<boolean>` and roll back on failure).
 - **Server never cuts input**: `schools/[id]` (name 120, city 80, country 80, address 240, payment method 80, exception reason 240), `plans`, `billing-rules`, `guides` answer 400 over the limit. NOT changed (out of scope, Add School success path): `POST /api/super-admin/schools` still slices; the Add form carries the same maxlength.
 - **Feature tiles (R3-10/11)** and **phone Plan/Students cells (R3-12)**: `design-fixes.css` (dimmed tiles keep full opacity + muted title; tiles one per row 901-1180px; cells wrap <=760px).
-- **Known leftovers**: campus form Campus email / Phone / short code on edit are not stored by `saveCampus` (design fields kept; not changed this round).
 
 ## Round 4 fixes (2026-12-16, awaiting QA)
 - Forced password change: `adminStore` / `executiveStore` data sync and their `usePersistedState` slices are skipped until the password is changed (same guard as `shellStore`).
 - Add Video Guide links: `https://` only, client and `guideInputError`. Stored links are still displayed as before.
 - `POST /api/auth/password` answers 401 to anonymous callers before reading the body.
 - Add School "Number of campuses" opens empty (placeholder `e.g. 5`); empty has its own message.
-- `design-fixes.css`: Settings header wraps at <=640; 641-900px sidebar is a closed overlay drawer (all roles); Schools status badge is one line at 901-1100; four-card stat rows (Overview, Revenue) are 2x2 at 641-1180.
+- `design-fixes.css`: Settings header wraps at <=640; 641-900px sidebar is a closed overlay drawer (all roles); Schools rows are cards at 901-1300 and the status badge stays on one line up to 1340; phone stat values scale to fit `PKR 48,000`; four-card stat rows (Overview, Revenue) are 2x2 at 641-1180.
 
 ## Owner decisions, 2026-12-16
 - Campus drawer has no email, phone or status fields (never stored). Short code shows on Add only: it becomes the campus slug and Edit does not change it.

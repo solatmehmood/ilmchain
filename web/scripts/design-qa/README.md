@@ -156,3 +156,5 @@ node $S/smoke.cjs                                   # -> smoke-parent.cjs (75 st
 - (qa-knowledge, SA run 4) `sa4-ui.cjs` (Edit drawer reasons, Tab trap, Features OFF contrast), `sa4-campus.cjs` (campus delete UI: students/staff/empty/last), `sa4-save.cjs` (Exception + Settings valid save + reload), `sa4-roles.cjs` (other-role shared-file regression). Run write flows with `QA_EXTRA_ONLY=<script>.cjs npm run qa:run -- --no-build` (snapshot + restore).
 - (qa-knowledge, SA run 5) `sa6-verify.cjs` (round-4 fixes + ripple on all six roles, mail and password POSTs intercepted), `sa6-pill.cjs` (Trial pill height, 12 laptop widths). Run only via `QA_EXTRA_ONLY=<script>.cjs npm run qa:run`.
 - (qa-knowledge, SA run 5) `sa6-profile.cjs` (non-SA profile save via UI, SA MRR wrap at 360/375, collapsed sidebar at 768).
+
+- (qa-knowledge, SA 2026-12-16) `sa7-verify.cjs` (campus form fields, campus delete copy, Add School length limits, students minimum 0). Run only via `QA_EXTRA_ONLY=sa7-verify.cjs npm run qa:run`.
