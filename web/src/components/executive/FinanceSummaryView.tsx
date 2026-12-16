@@ -146,20 +146,22 @@ export function FinanceSummaryView() {
           </div>
         </div>
         <div className="card-body">
-          <Chart
-            svg={colChart({
-              h: 190,
-              labels: shortLabels,
-              series: [
-                { name: "Billed", color: SER.b, data: billedC },
-                { name: "Collected", color: SER.a, data: gotC },
-              ],
-              fmt: usd,
-              tickFmt: kTick,
-              tips: (i) => tipAttr(`${items[i]!.c.name} · ${monLbl}`, [[SER.b, "Billed", usd(billedC[i]!)], [SER.a, "Collected", usd(gotC[i]!)], ["", "Rate", cvRate(items[i]!.v) + "%"]]),
-              aria: `${monLbl} fee revenue by campus`,
-            })}
-          />
+          <div style={{ maxWidth: 640, margin: "0 auto" }}>
+            <Chart
+              svg={colChart({
+                h: 190,
+                labels: shortLabels,
+                series: [
+                  { name: "Billed", color: SER.b, data: billedC },
+                  { name: "Collected", color: SER.a, data: gotC },
+                ],
+                fmt: usd,
+                tickFmt: kTick,
+                tips: (i) => tipAttr(`${items[i]!.c.name} · ${monLbl}`, [[SER.b, "Billed", usd(billedC[i]!)], [SER.a, "Collected", usd(gotC[i]!)], ["", "Rate", cvRate(items[i]!.v) + "%"]]),
+                aria: `${monLbl} fee revenue by campus`,
+              })}
+            />
+          </div>
         </div>
       </div>
       <div className="card mb">
@@ -233,21 +235,23 @@ export function FinanceSummaryView() {
           </div>
         </div>
         <div className="card-body">
-          <Chart
-            svg={colChart({
-              h: 190,
-              labels: shortLabels,
-              series: [
-                { name: "Running costs", color: SER.a, data: campOpEx },
-                { name: "One-time purchases", color: SER.b, data: campCapEx },
-              ],
-              stacked: true,
-              fmt: usd,
-              tickFmt: kTick,
-              tips: (i) => tipAttr(`${items[i]!.c.name} · ${monLbl}`, [[SER.a, "Running costs", usd(campOpEx[i]!)], [SER.b, "One-time purchases", usd(campCapEx[i]!)], ["", "Total", usd(campOpEx[i]! + campCapEx[i]!)]]),
-              aria: `${monLbl} expenses by campus`,
-            })}
-          />
+          <div style={{ maxWidth: 640, margin: "0 auto" }}>
+            <Chart
+              svg={colChart({
+                h: 190,
+                labels: shortLabels,
+                series: [
+                  { name: "Running costs", color: SER.a, data: campOpEx },
+                  { name: "One-time purchases", color: SER.b, data: campCapEx },
+                ],
+                stacked: true,
+                fmt: usd,
+                tickFmt: kTick,
+                tips: (i) => tipAttr(`${items[i]!.c.name} · ${monLbl}`, [[SER.a, "Running costs", usd(campOpEx[i]!)], [SER.b, "One-time purchases", usd(campCapEx[i]!)], ["", "Total", usd(campOpEx[i]! + campCapEx[i]!)]]),
+                aria: `${monLbl} expenses by campus`,
+              })}
+            />
+          </div>
         </div>
       </div>
       <div className="card mb">

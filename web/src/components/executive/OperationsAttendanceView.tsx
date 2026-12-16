@@ -354,21 +354,23 @@ export function OperationsAttendanceView() {
           </div>
         </div>
         <div className="card-body">
-          <Chart
-            svg={colChart({
-              h: 180,
-              labels: opsShort,
-              series: [
-                { name: "Open", color: SER.b, data: openByC },
-                { name: "Resolved", color: SER.a, data: resByC },
-              ],
-              stacked: true,
-              int: true,
-              tickFmt: (v) => String(Math.round(v)),
-              tips: (i) => tipAttr(items[i]!.c.name, [[SER.b, "Open", String(openByC[i])], [SER.a, "Resolved", String(resByC[i])]]),
-              aria: "Open and resolved issues by campus",
-            })}
-          />
+          <div style={{ maxWidth: 640, margin: "0 auto" }}>
+            <Chart
+              svg={colChart({
+                h: 180,
+                labels: opsShort,
+                series: [
+                  { name: "Open", color: SER.b, data: openByC },
+                  { name: "Resolved", color: SER.a, data: resByC },
+                ],
+                stacked: true,
+                int: true,
+                tickFmt: (v) => String(Math.round(v)),
+                tips: (i) => tipAttr(items[i]!.c.name, [[SER.b, "Open", String(openByC[i])], [SER.a, "Resolved", String(resByC[i])]]),
+                aria: "Open and resolved issues by campus",
+              })}
+            />
+          </div>
         </div>
       </div>
       <div className="card">
