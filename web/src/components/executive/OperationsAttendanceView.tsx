@@ -2,8 +2,8 @@
 
 /**
  * Exact port of design P['gp-ops'] (executive-principal-locked.html): attendance + issue
- * KPIs, term attendance bars, open/resolved issues chart and the Issues Center with
- * tabs, filters and the Executive reply drawer (sgOpenIssueDetail).
+ * and issues, split into Students / Staff / Issues tabs (owner-approved 2026-12-16). The Issues tab holds
+ * the chart and the Issues Center with tabs, filters and the Executive reply drawer (sgOpenIssueDetail).
  */
 
 import React, { useState } from "react";
@@ -25,7 +25,7 @@ import {
   useStaffAttendance,
   type StaffAttStatus,
 } from "@/lib/services/staffAttendance";
-import { GpBadge, GpHead, GpStat, Person, RoleBadge } from "@/components/executive/gpKit";
+import { GpBadge, GpHead, GpStat, Person, RoleBadge, Segx } from "@/components/executive/gpKit";
 import { IssueDetailDrawer, useGuard } from "@/components/executive/ExecutiveOverlays";
 import { shortName } from "@/components/executive/ExecutiveOverview";
 
@@ -99,6 +99,8 @@ export function OperationsAttendanceView() {
   const resByC = items.map((x) => x.v.complaints.filter((k) => k.status === "Resolved").length);
   const execOpen = rawIssues.filter((k) => k.toExec && k.status !== "Resolved").length;
   const filtered = fTab !== "all" || fCamp !== "all" || fStat !== "all" || !!fQ;
+  const view = ui.gpOpsView === "staff" || ui.gpOpsView === "issues" ? ui.gpOpsView : "students";
+  const openCnt = rawIssues.filter((k) => k.status !== "Resolved").length;
   const TABS: Array<[string, string]> = [
     ["all", `All Issues (${cntAll})`],
     ["student", `Students / Parents (${cntStu})`],
@@ -117,99 +119,76 @@ export function OperationsAttendanceView() {
           </button>
         }
       />
-      <div className="stats stats-4">
-        <GpStat label="Attendance today" value={mk ? Math.round((pres / mk) * 1000) / 10 + "%" : "—"} sub={`${pres} of ${mk} students present`} />
-        <GpStat
-          label="Staff attendance"
-          value={allStaffSummary.ratePct !== null ? `${allStaffSummary.ratePct}%` : "—"}
-          sub={`${allStaffSummary.present + allStaffSummary.late} of ${allStaffSummary.total} on duty · ${allStaffSummary.leave} leave · ${allStaffSummary.absent} absent`}
+      <div className="mb" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+        <Segx
+          opts={[
+            ["students", "Students"],
+            ["staff", "Staff"],
+            ["issues", `Issues (${openCnt})`],
+          ]}
+          cur={view}
+          onPick={(x) => setUi({ gpOpsView: x })}
         />
-        <GpStat
-          label="Open issues"
-          value={rawIssues.filter((k) => k.status !== "Resolved").length}
-          sub={`${cntStu} student/parent · ${cntStaff} staff · ${execOpen} to Executive`}
+        <SearchSelect
+          compact
+          opts={[["all", "All Campuses"], ...C.map((c) => [c.id, c.name] as [string, string])]}
+          value={fCamp}
+          onChange={(val) => setUi({ gpOpsCamp: val })}
+          aria-label="Filter by campus"
         />
-        <GpStat label="Resolved issues" value={rawIssues.filter((k) => k.status === "Resolved").length} sub="Closed this term" />
       </div>
-      <div className="grid-2 mb sa-top">
-        <div className="card">
-          <div className="card-head">
-            <div>
-              <h3>
-                <span className="h-ic t-blue">
-                  <Icon name="check" size={15} />
-                </span>
-                Term Attendance By Campus
-              </h3>
-              <p>Target benchmark = 90%</p>
-            </div>
+      {view === "students" ? (
+        <>
+          <div className="stats">
+            <GpStat label="Attendance today" value={mk ? Math.round((pres / mk) * 1000) / 10 + "%" : "—"} sub={`${pres} of ${mk} students present`} />
           </div>
-          <div className="card-body">
-            <div className="gp-bars">
-              {items.map((x, i) => {
-                const p = x.v.att.term, t = cvToday(x.v);
-                return (
-                  <div
-                    key={x.c.id}
-                    className="gp-bar-row"
-                    data-tip={tipHTML(x.c.name, [
-                      ["", "Term attendance", p != null ? p + "%" : "—"],
-                      ["", "Today", t != null ? t + "%" : "Not marked"],
-                    ])}
-                  >
-                    <span className="gb-l">{opsShort[i]}</span>
-                    <span className="gb-track">
-                      <span className={`gb-fill ${p != null && p < 90 ? "warn" : ""}`} style={{ width: `${p || 0}%` }} />
-                      <i className="gb-target" style={{ left: "90%" }} />
-                    </span>
-                    <b className="gb-v">{p != null ? p + "%" : "—"}</b>
-                  </div>
-                );
-              })}
-            </div>
+      <div className="card mb">
+        <div className="card-head">
+          <div>
+            <h3>
+              <span className="h-ic t-blue">
+                <Icon name="check" size={15} />
+              </span>
+              Term Attendance By Campus
+            </h3>
+            <p>Target benchmark = 90%</p>
           </div>
         </div>
-        <div className="card">
-          <div className="card-head">
-            <div>
-              <h3>
-                <span className="h-ic t-red">
-                  <Icon name="alert" size={15} />
-                </span>
-                Issues By Campus (Open vs. Resolved)
-              </h3>
-              <p>Student, parent And staff issue volume per campus</p>
-            </div>
-            <div className="ch-legend">
-              <span>
-                <i style={{ background: SER.b }} />
-                Open
-              </span>
-              <span>
-                <i style={{ background: SER.a }} />
-                Resolved
-              </span>
-            </div>
+        <div className="card-body">
+          <div className="gp-bars">
+            {items.map((x, i) => {
+              const p = x.v.att.term, t = cvToday(x.v);
+              return (
+                <div
+                  key={x.c.id}
+                  className="gp-bar-row"
+                  data-tip={tipHTML(x.c.name, [
+                    ["", "Term attendance", p != null ? p + "%" : "—"],
+                    ["", "Today", t != null ? t + "%" : "Not marked"],
+                  ])}
+                >
+                  <span className="gb-l">{opsShort[i]}</span>
+                  <span className="gb-track">
+                    <span className={`gb-fill ${p != null && p < 90 ? "warn" : ""}`} style={{ width: `${p || 0}%` }} />
+                    <i className="gb-target" style={{ left: "90%" }} />
+                  </span>
+                  <b className="gb-v">{p != null ? p + "%" : "—"}</b>
+                </div>
+              );
+            })}
           </div>
-          <div className="card-body">
-            <Chart
-              svg={colChart({
-                h: 180,
-                labels: opsShort,
-                series: [
-                  { name: "Open", color: SER.b, data: openByC },
-                  { name: "Resolved", color: SER.a, data: resByC },
-                ],
-                stacked: true,
-                int: true,
-                tickFmt: (v) => String(Math.round(v)),
-                tips: (i) => tipAttr(items[i]!.c.name, [[SER.b, "Open", String(openByC[i])], [SER.a, "Resolved", String(resByC[i])]]),
-                aria: "Open and resolved issues by campus",
-              })}
+        </div>
+      </div>
+        </>
+      ) : view === "staff" ? (
+        <>
+          <div className="stats">
+            <GpStat
+              label="Staff attendance"
+              value={allStaffSummary.ratePct !== null ? `${allStaffSummary.ratePct}%` : "—"}
+              sub={`${allStaffSummary.present + allStaffSummary.late} of ${allStaffSummary.total} on duty · ${allStaffSummary.leave} leave · ${allStaffSummary.absent} absent`}
             />
           </div>
-        </div>
-      </div>
       <div className="card mb">
         <div className="card-head" style={{ flexWrap: "wrap", gap: 10 }}>
           <div>
@@ -345,6 +324,53 @@ export function OperationsAttendanceView() {
         </div>
       </div>
 
+        </>
+      ) : (
+        <>
+          <div className="stats">
+            <GpStat label="Open issues" value={openCnt} sub={`${cntStu} student/parent · ${cntStaff} staff · ${execOpen} to Executive`} />
+            <GpStat label="Resolved issues" value={rawIssues.filter((k) => k.status === "Resolved").length} sub="Closed this term" />
+          </div>
+      <div className="card mb">
+        <div className="card-head">
+          <div>
+            <h3>
+              <span className="h-ic t-red">
+                <Icon name="alert" size={15} />
+              </span>
+              Issues By Campus (Open vs. Resolved)
+            </h3>
+            <p>Student, parent And staff issue volume per campus</p>
+          </div>
+          <div className="ch-legend">
+            <span>
+              <i style={{ background: SER.b }} />
+              Open
+            </span>
+            <span>
+              <i style={{ background: SER.a }} />
+              Resolved
+            </span>
+          </div>
+        </div>
+        <div className="card-body">
+          <Chart
+            svg={colChart({
+              h: 180,
+              labels: opsShort,
+              series: [
+                { name: "Open", color: SER.b, data: openByC },
+                { name: "Resolved", color: SER.a, data: resByC },
+              ],
+              stacked: true,
+              int: true,
+              tickFmt: (v) => String(Math.round(v)),
+              tips: (i) => tipAttr(items[i]!.c.name, [[SER.b, "Open", String(openByC[i])], [SER.a, "Resolved", String(resByC[i])]]),
+              aria: "Open and resolved issues by campus",
+            })}
+          />
+        </div>
+      </div>
       <div className="card">
         <div className="card-head" style={{ flexWrap: "wrap", gap: 12 }}>
           <div>
@@ -369,13 +395,6 @@ export function OperationsAttendanceView() {
             <Icon name="search" size={15} />
             <input type="search" placeholder="Search issue, ID, or campus" value={ui.gpOpsQ} onChange={(e) => setUi({ gpOpsQ: e.target.value })} aria-label="Search issues" />
           </div>
-          <SearchSelect
-            compact
-            opts={[["all", "All Campuses"], ...C.map((c) => [c.id, c.name] as [string, string])]}
-            value={fCamp}
-            onChange={(val) => setUi({ gpOpsCamp: val })}
-            aria-label="Filter issues by campus"
-          />
           <SearchSelect
             compact
             opts={[
@@ -466,6 +485,8 @@ export function OperationsAttendanceView() {
           </table>
         </div>
       </div>
+        </>
+      )}
       <IssueDetailDrawer open={open !== null} onClose={() => setOpen(null)} issueId={open?.id ?? null} toExec={open?.toExec} />
     </>
   );

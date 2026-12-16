@@ -39,7 +39,7 @@ Formulas: December fees = app billed/collected. Term attendance = app `attendanc
 
 ## Overview (`executive/ExecutiveOverview.tsx`, design `gp-overview`)
 - Page head: greeting, crumbs, greet-date (week of session from `DEFAULT_SESSION`), **Export** → `ExportCampusesModal`, session select (toast), **New Announcement** → `NewAnnouncementModal`.
-- 8 clickable stats: campuses / students / staff / complaints count up; each links to the related page.
+- 8 clickable stats: campuses / students / staff / complaints count up; each links to the related page. Fee revenue opens Fees And Expenses on the Fees tab, expenses on the Expenses tab, Attendance today opens Attendance And Issues on the Students tab, Open issues opens it on the Issues tab with status "open" and other issue filters cleared (`ui.gpFinView`, `ui.gpOpsView`).
 - `gp-charts` grid-3: fee colChart, attendance `gp-bars` (tooltips), stacked expense colChart.
 - Performance Ranking table: **Inspect** → sets `ui` to that campus at L2 → `/executive/campuses`.
 - Org chart: a campus node sets `ui.gsCampus` and goes to `/executive/staff`.
@@ -48,26 +48,27 @@ Formulas: December fees = app billed/collected. Term attendance = app `attendanc
 ## Campuses (`executive/CampusSelectorView.tsx`, design `gp-campus`)
 | Level | Content / buttons |
 |---|---|
-| L1 directory | Head "Campuses Directory" + Export + New Announcement. 4 stat buttons (all / well / attention filters, finance link). Table with search, performance + status selects, Reset. A row click or **Explore →** opens L2. |
+| L1 directory | Head "Campuses Directory" + Export. No stat cards (owner, 2026-12-16: they repeated Overview and the Performance filter). Table with search, performance + status selects, Reset. A row click or **Explore →** opens L2. |
 | L2 campus | Top bar: ← All Campuses, campus switch select, term select, standing pill. `gp-hero`: Edit Campus Info → `EditCampusModal`, Add Staff → `StaffFormDrawer`, Manage Staff → L3 staff. 6 stat buttons → L3 subs. Charts: revenue vs expenses (Oct/Nov/Dec ×0.84/0.92/1 and ×0.88/0.95/1), weekly attendance line (target 90). |
 | L3 subs | Sub bar: ← Back To {campus} Overview, All Campuses, sub buttons (active = `btn-primary`). Head `{campus} · {title}` + Export. `#gp-body`: **students** (class progress + student table, design non-live formula), **staff** (search, role filter, Add Staff, inline role select → toast "Staff role updated.", Edit → drawer, Delete → `StaffDeleteModal` with Undo), **fees** (month filter ×1/0.92/0.85 + billed/collected chart and table), **expenses** (Add Expense → `AddExpenseModal`, OpEx/CapEx segx), **attendance** (stats, weekly line, week table, diary + Zoom/Meet tables), **results** (subjects, tests, PTMs, complaints segx). Feature-off campuses show an EmptyState. |
 
 ## Staff Directory (`executive/StaffDirectoryView.tsx`, design `gp-staff` + `gsBlocks()`)
 - Head: **Export** (single option → downloads `staff-directory-all-campuses.csv` directly, like design `openExport`), **Add Staff Member** → `StaffFormDrawer` (campus = filter campus or first).
 - Stats: Total staff / Teachers / Accountants tween (`gs-all`, `gs-t`, `gs-a`); Campus admins `covered/total`.
-- School Admins strip (`gs-admins`): per campus Edit → drawer, **Replace** → `useReplaceCheck` (demo admin login → info toast) → `ReplaceAdminModal` (promote existing / add new person, previous admin stays as Teacher/Accountant or is removed; toast "Campus Admin replaced"). No admin → **Assign School Admin** (drawer preset role).
+- No School Admins card strip (owner, 2026-12-16). **Replace** is an action on the campus's School Admin row → `useReplaceCheck` (demo admin login → info toast) → `ReplaceAdminModal` (promote existing / add new person, previous admin stays as Teacher/Accountant or is removed; toast "Campus Admin replaced"). A campus with no admin shows **Assign School Admin** in its table block head (drawer preset role).
 - Filter bar (`gs-bar`): search (`ui.gsQ`), campus select (`ui.gsCampus`, also set by the overview org chart), role segx (`ui.gsRole`). Per-campus tables sorted admin → accountant → teacher, then name. Edit / Delete (`useStaffDeleteCheck` → `StaffDeleteModal` + Undo).
 - `RoleBadge` (gpKit) shows "Campus Admin" for the app role value "School Admin" (design badge text).
 
 ## Fees And Expenses (`executive/FinanceSummaryView.tsx`, design `gp-finance`)
-- Head: Add Expense → `AddExpenseModal` (default campus = campus filter), Back To Overview → `/executive`. No Export (design has none).
-- Filter card: month (`ui.gpFinMon`; multiplier 1 / 0.92 Nov / 0.85 older), campus, expense type, Reset.
-- Stats: `{Mon} fee revenue`, `{Mon} expenses`, Pending fees, `Net surplus ({Mon})`. Charts: billed vs collected, stacked OpEx/CapEx by campus.
-- Expense table (first 5 for the month), Campus Fee Collection Summary (**Inspect Campus** → gp-campus L2), read-only defaulters sample (campus names from app campuses).
+- Head: the only **Add Expense** → `AddExpenseModal` (default campus = campus filter), Back To Overview → `/executive`. No Export (design has none).
+- Two tabs (owner, 2026-12-16), `ui.gpFinView`. Shared filter card: month (`ui.gpFinMon`; multiplier 1 / 0.92 Nov / 0.85 older), campus, Reset; expense type select on the Expenses tab only.
+- **Fees:** stats fee revenue, Pending fees, Net surplus (ignores the type filter), billed vs collected chart, Campus Fee Collection Summary for the selected month (**Inspect Campus** → gp-campus L2).
+- **Expenses:** stats total, Running costs, One-time purchases, stacked chart by campus, all expense records for the month (global 20-row pagination).
+- The design's defaulters sample was removed (hardcoded fake students).
+- Wording: stored types `OpEx` / `CapEx` are displayed as "Running costs" and "One-time purchases" everywhere in Executive and School Admin UI.
 
 ## Attendance And Issues (`executive/OperationsAttendanceView.tsx`, design `gp-ops`)
-- Head: Back To Overview. Stats: Attendance today, Open issues, Resolved issues.
-- Term attendance bars (target marker 90%), stacked open/resolved issues chart.
+- Head: Back To Overview. Three tabs (owner, 2026-12-16), `ui.gpOpsView`: **Students** (Attendance today, term attendance bars with 90% target), **Staff** (staff stat, daily register with date/role filters, marking, Export CSV), **Issues** (Open/Resolved stats, stacked chart, Issues Center).
 - Issues Center: tabs All / Students-Parents / Staff-Teachers / To Executive (`ui.gpOpsTab`; first complaint per campus = "To Executive", as design), search, campus + status selects, Reset. Row or button → `IssueDetailDrawer` (status + Executive response + email checkbox; empty reply → error toast; saved reply shows under the issue and the button becomes "View / Reply"). Replies are stored as the issue `response` (shared with the Complaints page).
 
 ## Complaints And Feedback (`executive/ComplaintsFeedbackView.tsx`, app-only, user-approved)

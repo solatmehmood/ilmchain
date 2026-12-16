@@ -3,7 +3,7 @@
  "page": "ad-overview",
  "route": "/admin",
  "viewport": "mobile",
- "count": 38,
+ "count": 39,
  "elements": [
   {
    "region": "content",
@@ -57,10 +57,10 @@
   },
   {
    "region": "content",
-   "key": "content|button|Students Enrolled 4 4 sections · 4% of 113 seats|",
+   "key": "content|button|Students Enrolled 412 14 sections · 87% of 476 seats|",
    "tag": "button",
    "cls": "sg-stat-click",
-   "label": "Students Enrolled 4 4 sections · 4% of 113 seats",
+   "label": "Students Enrolled 412 14 sections · 87% of 476 seats",
    "icon": "svg",
    "attrs": {
     "type": "button",
@@ -84,10 +84,10 @@
   },
   {
    "region": "content",
-   "key": "content|button|Staff 5 3 teachers · 2 admin & accounts|",
+   "key": "content|button|Staff 34 32 teachers · 2 admin & accounts|",
    "tag": "button",
    "cls": "sg-stat-click",
-   "label": "Staff 5 3 teachers · 2 admin & accounts",
+   "label": "Staff 34 32 teachers · 2 admin & accounts",
    "icon": "svg",
    "attrs": {
     "type": "button",
@@ -111,10 +111,10 @@
   },
   {
    "region": "content",
-   "key": "content|button|Attendance Today — 0/4 sections marked|",
+   "key": "content|button|Attendance Today — 0/14 sections marked|",
    "tag": "button",
    "cls": "sg-stat-click",
-   "label": "Attendance Today — 0/4 sections marked",
+   "label": "Attendance Today — 0/14 sections marked",
    "icon": "svg",
    "attrs": {
     "type": "button",
@@ -138,10 +138,10 @@
   },
   {
    "region": "content",
-   "key": "content|button|December Fee Collection PKR 8,000 25% of PKR 32,100 billed|",
+   "key": "content|button|Dec Fee Collection PKR 535,918 90% of PKR 610,800 billed|",
    "tag": "button",
    "cls": "sg-stat-click",
-   "label": "December Fee Collection PKR 8,000 25% of PKR 32,100 billed",
+   "label": "Dec Fee Collection PKR 535,918 90% of PKR 610,800 billed",
    "icon": "svg",
    "attrs": {
     "type": "button",
@@ -165,10 +165,10 @@
   },
   {
    "region": "content",
-   "key": "content|button|Spend This Month PKR 126,500 2 records · Dec 2026|",
+   "key": "content|button|Spend This Month PKR 215,583 5 records · Dec 2026|",
    "tag": "button",
    "cls": "sg-stat-click",
-   "label": "Spend This Month PKR 126,500 2 records · Dec 2026",
+   "label": "Spend This Month PKR 215,583 5 records · Dec 2026",
    "icon": "svg",
    "attrs": {
     "type": "button",
@@ -323,13 +323,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Overview And Session|",
-   "tag": "button",
+   "key": "sidebar|a|Overview And Session|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Overview And Session",
    "icon": "svg",
    "attrs": {
-    "title": "Overview And Session"
+    "title": "Overview And Session",
+    "href": "/admin"
    },
    "style": {
     "color": "rgb(255, 255, 255)",
@@ -349,13 +350,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|School Setup|",
-   "tag": "button",
+   "key": "sidebar|a|School Setup|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "School Setup",
    "icon": "svg",
    "attrs": {
-    "title": "School Setup"
+    "title": "School Setup",
+    "href": "/admin/setup"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -375,13 +377,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Students And Admissions|",
-   "tag": "button",
+   "key": "sidebar|a|Students And Admissions|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Students And Admissions",
    "icon": "svg",
    "attrs": {
-    "title": "Students And Admissions"
+    "title": "Students And Admissions",
+    "href": "/admin/students"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -401,13 +404,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Sibling Links|",
-   "tag": "button",
+   "key": "sidebar|a|Sibling Links|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Sibling Links",
    "icon": "svg",
    "attrs": {
-    "title": "Sibling Links"
+    "title": "Sibling Links",
+    "href": "/admin/siblings"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -427,13 +431,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Attendance|",
-   "tag": "button",
+   "key": "sidebar|a|Attendance|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Attendance",
    "icon": "svg",
    "attrs": {
-    "title": "Attendance"
+    "title": "Attendance",
+    "href": "/admin/attendance"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -453,13 +458,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Online Classes 1 live|",
-   "tag": "button",
+   "key": "sidebar|a|Online Classes 1 live|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Online Classes 1 live",
    "icon": "svg",
    "attrs": {
-    "title": "Online Classes"
+    "title": "Online Classes",
+    "href": "/admin/online"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -479,13 +485,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Test Schedule|",
-   "tag": "button",
+   "key": "sidebar|a|Test Schedule|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Test Schedule",
    "icon": "svg",
    "attrs": {
-    "title": "Test Schedule"
+    "title": "Test Schedule",
+    "href": "/admin/test-schedule"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -505,13 +512,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Test Reports|",
-   "tag": "button",
+   "key": "sidebar|a|Test Reports|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Test Reports",
    "icon": "svg",
    "attrs": {
-    "title": "Test Reports"
+    "title": "Test Reports",
+    "href": "/admin/test-reports"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -531,13 +539,41 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Parent Meetings (PTM)|",
-   "tag": "button",
+   "key": "sidebar|a|Exams And Results|",
+   "tag": "a",
+   "cls": "nav-item",
+   "label": "Exams And Results",
+   "icon": "svg",
+   "attrs": {
+    "title": "Exams And Results",
+    "href": "/admin/exams"
+   },
+   "style": {
+    "color": "rgb(228, 219, 200)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "fontSize": "13.5px",
+    "fontWeight": "500",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+    "borderRadius": "8px",
+    "borderTopWidth": "0px",
+    "borderTopColor": "rgb(228, 219, 200)",
+    "paddingTop": "0px",
+    "paddingRight": "6px",
+    "height": "46px",
+    "opacity": "1",
+    "boxShadow": "none"
+   }
+  },
+  {
+   "region": "sidebar",
+   "key": "sidebar|a|Parent Meetings (PTM)|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Parent Meetings (PTM)",
    "icon": "svg",
    "attrs": {
-    "title": "Parent Meetings (PTM)"
+    "title": "Parent Meetings (PTM)",
+    "href": "/admin/ptm"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -557,13 +593,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|School Reports|",
-   "tag": "button",
+   "key": "sidebar|a|School Reports|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "School Reports",
    "icon": "svg",
    "attrs": {
-    "title": "School Reports"
+    "title": "School Reports",
+    "href": "/admin/reports"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -583,13 +620,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Expenses And Assets|",
-   "tag": "button",
+   "key": "sidebar|a|Expenses And Assets|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Expenses And Assets",
    "icon": "svg",
    "attrs": {
-    "title": "Expenses And Assets"
+    "title": "Expenses And Assets",
+    "href": "/admin/expenses"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -609,13 +647,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Complaints And Feedback 1|",
-   "tag": "button",
+   "key": "sidebar|a|Complaints And Feedback 1|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Complaints And Feedback 1",
    "icon": "svg",
    "attrs": {
-    "title": "Complaints And Feedback"
+    "title": "Complaints And Feedback",
+    "href": "/admin/complaints"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -635,13 +674,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|How To Use|",
-   "tag": "button",
+   "key": "sidebar|a|How To Use|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "How To Use",
    "icon": "svg",
    "attrs": {
-    "title": "How To Use"
+    "title": "How To Use",
+    "href": "/admin/guides"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -874,12 +914,14 @@
   },
   {
    "region": "bnav",
-   "key": "bnav|button|Overview|",
-   "tag": "button",
+   "key": "bnav|a|Overview|",
+   "tag": "a",
    "cls": "bn-it",
    "label": "Overview",
    "icon": "svg",
-   "attrs": {},
+   "attrs": {
+    "href": "/admin"
+   },
    "style": {
     "color": "rgb(20, 35, 29)",
     "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -898,21 +940,23 @@
   },
   {
    "region": "bnav",
-   "key": "bnav|button|Students|",
-   "tag": "button",
+   "key": "bnav|a|Students|",
+   "tag": "a",
    "cls": "bn-it",
    "label": "Students",
    "icon": "svg",
-   "attrs": {},
+   "attrs": {
+    "href": "/admin/students"
+   },
    "style": {
-    "color": "rgb(118, 131, 124)",
+    "color": "rgb(94, 107, 100)",
     "backgroundColor": "rgba(0, 0, 0, 0)",
     "fontSize": "14px",
     "fontWeight": "400",
     "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
     "borderRadius": "12px",
     "borderTopWidth": "0px",
-    "borderTopColor": "rgb(118, 131, 124)",
+    "borderTopColor": "rgb(94, 107, 100)",
     "paddingTop": "0px",
     "paddingRight": "0px",
     "height": "51px",
@@ -922,21 +966,23 @@
   },
   {
    "region": "bnav",
-   "key": "bnav|button|Inbox|",
-   "tag": "button",
+   "key": "bnav|a|Inbox|",
+   "tag": "a",
    "cls": "bn-it",
    "label": "Inbox",
    "icon": "svg",
-   "attrs": {},
+   "attrs": {
+    "href": "/admin/complaints"
+   },
    "style": {
-    "color": "rgb(118, 131, 124)",
+    "color": "rgb(94, 107, 100)",
     "backgroundColor": "rgba(0, 0, 0, 0)",
     "fontSize": "14px",
     "fontWeight": "400",
     "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
     "borderRadius": "12px",
     "borderTopWidth": "0px",
-    "borderTopColor": "rgb(118, 131, 124)",
+    "borderTopColor": "rgb(94, 107, 100)",
     "paddingTop": "0px",
     "paddingRight": "0px",
     "height": "51px",
@@ -955,14 +1001,14 @@
     "aria-label": "All pages"
    },
    "style": {
-    "color": "rgb(118, 131, 124)",
+    "color": "rgb(94, 107, 100)",
     "backgroundColor": "rgba(0, 0, 0, 0)",
     "fontSize": "14px",
     "fontWeight": "400",
     "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
     "borderRadius": "12px",
     "borderTopWidth": "0px",
-    "borderTopColor": "rgb(118, 131, 124)",
+    "borderTopColor": "rgb(94, 107, 100)",
     "paddingTop": "0px",
     "paddingRight": "0px",
     "height": "51px",

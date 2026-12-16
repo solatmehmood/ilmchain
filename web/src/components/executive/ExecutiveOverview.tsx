@@ -2,7 +2,7 @@
 
 /** Exact port of design P['gp-overview'] (executive-principal-locked.html, final definition). */
 
-import { curMon, curMonth, curMonYear } from "@/lib/config/months";
+import { curMon, curMonth, curMonYear, thisMonth } from "@/lib/config/months";
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -178,27 +178,27 @@ export function ExecutiveOverview() {
           <GpStat label="Total staff" value={<Tween k="gp-staff" val={staffTotal} />} sub="Admins, Accountants & Teachers" />
         </button>
         {sfeat("fees") ? (
-          <button type="button" className="sg-stat-click" onClick={() => go("/executive/finance")} title="Open Fees & Expenses">
+          <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpFinView: "fees", gpFinMon: thisMonth(), gpFinCamp: "all", gpFinType: "all" }); go("/executive/finance"); }} title="Open Fees & Expenses">
             <GpStat label={`${curMonYear()} fee revenue`} value={usd(got)} sub={`${billed ? Math.round((got / billed) * 100) : 0}% of ${usd(billed)} billed this month`} />
           </button>
         ) : null}
         {sfeat("expenses") ? (
-          <button type="button" className="sg-stat-click" onClick={() => go("/executive/finance")} title="Open Current Month Expenses">
-            <GpStat label={`${curMonYear()} expenses`} value={usd(curSpend)} sub={`OpEx ${usd(curOp)} · CapEx ${usd(curCap)} · Session ${usd(totSpend)}`} />
+          <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpFinView: "expenses", gpFinMon: thisMonth(), gpFinCamp: "all", gpFinType: "all" }); go("/executive/finance"); }} title="Open Current Month Expenses">
+            <GpStat label={`${curMonYear()} expenses`} value={usd(curSpend)} sub={`Running ${usd(curOp)} · One-time ${usd(curCap)} · Session ${usd(totSpend)}`} />
           </button>
         ) : null}
         {sfeat("fees") ? (
-          <button type="button" className="sg-stat-click" onClick={() => go("/executive/finance")} title={`View ${curMonYear()} Net Surplus`}>
+          <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpFinView: "fees", gpFinMon: thisMonth(), gpFinCamp: "all", gpFinType: "all" }); go("/executive/finance"); }} title={`View ${curMonYear()} Net Surplus`}>
             <GpStat label={`${curMonYear()} net surplus`} value={usd(got - curSpend)} sub={`${curMon()} revenue minus ${curMon()} expenses`} />
           </button>
         ) : null}
         {sfeat("attendance") ? (
-          <button type="button" className="sg-stat-click" onClick={() => go("/executive/ops")} title="Open Attendance & Issues">
+          <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpOpsView: "students", gpOpsCamp: "all" }); go("/executive/ops"); }} title="Open Attendance & Issues">
             <GpStat label="Attendance today" value={mk ? Math.round((pres / mk) * 1000) / 10 + "%" : "—"} sub={`${pres} of ${mk} present · ${un} unmarked`} />
           </button>
         ) : null}
         {sfeat("complaints") ? (
-          <button type="button" className="sg-stat-click" onClick={() => go("/executive/ops")} title="Open Attendance & Issues">
+          <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpOpsView: "issues", gpOpsTab: "all", gpOpsCamp: "all", gpOpsStat: "open", gpOpsQ: "" }); go("/executive/ops"); }} title="Open Attendance & Issues">
             <GpStat label="Open issues" value={<Tween k="gp-cf" val={openCf} />} sub={`Complaints & feedback across ${C.length} campuses`} />
           </button>
         ) : null}
@@ -290,18 +290,18 @@ export function ExecutiveOverview() {
                     <span className="h-ic t-amber">
                       <Icon name="receipt" size={15} />
                     </span>
-                    Expenses By Campus (OpEx And CapEx)
+                    Expenses By Campus
                   </h3>
                   <p>Session spending in PKR</p>
                 </div>
                 <div className="ch-legend">
                   <span>
                     <i style={{ background: SER.a }} />
-                    OpEx
+                    Running costs
                   </span>
                   <span>
                     <i style={{ background: SER.b }} />
-                    CapEx
+                    One-time purchases
                   </span>
                 </div>
               </div>
@@ -310,13 +310,13 @@ export function ExecutiveOverview() {
                   svg={colChart({
                     labels: short,
                     series: [
-                      { name: "OpEx", color: SER.a, data: op },
-                      { name: "CapEx", color: SER.b, data: cx },
+                      { name: "Running costs", color: SER.a, data: op },
+                      { name: "One-time purchases", color: SER.b, data: cx },
                     ],
                     stacked: true,
                     fmt: usd,
                     tickFmt: kTick,
-                    tips: (i) => tipAttr(C[i]!.name, [[SER.a, "OpEx", usd(op[i]!)], [SER.b, "CapEx", usd(cx[i]!)], ["", "Total", usd(op[i]! + cx[i]!)]]),
+                    tips: (i) => tipAttr(C[i]!.name, [[SER.a, "Running costs", usd(op[i]!)], [SER.b, "One-time purchases", usd(cx[i]!)], ["", "Total", usd(op[i]! + cx[i]!)]]),
                     aria: "Spending by campus, operating and capital stacked",
                   })}
                 />

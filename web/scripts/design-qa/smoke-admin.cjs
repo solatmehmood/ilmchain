@@ -121,8 +121,8 @@ const ONLY = process.env.GROUPS ? process.env.GROUPS.split(',') : null; // e.g. 
   await step('expenses: Export toast', async()=>{ await exportMenu('ad-expenses', /Expenses Report Exported|Report Exported/); });
   await step('expenses: Record Expense / Asset drawer', async()=>{ await go('ad-expenses'); await click('.page-actions button:has-text("Record Expense")'); await ov('Record Expense Or Asset'); });
   await step('expenses: month chips', async()=>{ await go('ad-expenses'); for (const t of ['Nov 2026','All Session']) { await click(`#content button:has-text("${t}") >> nth=0`); await p.waitForTimeout(250); } });
-  await step('expenses: OpEx stat filter', async()=>{ await go('ad-expenses'); await click('#content .sg-stat-click:has-text("Operational Expenses") >> nth=0'); await p.waitForTimeout(300); });
-  await step('expenses: type segment + search', async()=>{ await go('ad-expenses'); for (const t of ['OpEx','Asset / CapEx','All']) { await click(`#content button:text-is("${t}") >> nth=0`); await p.waitForTimeout(200); } await p.fill('#content input[placeholder*="Search"] >> nth=0','Dell'); });
+  await step('expenses: OpEx stat filter', async()=>{ await go('ad-expenses'); await click(`#content .sg-stat-click:has-text("${DESIGN ? 'Operational Expenses' : 'Running Costs'}") >> nth=0`); await p.waitForTimeout(300); });
+  await step('expenses: type segment + search', async()=>{ await go('ad-expenses'); for (const t of (DESIGN ? ['OpEx','Asset / CapEx','All'] : ['Running costs','One-time purchases','All'])) { await click(`#content button:text-is("${t}") >> nth=0`); await p.waitForTimeout(200); } await p.fill('#content input[placeholder*="Search"] >> nth=0','Dell'); });
   await step('expenses: row → detail drawer', async()=>{ await go('ad-expenses'); await click('#content tbody tr >> nth=0'); await p.waitForSelector(OV); });
 
   // ---- ad-complaints

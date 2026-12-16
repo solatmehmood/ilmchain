@@ -1502,7 +1502,7 @@ function ExpenseForm({ capex, open, onClose }: OP & { capex?: boolean }) {
       onClose={onClose}
       title="Record expense or asset"
       icon="receipt"
-      sub="OpEx is expensed immediately; CapEx is added to the asset register."
+      sub="Running costs are counted in the month. One-time purchases are also added to the asset register."
       foot={
         <>
           <CancelBtn onClick={onClose} />
@@ -1521,8 +1521,8 @@ function ExpenseForm({ capex, open, onClose }: OP & { capex?: boolean }) {
             <span className="lbl">Record type</span>
             <div className="plan-pick two">
               {[
-                ["OpEx", "bolt", "Operational expense", "Electricity, internet, kitchen, supplies"],
-                ["CapEx", "box", "Asset purchase (CapEx)", "Furniture, computers, equipment"],
+                ["OpEx", "bolt", "Running cost", "Bills, internet, stationery, repairs"],
+                ["CapEx", "box", "One-time purchase", "Furniture, computers, vehicles"],
               ].map(([k, ic, t, d]) => (
                 <button type="button" key={k} className={`rcard ${f.type === k ? "on" : ""}`} onClick={() => pickType(k!)}>
                   <span className="rdot" />
@@ -1602,7 +1602,7 @@ function ExpenseDrawer({ id, open, onClose }: OP & { id: string }) {
           {title}
         </span>
       }
-      sub={`${id} · ${isAsset ? "Asset purchase (CapEx)" : "Operational expense (OpEx)"}`}
+      sub={`${id} · ${isAsset ? "One-time purchase" : "Running cost"}`}
       foot={
         <>
           <button type="button" className="btn btn-ghost left" style={{ color: "var(--rose)" }} onClick={handleDelete}>

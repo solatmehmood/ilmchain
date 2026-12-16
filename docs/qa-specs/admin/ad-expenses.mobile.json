@@ -3,7 +3,7 @@
  "page": "ad-expenses",
  "route": "/admin/expenses",
  "viewport": "mobile",
- "count": 43,
+ "count": 44,
  "elements": [
   {
    "region": "content",
@@ -107,17 +107,17 @@
   },
   {
    "region": "content",
-   "key": "content|button|All Session (3)|",
+   "key": "content|button|All Session (11)|",
    "tag": "button",
    "cls": "",
-   "label": "All Session (3)",
+   "label": "All Session (11)",
    "icon": "",
    "attrs": {
     "type": "button"
    },
    "style": {
     "color": "rgb(20, 35, 29)",
-    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundColor": "rgb(255, 255, 255)",
     "fontSize": "13px",
     "fontWeight": "600",
     "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
@@ -128,7 +128,7 @@
     "paddingRight": "6px",
     "height": "28px",
     "opacity": "1",
-    "boxShadow": "none"
+    "boxShadow": "rgb(230, 224, 210) 0px 0px 0px 1px"
    }
   },
   {
@@ -142,14 +142,14 @@
     "type": "button"
    },
    "style": {
-    "color": "rgb(118, 131, 124)",
+    "color": "rgb(94, 107, 100)",
     "backgroundColor": "rgba(0, 0, 0, 0)",
     "fontSize": "13px",
     "fontWeight": "500",
     "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
     "borderRadius": "8px",
     "borderTopWidth": "0px",
-    "borderTopColor": "rgb(118, 131, 124)",
+    "borderTopColor": "rgb(94, 107, 100)",
     "paddingTop": "0px",
     "paddingRight": "6px",
     "height": "28px",
@@ -168,14 +168,14 @@
     "type": "button"
    },
    "style": {
-    "color": "rgb(118, 131, 124)",
+    "color": "rgb(94, 107, 100)",
     "backgroundColor": "rgba(0, 0, 0, 0)",
     "fontSize": "13px",
     "fontWeight": "500",
     "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
     "borderRadius": "8px",
     "borderTopWidth": "0px",
-    "borderTopColor": "rgb(118, 131, 124)",
+    "borderTopColor": "rgb(94, 107, 100)",
     "paddingTop": "0px",
     "paddingRight": "6px",
     "height": "28px",
@@ -185,26 +185,27 @@
   },
   {
    "region": "content",
-   "key": "content|input|Filter expenses by month|",
-   "tag": "input",
+   "key": "content|button|Select Month|",
+   "tag": "button",
    "cls": "input",
-   "label": "Filter expenses by month",
-   "icon": "",
+   "label": "Select Month",
+   "icon": "svg",
    "attrs": {
-    "aria-label": "Filter expenses by month",
-    "type": "month"
+    "type": "button",
+    "title": "Filter expenses by any specific month",
+    "aria-label": "Filter expenses by month"
    },
    "style": {
-    "color": "rgba(0, 0, 0, 0)",
-    "backgroundColor": "rgb(255, 255, 255)",
-    "fontSize": "13px",
+    "color": "rgb(94, 107, 100)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "fontSize": "14px",
     "fontWeight": "400",
     "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
-    "borderRadius": "9px",
-    "borderTopWidth": "2px",
-    "borderTopColor": "rgb(118, 118, 118)",
+    "borderRadius": "0px",
+    "borderTopWidth": "0px",
+    "borderTopColor": "rgb(229, 231, 235)",
     "paddingTop": "0px",
-    "paddingRight": "10px",
+    "paddingRight": "0px",
     "height": "34px",
     "opacity": "1",
     "boxShadow": "none"
@@ -212,14 +213,14 @@
   },
   {
    "region": "content",
-   "key": "content|button|Operational Expenses (OpEx) PKR 154,500 3 records · session |",
+   "key": "content|button|Running Costs PKR 405,000 8 records · session to date|",
    "tag": "button",
    "cls": "sg-stat-click",
-   "label": "Operational Expenses (OpEx) PKR 154,500 3 records · session ",
+   "label": "Running Costs PKR 405,000 8 records · session to date",
    "icon": "svg",
    "attrs": {
     "type": "button",
-    "title": "Filter Operational Expenses (OpEx)"
+    "title": "Filter running costs"
    },
    "style": {
     "color": "rgb(20, 35, 29)",
@@ -239,14 +240,14 @@
   },
   {
    "region": "content",
-   "key": "content|button|Asset Purchases (CapEx) PKR 0 0 assets · session to date|",
+   "key": "content|button|One-Time Purchases PKR 2,536,000 3 assets · session to date|",
    "tag": "button",
    "cls": "sg-stat-click",
-   "label": "Asset Purchases (CapEx) PKR 0 0 assets · session to date",
+   "label": "One-Time Purchases PKR 2,536,000 3 assets · session to date",
    "icon": "svg",
    "attrs": {
     "type": "button",
-    "title": "Filter Asset Purchases (CapEx)"
+    "title": "Filter one-time purchases"
    },
    "style": {
     "color": "rgb(20, 35, 29)",
@@ -266,10 +267,10 @@
   },
   {
    "region": "content",
-   "key": "content|button|Total Spend PKR 154,500 All types · session to date|",
+   "key": "content|button|Total Spend PKR 2,941,000 All types · session to date|",
    "tag": "button",
    "cls": "sg-stat-click",
-   "label": "Total Spend PKR 154,500 All types · session to date",
+   "label": "Total Spend PKR 2,941,000 All types · session to date",
    "icon": "svg",
    "attrs": {
     "type": "button",
@@ -293,10 +294,10 @@
   },
   {
    "region": "content",
-   "key": "content|button|Monthly OpEx Average PKR 77,250 Session to date|",
+   "key": "content|button|Monthly Running Cost Average PKR 202,500 Session to date|",
    "tag": "button",
    "cls": "sg-stat-click",
-   "label": "Monthly OpEx Average PKR 77,250 Session to date",
+   "label": "Monthly Running Cost Average PKR 202,500 Session to date",
    "icon": "svg",
    "attrs": {
     "type": "button",
@@ -330,7 +331,7 @@
    },
    "style": {
     "color": "rgb(20, 35, 29)",
-    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundColor": "rgb(255, 255, 255)",
     "fontSize": "13px",
     "fontWeight": "600",
     "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
@@ -341,28 +342,28 @@
     "paddingRight": "6px",
     "height": "28px",
     "opacity": "1",
-    "boxShadow": "none"
+    "boxShadow": "rgb(230, 224, 210) 0px 0px 0px 1px"
    }
   },
   {
    "region": "content",
-   "key": "content|button|OpEx|",
+   "key": "content|button|Running Costs|",
    "tag": "button",
    "cls": "",
-   "label": "OpEx",
+   "label": "Running Costs",
    "icon": "svg",
    "attrs": {
     "type": "button"
    },
    "style": {
-    "color": "rgb(118, 131, 124)",
+    "color": "rgb(94, 107, 100)",
     "backgroundColor": "rgba(0, 0, 0, 0)",
     "fontSize": "13px",
     "fontWeight": "500",
     "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
     "borderRadius": "8px",
     "borderTopWidth": "0px",
-    "borderTopColor": "rgb(118, 131, 124)",
+    "borderTopColor": "rgb(94, 107, 100)",
     "paddingTop": "0px",
     "paddingRight": "6px",
     "height": "28px",
@@ -372,23 +373,23 @@
   },
   {
    "region": "content",
-   "key": "content|button|Asset / CapEx|",
+   "key": "content|button|One-Time Purchases|",
    "tag": "button",
    "cls": "",
-   "label": "Asset / CapEx",
+   "label": "One-Time Purchases",
    "icon": "svg",
    "attrs": {
     "type": "button"
    },
    "style": {
-    "color": "rgb(118, 131, 124)",
+    "color": "rgb(94, 107, 100)",
     "backgroundColor": "rgba(0, 0, 0, 0)",
     "fontSize": "13px",
     "fontWeight": "500",
     "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
     "borderRadius": "8px",
     "borderTopWidth": "0px",
-    "borderTopColor": "rgb(118, 131, 124)",
+    "borderTopColor": "rgb(94, 107, 100)",
     "paddingTop": "0px",
     "paddingRight": "6px",
     "height": "28px",
@@ -404,7 +405,7 @@
    "label": "Search expenses",
    "icon": "",
    "attrs": {
-    "placeholder": "Search vendor, item or tag",
+    "placeholder": "Search expenses…",
     "aria-label": "Search expenses",
     "type": "search"
    },
@@ -452,13 +453,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Overview And Session|",
-   "tag": "button",
+   "key": "sidebar|a|Overview And Session|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Overview And Session",
    "icon": "svg",
    "attrs": {
-    "title": "Overview And Session"
+    "title": "Overview And Session",
+    "href": "/admin"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -478,13 +480,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|School Setup|",
-   "tag": "button",
+   "key": "sidebar|a|School Setup|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "School Setup",
    "icon": "svg",
    "attrs": {
-    "title": "School Setup"
+    "title": "School Setup",
+    "href": "/admin/setup"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -504,13 +507,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Students And Admissions|",
-   "tag": "button",
+   "key": "sidebar|a|Students And Admissions|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Students And Admissions",
    "icon": "svg",
    "attrs": {
-    "title": "Students And Admissions"
+    "title": "Students And Admissions",
+    "href": "/admin/students"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -530,13 +534,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Sibling Links|",
-   "tag": "button",
+   "key": "sidebar|a|Sibling Links|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Sibling Links",
    "icon": "svg",
    "attrs": {
-    "title": "Sibling Links"
+    "title": "Sibling Links",
+    "href": "/admin/siblings"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -556,13 +561,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Attendance|",
-   "tag": "button",
+   "key": "sidebar|a|Attendance|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Attendance",
    "icon": "svg",
    "attrs": {
-    "title": "Attendance"
+    "title": "Attendance",
+    "href": "/admin/attendance"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -582,13 +588,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Online Classes 1 live|",
-   "tag": "button",
+   "key": "sidebar|a|Online Classes 1 live|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Online Classes 1 live",
    "icon": "svg",
    "attrs": {
-    "title": "Online Classes"
+    "title": "Online Classes",
+    "href": "/admin/online"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -608,13 +615,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Test Schedule|",
-   "tag": "button",
+   "key": "sidebar|a|Test Schedule|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Test Schedule",
    "icon": "svg",
    "attrs": {
-    "title": "Test Schedule"
+    "title": "Test Schedule",
+    "href": "/admin/test-schedule"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -634,13 +642,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Test Reports|",
-   "tag": "button",
+   "key": "sidebar|a|Test Reports|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Test Reports",
    "icon": "svg",
    "attrs": {
-    "title": "Test Reports"
+    "title": "Test Reports",
+    "href": "/admin/test-reports"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -660,13 +669,41 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Parent Meetings (PTM)|",
-   "tag": "button",
+   "key": "sidebar|a|Exams And Results|",
+   "tag": "a",
+   "cls": "nav-item",
+   "label": "Exams And Results",
+   "icon": "svg",
+   "attrs": {
+    "title": "Exams And Results",
+    "href": "/admin/exams"
+   },
+   "style": {
+    "color": "rgb(228, 219, 200)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "fontSize": "13.5px",
+    "fontWeight": "500",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+    "borderRadius": "8px",
+    "borderTopWidth": "0px",
+    "borderTopColor": "rgb(228, 219, 200)",
+    "paddingTop": "0px",
+    "paddingRight": "6px",
+    "height": "46px",
+    "opacity": "1",
+    "boxShadow": "none"
+   }
+  },
+  {
+   "region": "sidebar",
+   "key": "sidebar|a|Parent Meetings (PTM)|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Parent Meetings (PTM)",
    "icon": "svg",
    "attrs": {
-    "title": "Parent Meetings (PTM)"
+    "title": "Parent Meetings (PTM)",
+    "href": "/admin/ptm"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -686,13 +723,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|School Reports|",
-   "tag": "button",
+   "key": "sidebar|a|School Reports|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "School Reports",
    "icon": "svg",
    "attrs": {
-    "title": "School Reports"
+    "title": "School Reports",
+    "href": "/admin/reports"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -712,13 +750,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Expenses And Assets|",
-   "tag": "button",
+   "key": "sidebar|a|Expenses And Assets|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Expenses And Assets",
    "icon": "svg",
    "attrs": {
-    "title": "Expenses And Assets"
+    "title": "Expenses And Assets",
+    "href": "/admin/expenses"
    },
    "style": {
     "color": "rgb(255, 255, 255)",
@@ -738,13 +777,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Complaints And Feedback 1|",
-   "tag": "button",
+   "key": "sidebar|a|Complaints And Feedback 1|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Complaints And Feedback 1",
    "icon": "svg",
    "attrs": {
-    "title": "Complaints And Feedback"
+    "title": "Complaints And Feedback",
+    "href": "/admin/complaints"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -764,13 +804,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|How To Use|",
-   "tag": "button",
+   "key": "sidebar|a|How To Use|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "How To Use",
    "icon": "svg",
    "attrs": {
-    "title": "How To Use"
+    "title": "How To Use",
+    "href": "/admin/guides"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -1003,21 +1044,23 @@
   },
   {
    "region": "bnav",
-   "key": "bnav|button|Overview|",
-   "tag": "button",
+   "key": "bnav|a|Overview|",
+   "tag": "a",
    "cls": "bn-it",
    "label": "Overview",
    "icon": "svg",
-   "attrs": {},
+   "attrs": {
+    "href": "/admin"
+   },
    "style": {
-    "color": "rgb(118, 131, 124)",
+    "color": "rgb(94, 107, 100)",
     "backgroundColor": "rgba(0, 0, 0, 0)",
     "fontSize": "14px",
     "fontWeight": "400",
     "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
     "borderRadius": "12px",
     "borderTopWidth": "0px",
-    "borderTopColor": "rgb(118, 131, 124)",
+    "borderTopColor": "rgb(94, 107, 100)",
     "paddingTop": "0px",
     "paddingRight": "0px",
     "height": "51px",
@@ -1027,21 +1070,23 @@
   },
   {
    "region": "bnav",
-   "key": "bnav|button|Students|",
-   "tag": "button",
+   "key": "bnav|a|Students|",
+   "tag": "a",
    "cls": "bn-it",
    "label": "Students",
    "icon": "svg",
-   "attrs": {},
+   "attrs": {
+    "href": "/admin/students"
+   },
    "style": {
-    "color": "rgb(118, 131, 124)",
+    "color": "rgb(94, 107, 100)",
     "backgroundColor": "rgba(0, 0, 0, 0)",
     "fontSize": "14px",
     "fontWeight": "400",
     "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
     "borderRadius": "12px",
     "borderTopWidth": "0px",
-    "borderTopColor": "rgb(118, 131, 124)",
+    "borderTopColor": "rgb(94, 107, 100)",
     "paddingTop": "0px",
     "paddingRight": "0px",
     "height": "51px",
@@ -1051,21 +1096,23 @@
   },
   {
    "region": "bnav",
-   "key": "bnav|button|Inbox|",
-   "tag": "button",
+   "key": "bnav|a|Inbox|",
+   "tag": "a",
    "cls": "bn-it",
    "label": "Inbox",
    "icon": "svg",
-   "attrs": {},
+   "attrs": {
+    "href": "/admin/complaints"
+   },
    "style": {
-    "color": "rgb(118, 131, 124)",
+    "color": "rgb(94, 107, 100)",
     "backgroundColor": "rgba(0, 0, 0, 0)",
     "fontSize": "14px",
     "fontWeight": "400",
     "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
     "borderRadius": "12px",
     "borderTopWidth": "0px",
-    "borderTopColor": "rgb(118, 131, 124)",
+    "borderTopColor": "rgb(94, 107, 100)",
     "paddingTop": "0px",
     "paddingRight": "0px",
     "height": "51px",

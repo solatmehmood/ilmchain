@@ -634,7 +634,7 @@ async function cleanup() {
 
   await p.click('button:has-text("Record Expense / Asset")');
   await p.waitForSelector('#exp-form', { timeout: 8000 });
-  await p.click('.drawer.open button:has-text("CapEx")');
+  await p.click('.drawer.open button:has-text("One-time purchase")');
   await p.fill('#exp-form input[name=desc]', QA_AST);
   await p.fill('#exp-form input[name=amount]', '9000');
   await p.fill('#exp-form input[name=qty]', '3');

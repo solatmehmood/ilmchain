@@ -575,7 +575,7 @@ export function OperationalReportsView() {
                   <div className="card-body" style={{ paddingBottom: 4 }}>
                     <div className="rp-split">
                       <span className="op" style={{ flex: opex || 0.0001 }}>
-                        {Math.round((opex / combinedSpend) * 100)}% OpEx ({money(opex)})
+                        {Math.round((opex / combinedSpend) * 100)}% Running costs ({money(opex)})
                       </span>
                       <span className="cx" style={{ flex: assetTotal || 0.0001 }}>
                         {Math.round((assetTotal / combinedSpend) * 100)}% Assets ({money(assetTotal)})
@@ -590,7 +590,7 @@ export function OperationalReportsView() {
                         <th>Category</th>
                         <th className="r">Entries</th>
                         <th className="r">Amount</th>
-                        <th className="r">Share of OpEx</th>
+                        <th className="r">Share of running costs</th>
                       </tr>
                     </thead>
                     <tbody>

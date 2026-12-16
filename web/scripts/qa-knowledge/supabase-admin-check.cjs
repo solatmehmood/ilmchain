@@ -72,7 +72,7 @@ async function cleanup() {
   await p.reload({ waitUntil: 'networkidle' }); await sleep(2500);
   rec('expense survives reload', (await p.locator('body').innerText()).includes(EXP));
   await p.click('button:has-text("Record Expense / Asset")'); await p.waitForSelector('#exp-form');
-  await p.click('.drawer.open button:has-text("CapEx")'); await p.fill('#exp-form input[name=desc]', AST); await p.fill('#exp-form input[name=amount]', '9000'); await p.fill('#exp-form input[name=qty]', '3');
+  await p.click('.drawer.open button:has-text("One-time purchase")'); await p.fill('#exp-form input[name=desc]', AST); await p.fill('#exp-form input[name=amount]', '9000'); await p.fill('#exp-form input[name=qty]', '3');
   await p.click('button[form=exp-form]'); await sleep(3000);
   const a = (await rest('assets?select=qty,value_pkr&name=eq.' + encodeURIComponent(AST)))[0];
   rec('asset saved to DB', a?.qty === 3 && a?.value_pkr === 9000, JSON.stringify(a));

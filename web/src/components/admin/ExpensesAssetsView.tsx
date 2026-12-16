@@ -74,14 +74,14 @@ export function ExpensesAssetsView() {
   const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]).slice(0, 6), catMax = cats.length ? cats[0]![1] : 1, scopeSum = sum(scope) || 1;
   const mOp = months.map((m) => [m, sum(opexAll.filter((x) => x.date.startsWith(m)))] as [string, number]);
   let fourth: React.ReactNode;
-  if (M === "all") fourth = <AdStat label="Monthly OpEx average" value={money(sum(opexAll) / Math.max(1, new Set(opexAll.map((x) => x.date.slice(0, 7))).size))} sub="Session to date" />;
+  if (M === "all") fourth = <AdStat label="Monthly running cost average" value={money(sum(opexAll) / Math.max(1, new Set(opexAll.map((x) => x.date.slice(0, 7))).size))} sub="Session to date" />;
   else {
     const i = months.indexOf(M), prev = i > 0 ? months[i - 1]! : null, pv = prev ? sum(opexAll.filter((x) => x.date.startsWith(prev))) : 0, cv = sum(opexM);
     fourth = (
       <AdStat
         label="Change vs previous month"
         value={prev && pv ? `${cv >= pv ? "+" : "−"}${Math.abs(Math.round(((cv - pv) / pv) * 100))}%` : "—"}
-        sub={prev ? `OpEx ${money(pv)} in ${monthLabel(prev)}` : "First month of the session"}
+        sub={prev ? `Running costs ${money(pv)} in ${monthLabel(prev)}` : "First month of the session"}
       />
     );
   }
@@ -94,7 +94,7 @@ export function ExpensesAssetsView() {
   const exportPDF = () =>
     exportPrintPDF(
       "Expenses & Assets Report",
-      `${M === "all" ? "Full Session" : monthLabel(M)} · ${expType_ === "all" ? "OpEx & CapEx" : expType_}`,
+      `${M === "all" ? "Full Session" : monthLabel(M)} · ${expType_ === "all" ? "All expenses" : expType_ === "OpEx" ? "Running costs" : "One-time purchases"}`,
       ["Date", "Type", "Category", "Description", "Vendor", "Amount (PKR)"],
       fList.map((x) => [fdate(x.date), expType(x), x.category, x.title, "", money(x.amountPKR)])
     );
@@ -103,7 +103,7 @@ export function ExpensesAssetsView() {
       ["ID", "Date", "Type", "Category", "Description", "Vendor", "Amount", "Method", "Invoice", "Asset tag"],
       ...list.map((x) => [x.id, x.date, expType(x), x.category, x.title, "", x.amountPKR, "", "", ""]),
     ]);
-  const typeLbl = expType_ === "all" ? "All records" : expType_ === "OpEx" ? "Operational expenses" : "Asset purchases";
+  const typeLbl = expType_ === "all" ? "All records" : expType_ === "OpEx" ? "Running costs" : "One-time purchases";
   const pickMonth = (m: string) => setUi({ expMonth: m || "all" });
 
   return (
@@ -112,7 +112,7 @@ export function ExpensesAssetsView() {
         school={v.school}
         campus={v.campusName}
         title="Expenses And Assets"
-        sub="Operational expenses (OpEx) and asset purchases (CapEx), recorded and reported separately."
+        sub="Running costs (bills, stationery, repairs) and one-time purchases (furniture, computers), recorded separately."
         actions={
           <>
             <AdExportBtn onClick={exportAll} />
@@ -148,11 +148,11 @@ export function ExpensesAssetsView() {
         </div>
       </div>
       <div className="stats">
-        <StatClick title="Filter Operational Expenses (OpEx)" onClick={() => setUi({ expType: "OpEx" })}>
-          <AdStat label="Operational expenses (OpEx)" value={money(sum(opexM))} sub={`${opexM.length} records · ${mLbl}`} />
+        <StatClick title="Filter running costs" onClick={() => setUi({ expType: "OpEx" })}>
+          <AdStat label="Running costs" value={money(sum(opexM))} sub={`${opexM.length} records · ${mLbl}`} />
         </StatClick>
-        <StatClick title="Filter Asset Purchases (CapEx)" onClick={() => setUi({ expType: "CapEx" })}>
-          <AdStat label="Asset purchases (CapEx)" value={money(sum(capexM))} sub={`${capexM.length} assets · ${mLbl}`} />
+        <StatClick title="Filter one-time purchases" onClick={() => setUi({ expType: "CapEx" })}>
+          <AdStat label="One-time purchases" value={money(sum(capexM))} sub={`${capexM.length} assets · ${mLbl}`} />
         </StatClick>
         <StatClick title="Show all expenses and assets" onClick={() => setUi({ expType: "all" })}>
           <AdStat label="Total spend" value={money(sum(monthAll))} sub={`All types · ${mLbl}`} />
@@ -216,14 +216,14 @@ export function ExpensesAssetsView() {
                 </span>
                 Monthly operating spend
               </h3>
-              <p>OpEx by month · click a bar to view that month</p>
+              <p>Running costs by month · click a bar to view that month</p>
             </div>
           </div>
           <div className="card-body">
             <Chart
               svg={colChart({
                 labels: mOp.map(([m]) => MON[+m.slice(5) - 1]!),
-                series: [{ name: "OpEx", color: SER.a, data: mOp.map((x) => x[1]) }],
+                series: [{ name: "Running costs", color: SER.a, data: mOp.map((x) => x[1]) }],
                 fmt: money,
                 barColor: (i) => (M === "all" || mOp[i]![0] === M ? SER.a : SER_DIM),
                 hitAttrs: (i) => `data-exp-month="${mOp[i]![0]}" style="cursor:pointer"`,
@@ -246,8 +246,8 @@ export function ExpensesAssetsView() {
             onPick={(x) => setUi({ expType: x })}
             opts={[
               ["all", <><Icon name="layers" size={13} />All</>],
-              ["OpEx", <><Icon name="bolt" size={13} />OpEx</>],
-              ["CapEx", <><Icon name="box" size={13} />Asset / CapEx</>],
+              ["OpEx", <><Icon name="bolt" size={13} />Running costs</>],
+              ["CapEx", <><Icon name="box" size={13} />One-time purchases</>],
             ]}
           />
           <span className="chip accent">
@@ -302,12 +302,12 @@ export function ExpensesAssetsView() {
                         {cx ? (
                           <span className="tag capex">
                             <Icon name="box" size={12} />
-                            {" "}CapEx
+                            {" "}One-time
                           </span>
                         ) : (
                           <span className="tag">
                             <Icon name="bolt" size={12} />
-                            {" "}OpEx
+                            {" "}Running
                           </span>
                         )}
                       </td>

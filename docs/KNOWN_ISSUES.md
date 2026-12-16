@@ -71,3 +71,9 @@ Production build kills any dev server on the same `.next`.
 - Teacher Overview shows "undefined · no homeroom duty" (`TeacherOverview.tsx`).
 - Brevo bounce webhook answers 400 to a batched (array) payload (`app/api/webhooks/brevo/route.ts`). Owner tests email flows manually.
 - Password policy (8 characters, letters and digits) is set only in local `supabase/config.jsonc`; staging and production need it in the Supabase dashboard.
+
+## 2026-12-16: Executive declutter (approved by the owner; qa-specs re-baselined in mock mode for gp-overview, gp-campus, gp-staff, gp-finance, gp-ops, ad-overview, ad-expenses, ad-reports, which also absorbed older drift such as sidebar links and the muted-grey token)
+- Campus Selector has no stat cards; Staff Directory has no School Admins card strip (Replace is a row action, Assign is in the campus block).
+- Fees And Expenses has Fees / Expenses tabs and no defaulters sample table; Attendance And Issues has Students / Staff / Issues tabs.
+- `OpEx` / `CapEx` are displayed as "Running costs" / "One-time purchases" in Executive and School Admin. Stored values are unchanged.
+- `strict.cjs` / `overlaydiff2.cjs` against the locked design will differ on these areas by design. Spec: `docs/superpowers/specs/2026-12-16-executive-declutter-design.md`.

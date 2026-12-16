@@ -104,3 +104,6 @@ With `NEXT_PUBLIC_BACKEND=supabase` `adminStore.tsx` loads rules, classes, stude
 
 ## 2026-12-15
 `ext` persists in Supabase mode (`usePersistedState`, `/api/ui-state`).
+
+## 2026-12-16: expense wording (owner-approved)
+Expense types are displayed as "Running costs" (bills, stationery, repairs) and "One-time purchases" (furniture, computers, vehicles) on Overview, Expenses And Assets, the expense drawers and Operational Reports. Stored values stay `OpEx` / `CapEx`.

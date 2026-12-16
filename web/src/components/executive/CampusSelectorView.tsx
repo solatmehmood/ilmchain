@@ -58,7 +58,6 @@ export function CampusSelectorView() {
   if (levelKey !== firstLevel.current) moved.current = true;
   const noCount = moved.current;
 
-  const goPage = (href: string) => router.push(href);
   const explore = (id: string) => {
     setUi({ gpCampus: id, gpCampusOpen: true, gpCampusSub: null, gpStuCls: "all" });
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -90,11 +89,6 @@ export function CampusSelectorView() {
         (perfF === "all" || it.standing === perfF) &&
         (!q || `${it.x.name} ${it.x.code} ${it.x.area} ${it.x.head}`.toLowerCase().includes(q))
     );
-    const totalRev = enriched.reduce((a, it) => a + it.v.fees.collected, 0);
-    const totalBilled = enriched.reduce((a, it) => a + it.v.fees.billed, 0);
-    const wellCnt = enriched.filter((it) => it.standing === "well").length;
-    const attnCnt = enriched.filter((it) => it.standing === "attention").length;
-    const totalSec = enriched.reduce((a, it) => a + it.v.sections, 0);
     return (
       <>
         <GpHead
@@ -106,20 +100,6 @@ export function CampusSelectorView() {
             </>
           }
         />
-        <div className="stats">
-          <button type="button" className="sg-stat-click" onClick={() => setUi({ gpCampPerf: "all", gpCampSt: "all" })} title="Show all campuses">
-            <GpStat noCount={noCount} label="Total campuses" value={allC.length} sub={pf(`${allC.filter((c) => c.status === "Active").length} active · ${totalSec} classes`)} />
-          </button>
-          <button type="button" className="sg-stat-click" onClick={() => setUi({ gpCampPerf: "well" })} title="Filter top-performing campuses">
-            <GpStat noCount={noCount} label="Performing well" value={wellCnt} sub="Score 82+ / 100 across metrics" />
-          </button>
-          <button type="button" className="sg-stat-click" onClick={() => setUi({ gpCampPerf: "attention" })} title="Filter campuses needing attention">
-            <GpStat noCount={noCount} label="Needs attention" value={attnCnt} sub={attnCnt ? "Campuses below target" : "All campuses steady or strong"} />
-          </button>
-          <button type="button" className="sg-stat-click" onClick={() => goPage("/executive/finance")} title="View full revenue & expenses">
-            <GpStat noCount={noCount} label={`${curMonYear()} fee revenue`} value={usd(totalRev)} sub={`${totalBilled ? Math.round((totalRev / totalBilled) * 100) : 0}% of ${usd(totalBilled)} billed`} />
-          </button>
-        </div>
         <div className="card">
           <div className="card-head" style={{ flexWrap: "wrap", gap: 10 }}>
             <div>
@@ -257,7 +237,7 @@ export function CampusSelectorView() {
       students: { title: "Students & Classes", desc: `All classes, class progress, and student records strictly scoped to ${c.name}` },
       staff: { title: "Campus Staff (CRUD)", desc: `Add, edit, or remove School Admin, Accountants, and Teachers at ${c.name}` },
       fees: { title: "Fee Revenue & Defaulters", desc: `Monthly fee billing, collections, and defaulters for ${c.name}` },
-      expenses: { title: "Expenses (OpEx & CapEx)", desc: `Operational and capital expenses recorded at ${c.name}` },
+      expenses: { title: "Expenses", desc: `Running costs and one-time purchases recorded at ${c.name}` },
       attendance: { title: "Attendance, Diary & Online Classes", desc: `Daily attendance, homework compliance, and Zoom/Meet auto-attendance for ${c.name}` },
       results: { title: "Results, Tests, PTMs & Complaints", desc: `Academic results, test reports, PTMs, and complaints at ${c.name}` },
     };
@@ -393,7 +373,7 @@ export function CampusSelectorView() {
           <div className="card mb" style={{ padding: "12px 18px" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
               <div className="strong sm" style={{ color: "var(--navy)" }}>
-                {c.name} Expenses (OpEx &amp; CapEx)
+                {c.name} Expenses
               </div>
               <button type="button" className="btn btn-sm btn-primary" onClick={() => setExpenseFor(c.id)}>
                 <Icon name="plus" size={14} />
@@ -567,7 +547,7 @@ export function CampusSelectorView() {
           <GpStat noCount={noCount} label={`${curMonYear()} fee revenue`} value={usd(v.fees.collected)} sub={`${cvRate(v)}% of ${usd(v.fees.billed)} billed · open fees`} />
         </button>
         <button type="button" className="sg-stat-click" onClick={() => openSub("expenses")} title="Open Campus Expenses page">
-          <GpStat noCount={noCount} label={`${curMonYear()} expenses`} value={usd(decExp)} sub={`OpEx ${usd(decOp)} · CapEx ${usd(decCap)}`} />
+          <GpStat noCount={noCount} label={`${curMonYear()} expenses`} value={usd(decExp)} sub={`Running ${usd(decOp)} · One-time ${usd(decCap)}`} />
         </button>
         <button type="button" className="sg-stat-click" onClick={() => openSub("attendance")} title="Open Attendance, Diary & Online Classes">
           <GpStat noCount={noCount} label="Attendance & online" value={v.att.term != null ? v.att.term + "%" : "—"} sub="Term avg · daily diary & Zoom/Meet logs" />
@@ -1296,8 +1276,8 @@ function ExpensesBody({ v, cur, onPick, noCount }: { v: CampusView; cur: string;
   return (
     <>
       <div className="stats">
-        <GpStat noCount={noCount} label="Operational expenses (OpEx)" value={usd(s(op))} sub={`${op.length} record${op.length === 1 ? "" : "s"} · utilities and supplies`} />
-        <GpStat noCount={noCount} label="Asset purchases (CapEx)" value={usd(s(cx))} sub={`${cx.length} record${cx.length === 1 ? "" : "s"} · furniture, IT, equipment`} />
+        <GpStat noCount={noCount} label="Running costs" value={usd(s(op))} sub={`${op.length} record${op.length === 1 ? "" : "s"} · utilities and supplies`} />
+        <GpStat noCount={noCount} label="One-time purchases" value={usd(s(cx))} sub={`${cx.length} record${cx.length === 1 ? "" : "s"} · furniture, IT, equipment`} />
         <GpStat noCount={noCount} label="Total spend" value={usd(s(v.expenses))} sub="This session" />
       </div>
       <div className="card mb">
@@ -1309,9 +1289,9 @@ function ExpensesBody({ v, cur, onPick, noCount }: { v: CampusView; cur: string;
               </span>
               Expense Records
             </h3>
-            <p>OpEx and CapEx are kept separate</p>
+            <p>Running costs and one-time purchases are kept separate</p>
           </div>
-          <Segx opts={[["all", "All"], ["OpEx", "OpEx"], ["CapEx", "CapEx"]]} cur={cur} onPick={onPick} />
+          <Segx opts={[["all", "All"], ["OpEx", "Running costs"], ["CapEx", "One-time purchases"]]} cur={cur} onPick={onPick} />
         </div>
         <div className="table-wrap">
           <table className="table">
@@ -1330,7 +1310,7 @@ function ExpensesBody({ v, cur, onPick, noCount }: { v: CampusView; cur: string;
                     <tr key={`${x.date}-${k}`}>
                       <td className="nw">{fdate(x.date)}</td>
                       <td>
-                        <GpBadge t={x.type} kind={x.type === "OpEx" ? "blue" : "amber"} />
+                        <GpBadge t={x.type === "OpEx" ? "Running cost" : "One-time purchase"} kind={x.type === "OpEx" ? "blue" : "amber"} />
                       </td>
                       <td>{x.cat}</td>
                       <td>{x.desc}</td>

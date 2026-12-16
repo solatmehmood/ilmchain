@@ -180,14 +180,14 @@ export function AddExpenseModal({ open, onClose, defaultCid }: { open: boolean; 
     const c = C.find((x) => x.id === cid);
     addExpense({ campus_id: cid, date: date || getAppToday(), type, cat, desc: desc.trim() || cat + " expense", amount, by: session?.user.name ?? "" });
     onClose();
-    designToast("Expense recorded.", "ok", `${usd(amount)} (${type} · ${cat}) added to ${c ? c.name : "campus"}.`);
+    designToast("Expense recorded.", "ok", `${usd(amount)} (${type === "CapEx" ? "One-time purchase" : "Running cost"} · ${cat}) added to ${c ? c.name : "campus"}.`);
   };
   return (
     <DesignModal
       open={open}
       onClose={onClose}
-      title="Add Expense (OpEx / CapEx)"
-      sub="Record a campus-scoped operational or capital expense in PKR"
+      title="Add Expense"
+      sub="Record a running cost or a one-time purchase for a campus, in PKR"
       width={520}
       foot={
         <>
@@ -224,9 +224,12 @@ export function AddExpenseModal({ open, onClose, defaultCid }: { open: boolean; 
               setCat((t === "CapEx" ? CAPEX_CATS : OPEX_CATS)[0]!);
             }}
           >
-            <option value="OpEx">OpEx (Operational)</option>
-            <option value="CapEx">CapEx (Capital Asset)</option>
+            <option value="OpEx">Running cost</option>
+            <option value="CapEx">One-time purchase</option>
           </select>
+          <div className="sm muted" style={{ marginTop: 6 }}>
+            {type === "CapEx" ? "Things you buy once and keep: furniture, computers, vehicles." : "Regular day-to-day spending: bills, stationery, repairs."}
+          </div>
         </div>
       </div>
       <div className="sg-grid-2" style={{ marginBottom: 14 }}>
@@ -706,7 +709,7 @@ export function ExportCampusesModal({ open, onClose }: { open: boolean; onClose:
     },
     {
       l: "Expenses By Campus",
-      h: "Every OpEx and CapEx record, tagged with its campus",
+      h: "Every running cost and one-time purchase, tagged with its campus",
       rows: () => [["Campus", "Date", "Type", "Category", "Item", "Amount (PKR)"], ...C.flatMap((c, i) => V[i]!.expenses.map((x) => [c.name, x.date, x.type, x.cat, x.desc, x.amount]))],
       file: "campus-expenses.csv",
     },

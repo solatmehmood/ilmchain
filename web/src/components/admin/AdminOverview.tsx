@@ -210,16 +210,16 @@ export function AdminOverview() {
           icon="receipt"
           tone="t-amber"
           title="Spending by month"
-          sub="Operating (OpEx) and capital (CapEx) · PKR"
+          sub="Running costs and one-time purchases · PKR"
           right={
             <div className="ch-legend">
               <span>
                 <i style={{ background: SER.a }} />
-                OpEx
+                Running costs
               </span>
               <span>
                 <i style={{ background: SER.b }} />
-                CapEx
+                One-time purchases
               </span>
             </div>
           }
@@ -229,13 +229,13 @@ export function AdminOverview() {
             svg={colChart({
               labels: months.map((m) => MON[+m.slice(5) - 1]!),
               series: [
-                { name: "OpEx", color: SER.a, data: op },
-                { name: "CapEx", color: SER.b, data: cx },
+                { name: "Running costs", color: SER.a, data: op },
+                { name: "One-time purchases", color: SER.b, data: cx },
               ],
               stacked: true,
               fmt: usd,
               tickFmt: kTick,
-              tips: (i) => tipAttr(monthLabel(months[i]!), [[SER.a, "OpEx", usd(op[i]!)], [SER.b, "CapEx", usd(cx[i]!)], ["", "Total", usd(op[i]! + cx[i]!)]]),
+              tips: (i) => tipAttr(monthLabel(months[i]!), [[SER.a, "Running costs", usd(op[i]!)], [SER.b, "One-time purchases", usd(cx[i]!)], ["", "Total", usd(op[i]! + cx[i]!)]]),
               aria: "Expenses by month, operating and capital stacked",
             })}
           />

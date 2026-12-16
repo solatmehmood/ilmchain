@@ -2,7 +2,7 @@
 
 /**
  * Exact port of design P['gp-staff'] + gsBlocks() (executive-principal-locked.html):
- * KPI stats, School Admins strip (Edit / Replace / Assign), filter bar (search, campus, role segx)
+ * KPI stats (the School Admins strip was removed, owner 2026-12-16: Replace is a row action, Assign is in the campus block), filter bar (search, campus, role segx)
  * and one staff table per campus. Overlays: StaffFormDrawer, StaffDeleteModal, ReplaceAdminModal.
  */
 
@@ -63,10 +63,18 @@ export function StaffDirectoryView() {
               {L.length} of {list.length} staff shown · principal {c.head}
             </p>
           </div>
-          <button type="button" className="btn btn-sm" data-write="" onClick={() => add(c.id)}>
-            <Icon name="user-plus" size={14} />
-            Add Staff
-          </button>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {adminOf(c.id) ? null : (
+              <button type="button" className="btn btn-sm btn-primary" data-write="" onClick={() => add(c.id, "School Admin")}>
+                <Icon name="plus" size={13} />
+                Assign School Admin
+              </button>
+            )}
+            <button type="button" className="btn btn-sm" data-write="" onClick={() => add(c.id)}>
+              <Icon name="user-plus" size={14} />
+              Add Staff
+            </button>
+          </div>
         </div>
         <div className="table-wrap">
           <table className="table">
@@ -98,6 +106,14 @@ export function StaffDirectoryView() {
                           <Icon name="edit" size={13} />
                           Edit
                         </button>{" "}
+                        {s.id === adminOf(c.id)?.id ? (
+                          <>
+                            <button type="button" className="btn btn-sm" data-write="" onClick={() => repCheck(c.id) && setRepCid(c.id)}>
+                              <Icon name="refresh" size={13} />
+                              Replace
+                            </button>{" "}
+                          </>
+                        ) : null}
                         <button type="button" className="btn btn-sm btn-ghost gs-del" data-write="" aria-label={`Delete ${s.name}`} onClick={() => delCheck(s) && setDelId(s.id)}>
                           <Icon name="trash" size={13} />
                           Delete
@@ -137,60 +153,6 @@ export function StaffDirectoryView() {
         />
         <GpStat label="Teachers" value={<Tween k="gs-t" val={n("Teacher")} />} sub={`${all.filter((x) => x.s.role === "Teacher" && x.s.status !== "Active").length} on leave`} />
         <GpStat label="Accountants" value={<Tween k="gs-a" val={n("Accountant")} />} sub="Fees and cashier desks" />
-      </div>
-      <div className="gp-sec">
-        <span className="h-ic t-navy">
-          <Icon name="shield" size={14} />
-        </span>
-        <h2>School Admins</h2>
-        <span className="chip">
-          {covered}/{C.length}
-        </span>
-      </div>
-      <div className="gs-admins">
-        {C.map((c, i) => {
-          const a = adminOf(c.id);
-          return (
-            <div key={c.id} className="card gs-admin">
-              <div className="cp-top">
-                <span className={`cp-code sm ${CTONE[i % 5]}`}>{c.code}</span>
-                <div className="cp-tt">
-                  <div className="cp-name gs-cn">{c.name}</div>
-                  <div className="cp-area">{people(c.id).length} staff · Campus Admin</div>
-                </div>
-              </div>
-              {a ? (
-                <div className="gs-a-p">
-                  <Person name={a.name} sub={a.email} />
-                </div>
-              ) : (
-                <div className="cp-empty">
-                  <Icon name="alert" size={13} />
-                  No Campus Admin assigned
-                </div>
-              )}
-              <div className="cp-foot">
-                {a ? (
-                  <>
-                    <button type="button" className="btn btn-sm" data-write="" onClick={() => edit(c.id, a.id)}>
-                      <Icon name="edit" size={13} />
-                      Edit
-                    </button>
-                    <button type="button" className="btn btn-sm" data-write="" onClick={() => repCheck(c.id) && setRepCid(c.id)}>
-                      <Icon name="refresh" size={13} />
-                      Replace
-                    </button>
-                  </>
-                ) : (
-                  <button type="button" className="btn btn-sm btn-primary" data-write="" onClick={() => add(c.id, "School Admin")}>
-                    <Icon name="plus" size={13} />
-                    Assign School Admin
-                  </button>
-                )}
-              </div>
-            </div>
-          );
-        })}
       </div>
       <div className="gp-sec">
         <span className="h-ic t-blue">
