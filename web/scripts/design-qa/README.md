@@ -132,3 +132,27 @@ MOBILE=1 node $S/overlaydiff2.cjs                   # CASES_PARENT (16)
 node $S/anim.cjs
 node $S/smoke.cjs                                   # -> smoke-parent.cjs (75 steps); TARGET=design must be 75/75
 ```
+
+
+## Functional QA scripts (`web/scripts/qa-knowledge/`)
+- `controls-sweep.cjs` — `ROLE=<role|all> [PAGES=..] [DESTRUCTIVE=1] [SUBMIT=1] [MAX=400] node web/scripts/qa-knowledge/controls-sweep.cjs`. Enumerates every visible control (content + topbar), clicks each, sweeps every drawer/modal (bad input per field, empty submit, Esc), checks telemetry and a11y. Prints `COUNTS` (enumerated · exercised · skipped · no-effect) per page and a `SUMMARY`; writes `$OUT/controls-<role>.json`. Exit 1 on any FINDING. Findings: NO-EFFECT, CLICK-BLOCKED, LINK-NO-NAV, EMPTY-WRITE, EMPTY-ACCEPTED, ESC-NOT-CLOSING, XSS-EXEC, TELEMETRY, BROKEN-IMG, CONFIRM-MISSING, NOT-COMPLETE; INFO: A11Y-NONAME, A11Y-FIELD-NOLABEL, NO-MAXLENGTH, EMPTY-NO-MESSAGE.
+- `_guard.cjs` — shared guard: local APP_URL only (`ALLOW_REMOTE=1` to override), refuses the production Supabase host, requires `QA_ALLOW_SUPABASE=1` when `NEXT_PUBLIC_BACKEND=supabase`.
+- `dependency-map.cjs` — `node web/scripts/qa-knowledge/dependency-map.cjs [--query src/…]` regenerates `docs/DEPENDENCY_MAP.md`.
+- Self-test: `SELFTEST=1 ROLE=accountant PAGES=ac-defaulters MAX=120 node web/scripts/qa-knowledge/controls-sweep.cjs` injects a dead button and a covered button; the run must report `NO-EFFECT` for "QA Dead Button" and `CLICK-BLOCKED` for "QA Covered Button". Re-run it after editing the script. Levels: FINDING fails the run; VERIFY (stat card, may be a no-op) and INFO do not.
+- `api-matrix.cjs` — `[ROUTES=prefix,prefix] node web/scripts/qa-knowledge/api-matrix.cjs`: discovers every `route.ts`, calls each as anonymous and as the 6 roles, checks 5xx, access control, empty/malformed bodies, secrets in responses; writes `$OUT/api-matrix.md`. Mock mode downgrades access-control results to INFO; use the local Docker DB (Supabase mode) for the real result.
+
+### email-check.cjs (provider delivery check)
+`node scripts/qa-knowledge/email-check.cjs [--minutes=60] [--to=substr] [--expect=credentials,billing_status,password_reset]` — read-only. Joins local `notification_logs` with Brevo delivery events; FINDING on bounce, no event, failed/queued or an expected email not sent. Refuses a non-local DB. Needs `BREVO_API_KEY` in `web/.env.local`.
+
+### ux-checks.cjs (operator-experience, read-only)
+`ROLE=<role|all> [PAGES=ids] node scripts/qa-knowledge/ux-checks.cjs` (npm `qa:ux`). Catches what the owner finds by hand: ENUM-ZERO, DUPLICATE-CONTROL (e.g. two Export buttons), LOW-CONTRAST (aggregated per colour pair), LOW-OPACITY, UNEQUAL-CARDS, FLOATING-ACTION, FORM-PARITY and EDIT-READONLY (Add vs Edit drawer of one entity, opened via Add button and row -> Edit), PREFILLED-DEFAULT (VERIFY), BELL-NOT-READ. Opens drawers, never submits. `SELFTEST=1` injects seeded faults that must be reported. Not covered here (needs writes, done by QA per checklist s12): toast count per action, KPI change-then-revert, derived fields (name -> slug), post-login landing per profile state.
+
+## Completeness (element-inventory + qa-gate)
+`npm run qa:inventory` (ROLE, APP_URL, QA_ALLOW_SUPABASE=1; read-only, never submits) writes `docs/progress/qa/inventory-<role>.json|md`. `node scripts/qa-knowledge/qa-gate.cjs --role=<role> --init` creates `results-<role>.json`; QA fills every row; `npm run qa:gate -- --role=<role>` exits 0 only for COMPLETE. Round 2+: set `round`, re-inventory and diff; MISSED-EARLIER findings fail the gate.
+
+## Super Admin run 3 scripts (`web/scripts/qa-knowledge/`)
+`sa3-vis.cjs` (9 pages x 8 widths, overflow and text-overlap), `sa3-edit.cjs` (element-matrix bad inputs, restores data), `sa3-forced.cjs` (forced-password users), `sa3-misc.cjs`, `sa3-api.cjs` (invalid-body matrix, role gates), `sa3-webhook.cjs` (private server on :3012 with a throwaway secret), `sa3-extra.cjs` (bell, Esc-dirty, geometry, demo-leak observer, links, campuses, offline), `sa3-kbd.cjs` (keyboard walk, drawer focus containment). `sa3-add.cjs` is NOT RUN (permission system blocked the real Add School).
+
+- (qa-knowledge, SA run 4) `sa4-ui.cjs` (Edit drawer reasons, Tab trap, Features OFF contrast), `sa4-campus.cjs` (campus delete UI: students/staff/empty/last), `sa4-save.cjs` (Exception + Settings valid save + reload), `sa4-roles.cjs` (other-role shared-file regression). Run write flows with `QA_EXTRA_ONLY=<script>.cjs npm run qa:run -- --no-build` (snapshot + restore).
+- (qa-knowledge, SA run 5) `sa6-verify.cjs` (round-4 fixes + ripple on all six roles, mail and password POSTs intercepted), `sa6-pill.cjs` (Trial pill height, 12 laptop widths). Run only via `QA_EXTRA_ONLY=<script>.cjs npm run qa:run`.
+- (qa-knowledge, SA run 5) `sa6-profile.cjs` (non-SA profile save via UI, SA MRR wrap at 360/375, collapsed sidebar at 768).

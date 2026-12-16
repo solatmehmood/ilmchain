@@ -1,0 +1,16 @@
+{
+  "role": "superadmin",
+  "tables": [
+    { "table": "plan_configs", "key": null },
+    { "table": "platform_settings", "key": null },
+    { "table": "schools", "match": { "slug": "qa-test-school-one" } }
+  ],
+  "targets": [
+    { "id": "billing", "url": "/super-admin/billing", "scope": "#content", "save": "Save" },
+    { "id": "plans", "url": "/super-admin/plans", "scope": "#content", "save": "Save" },
+    { "id": "settings", "url": "/super-admin/settings", "scope": "#content", "save": "Save" },
+    { "id": "edit-school", "url": "/super-admin/schools", "scope": ".drawer.open", "save": "Save changes", "opener": { "row": "QA-Test School One", "button": "Edit" } },
+    { "id": "exceptions", "url": "/super-admin/billing", "scope": ".drawer.open", "save": "Add|Save|Create", "opener": { "button": "Add exception|Add Exception" }, "createOnly": true },
+    { "id": "guides", "url": "/super-admin/guides", "scope": ".drawer.open", "save": "Add|Save|Create", "opener": { "button": "Add video|Add Video|Add guide|Add Guide" }, "createOnly": true }
+  ]
+}

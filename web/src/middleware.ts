@@ -122,7 +122,9 @@ export async function middleware(request: NextRequest) {
 
   // Fast path for in-portal navigation & prefetches: verify HMAC-signed short-lived cookie
   // against the local session cookie (0 remote Supabase round-trips).
-  if (matchedPortal) {
+  // Hard document loads (typing a URL, reload, a replayed cookie) always re-verify with the server.
+  const isDocumentRequest = request.headers.get("sec-fetch-dest") === "document";
+  if (matchedPortal && !isDocumentRequest) {
     const cached = await decodeMwCache(request.cookies.get(MW_CACHE_COOKIE)?.value);
     if (cached) {
       const {
@@ -178,6 +180,9 @@ export async function middleware(request: NextRequest) {
   if (!user) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
+    // Remember the deep link; the login card only honours it for the signed-in role's own portal.
+    loginUrl.search = "";
+    loginUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
     const redir = NextResponse.redirect(loginUrl);
     redir.cookies.delete(MW_CACHE_COOKIE);
     return redir;

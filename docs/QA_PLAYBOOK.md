@@ -36,6 +36,8 @@ Old notes may list `owner@skolgrid.com`/`SkolGrid@2026` — the code (`mockData.
 | `roles.cjs` | ROLES config (design file, login, page→route, sidebar labels, regions, sub-views) | |
 Add a role: entry in `roles.cjs` `ROLES`, cases in `overlaydiff2.cjs`, `smoke-<role>.cjs` hooked in `smoke.cjs`, README section.
 
+**Depth (mandatory, 2026-12-15):** `.claude/skills/_shared/qa-depth-checklist.md` — every control, API route, role×route matrix, security/IDOR, edge inputs and cross-role flow; report counts per section.
+
 **Also mandatory:** `web/scripts/qa-knowledge/layout-audit.cjs` (`ROLE=all`) and the rules in `.claude/skills/_shared/visual-and-truth-checks.md` (screens opened by eye, toast truth table, new-tenant journey, checks after the last edit, removed-lines review).
 
 ## 4. Classifying diffs
@@ -86,3 +88,7 @@ Also check: no SMS wording anywhere (`grep -ri sms`; a code comment in `NoticesP
 Save logs/diffs under `/tmp/skolgrid-qa/<role>/` (`st-*.diff`, `ov-*.diff`, `ov.log`, `smoke.log`, `anim.log`, screenshots `app-<page>-d/-m.png` vs `ref/*.png`).
 Write the verdict line at the TOP of `docs/progress/<role>.md` status log, format in `senior-qa.md`. A verdict can be corrected later (Teacher PASS was reversed by GAP-T4 — a PASS
 is only final after the form-error and focus checks).
+
+
+## Functional sweep tools (2026-12-15)
+`web/scripts/qa-knowledge/controls-sweep.cjs` (every control/form), `dependency-map.cjs` (impact of a change, output `docs/DEPENDENCY_MAP.md`), test cases in `docs/qa-cases/`. QA agents run these first, read their `COUNTS`, and record new bugs as cases. Safe database for Supabase-mode tests: local Docker (`npm run db:start`, `npm run dev:local`, :3011).

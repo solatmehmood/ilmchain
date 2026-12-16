@@ -7,5 +7,8 @@ export async function POST() {
     const supabase = await createSupabaseServerClient();
     await supabase.auth.signOut();
   }
-  return NextResponse.json({ ok: true });
+  const res = NextResponse.json({ ok: true });
+  // Drop the middleware verification cache so the old session cannot open a portal page after sign-out.
+  res.cookies.delete("ilm_mw_v");
+  return res;
 }

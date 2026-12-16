@@ -1,0 +1,10 @@
+// Role gate on the two email routes using EMPTY bodies only (cannot send anything even if a guard were missing).
+const L = require('./sa-lib.cjs'); const { chromium } = require(L.PW);
+(async () => { const br = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true });
+  const anon = await br.newContext(); const mk = async (e, pw, path_) => { const c = await br.newContext(); const p = await c.newPage(); await p.goto(L.APP + path_, { waitUntil: 'networkidle' }); for (let i = 0; i < 8; i++) { await p.fill('input[type=email]', e); await p.waitForTimeout(250); if (await p.inputValue('input[type=email]') === e) break; } await p.fill('input[type=password]', pw); await p.keyboard.press('Enter'); await p.waitForURL(/super-admin|admin|executive|teacher|parent|accountant/, { timeout: 40000 }); await p.close(); return c; };
+  const ctxs = { anon, sa: await mk(process.env.QA_SUPERADMIN_EMAIL, process.env.QA_SUPERADMIN_PASSWORD, '/login') };
+  for (const r of ['group', 'admin', 'accountant', 'teacher', 'parent']) ctxs[r] = await mk(`qa-test-${r}@ilmchain.test`, L.TP, '/qa-test-school-one/login');
+  for (const u of ['/api/super-admin/onboarding-email', '/api/super-admin/billing-status-email']) for (const [k, c] of Object.entries(ctxs)) { const r = await c.request.post(L.APP + u, { data: {}, failOnStatusCode: false }); const want = k === 'sa' ? 400 : (k === 'anon' ? 401 : 403); (r.status() === want ? L.ok : L.bad)('email-routes', `${u} as ${k} -> ${r.status()} (expected ${want})`); }
+  const r = await ctxs.sa.request.post(L.APP + '/api/super-admin/onboarding-email', { data: '{bad', headers: { 'content-type': 'application/json' }, failOnStatusCode: false }); (r.status() === 400 ? L.ok : L.bad)('email-routes', `SA malformed JSON -> ${r.status()}`);
+  const n = (await L.sb.from('notification_logs').select('id', { count: 'exact', head: true })).count; L.info('email-routes', `notification_logs rows: ${n} (was 4)`);
+  await br.close(); console.log('SUMMARY', JSON.stringify(L.res)); })();

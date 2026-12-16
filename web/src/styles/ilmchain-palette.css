@@ -18,11 +18,11 @@
   --blue:#1E6B52; --blue-h:#165A44; --blue-soft:#EAF3EE; --blue-line:#C3DCCD;
   --blue-bg:#EAF3EE; --blue-tx:#165A44; --blue-bd:#C3DCCD;
   /* Accent gold */
-  --gold:#9C7A2C; --gold-2:#C9A24B; --gold-soft:#F7F0DE;
+  --gold:#85661F; --gold-2:#C9A24B; --gold-soft:#F7F0DE;
   /* Page, cards, lines */
   --bg:#F7F5EF; --surface:#FFFFFF; --fill:#F3F0E8; --fill-2:#FAF8F3; --border:#E6E0D2; --border-2:#D6CEBC;
   /* Text */
-  --text:#14231D; --text-2:#4B5A53; --muted:#76837C;
+  --text:#14231D; --text-2:#4B5A53; --muted:#5E6B64;
   /* Status (kept distinct from the brand green) */
   --emerald:#1A9E5C; --green-bg:#EAF7EF; --green-tx:#137A47; --green-bd:#BFE6CF;
   --amber:#B8862B;   --amber-bg:#FBF5E6; --amber-tx:#8A6516; --amber-bd:#EEDCAE;
@@ -42,9 +42,9 @@
   --ic-ink-2:#1F2E27;
   --ic-ink-3:#3A4A43;
   --ic-text-2:#4B5A53;
-  --ic-muted:#76837C;
+  --ic-muted:#5E6B64;
   --ic-brass:#C9A24B;       /* accent */
-  --ic-brass-d:#9C7A2C;     /* accent as text */
+  --ic-brass-d:#85661F;     /* accent as text */
   --ic-brass-m:#B8862B;
   --ic-brass-l:#D9B866;
 

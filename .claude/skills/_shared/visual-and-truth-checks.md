@@ -64,3 +64,13 @@ A test that only reached one outcome (for example "no guardian email") does not 
 Screens opened (by width) · `web/issues/` cases · audit SUMMARY and findings · toast truth table · paths NOT RUN ·
 test data created and removed · time of last code edit versus evidence.
 Never write "no layout issues" from diffs alone; write "no differences from baseline; visuals not reviewed".
+
+## Screenshot rubric (a screenshot that is taken but not judged is not evidence)
+For EVERY screenshot of a page, drawer or card, answer each line in the report (one word each, with the element named when not OK):
+1. Alignment: do stacked/sibling cards share the same width and left edge? Is any action button far from the content it acts on?
+2. Legibility: is every text readable against its background (contrast >= 4.5:1, 3:1 large)? Faded/blurred/low-opacity text in any state?
+3. Duplicates: same control or label twice in view?
+4. Completeness: empty or zero values where data should show; placeholders vs prefilled values; fields that look editable but are not (or the reverse).
+5. Consistency: same entity, same control type across Add and Edit and across pages.
+6. Polish: anything that looks unfinished or "not elegant" to a product owner.
+Compute contrast and sibling-card geometry with a script, then look at the image as well.

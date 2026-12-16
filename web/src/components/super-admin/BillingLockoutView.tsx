@@ -2,13 +2,13 @@
 
 /* Exact DOM port of design-preview/super-admin-locked.html → P['sa-billing'] + overridesCard(). */
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import type { LockoutMode, School } from "@/lib/types/domain";
-import { useSuperAdmin } from "@/lib/services/superAdminStore";
+import { useSuperAdmin, type BillingRuleConfig } from "@/lib/services/superAdminStore";
 import { useToast } from "@/components/ui/ToastProvider";
 import { Icon } from "@/components/design/Icon";
-import { DesignModal, Field, PageHead } from "@/components/design/kit";
+import { DesignModal, Field, FormError, PageHead, useDiscardGuard } from "@/components/design/kit";
 import { avatarTone } from "@/lib/design/markup";
 
 type TplKey = "before" | "due" | "grace" | "lock";
@@ -50,38 +50,56 @@ const initials = (n: string) =>
     .join("")
     .toUpperCase();
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const validEmail = (v: string) => v.length <= 254 && EMAIL_RE.test(v);
+
+/** The editable form, derived from the saved rules (also the "saved" baseline the savebar compares against). */
+function formOf(r: BillingRuleConfig) {
+  return {
+    grace: String(r.graceDays),
+    lockMode: r.defaultLockoutMode,
+    autoLock: r.autoLock,
+    parentView: r.parentViewOnly,
+    fromEmail: r.senderEmail,
+    ccEmail: r.replyTo,
+    remind: { ...r.triggers },
+    templates: {
+      ...DEFAULT_TEMPLATES,
+      before: { ...DEFAULT_TEMPLATES.before, ...r.templates.reminder },
+      due: { ...DEFAULT_TEMPLATES.due, ...r.templates.due },
+      grace: { ...DEFAULT_TEMPLATES.grace, ...r.templates.grace },
+      lock: { ...DEFAULT_TEMPLATES.lock, ...r.templates.lockout },
+    } as Record<TplKey, Tpl>,
+  };
+}
+
 export function BillingLockoutView() {
   const { billingRules, updateBillingRules, schools, editSchool } = useSuperAdmin();
   const { toast } = useToast();
 
-  const [grace, setGrace] = useState(billingRules.graceDays);
-  const [lockMode, setLockMode] = useState<LockoutMode>(billingRules.defaultLockoutMode);
-  const [autoLock, setAutoLock] = useState(true);
-  const [parentView, setParentView] = useState(true);
-  const [fromEmail, setFromEmail] = useState("billing@ilmchain.com");
-  const [ccEmail, setCcEmail] = useState("owner@ilmchain.com");
-  const [remind, setRemind] = useState({ before: true, due: true, grace: true, lock: true });
-  const [templates, setTemplates] = useState<Record<TplKey, Tpl>>(() => ({
-    ...DEFAULT_TEMPLATES,
-    before: { ...DEFAULT_TEMPLATES.before, ...billingRules.templates.reminder },
-    grace: { ...DEFAULT_TEMPLATES.grace, ...billingRules.templates.grace },
-    lock: { ...DEFAULT_TEMPLATES.lock, ...billingRules.templates.lockout },
-  }));
+  const [form, setForm] = useState(() => formOf(billingRules));
+  const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }));
+  const { lockMode, autoLock, parentView, fromEmail, ccEmail, remind, templates } = form;
   const [tab, setTab] = useState<TplKey>("before");
   const activeTpl = templates[tab];
 
   // The rules hydrate from the API asynchronously after mount, so mirror the persisted values into the form.
   // Only the store changes trigger this, never the user's keystrokes.
   useEffect(() => {
-    setGrace(billingRules.graceDays);
-    setLockMode(billingRules.defaultLockoutMode);
-    setTemplates((prev) => ({
-      ...prev,
-      before: { ...prev.before, ...billingRules.templates.reminder },
-      grace: { ...prev.grace, ...billingRules.templates.grace },
-      lock: { ...prev.lock, ...billingRules.templates.lockout },
-    }));
+    setForm(formOf(billingRules));
   }, [billingRules]);
+
+  // Grace days: the typed text is kept as typed; anything that is not a whole number of days 1 to 30 is reported, never coerced.
+  const graceOk = /^\d+$/.test(form.grace.trim()) && +form.grace >= 1 && +form.grace <= 30;
+  const grace = graceOk ? +form.grace : billingRules.graceDays;
+  const graceErr = graceOk ? "" : "Grace period must be a whole number of days from 1 to 30.";
+  const fromErr = validEmail(fromEmail.trim()) ? "" : "Enter a valid sender email address, for example billing@yourdomain.com.";
+  const ccErr = !ccEmail.trim() || validEmail(ccEmail.trim()) ? "" : "Enter a valid reply-to email address, or leave it empty.";
+  const tplErr = (Object.keys(templates) as TplKey[]).reduce(
+    (m, k) => (m || (templates[k].subject.trim() && templates[k].body.trim() ? "" : `The "${templates[k].label}" email needs a subject and a message.`)),
+    ""
+  );
+  const problem = graceErr || fromErr || ccErr || tplErr;
 
   // School exceptions (overridesCard + overrideForm)
   const [ovOpen, setOvOpen] = useState(false);
@@ -89,25 +107,43 @@ export function BillingLockoutView() {
   const [ovSid, setOvSid] = useState("");
   const [ovDays, setOvDays] = useState("14");
   const [ovReason, setOvReason] = useState("");
+  const [ovErr, setOvErr] = useState("");
+  const [ovBase, setOvBase] = useState("");
+  const ovGuard = useDiscardGuard(
+    ovOpen && JSON.stringify([ovSid, ovDays, ovReason]) !== ovBase,
+    () => setOvOpen(false),
+    "You started a school exception. If you leave now, it won’t be saved.",
+    "Nothing was saved. The exception was not changed."
+  );
   const L = schools.filter((x) => x.graceOverride != null);
   const free = schools.filter((x) => x.graceOverride == null);
 
-  const save = () => {
-    saved.current = draft;
-    updateBillingRules({
+  const save = async () => {
+    if (problem) {
+      document.querySelector<HTMLElement>(graceErr ? "#sg-grace-custom" : fromErr ? "#sg-from-email" : ccErr ? "#sg-cc-email" : "#sg-tpl-sub")?.focus();
+      return;
+    }
+    const ok = await updateBillingRules({
       graceDays: grace,
       defaultLockoutMode: lockMode,
+      autoLock,
+      parentViewOnly: parentView,
+      senderEmail: fromEmail.trim(),
+      replyTo: ccEmail.trim(),
+      triggers: remind,
       templates: {
         reminder: { subject: templates.before.subject, body: templates.before.body },
+        due: { subject: templates.due.subject, body: templates.due.body },
         grace: { subject: templates.grace.subject, body: templates.grace.body },
         lockout: { subject: templates.lock.subject, body: templates.lock.body },
       },
     });
-    toast(
-      "Billing And Email rules saved.",
-      "ok",
-      `Anniversary billing from first payment · ${grace}-day grace · From ${fromEmail || "billing@ilmchain.com"}.`
-    );
+    if (ok)
+      toast(
+        "Billing And Email rules saved.",
+        "ok",
+        `Anniversary billing from first payment · ${grace}-day grace · From ${fromEmail.trim()}.`
+      );
   };
 
   const openOverride = (x: School | null) => {
@@ -116,18 +152,31 @@ export function BillingLockoutView() {
       return;
     }
     setOvEdit(x);
-    setOvSid(x ? x.id : free[0].id);
-    setOvDays(String(x?.graceOverride?.days ?? 14));
-    setOvReason(x?.graceOverride?.reason ?? "");
+    const sid = x ? x.id : free[0].id;
+    const days = String(x?.graceOverride?.days ?? 14);
+    const reason = x?.graceOverride?.reason ?? "";
+    setOvSid(sid);
+    setOvDays(days);
+    setOvReason(reason);
+    setOvBase(JSON.stringify([sid, days, reason]));
+    setOvErr("");
     setOvOpen(true);
   };
-  const saveOverride = (e: React.FormEvent) => {
+  const saveOverride = async (e: React.FormEvent) => {
     e.preventDefault();
     const x = schools.find((s) => s.id === ovSid);
     if (!x) return;
-    editSchool(x.id, { graceOverride: { days: +ovDays, reason: ovReason.trim() } });
+    const days = Number(ovDays);
+    const reason = ovReason.trim();
+    if (!Number.isInteger(days) || days < 1 || days > 30) return setOvErr("Grace window must be a whole number of days from 1 to 30.");
+    if (!reason) return setOvErr("Enter the reason for this exception.");
+    if (ovEdit && ovEdit.graceOverride?.days === days && ovEdit.graceOverride.reason === reason) {
+      setOvOpen(false);
+      return;
+    }
     setOvOpen(false);
-    toast("Exception saved", "ok", `${x.name} · ${ovDays}-day grace window instead of ${grace} days.`);
+    if (await editSchool(x.id, { graceOverride: { days, reason } }))
+      toast("Exception saved", "ok", `${x.name} · ${days}-day grace window instead of ${grace} days.`);
   };
   const delOverride = (x: School) => {
     const prev = x.graceOverride;
@@ -141,34 +190,21 @@ export function BillingLockoutView() {
     });
   };
 
-  // Design updateSavebar(): floating bar while the rules differ from what is saved.
-  const draft = useMemo(
-    () => JSON.stringify({ grace, lockMode, autoLock, parentView, fromEmail, ccEmail, remind, templates }),
-    [grace, lockMode, autoLock, parentView, fromEmail, ccEmail, remind, templates]
-  );
-  const saved = useRef(draft);
+  // Design updateSavebar(): floating bar while the rules differ from what is saved (the saved baseline is the store, not the first render).
+  const dirty = useMemo(() => JSON.stringify(form) !== JSON.stringify(formOf(billingRules)), [form, billingRules]);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const dirty = draft !== saved.current;
   useEffect(() => {
     document.body.classList.toggle("has-savebar", dirty);
     return () => document.body.classList.remove("has-savebar");
   }, [dirty]);
   const discard = () => {
-    const d = JSON.parse(saved.current);
-    setGrace(d.grace);
-    setLockMode(d.lockMode);
-    setAutoLock(d.autoLock);
-    setParentView(d.parentView);
-    setFromEmail(d.fromEmail);
-    setCcEmail(d.ccEmail);
-    setRemind(d.remind);
-    setTemplates(d.templates);
+    setForm(formOf(billingRules));
     toast("Changes discarded", "info");
   };
 
   const pick = (k: TplKey, field: "subject" | "body", v: string) =>
-    setTemplates((t) => ({ ...t, [k]: { ...t[k], [field]: v } }));
+    setForm((f) => ({ ...f, templates: { ...f.templates, [k]: { ...f.templates[k], [field]: v } } }));
 
   return (
     <>
@@ -256,23 +292,32 @@ export function BillingLockoutView() {
                   <button
                     key={v}
                     type="button"
-                    className={`btn btn-sm ${grace === v ? "btn-primary" : ""}`}
-                    onClick={() => setGrace(v)}
+                    className={`btn btn-sm ${graceOk && grace === v ? "btn-primary" : ""}`}
+                    onClick={() => set({ grace: String(v) })}
                   >
                     {v} Days
                   </button>
                 ))}
                 <input
                   className="sg-input"
+                  id="sg-grace-custom"
                   style={{ width: 90, height: 32 }}
                   type="number"
                   min="1"
                   max="30"
-                  value={grace}
-                  onChange={(e) => setGrace(Math.min(30, Math.max(1, +e.target.value || 7)))}
+                  step="1"
+                  inputMode="numeric"
+                  value={form.grace}
+                  onChange={(e) => set({ grace: e.target.value })}
                   aria-label="Custom grace days"
+                  aria-invalid={!graceOk}
                 />
               </div>
+              {graceErr ? (
+                <div className="form-error show mt-s" role="alert">
+                  {graceErr}
+                </div>
+              ) : null}
             </div>
             <div className="sg-rule-item">
               <div className="sg-rule-row">
@@ -284,8 +329,9 @@ export function BillingLockoutView() {
                   type="button"
                   className="switch"
                   role="switch"
+                  aria-label="Automatic Lockout"
                   aria-checked={autoLock}
-                  onClick={() => setAutoLock((v) => !v)}
+                  onClick={() => set({ autoLock: !autoLock })}
                 />
               </div>
             </div>
@@ -298,7 +344,7 @@ export function BillingLockoutView() {
                   type="button"
                   className={`btn ${lockMode !== "force_signout" ? "btn-primary" : ""}`}
                   style={{ height: "auto", padding: "11px 12px", textAlign: "left", display: "block", whiteSpace: "normal" }}
-                  onClick={() => setLockMode("blur")}
+                  onClick={() => set({ lockMode: "blur" })}
                 >
                   <div className="strong sm">Blur Mode Lockout</div>
                   <div style={{ fontSize: "11.5px", opacity: 0.85, marginTop: 2 }}>
@@ -309,7 +355,7 @@ export function BillingLockoutView() {
                   type="button"
                   className={`btn ${lockMode === "force_signout" ? "btn-primary" : ""}`}
                   style={{ height: "auto", padding: "11px 12px", textAlign: "left", display: "block", whiteSpace: "normal" }}
-                  onClick={() => setLockMode("force_signout")}
+                  onClick={() => set({ lockMode: "force_signout" })}
                 >
                   <div className="strong sm">Force Sign-Out And Block</div>
                   <div style={{ fontSize: "11.5px", opacity: 0.85, marginTop: 2 }}>
@@ -328,8 +374,9 @@ export function BillingLockoutView() {
                   type="button"
                   className="switch"
                   role="switch"
+                  aria-label="Parent View-Only Access"
                   aria-checked={parentView}
-                  onClick={() => setParentView((v) => !v)}
+                  onClick={() => set({ parentView: !parentView })}
                 />
               </div>
             </div>
@@ -358,8 +405,15 @@ export function BillingLockoutView() {
                     id="sg-from-email"
                     type="email"
                     value={fromEmail}
-                    onChange={(e) => setFromEmail(e.target.value)}
+                    maxLength={254}
+                    onChange={(e) => set({ fromEmail: e.target.value })}
+                    aria-invalid={Boolean(fromErr)}
                   />
+                  {fromErr ? (
+                    <div className="form-error show mt-s" role="alert">
+                      {fromErr}
+                    </div>
+                  ) : null}
                 </div>
                 <div className="sg-field" style={{ margin: 0 }}>
                   <label htmlFor="sg-cc-email">Copy / Reply-To Email</label>
@@ -368,8 +422,15 @@ export function BillingLockoutView() {
                     id="sg-cc-email"
                     type="email"
                     value={ccEmail}
-                    onChange={(e) => setCcEmail(e.target.value)}
+                    maxLength={254}
+                    onChange={(e) => set({ ccEmail: e.target.value })}
+                    aria-invalid={Boolean(ccErr)}
                   />
+                  {ccErr ? (
+                    <div className="form-error show mt-s" role="alert">
+                      {ccErr}
+                    </div>
+                  ) : null}
                 </div>
               </div>
             </div>
@@ -390,7 +451,7 @@ export function BillingLockoutView() {
                     <input
                       type="checkbox"
                       checked={remind[k]}
-                      onChange={(e) => setRemind((r) => ({ ...r, [k]: e.target.checked }))}
+                      onChange={(e) => set({ remind: { ...remind, [k]: e.target.checked } })}
                       style={{ accentColor: "var(--blue)" }}
                     />
                     {l}
@@ -421,6 +482,7 @@ export function BillingLockoutView() {
                   id="sg-tpl-sub"
                   type="text"
                   value={activeTpl.subject}
+                  maxLength={200}
                   onChange={(e) => pick(tab, "subject", e.target.value)}
                 />
               </div>
@@ -432,8 +494,14 @@ export function BillingLockoutView() {
                   rows={4}
                   style={{ height: "auto", padding: "10px 12px", lineHeight: 1.5, resize: "vertical" }}
                   value={activeTpl.body}
+                  maxLength={4000}
                   onChange={(e) => pick(tab, "body", e.target.value)}
                 />
+                {tplErr ? (
+                  <div className="form-error show mt-s" role="alert">
+                    {tplErr}
+                  </div>
+                ) : null}
                 <div className="sm muted" style={{ marginTop: 5 }}>
                   Variables: <code>{"{{school_name}}"}</code> · <code>{"{{due_date}}"}</code> ·{" "}
                   <code>{"{{amount_pkr}}"}</code> · <code>{"{{grace_days}}"}</code>
@@ -523,13 +591,13 @@ export function BillingLockoutView() {
 
       <DesignModal
         open={ovOpen}
-        onClose={() => setOvOpen(false)}
+        onClose={ovGuard.requestClose}
         title={ovEdit ? "Edit Exception" : "Add School Exception"}
         sub="Give one school a different grace window"
         width={500}
         foot={
           <>
-            <button className="btn" onClick={() => setOvOpen(false)}>
+            <button className="btn" onClick={ovGuard.requestClose}>
               <Icon name="x" size={15} />
               Cancel
             </button>
@@ -559,7 +627,7 @@ export function BillingLockoutView() {
             )}
             <Field label="Grace window">
               <select name="days" value={ovDays} onChange={(e) => setOvDays(e.target.value)}>
-                {[3, 7, 10, 14, 21, 30].map((v) => (
+                {[...new Set([3, 7, 10, 14, 21, 30, Number(ovDays)])].filter((v) => v >= 1 && v <= 30).sort((a, b) => a - b).map((v) => (
                   <option key={v} value={String(v)}>
                     {v} days
                   </option>
@@ -571,14 +639,16 @@ export function BillingLockoutView() {
                 type="text"
                 name="reason"
                 value={ovReason}
+                maxLength={240}
                 onChange={(e) => setOvReason(e.target.value)}
                 placeholder="e.g. Enterprise contract — extended terms"
               />
             </Field>
-            <div className="form-error span2" />
+            <FormError msg={ovErr} />
           </div>
         </form>
       </DesignModal>
+      {ovGuard.dialog}
     </>
   );
 }

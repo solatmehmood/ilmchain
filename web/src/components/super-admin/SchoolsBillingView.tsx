@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import type { BillingState, Campus, EnabledRoles, FeatureKey, LockoutMode, PlanTier, School } from "@/lib/types/domain";
 import { FEATURE_CATALOG, useSuperAdmin } from "@/lib/services/superAdminStore";
 import { MOCK_SCHOOLS } from "@/lib/services/mockData";
+import { apiCampusUsage } from "@/lib/services/superAdminApi";
 import { getAppToday } from "@/lib/services/authService";
 import { useToast } from "@/components/ui/ToastProvider";
 import { downloadCSV } from "@/lib/utils/format";
@@ -19,7 +20,8 @@ import { compressImageFile } from "@/lib/utils/imageCompression";
 import { Icon } from "@/components/design/Icon";
 import { Badge, DesignDrawer, DesignModal, Field, PageHead, PlanBadge, FormError, ModalAsDrawerContext } from "@/components/design/kit";
 import { ConfirmPopup } from "@/components/design/ConfirmPopup";
-import { AddSchoolDrawer, COUNTRIES, PLAN_LOCK, RolesSection, Segx, SlugField } from "@/components/super-admin/AddSchoolDrawer";
+import { enrolledOf, studentsShown } from "@/components/super-admin/studentCount";
+import { AddSchoolDrawer, COUNTRIES, PAYMENT_METHODS, PLAN_LOCK, RolesSection, Segx, SlugField, slugify } from "@/components/super-admin/AddSchoolDrawer";
 import { MOD_AFF, MOD_IC, affRoles } from "@/components/design/modIcons";
 import { DEMO_CREST_SVG, avatarTone, initials } from "@/lib/design/markup";
 import { addDays, daysBetween, fdate, monthLabel, usd } from "@/lib/design/charts";
@@ -60,7 +62,7 @@ function nextBill(day = BILLING_DAY) {
   return `${Y}-${pad(M)}-${pad(day)}`;
 }
 const modCount = (x: School) => FEATURE_CATALOG.filter((f) => x.features[f.key]).length;
-const studentsOf = (x: School) => x.studentsCount ?? x.campuses.reduce((a, c) => a + c.studentsCount, 0);
+const studentsOf = enrolledOf;
 const campusModCount = (x: School, c: Campus) =>
   FEATURE_CATALOG.filter((m) => m.key !== "campuses" && x.features[m.key] && c.features[m.key] !== false).length;
 
@@ -95,13 +97,13 @@ function SchoolCrestCell({ x }: { x: School }) {
 
 export function SchoolsBillingView() {
   const router = useRouter();
-  const { schools, plans, billingRules, deletedSchools, editSchool, saveCampus, deleteCampus, softDeleteSchool, restoreSchool, toggleSchoolFeature } =
+  const { schools, plans, billingRules, deletedSchools, editSchool, saveCampus, deleteCampus, softDeleteSchool, restoreSchool, resendCredentials, toggleSchoolFeature } =
     useSuperAdmin();
   const { toast } = useToast();
 
   const priceOf = (tier: PlanTier) => plans.find((p) => p.tier === tier)?.monthlyFeePKR ?? 0;
   const capOf = (tier: PlanTier) => plans.find((p) => p.tier === tier)?.studentLimit ?? null;
-  const B = { grace: billingRules.graceDays, autoLock: true, readonly: billingRules.defaultLockoutMode === "blur" };
+  const B = { grace: billingRules.graceDays, autoLock: billingRules.autoLock, readonly: billingRules.defaultLockoutMode === "blur" };
 
   const billInfo = (x: School) => {
     const unpaid = (x.invoices || []).filter((i) => !i.paidOn).sort((a, c) => a.issued.localeCompare(c.issued));
@@ -146,6 +148,14 @@ export function SchoolsBillingView() {
   const [addOpen, setAddOpen] = useState(false);
   const [delId, setDelId] = useState<string | null>(null);
   const [delCampusAsk, setDelCampusAsk] = useState<{ sid: string; cid: string; name: string } | null>(null);
+  // What the campus holds, checked before the confirm can be accepted (null = still checking).
+  const [delCampusUse, setDelCampusUse] = useState<{ students: number; staff: number } | "error" | null>(null);
+  const askDeleteCampus = (x: School, c: Campus) => {
+    setDelCampusAsk({ sid: x.id, cid: c.id, name: c.name });
+    if (!isSupabaseConfigured()) return setDelCampusUse({ students: c.studentsCount, staff: c.staffCount });
+    setDelCampusUse(null);
+    apiCampusUsage(x.id, c.id).then(setDelCampusUse, () => setDelCampusUse("error"));
+  };
   const [statusAsk, setStatusAsk] = useState<{ id: string; v: BillingState } | null>(null);
   const [editStatusConfirm, setEditStatusConfirm] = useState<null | (() => void)>(null);
   const [statusLockMode, setStatusLockMode] = useState<LockoutMode>("blur");
@@ -211,7 +221,7 @@ export function SchoolsBillingView() {
   const exportCsv = () => {
     downloadCSV("schools.csv", [
       ["ID", "School", "City", "Country", "Address", "Plan", "Students", "Admin email", "Joining date", "Next invoice", "Status", "Modules on"],
-      ...S.map((x) => [x.id, x.name, x.city, x.country, x.address || "", x.plan, studentsOf(x), x.principalEmail, x.createdAt || "", nextBill(), x.status, modCount(x)]),
+      ...S.map((x) => [x.id, x.name, x.city, x.country, x.address || "", x.plan, studentsShown(x).approx ? `${studentsShown(x).n} (approx.)` : studentsShown(x).n, x.principalEmail, x.createdAt || "", nextBill(), x.status, modCount(x)]),
     ]);
     toast("Report exported", "ok", `schools.csv · ${S.length} row${S.length === 1 ? "" : "s"}`);
   };
@@ -246,7 +256,8 @@ export function SchoolsBillingView() {
     plan: PlanTier;
     status: BillingState;
     lockoutMode: LockoutMode;
-    students: number;
+    students: number | "";
+    slugTouched: boolean;
     method: string;
     roles: EnabledRoles;
   } | null>(null);
@@ -263,7 +274,9 @@ export function SchoolsBillingView() {
     plan: x.plan,
     status: x.status,
     lockoutMode: x.lockoutMode || "blur",
-    students: studentsOf(x),
+    // Supabase: the editable figure is the typed approximation; enrolled students are shown read-only.
+    students: (isSupabaseConfigured() ? x.expectedStudents ?? "" : studentsOf(x)) as number | "",
+    slugTouched: false,
     method: x.paymentMethod || "",
     roles: { ...x.enabledRoles },
   });
@@ -278,11 +291,11 @@ export function SchoolsBillingView() {
       country: "Country",
       address: "Address",
       logoUrl: "School logo",
-      admin: "Admin email",
+      admin: "Principal email",
       plan: "Plan",
       status: "Billing status",
       lockoutMode: "Lockout mode",
-      students: "Students",
+      students: "Students (approx.)",
       method: "Payment method",
     };
     const ch = Object.keys(labels).filter(
@@ -322,28 +335,43 @@ export function SchoolsBillingView() {
     if (dr?.mode === "edit" && editChanges().length) setDiscardAsk(() => then);
     else then();
   };
+  const [editEmailConfirm, setEditEmailConfirm] = useState<null | (() => void)>(null);
+  // One source of truth for what blocks Save: shown live in the footer and again when Save is pressed.
+  const editProblem = (): string => {
+    const x = drSchool;
+    if (!x || !ef) return "";
+    if (!ef.name.trim() || !ef.city.trim()) return "School name and city are required.";
+    if (!/^\S+@\S+\.\S+$/.test(ef.admin.trim())) return "Enter a valid principal email address.";
+    // Supabase: the approximation is optional (empty = not provided); mock mode keeps the required total.
+    const stuEmpty = ef.students === "";
+    if (stuEmpty && !isSupabaseConfigured()) return "Students (approx.) is required.";
+    if (!stuEmpty && !Number.isInteger(+ef.students)) return "Students (approx.) must be a whole number.";
+    if (!stuEmpty && !(+ef.students >= 0 && +ef.students <= 1_000_000))
+      return "Students (approx.) must be a whole number from 0 to 1,000,000.";
+    const planCap = capOf(ef.plan);
+    if (!stuEmpty && planCap && +ef.students > planCap)
+      return `Students (${(+ef.students).toLocaleString("en-US")}) cannot exceed the ${planCap.toLocaleString("en-US")} student limit set for the ${ef.plan} plan.`;
+    if (S.some((s) => s.id !== x.id && s.name.toLowerCase() === ef.name.trim().toLowerCase()))
+      return "Another school already uses this name.";
+    return slugCheck(ef.slug, x.id);
+  };
+  const editLive = editTouched ? editProblem() : "";
   const submitEdit = (e: React.FormEvent) => {
     e.preventDefault();
     const x = drSchool;
     if (!x || !ef) return;
-    if (!ef.name.trim() || !ef.city.trim()) return setEditErr("School name and city are required.");
-    if (!/^\S+@\S+\.\S+$/.test(ef.admin.trim())) return setEditErr("Enter a valid admin email address.");
-    // The student total is derived from the students table (0 is valid for a newly registered school).
-    if (!(+ef.students >= 0) || Number.isNaN(+ef.students)) return setEditErr("Students must be 0 or more.");
-    if (S.some((s) => s.id !== x.id && s.name.toLowerCase() === ef.name.trim().toLowerCase()))
-      return setEditErr("Another school already uses this name.");
-    const slugErr = slugCheck(ef.slug, x.id);
-    if (slugErr) return setEditErr(slugErr);
+    const problem = editProblem();
+    if (problem) return setEditErr(problem);
     const ch = editChanges();
     if (!ch.length) {
       toast("No changes to save", "info", "Change a field first — Save becomes active as soon as something is different.");
       return;
     }
-    const applyEditSave = () => {
+    const applyEditSave = async () => {
       const features = { ...x.features, students: ef.roles.parent };
       const off = PLAN_LOCK[ef.plan].filter((k) => features[k]);
       off.forEach((k) => (features[k] = false));
-      editSchool(x.id, {
+      const saved = editSchool(x.id, {
         name: ef.name.trim(),
         slug: ef.slug.trim(),
         city: ef.city.trim(),
@@ -356,7 +384,9 @@ export function SchoolsBillingView() {
         lockoutMode: ef.lockoutMode,
         monthlyFeePKR: priceOf(ef.plan),
         studentLimit: capOf(ef.plan),
-        studentsCount: Math.round(+ef.students),
+        ...(isSupabaseConfigured()
+          ? { expectedStudents: ef.students === "" ? undefined : +ef.students } // empty clears the stored value
+          : { studentsCount: +ef.students }),
         paymentMethod: ef.method,
         enabledRoles: { ...ef.roles, admin: true, teacher: true },
         features,
@@ -373,13 +403,18 @@ export function SchoolsBillingView() {
           400
         );
       setDr({ id: x.id, tab: dr?.tab ?? "billing", mode: "view" });
-      toast("School details saved", "ok", `${ef.name.trim()} · ${ch.join(" · ")}`);
+      if (await saved) toast("School details saved", "ok", `${ef.name.trim()} · ${ch.join(" · ")}`);
     };
-    if (ef.status !== x.status) {
-      setEditStatusConfirm(() => applyEditSave);
+    const proceed = () => {
+      if (ef.status !== x.status) setEditStatusConfirm(() => applyEditSave);
+      else void applyEditSave();
+    };
+    // The principal login email changes with the school's admin email: confirm first (Supabase mode only).
+    if (isSupabaseConfigured() && ef.admin.trim().toLowerCase() !== x.principalEmail.toLowerCase()) {
+      setEditEmailConfirm(() => proceed);
       return;
     }
-    applyEditSave();
+    proceed();
   };
 
   // ---------- delete ----------
@@ -413,12 +448,14 @@ export function SchoolsBillingView() {
       setDelCampusAsk(null);
       return;
     }
-    deleteCampus(x.id, delCampusAsk.cid);
-    editSchool(x.id, {
-      activityLog: log(x, `Campus deleted · ${delCampusAsk.name}`),
-    });
-    toast(`Campus deleted`, "ok", `${delCampusAsk.name} removed from ${x.name}.`);
+    if (!delCampusUse || delCampusUse === "error" || delCampusUse.students > 0) return;
+    const gone = delCampusAsk;
     setDelCampusAsk(null);
+    void deleteCampus(x.id, gone.cid).then((ok) => {
+      if (!ok) return;
+      editSchool(x.id, { activityLog: log(x, `Campus deleted · ${gone.name}`) });
+      toast(`Campus deleted`, "ok", `${gone.name} removed from ${x.name}.`);
+    });
   };
 
   // ---------- status ----------
@@ -507,7 +544,7 @@ export function SchoolsBillingView() {
   };
 
   // ---------- campus form ----------
-  const [cf, setCf] = useState({ name: "", code: "", area: "", head: "", email: "", phone: "", status: "Active" });
+  const [cf, setCf] = useState({ name: "", code: "", area: "", head: "" });
   const [cfErr, setCfErr] = useState("");
   const openCampus = (sid: string, cid: string | null) => {
     const x = S.find((s) => s.id === sid);
@@ -515,8 +552,8 @@ export function SchoolsBillingView() {
     const c = cid ? x.campuses.find((k) => k.id === cid) : null;
     setCf(
       c
-        ? { name: c.name, code: (c.slug || "").toUpperCase().slice(0, 5), area: c.city, head: c.headName === "To be assigned" ? "" : c.headName, email: "", phone: "", status: "Active" }
-        : { name: `Campus ${x.campuses.length + 1}`, code: `C${x.campuses.length + 1}`, area: x.city, head: "", email: "", phone: "", status: "Setting Up" }
+        ? { name: c.name, code: (c.slug || "").toUpperCase().slice(0, 5), area: c.city, head: c.headName === "To be assigned" ? "" : c.headName }
+        : { name: `Campus ${x.campuses.length + 1}`, code: `C${x.campuses.length + 1}`, area: x.city, head: "" }
     );
     setCfErr("");
     setCampusForm({ sid, cid });
@@ -527,7 +564,7 @@ export function SchoolsBillingView() {
     const x = S.find((s) => s.id === campusForm.sid);
     if (!x) return;
     if (!cf.name.trim() || !cf.area.trim()) return setCfErr("Enter a campus name and its area or address.");
-    if (!/^[A-Za-z0-9]{2,5}$/.test(cf.code.trim())) return setCfErr("Short code must be 2–5 letters or numbers.");
+    if (!campusForm.cid && !/^[A-Za-z0-9]{2,5}$/.test(cf.code.trim())) return setCfErr("Short code must be 2–5 letters or numbers.");
     if (campusForm.cid) {
       const existing = x.campuses.find((c) => c.id === campusForm.cid);
       if (existing) {
@@ -578,7 +615,7 @@ export function SchoolsBillingView() {
     const b = billInfo(x),
       cap = capOf(x.plan),
       locked = x.status === "Locked",
-      stu = studentsOf(x),
+      { n: stu, approx: stuApprox } = studentsShown(x),
       use = cap ? Math.min(100, Math.round((stu / cap) * 100)) : null;
     const note = locked ? (
       <span className="bill-note red">
@@ -601,6 +638,13 @@ export function SchoolsBillingView() {
         key={x.id}
         data-school-id={x.id}
         className={`clickable ${locked ? "tr-locked" : ""} ${flashId === x.id ? "tr-flash" : ""} ${highlightId === x.id ? "tr-highlight" : ""}`}
+        tabIndex={0}
+        aria-label={`Open ${x.name}`}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
+          e.preventDefault();
+          setDr({ id: x.id, tab: "billing", mode: "view" });
+        }}
         onClick={(e) => {
           if (highlightId === x.id) setHighlightId(null);
           if ((e.target as Element).closest("button, a, input, select")) return;
@@ -625,6 +669,7 @@ export function SchoolsBillingView() {
         </td>
         <td className="nw" data-label="Students">
           <span className="num strong">{stu.toLocaleString("en-US")}</span>
+          {stuApprox ? <span className="muted sm"> approx.</span> : null}
           {cap ? (
             <>
               <span className="muted sm"> / {cap.toLocaleString("en-US")}</span>
@@ -693,6 +738,20 @@ export function SchoolsBillingView() {
     );
   };
 
+  const [resending, setResending] = useState(false);
+  const resendCreds = async (x: School) => {
+    setResending(true);
+    try {
+      const st = await resendCredentials(x.id);
+      if (st === "failed") toast("Credentials email could not be sent", "error", "Check the principal email address and try again.");
+      else if (st === "queued") toast("Credentials email queued", "info", `Delivery to ${x.principalEmail} is pending.`);
+      else toast("Credentials email sent", "ok", `A new temporary password was sent to ${x.principalEmail}.`);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Could not resend the credentials email.", "error");
+    } finally {
+      setResending(false);
+    }
+  };
   const billingPanel = (x: School) => {
     const b = billInfo(x);
     const lockTxt = B.readonly
@@ -705,11 +764,27 @@ export function SchoolsBillingView() {
       Locked: B.readonly ? "Records stay viewable. Creating and editing is blocked." : "Sign-in is suspended for all school users.",
     };
     const cap = capOf(x.plan);
-    const stu = studentsOf(x);
+    const { n: stu, approx: stuApprox } = studentsShown(x);
     const inv = (x.invoices || []).slice().sort((a, c) => c.issued.localeCompare(a.issued));
     const left = b.lockOn ? daysBetween(TODAY, b.lockOn) : null;
     return (
       <>
+        {x.credentialsBounce ? (
+          <div className="drawer-banner locked">
+            <Icon name="mail" size={18} />
+            <div>
+              <b>Credentials email bounced</b>
+              The login details sent to {x.principalEmail} did not arrive{x.credentialsBounce.reason ? ` (${x.credentialsBounce.reason})` : ""}.
+              Resending issues a new temporary password.
+              <div className="mt-s">
+                <button type="button" className="btn btn-sm" disabled={resending} onClick={() => resendCreds(x)}>
+                  <Icon name="mail" size={14} />
+                  Resend credentials
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
         {x.status === "Locked" ? (
           <div className="drawer-banner locked">
             <Icon name="lock" size={18} />
@@ -799,6 +874,7 @@ export function SchoolsBillingView() {
             <dt>Students</dt>
             <dd>
               {stu.toLocaleString("en-US")}
+              {stuApprox ? <span className="muted"> approx.</span> : null}
               {cap && stu > cap ? (
                 <>
                   {" "}
@@ -1019,7 +1095,7 @@ export function SchoolsBillingView() {
                     disabled={x.campuses.length <= 1}
                     title={x.campuses.length <= 1 ? "A school must keep at least one campus" : `Delete ${c.name}`}
                     aria-label={`Delete ${c.name}`}
-                    onClick={() => setDelCampusAsk({ sid: x.id, cid: c.id, name: c.name })}
+                    onClick={() => askDeleteCampus(x, c)}
                   >
                     <Icon name="trash" size={14} />
                   </button>
@@ -1068,11 +1144,21 @@ export function SchoolsBillingView() {
             <div className="form-grid">
               <div className="form-section">School</div>
               <Field label="School name" req cls="span2" ic="user">
-                <input type="text" name="name" value={ef.name} autoComplete="off" onChange={(e) => setEf({ ...ef, name: e.target.value })} />
+                <input type="text" name="name" value={ef.name} maxLength={120} autoComplete="off" onChange={(e) => setEf({ ...ef, name: e.target.value, slug: ef.slugTouched ? ef.slug : slugify(e.target.value) })} />
               </Field>
-              <SlugField value={ef.slug} onChange={(v) => setEf({ ...ef, slug: v })} err={slugCheck(ef.slug, x.id)} live={editTouched} />
+              <SlugField
+                value={ef.slug}
+                onChange={(v) => setEf({ ...ef, slug: v, slugTouched: true })}
+                err={slugCheck(ef.slug, x.id)}
+                live={editTouched}
+                note={
+                  ef.slug.trim() && ef.slug.trim() !== x.slug
+                    ? `Portal address changes to ilmchain.com/${ef.slug.trim()}. Existing users must use the new link.`
+                    : undefined
+                }
+              />
               <Field label="City" req ic="pin">
-                <input type="text" name="city" value={ef.city} onChange={(e) => setEf({ ...ef, city: e.target.value })} />
+                <input type="text" name="city" value={ef.city} maxLength={80} onChange={(e) => setEf({ ...ef, city: e.target.value })} />
               </Field>
               <Field label="Country">
                 <select name="country" value={ef.country} onChange={(e) => setEf({ ...ef, country: e.target.value })}>
@@ -1088,6 +1174,7 @@ export function SchoolsBillingView() {
                   type="text"
                   name="address"
                   placeholder="e.g. Plot 14, DHA Phase 6, Karachi"
+                  maxLength={240}
                   value={ef.address}
                   onChange={(e) => setEf({ ...ef, address: e.target.value })}
                 />
@@ -1137,13 +1224,13 @@ export function SchoolsBillingView() {
                 </div>
               </div>
               <Field
-                label="Admin email"
+                label="Principal Email"
                 req
                 cls="span2"
                 ic="mail"
                 hint="Receives invoices, payment reminders and lockout notices."
               >
-                <input type="email" name="admin" value={ef.admin} onChange={(e) => setEf({ ...ef, admin: e.target.value })} />
+                <input type="email" name="admin" value={ef.admin} maxLength={254} onChange={(e) => setEf({ ...ef, admin: e.target.value })} />
               </Field>
               <div className="form-section">Subscription</div>
               <div className="field span2" id="plan-field">
@@ -1219,25 +1306,39 @@ export function SchoolsBillingView() {
                   </div>
                 ) : null}
               </div>
-              <Field label="Students" req ic="users">
+              <Field
+                label="Students (approx.)"
+                req={!isSupabaseConfigured()}
+                ic="users"
+                hint={
+                  <>
+                    {isSupabaseConfigured() ? `Enrolled: ${studentsOf(x).toLocaleString("en-US")}. ` : ""}
+                    {capOf(ef.plan)
+                      ? `Max ${capOf(ef.plan)!.toLocaleString("en-US")} students allowed on ${ef.plan} plan.`
+                      : "Unlimited students on this plan."}
+                  </>
+                }
+              >
                 <input
                   type="number"
                   name="students"
-                  // Supabase mode counts real student records, so the figure cannot be typed in.
-                  readOnly={isSupabaseConfigured()}
-                  min="1"
+                  min="0"
+                  max={capOf(ef.plan) ?? 1_000_000}
+                  step="1"
+                  placeholder="e.g. 800"
                   value={ef.students}
-                  onChange={(e) => setEf({ ...ef, students: Number(e.target.value) })}
+                  onChange={(e) => setEf({ ...ef, students: e.target.value === "" ? "" : Number(e.target.value) })}
                 />
               </Field>
               <Field label="Payment method" ic="card">
-                <input
-                  type="text"
-                  name="method"
-                  value={ef.method}
-                  placeholder="e.g. Visa •••• 4417"
-                  onChange={(e) => setEf({ ...ef, method: e.target.value })}
-                />
+                <select name="method" value={ef.method} onChange={(e) => setEf({ ...ef, method: e.target.value })}>
+                  {ef.method ? null : <option value="">Not set</option>}
+                  {(PAYMENT_METHODS.includes(ef.method) || !ef.method ? PAYMENT_METHODS : [ef.method, ...PAYMENT_METHODS]).map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
               </Field>
               <RolesSection roles={ef.roles} onChange={(r) => setEf({ ...ef, roles: r })} />
               <FormError msg={editErr} cls="span2" />
@@ -1246,9 +1347,9 @@ export function SchoolsBillingView() {
         ),
         foot: (
           <>
-            <span className="left dirty-note" id="edit-dirty" hidden={!nCh}>
-              <Icon name="clock" size={14} />
-              <span>{nCh ? `${nCh} unsaved change${nCh === 1 ? "" : "s"}` : ""}</span>
+            <span className="left dirty-note" id="edit-dirty" hidden={!nCh && !editLive} role="status" style={editLive ? { color: "var(--red-tx)" } : undefined}>
+              <Icon name={editLive ? "alert" : "clock"} size={14} />
+              <span>{editLive || (nCh ? `${nCh} unsaved change${nCh === 1 ? "" : "s"}` : "")}</span>
             </span>
             <button
               className="btn"
@@ -1258,12 +1359,13 @@ export function SchoolsBillingView() {
               Cancel
             </button>
             <button
-              className={`btn btn-primary${editTouched && !nCh ? " is-disabled" : ""}`}
+              className={`btn btn-primary${editTouched && (!nCh || editLive) ? " is-disabled" : ""}`}
               type="submit"
               form="edit-school-form"
               id="edit-save"
               disabled={!editTouched}
-              aria-disabled={editTouched ? !nCh : undefined}
+              aria-disabled={editTouched ? !nCh || Boolean(editLive) : undefined}
+              title={editLive || undefined}
             >
               <Icon name="save" size={15} />
               Save changes
@@ -1538,15 +1640,42 @@ export function SchoolsBillingView() {
         </DesignModal>
 
         {/* Delete campus — shared centered Yes / No confirmation popup */}
-        <ConfirmPopup
-          open={Boolean(delCampusAsk)}
-          onClose={() => setDelCampusAsk(null)}
-          onConfirm={confirmDeleteCampus}
-          title="Delete campus?"
-          sub={delCampusAsk ? delCampusAsk.name : undefined}
-          heading={delCampusAsk ? `Are you sure you want to delete ${delCampusAsk.name}?` : ""}
-          description="This campus will be removed from the school. Any remaining campuses will stay active."
-        />
+        {(() => {
+          const use = delCampusUse && delCampusUse !== "error" ? delCampusUse : null;
+          const blocked = !use || use.students > 0;
+          const school = delCampusAsk ? S.find((s) => s.id === delCampusAsk.sid) : undefined;
+          const staffNote =
+            use && use.staff > 0
+              ? ` ${use.staff.toLocaleString("en-US")} staff account${use.staff === 1 ? " is" : "s are"} linked to this campus: school admins move to another campus of ${school?.name ?? "the school"}; any other staff are unlinked and must be assigned to a campus again.`
+              : "";
+          return (
+            <ConfirmPopup
+              open={Boolean(delCampusAsk)}
+              onClose={() => setDelCampusAsk(null)}
+              onConfirm={confirmDeleteCampus}
+              confirmDisabled={blocked}
+              cancelLabel={blocked ? "Close" : "No"}
+              title="Delete campus?"
+              sub={delCampusAsk ? delCampusAsk.name : undefined}
+              heading={
+                !delCampusAsk
+                  ? ""
+                  : use && use.students > 0
+                    ? `${delCampusAsk.name} cannot be deleted`
+                    : `Are you sure you want to delete ${delCampusAsk.name}?`
+              }
+              description={
+                delCampusUse === "error"
+                  ? "Could not check what this campus holds. Close this and try again."
+                  : !use
+                    ? "Checking students and staff on this campus…"
+                    : use.students > 0
+                      ? `This campus has ${use.students.toLocaleString("en-US")} student${use.students === 1 ? "" : "s"}. Move or remove them first, then delete the campus.`
+                      : `This campus has no students and will be removed from the school. Its classes, fee records, attendance, exams, expenses, payroll and other campus records will be permanently deleted with it. Any remaining campuses stay active.${staffNote}`
+              }
+            />
+          );
+        })()}
       </ModalAsDrawerContext.Provider>
 
       {/* Billing status change — compact centered Yes / No confirmation popup */}
@@ -1635,6 +1764,49 @@ export function SchoolsBillingView() {
         </DesignModal>
       </ModalAsDrawerContext.Provider>
 
+      {/* Principal email change confirm (login email follows) */}
+      <DesignModal
+        open={Boolean(editEmailConfirm && drSchool && ef)}
+        onClose={() => setEditEmailConfirm(null)}
+        title="Change Principal Email?"
+        sub={drSchool ? drSchool.name : undefined}
+        width={420}
+        foot={
+          <>
+            <button type="button" className="btn" onClick={() => setEditEmailConfirm(null)}>
+              <Icon name="x" size={15} />
+              No
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                const fn = editEmailConfirm;
+                setEditEmailConfirm(null);
+                fn?.();
+              }}
+            >
+              <Icon name="check" size={15} />
+              Yes
+            </button>
+          </>
+        }
+      >
+        {drSchool && ef ? (
+          <div className="info-box">
+            <Icon name="info" size={18} />
+            <div>
+              <b>
+                The principal sign-in email changes from {drSchool.principalEmail} to {ef.admin.trim()}.
+              </b>
+              <p className="sm muted mt-s" style={{ marginBottom: 0 }}>
+                The principal must sign in with the new address. No email is sent.
+              </p>
+            </div>
+          </div>
+        ) : null}
+      </DesignModal>
+
       {/* Discard edit confirm */}
       <DesignModal
         open={Boolean(discardAsk)}
@@ -1691,9 +1863,9 @@ export function SchoolsBillingView() {
         <form id="campus-form" onSubmit={submitCampus} noValidate>
           <div className="form-grid">
             <Field label="Campus name" req ic="user">
-              <input type="text" name="name" value={cf.name} placeholder="e.g. Clifton Campus" onChange={(e) => setCf({ ...cf, name: e.target.value })} />
+              <input type="text" name="name" value={cf.name} maxLength={120} placeholder="e.g. Clifton Campus" onChange={(e) => setCf({ ...cf, name: e.target.value })} />
             </Field>
-            <Field label="Short code" req hint="2–5 letters or numbers">
+            {!campusForm?.cid && <Field label="Short code" req hint="2–5 letters or numbers">
               <input
                 type="text"
                 name="code"
@@ -1703,30 +1875,19 @@ export function SchoolsBillingView() {
                 style={{ textTransform: "uppercase" }}
                 onChange={(e) => setCf({ ...cf, code: e.target.value })}
               />
-            </Field>
+            </Field>}
             <Field label="Area or address" req cls="span2">
               <input
                 type="text"
                 name="area"
                 value={cf.area}
+                maxLength={80}
                 placeholder="e.g. Block 5, Clifton, Karachi"
                 onChange={(e) => setCf({ ...cf, area: e.target.value })}
               />
             </Field>
             <Field label="Campus principal" hint="Signs in as the Campus Admin for this campus.">
-              <input type="text" name="head" value={cf.head} placeholder="e.g. Ms. Hina Javed" onChange={(e) => setCf({ ...cf, head: e.target.value })} />
-            </Field>
-            <Field label="Campus email" ic="mail">
-              <input type="email" name="email" value={cf.email} placeholder="campus@school.edu.pk" onChange={(e) => setCf({ ...cf, email: e.target.value })} />
-            </Field>
-            <Field label="Phone" ic="phone">
-              <input type="text" name="phone" value={cf.phone} placeholder="+92 21 …" onChange={(e) => setCf({ ...cf, phone: e.target.value })} />
-            </Field>
-            <Field label="Status">
-              <select name="status" value={cf.status} onChange={(e) => setCf({ ...cf, status: e.target.value })}>
-                <option value="Active">Active</option>
-                <option value="Setting Up">Setting Up</option>
-              </select>
+              <input type="text" name="head" value={cf.head} maxLength={120} placeholder="e.g. Ms. Hina Javed" onChange={(e) => setCf({ ...cf, head: e.target.value })} />
             </Field>
             <FormError msg={cfErr} cls="span2" />
           </div>

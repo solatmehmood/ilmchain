@@ -1,0 +1,29 @@
+# Super Admin dev handoff, round 3 (2026-12-16) - status: fixed, awaiting QA
+Plan: `docs/progress/superadmin-fix-plan-round3.md`. Baseline inventory: `docs/progress/qa/inventory-superadmin-baseline-r3.json` (345 rows, data only; current 371 rows because QA-Test schools existed during the run; diff vs baseline = 0 structural changes, only DATA rows).
+
+## Fixed (finding -> files)
+- R3-01 Billing savebar baseline: `BillingLockoutView.tsx` (`formOf`, dirty vs store).
+- R3-02 Billing rules persisted (sender, reply-to, 4 triggers, autoLock, parentViewOnly, due template; validated client+server): `BillingLockoutView.tsx`, `superAdminStore.tsx` (type, defaults, merge), `api/super-admin/billing-rules/route.ts`, `SchoolsBillingView.tsx` (`B.autoLock`).
+- R3-03 reject-not-coerce class: Billing grace, Plans (`PlansPricingView.tsx`, `plans/route.ts`), Add/Edit/Campus maxlength + no clamp (`AddSchoolDrawer.tsx`, `SchoolsBillingView.tsx`), `schools/[id]/route.ts` (400 over-limit, was slice), guides route, Settings maxlength. Success toasts only after the write (`updateBillingRules/updatePlanConfig/deleteCampus` return Promise<boolean>, rollback).
+- R3-04 `SuperAdminOverview.tsx`. R3-05 `SchoolsBillingView.tsx` + `schools/[id]/route.ts`. R3-06 `editProblem()` footer note. R3-07/16 `design/kit.tsx` (`useDiscardGuard`, focus trap). R3-08 guides client+server. R3-09 `authService.ts`, `supabaseAuth.ts`, `AuthProvider.tsx`, `shellStore.tsx`, `superAdminStore.tsx`. R3-10/11/12 `design-fixes.css` (+ Schools card layout 901-1100px, found by the new 1024 width). R3-13 `campuses/route.ts` (GET usage, 409, admin re-point), `superAdminApi.ts`, `ConfirmPopup.tsx` (`confirmDisabled`), `SchoolsBillingView.tsx`. R3-14 `docs/modules/super-admin.md`. R3-17 row `tabIndex=0` + Enter/Space.
+- Tools: `ux-checks.cjs` ignores content under sticky footers; `layout-audit.cjs` default widths now include 1024. Case files updated under `docs/qa-cases/superadmin/`.
+
+## Evidence
+- typecheck clean; lint:tokens OK; `NEXT_DIST_DIR=.next-build NODE_ENV=production npx next build` OK (dir removed, tsconfig restored).
+- `qa:ux` superadmin: findings=0 (one earlier ENUM-ZERO on Features was a load flake; rerun 0). `qa:layout` 7 widths: screens=63 findings=0 (INFO scroll tables only). Bounding-box text overlap at 375/768/1024/1280/1366/1440/1920 on Features, Plans, Schools rows: overlaps=0.
+- Self-tests (scratchpad r3/*.cjs): Billing fresh load savebar 0 x3; grace 0/-3/999/empty/12.5/1e1/whitespace -> one inline message, 0 toasts, DB unchanged; sender a@b/bad inline; API 400s (string grace, bad sender, long reply, partial triggers, autoLock string, subject 201, empty/array template). Plans fee -1/1e15/12.5/empty/1e8+1, limit 0/-1/1000001/12.5/1e15 -> inline, no toast, DB identical; API string/decimal/0/tagline 241 -> 400. Guides: duration 0:00/00:00/2:60/abc/empty/100:00, 21 steps, 241-char step, js: URL rejected; API 400s; Esc dirty -> discard prompt; Tab x30 and Shift+Tab x30 inside drawer. Exceptions: Esc dirty prompt, maxlength 240, single toast ~650 ms, persisted after reload. Edit school: empty/whitespace/1-char name, empty city, bad email, -5, 12.5, 801, 99999, 1000001 -> footer reason, Save blocked; 777 saved exactly (list "777 approx. / 800", Edit shows 777), cleared -> not set; API 801/"5"/12.5/name121/city81/address241/fee -1 -> 400, DB unchanged. Add: students 0/-3/12.5/801/1000001 reported, plan switch keeps 700. Campus: student campus blocked (UI disabled + API 409), staff-only warns, admin re-pointed (never NULL), last campus 400. Keyboard: Tab reaches row, Enter/Space open, focus returns; Tab x70 inside Edit and Add drawers. Forced SA + forced admin login (`sa3-forced.cjs`): 0 responses >= 400, 0 console errors. Other roles (admin /admin, /admin/students, settings; group /executive, /executive/staff): render, 0 errors, Add Student drawer Tab x40 inside.
+- Server valid-save mapping proven by running the real `billing-rules` and `plans` handlers against a fake DB (`r3/unit.cjs`): all new fields stored, tagline trimmed, fee 0 and limit null accepted.
+- DB: before/after snapshot of schools, plan_configs, platform_settings, video_guides, notification_logs, profiles identical (compared sorted); QA-Test data cleaned (sa-cleanup LEFT all 0). A pre-existing auth user `qa-test-r2-sa-forced@ilmchain.test` from QA's run was not created by me and was left.
+
+## NOT RUN
+- `qa-fuzz.cjs`: the permission classifier denied it (it writes protected tables). QA/owner to run it.
+- Valid Billing / Plans / Add Video Guide saves + reload against the real rows (same reason). Add School success path and all email flows (owner decision). `sa-api.cjs` (writes guides). Production data untouched.
+
+## Intentional diffs / questions
+- School rows use `tabIndex=0` + `aria-label` but not `role="button"` (a button role on `<tr>` removes row semantics). Overview plan card subtitle now says "trials excluded".
+- QUESTION: campus form Campus email / Phone (and short code on edit) are not stored by `saveCampus`/DB (no columns, no migration allowed): remove the fields or keep? Same "success without storing" class. Left unchanged.
+- `POST /api/super-admin/schools` (Add path) still slices over-long text; Add form maxlength prevents it. Not touched (out of scope).
+- Campus delete still cascades classes/fees of a campus with no students.
+
+## Retest + ripple
+Retest: Billing, Plans, Guides, Exceptions, Edit/Add School, campus delete, Features/Schools at 1024 and 375, forced logins, all drawers Tab walk. Ripple: `kit.tsx` (all roles' drawers: Tab trap; verified admin), `ConfirmPopup.tsx` (9 pages, optional prop), `shellStore.tsx`/`AuthProvider`/`supabaseAuth` (every role's login and guides load), `design-fixes.css` (Features/Plans tiles, Schools table 901-1100), `superAdminStore.tsx` return types.

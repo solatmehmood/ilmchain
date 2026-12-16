@@ -408,6 +408,9 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // Auth pages render the shell too; never call the API without a session.
     if (!backend || !session?.user) return;
+    // A forced password change blocks every data call (403): the guides load after the new password is set.
+    // The session flag is set at sign-in (before the URL changes); the query covers a hard reload of the forced page.
+    if (session.mustChangePassword || new URLSearchParams(window.location.search).get("forcePasswordChange") === "1") return;
     let cancelled = false;
     (async () => {
       try {
@@ -432,7 +435,7 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [backend, session?.user?.id, session?.user.role]);
+  }, [backend, session?.user?.id, session?.user.role, session?.mustChangePassword]);
 
   const writeGuidesThrough = useCallback(
     (task: () => Promise<unknown>) => {

@@ -1,3 +1,4 @@
+import { NextResponse } from "next/server";
 import { apiError, apiOk, asTrimmedString, parseJsonBody, requireApiAuth } from "@/lib/supabase/apiGuard";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -38,18 +39,34 @@ async function readGuides(): Promise<{ guides: Guide[]; migrationRequired: boole
   return { guides: Array.isArray(value) ? (value as Guide[]) : [], migrationRequired: false };
 }
 
-async function writeGuides(guides: Guide[]): Promise<{ ok: true } | { ok: false; status: number; message: string }> {
+/**
+ * Read-modify-write with optimistic concurrency (no migration): the update only applies when `updated_at` is still
+ * the value that was read; otherwise the row is re-read and `fn` runs again (up to 5 times).
+ */
+async function mutateGuides(
+  fn: (guides: Guide[]) => Guide[] | NextResponse
+): Promise<{ ok: true } | { ok: false; response: NextResponse }> {
   const admin = createSupabaseAdminClient();
-  const { error } = await admin
-    .from("platform_settings")
-    .upsert({ key: KEY, value: guides, updated_at: new Date().toISOString() }, { onConflict: "key" });
-  if (error) {
+  const fail = (error: { code?: string; message?: string }) => {
     if (isMissingTable(error)) {
-      return { ok: false, status: 503, message: "Platform settings table is missing. Apply supabase/migrations/202612120002_platform_settings.sql." };
+      return { ok: false as const, response: apiError("Platform settings table is missing. Apply supabase/migrations/202612120002_platform_settings.sql.", 503) };
     }
-    return { ok: false, status: 500, message: error.message };
+    console.error("guides write failed", error.message);
+    return { ok: false as const, response: apiError("Could not save.", 500) };
+  };
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const { data, error } = await admin.from("platform_settings").select("value, updated_at").eq("key", KEY).maybeSingle();
+    if (error) return fail(error);
+    const next = fn(Array.isArray(data?.value) ? (data.value as Guide[]) : []);
+    if (next instanceof NextResponse) return { ok: false, response: next };
+    const row = { value: next, updated_at: new Date().toISOString() };
+    const { data: written, error: wErr } = data
+      ? await admin.from("platform_settings").update(row).eq("key", KEY).eq("updated_at", data.updated_at).select("key")
+      : await admin.from("platform_settings").insert({ key: KEY, ...row }).select("key");
+    if (wErr && wErr.code !== "23505") return fail(wErr);
+    if (!wErr && written?.length) return { ok: true };
   }
-  return { ok: true };
+  return { ok: false, response: apiError("Guides changed at the same time. Try again.", 409) };
 }
 
 function sanitize(input: unknown): Guide | null {
@@ -78,6 +95,28 @@ function sanitize(input: unknown): Guide | null {
     fileName: asTrimmedString(g.fileName) || undefined,
     updatedAt: new Date().toISOString(),
   };
+}
+
+/** Typed input is saved as typed or rejected: too long, malformed or zero-length values are a 400, never silently cut or dropped. */
+function guideInputError(input: unknown): string | null {
+  if (!input || typeof input !== "object") return null;
+  const g = input as Partial<Guide>;
+  if (typeof g.title === "string" && g.title.trim().length > 160) return "The guide title can be at most 160 characters.";
+  if (typeof g.summary === "string" && g.summary.trim().length > 500) return "The guide summary can be at most 500 characters.";
+  if (g.duration !== undefined) {
+    const d = asTrimmedString(g.duration);
+    if (!/^\d{1,2}:[0-5]\d$/.test(d)) return "Write the duration as minutes:seconds, for example 2:30.";
+    if (d.split(":").every((n) => Number(n) === 0)) return "The duration must be longer than 0:00.";
+  }
+  if (g.steps !== undefined) {
+    if (!Array.isArray(g.steps)) return "Key steps must be a list.";
+    if (g.steps.length > 20) return "A guide can have at most 20 key steps.";
+    if (g.steps.some((x) => String(x).length > 240)) return "Each key step can be at most 240 characters.";
+  }
+  const link = asTrimmedString(g.videoUrl);
+  if (link && !/^https:\/\/\S+$/i.test(link)) return "The video link must start with https://";
+  if (link.length > 500) return "The video link can be at most 500 characters.";
+  return null;
 }
 
 /** Read is open to every signed-in role (each one only sees guides for its own role in the UI). */
@@ -109,20 +148,20 @@ export async function POST(request: Request) {
   if (Array.isArray(body?.guides)) {
     const bulk = body.guides.map(sanitize).filter((g): g is Guide => Boolean(g));
     if (bulk.length === 0) return apiError("No valid guides in the payload.", 400);
-    const current = await readGuides();
-    if (current.guides.length > 0) return apiError("Guides already exist; bulk bootstrap is only for an empty platform.", 409);
-    const res = await writeGuides(bulk);
-    if (!res.ok) return apiError(res.message, res.status);
+    const res = await mutateGuides((cur) =>
+      cur.length > 0 ? apiError("Guides already exist; bulk bootstrap is only for an empty platform.", 409) : bulk
+    );
+    if (!res.ok) return res.response;
     return apiOk({ guides: bulk }, 201);
   }
 
+  const inputErr = guideInputError(body?.guide);
+  if (inputErr) return apiError(inputErr, 400);
   const guide = sanitize(body?.guide);
   if (!guide) return apiError("A guide with role, title, summary and duration is required.", 400);
 
-  const { guides } = await readGuides();
-  const next = [guide, ...guides.filter((g) => g.id !== guide.id)];
-  const res = await writeGuides(next);
-  if (!res.ok) return apiError(res.message, res.status);
+  const res = await mutateGuides((cur) => [guide, ...cur.filter((g) => g.id !== guide.id)]);
+  if (!res.ok) return res.response;
   return apiOk({ guide }, 201);
 }
 
@@ -133,16 +172,19 @@ export async function PATCH(request: Request) {
   const body = await parseJsonBody<{ id?: unknown; guide?: unknown }>(request);
   const id = asTrimmedString(body?.id);
   if (!id) return apiError("Guide id is required.", 400);
+  const inputErr = guideInputError(body?.guide);
+  if (inputErr) return apiError(inputErr, 400);
 
-  const { guides } = await readGuides();
-  const existing = guides.find((g) => g.id === id);
-  if (!existing) return apiError("Guide not found.", 404);
-
-  const merged = sanitize({ ...existing, ...(typeof body?.guide === "object" && body.guide ? body.guide : {}), id });
-  if (!merged) return apiError("Invalid guide payload.", 400);
-
-  const res = await writeGuides(guides.map((g) => (g.id === id ? merged : g)));
-  if (!res.ok) return apiError(res.message, res.status);
+  let merged: Guide | null = null;
+  const res = await mutateGuides((cur) => {
+    const existing = cur.find((g) => g.id === id);
+    if (!existing) return apiError("Guide not found.", 404);
+    merged = sanitize({ ...existing, ...(typeof body?.guide === "object" && body.guide ? body.guide : {}), id });
+    if (!merged) return apiError("Invalid guide payload.", 400);
+    const m: Guide = merged;
+    return cur.map((g) => (g.id === id ? m : g));
+  });
+  if (!res.ok) return res.response;
   return apiOk({ guide: merged });
 }
 
@@ -153,11 +195,10 @@ export async function DELETE(request: Request) {
   const id = new URL(request.url).searchParams.get("id");
   if (!id) return apiError("Guide id is required.", 400);
 
-  const { guides } = await readGuides();
-  const next = guides.filter((g) => g.id !== id);
-  if (next.length === guides.length) return apiError("Guide not found.", 404);
-
-  const res = await writeGuides(next);
-  if (!res.ok) return apiError(res.message, res.status);
+  const res = await mutateGuides((cur) => {
+    const next = cur.filter((g) => g.id !== id);
+    return next.length === cur.length ? apiError("Guide not found.", 404) : next;
+  });
+  if (!res.ok) return res.response;
   return apiOk({ deleted: true });
 }

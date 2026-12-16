@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { PHONE_ERROR, isValidPhone } from "@/lib/utils/phone";
 
 /** Self-service profile update. Only name/phone/avatar are accepted — role/school/campus stay locked by DB triggers. */
 export async function PATCH(request: Request) {
@@ -24,9 +25,24 @@ export async function PATCH(request: Request) {
 
   const patch: Record<string, unknown> = {};
   if (typeof body.name === "string" && body.name.trim()) patch.full_name = body.name.trim().slice(0, 120);
-  if (typeof body.phone === "string") patch.phone = body.phone.trim().slice(0, 40);
-  if (typeof body.avatarUrl === "string" || body.avatarUrl === null) {
-    patch.avatar_url = typeof body.avatarUrl === "string" ? body.avatarUrl.slice(0, 500) : null;
+  if (typeof body.phone === "string") {
+    const phone = body.phone.trim();
+    if (!isValidPhone(phone)) {
+      const { data: own } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+      if (own?.role === "superadmin") return NextResponse.json({ ok: false, error: PHONE_ERROR }, { status: 400 });
+    }
+    patch.phone = phone.slice(0, 40);
+  }
+  if (body.avatarUrl !== undefined) {
+    // The old 500-char slice cut data URLs in half; images are re-encoded client-side (400px), so allow up to 200k chars.
+    const v = body.avatarUrl;
+    const ok =
+      v === null ||
+      (typeof v === "string" &&
+        ((/^https:\/\/\S+$/.test(v) && v.length <= 500) ||
+          (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length <= 200_000)));
+    if (!ok) return NextResponse.json({ ok: false, error: "Invalid profile picture." }, { status: 400 });
+    patch.avatar_url = v;
   }
   if (Object.keys(patch).length === 0) {
     return NextResponse.json({ ok: false, error: "Nothing to update." }, { status: 400 });

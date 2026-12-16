@@ -92,7 +92,7 @@ export function RevenueGrowthView() {
     const totalInv = ledger.reduce((a, r) => a + r.amount, 0);
     const totalCol = ledger.filter((r) => r.paidOn).reduce((a, r) => a + r.amount, 0);
     const totalDue = totalInv - totalCol;
-    const colRate = totalInv ? Math.round((totalCol / totalInv) * 100) : 100;
+    const colRate = totalInv ? Math.round((totalCol / totalInv) * 100) : null;
     const lockedRisk = filteredSchools
       .filter((x) => x.status === "Locked")
       .reduce((a, x) => a + (priceOf(x.plan) || x.monthlyFeePKR), 0);
@@ -132,6 +132,7 @@ export function RevenueGrowthView() {
         collected: actual?.collected ?? 0,
       };
     });
+    const noData = hist.every((h) => h.invoiced === 0 && h.collected === 0);
     const maxItem = hist.reduce((a, b) => (b.collected > a.collected ? b : a), hist[0]);
     const minItem = hist.reduce((a, b) => (b.collected < a.collected ? b : a), hist[0]);
     const curCol = hist[hist.length - 1].collected;
@@ -161,7 +162,7 @@ export function RevenueGrowthView() {
 
     return {
       allMonths, ledger, totalInv, totalCol, totalDue, colRate, lockedRisk,
-      hist, maxItem, minItem, delta, trendState, trendSub, chartSvg,
+      hist, noData, maxItem, minItem, delta, trendState, trendSub, chartSvg,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [S, plans, fMonth, fPlan, fStat]);
@@ -205,7 +206,7 @@ export function RevenueGrowthView() {
           icon="wallet"
           tone="green"
           value={<Tween k="rev-col" val={d.totalCol} fmt="usd" />}
-          sub={`${d.colRate}% of ${usd(d.totalInv)} invoiced`}
+          sub={d.colRate === null ? "No invoices yet" : `${d.colRate}% of ${usd(d.totalInv)} invoiced`}
         />
         <Stat
           label="Net monthly trend"
@@ -281,17 +282,19 @@ export function RevenueGrowthView() {
               </h3>
               <p>6-month collected revenue peaks and dips across {fPlan === "all" ? "all plans" : fPlan + " plan"}</p>
             </div>
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-              <span className="pill st-Active" style={{ height: 24, fontSize: "11.5px" }}>
-                High: {monthLabel(d.maxItem.period)} · {usd(d.maxItem.collected)}
-              </span>
-              <span className="pill st-Locked" style={{ height: 24, fontSize: "11.5px" }}>
-                Low: {monthLabel(d.minItem.period)} · {usd(d.minItem.collected)}
-              </span>
-            </div>
+            {d.noData ? null : (
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                <span className="pill st-Active" style={{ height: 24, fontSize: "11.5px" }}>
+                  High: {monthLabel(d.maxItem.period)} · {usd(d.maxItem.collected)}
+                </span>
+                <span className="pill st-Locked" style={{ height: 24, fontSize: "11.5px" }}>
+                  Low: {monthLabel(d.minItem.period)} · {usd(d.minItem.collected)}
+                </span>
+              </div>
+            )}
           </div>
           <div className="card-body">
-            <Chart id="ln-rev" svg={d.chartSvg} />
+            {d.noData ? <div className="empty-row">No invoices yet.</div> : <Chart id="ln-rev" svg={d.chartSvg} />}
           </div>
         </div>
         <div className="card">
@@ -305,12 +308,15 @@ export function RevenueGrowthView() {
               </h3>
               <p>Compare this month vs. prior months (Gaining / Losing)</p>
             </div>
-            <span className={`pill ${deltaCls}`} style={{ height: 24, fontSize: "11.5px" }}>
-              {d.trendState}
-            </span>
+            {d.noData ? null : (
+              <span className={`pill ${deltaCls}`} style={{ height: 24, fontSize: "11.5px" }}>
+                {d.trendState}
+              </span>
+            )}
           </div>
           <div className="card-body" style={{ paddingTop: 4 }}>
-            {d.hist
+            {d.noData ? <div className="empty-row">No invoices yet.</div> : null}
+            {(d.noData ? [] : d.hist)
               .map((h, idx) => {
                 const prev = idx > 0 ? d.hist[idx - 1].collected : h.collected;
                 const diff = h.collected - prev;
@@ -375,10 +381,6 @@ export function RevenueGrowthView() {
               Showing {Math.min(d.ledger.length, 5)} of {d.ledger.length} matching invoice records (PKR)
             </p>
           </div>
-          <button type="button" className="btn btn-sm" onClick={exportCsv}>
-            <Icon name="download" size={13} />
-            Export CSV
-          </button>
         </div>
         <div className="table-wrap">
           <table className="table">

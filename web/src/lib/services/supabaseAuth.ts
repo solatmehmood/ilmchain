@@ -23,6 +23,7 @@ interface ProfileRow {
   title: string;
   avatar_url: string | null;
   is_active: boolean;
+  must_change_password?: boolean;
 }
 
 export function profileRowToUser(row: ProfileRow): UserProfile {
@@ -41,17 +42,25 @@ export function profileRowToUser(row: ProfileRow): UserProfile {
 
 /** Fetch the signed-in user's profile (RLS: a user can read their own row). */
 export async function fetchOwnProfile(): Promise<UserProfile | null> {
+  return (await fetchOwnProfileState())?.user ?? null;
+}
+
+export async function fetchOwnProfileState(): Promise<{ user: UserProfile; mustChange: boolean } | null> {
   const sb = createSupabaseBrowserClient();
   const { data: auth } = await sb.auth.getUser();
   if (!auth.user) return null;
   const { data } = await sb
     .from("profiles")
-    .select("id, full_name, email, phone, role, school_id, campus_id, title, avatar_url, is_active")
+    .select("id, full_name, email, phone, role, school_id, campus_id, title, avatar_url, is_active, must_change_password")
     .eq("id", auth.user.id)
     .single();
   if (!data || !(data as ProfileRow).is_active) return null;
-  return profileRowToUser(data as ProfileRow);
+  return { user: profileRowToUser(data as ProfileRow), mustChange: Boolean((data as ProfileRow).must_change_password) };
 }
+
+/** Forced first sign-in lands on Settings, matching what the middleware would do next. */
+const landingFor = (role: Role, mustChange: boolean) =>
+  mustChange ? `${ROLE_HOME_ROUTE[role]}/settings?forcePasswordChange=1` : ROLE_HOME_ROUTE[role];
 
 async function reject(error: string): Promise<AuthResult> {
   await createSupabaseBrowserClient().auth.signOut();
@@ -86,8 +95,9 @@ export async function authenticateWithSupabase(params: {
   const invalid = mode === "superadmin" ? "Invalid Super Admin email or password." : `Invalid email or password for ${school?.name ?? "this school"}.`;
   if (error) return { ok: false, error: invalid };
 
-  const user = await fetchOwnProfile();
-  if (!user) return reject(invalid);
+  const state = await fetchOwnProfileState();
+  if (!state) return reject(invalid);
+  const { user, mustChange } = state;
 
   if (mode === "superadmin") {
     if (user.role !== "superadmin") {
@@ -96,8 +106,9 @@ export async function authenticateWithSupabase(params: {
     }
     return {
       ok: true,
-      redirectTo: ROLE_HOME_ROUTE.superadmin,
-      session: { user: { ...user, school_id: null, campus_id: null }, loginOriginPath: "/login", keepSignedIn, signedInAt: new Date().toISOString() },
+      redirectTo: landingFor("superadmin", mustChange),
+      mustChangePassword: mustChange,
+      session: { user: { ...user, school_id: null, campus_id: null }, loginOriginPath: "/login", keepSignedIn, signedInAt: new Date().toISOString(), mustChangePassword: mustChange },
     };
   }
 
@@ -115,10 +126,16 @@ export async function authenticateWithSupabase(params: {
     }
   }
   const originPath = campusSlug ? `/${school.slug}/${campusSlug}/login` : `/${school.slug}/login`;
-  const session: AuthSession = { user, loginOriginPath: originPath, keepSignedIn, signedInAt: new Date().toISOString() };
-  return { ok: true, session, redirectTo: ROLE_HOME_ROUTE[user.role] };
+  const session: AuthSession = { user, loginOriginPath: originPath, keepSignedIn, signedInAt: new Date().toISOString(), mustChangePassword: mustChange };
+  return { ok: true, session, redirectTo: landingFor(user.role, mustChange), mustChangePassword: mustChange };
 }
 
 export async function supabaseSignOut(): Promise<void> {
   await createSupabaseBrowserClient().auth.signOut();
+  // The server route also deletes the httpOnly middleware cache cookie (ilm_mw_v), which the browser cannot clear.
+  try {
+    await fetch("/api/auth/signout", { method: "POST", credentials: "same-origin", keepalive: true });
+  } catch {
+    /* offline: the cache cookie expires on its own (45 s) and document requests re-verify */
+  }
 }

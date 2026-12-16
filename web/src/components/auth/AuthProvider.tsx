@@ -26,7 +26,7 @@ import {
 } from "@/lib/services/authService";
 import { useToast } from "@/components/ui/ToastProvider";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { fetchOwnProfile, supabaseSignOut } from "@/lib/services/supabaseAuth";
+import { fetchOwnProfileState, supabaseSignOut } from "@/lib/services/supabaseAuth";
 import { fetchPublicSchool } from "@/lib/services/publicSchool";
 
 const SESSION_STORAGE_KEY = "ilmchain_auth_session_v1";
@@ -95,10 +95,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     // Supabase mode: the cookie session is the truth; drop a stale localStorage session and refresh the user from the DB profile.
     let cancelled = false;
-    void fetchOwnProfile()
-      .then((user) => {
+    void fetchOwnProfileState()
+      .then((state) => {
         if (cancelled) return;
-        if (!user) {
+        if (!state) {
           setSession(null);
           try {
             window.localStorage.removeItem(SESSION_STORAGE_KEY);
@@ -106,7 +106,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             // ignore
           }
         } else {
-          setSession((prev) => (prev ? { ...prev, user } : prev));
+          setSession((prev) => (prev ? { ...prev, user: state.user, mustChangePassword: state.mustChange } : prev));
         }
       })
       .catch(() => undefined)
@@ -200,7 +200,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async (patch: { name: string; phone: string; avatarUrl?: string }) => {
       if (!session) return;
       const cleanName = patch.name.trim() || session.user.name;
-      const cleanPhone = patch.phone.trim() || session.user.phone;
+      // Super Admin may clear the phone number; other roles keep the stored one when the field is empty.
+      const cleanPhone = patch.phone.trim() || (session.user.role === "superadmin" ? "" : session.user.phone);
       if (isSupabaseConfigured()) {
         try {
           const res = await fetch("/api/auth/me", {
@@ -232,7 +233,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         campus_id: session.user.campus_id,
       };
       persistSession({ ...session, user: safeUser });
-      toast("Profile updated.", "ok", "Role and campus boundaries remain locked.");
+      toast("Profile updated.", "ok", "Your name, phone and picture are saved.");
     },
     [persistSession, session, toast]
   );

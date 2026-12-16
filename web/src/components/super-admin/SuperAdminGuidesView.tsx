@@ -12,7 +12,7 @@ import { useShell, type VideoGuide } from "@/lib/services/shellStore";
 import type { Role } from "@/lib/types/domain";
 import { useToast } from "@/components/ui/ToastProvider";
 import { Icon } from "@/components/design/Icon";
-import { DesignDrawer, DesignModal, Field, PageHead, FormError } from "@/components/design/kit";
+import { DesignDrawer, DesignModal, Field, PageHead, FormError, useDiscardGuard } from "@/components/design/kit";
 import { fdate } from "@/lib/design/charts";
 
 const GUIDE_ROLES: Role[] = ["superadmin", "group", "admin", "accountant", "teacher", "parent"];
@@ -165,10 +165,18 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
   const [fileName, setFileName] = useState("");
   const [fileUrl, setFileUrl] = useState<string | undefined>();
   const [formErr, setFormErr] = useState("");
+  const [formBase, setFormBase] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const formGuard = useDiscardGuard(
+    formOpen && JSON.stringify([gf, fileName, file?.name ?? ""]) !== formBase,
+    () => setFormOpen(false),
+    "You started a video guide. If you leave now, it won’t be saved.",
+    "Nothing was saved. The guide was not changed."
+  );
   const openForm = (g: VideoGuide | null) => {
     const role = g ? g.role : R;
     setEditId(g ? g.id : null);
-    setGf({
+    const init = {
       title: g?.title ?? "",
       role,
       module: g?.module ?? guidePages(role)[0]?.id ?? "",
@@ -176,21 +184,27 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
       url: !g?.videoPath && g?.videoUrl && /^https?:/.test(g.videoUrl) ? g.videoUrl : "",
       summary: g?.summary ?? "",
       steps: (g?.steps ?? []).join("\n"),
-    });
+    };
+    setGf(init);
     setFileName(g?.fileName ?? "");
     setFileUrl(undefined);
     setFile(null);
+    setFormBase(JSON.stringify([init, g?.fileName ?? "", ""]));
     setFormErr("");
     setFormOpen(true);
   };
-  const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const submitForm = async (e: React.FormEvent) => {
     e.preventDefault();
     const steps = gf.steps.split("\n").map((x) => x.trim()).filter(Boolean);
     if (!gf.title.trim() || !gf.summary.trim() || !gf.dur.trim()) return setFormErr("Add a title, a short summary and the duration.");
     if (!/^\d{1,2}:[0-5]\d$/.test(gf.dur.trim())) return setFormErr("Write the duration as minutes:seconds, for example 2:30.");
-    if (gf.url.trim() && !/^https?:\/\/\S+$/.test(gf.url.trim())) return setFormErr("The video link must start with https://");
+    if (durSec(gf.dur.trim()) === 0) return setFormErr("The duration must be longer than 0:00.");
+    if (gf.title.trim().length > 160) return setFormErr("The title can be at most 160 characters.");
+    if (gf.summary.trim().length > 500) return setFormErr("The summary can be at most 500 characters.");
+    if (steps.length > 20) return setFormErr("A guide can have at most 20 key steps (one per line).");
+    if (steps.some((x) => x.length > 240)) return setFormErr("Each key step can be at most 240 characters.");
+    if (gf.url.trim() && !/^https:\/\/\S+$/i.test(gf.url.trim())) return setFormErr("The video link must start with https://");
     let videoPath: string | undefined;
     if (file && fileUrl && isSupabaseConfigured()) {
       if (uploading) return;
@@ -504,7 +518,7 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
       {/* Add / edit guide */}
       <DesignDrawer
         open={formOpen}
-        onClose={() => setFormOpen(false)}
+        onClose={formGuard.requestClose}
         title={editId ? "Edit video guide" : "Add Video Guide"}
         sub={
           editId
@@ -513,7 +527,7 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
         }
         foot={
           <>
-            <button className="btn" onClick={() => setFormOpen(false)}>
+            <button className="btn" onClick={formGuard.requestClose}>
               <Icon name="x" size={15} />
               Cancel
             </button>
@@ -531,6 +545,7 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
               type="text"
               name="title"
               value={gf.title}
+              maxLength={160}
               placeholder="e.g. Generate bulk challans"
               onChange={(e) => setGf({ ...gf, title: e.target.value })}
             />
@@ -566,6 +581,7 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
                 type="text"
                 name="dur"
                 value={gf.dur}
+                maxLength={5}
                 placeholder="2:30"
                 inputMode="numeric"
                 onChange={(e) => setGf({ ...gf, dur: e.target.value })}
@@ -577,6 +593,7 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
                 name="url"
                 value={gf.url}
                 placeholder="https://youtu.be/… or Vimeo link"
+                maxLength={500}
                 onChange={(e) => setGf({ ...gf, url: e.target.value })}
               />
             </Field>
@@ -618,6 +635,7 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
               rows={2}
               placeholder="What will the viewer learn?"
               value={gf.summary}
+              maxLength={500}
               onChange={(e) => setGf({ ...gf, summary: e.target.value })}
             />
           </Field>
@@ -633,6 +651,7 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
           <FormError msg={formErr} cls="mt-s" />
         </form>
       </DesignDrawer>
+      {formGuard.dialog}
     </>
   );
 }

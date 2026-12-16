@@ -1,3 +1,5 @@
+import { isDryRunRecipient } from "@/lib/supabase/emailDryRun";
+
 export type NotificationChannel = "email" | "whatsapp";
 
 export type NotificationEventType =
@@ -352,6 +354,7 @@ export async function sendEmailNotification(params: {
   text: string;
   html: string;
 }): Promise<{ status: "sent" | "queued" | "failed"; provider: string; error?: string }> {
+  if (isDryRunRecipient(params.to)) return { status: "queued", provider: "dry-run", error: "dry-run: not sent" };
   const fromParsed = parseFromAddress(
     process.env.NOTIFY_FROM_EMAIL?.trim() ||
       process.env.EMAIL_FROM?.trim() ||

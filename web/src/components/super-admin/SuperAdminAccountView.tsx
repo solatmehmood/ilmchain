@@ -8,7 +8,8 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { useToast } from "@/components/ui/ToastProvider";
 import { compressImageFile } from "@/lib/utils/imageCompression";
 import { Icon } from "@/components/design/Icon";
-import { PageHead } from "@/components/design/kit";
+import { FormError, PageHead } from "@/components/design/kit";
+import { PHONE_ERROR, isValidPhone } from "@/lib/utils/phone";
 import { initials } from "@/lib/design/markup";
 import { ChangePasswordCard } from "@/components/design/ChangePasswordCard";
 
@@ -18,6 +19,7 @@ export function SuperAdminAccountView() {
   const { toast } = useToast();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [phoneErr, setPhoneErr] = useState("");
   const [email, setEmail] = useState("");
   const [avatar, setAvatar] = useState<string | undefined>();
   const [forcePw, setForcePw] = useState(false);
@@ -53,22 +55,28 @@ export function SuperAdminAccountView() {
       toast("Enter your full name.", "error");
       return;
     }
+    if (!isValidPhone(phone.trim())) {
+      setPhoneErr(PHONE_ERROR);
+      return;
+    }
+    setPhoneErr("");
     updateProfileSelf({ name: name.trim(), phone: phone.trim(), avatarUrl: avatar });
-    toast("Profile updated.", "ok", "Your name, phone and picture are saved.");
   };
 
   return (
-    <>
+    <div className="sg-account-col">
       <PageHead
         title="Account Settings"
-        sub="Update your personal profile details, contact information, and profile picture."
+        sub={forcePw ? "Set a new password to continue." : "Update your personal profile details, contact information, and profile picture."}
         actions={
-          <button type="button" className="btn" onClick={back}>
-            Back To Overview
-          </button>
+          forcePw ? undefined : (
+            <button type="button" className="btn" onClick={back}>
+              Back To Overview
+            </button>
+          )
         }
       />
-      <div className="card" style={{ maxWidth: 640 }}>
+      <div className="card">
         <div className="card-head">
           <div>
             <h3>
@@ -113,6 +121,7 @@ export function SuperAdminAccountView() {
               id="sg-prof-name"
               type="text"
               value={name}
+              maxLength={120}
               placeholder="Enter full name"
               onChange={(e) => setName(e.target.value)}
             />
@@ -125,9 +134,15 @@ export function SuperAdminAccountView() {
                 id="sg-prof-phone"
                 type="tel"
                 value={phone}
+                maxLength={20}
                 placeholder="+92 300 000 0000"
-                onChange={(e) => setPhone(e.target.value)}
+                aria-invalid={phoneErr ? true : undefined}
+                onChange={(e) => {
+                  setPhone(e.target.value);
+                  setPhoneErr("");
+                }}
               />
+              {phoneErr ? <FormError msg={phoneErr} cls="" /> : null}
             </div>
             <div className="sg-field" style={{ margin: 0 }}>
               <label htmlFor="sg-prof-email">Email Address</label>
@@ -142,10 +157,12 @@ export function SuperAdminAccountView() {
             </div>
           </div>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-            <button type="button" className="btn" onClick={back}>
-              <Icon name="x" size={15} />
-              Cancel
-            </button>
+            {forcePw ? null : (
+              <button type="button" className="btn" onClick={back}>
+                <Icon name="x" size={15} />
+                Cancel
+              </button>
+            )}
             <button type="button" className="btn btn-primary" onClick={save}>
               Save Changes
             </button>
@@ -153,6 +170,6 @@ export function SuperAdminAccountView() {
         </div>
       </div>
       <ChangePasswordCard forced={forcePw} homeHref="/super-admin" standalone />
-    </>
+    </div>
   );
 }

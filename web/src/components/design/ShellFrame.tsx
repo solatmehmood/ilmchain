@@ -132,6 +132,17 @@ export function ShellFrame({
   const [openMenu, setOpenMenu] = useState<null | "bell-menu" | "profile-menu">(null);
   const [today, setToday] = useState<string>("");
 
+  // Closing the bell panel marks what was shown as read (never via onReadAll, which toasts).
+  const bellRef = useRef(bell);
+  bellRef.current = bell;
+  const prevMenu = useRef(openMenu);
+  useEffect(() => {
+    if (prevMenu.current === "bell-menu" && openMenu !== "bell-menu") {
+      bellRef.current.items.filter((n) => !n.read).forEach((n) => bellRef.current.onRead(n.id));
+    }
+    prevMenu.current = openMenu;
+  }, [openMenu]);
+
   // Same session/role guard as AppShell.
   useEffect(() => {
     if (!hydrated) return;

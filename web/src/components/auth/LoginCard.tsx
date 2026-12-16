@@ -27,6 +27,16 @@ export interface LoginCardProps {
   defaultEmail?: string;
 }
 
+/**
+ * Open-redirect guard: only a same-origin path inside the signed-in role's own portal is accepted
+ * (single leading "/", no "//" or backslash, no control characters, prefix = the role home route).
+ */
+function safeNextPath(next: string | null, home: string): string | null {
+  if (!next || !next.startsWith("/") || next.startsWith("//") || /[\\\u0000-\u001f]/.test(next)) return null;
+  const path = next.split(/[?#]/)[0];
+  return path === home || path.startsWith(`${home}/`) ? next : null;
+}
+
 export function LoginCard({
   mode,
   school,
@@ -85,7 +95,6 @@ export function LoginCard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: target,
-          schoolName: mode === "superadmin" ? "Ilmchain Platform" : school?.name || "Ilmchain School",
           returnTo,
         }),
       });
@@ -146,9 +155,11 @@ export function LoginCard({
     toast(
       `Welcome back, ${res.session.user.name}.`,
       "ok",
-      `Signed in to ${roleLabel} Overview Dashboard.`
+      res.mustChangePassword ? "Set a new password to continue." : `Signed in to ${roleLabel} Overview Dashboard.`
     );
-    signInWithSession(res.session, res.redirectTo);
+    // Deep link remembered by the middleware (LOGIN-004); forced password change always wins.
+    const deepLink = res.mustChangePassword ? null : safeNextPath(new URLSearchParams(window.location.search).get("next"), res.redirectTo);
+    signInWithSession(res.session, deepLink ?? res.redirectTo);
   };
 
   return (

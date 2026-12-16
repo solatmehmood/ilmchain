@@ -1,0 +1,33 @@
+// Settings profile-save persistence (poll DB) + Guides UI create/remove with a valid https URL. Throwaway SA user is created and deleted here.
+const L = require('./sa-lib.cjs'); const { sb, ok, bad, info } = L; const { chromium } = require(L.PW);
+(async () => {
+  const email = 'qa-test-sa-settings@ilmchain.test';
+  const { data } = await sb.auth.admin.createUser({ email, password: L.TP, email_confirm: true, user_metadata: { full_name: 'QA-Test SA settings', role: 'superadmin' } }); const uid = data.user.id;
+  await sb.from('profiles').insert({ id: uid, school_id: null, campus_id: null, role: 'superadmin', full_name: 'QA-Test SA settings', email, title: 'superadmin', must_change_password: false, is_active: true });
+  const br = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true });
+  const mk = async () => { const c = await br.newContext({ viewport: { width: 1440, height: 900 } }); const p = await c.newPage(); await p.goto(L.APP + '/login', { waitUntil: 'networkidle' }); for (let i = 0; i < 8; i++) { await p.fill('input[type=email]', email); await p.waitForTimeout(250); if (await p.inputValue('input[type=email]') === email) break; } await p.fill('input[type=password]', L.TP); await p.keyboard.press('Enter'); await p.waitForURL(/super-admin/, { timeout: 40000 }); await p.waitForTimeout(2500); return { c, p }; };
+  try {
+    const { c, p } = await mk(); const reqs = []; p.on('response', r => { if (/\/api\/auth\/me/.test(r.url()) && r.request().method() !== 'GET') reqs.push(r.request().method() + ' ' + r.status()); });
+    await p.goto(L.APP + '/super-admin/settings', { waitUntil: 'networkidle' }); await p.waitForTimeout(2500);
+    await p.fill('#sg-prof-name', 'QA-Test SA renamed'); await p.fill('#sg-prof-phone', '+92 300 1234567'); await p.locator('#content button:has-text("Save Changes")').first().click();
+    let seen = null; for (let i = 0; i < 20; i++) { await p.waitForTimeout(500); const r = (await sb.from('profiles').select('full_name,phone').eq('id', uid).single()).data; if (r.full_name === 'QA-Test SA renamed') { seen = r; info('settings', `DB updated after ~${(i + 1) * 0.5}s: ${JSON.stringify(r)}`); break; } }
+    (seen ? ok : bad)('settings', seen ? 'profile name persisted to profiles.full_name' : 'PROFILE NAME NEVER REACHED DB in 10 s (UI says "Profile Updated")'); info('settings', `non-GET /api/auth/me calls seen by browser: ${JSON.stringify(reqs)}`);
+    const f = await mk(); await f.p.waitForTimeout(1500); const top = (await f.p.locator('.topbar').innerText()).replace(/\s+/g, ' '); (/QA-Test SA renamed/.test(top) ? ok : bad)('settings', `fresh browser context topbar: ${top.slice(0, 80)}`);
+    await f.p.goto(L.APP + '/super-admin/settings', { waitUntil: 'networkidle' }); await f.p.waitForTimeout(2000); info('settings', `fresh context settings name field: ${await f.p.inputValue('#sg-prof-name')} phone: ${await f.p.inputValue('#sg-prof-phone')}`);
+    // guides UI create / remove with https URL
+    const gb = (await sb.from('platform_settings').select('*').eq('key', 'video_guides').maybeSingle()).data;
+    try {
+      await p.goto(L.APP + '/super-admin/guides', { waitUntil: 'networkidle' }); await p.waitForTimeout(2000); await p.locator('button:has-text("Add Video Guide")').first().click(); await p.waitForSelector('.drawer.open');
+      const D = '.drawer.open '; await p.fill(D + 'input[name=title]', 'QA-Test UI guide'); const ro = await p.$$eval(D + 'select[name=role] option', o => o.map(x => x.value)); info('guides-ui', `role options ${ro}`); await p.selectOption(D + 'select[name=role]', ro.find(v => v === 'parent') || ro[1]); const mo = await p.$$eval(D + 'select[name=module] option', o => o.map(x => x.value)); if (mo.length) await p.selectOption(D + 'select[name=module]', mo[Math.min(1, mo.length - 1)]);
+      await p.fill(D + 'input[name=dur]', '2:30'); await p.fill(D + 'input[name=url]', 'https://example.com/qa-test.mp4'); await p.fill(D + '[name=summary]', 'QA-Test UI summary'); await p.fill(D + '[name=steps]', 'step one\nstep two');
+      info('guides-ui', 'drawer buttons: ' + (await p.$$eval(D + 'button', b => b.map(x => x.innerText.trim() + ':' + x.type).join(' | '))));
+      await p.locator(D + 'button[type=submit]').last().click(); await p.waitForTimeout(3000); const t = await p.evaluate(() => [...document.querySelectorAll('.toast')].map(e => e.innerText.replace(/\s+/g, ' ')).join(' | ')); info('guides-ui', `toast: ${t} ; errors: ${await p.locator(D + '.form-error').allInnerTexts().catch(() => '')}`);
+      let mine = ((await sb.from('platform_settings').select('value').eq('key', 'video_guides').maybeSingle()).data?.value || []).find(g => g.title === 'QA-Test UI guide'); (mine ? ok : bad)('guides-ui', mine ? `UI-created guide is a DB entry (${mine.id}, url ${mine.videoUrl}, role ${mine.role})` : 'UI guide create did NOT reach DB');
+      await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(2500); const shown = await p.locator('#content').innerText(); (/QA-Test UI guide/.test(shown) ? ok : bad)('guides-ui', 'guide visible after reload', 'guide missing after reload');
+      // remove via UI: open card, click Remove
+      await p.locator('#content :text("QA-Test UI guide")').first().click(); await p.waitForTimeout(1200); const rm = p.locator('button:has-text("Remove")').first(); if (await rm.count()) { await rm.click(); await p.waitForTimeout(800); const yes = p.locator('button:has-text("Yes"), button:has-text("Remove")').last(); await yes.click().catch(() => {}); await p.waitForTimeout(2500); mine = ((await sb.from('platform_settings').select('value').eq('key', 'video_guides').maybeSingle()).data?.value || []).find(g => g.title === 'QA-Test UI guide'); (!mine ? ok : bad)('guides-ui', 'UI remove deleted the guide in DB', 'UI remove did NOT delete guide in DB'); } else info('guides-ui', 'Remove button not found in player');
+    } catch (e) { info('harness', 'guides-ui ' + String(e.message).split('\n')[0]); }
+    await sb.from('platform_settings').upsert({ key: 'video_guides', value: gb?.value ?? [], updated_at: gb?.updated_at ?? new Date().toISOString() }, { onConflict: 'key' }); if (!gb) await sb.from('platform_settings').delete().eq('key', 'video_guides'); ok('guides-ui', 'video_guides restored to pre-run value');
+  } finally { await sb.from('profiles').delete().eq('id', uid); await sb.auth.admin.deleteUser(uid); const g = await sb.auth.admin.getUserById(uid); info('cleanup', `throwaway SA removed: ${!g.data?.user}`); await br.close(); }
+  console.log('SUMMARY', JSON.stringify(L.res));
+})().catch(e => { console.error('CRASH', e); process.exit(1); });

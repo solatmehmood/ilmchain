@@ -370,7 +370,8 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (backend) {
-      if (session?.user.role === "admin") void syncFromDb();
+      // A forced password change blocks every data call (403): data loads after the new password is set.
+      if (session?.user.role === "admin" && !session.mustChangePassword && new URLSearchParams(window.location.search).get("forcePasswordChange") !== "1") void syncFromDb();
       return;
     }
     try {
@@ -407,7 +408,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore storage errors
     }
-  }, [backend, session?.user.role, syncFromDb]);
+  }, [backend, session?.user.role, session?.mustChangePassword, syncFromDb]);
 
   const updateDiscountRules = useCallback(
     (patch: Partial<DiscountRuleConfig>, nextLateFine?: number) => {

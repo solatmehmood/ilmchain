@@ -41,6 +41,12 @@ Using Playwright against the running app:
 ## Step 2b: Visual and Truth Checks (Mandatory)
 Read `.claude/skills/_shared/visual-and-truth-checks.md` in full and run all of it: `layout-audit.cjs` at five widths, screenshots opened one by one, `web/issues/` cases, toast truth table, new-tenant journey, and the after-fix gates.
 
+## Step 2c: Depth Checklist (Mandatory)
+Read `.claude/skills/_shared/qa-depth-checklist.md` in full and execute every section (controls enumeration, role x route matrix, direct API tests, security/IDOR, edge inputs, real cross-role flows with reload, telemetry, layout, a11y). Report counts per section; a missing section makes the verdict `PARTIAL`. Do not stop at "page rendered".
+
+## Step 2d: Operator Walk (Mandatory, runs BEFORE the deterministic scripts)
+Read `docs/qa-cases/_tester-eye.md` and `docs/qa-cases/_lessons.md`, then walk the scope like a first-time owner using the product: login -> landing -> every page -> every primary action, with the section 12 checks of `.claude/skills/_shared/qa-depth-checklist.md` (landing per profile state, toast count, KPI change-then-revert, Add->Edit round trip, Add/Edit parity, derived fields, duplicate controls, read/unread, contrast, composition). Where no document defines the expected behaviour, apply common product conventions and list the case as a QUESTION for the owner; never skip it because "no spec". A page with `enumerated 0` controls, or a flow marked NOT RUN, must still get the non-sending parts of this walk.
+
 ## Step 3: Integrity & Report Format
 - Never weaken assertions, delete failing checks, silence console/network errors, or rely on arbitrary `waitForTimeout` sleeps to mask timing issues. Clean up synthetic test records afterward.
 - If a finding changes behaviour, decisions or QA method, update the matching doc in `docs/` as CLAUDE.md requires.

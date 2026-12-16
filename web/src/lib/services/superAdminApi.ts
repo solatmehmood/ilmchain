@@ -20,12 +20,18 @@ export interface SchoolOnboarding {
 
 interface ApiOk { ok: true; [k: string]: unknown }
 async function call(method: string, url: string, body?: unknown): Promise<ApiOk> {
-  const res = await fetch(url, {
-    method,
-    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    credentials: "same-origin",
-  });
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method,
+      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      credentials: "same-origin",
+    });
+  } catch (err) {
+    if (err instanceof TypeError) throw new Error(method === "GET" ? "Could not reach the server." : "Could not reach the server. Nothing was saved.");
+    throw err;
+  }
   const json = (await res.json().catch(() => null)) as (ApiOk & { error?: string }) | null;
   if (!res.ok || !json || json.ok !== true) throw new Error(json?.error ?? `Request failed (${res.status}).`);
   return json;
@@ -40,7 +46,8 @@ interface DbSchool {
   features: School["features"]; next_invoice_date: string; trial_ends_at: string | null; deleted_at: string | null;
   delete_reason: string | null; created_at: string; campuses?: DbCampus[];
   students?: DbCount[]; profiles?: DbCount[];
-  extra?: { paymentMethod?: string; address?: string; graceOverride?: School["graceOverride"] | null } | null;
+  credentials_bounce?: { reason: string; at: string } | null;
+  extra?: { paymentMethod?: string; address?: string; expectedStudents?: number; graceOverride?: School["graceOverride"] | null } | null;
 }
 
 export function dbSchoolToSchool(r: DbSchool): School {
@@ -82,7 +89,9 @@ export function dbSchoolToSchool(r: DbSchool): School {
       })),
     paymentMethod: r.extra?.paymentMethod,
     address: r.extra?.address,
+    expectedStudents: r.extra?.expectedStudents,
     graceOverride: r.extra?.graceOverride ?? undefined,
+    credentialsBounce: r.credentials_bounce ?? undefined,
   };
 }
 
@@ -131,6 +140,7 @@ export async function apiCreateSchool(input: NewSchoolInput, school: School): Pr
     paymentMethod: school.paymentMethod,
     principalEmail: input.principalEmail,
     studentLimit: school.studentLimit ?? undefined,
+    expectedStudents: school.expectedStudents,
     campusCount: Math.max(1, campuses.length),
     campusNames: campuses.map((c) => c.name),
     assistantName: school.assistantName,
@@ -173,6 +183,12 @@ export async function apiDeleteCampus(schoolId: string, campusId: string): Promi
     "DELETE",
     `/api/super-admin/schools/${toDbId(schoolId)}/campuses?campusId=${encodeURIComponent(String(toDbId(campusId) ?? campusId))}`
   );
+}
+
+/** Students and staff linked to a campus (for the delete-campus confirm). */
+export async function apiCampusUsage(schoolId: string, campusId: string): Promise<{ students: number; staff: number }> {
+  const j = await call("GET", `/api/super-admin/schools/${toDbId(schoolId)}/campuses?campusId=${encodeURIComponent(String(toDbId(campusId) ?? campusId))}`);
+  return { students: Number(j.students) || 0, staff: Number(j.staff) || 0 };
 }
 
 export async function apiSendOnboardingEmail(params: {
@@ -218,6 +234,8 @@ export async function apiPatchSchool(id: string, patch: Partial<School>): Promis
   if (patch.address !== undefined) body.address = patch.address;
   if ("logoUrl" in patch) body.logo_url = patch.logoUrl ?? null;
   if (patch.principalEmail !== undefined) body.principal_email = patch.principalEmail;
+  // "in": clearing the field sends expectedStudents: undefined, which must reach the server as null.
+  if ("expectedStudents" in patch) body.expected_students = patch.expectedStudents ?? null;
   if (patch.paymentMethod !== undefined) body.payment_method = patch.paymentMethod;
   // "in": removing an exception sends graceOverride: undefined, which must reach the server as null.
   if ("graceOverride" in patch) body.grace_override = patch.graceOverride ?? null;
@@ -233,6 +251,11 @@ export async function apiPatchSchool(id: string, patch: Partial<School>): Promis
   if (patch.trialEndsAt !== undefined) body.trial_ends_at = patch.trialEndsAt ?? null;
   if (Object.keys(body).length === 0) return; // fields the API has no column for (campuses, invoices, log) stay local
   await call("PATCH", `/api/super-admin/schools/${toDbId(id)}`, body);
+}
+
+export async function apiResendCredentials(id: string): Promise<"sent" | "queued" | "failed"> {
+  const j = await call("POST", `/api/super-admin/schools/${toDbId(id)}/credentials`);
+  return (j.emailStatus as { status: "sent" | "queued" | "failed" }).status;
 }
 
 export async function apiSoftDelete(id: string, name: string, reason: string): Promise<void> {

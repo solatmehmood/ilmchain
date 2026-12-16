@@ -1,0 +1,2021 @@
+{
+ "role": "superadmin",
+ "round": 3,
+ "passes": [
+  {
+   "n": 1,
+   "approach": "machine inputs: qa:run inventory/ux/layout/fuzz + inventory diff vs baseline + sa3-vis 9 pages x 8 widths",
+   "newFindings": 1
+  },
+  {
+   "n": 2,
+   "approach": "screenshots judged by eye 375/768/1024/1440/1920 all pages + fresh 768/820/900 + locked design compare",
+   "newFindings": 4
+  },
+  {
+   "n": 3,
+   "approach": "element/edge + R3 verification: sa3-edit, sa4-ui Edit reasons, sa4-save valid save+reload, qa-fuzz triage",
+   "newFindings": 2
+  },
+  {
+   "n": 4,
+   "approach": "keyboard/forced login/campus delete UI/API suites/other-role regression",
+   "newFindings": 2
+  },
+  {
+   "n": 5,
+   "approach": "owner-lens operator walk: features toggle toast count, exception persist, offline save, bell, campus delete 4 cases, settings persist",
+   "newFindings": 0
+  },
+  {
+   "n": 6,
+   "approach": "reverse order: docs vs code vs R3 table retest R3-01..17, same-class sweeps",
+   "newFindings": 0
+  }
+ ],
+ "rows": {
+  "superadmin/sa-overview/control/schools-and-billing": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-overview/control/add-school": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-overview/control/view-all-registered-schools": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-overview/control/view-schools-and-campuses": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-overview/control/open-revenue-growth-analytics": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-overview/control/view-overdue-renewal-accounts": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-overview/control/edit-plans": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-overview/control/manage-billing": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-overview/field/all-plansstartergrowthenterprisemanage-b": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: filter, not saved",
+    "list-shows": "NA: filter",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/number/2": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-overview/number/176": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-overview/number/pkr-48-000": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-overview/number/pkr-576-000-yr-no-invoices-yet": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-overview/number/pkr-0": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-overview/number/0-unpaid-0-ending-7-days": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-overview/number/no-invoices-yet-school-status-distributi": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-overview/number/no-invoices-yet-school-status-distributi#2": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-overview/number/no-invoices-yet-school-status-distributi#3": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-overview/number/no-invoices-yet-school-status-distributi#4": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-overview/number/no-invoices-yet-school-status-distributi#5": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-overview/number/starter-mo0-schools-pkr-0-growth-pkr-2-p": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-overview/number/starter-pkr-15-00-mo0-schools-pkr-0-gro-": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-overview/number/starter-pkr-15-000-mo0-schools-growth-pk": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-overview/number/starter-pkr-15-000-mo0-schools-pkr-0-gr-": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-overview/number/starter-pkr-15-000-mo0-schools-pkr-0-gr-#2": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-overview/number/starter-pkr-5-000-mo0-schools-pkr-0-gro-": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-overview/number/starter-pkr-15-000-mo0-schools-pkr-0-gr-#3": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-overview/number/0-schools-expiring-within-1-week-or-alre": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-overview/number/subscriptions-ending-within-7-days-schoo": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-overview/drawer/add-school": {
+   "status": "PASS",
+   "evidence": "opens, Esc/discard, Tab trap 40x, no icon clash 375/1440/1920 (sa3-kbd, sa3-extra, sa4-ui, sa4-esc)"
+  },
+  "superadmin/sa-overview/drawer/add-school/control/close": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-overview/drawer/add-school/control/single-campus": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-overview/drawer/add-school/control/multi-campus-network": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-overview/drawer/add-school/control/cancel": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-overview/drawer/add-school/control/create-school": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-overview/drawer/add-school/field/school-name": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "note": "auto flags requiredMarkerNoAttr judged: required marker is visual (forms use noValidate + inline message, verified), prefilled = saved/default values not examples, tab icons do not overlap (screenshots)"
+  },
+  "superadmin/sa-overview/drawer/add-school/field/ilmchain-com": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/city": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "note": "auto flags requiredMarkerNoAttr judged: required marker is visual (forms use noValidate + inline message, verified), prefilled = saved/default values not examples, tab icons do not overlap (screenshots)"
+  },
+  "superadmin/sa-overview/drawer/add-school/field/countrypakistanuaesaudi-arabiasri-lankab": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/school-address": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/principal-email-an-onboarding-email-with": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "note": "auto flags requiredMarkerNoAttr judged: required marker is visual (forms use noValidate + inline message, verified), prefilled = saved/default values not examples, tab icons do not overlap (screenshots)"
+  },
+  "superadmin/sa-overview/drawer/add-school/field/planstarter-pkr-15-000-mogrowth-pkr": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/students-approx-max-800-students-allow": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/payment-methodcardbank-transferinvoice": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/initial-billing-status15-day-free-triala": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/school-adminrequiredcampus-operations-s": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/teacherrequireddaily-attendance-diary": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/executive-principalcross-campus-oversigh": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/accountantdedicated-class-fees-challans": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/parent-studentfamily-portal-for-diary": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/enable-all-modules-can-be-changed-under": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/number/max-800-students-allowed-on-growth-plan": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-revenue/control/export-report-csv": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-revenue/control/filter-by-specific-month-and-year": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-revenue/control/reset-filters": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-revenue/field/select-month-yearall-plansstarter-pkr": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: filter, not saved",
+    "list-shows": "NA: filter",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-revenue/field/select-month-yearall-plansstarter-pkr#2": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: filter, not saved",
+    "list-shows": "NA: filter",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-revenue/number/pkr-0": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-revenue/number/pkr-0#2": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-revenue/number/0-unpaid-invoices": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-revenue/number/revenue-ledgershowing-of-0-matching-inv-": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/control/export": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/control/add-school": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/control/all2": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/control/15-day-trial1": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/control/active1": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/control/grace0": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/control/locked0": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/control/reset": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/control/manage-modules-for-rereer": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/control/edit-rereer": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/control/delete-rereer": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/control/manage-modules-for-apex-public-school": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/control/edit-apex-public-school": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/control/delete-apex-public-school": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/field/x": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "NA: search/filter box, nothing saved",
+    "list-shows": "NA: search/filter box, nothing saved",
+    "parity": "NA: single instance",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/field/all215-day-trial1active1grace0locked0al": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "note": "auto flags iconOverlap judged: required marker is visual (forms use noValidate + inline message, verified), prefilled = saved/default values not examples, tab icons do not overlap (screenshots)"
+  },
+  "superadmin/sa-schools/field/all215-day-trial1active1grace0locked0al#2": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/number/all15-day-trial1active1grace0locked0all-": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/number/all21active1grace0locked0all-plansstart-": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/number/all25-day-trial1active1grace0locked0all-": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/number/all215-day-trial1active1gracelocked0all-": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowth-month-p": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowthpkr-28-0": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowthpkr-28-0#2": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowthpkr-28-0#3": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowthpkr-28-0#4": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowthpkr-28-0#5": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowthpkr-28-0#6": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowthpkr-28-0#7": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/number/apex-public-schoolilmchain-com-apex-publ": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/number/apex-public-schoolilmchain-com-apex-publ#2": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/number/apex-public-schoolilmchain-com-apex-publ#3": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/number/apex-public-schoolilmchain-com-apex-publ#4": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/number/apex-public-schoolilmchain-com-apex-publ#5": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/number/apex-public-schoolilmchain-com-apex-publ#6": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/drawer/add-school": {
+   "status": "PASS",
+   "evidence": "opens, Esc/discard, Tab trap 40x, no icon clash 375/1440/1920 (sa3-kbd, sa3-extra, sa4-ui, sa4-esc)"
+  },
+  "superadmin/sa-schools/drawer/add-school/control/close": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/add-school/control/single-campus": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/add-school/control/multi-campus-network": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/add-school/control/cancel": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/add-school/control/create-school": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/add-school/field/school-name": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "note": "auto flags requiredMarkerNoAttr judged: required marker is visual (forms use noValidate + inline message, verified), prefilled = saved/default values not examples, tab icons do not overlap (screenshots)"
+  },
+  "superadmin/sa-schools/drawer/add-school/field/ilmchain-com": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/city": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "note": "auto flags requiredMarkerNoAttr judged: required marker is visual (forms use noValidate + inline message, verified), prefilled = saved/default values not examples, tab icons do not overlap (screenshots)"
+  },
+  "superadmin/sa-schools/drawer/add-school/field/countrypakistanuaesaudi-arabiasri-lankab": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/school-address": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/principal-email-an-onboarding-email-with": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "note": "auto flags requiredMarkerNoAttr judged: required marker is visual (forms use noValidate + inline message, verified), prefilled = saved/default values not examples, tab icons do not overlap (screenshots)"
+  },
+  "superadmin/sa-schools/drawer/add-school/field/planstarter-pkr-15-000-mogrowth-pkr": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/students-approx-max-800-students-allow": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/payment-methodcardbank-transferinvoice": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/initial-billing-status15-day-free-triala": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/school-adminrequiredcampus-operations-s": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/teacherrequireddaily-attendance-diary": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/executive-principalcross-campus-oversigh": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/accountantdedicated-class-fees-challans": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/parent-studentfamily-portal-for-diary": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/enable-all-modules-can-be-changed-under": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: Add School submit out of scope (email flow, owner tests manually); Edit parity run",
+    "list-shows": "NA: same",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/number/max-800-students-allowed-on-growth-plan": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row": {
+   "status": "PASS",
+   "evidence": "opens, Esc/discard, Tab trap 40x, no icon clash 375/1440/1920 (sa3-kbd, sa3-extra, sa4-ui, sa4-esc)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/close": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/billing-and-subscription": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/modules-14-14": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/campuses-1": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/active": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/grace": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/locked": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/change-plan": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/delete-school": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/close#2": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/edit-details": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/rrereer-15-day-trial": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/rrereer5-day-trialilmchain-com-rereer-1": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/modules-14-14": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/campuses-1": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/subscriptionplangrowthchange-planmonthly": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/subscriptionplangrowthchange-planmonthly#2": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/subscriptionplangrowthchange-planmonthly#3": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/subscriptionplangrowthchange-planmonthly#4": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/subscriptionplangrowthchange-planmonthly#5": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/subscriptionplangrowthchange-planmonthly#6": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/first-invoice-will-be-issued-on-01-jan-2": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/drawer/redit-school": {
+   "status": "PASS",
+   "evidence": "opens, Esc/discard, Tab trap 40x, no icon clash 375/1440/1920 (sa3-kbd, sa3-extra, sa4-ui, sa4-esc)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/control/close": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/control/starterpkr-15-000-mo-up-to-400-students": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/control/growthpkr-28-000-mo-up-to-800-students": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/control/enterprisepkr-48-000-mo-unlimited-studen": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/control/15-day-trialfull-access-during-15-day-ev": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/control/activefull-access-to-all-enabled-modules": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/control/grace-periodfull-access-with-renewal-war": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/control/read-only-lockoutaccess-restricted-until": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/control/cancel": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/control/save-changes": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/school-name": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "note": "auto flags prefilledNoPlaceholder,requiredMarkerNoAttr judged: required marker is visual (forms use noValidate + inline message, verified), prefilled = saved/default values not examples, tab icons do not overlap (screenshots)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/ilmchain-com": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/city": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "note": "auto flags prefilledNoPlaceholder,requiredMarkerNoAttr judged: required marker is visual (forms use noValidate + inline message, verified), prefilled = saved/default values not examples, tab icons do not overlap (screenshots)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/countrypakistanuaesaudi-arabiasri-lankab": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/school-address": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/principal-email-receives-invoices-payme": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "note": "auto flags prefilledNoPlaceholder,requiredMarkerNoAttr judged: required marker is visual (forms use noValidate + inline message, verified), prefilled = saved/default values not examples, tab icons do not overlap (screenshots)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/students-approx-enrolled-0-max-800-s": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/payment-methodcardbank-transferinvoice": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/school-adminrequiredcampus-operations-s": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/teacherrequireddaily-attendance-diary": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/executive-principalcross-campus-oversigh": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/accountantdedicated-class-fees-challans": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/parent-studentfamily-portal-for-diary": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/redit-school/number/starter-mo-up-to-400-students-pkr-15-000": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/drawer/redit-school/number/starterpkr-15-000-mo-students-up-to-400": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/drawer/redit-school/number/growth-mo-up-to-800-students-pkr-28-000": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/drawer/redit-school/number/growthpkr-28-000-mo-students-up-to-800": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/drawer/redit-school/number/enterprise-mo-unlimited-students-pkr-48-": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/drawer/redit-school/number/planstarterpkr-15-000-mo-up-to-400-stu-0": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/drawer/redit-school/number/full-access-during-15-day-evaluation-per": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/drawer/redit-school/number/students-approx-max-800-students-allo-en": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-schools/drawer/redit-school/number/students-approx-enrolled-0-max-800-stude": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-plans/control/starter0-schoolspkr-15-000-moup-to-400-s": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-plans/control/growth1-schoolpkr-28-000-moup-to-800-stu": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-plans/control/enterprise1-schoolpkr-48-000-mounlimited": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-plans/control/save-starter-plan": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-plans/control/include-fees-challans-in-starter": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-plans/control/include-attendance-in-starter": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-plans/control/include-daily-diary-notices-in-starter": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-plans/control/include-examinations-in-starter": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-plans/control/include-expenses-assets-in-starter": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-plans/control/include-complaints-feedback-in-starter": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-plans/control/include-sibling-linking-in-starter": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-plans/control/include-online-classes-auto-attendance-i": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-plans/control/include-test-schedule-in-starter": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-plans/control/include-test-reports-in-starter": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-plans/control/include-parent-teacher-meetings-in-start": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-plans/control/include-how-to-use-guides-in-starter": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-plans/control/include-multi-campus-oversight-in-starte": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-plans/control/include-students-admissions-in-starter": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-plans/field/monthly-price-pkr": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "note": "auto flags prefilledNoPlaceholder judged: required marker is visual (forms use noValidate + inline message, verified), prefilled = saved/default values not examples, tab icons do not overlap (screenshots)"
+  },
+  "superadmin/sa-plans/field/student-limit-leave-blank-unlimited": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-plans/field/plan-tagline": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "note": "auto flags prefilledNoPlaceholder judged: required marker is visual (forms use noValidate + inline message, verified), prefilled = saved/default values not examples, tab icons do not overlap (screenshots)"
+  },
+  "superadmin/sa-plans/field/all-featuresincluded-onlyexcluded-only": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "NA: search/filter box, nothing saved",
+    "list-shows": "NA: search/filter box, nothing saved",
+    "parity": "NA: single instance",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-plans/field/all-featuresincluded-onlyexcluded-only#2": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: filter, not saved",
+    "list-shows": "NA: filter",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-plans/number/starter-schoolspkr-15-000-moup-to-400-0": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-plans/number/starter0-schools-moup-to-400-students-pk": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-plans/number/starter0-schoolspkr-15-000-mo-14-14-up-t": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-plans/number/starter0-schoolspkr-15-000-moup-to-400-1": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-plans/number/growth-schoolpkr-28-000-moup-to-800-st-1": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-plans/number/growth1-school-moup-to-800-students-pkr-": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-plans/number/growth1-schoolpkr-28-000-mo-14-14-fe-up-": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-plans/number/growth1-schoolpkr-28-000-moup-to-800-s-1": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-plans/number/enterprise-schoolpkr-48-000-mounlimite-1": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-plans/number/enterprise1-school-mounlimited-student-p": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-plans/number/enterprise1-schoolpkr-48-000-mounlimit-1": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-plans/number/enterprise1-schoolpkr-48-000-mounlimit-1#2": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-plans/number/configure-starter-planstarter-active-s-0": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-plans/number/configure-starter-planstarter-0-active-1": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-plans/number/included-features-for-starter-plantoggle": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-features/control/rrereergrowth-14-14-on": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-features/control/apapex-public-schoolenterprise-14-14-on": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-features/control/enable-all": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-features/control/disable-all": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-features/control/reset": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-features/control/fees-challans-for-rereer": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-features/control/attendance-for-rereer": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-features/control/daily-diary-notices-for-rereer": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-features/control/examinations-for-rereer": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-features/control/students-admissions-for-rereer": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-features/control/sibling-linking-for-rereer": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-features/control/complaints-feedback-for-rereer": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-features/control/how-to-use-guides-for-rereer": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-features/control/expenses-assets-for-rereer": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-features/control/online-classes-auto-attendance-for-reree": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-features/control/test-schedule-for-rereer": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-features/control/test-reports-for-rereer": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-features/control/parent-teacher-meetings-for-rereer": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-features/control/multi-campus-oversight-for-rereer": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-features/field/all-plan-tiersstarter-tiergrowth-tierent": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "NA: search/filter box, nothing saved",
+    "list-shows": "NA: search/filter box, nothing saved",
+    "parity": "NA: single instance",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-features/field/all-plan-tiersstarter-tiergrowth-tierent#2": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: filter, not saved",
+    "list-shows": "NA: filter",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-features/field/all-plan-tiersstarter-tiergrowth-tierent#3": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "NA: filter, not saved",
+    "list-shows": "NA: filter",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-features/number/schools-registered-2": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-features/number/schools2-registeredrrereergrowth-14-ona-": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-features/number/rereergrowth14-of-14-modules-enabled-i-1": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-features/number/rereergrowth15-day-trial-ilmchain-com-14": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-features/number/rereergrowth15-day-trial14-of-14-modules": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-features/number/rereergrowth15-day-trial14-of-14-modules#2": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-features/number/rereergrowth15-day-trial14-of-14-modules#3": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-billing/control/save-billing-rules": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-billing/control/3-days": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-billing/control/5-days": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-billing/control/7-days": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-billing/control/14-days": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-billing/control/automatic-lockout": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-billing/control/blur-mode-lockoutapp-stays-visible-in-bl": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-billing/control/force-sign-out-and-blocksigns-out-active": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-billing/control/parent-view-only-access": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-billing/control/2-days-before-due": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-billing/control/on-due-date": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-billing/control/during-grace-period": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-billing/control/on-read-only-lockout": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-billing/control/add-exception": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-billing/field/3-days5-days7-days14-days": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "note": "auto flags prefilledNoPlaceholder judged: required marker is visual (forms use noValidate + inline message, verified), prefilled = saved/default values not examples, tab icons do not overlap (screenshots)"
+  },
+  "superadmin/sa-billing/field/sender-email-from": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "note": "auto flags prefilledNoPlaceholder judged: required marker is visual (forms use noValidate + inline message, verified), prefilled = saved/default values not examples, tab icons do not overlap (screenshots)"
+  },
+  "superadmin/sa-billing/field/copy-reply-to-email": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "note": "auto flags prefilledNoPlaceholder judged: required marker is visual (forms use noValidate + inline message, verified), prefilled = saved/default values not examples, tab icons do not overlap (screenshots)"
+  },
+  "superadmin/sa-billing/field/2-days-before-due-date": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-billing/field/on-due-date": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-billing/field/during-grace-period-daily": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-billing/field/on-read-only-lockout": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-billing/field/subject-line": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "note": "auto flags prefilledNoPlaceholder judged: required marker is visual (forms use noValidate + inline message, verified), prefilled = saved/default values not examples, tab icons do not overlap (screenshots)"
+  },
+  "superadmin/sa-billing/field/email-message-bodyhello-principal-name": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-billing/number/starts-on-first-payment-datewhen-a-schoo": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-billing/number/12-days-full-accessif-unpaid-on-the-scho": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-billing/number/step-2-grace-period-days-full-accessif-1": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-billing/number/blur-mode-lockoutactivates-automatically": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-billing/number/first-payment-anniversary-rule-every-sc-": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-billing/number/first-payment-anniversary-rule-every-sc-#2": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-billing/number/first-payment-anniversary-rule-every-sc-#3": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-billing/number/first-payment-anniversary-rule-every-sc-#4": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-billing/number/sender-email-from-copy-reply-to-email-2-": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-billing/number/sender-email-from-copy-reply-to-email-2-#2": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-billing/number/school-exceptionscustom-grace-windows-th": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-billing/drawer/add-school-exception": {
+   "status": "PASS",
+   "evidence": "opens, Esc/discard, Tab trap 40x, no icon clash 375/1440/1920 (sa3-kbd, sa3-extra, sa4-ui, sa4-esc)"
+  },
+  "superadmin/sa-billing/drawer/add-school-exception/control/close": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-billing/drawer/add-school-exception/control/cancel": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-billing/drawer/add-school-exception/control/save-exception": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-billing/drawer/add-school-exception/field/schoolrereerapex-public-school": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-billing/drawer/add-school-exception/field/grace-window3-days7-days10-days14-days21": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-billing/drawer/add-school-exception/field/reason": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-deleted/control/export": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-deleted/control/back-to-overview": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-deleted/number/0": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-deleted/number/can-be-restored-anytime-within-30-days": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-deleted/number/pkr-0": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-guides/control/add-video-guide": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-guides/control/super-admin-4": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-guides/control/executive-principal-3": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-guides/control/school-admin-5": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-guides/control/accountant-5": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-guides/control/teacher-5": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-guides/control/parent-student-4": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-guides/control/all-topics": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-guides/control/schools-and-billing": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-guides/control/billing-and-lockout-rules": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-guides/control/feature-toggles": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-guides/control/deleted-schools": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-guides/control/play-add-a-school-and-choose-its-plan": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-guides/control/play-grace-periods-and-read-only-lockout": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-guides/control/play-turn-modules-on-or-off-per-school": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-guides/control/play-restore-a-deleted-school": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-guides/field/input-search": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "NA: search/filter box, nothing saved",
+    "list-shows": "NA: search/filter box, nothing saved",
+    "parity": "NA: single instance",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-guides/number/super-admin-4": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-guides/number/executive-principal-3": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-guides/number/school-admin-5": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-guides/number/accountant-5": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-guides/number/teacher-5": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-guides/number/parent-student-4": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-guides/number/schools-and-billingadd-a-school-and-choo": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-guides/number/3-20schools-and-billingadd-a-school-and-": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-guides/number/all-guides-3": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-guides/number/billing-and-lockout-rulesgrace-periods-a": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-guides/number/05billing-and-lockout-rulesgrace-period-": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-guides/number/feature-togglesturn-modules-on-or-off-pe": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-guides/number/2-0feature-togglesturn-modules-on-or-off": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-guides/number/deleted-schoolsrestore-a-deleted-schoold": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-guides/number/1-50deleted-schoolsrestore-a-deleted-sch": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/sa-guides/drawer/add-video-guide": {
+   "status": "PASS",
+   "evidence": "opens, Esc/discard, Tab trap 40x, no icon clash 375/1440/1920 (sa3-kbd, sa3-extra, sa4-ui, sa4-esc)"
+  },
+  "superadmin/sa-guides/drawer/add-video-guide/control/close": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-guides/drawer/add-video-guide/control/cancel": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-guides/drawer/add-video-guide/control/add-guide": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/sa-guides/drawer/add-video-guide/field/title": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "note": "auto flags requiredMarkerNoAttr judged: required marker is visual (forms use noValidate + inline message, verified), prefilled = saved/default values not examples, tab icons do not overlap (screenshots)"
+  },
+  "superadmin/sa-guides/drawer/add-video-guide/field/show-tosuper-adminexecutive-principalsch": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-guides/drawer/add-video-guide/field/moduleoverviewrevenue-and-growthschools": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "NA: fixed option/checkbox control",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-guides/drawer/add-video-guide/field/duration-min-sec": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "note": "auto flags requiredMarkerNoAttr judged: required marker is visual (forms use noValidate + inline message, verified), prefilled = saved/default values not examples, tab icons do not overlap (screenshots)"
+  },
+  "superadmin/sa-guides/drawer/add-video-guide/field/video-or-embed-urloptional-youtube-and": {
+   "status": "FINDING",
+   "checks": {
+    "bad-inputs": "FINDING",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "note": "R4-02: message says https:// only but http:// accepted"
+  },
+  "superadmin/sa-guides/drawer/add-video-guide/field/summary": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "note": "auto flags requiredMarkerNoAttr judged: required marker is visual (forms use noValidate + inline message, verified), prefilled = saved/default values not examples, tab icons do not overlap (screenshots)"
+  },
+  "superadmin/sa-guides/drawer/add-video-guide/field/key-stepsone-per-line-they-become-chap": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-guides/drawer/add-video-guide/number/or-upload-video-from-computerno-video-fi": {
+   "status": "PASS",
+   "evidence": "Overview/Plans/Schools numbers reconciled to DB rows by eye+sa-integrity (MRR 104,000 = 2x28,000+48,000 active; schools 4; students 176 = approx 122+54, labelled approx); others derived, no NaN"
+  },
+  "superadmin/settings/control/back-to-overview": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/settings/control/remove-picture": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/settings/control/cancel": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/settings/control/save-changes": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/settings/control/show-current-password": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/settings/control/show-new-password": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/settings/control/show-confirm-password": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/settings/control/update-password": {
+   "status": "PASS",
+   "evidence": "Tab walk sa3-kbd 9 pages x2 widths 0 unfocusable; clicked in sa3-misc/sa4-ui/sa4-save/sa4-campus/sa-ui-flows; 0 console/http errors (batch evidence, not per-row clicks)"
+  },
+  "superadmin/settings/field/full-name": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/settings/field/phone-number": {
+   "status": "FINDING",
+   "checks": {
+    "bad-inputs": "FINDING",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "note": "R4-03: abc / <script> / 41 digits saved with Profile Updated"
+  },
+  "superadmin/settings/field/email-address": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "note": "auto flags noMaxlength judged: required marker is visual (forms use noValidate + inline message, verified), prefilled = saved/default values not examples, tab icons do not overlap (screenshots)"
+  },
+  "superadmin/settings/field/input-password": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "NA: password change writes auth credential, not exercised (sa-api auth/password codes PASS)",
+    "list-shows": "NA: not shown",
+    "parity": "NA: single instance",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/settings/field/input-password#2": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "NA: password change writes auth credential, not exercised (sa-api auth/password codes PASS)",
+    "list-shows": "NA: not shown",
+    "parity": "NA: single instance",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/settings/field/input-password#3": {
+   "status": "PASS",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "NA: password change writes auth credential, not exercised (sa-api auth/password codes PASS)",
+    "list-shows": "NA: not shown",
+    "parity": "NA: single instance",
+    "mobile": "PASS"
+   }
+  }
+ },
+ "findings": [
+  {
+   "id": "R4-01",
+   "round": 3,
+   "origin": "MISSED-EARLIER",
+   "summary": "R3-09 incomplete: forced school admin on prod build makes 13 GET /api/* 403 + 13 console errors (admin stores have no forced guard; guides guard works). SA forced is clean.",
+   "sev": "minor"
+  },
+  {
+   "id": "R4-02",
+   "round": 3,
+   "origin": "RIPPLE",
+   "ripple_of": "R3-03",
+   "summary": "Add Video Guide: error says link must start with https:// but http:// accepted (SuperAdminGuidesView.tsx:207); docs say https only",
+   "sev": "minor"
+  },
+  {
+   "id": "R4-03",
+   "round": 3,
+   "origin": "MISSED-EARLIER",
+   "summary": "Settings phone accepts any text (abc, <script>..) with Profile Updated toast; no format rule",
+   "sev": "minor"
+  },
+  {
+   "id": "R4-04",
+   "round": 3,
+   "origin": "MISSED-EARLIER",
+   "summary": "Settings at 375: breadcrumb and description squeezed into a narrow column beside Back To Overview",
+   "sev": "cosmetic"
+  },
+  {
+   "id": "R4-05",
+   "round": 3,
+   "origin": "MISSED-EARLIER",
+   "summary": "641-900px (768/820/900): sidebar opens as 300px icon rail over the content on every page; identical in locked design (design defect, owner decision)",
+   "sev": "minor"
+  },
+  {
+   "id": "R4-06",
+   "round": 3,
+   "origin": "RIPPLE",
+   "ripple_of": "R3-11/12 (Schools card layout 901-1100)",
+   "summary": "Schools at 1024: 15-Day Trial status pill wraps to two lines",
+   "sev": "cosmetic"
+  },
+  {
+   "id": "R4-07",
+   "round": 3,
+   "origin": "MISSED-EARLIER",
+   "summary": "Anonymous POST /api/auth/password with bad body returns 400 before 401 (auth/password/route.ts:18-25); carried since run 2, not in KNOWN_ISSUES",
+   "sev": "minor"
+  },
+  {
+   "id": "R4-08",
+   "round": 3,
+   "origin": "MISSED-EARLIER",
+   "summary": "Overview at 1024: 4th stat card orphaned on its own row (design auto-fit grid)",
+   "sev": "cosmetic"
+  },
+  {
+   "id": "R4-09",
+   "round": 3,
+   "origin": "NEW",
+   "summary": "OWNER-ITEM VERIFY: Add School Number of campuses opens prefilled 5 without placeholder",
+   "sev": "cosmetic"
+  }
+ ]
+}

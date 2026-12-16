@@ -6,11 +6,12 @@
  * planBadge(), tw(), colChart()).
  */
 
-import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/design/Icon";
 import { CalendarFilter } from "@/components/design/CalendarFilter";
 import { usd } from "@/lib/design/charts";
+import { useToast } from "@/components/ui/ToastProvider";
 
 export { CalendarFilter } from "@/components/design/CalendarFilter";
 
@@ -291,6 +292,46 @@ export function DesignDrawer({
     const t = setTimeout(() => setEntering(false), 700);
     return () => clearTimeout(t);
   }, [open]);
+  /* On close, focus returns to the element that opened the drawer (it still exists). */
+  useEffect(() => {
+    if (!open) return;
+    const opener = document.activeElement as HTMLElement | null;
+    return () => {
+      if (opener && opener !== document.body && opener.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, [open]);
+  /* Tab stays inside the topmost open drawer (modal-dialog behaviour); a centre popup above it keeps its own focus. */
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Tab" || e.defaultPrevented) return;
+      const aside = asideRef.current;
+      if (!aside || document.querySelector(".modal.open")) return;
+      const drawers = document.querySelectorAll("aside.drawer.open");
+      if (drawers[drawers.length - 1] !== aside) return;
+      const items = Array.from(
+        aside.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.getClientRects().length > 0);
+      if (!items.length) return e.preventDefault();
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      if (!active || !aside.contains(active)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
   /* Design openDrawer(): after 220ms focus the first editable field of the body. */
   useEffect(() => {
     if (!open || noAutofocus) return;
@@ -330,6 +371,50 @@ export function DesignDrawer({
     </>,
     target
   );
+}
+
+/**
+ * Close guard for add/edit drawers: Esc, the X, the overlay and Cancel all go through `requestClose`.
+ * A pristine form closes silently; a dirty one asks "Discard unsaved changes?" first.
+ */
+export function useDiscardGuard(dirty: boolean, close: () => void, text: string, discardedDetail: string) {
+  const { toast } = useToast();
+  const [ask, setAsk] = useState(false);
+  const requestClose = useCallback(() => {
+    if (dirty) setAsk(true);
+    else close();
+  }, [dirty, close]);
+  const dialog = (
+    <DesignModal
+      open={ask}
+      onClose={() => setAsk(false)}
+      title="Discard unsaved changes?"
+      width={470}
+      foot={
+        <>
+          <button type="button" className="btn" onClick={() => setAsk(false)}>
+            <Icon name="edit" size={15} />
+            Keep editing
+          </button>
+          <button
+            type="button"
+            className="btn btn-danger"
+            onClick={() => {
+              setAsk(false);
+              close();
+              toast("Changes discarded", "info", discardedDetail);
+            }}
+          >
+            <Icon name="undo" size={15} />
+            Discard changes
+          </button>
+        </>
+      }
+    >
+      <p className="sec">{text}</p>
+    </DesignModal>
+  );
+  return { requestClose, dialog };
 }
 
 /** emptyState(icon, title, text, btn) */

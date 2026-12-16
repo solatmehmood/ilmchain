@@ -35,6 +35,10 @@
   .table:has(.plan-cell) .cell-sub.dom-sub { font-size: 11px; }
 }
 
+/* F3: a long portal slug wraps inside the school cell so it never runs under the Plan price. */
+.table.sa-schools td.sc-school .person > div { min-width: 0; overflow: hidden; }
+.table.sa-schools td.sc-school .dom-sub { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+
 /* Narrow laptops (1280, 1366, 1440): tighten 8-column Schools table so row actions stay on screen. */
 @media (min-width: 901px) and (max-width: 1500px) {
   .table.sa-schools th, .table.sa-schools td { padding-left: 4px; padding-right: 4px; font-size: 11.5px; }
@@ -426,4 +430,106 @@ tr[data-pg-hidden="1"] {
 .card-head .btn,
 .card-foot .btn {
   align-self: center;
+}
+
+/* Super Admin fix plan 2026-12-15 */
+/* P1: drawer header slug stays legible on the dark header (.mono forced text-2). */
+.d-head p .mono,
+.m-head p .mono {
+  color: inherit;
+}
+/* O8: read notifications stay legible (design dims them with inline opacity .58). */
+#bell-menu .notif[style*="0.58"] {
+  opacity: 1 !important;
+}
+#bell-menu .notif[style*="0.58"] b {
+  font-weight: 500;
+  color: var(--text-2);
+}
+/* S2: Account Settings header and cards share one column and left edge. */
+.sg-account-col {
+  max-width: 640px;
+}
+.sg-account-col .card {
+  max-width: none !important;
+}
+/* Keep the Back button on the column's right edge; the subtitle wraps instead of pushing it down. */
+.sg-account-col .page-head {
+  flex-wrap: nowrap;
+}
+.sg-account-col .page-head > div:first-child {
+  min-width: 0;
+}
+/* Phones: the Back button drops under the header text instead of squeezing the breadcrumb and description. */
+@media (max-width: 640px) {
+  .sg-account-col .page-head {
+    flex-wrap: wrap;
+  }
+  .sg-account-col .page-head > div:first-child {
+    flex-basis: 100%;
+  }
+}
+/* 641-900px, all roles: the sidebar is a closed overlay drawer like on phones (design.css leaves it on screen at 300px, over the content). */
+@media (min-width: 641px) and (max-width: 900px) {
+  body:not(.side-open) .sidebar { transform: translateX(-100%); }
+  .main, body.side-collapsed .main { padding-left: 0; }
+}
+/* Super Admin: four stat cards sit 2x2 where four across do not fit, never 3 + 1. */
+@media (min-width: 641px) and (max-width: 1180px) {
+  body:has(a.nav-item[href="/super-admin"]) #content .stats:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* SCHOOLS-006: Deleted table Restore label no longer overflows its button at 1280/1366. */
+@media (min-width: 901px) and (max-width: 1500px) {
+  .act-cell:has(> .icon-btn[title="Download backup"]) > .btn.btn-sm {
+    white-space: nowrap;
+    padding-inline: 10px !important;
+    flex: none;
+  }
+}
+
+/* F13: a select (or textarea) with a leading icon gets the same left padding as the icon inputs so the icon never covers the value. */
+.drawer .inp-wrap > select, .modal .inp-wrap > select, .inp-wrap > select { padding-left: 38px; }
+.drawer .inp-wrap > textarea, .modal .inp-wrap > textarea { padding-left: 38px; }
+
+/* R3-10: dimmed feature tiles keep readable text. The design faded the whole tile (opacity .78 / .62), which dropped the
+   muted description to 3.4:1 on the cream tile; keep full opacity and mark the state with the title colour and icon instead. */
+.sg-ft-tile.off,
+.sg-ft-tile.plan-lock { opacity: 1; }
+.sg-ft-tile.off .sg-ft-info b,
+.sg-ft-tile.plan-lock .sg-ft-info b { color: var(--text-2); }
+.sg-ft-tile.off .sg-ft-info > .h-ic,
+.sg-ft-tile.plan-lock .sg-ft-info > .h-ic { opacity: .6; }
+
+/* R3-11: up to 1300px the feature tiles go one per row, so the description is never squeezed to a sliver by the ON/OFF control. */
+@media (min-width: 901px) and (max-width: 1300px) {
+  .sg-ft-cards { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* R3-12: on phones the Plan and Students cells may wrap inside their half-width grid cell (badge above the price) instead of touching. */
+@media (max-width: 760px) {
+  .sa-schools tbody td.nw { white-space: normal; overflow-wrap: anywhere; }
+  .sa-schools tbody td.plan-cell .sg-plan-badge { display: flex; width: max-content; margin: 0 auto 3px; }
+}
+
+/* Schools at 901-1300px (tablets, small laptops): eight columns cannot fit beside the sidebar, so each school becomes a three-column card
+   like the phone layout (design.css max-width:760px) instead of a table that scrolls sideways. */
+@media (min-width: 901px) and (max-width: 1300px) {
+  .table.sa-schools thead { display: none; }
+  .table.sa-schools tbody tr { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .table.sa-schools tbody td { display: block !important; padding: 0 !important; border: 0 !important; min-width: 0; max-width: none !important; white-space: normal; }
+  .table.sa-schools tbody td.sc-school, .table.sa-schools tbody td.sc-act { grid-column: 1 / -1; }
+  .table.sa-schools tbody td[data-label]::before { content: attr(data-label); display: block; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+  .table.sa-schools tbody td.sc-act .act-cell { justify-content: flex-start; }
+  .table.sa-schools tbody td .badge { white-space: nowrap; }
+  .table.sa-schools td.plan-cell .sg-plan-badge { display: flex; width: max-content; margin: 0 auto 3px; }
+}
+/* SA-SCH-R5-01: status pill stays on one line in the tight laptop Schools table. */
+@media (min-width: 1301px) and (max-width: 1340px) {
+  .table.sa-schools tbody td .badge { white-space: nowrap; }
+}
+/* SA-OV-R5-01: a money stat value (PKR 48,000) fits on one line in the two-column phone cards. */
+@media (max-width: 640px) {
+  body:has(a.nav-item[href="/super-admin"]) #content .stats .stat-value { font-size: clamp(16px, 5.2vw, 25px) !important; white-space: nowrap; }
 }

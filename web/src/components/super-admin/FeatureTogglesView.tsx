@@ -70,7 +70,7 @@ function isOn(school: School, campus: Campus | null, key: FeatureKey) {
 }
 
 export function FeatureTogglesView() {
-  const { schools, plans, toggleSchoolFeature, toggleCampusFeature } = useSuperAdmin();
+  const { schools, schoolsLoaded, plans, toggleSchoolFeature, toggleCampusFeature } = useSuperAdmin();
   const { toast } = useToast();
   const router = useRouter();
   const [selectedId, setSelectedId] = useState<string>(schools[0]?.id ?? "");
@@ -230,6 +230,18 @@ export function FeatureTogglesView() {
     plans.find((p) => p.tier === tier)?.monthlyFeePKR ?? 0;
 
   const total = FEATURE_CATALOG.length;
+  if (!schoolsLoaded)
+    return (
+      <>
+        <PageHead
+          title="Feature Toggles"
+          sub="Enable or disable Ilmchain modules per school or campus. Changes apply instantly."
+        />
+        <div className="card">
+          <div className="empty-row">Loading schools...</div>
+        </div>
+      </>
+    );
   if (!school) return null;
   const n = onCount(school);
 

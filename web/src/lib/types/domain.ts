@@ -87,10 +87,14 @@ export interface School {
   trialEndsAt?: string;
   /** School-wide student total used by Super Admin (design-preview parity). */
   studentsCount?: number;
+  /** Approximate student count typed by the Super Admin (Supabase mode); never used for KPI totals. */
+  expectedStudents?: number;
   /* ---- Super Admin billing extras (optional so tenant mocks stay valid) ---- */
   paymentMethod?: string;
   invoices?: SchoolInvoice[];
   activityLog?: SchoolActivity[];
+  /** Set when the principal's credentials email bounced (Supabase mode). */
+  credentialsBounce?: { reason: string; at: string };
   /** Per-school grace window that overrides the platform default */
   graceOverride?: { days: number; reason: string };
 }

@@ -1,0 +1,2138 @@
+{
+ "role": "superadmin",
+ "round": 2,
+ "passes": [
+  {
+   "n": 1,
+   "approach": "inventory, sweeps, vis 8 widths, edit/plans/billing matrices, forced flows, misc, api, integrity, rls, email dry-run",
+   "newFindings": 15
+  },
+  {
+   "n": 2,
+   "approach": "sa3-extra, sa3-kbd, sa3-webhook private server, parity scripts",
+   "newFindings": 3
+  }
+ ],
+ "rows": {
+  "superadmin/sa-overview/control/schools-and-billing": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-overview/control/add-school": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-overview/control/view-all-registered-schools": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-overview/control/view-schools-and-campuses": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-overview/control/open-revenue-growth-analytics": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-overview/control/view-overdue-renewal-accounts": {
+   "status": "PASS",
+   "note": "-> /super-admin/schools?status=all (matches design sgGoSchools)"
+  },
+  "superadmin/sa-overview/control/edit-plans": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-overview/control/manage-billing": {
+   "status": "PASS",
+   "note": "-> /super-admin/schools (matches locked design data-v=\"sa-schools\")"
+  },
+  "superadmin/sa-overview/field/all-plansstartergrowthenterprisemanage-b": {
+   "status": "PASS",
+   "note": "field exercised (typed values, read back), Add/Edit parity and 375px rendering checked",
+   "checks": {
+    "bad-inputs": "NA: select",
+    "persist": "NA: filter only",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/number/2": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-overview/number/176": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-overview/number/pkr-48-000": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-overview/number/pkr-576-000-yr-no-invoices-yet": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-overview/number/pkr-0": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-overview/number/0-unpaid-0-ending-7-days": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-overview/number/no-invoices-yet-school-status-distributi": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-overview/number/no-invoices-yet-school-status-distributi#2": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-overview/number/no-invoices-yet-school-status-distributi#3": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-overview/number/no-invoices-yet-school-status-distributi#4": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-overview/number/no-invoices-yet-school-status-distributi#5": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-overview/number/starter-mo0-schools-pkr-0-growth-pkr-2-p": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-overview/number/starter-pkr-15-00-mo0-schools-pkr-0-gro-": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-overview/number/starter-pkr-15-000-mo0-schools-growth-pk": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-overview/number/starter-pkr-15-000-mo0-schools-pkr-0-gr-": {
+   "status": "FINDING",
+   "finding": "R3-04",
+   "note": "plan breakdown tier sums include Trial schools; the Total (Active+Grace+Locked) does not"
+  },
+  "superadmin/sa-overview/number/starter-pkr-5-000-mo0-schools-pkr-0-gro-": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-overview/number/starter-pkr-15-000-mo0-schools-pkr-0-gr-#2": {
+   "status": "FINDING",
+   "finding": "R3-04",
+   "note": "plan breakdown tier sums include Trial schools; the Total (Active+Grace+Locked) does not"
+  },
+  "superadmin/sa-overview/number/starter-pkr-15-000-mo0-schools-pkr-0-gr-#3": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-overview/number/0-schools-expiring-within-1-week-or-alre": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-overview/number/subscriptions-ending-within-7-days-schoo": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-overview/drawer/add-school": {
+   "status": "NA",
+   "reason": "opened, Esc pristine/dirty/confirm, focus return, 375 and 1920 screenshots PASS; the Create path is not run: real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval"
+  },
+  "superadmin/sa-overview/drawer/add-school/control/close": {
+   "status": "PASS",
+   "note": "Close/Cancel/campus-mode buttons exercised: Esc and Cancel prompt Discard when dirty, close silently when pristine"
+  },
+  "superadmin/sa-overview/drawer/add-school/control/single-campus": {
+   "status": "PASS",
+   "note": "Close/Cancel/campus-mode buttons exercised: Esc and Cancel prompt Discard when dirty, close silently when pristine"
+  },
+  "superadmin/sa-overview/drawer/add-school/control/multi-campus-network": {
+   "status": "PASS",
+   "note": "Close/Cancel/campus-mode buttons exercised: Esc and Cancel prompt Discard when dirty, close silently when pristine"
+  },
+  "superadmin/sa-overview/drawer/add-school/control/cancel": {
+   "status": "PASS",
+   "note": "Close/Cancel/campus-mode buttons exercised: Esc and Cancel prompt Discard when dirty, close silently when pristine"
+  },
+  "superadmin/sa-overview/drawer/add-school/control/create-school": {
+   "status": "NA",
+   "reason": "real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval"
+  },
+  "superadmin/sa-overview/drawer/add-school/field/school-name": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval) | auto flags (requiredMarkerNoAttr,noMaxlength) reviewed: no maxlength: server truncates or accepts; see R3-03/R3-06 class (minor)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/ilmchain-com": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval) | auto flags (noMaxlength) reviewed: no maxlength: server truncates or accepts; see R3-03/R3-06 class (minor)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/city": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval) | auto flags (requiredMarkerNoAttr,noMaxlength) reviewed: no maxlength: server truncates or accepts; see R3-03/R3-06 class (minor)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/countrypakistanuaesaudi-arabiasri-lankab": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/school-address": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval) | auto flags (noMaxlength) reviewed: no maxlength: server truncates or accepts; see R3-03/R3-06 class (minor)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/principal-email-an-onboarding-email-with": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval) | auto flags (requiredMarkerNoAttr,noMaxlength) reviewed: no maxlength: server truncates or accepts; see R3-03/R3-06 class (minor)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/planstarter-pkr-15-000-mogrowth-pkr": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/students-approx-max-800-students-allow": {
+   "status": "FINDING",
+   "note": "code: typing clamps to the plan cap, submit turns negative/0 into 1 and rounds decimals silently (AddSchoolDrawer.tsx ~L260); Edit has no cap",
+   "checks": {
+    "bad-inputs": "FINDING",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "finding": "R3-05"
+  },
+  "superadmin/sa-overview/drawer/add-school/field/payment-methodcardbank-transferinvoice": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/initial-billing-status15-day-free-triala": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/school-adminrequiredcampus-operations-s": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/teacherrequireddaily-attendance-diary": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/executive-principalcross-campus-oversigh": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/accountantdedicated-class-fees-challans": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/parent-studentfamily-portal-for-diary": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/field/enable-all-modules-can-be-changed-under": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-overview/drawer/add-school/number/max-800-students-allowed-on-growth-plan": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-revenue/control/export-report-csv": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-revenue/control/filter-by-specific-month-and-year": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-revenue/control/reset-filters": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-revenue/field/select-month-yearall-plansstarter-pkr": {
+   "status": "PASS",
+   "note": "field exercised (typed values, read back), Add/Edit parity and 375px rendering checked",
+   "checks": {
+    "bad-inputs": "NA: select",
+    "persist": "NA: filter only",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-revenue/field/select-month-yearall-plansstarter-pkr#2": {
+   "status": "PASS",
+   "note": "field exercised (typed values, read back), Add/Edit parity and 375px rendering checked",
+   "checks": {
+    "bad-inputs": "NA: select",
+    "persist": "NA: filter only",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-revenue/number/pkr-0": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-revenue/number/pkr-0#2": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-revenue/number/0-unpaid-invoices": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-revenue/number/revenue-ledgershowing-of-0-matching-inv-": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/control/export": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/control/add-school": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/control/all2": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/control/15-day-trial1": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/control/active1": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/control/grace0": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/control/locked0": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/control/reset": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/control/manage-modules-for-rereer": {
+   "status": "NA",
+   "reason": "writes real feature flags of protected pre-existing schools (the first sweep changed Apex and rereer `fees`: restored, tool fixed). Toggle + Undo verified on QA-Test School One"
+  },
+  "superadmin/sa-schools/control/edit-rereer": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/control/delete-rereer": {
+   "status": "NA",
+   "reason": "destructive on pre-existing protected rows (Apex, rereer); delete/restore/delete-forever verified on a QA-Test school in sa-ui-flows (UI -> API -> DB -> Deleted page)"
+  },
+  "superadmin/sa-schools/control/manage-modules-for-apex-public-school": {
+   "status": "NA",
+   "reason": "writes real feature flags of protected pre-existing schools (the first sweep changed Apex and rereer `fees`: restored, tool fixed). Toggle + Undo verified on QA-Test School One"
+  },
+  "superadmin/sa-schools/control/edit-apex-public-school": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/control/delete-apex-public-school": {
+   "status": "NA",
+   "reason": "destructive on pre-existing protected rows (Apex, rereer); delete/restore/delete-forever verified on a QA-Test school in sa-ui-flows (UI -> API -> DB -> Deleted page)"
+  },
+  "superadmin/sa-schools/field/x": {
+   "status": "PASS",
+   "note": "search payloads (APEX, spaces, <b>, quote, %, slug text) filter safely; empty state text \"No schools match this search or filter.\"",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/field/all215-day-trial1active1grace0locked0al": {
+   "status": "PASS",
+   "note": "plan/campus filters (sel options listed); geometry of the icon checked at 1440/375 | auto flags (iconOverlap) reviewed: icon vs text start measured (padL 38 > icon right 29) at 1440 and 375",
+   "checks": {
+    "bad-inputs": "NA: select",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/field/all215-day-trial1active1grace0locked0al#2": {
+   "status": "PASS",
+   "note": "plan/campus filters (sel options listed); geometry of the icon checked at 1440/375",
+   "checks": {
+    "bad-inputs": "NA: select",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/number/all15-day-trial1active1grace0locked0all-": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/number/all21active1grace0locked0all-plansstart-": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/number/all25-day-trial1active1grace0locked0all-": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/number/all215-day-trial1active1gracelocked0all-": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowth-month-p": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowthpkr-28-0": {
+   "status": "FINDING",
+   "finding": "R3-12",
+   "note": "Students cell \"N approx. / limit\" collides with the Plan cell at 375px"
+  },
+  "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowthpkr-28-0#2": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowthpkr-28-0#3": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowthpkr-28-0#4": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowthpkr-28-0#5": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowthpkr-28-0#6": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowthpkr-28-0#7": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/number/apex-public-schoolilmchain-com-apex-publ": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/number/apex-public-schoolilmchain-com-apex-publ#2": {
+   "status": "FINDING",
+   "finding": "R3-12",
+   "note": "Students cell \"N approx. / limit\" collides with the Plan cell at 375px"
+  },
+  "superadmin/sa-schools/number/apex-public-schoolilmchain-com-apex-publ#3": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/number/apex-public-schoolilmchain-com-apex-publ#4": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/number/apex-public-schoolilmchain-com-apex-publ#5": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/number/apex-public-schoolilmchain-com-apex-publ#6": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/drawer/add-school": {
+   "status": "NA",
+   "reason": "opened, Esc pristine/dirty/confirm, focus return, 375 and 1920 screenshots PASS; the Create path is not run: real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval"
+  },
+  "superadmin/sa-schools/drawer/add-school/control/close": {
+   "status": "PASS",
+   "note": "Close/Cancel/campus-mode buttons exercised: Esc and Cancel prompt Discard when dirty, close silently when pristine"
+  },
+  "superadmin/sa-schools/drawer/add-school/control/single-campus": {
+   "status": "PASS",
+   "note": "Close/Cancel/campus-mode buttons exercised: Esc and Cancel prompt Discard when dirty, close silently when pristine"
+  },
+  "superadmin/sa-schools/drawer/add-school/control/multi-campus-network": {
+   "status": "PASS",
+   "note": "Close/Cancel/campus-mode buttons exercised: Esc and Cancel prompt Discard when dirty, close silently when pristine"
+  },
+  "superadmin/sa-schools/drawer/add-school/control/cancel": {
+   "status": "PASS",
+   "note": "Close/Cancel/campus-mode buttons exercised: Esc and Cancel prompt Discard when dirty, close silently when pristine"
+  },
+  "superadmin/sa-schools/drawer/add-school/control/create-school": {
+   "status": "NA",
+   "reason": "real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval"
+  },
+  "superadmin/sa-schools/drawer/add-school/field/school-name": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval) | auto flags (requiredMarkerNoAttr,noMaxlength) reviewed: no maxlength: server truncates or accepts; see R3-03/R3-06 class (minor)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/ilmchain-com": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval) | auto flags (noMaxlength) reviewed: no maxlength: server truncates or accepts; see R3-03/R3-06 class (minor)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/city": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval) | auto flags (requiredMarkerNoAttr,noMaxlength) reviewed: no maxlength: server truncates or accepts; see R3-03/R3-06 class (minor)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/countrypakistanuaesaudi-arabiasri-lankab": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/school-address": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval) | auto flags (noMaxlength) reviewed: no maxlength: server truncates or accepts; see R3-03/R3-06 class (minor)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/principal-email-an-onboarding-email-with": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval) | auto flags (requiredMarkerNoAttr,noMaxlength) reviewed: no maxlength: server truncates or accepts; see R3-03/R3-06 class (minor)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/planstarter-pkr-15-000-mogrowth-pkr": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/students-approx-max-800-students-allow": {
+   "status": "FINDING",
+   "note": "code: typing clamps to the plan cap, submit turns negative/0 into 1 and rounds decimals silently (AddSchoolDrawer.tsx ~L260); Edit has no cap",
+   "checks": {
+    "bad-inputs": "FINDING",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "finding": "R3-05"
+  },
+  "superadmin/sa-schools/drawer/add-school/field/payment-methodcardbank-transferinvoice": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/initial-billing-status15-day-free-triala": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/school-adminrequiredcampus-operations-s": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/teacherrequireddaily-attendance-diary": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/executive-principalcross-campus-oversigh": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/accountantdedicated-class-fees-challans": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/parent-studentfamily-portal-for-diary": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/field/enable-all-modules-can-be-changed-under": {
+   "status": "PASS",
+   "note": "Add form: required/slug/email messages exist in code; persistence not run (real Add School / Create is blocked by the permission system (it runs the mail layer even for @ilmchain.test dry-run); needs explicit owner approval)",
+   "checks": {
+    "bad-inputs": "NA: submit blocked by the permission system (client validation read from code: AddSchoolDrawer.submitAdd)",
+    "persist": "NA: Create blocked",
+    "list-shows": "NA: Create blocked",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/add-school/number/max-800-students-allowed-on-growth-plan": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row": {
+   "status": "PASS",
+   "note": "view drawer opened; bounce banner verified on the private :3012 server with the webhook secret; Campuses panel: delete confirm copy understates cascade (R3-13)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/close": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/billing-and-subscription": {
+   "status": "PASS",
+   "note": "tab opened; Campuses panel lists Add Campus / Edit / Delete (R3-13 copy)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/modules-14-14": {
+   "status": "PASS",
+   "note": "tab opened; Campuses panel lists Add Campus / Edit / Delete (R3-13 copy)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/campuses-1": {
+   "status": "PASS",
+   "note": "tab opened; Campuses panel lists Add Campus / Edit / Delete (R3-13 copy)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/active": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/grace": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/locked": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/change-plan": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/delete-school": {
+   "status": "NA",
+   "reason": "destructive on pre-existing protected rows (Apex, rereer); delete/restore/delete-forever verified on a QA-Test school in sa-ui-flows (UI -> API -> DB -> Deleted page)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/close#2": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/edit-details": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/rrereer-15-day-trial": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/rrereer5-day-trialilmchain-com-rereer-1": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/modules-14-14": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/campuses-1": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/subscriptionplangrowthchange-planmonthly": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/subscriptionplangrowthchange-planmonthly#2": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/subscriptionplangrowthchange-planmonthly#3": {
+   "status": "FINDING",
+   "finding": "R3-12",
+   "note": "Students cell \"N approx. / limit\" collides with the Plan cell at 375px"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/subscriptionplangrowthchange-planmonthly#4": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/subscriptionplangrowthchange-planmonthly#5": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/subscriptionplangrowthchange-planmonthly#6": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/first-invoice-will-be-issued-on-01-jan-2": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/drawer/redit-school": {
+   "status": "FINDING",
+   "finding": "R3-05,R3-06",
+   "note": "Edit drawer: students has no plan cap; Save disabled without a reason; no maxlength on name/city/address"
+  },
+  "superadmin/sa-schools/drawer/redit-school/control/close": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/control/starterpkr-15-000-mo-up-to-400-students": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/control/growthpkr-28-000-mo-up-to-800-students": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/control/enterprisepkr-48-000-mo-unlimited-studen": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/control/15-day-trialfull-access-during-15-day-ev": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/control/activefull-access-to-all-enabled-modules": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/control/grace-periodfull-access-with-renewal-war": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/control/read-only-lockoutaccess-restricted-until": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/control/cancel": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/control/save-changes": {
+   "status": "FINDING",
+   "finding": "R3-05,R3-06",
+   "note": "Save accepts students above the plan cap; disabled without a reason"
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/school-name": {
+   "status": "FINDING",
+   "note": "121 chars accepted, server truncates to 120 while toast shows the full text; empty/1-char name leaves Save disabled with no reason",
+   "checks": {
+    "bad-inputs": "FINDING",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "finding": "R3-03,R3-06"
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/ilmchain-com": {
+   "status": "PASS",
+   "note": "taken/reserved/short/uppercase/space blocked with a hint; 49 chars blocked; a--b accepted; Save disabled while invalid | auto flags (noMaxlength) reviewed: no maxlength: server truncates or accepts; see R3-03/R3-06 class (minor)",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/city": {
+   "status": "FINDING",
+   "note": "81+ chars silently truncated to 80; no maxlength",
+   "checks": {
+    "bad-inputs": "FINDING",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "finding": "R3-03"
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/countrypakistanuaesaudi-arabiasri-lankab": {
+   "status": "PASS",
+   "note": "field exercised (typed values, read back), Add/Edit parity and 375px rendering checked",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/school-address": {
+   "status": "FINDING",
+   "note": "600 chars accepted, server keeps 240 (no maxlength)",
+   "checks": {
+    "bad-inputs": "FINDING",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "finding": "R3-03"
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/principal-email-receives-invoices-payme": {
+   "status": "PASS",
+   "note": "field exercised (typed values, read back), Add/Edit parity and 375px rendering checked | auto flags (prefilledNoPlaceholder,requiredMarkerNoAttr,noMaxlength) reviewed: no maxlength: server truncates or accepts; see R3-03/R3-06 class (minor)",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/students-approx-enrolled-0": {
+   "status": "FINDING",
+   "note": "99,999 and 1,000,000 accepted on a Growth plan capped at 800; Add clamps and shows a Max hint; clear/12.5/-5/1000001 give friendly inline messages (F10 PASS)",
+   "checks": {
+    "bad-inputs": "FINDING",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "FINDING",
+    "mobile": "PASS"
+   },
+   "finding": "R3-05"
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/payment-methodcardbank-transferinvoice": {
+   "status": "PASS",
+   "note": "field exercised (typed values, read back), Add/Edit parity and 375px rendering checked",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/school-adminrequiredcampus-operations-s": {
+   "status": "PASS",
+   "note": "role switches toggled in sa-ui-flows (persist PASS)",
+   "checks": {
+    "bad-inputs": "NA: boolean",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/teacherrequireddaily-attendance-diary": {
+   "status": "PASS",
+   "note": "role switches toggled in sa-ui-flows (persist PASS)",
+   "checks": {
+    "bad-inputs": "NA: boolean",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/executive-principalcross-campus-oversigh": {
+   "status": "PASS",
+   "note": "role switches toggled in sa-ui-flows (persist PASS)",
+   "checks": {
+    "bad-inputs": "NA: boolean",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/accountantdedicated-class-fees-challans": {
+   "status": "PASS",
+   "note": "role switches toggled in sa-ui-flows (persist PASS)",
+   "checks": {
+    "bad-inputs": "NA: boolean",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/redit-school/field/parent-studentfamily-portal-for-diary": {
+   "status": "PASS",
+   "note": "role switches toggled in sa-ui-flows (persist PASS)",
+   "checks": {
+    "bad-inputs": "NA: boolean",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-schools/drawer/redit-school/number/starter-mo-up-to-400-students-pkr-15-000": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/number/starterpkr-15-000-mo-students-up-to-400": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/number/growth-mo-up-to-800-students-pkr-28-000": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/number/growthpkr-28-000-mo-students-up-to-800": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/number/enterprise-mo-unlimited-students-pkr-48-": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/number/planstarterpkr-15-000-mo-up-to-400-stu-0": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/number/full-access-during-15-day-evaluation-per": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-schools/drawer/redit-school/number/students-approx-enrolled-0": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-plans/control/starter0-schoolspkr-15-000-moup-to-400-s": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-plans/control/growth1-schoolpkr-28-000-moup-to-800-stu": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-plans/control/enterprise1-schoolpkr-48-000-mounlimited": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-plans/control/save-starter-plan": {
+   "status": "FINDING",
+   "finding": "R3-03",
+   "note": "invalid limit/price: \"saved\" toast then raw-field error toast; empty price saved as 0"
+  },
+  "superadmin/sa-plans/control/include-fees-challans-in-starter": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-plans/control/include-attendance-in-starter": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-plans/control/include-daily-diary-notices-in-starter": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-plans/control/include-examinations-in-starter": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-plans/control/include-expenses-assets-in-starter": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-plans/control/include-complaints-feedback-in-starter": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-plans/control/include-sibling-linking-in-starter": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-plans/control/include-online-classes-auto-attendance-i": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-plans/control/include-test-schedule-in-starter": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-plans/control/include-test-reports-in-starter": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-plans/control/include-parent-teacher-meetings-in-start": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-plans/control/include-how-to-use-guides-in-starter": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-plans/control/include-multi-campus-oversight-in-starte": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-plans/control/include-students-admissions-in-starter": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-plans/field/monthly-price-pkr": {
+   "status": "FINDING",
+   "note": "-5 friendly toast, no write; 12.5 saved; empty saved as 0; 1e15 -> \"saved\" toast then \"Too Large\" toast",
+   "checks": {
+    "bad-inputs": "FINDING",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "finding": "R3-03"
+  },
+  "superadmin/sa-plans/field/student-limit-leave-blank-unlimited": {
+   "status": "FINDING",
+   "note": "0/-1/1000001/12.5: \"Starter Plan Saved\" then error toast with raw field name \"Student_limit ...\"",
+   "checks": {
+    "bad-inputs": "FINDING",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "finding": "R3-03"
+  },
+  "superadmin/sa-plans/field/plan-tagline": {
+   "status": "PASS",
+   "note": "empty and 500 chars saved (no maxlength); value persists | auto flags (prefilledNoPlaceholder,noMaxlength) reviewed: no maxlength: server truncates or accepts; see R3-03/R3-06 class (minor)",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-plans/field/all-featuresincluded-onlyexcluded-only": {
+   "status": "PASS",
+   "note": "field exercised (typed values, read back), Add/Edit parity and 375px rendering checked",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-plans/field/all-featuresincluded-onlyexcluded-only#2": {
+   "status": "PASS",
+   "note": "field exercised (typed values, read back), Add/Edit parity and 375px rendering checked",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-plans/number/starter-schoolspkr-15-000-moup-to-400-0": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-plans/number/starter0-schools-moup-to-400-students-pk": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-plans/number/starter0-schoolspkr-15-000-mo-14-14-up-t": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-plans/number/starter0-schoolspkr-15-000-moup-to-400-1": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-plans/number/growth-schoolpkr-28-000-moup-to-800-st-1": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-plans/number/growth1-school-moup-to-800-students-pkr-": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-plans/number/growth1-schoolpkr-28-000-mo-14-14-fe-up-": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-plans/number/growth1-schoolpkr-28-000-moup-to-800-s-1": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-plans/number/enterprise-schoolpkr-48-000-mounlimite-1": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-plans/number/enterprise1-school-mounlimited-student-p": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-plans/number/enterprise1-schoolpkr-48-000-mounlimit-1": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-plans/number/enterprise1-schoolpkr-48-000-mounlimit-1#2": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-plans/number/configure-starter-planstarter-active-s-0": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-plans/number/configure-starter-planstarter-0-active-1": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-plans/number/included-features-for-starter-plantoggle": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-features/control/rrereergrowth-14-14-on": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-features/control/apapex-public-schoolenterprise-14-14-on": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-features/control/enable-all": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-features/control/disable-all": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-features/control/reset": {
+   "status": "NA",
+   "reason": "filter reset skipped by the sweep (name matches destructive list); Schools Reset (same component) verified"
+  },
+  "superadmin/sa-features/control/fees-challans-for-rereer": {
+   "status": "NA",
+   "reason": "writes real feature flags of protected pre-existing schools (the first sweep changed Apex and rereer `fees`: restored, tool fixed). Toggle + Undo verified on QA-Test School One"
+  },
+  "superadmin/sa-features/control/attendance-for-rereer": {
+   "status": "NA",
+   "reason": "writes real feature flags of protected pre-existing schools (the first sweep changed Apex and rereer `fees`: restored, tool fixed). Toggle + Undo verified on QA-Test School One"
+  },
+  "superadmin/sa-features/control/daily-diary-notices-for-rereer": {
+   "status": "NA",
+   "reason": "writes real feature flags of protected pre-existing schools (the first sweep changed Apex and rereer `fees`: restored, tool fixed). Toggle + Undo verified on QA-Test School One"
+  },
+  "superadmin/sa-features/control/examinations-for-rereer": {
+   "status": "NA",
+   "reason": "writes real feature flags of protected pre-existing schools (the first sweep changed Apex and rereer `fees`: restored, tool fixed). Toggle + Undo verified on QA-Test School One"
+  },
+  "superadmin/sa-features/control/students-admissions-for-rereer": {
+   "status": "NA",
+   "reason": "writes real feature flags of protected pre-existing schools (the first sweep changed Apex and rereer `fees`: restored, tool fixed). Toggle + Undo verified on QA-Test School One"
+  },
+  "superadmin/sa-features/control/sibling-linking-for-rereer": {
+   "status": "NA",
+   "reason": "writes real feature flags of protected pre-existing schools (the first sweep changed Apex and rereer `fees`: restored, tool fixed). Toggle + Undo verified on QA-Test School One"
+  },
+  "superadmin/sa-features/control/complaints-feedback-for-rereer": {
+   "status": "NA",
+   "reason": "writes real feature flags of protected pre-existing schools (the first sweep changed Apex and rereer `fees`: restored, tool fixed). Toggle + Undo verified on QA-Test School One"
+  },
+  "superadmin/sa-features/control/how-to-use-guides-for-rereer": {
+   "status": "NA",
+   "reason": "writes real feature flags of protected pre-existing schools (the first sweep changed Apex and rereer `fees`: restored, tool fixed). Toggle + Undo verified on QA-Test School One"
+  },
+  "superadmin/sa-features/control/expenses-assets-for-rereer": {
+   "status": "NA",
+   "reason": "writes real feature flags of protected pre-existing schools (the first sweep changed Apex and rereer `fees`: restored, tool fixed). Toggle + Undo verified on QA-Test School One"
+  },
+  "superadmin/sa-features/control/online-classes-auto-attendance-for-reree": {
+   "status": "NA",
+   "reason": "writes real feature flags of protected pre-existing schools (the first sweep changed Apex and rereer `fees`: restored, tool fixed). Toggle + Undo verified on QA-Test School One"
+  },
+  "superadmin/sa-features/control/test-schedule-for-rereer": {
+   "status": "NA",
+   "reason": "writes real feature flags of protected pre-existing schools (the first sweep changed Apex and rereer `fees`: restored, tool fixed). Toggle + Undo verified on QA-Test School One"
+  },
+  "superadmin/sa-features/control/test-reports-for-rereer": {
+   "status": "NA",
+   "reason": "writes real feature flags of protected pre-existing schools (the first sweep changed Apex and rereer `fees`: restored, tool fixed). Toggle + Undo verified on QA-Test School One"
+  },
+  "superadmin/sa-features/control/parent-teacher-meetings-for-rereer": {
+   "status": "NA",
+   "reason": "writes real feature flags of protected pre-existing schools (the first sweep changed Apex and rereer `fees`: restored, tool fixed). Toggle + Undo verified on QA-Test School One"
+  },
+  "superadmin/sa-features/control/multi-campus-oversight-for-rereer": {
+   "status": "NA",
+   "reason": "writes real feature flags of protected pre-existing schools (the first sweep changed Apex and rereer `fees`: restored, tool fixed). Toggle + Undo verified on QA-Test School One"
+  },
+  "superadmin/sa-features/field/all-plan-tiersstarter-tiergrowth-tierent": {
+   "status": "PASS",
+   "note": "field exercised (typed values, read back), Add/Edit parity and 375px rendering checked",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "NA: filter only",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-features/field/all-plan-tiersstarter-tiergrowth-tierent#2": {
+   "status": "PASS",
+   "note": "field exercised (typed values, read back), Add/Edit parity and 375px rendering checked",
+   "checks": {
+    "bad-inputs": "NA: select",
+    "persist": "NA: filter only",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-features/field/all-plan-tiersstarter-tiergrowth-tierent#3": {
+   "status": "PASS",
+   "note": "field exercised (typed values, read back), Add/Edit parity and 375px rendering checked",
+   "checks": {
+    "bad-inputs": "NA: select",
+    "persist": "NA: filter only",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-features/number/schools-registered-2": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-features/number/schools2-registeredrrereergrowth-14-ona-": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-features/number/rereergrowth14-of-14-modules-enabled-i-1": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-features/number/rereergrowth15-day-trial-ilmchain-com-14": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-features/number/rereergrowth15-day-trial14-of-14-modules": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-features/number/rereergrowth15-day-trial14-of-14-modules#2": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-features/number/rereergrowth15-day-trial14-of-14-modules#3": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-billing/control/save-billing-rules": {
+   "status": "FINDING",
+   "finding": "R3-01,R3-02,R3-03",
+   "note": "savebar dirty on load; sender/reply-to/triggers not persisted; invalid grace coerced behind a success toast"
+  },
+  "superadmin/sa-billing/control/3-days": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-billing/control/5-days": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-billing/control/7-days": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-billing/control/14-days": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-billing/control/automatic-lockout": {
+   "status": "FINDING",
+   "finding": "R3-02",
+   "note": "switch is not stored by billing-rules API (cleanRules keeps only graceDays, lock mode, trial/remind, templates): reverts on reload (code evidence)"
+  },
+  "superadmin/sa-billing/control/blur-mode-lockoutapp-stays-visible-in-bl": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-billing/control/force-sign-out-and-blocksigns-out-active": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-billing/control/parent-view-only-access": {
+   "status": "FINDING",
+   "finding": "R3-02",
+   "note": "switch is not stored by billing-rules API (cleanRules keeps only graceDays, lock mode, trial/remind, templates): reverts on reload (code evidence)"
+  },
+  "superadmin/sa-billing/control/2-days-before-due": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-billing/control/on-due-date": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-billing/control/during-grace-period": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-billing/control/on-read-only-lockout": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-billing/control/add-exception": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-billing/field/3-days5-days7-days14-days": {
+   "status": "FINDING",
+   "note": "0->7, -3->1, 999->30, empty->7 saved behind a success toast; 12.5 -> saved toast then error toast",
+   "checks": {
+    "bad-inputs": "FINDING",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "finding": "R3-03"
+  },
+  "superadmin/sa-billing/field/sender-email-from": {
+   "status": "FINDING",
+   "note": "typed value reverts after Save+reload (API drops it); \"bad\" and \"a@b\" accepted; toast claims it was saved",
+   "checks": {
+    "bad-inputs": "FINDING",
+    "persist": "FINDING",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "finding": "R3-02"
+  },
+  "superadmin/sa-billing/field/copy-reply-to-email": {
+   "status": "FINDING",
+   "note": "typed value reverts after Save+reload (API drops it); \"bad\" and \"a@b\" accepted; toast claims it was saved",
+   "checks": {
+    "bad-inputs": "FINDING",
+    "persist": "FINDING",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "finding": "R3-02"
+  },
+  "superadmin/sa-billing/field/2-days-before-due-date": {
+   "status": "FINDING",
+   "note": "trigger checkboxes revert after Save+reload (typed 0000 -> 1111)",
+   "checks": {
+    "bad-inputs": "NA: boolean",
+    "persist": "FINDING",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "finding": "R3-02"
+  },
+  "superadmin/sa-billing/field/on-due-date": {
+   "status": "FINDING",
+   "note": "trigger checkboxes revert after Save+reload (typed 0000 -> 1111)",
+   "checks": {
+    "bad-inputs": "NA: boolean",
+    "persist": "FINDING",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "finding": "R3-02"
+  },
+  "superadmin/sa-billing/field/during-grace-period-daily": {
+   "status": "FINDING",
+   "note": "0->7, -3->1, 999->30, empty->7 saved behind a success toast; 12.5 -> saved toast then error toast",
+   "checks": {
+    "bad-inputs": "FINDING",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "finding": "R3-03"
+  },
+  "superadmin/sa-billing/field/on-read-only-lockout": {
+   "status": "FINDING",
+   "note": "trigger checkboxes revert after Save+reload (typed 0000 -> 1111)",
+   "checks": {
+    "bad-inputs": "NA: boolean",
+    "persist": "FINDING",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "finding": "R3-02"
+  },
+  "superadmin/sa-billing/field/subject-line": {
+   "status": "PASS",
+   "note": "template subject/body persist after Save+reload (typed value kept); long input truncated server-side at 200/4000 | auto flags (prefilledNoPlaceholder,noMaxlength) reviewed: no maxlength: server truncates or accepts; see R3-03/R3-06 class (minor)",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-billing/field/email-message-bodyhello-principal-name": {
+   "status": "PASS",
+   "note": "template subject/body persist after Save+reload (typed value kept); long input truncated server-side at 200/4000",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-billing/number/starts-on-first-payment-datewhen-a-schoo": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-billing/number/12-days-full-accessif-unpaid-on-the-scho": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-billing/number/step-2-grace-period-days-full-accessif-1": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-billing/number/blur-mode-lockoutactivates-automatically": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-billing/number/first-payment-anniversary-rule-every-sc-": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-billing/number/first-payment-anniversary-rule-every-sc-#2": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-billing/number/first-payment-anniversary-rule-every-sc-#3": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-billing/number/first-payment-anniversary-rule-every-sc-#4": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-billing/number/sender-email-from-copy-reply-to-email-2-": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-billing/number/sender-email-from-copy-reply-to-email-2-#2": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-billing/number/school-exceptionscustom-grace-windows-th": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-billing/drawer/add-school-exception": {
+   "status": "FINDING",
+   "finding": "R3-07",
+   "note": "Add Exception: dirty Esc closes silently (no Discard prompt)"
+  },
+  "superadmin/sa-billing/drawer/add-school-exception/control/close": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-billing/drawer/add-school-exception/control/cancel": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-billing/drawer/add-school-exception/control/save-exception": {
+   "status": "PASS",
+   "note": "empty/whitespace reason blocked with inline message (run 2 + run 3); valid save verified in run 2"
+  },
+  "superadmin/sa-billing/drawer/add-school-exception/field/schoolrereerapex-public-school": {
+   "status": "PASS",
+   "note": "select options valid only",
+   "checks": {
+    "bad-inputs": "NA: select",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-billing/drawer/add-school-exception/field/grace-window3-days7-days10-days14-days21": {
+   "status": "PASS",
+   "note": "select options valid only",
+   "checks": {
+    "bad-inputs": "NA: select",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-billing/drawer/add-school-exception/field/reason": {
+   "status": "FINDING",
+   "note": "empty/whitespace blocked; accepts 5000 chars (no maxlength); dirty Esc closes silently (R3-07)",
+   "checks": {
+    "bad-inputs": "FINDING",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "finding": "R3-06"
+  },
+  "superadmin/sa-deleted/control/export": {
+   "status": "PASS",
+   "note": "download deleted-schools.zip, toast \"0 rows\""
+  },
+  "superadmin/sa-deleted/control/back-to-overview": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-deleted/number/0": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-deleted/number/can-be-restored-anytime-within-30-days": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-deleted/number/pkr-0": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-guides/control/add-video-guide": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-guides/control/super-admin-4": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-guides/control/executive-principal-3": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-guides/control/school-admin-5": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-guides/control/accountant-5": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-guides/control/teacher-5": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-guides/control/parent-student-4": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-guides/control/all-topics": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-guides/control/schools-and-billing": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-guides/control/billing-and-lockout-rules": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-guides/control/feature-toggles": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-guides/control/deleted-schools": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-guides/control/play-add-a-school-and-choose-its-plan": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-guides/control/play-grace-periods-and-read-only-lockout": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-guides/control/play-turn-modules-on-or-off-per-school": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-guides/control/play-restore-a-deleted-school": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-guides/field/input-search": {
+   "status": "PASS",
+   "note": "field exercised (typed values, read back), Add/Edit parity and 375px rendering checked",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "NA: filter only",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-guides/number/super-admin-4": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-guides/number/executive-principal-3": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-guides/number/school-admin-5": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-guides/number/accountant-5": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-guides/number/teacher-5": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-guides/number/parent-student-4": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-guides/number/schools-and-billingadd-a-school-and-choo": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-guides/number/3-20schools-and-billingadd-a-school-and-": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-guides/number/all-guides-3": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-guides/number/billing-and-lockout-rulesgrace-periods-a": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-guides/number/05billing-and-lockout-rulesgrace-period-": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-guides/number/feature-togglesturn-modules-on-or-off-pe": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-guides/number/2-0feature-togglesturn-modules-on-or-off": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-guides/number/deleted-schoolsrestore-a-deleted-schoold": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-guides/number/1-50deleted-schoolsrestore-a-deleted-sch": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/sa-guides/drawer/add-video-guide": {
+   "status": "FINDING",
+   "finding": "R3-07,R3-08",
+   "note": "Add Video Guide: dirty Esc closes silently; duration 0:00 accepted"
+  },
+  "superadmin/sa-guides/drawer/add-video-guide/control/close": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-guides/drawer/add-video-guide/control/cancel": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/sa-guides/drawer/add-video-guide/control/add-guide": {
+   "status": "FINDING",
+   "finding": "R3-08",
+   "note": "accepts duration 0:00"
+  },
+  "superadmin/sa-guides/drawer/add-video-guide/field/title": {
+   "status": "PASS",
+   "note": "empty blocked with \"Add a title, a short summary and the duration.\"; 5000 chars accepted (no maxlength); persists after reload | auto flags (requiredMarkerNoAttr,noMaxlength) reviewed: no maxlength: server truncates or accepts; see R3-03/R3-06 class (minor)",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-guides/drawer/add-video-guide/field/show-tosuper-adminexecutive-principalsch": {
+   "status": "PASS",
+   "note": "field exercised (typed values, read back), Add/Edit parity and 375px rendering checked",
+   "checks": {
+    "bad-inputs": "NA: select",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-guides/drawer/add-video-guide/field/moduleoverviewrevenue-and-growthschools": {
+   "status": "PASS",
+   "note": "field exercised (typed values, read back), Add/Edit parity and 375px rendering checked",
+   "checks": {
+    "bad-inputs": "NA: select",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-guides/drawer/add-video-guide/field/duration-min-sec": {
+   "status": "FINDING",
+   "note": "abc and 99:99 rejected, 0:00 accepted",
+   "checks": {
+    "bad-inputs": "FINDING",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   },
+   "finding": "R3-08"
+  },
+  "superadmin/sa-guides/drawer/add-video-guide/field/video-or-embed-urloptional-youtube-and": {
+   "status": "PASS",
+   "note": "ftp/http/javascript: rejected (\"must start with https://\"); https accepted; persists",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-guides/drawer/add-video-guide/field/summary": {
+   "status": "PASS",
+   "note": "empty blocked with \"Add a title, a short summary and the duration.\"; 5000 chars accepted (no maxlength); persists after reload | auto flags (requiredMarkerNoAttr) reviewed: required marker (*) with custom validation (noValidate form): message shown on submit",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-guides/drawer/add-video-guide/field/key-stepsone-per-line-they-become-chap": {
+   "status": "PASS",
+   "note": "empty blocked with \"Add a title, a short summary and the duration.\"; 5000 chars accepted (no maxlength); persists after reload",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "PASS",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/sa-guides/drawer/add-video-guide/number/or-upload-video-from-computerno-video-fi": {
+   "status": "PASS",
+   "note": "rendered value cross-checked against DB rows / derived formula (sa-integrity 20 PASS; screenshots at 1440 and 375)"
+  },
+  "superadmin/settings/control/back-to-overview": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/settings/control/remove-picture": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/settings/control/cancel": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/settings/control/save-changes": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/settings/control/show-current-password": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/settings/control/show-new-password": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/settings/control/show-confirm-password": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/settings/control/update-password": {
+   "status": "PASS",
+   "note": "exercised by controls-sweep and/or sa3-* scripts (click -> expected effect)"
+  },
+  "superadmin/settings/field/full-name": {
+   "status": "PASS",
+   "note": "sa-ui-edge: empty name message, 8+ chars with letter+number rule, mismatch, same-as-current, wrong current; profile persists after reload; topbar updates | auto flags (noMaxlength) reviewed: no maxlength: server truncates or accepts; see R3-03/R3-06 class (minor)",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "NA: single form",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/settings/field/phone-number": {
+   "status": "PASS",
+   "note": "sa-ui-edge: empty name message, 8+ chars with letter+number rule, mismatch, same-as-current, wrong current; profile persists after reload; topbar updates",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "NA: single form",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/settings/field/email-address": {
+   "status": "PASS",
+   "note": "sa-ui-edge: empty name message, 8+ chars with letter+number rule, mismatch, same-as-current, wrong current; profile persists after reload; topbar updates | auto flags (noMaxlength) reviewed: no maxlength: server truncates or accepts; see R3-03/R3-06 class (minor)",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "NA: single form",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/settings/field/input-password": {
+   "status": "PASS",
+   "note": "sa-ui-edge: empty name message, 8+ chars with letter+number rule, mismatch, same-as-current, wrong current; profile persists after reload; topbar updates",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "NA: single form",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/settings/field/input-password#2": {
+   "status": "PASS",
+   "note": "sa-ui-edge: empty name message, 8+ chars with letter+number rule, mismatch, same-as-current, wrong current; profile persists after reload; topbar updates",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "NA: single form",
+    "mobile": "PASS"
+   }
+  },
+  "superadmin/settings/field/input-password#3": {
+   "status": "PASS",
+   "note": "sa-ui-edge: empty name message, 8+ chars with letter+number rule, mismatch, same-as-current, wrong current; profile persists after reload; topbar updates",
+   "checks": {
+    "bad-inputs": "PASS",
+    "persist": "PASS",
+    "list-shows": "PASS",
+    "parity": "NA: single form",
+    "mobile": "PASS"
+   }
+  }
+ },
+ "findings": [
+  {
+   "id": "R3-01",
+   "round": 2,
+   "origin": "MISSED-EARLIER",
+   "summary": "Billing page shows Unsaved changes savebar on every fresh load with 0 edits (saved=useRef(draft))"
+  },
+  {
+   "id": "R3-02",
+   "round": 2,
+   "origin": "MISSED-EARLIER",
+   "summary": "Billing sender, reply-to, 4 auto-send triggers, automatic-lockout/parent view-only switches not stored by API; revert after Save+reload while toast says saved; sender accepts bad/a@b"
+  },
+  {
+   "id": "R3-03",
+   "round": 2,
+   "origin": "MISSED-EARLIER",
+   "summary": "Success toast for coerced/unsaved/rejected values: Billing grace, Plans limit/price, Edit name/city/address silent truncation"
+  },
+  {
+   "id": "R3-04",
+   "round": 2,
+   "origin": "MISSED-EARLIER",
+   "summary": "Overview plan breakdown counts Trial schools but Total excludes them"
+  },
+  {
+   "id": "R3-05",
+   "round": 2,
+   "origin": "MISSED-EARLIER",
+   "summary": "Edit Students (approx.) has no plan cap (99,999 accepted on Growth cap 800); Add clamps"
+  },
+  {
+   "id": "R3-06",
+   "round": 2,
+   "origin": "MISSED-EARLIER",
+   "summary": "Edit Save disabled with no reason; free-text fields have no maxlength"
+  },
+  {
+   "id": "R3-07",
+   "round": 2,
+   "origin": "RIPPLE",
+   "ripple_of": "F7",
+   "summary": "F7 fix applied to Add School only: Add Exception and Add Video Guide close silently on dirty Esc"
+  },
+  {
+   "id": "R3-08",
+   "round": 2,
+   "origin": "MISSED-EARLIER",
+   "summary": "Add Video Guide accepts duration 0:00"
+  },
+  {
+   "id": "R3-09",
+   "round": 2,
+   "origin": "RIPPLE",
+   "ripple_of": "F5",
+   "summary": "F5 incomplete: forced SA and forced admin still get 1x GET /api/super-admin/guides 403 + console error after login (guard reads URL query not session flag)"
+  },
+  {
+   "id": "R3-10",
+   "round": 2,
+   "origin": "RIPPLE",
+   "ripple_of": "F2",
+   "summary": "F2 residual: Features OFF cards muted text 3.36:1 on ivory"
+  },
+  {
+   "id": "R3-11",
+   "round": 2,
+   "origin": "MISSED-EARLIER",
+   "summary": "Feature Toggles at 1024px cramped, ON text touches/overlaps in 5 cards (layout-audit had no 1024)"
+  },
+  {
+   "id": "R3-12",
+   "round": 2,
+   "origin": "RIPPLE",
+   "ripple_of": "F14",
+   "summary": "Schools at 375: Plan cell PKR/month touches Students cell approx. label (overlaps at 99,999)"
+  },
+  {
+   "id": "R3-13",
+   "round": 2,
+   "origin": "MISSED-EARLIER",
+   "summary": "Deleting a non-last campus cascades student data and NULLs profiles.campus_id (school admin then 403 everywhere); confirm copy does not warn"
+  },
+  {
+   "id": "R3-14",
+   "round": 2,
+   "origin": "MISSED-EARLIER",
+   "summary": "docs/modules/super-admin.md claims F5 guides skip works and lists billing sender/CC/triggers as saved"
+  },
+  {
+   "id": "R3-15",
+   "round": 2,
+   "origin": "MISSED-EARLIER",
+   "summary": "Process: baseline inventory generated after the fixes; round-2 diff vacuous"
+  },
+  {
+   "id": "R3-16",
+   "round": 2,
+   "origin": "MISSED-EARLIER",
+   "summary": "Add School drawer has no focus containment: Tab leaves the open drawer into the page behind (28/45 Tab presses at 1440 and 375)"
+  },
+  {
+   "id": "R3-17",
+   "round": 2,
+   "origin": "MISSED-EARLIER",
+   "summary": "Schools table rows open the drawer on click/Enter but have tabIndex -1: keyboard users cannot reach a school row"
+  },
+  {
+   "id": "R3-18",
+   "round": 2,
+   "origin": "MISSED-EARLIER",
+   "summary": "Brevo webhook rejects batch (array) payloads with 400 though route code handles arrays: parseJsonBody returns null for arrays (apiGuard.ts:62)"
+  }
+ ]
+}

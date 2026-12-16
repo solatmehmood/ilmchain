@@ -17,6 +17,7 @@ Update this file whenever a skill is added, renamed or removed.
 
 | `docs/qa-specs/<role>/*.json` + `web/scripts/qa-knowledge/snapshot.cjs` | Per-page UI baselines (every button/link/input: label, class, icon, attrs, computed style) and the diff tool. Re-baseline with `UPDATE=1` only after approved UI changes |
 | `.claude/skills/_shared/visual-and-truth-checks.md` | Mandatory visual, success-message, new-tenant and after-fix checks used by both QA skills |
+| `.claude/skills/_shared/qa-depth-checklist.md` | Mandatory depth procedure for both QA skills and `senior-qa`: control enumeration, role×route matrix, direct API tests, security/IDOR, edge inputs, cross-role flows, telemetry, layout, a11y |
 | `web/scripts/qa-knowledge/layout-audit.cjs` | Finds clipped tables/labels, zigzag columns, icon/text overlap, crowded chart labels at six widths |
 
 ## Reference skill docs (`skills/*.md`, read manually)
@@ -34,5 +35,23 @@ Update this file whenever a skill is added, renamed or removed.
 
 | Agent | Purpose |
 |---|---|
-| `senior-developer` | Ports locked designs into `web/`, fixes QA GAPs |
-| `senior-qa` | Verifies ports against locked design, read-only |
+| `senior-developer` | Modes ANALYZE / IMPLEMENT / FIX: asks questions before coding, builds only the approved plan, fixes QA triage reports; never commits or deploys |
+| `senior-qa` | Modes ANALYZE / TRIAGE / TEST-VERIFY: full QA (controls, flows, API, security, layout), reproduces bugs, root cause + impact map, writes `docs/qa-cases/`; read-only on app source |
+| `senior-deployer` | Pre-deploy gates + staging deploy + smoke test; never production, never destructive DB commands |
+
+## QA scripts and generated docs (2026-12-15)
+| Path | Purpose |
+|---|---|
+| `web/scripts/qa-knowledge/controls-sweep.cjs` | Enumerates and exercises every control, drawer and form per page; prints enumerated/exercised/skipped counts |
+| `docs/qa-cases/_lessons.md` | QA learning loop: misses, false alarms, generalised rules, per-run metrics. `senior-qa` reads it first, appends last |
+| `web/scripts/qa-knowledge/ux-checks.cjs` | Operator-experience scan (duplicates, contrast, opacity, card alignment, floating buttons, Add/Edit parity, prefilled defaults, bell read state, ENUM-ZERO); `SELFTEST=1` seeded faults |
+| `web/scripts/qa-knowledge/email-check.cjs` | Read-only email delivery check: joins local `notification_logs` with Brevo delivery events; flags bounces, missing events, failed/queued, expected emails not sent |
+| `web/scripts/qa-knowledge/_guard.cjs` | Refuses to run QA scripts against production or an un-approved Supabase |
+| `web/scripts/qa-knowledge/dependency-map.cjs` | Generates `docs/DEPENDENCY_MAP.md`; `--query <file>` prints impact of one file |
+| `docs/qa-cases/` | Reusable test cases per role/module, written and re-run by senior-qa |
+
+## Tool-neutral entry
+`AGENTS.md` (repo root) is the entry for any LLM/tool: reading order, role files, safety rules, npm commands (`qa:sweep`, `qa:api`, `qa:email`, `qa:layout`, `qa:map`) and the report contract. Keep it in sync when agents, scripts or rules change.
+- `web/scripts/qa-knowledge/element-inventory.cjs` (`npm run qa:inventory`): deterministic row inventory per role (controls, fields, numbers, drawers). `qa-gate.cjs` (`npm run qa:gate`): refuses COMPLETE until all rows filled, 5 field checks present, 3 passes with last two clean; flags MISSED-EARLIER in round 2+.
+- `web/scripts/qa-knowledge/qa-fuzz.cjs` (`npm run qa:fuzz`, targets in `fuzz-targets/<role>.json`) and `qa-auto.cjs` (`npm run qa:auto`): scripted bad-input fuzzer and one-command parallel QA pass.
+- `web/scripts/qa-knowledge/qa-db.cjs` (`npm run qa:db`: snapshot/restore/verify local DB, public+auth, tested) and `qa-run.cjs` (`npm run qa:run`: snapshot, prod build + private server, qa:auto, restore).

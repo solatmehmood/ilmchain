@@ -6,6 +6,12 @@
     "dev": "NODE_ENV=development next dev --port 3010",
     "dev:local": "set -a; . ./.env.localdb.local; set +a; NODE_ENV=development NEXT_DIST_DIR=.next-test NEXT_PUBLIC_BACKEND=supabase NEXT_PUBLIC_APP_URL=http://localhost:3011 next dev --port 3011",
     "db:start": "cd .. && npx --yes supabase@latest start -x studio,logflare,vector,imgproxy,edge-runtime,realtime,supavisor,postgres-meta",
+    "qa:sweep": "node scripts/qa-knowledge/controls-sweep.cjs",
+    "qa:api": "node scripts/qa-knowledge/api-matrix.cjs",
+    "qa:ux": "node scripts/qa-knowledge/ux-checks.cjs",
+    "qa:email": "node scripts/qa-knowledge/email-check.cjs",
+    "qa:layout": "node scripts/qa-knowledge/layout-audit.cjs",
+    "qa:map": "node scripts/qa-knowledge/dependency-map.cjs",
     "db:stop": "cd .. && npx --yes supabase@latest stop",
     "deploy:staging": "url=$(npx --yes vercel@latest deploy --yes | grep -oE 'https://ilmchain-[a-z0-9]+-ilm-chain[.]vercel[.]app' | head -1) && npx --yes vercel@latest alias set $url ilmchain-staging.vercel.app",
     "deploy:prod": "npx --yes vercel@latest deploy --prod --yes",
@@ -14,7 +20,13 @@
     "lint": "next lint",
     "lint:tokens": "node scripts/check-tokens.mjs",
     "verify": "npm run typecheck && npm run lint:tokens",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "qa:inventory": "node scripts/qa-knowledge/element-inventory.cjs",
+    "qa:gate": "node scripts/qa-knowledge/qa-gate.cjs",
+    "qa:fuzz": "node scripts/qa-knowledge/qa-fuzz.cjs",
+    "qa:auto": "node scripts/qa-knowledge/qa-auto.cjs",
+    "qa:run": "node scripts/qa-knowledge/qa-run.cjs",
+    "qa:db": "node scripts/qa-knowledge/qa-db.cjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

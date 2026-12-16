@@ -1,14 +1,24 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import type { FeatureKey } from "@/lib/types/domain";
 
 /** Server-only: school settings that have no column in `schools`, kept in platform_settings (`school_extra:<uuid>`). */
 export interface SchoolExtra {
   paymentMethod?: string;
   address?: string;
+  expectedStudents?: number;
   graceOverride?: { days: number; reason: string } | null;
 }
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const RESERVED_SLUGS = new Set(["admin", "www", "app", "api", "mail", "help", "status", "login"]);
+
+/** Known module keys; the Record type keeps this list in step with FeatureKey. */
+const FEATURE_KEY_MAP: Record<FeatureKey, true> = {
+  campuses: true, students: true, siblings: true, attendance: true, online: true, diary: true, testsched: true,
+  testreports: true, exams: true, fees: true, expenses: true, ptm: true, complaints: true, guides: true,
+};
+export const FEATURE_KEYS = new Set<string>(Object.keys(FEATURE_KEY_MAP));
+export const ROLE_KEYS = new Set(["group", "admin", "accountant", "teacher", "parent"]);
 
 const key = (id: string) => `school_extra:${id}`;
 

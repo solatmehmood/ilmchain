@@ -1,0 +1,914 @@
+{
+ "role": "superadmin",
+ "generatedAt": "2026-12-16T10:19:51.913Z",
+ "cases": 64,
+ "findings": [],
+ "all": [
+  {
+   "target": "billing",
+   "field": "sg-grace-custom",
+   "label": "3 Days5 Days7 Days14 Days",
+   "type": "number",
+   "case": "empty",
+   "typed": "",
+   "verdicts": [],
+   "inline": "Grace period must be a whole number of days from 1 to 30.",
+   "writes": "",
+   "toasts": [],
+   "after": "12"
+  },
+  {
+   "target": "billing",
+   "field": "sg-grace-custom",
+   "label": "3 Days5 Days7 Days14 Days",
+   "type": "number",
+   "case": "zero",
+   "typed": "0",
+   "verdicts": [],
+   "inline": "Grace period must be a whole number of days from 1 to 30.",
+   "writes": "",
+   "toasts": [],
+   "after": "12"
+  },
+  {
+   "target": "billing",
+   "field": "sg-grace-custom",
+   "label": "3 Days5 Days7 Days14 Days",
+   "type": "number",
+   "case": "negative",
+   "typed": "-3",
+   "verdicts": [],
+   "inline": "Grace period must be a whole number of days from 1 to 30.",
+   "writes": "",
+   "toasts": [],
+   "after": "12"
+  },
+  {
+   "target": "billing",
+   "field": "sg-grace-custom",
+   "label": "3 Days5 Days7 Days14 Days",
+   "type": "number",
+   "case": "decimal",
+   "typed": "12.5",
+   "verdicts": [],
+   "inline": "Grace period must be a whole number of days from 1 to 30.",
+   "writes": "",
+   "toasts": [],
+   "after": "12"
+  },
+  {
+   "target": "billing",
+   "field": "sg-grace-custom",
+   "label": "3 Days5 Days7 Days14 Days",
+   "type": "number",
+   "case": "huge",
+   "typed": "1000000001",
+   "verdicts": [],
+   "inline": "Grace period must be a whole number of days from 1 to 30.",
+   "writes": "",
+   "toasts": [],
+   "after": "12"
+  },
+  {
+   "target": "billing",
+   "field": "sg-grace-custom",
+   "label": "3 Days5 Days7 Days14 Days",
+   "type": "number",
+   "case": "sci",
+   "typed": "1e15",
+   "verdicts": [],
+   "inline": "Grace period must be a whole number of days from 1 to 30.",
+   "writes": "",
+   "toasts": [],
+   "after": "12"
+  },
+  {
+   "target": "billing",
+   "field": "sg-grace-custom",
+   "label": "3 Days5 Days7 Days14 Days",
+   "type": "number",
+   "case": "text",
+   "typed": "abc",
+   "verdicts": [],
+   "inline": "Grace period must be a whole number of days from 1 to 30.",
+   "writes": "",
+   "toasts": [],
+   "after": "12"
+  },
+  {
+   "target": "billing",
+   "field": "sg-grace-custom",
+   "label": "3 Days5 Days7 Days14 Days",
+   "type": "number",
+   "case": "valid",
+   "typed": "7",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Billing And Email Rules Saved Anniversary billing from first payment · 7-day grace · From billing@ilmchain.com."
+   ],
+   "after": "7"
+  },
+  {
+   "target": "billing",
+   "field": "sg-from-email",
+   "label": "Sender Email (From)",
+   "type": "email",
+   "case": "empty",
+   "typed": "",
+   "verdicts": [],
+   "inline": "Enter a valid sender email address, for example billing@yourdomain.com.",
+   "writes": "",
+   "toasts": [],
+   "after": "billing@ilmchain.com"
+  },
+  {
+   "target": "billing",
+   "field": "sg-from-email",
+   "label": "Sender Email (From)",
+   "type": "email",
+   "case": "bad",
+   "typed": "bad",
+   "verdicts": [],
+   "inline": "Enter a valid sender email address, for example billing@yourdomain.com.",
+   "writes": "",
+   "toasts": [],
+   "after": "billing@ilmchain.com"
+  },
+  {
+   "target": "billing",
+   "field": "sg-from-email",
+   "label": "Sender Email (From)",
+   "type": "email",
+   "case": "half",
+   "typed": "a@b",
+   "verdicts": [],
+   "inline": "Enter a valid sender email address, for example billing@yourdomain.com.",
+   "writes": "",
+   "toasts": [],
+   "after": "billing@ilmchain.com"
+  },
+  {
+   "target": "billing",
+   "field": "sg-from-email",
+   "label": "Sender Email (From)",
+   "type": "email",
+   "case": "valid",
+   "typed": "qa-fuzz@ilmchain.test",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Billing And Email Rules Saved Anniversary billing from first payment · 7-day grace · From qa-fuzz@ilmchain.test."
+   ],
+   "after": "qa-fuzz@ilmchain.test"
+  },
+  {
+   "target": "billing",
+   "field": "sg-cc-email",
+   "label": "Copy / Reply-To Email",
+   "type": "email",
+   "case": "empty",
+   "typed": "",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Billing And Email Rules Saved Anniversary billing from first payment · 7-day grace · From qa-fuzz@ilmchain.test."
+   ],
+   "after": ""
+  },
+  {
+   "target": "billing",
+   "field": "sg-cc-email",
+   "label": "Copy / Reply-To Email",
+   "type": "email",
+   "case": "bad",
+   "typed": "bad",
+   "verdicts": [],
+   "inline": "Enter a valid reply-to email address, or leave it empty.",
+   "writes": "",
+   "toasts": [],
+   "after": ""
+  },
+  {
+   "target": "billing",
+   "field": "sg-cc-email",
+   "label": "Copy / Reply-To Email",
+   "type": "email",
+   "case": "half",
+   "typed": "a@b",
+   "verdicts": [],
+   "inline": "Enter a valid reply-to email address, or leave it empty.",
+   "writes": "",
+   "toasts": [],
+   "after": ""
+  },
+  {
+   "target": "billing",
+   "field": "sg-cc-email",
+   "label": "Copy / Reply-To Email",
+   "type": "email",
+   "case": "valid",
+   "typed": "qa-fuzz@ilmchain.test",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Billing And Email Rules Saved Anniversary billing from first payment · 7-day grace · From qa-fuzz@ilmchain.test."
+   ],
+   "after": "qa-fuzz@ilmchain.test"
+  },
+  {
+   "target": "billing",
+   "field": "sg-tpl-sub",
+   "label": "Subject Line",
+   "type": "text",
+   "case": "empty",
+   "typed": "",
+   "verdicts": [],
+   "inline": "The \"2 Days Before Due\" email needs a subject and a message.",
+   "writes": "",
+   "toasts": [],
+   "after": "Ilmchain Renewal Reminder — {{school_name}} ({{amount_pkr}})"
+  },
+  {
+   "target": "billing",
+   "field": "sg-tpl-sub",
+   "label": "Subject Line",
+   "type": "text",
+   "case": "spaces",
+   "typed": "   ",
+   "verdicts": [],
+   "inline": "The \"2 Days Before Due\" email needs a subject and a message.",
+   "writes": "",
+   "toasts": [],
+   "after": "Ilmchain Renewal Reminder — {{school_name}} ({{amount_pkr}})"
+  },
+  {
+   "target": "billing",
+   "field": "sg-tpl-sub",
+   "label": "Subject Line",
+   "type": "text",
+   "case": "one-char",
+   "typed": "x",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Billing And Email Rules Saved Anniversary billing from first payment · 7-day grace · From qa-fuzz@ilmchain.test."
+   ],
+   "after": "x"
+  },
+  {
+   "target": "billing",
+   "field": "sg-tpl-sub",
+   "label": "Subject Line",
+   "type": "text",
+   "case": "over-max",
+   "typed": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Billing And Email Rules Saved Anniversary billing from first payment · 7-day grace · From qa-fuzz@ilmchain.test."
+   ],
+   "after": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"
+  },
+  {
+   "target": "billing",
+   "field": "sg-tpl-sub",
+   "label": "Subject Line",
+   "type": "text",
+   "case": "html",
+   "typed": "<img src=x onerror=window.__fz",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Billing And Email Rules Saved Anniversary billing from first payment · 7-day grace · From qa-fuzz@ilmchain.test."
+   ],
+   "after": "<img src=x onerror=window.__fz=1>QA-Test"
+  },
+  {
+   "target": "billing",
+   "field": "sg-tpl-sub",
+   "label": "Subject Line",
+   "type": "text",
+   "case": "unicode",
+   "typed": "QA-Test 😀 مدرسة",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Billing And Email Rules Saved Anniversary billing from first payment · 7-day grace · From qa-fuzz@ilmchain.test."
+   ],
+   "after": "QA-Test 😀 مدرسة"
+  },
+  {
+   "target": "billing",
+   "field": "sg-tpl-sub",
+   "label": "Subject Line",
+   "type": "text",
+   "case": "padded",
+   "typed": "  QA-Test Pad  ",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Billing And Email Rules Saved Anniversary billing from first payment · 7-day grace · From qa-fuzz@ilmchain.test."
+   ],
+   "after": "  QA-Test Pad  "
+  },
+  {
+   "target": "billing",
+   "field": "sg-tpl-body",
+   "label": "Email Message BodyHello {{principal_name",
+   "type": "text",
+   "case": "empty",
+   "typed": "",
+   "verdicts": [],
+   "inline": "The \"2 Days Before Due\" email needs a subject and a message.",
+   "writes": "",
+   "toasts": [],
+   "after": "Hello {{principal_name}}, your First-Payment Anniversary renewal for {{school_name}} is due on {{due_date}}. Please settle {{amount_pkr}} to keep all campuses active without interruption."
+  },
+  {
+   "target": "billing",
+   "field": "sg-tpl-body",
+   "label": "Email Message BodyHello {{principal_name",
+   "type": "text",
+   "case": "bad",
+   "typed": "bad",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Billing And Email Rules Saved Anniversary billing from first payment · 7-day grace · From qa-fuzz@ilmchain.test."
+   ],
+   "after": "bad"
+  },
+  {
+   "target": "billing",
+   "field": "sg-tpl-body",
+   "label": "Email Message BodyHello {{principal_name",
+   "type": "text",
+   "case": "half",
+   "typed": "a@b",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Billing And Email Rules Saved Anniversary billing from first payment · 7-day grace · From qa-fuzz@ilmchain.test."
+   ],
+   "after": "a@b"
+  },
+  {
+   "target": "billing",
+   "field": "sg-tpl-body",
+   "label": "Email Message BodyHello {{principal_name",
+   "type": "text",
+   "case": "valid",
+   "typed": "qa-fuzz@ilmchain.test",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Billing And Email Rules Saved Anniversary billing from first payment · 7-day grace · From qa-fuzz@ilmchain.test."
+   ],
+   "after": "qa-fuzz@ilmchain.test"
+  },
+  {
+   "target": "plans",
+   "field": "sg-plan-price",
+   "label": "Monthly Price (PKR)",
+   "type": "number",
+   "case": "empty",
+   "typed": "",
+   "verdicts": [],
+   "inline": "Monthly price must be a whole number of PKR from 0 to 100,000,000.",
+   "writes": "",
+   "toasts": [],
+   "after": "15000"
+  },
+  {
+   "target": "plans",
+   "field": "sg-plan-price",
+   "label": "Monthly Price (PKR)",
+   "type": "number",
+   "case": "zero",
+   "typed": "0",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Starter Plan Saved"
+   ],
+   "after": "0"
+  },
+  {
+   "target": "plans",
+   "field": "sg-plan-price",
+   "label": "Monthly Price (PKR)",
+   "type": "number",
+   "case": "negative",
+   "typed": "-3",
+   "verdicts": [],
+   "inline": "Monthly price must be a whole number of PKR from 0 to 100,000,000.",
+   "writes": "",
+   "toasts": [],
+   "after": "0"
+  },
+  {
+   "target": "plans",
+   "field": "sg-plan-price",
+   "label": "Monthly Price (PKR)",
+   "type": "number",
+   "case": "decimal",
+   "typed": "12.5",
+   "verdicts": [],
+   "inline": "Monthly price must be a whole number of PKR from 0 to 100,000,000.",
+   "writes": "",
+   "toasts": [],
+   "after": "0"
+  },
+  {
+   "target": "plans",
+   "field": "sg-plan-price",
+   "label": "Monthly Price (PKR)",
+   "type": "number",
+   "case": "huge",
+   "typed": "1000000001",
+   "verdicts": [],
+   "inline": "Monthly price must be a whole number of PKR from 0 to 100,000,000.",
+   "writes": "",
+   "toasts": [],
+   "after": "0"
+  },
+  {
+   "target": "plans",
+   "field": "sg-plan-price",
+   "label": "Monthly Price (PKR)",
+   "type": "number",
+   "case": "sci",
+   "typed": "1e15",
+   "verdicts": [],
+   "inline": "Monthly price must be a whole number of PKR from 0 to 100,000,000.",
+   "writes": "",
+   "toasts": [],
+   "after": "0"
+  },
+  {
+   "target": "plans",
+   "field": "sg-plan-price",
+   "label": "Monthly Price (PKR)",
+   "type": "number",
+   "case": "text",
+   "typed": "abc",
+   "verdicts": [],
+   "inline": "Monthly price must be a whole number of PKR from 0 to 100,000,000.",
+   "writes": "",
+   "toasts": [],
+   "after": "0"
+  },
+  {
+   "target": "plans",
+   "field": "sg-plan-price",
+   "label": "Monthly Price (PKR)",
+   "type": "number",
+   "case": "valid",
+   "typed": "7",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Starter Plan Saved"
+   ],
+   "after": "7"
+  },
+  {
+   "target": "plans",
+   "field": "sg-plan-cap",
+   "label": "Student Limit (leave blank = Unlimited)",
+   "type": "number",
+   "case": "empty",
+   "typed": "",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Starter Plan Saved"
+   ],
+   "after": ""
+  },
+  {
+   "target": "plans",
+   "field": "sg-plan-cap",
+   "label": "Student Limit (leave blank = Unlimited)",
+   "type": "number",
+   "case": "zero",
+   "typed": "0",
+   "verdicts": [],
+   "inline": "Student limit must be a whole number from 1 to 1,000,000, or empty for unlimited.",
+   "writes": "",
+   "toasts": [],
+   "after": ""
+  },
+  {
+   "target": "plans",
+   "field": "sg-plan-cap",
+   "label": "Student Limit (leave blank = Unlimited)",
+   "type": "number",
+   "case": "negative",
+   "typed": "-3",
+   "verdicts": [],
+   "inline": "Student limit must be a whole number from 1 to 1,000,000, or empty for unlimited.",
+   "writes": "",
+   "toasts": [],
+   "after": ""
+  },
+  {
+   "target": "plans",
+   "field": "sg-plan-cap",
+   "label": "Student Limit (leave blank = Unlimited)",
+   "type": "number",
+   "case": "decimal",
+   "typed": "12.5",
+   "verdicts": [],
+   "inline": "Student limit must be a whole number from 1 to 1,000,000, or empty for unlimited.",
+   "writes": "",
+   "toasts": [],
+   "after": ""
+  },
+  {
+   "target": "plans",
+   "field": "sg-plan-cap",
+   "label": "Student Limit (leave blank = Unlimited)",
+   "type": "number",
+   "case": "huge",
+   "typed": "1000000001",
+   "verdicts": [],
+   "inline": "Student limit must be a whole number from 1 to 1,000,000, or empty for unlimited.",
+   "writes": "",
+   "toasts": [],
+   "after": ""
+  },
+  {
+   "target": "plans",
+   "field": "sg-plan-cap",
+   "label": "Student Limit (leave blank = Unlimited)",
+   "type": "number",
+   "case": "sci",
+   "typed": "1e15",
+   "verdicts": [],
+   "inline": "Student limit must be a whole number from 1 to 1,000,000, or empty for unlimited.",
+   "writes": "",
+   "toasts": [],
+   "after": ""
+  },
+  {
+   "target": "plans",
+   "field": "sg-plan-cap",
+   "label": "Student Limit (leave blank = Unlimited)",
+   "type": "number",
+   "case": "text",
+   "typed": "abc",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Starter Plan Saved"
+   ],
+   "after": ""
+  },
+  {
+   "target": "plans",
+   "field": "sg-plan-cap",
+   "label": "Student Limit (leave blank = Unlimited)",
+   "type": "number",
+   "case": "valid",
+   "typed": "7",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Starter Plan Saved"
+   ],
+   "after": "7"
+  },
+  {
+   "target": "plans",
+   "field": "sg-plan-desc",
+   "label": "Plan Tagline",
+   "type": "text",
+   "case": "empty",
+   "typed": "",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Starter Plan Saved"
+   ],
+   "after": ""
+  },
+  {
+   "target": "plans",
+   "field": "sg-plan-desc",
+   "label": "Plan Tagline",
+   "type": "text",
+   "case": "spaces",
+   "typed": "   ",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Starter Plan Saved"
+   ],
+   "after": ""
+  },
+  {
+   "target": "plans",
+   "field": "sg-plan-desc",
+   "label": "Plan Tagline",
+   "type": "text",
+   "case": "one-char",
+   "typed": "x",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Starter Plan Saved"
+   ],
+   "after": "x"
+  },
+  {
+   "target": "plans",
+   "field": "sg-plan-desc",
+   "label": "Plan Tagline",
+   "type": "text",
+   "case": "over-max",
+   "typed": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Starter Plan Saved"
+   ],
+   "after": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"
+  },
+  {
+   "target": "plans",
+   "field": "sg-plan-desc",
+   "label": "Plan Tagline",
+   "type": "text",
+   "case": "html",
+   "typed": "<img src=x onerror=window.__fz",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Starter Plan Saved"
+   ],
+   "after": "<img src=x onerror=window.__fz=1>QA-Test"
+  },
+  {
+   "target": "plans",
+   "field": "sg-plan-desc",
+   "label": "Plan Tagline",
+   "type": "text",
+   "case": "unicode",
+   "typed": "QA-Test 😀 مدرسة",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Starter Plan Saved"
+   ],
+   "after": "QA-Test 😀 مدرسة"
+  },
+  {
+   "target": "plans",
+   "field": "sg-plan-desc",
+   "label": "Plan Tagline",
+   "type": "text",
+   "case": "padded",
+   "typed": "  QA-Test Pad  ",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Starter Plan Saved"
+   ],
+   "after": "QA-Test Pad"
+  },
+  {
+   "target": "settings",
+   "field": "sg-prof-name",
+   "label": "Full Name",
+   "type": "text",
+   "case": "empty",
+   "typed": "",
+   "verdicts": [],
+   "inline": "",
+   "writes": "",
+   "toasts": [
+    "Enter Your Full Name"
+   ],
+   "after": "QA Super Admin"
+  },
+  {
+   "target": "settings",
+   "field": "sg-prof-name",
+   "label": "Full Name",
+   "type": "text",
+   "case": "spaces",
+   "typed": "   ",
+   "verdicts": [],
+   "inline": "",
+   "writes": "",
+   "toasts": [
+    "Enter Your Full Name"
+   ],
+   "after": "QA Super Admin"
+  },
+  {
+   "target": "settings",
+   "field": "sg-prof-name",
+   "label": "Full Name",
+   "type": "text",
+   "case": "one-char",
+   "typed": "x",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Profile Updated Your name, phone and picture are saved."
+   ],
+   "after": "x"
+  },
+  {
+   "target": "settings",
+   "field": "sg-prof-name",
+   "label": "Full Name",
+   "type": "text",
+   "case": "over-max",
+   "typed": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Profile Updated Your name, phone and picture are saved."
+   ],
+   "after": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"
+  },
+  {
+   "target": "settings",
+   "field": "sg-prof-name",
+   "label": "Full Name",
+   "type": "text",
+   "case": "html",
+   "typed": "<img src=x onerror=window.__fz",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Profile Updated Your name, phone and picture are saved."
+   ],
+   "after": "<img src=x onerror=window.__fz=1>QA-Test"
+  },
+  {
+   "target": "settings",
+   "field": "sg-prof-name",
+   "label": "Full Name",
+   "type": "text",
+   "case": "unicode",
+   "typed": "QA-Test 😀 مدرسة",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Profile Updated Your name, phone and picture are saved."
+   ],
+   "after": "QA-Test 😀 مدرسة"
+  },
+  {
+   "target": "settings",
+   "field": "sg-prof-name",
+   "label": "Full Name",
+   "type": "text",
+   "case": "padded",
+   "typed": "  QA-Test Pad  ",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Profile Updated Your name, phone and picture are saved."
+   ],
+   "after": "QA-Test Pad"
+  },
+  {
+   "target": "settings",
+   "field": "sg-prof-phone",
+   "label": "Phone Number",
+   "type": "tel",
+   "case": "empty",
+   "typed": "",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Profile Updated Your name, phone and picture are saved."
+   ],
+   "after": ""
+  },
+  {
+   "target": "settings",
+   "field": "sg-prof-phone",
+   "label": "Phone Number",
+   "type": "tel",
+   "case": "spaces",
+   "typed": "   ",
+   "verdicts": [],
+   "inline": "",
+   "writes": "200",
+   "toasts": [
+    "Profile Updated Your name, phone and picture are saved."
+   ],
+   "after": ""
+  },
+  {
+   "target": "settings",
+   "field": "sg-prof-phone",
+   "label": "Phone Number",
+   "type": "tel",
+   "case": "one-char",
+   "typed": "x",
+   "verdicts": [],
+   "inline": "Enter a valid phone number: 7 to 20 characters, using digits, spaces, +, - and brackets, or leave it empty.",
+   "writes": "",
+   "toasts": [],
+   "after": ""
+  },
+  {
+   "target": "settings",
+   "field": "sg-prof-phone",
+   "label": "Phone Number",
+   "type": "tel",
+   "case": "over-max",
+   "typed": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+   "verdicts": [],
+   "inline": "Enter a valid phone number: 7 to 20 characters, using digits, spaces, +, - and brackets, or leave it empty.",
+   "writes": "",
+   "toasts": [],
+   "after": ""
+  },
+  {
+   "target": "settings",
+   "field": "sg-prof-phone",
+   "label": "Phone Number",
+   "type": "tel",
+   "case": "html",
+   "typed": "<img src=x onerror=window.__fz",
+   "verdicts": [],
+   "inline": "Enter a valid phone number: 7 to 20 characters, using digits, spaces, +, - and brackets, or leave it empty.",
+   "writes": "",
+   "toasts": [],
+   "after": ""
+  },
+  {
+   "target": "settings",
+   "field": "sg-prof-phone",
+   "label": "Phone Number",
+   "type": "tel",
+   "case": "unicode",
+   "typed": "QA-Test 😀 مدرسة",
+   "verdicts": [],
+   "inline": "Enter a valid phone number: 7 to 20 characters, using digits, spaces, +, - and brackets, or leave it empty.",
+   "writes": "",
+   "toasts": [],
+   "after": ""
+  },
+  {
+   "target": "settings",
+   "field": "sg-prof-phone",
+   "label": "Phone Number",
+   "type": "tel",
+   "case": "padded",
+   "typed": "  QA-Test Pad  ",
+   "verdicts": [],
+   "inline": "Enter a valid phone number: 7 to 20 characters, using digits, spaces, +, - and brackets, or leave it empty.",
+   "writes": "",
+   "toasts": [],
+   "after": ""
+  },
+  {
+   "target": "exceptions",
+   "skipped": "createOnly (set FUZZ_CREATE=1)"
+  },
+  {
+   "target": "guides",
+   "skipped": "createOnly (set FUZZ_CREATE=1)"
+  }
+ ]
+}

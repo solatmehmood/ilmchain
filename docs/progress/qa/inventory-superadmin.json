@@ -1,0 +1,3597 @@
+{
+ "role": "superadmin",
+ "generatedAt": "2026-12-16T10:12:14.849Z",
+ "app": "http://localhost:3013",
+ "pages": [
+  {
+   "id": "sa-overview",
+   "url": "/super-admin",
+   "controls": [
+    {
+     "id": "superadmin/sa-overview/control/schools-and-billing",
+     "label": "Schools And Billing",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-overview/control/add-school",
+     "label": "Add School",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-overview/control/view-all-registered-schools",
+     "label": "View all registered schools",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-overview/control/view-schools-and-campuses",
+     "label": "View schools and campuses",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-overview/control/open-revenue-growth-analytics",
+     "label": "Open Revenue & Growth analytics",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-overview/control/view-overdue-renewal-accounts",
+     "label": "View overdue & renewal accounts",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-overview/control/edit-plans",
+     "label": "Edit Plans",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-overview/control/manage-billing",
+     "label": "Manage Billing",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    }
+   ],
+   "fields": [
+    {
+     "id": "superadmin/sa-overview/field/all-plansstartergrowthenterprisemanage-b",
+     "label": "All PlansStarterGrowthEnterpriseManage B",
+     "type": "select",
+     "name": "",
+     "placeholder": "",
+     "value": "all",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    }
+   ],
+   "numbers": [
+    {
+     "id": "superadmin/sa-overview/number/2",
+     "text": "2",
+     "context": ""
+    },
+    {
+     "id": "superadmin/sa-overview/number/176",
+     "text": "176",
+     "context": ""
+    },
+    {
+     "id": "superadmin/sa-overview/number/pkr-48-000",
+     "text": "PKR 48,000",
+     "context": ""
+    },
+    {
+     "id": "superadmin/sa-overview/number/pkr-576-000-yr-no-invoices-yet",
+     "text": "PKR 576,000/yr · No invoices yet",
+     "context": ""
+    },
+    {
+     "id": "superadmin/sa-overview/number/pkr-0",
+     "text": "PKR 0",
+     "context": ""
+    },
+    {
+     "id": "superadmin/sa-overview/number/0-unpaid-0-ending-7-days",
+     "text": "0 unpaid · 0 ending ≤ 7 days",
+     "context": ""
+    },
+    {
+     "id": "superadmin/sa-overview/number/no-invoices-yet-school-status-distributi",
+     "text": "2",
+     "context": "No invoices yet.School status distributi"
+    },
+    {
+     "id": "superadmin/sa-overview/number/no-invoices-yet-school-status-distributi#2",
+     "text": "PKR 48,000",
+     "context": "No invoices yet.School status distributi"
+    },
+    {
+     "id": "superadmin/sa-overview/number/no-invoices-yet-school-status-distributi#3",
+     "text": "1",
+     "context": "No invoices yet.School status distributi"
+    },
+    {
+     "id": "superadmin/sa-overview/number/no-invoices-yet-school-status-distributi#4",
+     "text": "0",
+     "context": "No invoices yet.School status distributi"
+    },
+    {
+     "id": "superadmin/sa-overview/number/no-invoices-yet-school-status-distributi#5",
+     "text": "PKR 0",
+     "context": "No invoices yet.School status distributi"
+    },
+    {
+     "id": "superadmin/sa-overview/number/starter-mo0-schools-pkr-0-growth-pkr-2-p",
+     "text": "PKR 15,000",
+     "context": "Starter /mo0 schools (PKR 0)Growth PKR 2"
+    },
+    {
+     "id": "superadmin/sa-overview/number/starter-pkr-15-00-mo0-schools-pkr-0-gro-",
+     "text": "0",
+     "context": "Starter PKR 15,00/mo0 schools (PKR 0)Gro"
+    },
+    {
+     "id": "superadmin/sa-overview/number/starter-pkr-15-000-mo0-schools-growth-pk",
+     "text": "PKR 0",
+     "context": "Starter PKR 15,000/mo0 schools ()Growth "
+    },
+    {
+     "id": "superadmin/sa-overview/number/starter-pkr-15-000-mo0-schools-pkr-0-gr-",
+     "text": "PKR 28,000",
+     "context": "Starter PKR 15,000/mo0 schools (PKR 0)Gr"
+    },
+    {
+     "id": "superadmin/sa-overview/number/starter-pkr-15-000-mo0-schools-pkr-0-gr-#2",
+     "text": "PKR 48,000",
+     "context": "Starter PKR 15,000/mo0 schools (PKR 0)Gr"
+    },
+    {
+     "id": "superadmin/sa-overview/number/starter-pkr-5-000-mo0-schools-pkr-0-gro-",
+     "text": "1",
+     "context": "Starter PKR 5,000/mo0 schools (PKR 0)Gro"
+    },
+    {
+     "id": "superadmin/sa-overview/number/starter-pkr-15-000-mo0-schools-pkr-0-gr-#3",
+     "text": "01 Jan 2027",
+     "context": "Starter PKR 15,000/mo0 schools (PKR 0)Gr"
+    },
+    {
+     "id": "superadmin/sa-overview/number/0-schools-expiring-within-1-week-or-alre",
+     "text": "Subscriptions Ending Within 7 Days",
+     "context": "0 schools expiring within 1 week or alre"
+    },
+    {
+     "id": "superadmin/sa-overview/number/subscriptions-ending-within-7-days-schoo",
+     "text": "0",
+     "context": "Subscriptions Ending Within 7 Days schoo"
+    }
+   ],
+   "drawers": [
+    {
+     "id": "superadmin/sa-overview/drawer/add-school",
+     "title": "Add school",
+     "opener": "add",
+     "controls": [
+      {
+       "id": "superadmin/sa-overview/drawer/add-school/control/close",
+       "label": "Close",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-overview/drawer/add-school/control/single-campus",
+       "label": "Single Campus",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-overview/drawer/add-school/control/multi-campus-network",
+       "label": "Multi-Campus Network",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-overview/drawer/add-school/control/cancel",
+       "label": "Cancel",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-overview/drawer/add-school/control/create-school",
+       "label": "Create school",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      }
+     ],
+     "fields": [
+      {
+       "id": "superadmin/sa-overview/drawer/add-school/field/school-name",
+       "label": "School name*",
+       "type": "input:text",
+       "name": "name",
+       "placeholder": "e.g. Greenfield Grammar School",
+       "value": "",
+       "readOnly": false,
+       "required": true,
+       "maxlength": 120,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": true,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-overview/drawer/add-school/field/ilmchain-com",
+       "label": "ilmchain.com/",
+       "type": "input:text",
+       "name": "slug",
+       "placeholder": "e.g. greenfield",
+       "value": "",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 48,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-overview/drawer/add-school/field/city",
+       "label": "City*",
+       "type": "input:text",
+       "name": "city",
+       "placeholder": "e.g. Karachi",
+       "value": "",
+       "readOnly": false,
+       "required": true,
+       "maxlength": 80,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": true,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-overview/drawer/add-school/field/countrypakistanuaesaudi-arabiasri-lankab",
+       "label": "CountryPakistanUAESaudi ArabiaSri LankaB",
+       "type": "select",
+       "name": "country",
+       "placeholder": "",
+       "value": "Pakistan",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-overview/drawer/add-school/field/school-address",
+       "label": "School Address",
+       "type": "input:text",
+       "name": "address",
+       "placeholder": "e.g. Plot 14, DHA Phase 6, Karachi",
+       "value": "",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 240,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-overview/drawer/add-school/field/principal-email-an-onboarding-email-with",
+       "label": "Principal Email*An onboarding email with",
+       "type": "input:email",
+       "name": "admin",
+       "placeholder": "principal@school.edu",
+       "value": "",
+       "readOnly": false,
+       "required": true,
+       "maxlength": 254,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": true,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-overview/drawer/add-school/field/planstarter-pkr-15-000-mogrowth-pkr",
+       "label": "PlanStarter — PKR 15,000/moGrowth — PKR ",
+       "type": "select",
+       "name": "plan",
+       "placeholder": "",
+       "value": "Growth",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-overview/drawer/add-school/field/students-approx-max-800-students-allow",
+       "label": "Students (approx.)Max 800 students allow",
+       "type": "input:number",
+       "name": "students",
+       "placeholder": "e.g. 800",
+       "value": "",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-overview/drawer/add-school/field/payment-methodcardbank-transferinvoice",
+       "label": "Payment methodCardBank transferInvoice (",
+       "type": "select",
+       "name": "method",
+       "placeholder": "",
+       "value": "Card",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-overview/drawer/add-school/field/initial-billing-status15-day-free-triala",
+       "label": "Initial billing status15-Day Free TrialA",
+       "type": "select",
+       "name": "status",
+       "placeholder": "",
+       "value": "Trial",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-overview/drawer/add-school/field/school-adminrequiredcampus-operations-s",
+       "label": "School AdminRequiredCampus operations, s",
+       "type": "input:checkbox",
+       "name": "role_admin",
+       "placeholder": "",
+       "value": "true",
+       "readOnly": true,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-overview/drawer/add-school/field/teacherrequireddaily-attendance-diary",
+       "label": "TeacherRequiredDaily attendance, diary, ",
+       "type": "input:checkbox",
+       "name": "role_teacher",
+       "placeholder": "",
+       "value": "true",
+       "readOnly": true,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-overview/drawer/add-school/field/executive-principalcross-campus-oversigh",
+       "label": "Executive PrincipalCross-campus oversigh",
+       "type": "input:checkbox",
+       "name": "role_group",
+       "placeholder": "",
+       "value": "true",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-overview/drawer/add-school/field/accountantdedicated-class-fees-challans",
+       "label": "AccountantDedicated class fees, challans",
+       "type": "input:checkbox",
+       "name": "role_accountant",
+       "placeholder": "",
+       "value": "true",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-overview/drawer/add-school/field/parent-studentfamily-portal-for-diary",
+       "label": "Parent / StudentFamily portal for diary,",
+       "type": "input:checkbox",
+       "name": "role_parent",
+       "placeholder": "",
+       "value": "true",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-overview/drawer/add-school/field/enable-all-modules-can-be-changed-under",
+       "label": "Enable all modules (can be changed under",
+       "type": "input:checkbox",
+       "name": "allmods",
+       "placeholder": "",
+       "value": "true",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      }
+     ],
+     "numbers": [
+      {
+       "id": "superadmin/sa-overview/drawer/add-school/number/max-800-students-allowed-on-growth-plan",
+       "text": "Max 800 students allowed on Growth plan.",
+       "context": ""
+      }
+     ]
+    }
+   ],
+   "enumeratedZero": false
+  },
+  {
+   "id": "sa-revenue",
+   "url": "/super-admin/revenue",
+   "controls": [
+    {
+     "id": "superadmin/sa-revenue/control/export-report-csv",
+     "label": "Export Report (CSV)",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-revenue/control/filter-by-specific-month-and-year",
+     "label": "Filter by specific month and year",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-revenue/control/reset-filters",
+     "label": "Reset Filters",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    }
+   ],
+   "fields": [
+    {
+     "id": "superadmin/sa-revenue/field/select-month-yearall-plansstarter-pkr",
+     "label": "Select month & yearAll PlansStarter (PKR",
+     "type": "select",
+     "name": "",
+     "placeholder": "",
+     "value": "all",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "superadmin/sa-revenue/field/select-month-yearall-plansstarter-pkr#2",
+     "label": "Select month & yearAll PlansStarter (PKR",
+     "type": "select",
+     "name": "",
+     "placeholder": "",
+     "value": "all",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    }
+   ],
+   "numbers": [
+    {
+     "id": "superadmin/sa-revenue/number/pkr-0",
+     "text": "PKR 0",
+     "context": ""
+    },
+    {
+     "id": "superadmin/sa-revenue/number/pkr-0#2",
+     "text": "+PKR 0",
+     "context": ""
+    },
+    {
+     "id": "superadmin/sa-revenue/number/0-unpaid-invoices",
+     "text": "0 unpaid invoices",
+     "context": ""
+    },
+    {
+     "id": "superadmin/sa-revenue/number/revenue-ledgershowing-of-0-matching-inv-",
+     "text": "0",
+     "context": "Revenue LedgerShowing  of 0 matching inv"
+    }
+   ],
+   "drawers": [],
+   "enumeratedZero": false
+  },
+  {
+   "id": "sa-schools",
+   "url": "/super-admin/schools",
+   "controls": [
+    {
+     "id": "superadmin/sa-schools/control/export",
+     "label": "Export",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-schools/control/add-school",
+     "label": "Add School",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-schools/control/all2",
+     "label": "All2",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-schools/control/15-day-trial1",
+     "label": "15-Day Trial1",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-schools/control/active1",
+     "label": "Active1",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-schools/control/grace0",
+     "label": "Grace0",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-schools/control/locked0",
+     "label": "Locked0",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-schools/control/reset",
+     "label": "Reset",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-schools/control/manage-modules-for-rereer",
+     "label": "Manage modules for rereer",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": true,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-schools/control/edit-rereer",
+     "label": "Edit rereer",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": true,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-schools/control/delete-rereer",
+     "label": "Delete rereer",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": true,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-schools/control/manage-modules-for-apex-public-school",
+     "label": "Manage modules for Apex Public School",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": true,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-schools/control/edit-apex-public-school",
+     "label": "Edit Apex Public School",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": true,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-schools/control/delete-apex-public-school",
+     "label": "Delete Apex Public School",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": true,
+     "href": "",
+     "named": true
+    }
+   ],
+   "fields": [
+    {
+     "id": "superadmin/sa-schools/field/x",
+     "label": "/",
+     "type": "input:search",
+     "name": "",
+     "placeholder": "Search schools…",
+     "value": "",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "superadmin/sa-schools/field/all215-day-trial1active1grace0locked0al",
+     "label": "/All215-Day Trial1Active1Grace0Locked0Al",
+     "type": "select",
+     "name": "",
+     "placeholder": "",
+     "value": "all",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": true,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "superadmin/sa-schools/field/all215-day-trial1active1grace0locked0al#2",
+     "label": "/All215-Day Trial1Active1Grace0Locked0Al",
+     "type": "select",
+     "name": "",
+     "placeholder": "",
+     "value": "all",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    }
+   ],
+   "numbers": [
+    {
+     "id": "superadmin/sa-schools/number/all15-day-trial1active1grace0locked0all-",
+     "text": "2",
+     "context": "/All15-Day Trial1Active1Grace0Locked0All"
+    },
+    {
+     "id": "superadmin/sa-schools/number/all21active1grace0locked0all-plansstart-",
+     "text": "15-Day Trial",
+     "context": "/All21Active1Grace0Locked0All PlansStart"
+    },
+    {
+     "id": "superadmin/sa-schools/number/all25-day-trial1active1grace0locked0all-",
+     "text": "1",
+     "context": "/All25-Day Trial1Active1Grace0Locked0All"
+    },
+    {
+     "id": "superadmin/sa-schools/number/all215-day-trial1active1gracelocked0all-",
+     "text": "0",
+     "context": "/All215-Day Trial1Active1GraceLocked0All"
+    },
+    {
+     "id": "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowth-month-p",
+     "text": "PKR 28,000",
+     "context": "Rrereerilmchain.com/rereerGrowth / month"
+    },
+    {
+     "id": "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowthpkr-28-0",
+     "text": "122",
+     "context": "Rrereerilmchain.com/rereerGrowthPKR 28,0"
+    },
+    {
+     "id": "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowthpkr-28-0#2",
+     "text": "800",
+     "context": "Rrereerilmchain.com/rereerGrowthPKR 28,0"
+    },
+    {
+     "id": "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowthpkr-28-0#3",
+     "text": "1",
+     "context": "Rrereerilmchain.com/rereerGrowthPKR 28,0"
+    },
+    {
+     "id": "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowthpkr-28-0#4",
+     "text": "15 Dec 2026",
+     "context": "Rrereerilmchain.com/rereerGrowthPKR 28,0"
+    },
+    {
+     "id": "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowthpkr-28-0#5",
+     "text": "01 Jan 2027",
+     "context": "Rrereerilmchain.com/rereerGrowthPKR 28,0"
+    },
+    {
+     "id": "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowthpkr-28-0#6",
+     "text": "15-Day Trial",
+     "context": "Rrereerilmchain.com/rereerGrowthPKR 28,0"
+    },
+    {
+     "id": "superadmin/sa-schools/number/rrereerilmchain-com-rereergrowthpkr-28-0#7",
+     "text": "14",
+     "context": "Rrereerilmchain.com/rereerGrowthPKR 28,0"
+    },
+    {
+     "id": "superadmin/sa-schools/number/apex-public-schoolilmchain-com-apex-publ",
+     "text": "PKR 48,000",
+     "context": "Apex Public Schoolilmchain.com/apex-publ"
+    },
+    {
+     "id": "superadmin/sa-schools/number/apex-public-schoolilmchain-com-apex-publ#2",
+     "text": "54",
+     "context": "Apex Public Schoolilmchain.com/apex-publ"
+    },
+    {
+     "id": "superadmin/sa-schools/number/apex-public-schoolilmchain-com-apex-publ#3",
+     "text": "1",
+     "context": "Apex Public Schoolilmchain.com/apex-publ"
+    },
+    {
+     "id": "superadmin/sa-schools/number/apex-public-schoolilmchain-com-apex-publ#4",
+     "text": "15 Dec 2026",
+     "context": "Apex Public Schoolilmchain.com/apex-publ"
+    },
+    {
+     "id": "superadmin/sa-schools/number/apex-public-schoolilmchain-com-apex-publ#5",
+     "text": "01 Jan 2027",
+     "context": "Apex Public Schoolilmchain.com/apex-publ"
+    },
+    {
+     "id": "superadmin/sa-schools/number/apex-public-schoolilmchain-com-apex-publ#6",
+     "text": "14",
+     "context": "Apex Public Schoolilmchain.com/apex-publ"
+    }
+   ],
+   "drawers": [
+    {
+     "id": "superadmin/sa-schools/drawer/add-school",
+     "title": "Add school",
+     "opener": "add",
+     "controls": [
+      {
+       "id": "superadmin/sa-schools/drawer/add-school/control/close",
+       "label": "Close",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/add-school/control/single-campus",
+       "label": "Single Campus",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/add-school/control/multi-campus-network",
+       "label": "Multi-Campus Network",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/add-school/control/cancel",
+       "label": "Cancel",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/add-school/control/create-school",
+       "label": "Create school",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      }
+     ],
+     "fields": [
+      {
+       "id": "superadmin/sa-schools/drawer/add-school/field/school-name",
+       "label": "School name*",
+       "type": "input:text",
+       "name": "name",
+       "placeholder": "e.g. Greenfield Grammar School",
+       "value": "",
+       "readOnly": false,
+       "required": true,
+       "maxlength": 120,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": true,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/add-school/field/ilmchain-com",
+       "label": "ilmchain.com/",
+       "type": "input:text",
+       "name": "slug",
+       "placeholder": "e.g. greenfield",
+       "value": "",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 48,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/add-school/field/city",
+       "label": "City*",
+       "type": "input:text",
+       "name": "city",
+       "placeholder": "e.g. Karachi",
+       "value": "",
+       "readOnly": false,
+       "required": true,
+       "maxlength": 80,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": true,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/add-school/field/countrypakistanuaesaudi-arabiasri-lankab",
+       "label": "CountryPakistanUAESaudi ArabiaSri LankaB",
+       "type": "select",
+       "name": "country",
+       "placeholder": "",
+       "value": "Pakistan",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/add-school/field/school-address",
+       "label": "School Address",
+       "type": "input:text",
+       "name": "address",
+       "placeholder": "e.g. Plot 14, DHA Phase 6, Karachi",
+       "value": "",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 240,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/add-school/field/principal-email-an-onboarding-email-with",
+       "label": "Principal Email*An onboarding email with",
+       "type": "input:email",
+       "name": "admin",
+       "placeholder": "principal@school.edu",
+       "value": "",
+       "readOnly": false,
+       "required": true,
+       "maxlength": 254,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": true,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/add-school/field/planstarter-pkr-15-000-mogrowth-pkr",
+       "label": "PlanStarter — PKR 15,000/moGrowth — PKR ",
+       "type": "select",
+       "name": "plan",
+       "placeholder": "",
+       "value": "Growth",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/add-school/field/students-approx-max-800-students-allow",
+       "label": "Students (approx.)Max 800 students allow",
+       "type": "input:number",
+       "name": "students",
+       "placeholder": "e.g. 800",
+       "value": "",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/add-school/field/payment-methodcardbank-transferinvoice",
+       "label": "Payment methodCardBank transferInvoice (",
+       "type": "select",
+       "name": "method",
+       "placeholder": "",
+       "value": "Card",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/add-school/field/initial-billing-status15-day-free-triala",
+       "label": "Initial billing status15-Day Free TrialA",
+       "type": "select",
+       "name": "status",
+       "placeholder": "",
+       "value": "Trial",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/add-school/field/school-adminrequiredcampus-operations-s",
+       "label": "School AdminRequiredCampus operations, s",
+       "type": "input:checkbox",
+       "name": "role_admin",
+       "placeholder": "",
+       "value": "true",
+       "readOnly": true,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/add-school/field/teacherrequireddaily-attendance-diary",
+       "label": "TeacherRequiredDaily attendance, diary, ",
+       "type": "input:checkbox",
+       "name": "role_teacher",
+       "placeholder": "",
+       "value": "true",
+       "readOnly": true,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/add-school/field/executive-principalcross-campus-oversigh",
+       "label": "Executive PrincipalCross-campus oversigh",
+       "type": "input:checkbox",
+       "name": "role_group",
+       "placeholder": "",
+       "value": "true",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/add-school/field/accountantdedicated-class-fees-challans",
+       "label": "AccountantDedicated class fees, challans",
+       "type": "input:checkbox",
+       "name": "role_accountant",
+       "placeholder": "",
+       "value": "true",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/add-school/field/parent-studentfamily-portal-for-diary",
+       "label": "Parent / StudentFamily portal for diary,",
+       "type": "input:checkbox",
+       "name": "role_parent",
+       "placeholder": "",
+       "value": "true",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/add-school/field/enable-all-modules-can-be-changed-under",
+       "label": "Enable all modules (can be changed under",
+       "type": "input:checkbox",
+       "name": "allmods",
+       "placeholder": "",
+       "value": "true",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      }
+     ],
+     "numbers": [
+      {
+       "id": "superadmin/sa-schools/drawer/add-school/number/max-800-students-allowed-on-growth-plan",
+       "text": "Max 800 students allowed on Growth plan.",
+       "context": ""
+      }
+     ]
+    },
+    {
+     "id": "superadmin/sa-schools/drawer/rrereer15-day-trial-row",
+     "title": "Rrereer15-Day Trial",
+     "opener": "row",
+     "controls": [
+      {
+       "id": "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/close",
+       "label": "Close",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/billing-and-subscription",
+       "label": "Billing And subscription",
+       "tag": "button",
+       "role": "tab",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/modules-14-14",
+       "label": "Modules 14/14",
+       "tag": "button",
+       "role": "tab",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/campuses-1",
+       "label": "Campuses 1",
+       "tag": "button",
+       "role": "tab",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/active",
+       "label": "Active",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/grace",
+       "label": "Grace",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/locked",
+       "label": "Locked",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/change-plan",
+       "label": "Change plan",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/delete-school",
+       "label": "Delete school",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/close#2",
+       "label": "Close",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/rrereer15-day-trial-row/control/edit-details",
+       "label": "Edit details",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      }
+     ],
+     "fields": [],
+     "numbers": [
+      {
+       "id": "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/rrereer-15-day-trial",
+       "text": "15-Day Trial",
+       "context": "Rrereer"
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/rrereer5-day-trialilmchain-com-rereer-1",
+       "text": "1",
+       "context": "Rrereer5-Day Trialilmchain.com/rereer · "
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/modules-14-14",
+       "text": "14",
+       "context": "Modules /14"
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/campuses-1",
+       "text": "1",
+       "context": "Campuses "
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/subscriptionplangrowthchange-planmonthly",
+       "text": "PKR 28,000",
+       "context": "SubscriptionPlanGrowthChange planMonthly"
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/subscriptionplangrowthchange-planmonthly#2",
+       "text": "up to 800 students",
+       "context": "SubscriptionPlanGrowthChange planMonthly"
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/subscriptionplangrowthchange-planmonthly#3",
+       "text": "122",
+       "context": "SubscriptionPlanGrowthChange planMonthly"
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/subscriptionplangrowthchange-planmonthly#4",
+       "text": "1st",
+       "context": "SubscriptionPlanGrowthChange planMonthly"
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/subscriptionplangrowthchange-planmonthly#5",
+       "text": "01 Jan 2027",
+       "context": "SubscriptionPlanGrowthChange planMonthly"
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/subscriptionplangrowthchange-planmonthly#6",
+       "text": "15 Dec 2026",
+       "context": "SubscriptionPlanGrowthChange planMonthly"
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/rrereer15-day-trial-row/number/first-invoice-will-be-issued-on-01-jan-2",
+       "text": "01 Jan 2027",
+       "context": "First invoice will be issued on ."
+      }
+     ]
+    },
+    {
+     "id": "superadmin/sa-schools/drawer/redit-school",
+     "title": "REdit school",
+     "opener": "row-edit",
+     "controls": [
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/control/close",
+       "label": "Close",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/control/starterpkr-15-000-mo-up-to-400-students",
+       "label": "StarterPKR 15,000/mo · up to 400 students",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/control/growthpkr-28-000-mo-up-to-800-students",
+       "label": "GrowthPKR 28,000/mo · up to 800 students",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/control/enterprisepkr-48-000-mo-unlimited-studen",
+       "label": "EnterprisePKR 48,000/mo · unlimited students",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/control/15-day-trialfull-access-during-15-day-ev",
+       "label": "15-Day TrialFull access during 15-day evaluation period.",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/control/activefull-access-to-all-enabled-modules",
+       "label": "ActiveFull access to all enabled modules.",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/control/grace-periodfull-access-with-renewal-war",
+       "label": "Grace PeriodFull access with renewal warning for 12 days.",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/control/read-only-lockoutaccess-restricted-until",
+       "label": "Read-Only LockoutAccess restricted until payment is restored",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/control/cancel",
+       "label": "Cancel",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/control/save-changes",
+       "label": "Save changes",
+       "tag": "button",
+       "role": "",
+       "disabled": true,
+       "inRow": false,
+       "href": "",
+       "named": true
+      }
+     ],
+     "fields": [
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/field/school-name",
+       "label": "School name*",
+       "type": "input:text",
+       "name": "name",
+       "placeholder": "",
+       "value": "rereer",
+       "readOnly": false,
+       "required": true,
+       "maxlength": 120,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": true,
+        "requiredMarkerNoAttr": true,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/field/ilmchain-com",
+       "label": "ilmchain.com/",
+       "type": "input:text",
+       "name": "slug",
+       "placeholder": "e.g. greenfield",
+       "value": "rereer",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 48,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/field/city",
+       "label": "City*",
+       "type": "input:text",
+       "name": "city",
+       "placeholder": "",
+       "value": "re",
+       "readOnly": false,
+       "required": true,
+       "maxlength": 80,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": true,
+        "requiredMarkerNoAttr": true,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/field/countrypakistanuaesaudi-arabiasri-lankab",
+       "label": "CountryPakistanUAESaudi ArabiaSri LankaB",
+       "type": "select",
+       "name": "country",
+       "placeholder": "",
+       "value": "Pakistan",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/field/school-address",
+       "label": "School Address",
+       "type": "input:text",
+       "name": "address",
+       "placeholder": "e.g. Plot 14, DHA Phase 6, Karachi",
+       "value": "wer",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 240,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/field/principal-email-receives-invoices-payme",
+       "label": "Principal Email*Receives invoices, payme",
+       "type": "input:email",
+       "name": "admin",
+       "placeholder": "",
+       "value": "were@gmail.com",
+       "readOnly": false,
+       "required": true,
+       "maxlength": 254,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": true,
+        "requiredMarkerNoAttr": true,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/field/students-approx-enrolled-0-max-800-s",
+       "label": "Students (approx.)Enrolled: 0. Max 800 s",
+       "type": "input:number",
+       "name": "students",
+       "placeholder": "e.g. 800",
+       "value": "122",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/field/payment-methodcardbank-transferinvoice",
+       "label": "Payment methodCardBank transferInvoice (",
+       "type": "select",
+       "name": "method",
+       "placeholder": "",
+       "value": "Card",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/field/school-adminrequiredcampus-operations-s",
+       "label": "School AdminRequiredCampus operations, s",
+       "type": "input:checkbox",
+       "name": "role_admin",
+       "placeholder": "",
+       "value": "true",
+       "readOnly": true,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/field/teacherrequireddaily-attendance-diary",
+       "label": "TeacherRequiredDaily attendance, diary, ",
+       "type": "input:checkbox",
+       "name": "role_teacher",
+       "placeholder": "",
+       "value": "true",
+       "readOnly": true,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/field/executive-principalcross-campus-oversigh",
+       "label": "Executive PrincipalCross-campus oversigh",
+       "type": "input:checkbox",
+       "name": "role_group",
+       "placeholder": "",
+       "value": "true",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/field/accountantdedicated-class-fees-challans",
+       "label": "AccountantDedicated class fees, challans",
+       "type": "input:checkbox",
+       "name": "role_accountant",
+       "placeholder": "",
+       "value": "true",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/field/parent-studentfamily-portal-for-diary",
+       "label": "Parent / StudentFamily portal for diary,",
+       "type": "input:checkbox",
+       "name": "role_parent",
+       "placeholder": "",
+       "value": "true",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      }
+     ],
+     "numbers": [
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/number/starter-mo-up-to-400-students-pkr-15-000",
+       "text": "PKR 15,000",
+       "context": "Starter/mo · up to 400 students"
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/number/starterpkr-15-000-mo-students-up-to-400",
+       "text": "up to 400",
+       "context": "StarterPKR 15,000/mo ·  students"
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/number/growth-mo-up-to-800-students-pkr-28-000",
+       "text": "PKR 28,000",
+       "context": "Growth/mo · up to 800 students"
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/number/growthpkr-28-000-mo-students-up-to-800",
+       "text": "up to 800",
+       "context": "GrowthPKR 28,000/mo ·  students"
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/number/enterprise-mo-unlimited-students-pkr-48-",
+       "text": "PKR 48,000",
+       "context": "Enterprise/mo · unlimited students"
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/number/planstarterpkr-15-000-mo-up-to-400-stu-0",
+       "text": "01 Jan 2027",
+       "context": "PlanStarterPKR 15,000/mo · up to 400 stu"
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/number/full-access-during-15-day-evaluation-per",
+       "text": "15-Day Trial",
+       "context": "Full access during 15-day evaluation per"
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/number/students-approx-max-800-students-allo-en",
+       "text": "Enrolled: 0.",
+       "context": "Students (approx.) Max 800 students allo"
+      },
+      {
+       "id": "superadmin/sa-schools/drawer/redit-school/number/students-approx-enrolled-0-max-800-stude",
+       "text": "Max 800 students allowed on Growth plan.",
+       "context": "Students (approx.)Enrolled: 0. "
+      }
+     ]
+    }
+   ],
+   "enumeratedZero": false
+  },
+  {
+   "id": "sa-plans",
+   "url": "/super-admin/plans",
+   "controls": [
+    {
+     "id": "superadmin/sa-plans/control/starter0-schoolspkr-15-000-moup-to-400-s",
+     "label": "Starter0 schoolsPKR 15,000 / moUp to 400 students · 14/14 fe",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-plans/control/growth1-schoolpkr-28-000-moup-to-800-stu",
+     "label": "Growth1 schoolPKR 28,000 / moUp to 800 students · 14/14 feat",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-plans/control/enterprise1-schoolpkr-48-000-mounlimited",
+     "label": "Enterprise1 schoolPKR 48,000 / moUnlimited students · 12/14 ",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-plans/control/save-starter-plan",
+     "label": "Save Starter Plan",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-plans/control/include-fees-challans-in-starter",
+     "label": "Include Fees & Challans in Starter",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-plans/control/include-attendance-in-starter",
+     "label": "Include Attendance in Starter",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-plans/control/include-daily-diary-notices-in-starter",
+     "label": "Include Daily Diary & Notices in Starter",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-plans/control/include-examinations-in-starter",
+     "label": "Include Examinations in Starter",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-plans/control/include-expenses-assets-in-starter",
+     "label": "Include Expenses & Assets in Starter",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-plans/control/include-complaints-feedback-in-starter",
+     "label": "Include Complaints & Feedback in Starter",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-plans/control/include-sibling-linking-in-starter",
+     "label": "Include Sibling Linking in Starter",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-plans/control/include-online-classes-auto-attendance-i",
+     "label": "Include Online Classes & Auto-Attendance in Starter",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-plans/control/include-test-schedule-in-starter",
+     "label": "Include Test Schedule in Starter",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-plans/control/include-test-reports-in-starter",
+     "label": "Include Test Reports in Starter",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-plans/control/include-parent-teacher-meetings-in-start",
+     "label": "Include Parent-Teacher Meetings in Starter",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-plans/control/include-how-to-use-guides-in-starter",
+     "label": "Include How to Use Guides in Starter",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-plans/control/include-multi-campus-oversight-in-starte",
+     "label": "Include Multi-Campus Oversight in Starter",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-plans/control/include-students-admissions-in-starter",
+     "label": "Include Students & Admissions in Starter",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    }
+   ],
+   "fields": [
+    {
+     "id": "superadmin/sa-plans/field/monthly-price-pkr",
+     "label": "Monthly Price (PKR)",
+     "type": "input:number",
+     "name": "",
+     "placeholder": "",
+     "value": "15000",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": true,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "superadmin/sa-plans/field/student-limit-leave-blank-unlimited",
+     "label": "Student Limit (leave blank = Unlimited)",
+     "type": "input:number",
+     "name": "",
+     "placeholder": "Unlimited",
+     "value": "400",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "superadmin/sa-plans/field/plan-tagline",
+     "label": "Plan Tagline",
+     "type": "input:text",
+     "name": "",
+     "placeholder": "",
+     "value": "Single-Campus schools getting ",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 240,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": true,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "superadmin/sa-plans/field/all-featuresincluded-onlyexcluded-only",
+     "label": "All FeaturesIncluded OnlyExcluded Only",
+     "type": "input:search",
+     "name": "",
+     "placeholder": "Search features…",
+     "value": "",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "superadmin/sa-plans/field/all-featuresincluded-onlyexcluded-only#2",
+     "label": "All FeaturesIncluded OnlyExcluded Only",
+     "type": "select",
+     "name": "",
+     "placeholder": "",
+     "value": "all",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    }
+   ],
+   "numbers": [
+    {
+     "id": "superadmin/sa-plans/number/starter-schoolspkr-15-000-moup-to-400-0",
+     "text": "0",
+     "context": "Starter schoolsPKR 15,000 / moUp to 400 "
+    },
+    {
+     "id": "superadmin/sa-plans/number/starter0-schools-moup-to-400-students-pk",
+     "text": "PKR 15,000",
+     "context": "Starter0 schools / moUp to 400 students "
+    },
+    {
+     "id": "superadmin/sa-plans/number/starter0-schoolspkr-15-000-mo-14-14-up-t",
+     "text": "Up to 400 students",
+     "context": "Starter0 schoolsPKR 15,000 / mo · 14/14 "
+    },
+    {
+     "id": "superadmin/sa-plans/number/starter0-schoolspkr-15-000-moup-to-400-1",
+     "text": "14",
+     "context": "Starter0 schoolsPKR 15,000 / moUp to 400"
+    },
+    {
+     "id": "superadmin/sa-plans/number/growth-schoolpkr-28-000-moup-to-800-st-1",
+     "text": "1",
+     "context": "Growth schoolPKR 28,000 / moUp to 800 st"
+    },
+    {
+     "id": "superadmin/sa-plans/number/growth1-school-moup-to-800-students-pkr-",
+     "text": "PKR 28,000",
+     "context": "Growth1 school / moUp to 800 students · "
+    },
+    {
+     "id": "superadmin/sa-plans/number/growth1-schoolpkr-28-000-mo-14-14-fe-up-",
+     "text": "Up to 800 students",
+     "context": "Growth1 schoolPKR 28,000 / mo · 14/14 fe"
+    },
+    {
+     "id": "superadmin/sa-plans/number/growth1-schoolpkr-28-000-moup-to-800-s-1",
+     "text": "14",
+     "context": "Growth1 schoolPKR 28,000 / moUp to 800 s"
+    },
+    {
+     "id": "superadmin/sa-plans/number/enterprise-schoolpkr-48-000-mounlimite-1",
+     "text": "1",
+     "context": "Enterprise schoolPKR 48,000 / moUnlimite"
+    },
+    {
+     "id": "superadmin/sa-plans/number/enterprise1-school-mounlimited-student-p",
+     "text": "PKR 48,000",
+     "context": "Enterprise1 school / moUnlimited student"
+    },
+    {
+     "id": "superadmin/sa-plans/number/enterprise1-schoolpkr-48-000-mounlimit-1",
+     "text": "12",
+     "context": "Enterprise1 schoolPKR 48,000 / moUnlimit"
+    },
+    {
+     "id": "superadmin/sa-plans/number/enterprise1-schoolpkr-48-000-mounlimit-1#2",
+     "text": "14",
+     "context": "Enterprise1 schoolPKR 48,000 / moUnlimit"
+    },
+    {
+     "id": "superadmin/sa-plans/number/configure-starter-planstarter-active-s-0",
+     "text": "0",
+     "context": "Configure Starter PlanStarter·  active s"
+    },
+    {
+     "id": "superadmin/sa-plans/number/configure-starter-planstarter-0-active-1",
+     "text": "14",
+     "context": "Configure Starter PlanStarter· 0 active "
+    },
+    {
+     "id": "superadmin/sa-plans/number/included-features-for-starter-plantoggle",
+     "text": "14",
+     "context": "Included Features For Starter PlanToggle"
+    }
+   ],
+   "drawers": [],
+   "enumeratedZero": false
+  },
+  {
+   "id": "sa-features",
+   "url": "/super-admin/features",
+   "controls": [
+    {
+     "id": "superadmin/sa-features/control/rrereergrowth-14-14-on",
+     "label": "RrereerGrowth 14/14 ON",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-features/control/apapex-public-schoolenterprise-14-14-on",
+     "label": "APApex Public SchoolEnterprise 14/14 ON",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-features/control/enable-all",
+     "label": "Enable All",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-features/control/disable-all",
+     "label": "Disable All",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-features/control/reset",
+     "label": "Reset",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-features/control/fees-challans-for-rereer",
+     "label": "Fees & Challans for rereer",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-features/control/attendance-for-rereer",
+     "label": "Attendance for rereer",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-features/control/daily-diary-notices-for-rereer",
+     "label": "Daily Diary & Notices for rereer",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-features/control/examinations-for-rereer",
+     "label": "Examinations for rereer",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-features/control/students-admissions-for-rereer",
+     "label": "Students & Admissions for rereer",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-features/control/sibling-linking-for-rereer",
+     "label": "Sibling Linking for rereer",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-features/control/complaints-feedback-for-rereer",
+     "label": "Complaints & Feedback for rereer",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-features/control/how-to-use-guides-for-rereer",
+     "label": "How to Use Guides for rereer",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-features/control/expenses-assets-for-rereer",
+     "label": "Expenses & Assets for rereer",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-features/control/online-classes-auto-attendance-for-reree",
+     "label": "Online Classes & Auto-Attendance for rereer",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-features/control/test-schedule-for-rereer",
+     "label": "Test Schedule for rereer",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-features/control/test-reports-for-rereer",
+     "label": "Test Reports for rereer",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-features/control/parent-teacher-meetings-for-rereer",
+     "label": "Parent-Teacher Meetings for rereer",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-features/control/multi-campus-oversight-for-rereer",
+     "label": "Multi-Campus Oversight for rereer",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    }
+   ],
+   "fields": [
+    {
+     "id": "superadmin/sa-features/field/all-plan-tiersstarter-tiergrowth-tierent",
+     "label": "All Plan TiersStarter TierGrowth TierEnt",
+     "type": "input:search",
+     "name": "",
+     "placeholder": "Search modules…",
+     "value": "",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "superadmin/sa-features/field/all-plan-tiersstarter-tiergrowth-tierent#2",
+     "label": "All Plan TiersStarter TierGrowth TierEnt",
+     "type": "select",
+     "name": "",
+     "placeholder": "",
+     "value": "all",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "superadmin/sa-features/field/all-plan-tiersstarter-tiergrowth-tierent#3",
+     "label": "All Plan TiersStarter TierGrowth TierEnt",
+     "type": "select",
+     "name": "",
+     "placeholder": "",
+     "value": "all",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    }
+   ],
+   "numbers": [
+    {
+     "id": "superadmin/sa-features/number/schools-registered-2",
+     "text": "2",
+     "context": "Schools registered"
+    },
+    {
+     "id": "superadmin/sa-features/number/schools2-registeredrrereergrowth-14-ona-",
+     "text": "14",
+     "context": "Schools2 registeredRrereerGrowth /14 ONA"
+    },
+    {
+     "id": "superadmin/sa-features/number/rereergrowth14-of-14-modules-enabled-i-1",
+     "text": "15-Day Trial",
+     "context": "rereerGrowth14 of 14 modules enabled · i"
+    },
+    {
+     "id": "superadmin/sa-features/number/rereergrowth15-day-trial-ilmchain-com-14",
+     "text": "14 of 14 modules enabled",
+     "context": "rereerGrowth15-Day Trial · ilmchain.com/"
+    },
+    {
+     "id": "superadmin/sa-features/number/rereergrowth15-day-trial14-of-14-modules",
+     "text": "PKR 15,000",
+     "context": "rereerGrowth15-Day Trial14 of 14 modules"
+    },
+    {
+     "id": "superadmin/sa-features/number/rereergrowth15-day-trial14-of-14-modules#2",
+     "text": "PKR 28,000",
+     "context": "rereerGrowth15-Day Trial14 of 14 modules"
+    },
+    {
+     "id": "superadmin/sa-features/number/rereergrowth15-day-trial14-of-14-modules#3",
+     "text": "PKR 48,000",
+     "context": "rereerGrowth15-Day Trial14 of 14 modules"
+    }
+   ],
+   "drawers": [],
+   "enumeratedZero": false
+  },
+  {
+   "id": "sa-billing",
+   "url": "/super-admin/billing",
+   "controls": [
+    {
+     "id": "superadmin/sa-billing/control/save-billing-rules",
+     "label": "Save Billing Rules",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-billing/control/3-days",
+     "label": "3 Days",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-billing/control/5-days",
+     "label": "5 Days",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-billing/control/7-days",
+     "label": "7 Days",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-billing/control/14-days",
+     "label": "14 Days",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-billing/control/automatic-lockout",
+     "label": "Automatic Lockout",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-billing/control/blur-mode-lockoutapp-stays-visible-in-bl",
+     "label": "Blur Mode LockoutApp stays visible in blur mode behind locko",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-billing/control/force-sign-out-and-blocksigns-out-active",
+     "label": "Force Sign-Out And BlockSigns out active users And blocks si",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-billing/control/parent-view-only-access",
+     "label": "Parent View-Only Access",
+     "tag": "button",
+     "role": "switch",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-billing/control/2-days-before-due",
+     "label": "2 Days Before Due",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-billing/control/on-due-date",
+     "label": "On Due Date",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-billing/control/during-grace-period",
+     "label": "During Grace Period",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-billing/control/on-read-only-lockout",
+     "label": "On Read-Only Lockout",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-billing/control/add-exception",
+     "label": "Add Exception",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    }
+   ],
+   "fields": [
+    {
+     "id": "superadmin/sa-billing/field/3-days5-days7-days14-days",
+     "label": "3 Days5 Days7 Days14 Days",
+     "type": "input:number",
+     "name": "",
+     "placeholder": "",
+     "value": "12",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": true,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "superadmin/sa-billing/field/sender-email-from",
+     "label": "Sender Email (From)",
+     "type": "input:email",
+     "name": "",
+     "placeholder": "",
+     "value": "billing@ilmchain.com",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 254,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": true,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "superadmin/sa-billing/field/copy-reply-to-email",
+     "label": "Copy / Reply-To Email",
+     "type": "input:email",
+     "name": "",
+     "placeholder": "",
+     "value": "owner@ilmchain.com",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 254,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": true,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "superadmin/sa-billing/field/2-days-before-due-date",
+     "label": "2 days before due date",
+     "type": "input:checkbox",
+     "name": "",
+     "placeholder": "",
+     "value": "true",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "superadmin/sa-billing/field/on-due-date",
+     "label": "On due date",
+     "type": "input:checkbox",
+     "name": "",
+     "placeholder": "",
+     "value": "true",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "superadmin/sa-billing/field/during-grace-period-daily",
+     "label": "During grace period (daily)",
+     "type": "input:checkbox",
+     "name": "",
+     "placeholder": "",
+     "value": "true",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "superadmin/sa-billing/field/on-read-only-lockout",
+     "label": "On Read-Only Lockout",
+     "type": "input:checkbox",
+     "name": "",
+     "placeholder": "",
+     "value": "true",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "superadmin/sa-billing/field/subject-line",
+     "label": "Subject Line",
+     "type": "input:text",
+     "name": "",
+     "placeholder": "",
+     "value": "Ilmchain Renewal Reminder — {{",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 200,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": true,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "superadmin/sa-billing/field/email-message-bodyhello-principal-name",
+     "label": "Email Message BodyHello {{principal_name",
+     "type": "textarea:textarea",
+     "name": "",
+     "placeholder": "",
+     "value": "Hello {{principal_name}}, your",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 4000,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    }
+   ],
+   "numbers": [
+    {
+     "id": "superadmin/sa-billing/number/starts-on-first-payment-datewhen-a-schoo",
+     "text": "Step 1 · Subscription Start",
+     "context": "Starts On First Payment DateWhen a schoo"
+    },
+    {
+     "id": "superadmin/sa-billing/number/12-days-full-accessif-unpaid-on-the-scho",
+     "text": "Step 2 · Grace Period",
+     "context": "12 Days Full AccessIf unpaid on the scho"
+    },
+    {
+     "id": "superadmin/sa-billing/number/step-2-grace-period-days-full-accessif-1",
+     "text": "12",
+     "context": "Step 2 · Grace Period Days Full AccessIf"
+    },
+    {
+     "id": "superadmin/sa-billing/number/blur-mode-lockoutactivates-automatically",
+     "text": "Step 3 · Post-Grace Lockout",
+     "context": "Blur Mode LockoutActivates automatically"
+    },
+    {
+     "id": "superadmin/sa-billing/number/first-payment-anniversary-rule-every-sc-",
+     "text": "3",
+     "context": "First-Payment Anniversary Rule: Every sc"
+    },
+    {
+     "id": "superadmin/sa-billing/number/first-payment-anniversary-rule-every-sc-#2",
+     "text": "5",
+     "context": "First-Payment Anniversary Rule: Every sc"
+    },
+    {
+     "id": "superadmin/sa-billing/number/first-payment-anniversary-rule-every-sc-#3",
+     "text": "7",
+     "context": "First-Payment Anniversary Rule: Every sc"
+    },
+    {
+     "id": "superadmin/sa-billing/number/first-payment-anniversary-rule-every-sc-#4",
+     "text": "14",
+     "context": "First-Payment Anniversary Rule: Every sc"
+    },
+    {
+     "id": "superadmin/sa-billing/number/sender-email-from-copy-reply-to-email-2-",
+     "text": "2 days before due date",
+     "context": "Sender Email (From)Copy / Reply-To Email"
+    },
+    {
+     "id": "superadmin/sa-billing/number/sender-email-from-copy-reply-to-email-2-#2",
+     "text": "2 Days Before Due",
+     "context": "Sender Email (From)Copy / Reply-To Email"
+    },
+    {
+     "id": "superadmin/sa-billing/number/school-exceptionscustom-grace-windows-th",
+     "text": "12",
+     "context": "School ExceptionsCustom grace windows th"
+    }
+   ],
+   "drawers": [
+    {
+     "id": "superadmin/sa-billing/drawer/add-school-exception",
+     "title": "Add School Exception",
+     "opener": "add",
+     "controls": [
+      {
+       "id": "superadmin/sa-billing/drawer/add-school-exception/control/close",
+       "label": "Close",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-billing/drawer/add-school-exception/control/cancel",
+       "label": "Cancel",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-billing/drawer/add-school-exception/control/save-exception",
+       "label": "Save Exception",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      }
+     ],
+     "fields": [
+      {
+       "id": "superadmin/sa-billing/drawer/add-school-exception/field/schoolrereerapex-public-school",
+       "label": "SchoolrereerApex Public School",
+       "type": "select",
+       "name": "sid",
+       "placeholder": "",
+       "value": "b13cd1fe-1e99-40aa-98b8-14b73e",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-billing/drawer/add-school-exception/field/grace-window3-days7-days10-days14-days21",
+       "label": "Grace window3 days7 days10 days14 days21",
+       "type": "select",
+       "name": "days",
+       "placeholder": "",
+       "value": "14",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-billing/drawer/add-school-exception/field/reason",
+       "label": "Reason",
+       "type": "input:text",
+       "name": "reason",
+       "placeholder": "e.g. Enterprise contract — extended terms",
+       "value": "",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 240,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      }
+     ],
+     "numbers": []
+    }
+   ],
+   "enumeratedZero": false
+  },
+  {
+   "id": "sa-deleted",
+   "url": "/super-admin/deleted",
+   "controls": [
+    {
+     "id": "superadmin/sa-deleted/control/export",
+     "label": "Export",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-deleted/control/back-to-overview",
+     "label": "Back To Overview",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    }
+   ],
+   "fields": [],
+   "numbers": [
+    {
+     "id": "superadmin/sa-deleted/number/0",
+     "text": "0",
+     "context": ""
+    },
+    {
+     "id": "superadmin/sa-deleted/number/can-be-restored-anytime-within-30-days",
+     "text": "Can be restored anytime within 30 days",
+     "context": ""
+    },
+    {
+     "id": "superadmin/sa-deleted/number/pkr-0",
+     "text": "PKR 0",
+     "context": ""
+    }
+   ],
+   "drawers": [],
+   "enumeratedZero": false
+  },
+  {
+   "id": "sa-guides",
+   "url": "/super-admin/guides",
+   "controls": [
+    {
+     "id": "superadmin/sa-guides/control/add-video-guide",
+     "label": "Add Video Guide",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-guides/control/super-admin-4",
+     "label": "Super Admin (4)",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-guides/control/executive-principal-3",
+     "label": "Executive Principal (3)",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-guides/control/school-admin-5",
+     "label": "School Admin (5)",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-guides/control/accountant-5",
+     "label": "Accountant (5)",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-guides/control/teacher-5",
+     "label": "Teacher (5)",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-guides/control/parent-student-4",
+     "label": "Parent / Student (4)",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-guides/control/all-topics",
+     "label": "All topics",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-guides/control/schools-and-billing",
+     "label": "Schools And Billing",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-guides/control/billing-and-lockout-rules",
+     "label": "Billing And Lockout Rules",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-guides/control/feature-toggles",
+     "label": "Feature Toggles",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-guides/control/deleted-schools",
+     "label": "Deleted Schools",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-guides/control/play-add-a-school-and-choose-its-plan",
+     "label": "Play Add a school and choose its plan",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-guides/control/play-grace-periods-and-read-only-lockout",
+     "label": "Play Grace periods and read-only lockout",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-guides/control/play-turn-modules-on-or-off-per-school",
+     "label": "Play Turn modules on or off per school",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/sa-guides/control/play-restore-a-deleted-school",
+     "label": "Play Restore a deleted school",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    }
+   ],
+   "fields": [
+    {
+     "id": "superadmin/sa-guides/field/input-search",
+     "label": "",
+     "type": "input:search",
+     "name": "",
+     "placeholder": "Search guides",
+     "value": "",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    }
+   ],
+   "numbers": [
+    {
+     "id": "superadmin/sa-guides/number/super-admin-4",
+     "text": "4",
+     "context": "Super Admin ()"
+    },
+    {
+     "id": "superadmin/sa-guides/number/executive-principal-3",
+     "text": "3",
+     "context": "Executive Principal ()"
+    },
+    {
+     "id": "superadmin/sa-guides/number/school-admin-5",
+     "text": "5",
+     "context": "School Admin ()"
+    },
+    {
+     "id": "superadmin/sa-guides/number/accountant-5",
+     "text": "5",
+     "context": "Accountant ()"
+    },
+    {
+     "id": "superadmin/sa-guides/number/teacher-5",
+     "text": "5",
+     "context": "Teacher ()"
+    },
+    {
+     "id": "superadmin/sa-guides/number/parent-student-4",
+     "text": "4",
+     "context": "Parent / Student ()"
+    },
+    {
+     "id": "superadmin/sa-guides/number/schools-and-billingadd-a-school-and-choo",
+     "text": "3:20",
+     "context": "Schools And BillingAdd a school and choo"
+    },
+    {
+     "id": "superadmin/sa-guides/number/3-20schools-and-billingadd-a-school-and-",
+     "text": "4",
+     "context": "3:20Schools And BillingAdd a school and "
+    },
+    {
+     "id": "superadmin/sa-guides/number/all-guides-3",
+     "text": "3",
+     "context": "All guides "
+    },
+    {
+     "id": "superadmin/sa-guides/number/billing-and-lockout-rulesgrace-periods-a",
+     "text": "4:05",
+     "context": "Billing And Lockout RulesGrace periods a"
+    },
+    {
+     "id": "superadmin/sa-guides/number/05billing-and-lockout-rulesgrace-period-",
+     "text": "4",
+     "context": ":05Billing And Lockout RulesGrace period"
+    },
+    {
+     "id": "superadmin/sa-guides/number/feature-togglesturn-modules-on-or-off-pe",
+     "text": "2:40",
+     "context": "Feature TogglesTurn modules on or off pe"
+    },
+    {
+     "id": "superadmin/sa-guides/number/2-0feature-togglesturn-modules-on-or-off",
+     "text": "4",
+     "context": "2:0Feature TogglesTurn modules on or off"
+    },
+    {
+     "id": "superadmin/sa-guides/number/deleted-schoolsrestore-a-deleted-schoold",
+     "text": "1:50",
+     "context": "Deleted SchoolsRestore a deleted schoolD"
+    },
+    {
+     "id": "superadmin/sa-guides/number/1-50deleted-schoolsrestore-a-deleted-sch",
+     "text": "3",
+     "context": "1:50Deleted SchoolsRestore a deleted sch"
+    }
+   ],
+   "drawers": [
+    {
+     "id": "superadmin/sa-guides/drawer/add-video-guide",
+     "title": "Add Video Guide",
+     "opener": "add",
+     "controls": [
+      {
+       "id": "superadmin/sa-guides/drawer/add-video-guide/control/close",
+       "label": "Close",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-guides/drawer/add-video-guide/control/cancel",
+       "label": "Cancel",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "superadmin/sa-guides/drawer/add-video-guide/control/add-guide",
+       "label": "Add guide",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      }
+     ],
+     "fields": [
+      {
+       "id": "superadmin/sa-guides/drawer/add-video-guide/field/title",
+       "label": "Title*",
+       "type": "input:text",
+       "name": "title",
+       "placeholder": "e.g. Generate bulk challans",
+       "value": "",
+       "readOnly": false,
+       "required": true,
+       "maxlength": 160,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": true,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-guides/drawer/add-video-guide/field/show-tosuper-adminexecutive-principalsch",
+       "label": "Show toSuper AdminExecutive PrincipalSch",
+       "type": "select",
+       "name": "role",
+       "placeholder": "",
+       "value": "superadmin",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-guides/drawer/add-video-guide/field/moduleoverviewrevenue-and-growthschools",
+       "label": "ModuleOverviewRevenue And GrowthSchools ",
+       "type": "select",
+       "name": "module",
+       "placeholder": "",
+       "value": "sa-overview",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-guides/drawer/add-video-guide/field/duration-min-sec",
+       "label": "Duration (min:sec)*",
+       "type": "input:text",
+       "name": "dur",
+       "placeholder": "2:30",
+       "value": "2:30",
+       "readOnly": false,
+       "required": true,
+       "maxlength": 5,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": true,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-guides/drawer/add-video-guide/field/video-or-embed-urloptional-youtube-and",
+       "label": "Video or embed URLOptional · YouTube and",
+       "type": "input:url",
+       "name": "url",
+       "placeholder": "https://youtu.be/… or Vimeo link",
+       "value": "",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 500,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-guides/drawer/add-video-guide/field/summary",
+       "label": "Summary*",
+       "type": "textarea:textarea",
+       "name": "summary",
+       "placeholder": "What will the viewer learn?",
+       "value": "",
+       "readOnly": false,
+       "required": true,
+       "maxlength": 500,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": true,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "superadmin/sa-guides/drawer/add-video-guide/field/key-stepsone-per-line-they-become-chap",
+       "label": "Key stepsOne per line — they become chap",
+       "type": "textarea:textarea",
+       "name": "steps",
+       "placeholder": "One step per line",
+       "value": "",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      }
+     ],
+     "numbers": [
+      {
+       "id": "superadmin/sa-guides/drawer/add-video-guide/number/or-upload-video-from-computerno-video-fi",
+       "text": "Choose Video File (MP4 / WebM)",
+       "context": "Or upload video from computerNo video fi"
+      }
+     ]
+    }
+   ],
+   "enumeratedZero": false
+  },
+  {
+   "id": "settings",
+   "url": "/super-admin/settings",
+   "controls": [
+    {
+     "id": "superadmin/settings/control/back-to-overview",
+     "label": "Back To Overview",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/settings/control/remove-picture",
+     "label": "Remove Picture",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/settings/control/cancel",
+     "label": "Cancel",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/settings/control/save-changes",
+     "label": "Save Changes",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/settings/control/show-current-password",
+     "label": "Show current password",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/settings/control/show-new-password",
+     "label": "Show new password",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/settings/control/show-confirm-password",
+     "label": "Show confirm password",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "superadmin/settings/control/update-password",
+     "label": "Update Password",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    }
+   ],
+   "fields": [
+    {
+     "id": "superadmin/settings/field/full-name",
+     "label": "Full Name",
+     "type": "input:text",
+     "name": "",
+     "placeholder": "Enter full name",
+     "value": "QA Super Admin",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 120,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "superadmin/settings/field/phone-number",
+     "label": "Phone Number",
+     "type": "input:tel",
+     "name": "",
+     "placeholder": "+92 300 000 0000",
+     "value": "",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 20,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "superadmin/settings/field/email-address",
+     "label": "Email Address",
+     "type": "input:email",
+     "name": "",
+     "placeholder": "name@ilmchain.com",
+     "value": "qa.superadmin@ilmchain.test",
+     "readOnly": true,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": true
+     }
+    },
+    {
+     "id": "superadmin/settings/field/input-password",
+     "label": "",
+     "type": "input:password",
+     "name": "",
+     "placeholder": "",
+     "value": "",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "superadmin/settings/field/input-password#2",
+     "label": "",
+     "type": "input:password",
+     "name": "",
+     "placeholder": "",
+     "value": "",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "superadmin/settings/field/input-password#3",
+     "label": "",
+     "type": "input:password",
+     "name": "",
+     "placeholder": "",
+     "value": "",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    }
+   ],
+   "numbers": [],
+   "drawers": [],
+   "enumeratedZero": false
+  }
+ ],
+ "totalRows": 346
+}

@@ -72,6 +72,16 @@ export function asTrimmedString(val: unknown): string {
   return typeof val === "string" ? val.trim() : "";
 }
 
+/** Limits that keep values inside the int4 columns (fees and counts). */
+export const MAX_FEE_PKR = 100_000_000;
+export const MAX_COUNT = 1_000_000;
+
+/** Integer within [min, max], or null when missing, fractional, NaN or out of range. */
+export function parseBoundedInt(val: unknown, min: number, max: number): number | null {
+  const n = typeof val === "number" ? val : typeof val === "string" && val.trim() ? Number(val) : NaN;
+  return Number.isInteger(n) && n >= min && n <= max ? n : null;
+}
+
 export function isValidEmail(email: unknown): boolean {
   if (typeof email !== "string") return false;
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());

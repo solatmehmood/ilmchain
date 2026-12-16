@@ -92,7 +92,7 @@ export function AdminUiProvider({ children }: { children: React.ReactNode }) {
   const [tkPaused, setTkPaused] = useState(false);
   const setExt = useCallback((f: (e: AdExt) => AdExt) => setExtState(f), []);
   const { activeSchool, session } = useAuth();
-  const [ext, setExtState] = usePersistedState<AdExt>("admin", EXT0, session?.user.id, ["fam"]);
+  const [ext, setExtState] = usePersistedState<AdExt>("admin", EXT0, session?.mustChangePassword ? undefined : session?.user.id, ["fam"]);
   const locked = activeSchool?.status === "Locked";
   /** Design guard(): read-only lockout blocks every write. */
   const guard = useCallback(() => {

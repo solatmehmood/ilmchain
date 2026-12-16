@@ -8,7 +8,7 @@
 const fs = require('fs'), path = require('path');
 const dq = path.resolve(__dirname, '../design-qa');
 const keys = process.env.ROLE && process.env.ROLE !== 'all' ? [process.env.ROLE] : ['superadmin', 'group', 'admin', 'accountant', 'teacher', 'parent'];
-const WIDTHS = (process.env.WIDTHS || '375,768,1280,1366,1440,1920').split(',').map(Number);
+const WIDTHS = (process.env.WIDTHS || '375,768,1024,1280,1366,1440,1920').split(',').map(Number);
 const FORBID = (process.env.FORBID || '').split(',').map(s => s.trim()).filter(Boolean);
 const SHOTS = process.env.SHOTS;
 

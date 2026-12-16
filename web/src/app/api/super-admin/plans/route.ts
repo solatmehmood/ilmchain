@@ -2,6 +2,9 @@ import {
   apiError,
   apiOk,
   asTrimmedString,
+  MAX_COUNT,
+  MAX_FEE_PKR,
+  parseBoundedInt,
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
@@ -86,20 +89,21 @@ export async function PATCH(request: Request) {
       ? body.monthly_fee_pkr
       : body.monthly_price_pkr;
   if (rawFee !== undefined) {
-    const price = Number(rawFee);
-    if (!Number.isFinite(price) || price < 0) {
-      return apiError("Monthly fee (PKR) must be a non-negative number.", 400);
+    // Numbers only (a string such as "" or "5" is rejected) and whole PKR: nothing is rounded.
+    const price = typeof rawFee === "number" ? parseBoundedInt(rawFee, 0, MAX_FEE_PKR) : null;
+    if (price === null) {
+      return apiError(`Monthly price must be a whole number of PKR from 0 to ${MAX_FEE_PKR.toLocaleString("en-US")}.`, 400);
     }
-    patch.monthly_fee_pkr = Math.round(price);
+    patch.monthly_fee_pkr = price;
   }
 
   if (body.student_limit !== undefined) {
     if (body.student_limit === null) {
       patch.student_limit = null;
     } else {
-      const limit = Number(body.student_limit);
-      if (!Number.isInteger(limit) || limit < 1) {
-        return apiError("student_limit must be a positive integer or null.", 400);
+      const limit = typeof body.student_limit === "number" ? parseBoundedInt(body.student_limit, 1, MAX_COUNT) : null;
+      if (limit === null) {
+        return apiError(`Student limit must be a whole number from 1 to ${MAX_COUNT.toLocaleString("en-US")}, or empty for unlimited.`, 400);
       }
       patch.student_limit = limit;
     }
@@ -109,34 +113,39 @@ export async function PATCH(request: Request) {
     if (body.campus_limit === null) {
       patch.campus_limit = null;
     } else {
-      const limit = Number(body.campus_limit);
-      if (!Number.isInteger(limit) || limit < 1) {
-        return apiError("campus_limit must be a positive integer or null.", 400);
+      const limit = parseBoundedInt(body.campus_limit, 1, MAX_COUNT);
+      if (limit === null) {
+        return apiError(`Campus limit must be a whole number from 1 to ${MAX_COUNT.toLocaleString("en-US")}, or empty for unlimited.`, 400);
       }
       patch.campus_limit = limit;
     }
   }
 
-  if (typeof body.tagline === "string") {
-    patch.tagline = body.tagline.trim().slice(0, 240);
+  if (body.tagline !== undefined) {
+    if (typeof body.tagline !== "string") return apiError("Plan tagline must be text.", 400);
+    if (body.tagline.trim().length > 240) return apiError("Plan tagline can be at most 240 characters.", 400);
+    patch.tagline = body.tagline.trim();
   }
 
   if (body.highlights !== undefined) {
     if (!Array.isArray(body.highlights)) {
       return apiError("highlights must be an array of strings.", 400);
     }
-    patch.highlights = body.highlights
-      .filter((h): h is string => typeof h === "string" && h.trim().length > 0)
-      .map((h) => h.trim().slice(0, 120));
+    const items = body.highlights.filter((h): h is string => typeof h === "string" && h.trim().length > 0).map((h) => h.trim());
+    if (items.some((h) => h.length > 120)) return apiError("Each plan highlight can be at most 120 characters.", 400);
+    patch.highlights = items;
   }
 
-  const { data, error } = await guard.supabase
-    .from("plan_configs")
-    .update(patch)
-    .eq("tier", tier)
-    .select("tier, monthly_fee_pkr, student_limit, campus_limit, tagline, highlights, updated_at")
-    .single();
+  const cols = "tier, monthly_fee_pkr, student_limit, campus_limit, tagline, highlights, updated_at";
+  // Tier only: nothing to change, so do not bump updated_at.
+  const noChange = Object.keys(patch).length <= 1;
+  const { data, error } = noChange
+    ? await guard.supabase.from("plan_configs").select(cols).eq("tier", tier).single()
+    : await guard.supabase.from("plan_configs").update(patch).eq("tier", tier).select(cols).single();
 
-  if (error) return apiError(error.message, 500);
+  if (error) {
+    console.error("plans PATCH failed", error.message);
+    return apiError("Could not save.", 500);
+  }
   return apiOk({ plan: data });
 }

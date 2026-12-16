@@ -81,10 +81,12 @@ export interface AuthSession {
   loginOriginPath: string;
   keepSignedIn: boolean;
   signedInAt: string;
+  /** Supabase mode: the account must set a new password first, so every data API answers 403 until then. */
+  mustChangePassword?: boolean;
 }
 
 export type AuthResult =
-  | { ok: true; session: AuthSession; redirectTo: string }
+  | { ok: true; session: AuthSession; redirectTo: string; mustChangePassword?: boolean }
   | { ok: false; error: string };
 
 const EMAIL_RE = /^\S+@\S+\.\S+$/;

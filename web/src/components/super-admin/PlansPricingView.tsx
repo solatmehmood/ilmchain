@@ -17,6 +17,9 @@ import { MOD_IC } from "@/components/design/modIcons";
 import { usd } from "@/lib/design/charts";
 import { useToast } from "@/components/ui/ToastProvider";
 
+const MAX_FEE_PKR = 100_000_000;
+const MAX_COUNT = 1_000_000;
+
 const DEFAULT_INCLUDED: Record<PlanTier, string[]> = {
   Starter: [
     "fees",
@@ -54,7 +57,7 @@ export function PlansPricingView() {
   const { plans, schools, updatePlanConfig } = useSuperAdmin();
   const { toast } = useToast();
   const [selected, setSelected] = useState<PlanTier>("Starter");
-  const [fee, setFee] = useState<number | null>(null);
+  const [fee, setFee] = useState<string | null>(null);
   const [cap, setCap] = useState<string | null>(null);
   const [tagline, setTagline] = useState<string | null>(null);
   const [included, setIncluded] = usePersistedState<Record<PlanTier, string[]>>("planIncluded", DEFAULT_INCLUDED, useAuth().session?.user.id);
@@ -65,7 +68,7 @@ export function PlansPricingView() {
   const planCount = (tier: PlanTier) =>
     schools.filter((s) => s.plan === tier).length;
 
-  const currentFee = fee ?? activePlan.monthlyFeePKR;
+  const currentFee = fee ?? String(activePlan.monthlyFeePKR);
   const currentCap =
     cap ?? (activePlan.studentLimit === null ? "" : String(activePlan.studentLimit));
   const currentTagline = tagline ?? activePlan.tagline;
@@ -91,17 +94,25 @@ export function PlansPricingView() {
     });
   };
 
-  const savePlan = () => {
-    if (currentFee < 0) {
-      toast("Monthly fee must be zero or positive.", "error");
+  // Typed values are saved exactly as typed or reported; nothing is clamped, rounded or defaulted.
+  const feeOk = /^\d+$/.test(currentFee.trim()) && +currentFee <= MAX_FEE_PKR;
+  const feeErr = feeOk ? "" : `Monthly price must be a whole number of PKR from 0 to ${MAX_FEE_PKR.toLocaleString("en-US")}.`;
+  const capOk = !currentCap.trim() || (/^\d+$/.test(currentCap.trim()) && +currentCap >= 1 && +currentCap <= MAX_COUNT);
+  const capErr = capOk ? "" : `Student limit must be a whole number from 1 to ${MAX_COUNT.toLocaleString("en-US")}, or empty for unlimited.`;
+
+  const savePlan = async () => {
+    if (feeErr || capErr) {
+      document.getElementById(feeErr ? "sg-plan-price" : "sg-plan-cap")?.focus();
       return;
     }
-    updatePlanConfig(selected, {
-      monthlyFeePKR: currentFee,
-      studentLimit: currentCap.trim() ? Number(currentCap) : null,
-      tagline: currentTagline,
+    const tier = selected;
+    const ok = await updatePlanConfig(tier, {
+      monthlyFeePKR: +currentFee,
+      studentLimit: currentCap.trim() ? +currentCap : null,
+      tagline: currentTagline.trim(),
     });
-    toast(`${selected} plan saved.`, "ok");
+    if (!ok) return;
+    toast(`${tier} plan saved.`, "ok");
     setFee(null);
     setCap(null);
     setTagline(null);
@@ -196,8 +207,14 @@ export function PlansPricingView() {
                 min="0"
                 step="500"
                 value={currentFee}
-                onChange={(e) => setFee(Number(e.target.value))}
+                onChange={(e) => setFee(e.target.value)}
+                aria-invalid={!feeOk}
               />
+              {feeErr ? (
+                <div className="form-error show mt-s" role="alert">
+                  {feeErr}
+                </div>
+              ) : null}
             </div>
             <div className="sg-field" style={{ margin: 0 }}>
               <label htmlFor="sg-plan-cap">Student Limit (leave blank = Unlimited)</label>
@@ -205,12 +222,18 @@ export function PlansPricingView() {
                 className="sg-input"
                 id="sg-plan-cap"
                 type="number"
-                min="0"
+                min="1"
                 step="50"
                 value={currentCap}
                 placeholder="Unlimited"
                 onChange={(e) => setCap(e.target.value)}
+                aria-invalid={!capOk}
               />
+              {capErr ? (
+                <div className="form-error show mt-s" role="alert">
+                  {capErr}
+                </div>
+              ) : null}
             </div>
             <div className="sg-field" style={{ margin: 0 }}>
               <label htmlFor="sg-plan-desc">Plan Tagline</label>
@@ -219,6 +242,7 @@ export function PlansPricingView() {
                 id="sg-plan-desc"
                 type="text"
                 value={currentTagline}
+                maxLength={240}
                 onChange={(e) => setTagline(e.target.value)}
               />
             </div>

@@ -3,13 +3,17 @@ import {
   apiOk,
   asTrimmedString,
   isValidIsoDate,
+  MAX_COUNT,
+  MAX_FEE_PKR,
+  parseBoundedInt,
   parseJsonBody,
   requireApiAuth,
   isValidEmail,
   isValidSlug,
 } from "@/lib/supabase/apiGuard";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { RESERVED_SLUGS, UUID_RE, saveSchoolExtra } from "@/lib/supabase/schoolExtras";
+import { FEATURE_KEYS, RESERVED_SLUGS, ROLE_KEYS, UUID_RE, saveSchoolExtra, type SchoolExtra } from "@/lib/supabase/schoolExtras";
+import { checkEmailDomain } from "@/lib/supabase/emailDomain";
 
 const ALLOWED_PLANS = new Set(["Starter", "Growth", "Enterprise"]);
 const ALLOWED_STATUSES = new Set(["Active", "Trial", "Grace", "Locked"]);
@@ -39,6 +43,19 @@ interface UpdateSchoolPayload {
   principal_email?: unknown;
   payment_method?: unknown;
   grace_override?: unknown;
+  expected_students?: unknown;
+}
+
+/** Boolean-only map with known keys, or an error message. */
+function parseFlagMap(val: unknown, known: Set<string>, label: string): Record<string, boolean> | string {
+  if (!val || typeof val !== "object" || Array.isArray(val)) return `${label} must be an object of true/false values.`;
+  const out: Record<string, boolean> = {};
+  for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
+    if (!known.has(k)) return `Unknown ${label} key "${k}".`;
+    if (typeof v !== "boolean") return `${label} "${k}" must be true or false.`;
+    out[k] = v;
+  }
+  return out;
 }
 
 export async function PATCH(
@@ -59,11 +76,14 @@ export async function PATCH(
 
   const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
 
+  // Typed text is saved as typed or rejected; it is never cut short.
   const name = asTrimmedString(body.name);
-  if (name) patch.name = name.slice(0, 120);
+  if (name.length > 120) return apiError("School name can be at most 120 characters.", 400);
+  if (name) patch.name = name;
 
   const city = asTrimmedString(body.city);
-  if (city) patch.city = city.slice(0, 80);
+  if (city.length > 80) return apiError("City can be at most 80 characters.", 400);
+  if (city) patch.city = city;
 
   if (body.plan !== undefined) {
     const plan = asTrimmedString(body.plan);
@@ -81,9 +101,9 @@ export async function PATCH(
     if (body.student_limit === null) {
       patch.student_limit = null;
     } else {
-      const lim = Number(body.student_limit);
-      if (!Number.isInteger(lim) || lim < 1) {
-        return apiError("student_limit must be a positive integer or null.", 400);
+      const lim = parseBoundedInt(body.student_limit, 1, MAX_COUNT);
+      if (lim === null) {
+        return apiError(`Student limit must be a whole number from 1 to ${MAX_COUNT.toLocaleString("en-US")}, or empty for unlimited.`, 400);
       }
       patch.student_limit = lim;
     }
@@ -96,8 +116,9 @@ export async function PATCH(
   if (rawFee !== undefined) {
     const price = Number(rawFee);
     if (!Number.isFinite(price) || price < 0) {
-      return apiError("monthly_fee_pkr cannot be negative.", 400);
+      return apiError("Monthly price cannot be negative.", 400);
     }
+    if (price > MAX_FEE_PKR) return apiError("Monthly price is too large.", 400);
     patch.monthly_fee_pkr = Math.round(price);
   }
 
@@ -112,16 +133,24 @@ export async function PATCH(
     patch.assistant_name = assistantName.slice(0, 40);
   }
 
-  if (body.features && typeof body.features === "object" && !Array.isArray(body.features)) {
-    patch.features = body.features;
+  // Current row, needed to merge features / roles and to sync the principal login email.
+  const needsCurrent = body.features !== undefined || body.enabled_roles !== undefined || body.principal_email !== undefined;
+  const { data: current } = needsCurrent
+    ? await guard.supabase.from("schools").select("features, enabled_roles, principal_email").eq("id", id).maybeSingle()
+    : { data: null };
+  if (needsCurrent && !current) return apiError("School not found.", 404);
+
+  if (body.features !== undefined) {
+    const flags = parseFlagMap(body.features, FEATURE_KEYS, "features");
+    if (typeof flags === "string") return apiError(flags, 400);
+    patch.features = { ...(current?.features as Record<string, boolean>), ...flags };
   }
 
-  if (
-    body.enabled_roles &&
-    typeof body.enabled_roles === "object" &&
-    !Array.isArray(body.enabled_roles)
-  ) {
-    patch.enabled_roles = body.enabled_roles;
+  if (body.enabled_roles !== undefined) {
+    const flags = parseFlagMap(body.enabled_roles, ROLE_KEYS, "enabled_roles");
+    if (typeof flags === "string") return apiError(flags, 400);
+    // Admin and Teacher can never be switched off (the school would be locked out); the Executive Principal may be.
+    patch.enabled_roles = { ...(current?.enabled_roles as Record<string, boolean>), ...flags, admin: true, teacher: true };
   }
 
   if (body.next_invoice_date !== undefined) {
@@ -141,12 +170,17 @@ export async function PATCH(
   if (body.country !== undefined) {
     const country = asTrimmedString(body.country);
     if (!country) return apiError("Country is required.", 400);
-    patch.country = country.slice(0, 80);
+    if (country.length > 80) return apiError("Country can be at most 80 characters.", 400);
+    patch.country = country;
   }
 
   if (body.principal_email !== undefined) {
     const email = asTrimmedString(body.principal_email).toLowerCase();
     if (!isValidEmail(email)) return apiError("A valid admin email is required.", 400);
+    if (email !== current?.principal_email) {
+      const domainErr = await checkEmailDomain(email);
+      if (domainErr) return apiError(domainErr, 400);
+    }
     patch.principal_email = email;
   }
 
@@ -185,20 +219,51 @@ export async function PATCH(
     }
     const { data: cfg } = await guard.supabase.from("plan_configs").select("student_limit").eq("tier", plan).single();
     if (cfg?.student_limit != null && patch.student_limit > cfg.student_limit) {
-      return apiError(`Student limit must be <= ${cfg.student_limit} for the ${plan} plan.`, 400);
+      return apiError(`Student limit cannot exceed ${cfg.student_limit.toLocaleString("en-US")} on the ${plan} plan.`, 400);
     }
   }
 
-  const extra: { paymentMethod?: string; address?: string; graceOverride?: { days: number; reason: string } | null } = {};
-  if (body.payment_method !== undefined) extra.paymentMethod = asTrimmedString(body.payment_method).slice(0, 80);
-  if (body.address !== undefined) extra.address = asTrimmedString(body.address).slice(0, 240);
+  const extra: SchoolExtra = {};
+  if (body.payment_method !== undefined) {
+    const method = asTrimmedString(body.payment_method);
+    if (method.length > 80) return apiError("Payment method can be at most 80 characters.", 400);
+    extra.paymentMethod = method;
+  }
+  if (body.address !== undefined) {
+    const address = asTrimmedString(body.address);
+    if (address.length > 240) return apiError("School address can be at most 240 characters.", 400);
+    extra.address = address;
+  }
   if (body.grace_override !== undefined) {
     if (body.grace_override === null) extra.graceOverride = null;
     else {
       const g = body.grace_override as { days?: unknown; reason?: unknown };
       const days = Number(g.days);
       if (!Number.isInteger(days) || days < 1 || days > 30) return apiError("Grace days must be 1 to 30.", 400);
-      extra.graceOverride = { days, reason: asTrimmedString(g.reason).slice(0, 240) };
+      const reason = asTrimmedString(g.reason);
+      if (reason.length > 240) return apiError("The exception reason can be at most 240 characters.", 400);
+      extra.graceOverride = { days, reason };
+    }
+  }
+  if (body.expected_students !== undefined) {
+    if (body.expected_students === null) {
+      extra.expectedStudents = undefined; // key is dropped when stored, so the value is "not set"
+    } else {
+      // Numbers only (a string such as "5" is rejected).
+      const n = typeof body.expected_students === "number" ? parseBoundedInt(body.expected_students, 0, MAX_COUNT) : null;
+      if (n === null) return apiError(`Students (approx.) must be a whole number from 0 to ${MAX_COUNT.toLocaleString("en-US")}.`, 400);
+      // Same cap as Add: the approximation cannot exceed the student limit of the school's (new or current) plan.
+      let plan = patch.plan as string | undefined;
+      if (!plan) {
+        const { data: cur } = await guard.supabase.from("schools").select("plan").eq("id", id).maybeSingle();
+        if (!cur) return apiError("School not found.", 404);
+        plan = cur.plan as string;
+      }
+      const { data: cfg } = await guard.supabase.from("plan_configs").select("student_limit").eq("tier", plan).single();
+      if (cfg?.student_limit != null && n > cfg.student_limit) {
+        return apiError(`Students (approx.) cannot exceed the ${cfg.student_limit.toLocaleString("en-US")} student limit of the ${plan} plan.`, 400);
+      }
+      extra.expectedStudents = n;
     }
   }
   if (Object.keys(extra).length) {
@@ -206,11 +271,36 @@ export async function PATCH(
     if (!exists) return apiError("School not found.", 404);
     const err = await saveSchoolExtra(id, extra);
     if (err) return apiError(err, 500);
-    if (Object.keys(patch).length <= 1) return apiOk({ saved: true });
+    if (Object.keys(patch).length <= 1) {
+      // Settings kept outside the schools table: answer with the school like every other field does.
+      const { data: row } = await guard.supabase.from("schools").select(SCHOOL_SAFE_COLUMNS).eq("id", id).single();
+      return apiOk({ school: row });
+    }
   }
 
   if (Object.keys(patch).length <= 1) {
     return apiError("No valid fields provided to update.", 400);
+  }
+
+  // Principal login follows the school's principal email (no credentials email is sent).
+  const oldEmail = typeof current?.principal_email === "string" ? current.principal_email : null;
+  const newEmail = typeof patch.principal_email === "string" ? patch.principal_email : null;
+  let principalSync: { userId: string; oldEmail: string } | null = null;
+  if (oldEmail && newEmail && newEmail !== oldEmail) {
+    const admin = createSupabaseAdminClient();
+    const { data: prof } = await admin
+      .from("profiles")
+      .select("id")
+      .eq("school_id", id)
+      .eq("role", "group")
+      .eq("email", oldEmail.toLowerCase())
+      .maybeSingle();
+    if (prof) {
+      const { error: authErr } = await admin.auth.admin.updateUserById(prof.id, { email: newEmail, email_confirm: true });
+      if (authErr) return apiError("That email is already used by another account.", 409);
+      await admin.from("profiles").update({ email: newEmail }).eq("id", prof.id);
+      principalSync = { userId: prof.id, oldEmail };
+    }
   }
 
   const { data, error } = await guard.supabase
@@ -221,8 +311,14 @@ export async function PATCH(
     .single();
 
   if (error) {
+    if (principalSync) {
+      const admin = createSupabaseAdminClient();
+      await admin.auth.admin.updateUserById(principalSync.userId, { email: principalSync.oldEmail });
+      await admin.from("profiles").update({ email: principalSync.oldEmail }).eq("id", principalSync.userId);
+    }
     if (error.code === "PGRST116") return apiError("School not found.", 404);
-    return apiError(error.message, 500);
+    console.error("schools PATCH failed", error.message);
+    return apiError("Could not save.", 500);
   }
   return apiOk({ school: data });
 }

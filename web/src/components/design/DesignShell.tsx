@@ -15,7 +15,7 @@
  * Styling: src/styles/design.css (+ the role's small override file) loaded by the role layout.
  */
 
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ROLE_NAV_ITEMS, MOBILE_BOTTOM_NAV_IDS, type NavItem } from "@/lib/config/navigation";
 import { getAppToday } from "@/lib/services/authService";
@@ -73,12 +73,31 @@ const NOTIF_TONE: Record<NotificationItem["tone"], string> = {
 function useSuperAdminShell(): ShellConfig {
   const pathname = usePathname();
   const router = useRouter();
-  const { schools } = useAuth();
+  const { schools, session } = useAuth();
   useShell();
   const { toast } = useToast();
   const { schools: saSchools, plans: saPlans, deletedSchools } = useSuperAdmin();
   // Design Super Admin bell: billing notifications built from the tenant list.
   const [readIds, setReadIds] = useState<Set<string>>(() => new Set());
+  // Read ids survive a reload, kept per signed-in user.
+  const readKey = session ? `ilm:sa-bell-read:${session.user.id}` : null;
+  useEffect(() => {
+    if (!readKey) return;
+    try {
+      const raw = window.localStorage.getItem(readKey);
+      if (raw) setReadIds(new Set(JSON.parse(raw) as string[]));
+    } catch {
+      /* storage unavailable: read state stays in memory */
+    }
+  }, [readKey]);
+  useEffect(() => {
+    if (!readKey || readIds.size === 0) return;
+    try {
+      window.localStorage.setItem(readKey, JSON.stringify([...readIds]));
+    } catch {
+      /* storage unavailable */
+    }
+  }, [readKey, readIds]);
   const notifications = useMemo(() => {
     const priceOf = (t: string) => saPlans.find((p) => p.tier === t)?.monthlyFeePKR ?? 0;
     const L: Array<{ id: string; tone: NotificationItem["tone"]; icon: string; title: string; detail: string; targetRoute: string }> = [];
@@ -121,25 +140,14 @@ function useSuperAdminShell(): ShellConfig {
           targetRoute: `/super-admin/schools?open=${x.id}`,
         })
       );
-    L.push({
-      id: "paid-latest",
-      tone: "green",
-      icon: "check-circle",
-      title: "Subscription Payment Received",
-      detail: `${usd(priceOf("Enterprise"))} collected · Enterprise monthly renewal`,
-      targetRoute: "/super-admin/revenue",
-    });
-    L.push({
-      id: "rem-2d",
-      tone: "blue",
-      icon: "mail",
-      title: "2-Day Auto Reminder Sent",
-      detail: "Automated renewal email sent to upcoming billing accounts",
-      targetRoute: "/super-admin/billing",
-    });
     return L.map((n) => ({ ...n, read: readIds.has(n.id) }));
   }, [saSchools, saPlans, readIds]);
-  const bellItems: ShellBellItem[] = notifications.map((n) => ({
+  // While a password change is forced the data APIs refuse every call: nothing to show in the bell, and links explain why.
+  const [forced, setForced] = useState(false);
+  useEffect(() => {
+    setForced(new URLSearchParams(window.location.search).get("forcePasswordChange") === "1");
+  }, [pathname]);
+  const bellItems: ShellBellItem[] = (forced ? [] : notifications).map((n) => ({
     id: n.id,
     icon: n.icon,
     tone: NOTIF_TONE[n.tone],
@@ -163,6 +171,7 @@ function useSuperAdminShell(): ShellConfig {
     pages,
     isActive,
     navCount: { "sa-deleted": [deletedSchools.length, ""] },
+    onNav: forced ? () => toast("Set a new password to continue.", "info") : undefined,
     bnavIds: [...MOBILE_BOTTOM_NAV_IDS.superadmin],
     shortLabels: { "Revenue And Growth": "Revenue" },
     bell: {

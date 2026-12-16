@@ -13,16 +13,6 @@ export async function POST(request: Request) {
     );
   }
 
-  const body = await parseJsonBody<{ currentPassword?: unknown; newPassword?: unknown }>(request);
-  const currentPassword = asTrimmedString(body?.currentPassword);
-  const newPassword = asTrimmedString(body?.newPassword);
-  if (newPassword.length < 8 || newPassword.length > 128) {
-    return NextResponse.json(
-      { ok: false, error: "Password must be between 8 and 128 characters." },
-      { status: 400 }
-    );
-  }
-
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },
@@ -32,6 +22,16 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { ok: false, error: "Unauthorized." },
       { status: 401 }
+    );
+  }
+
+  const body = await parseJsonBody<{ currentPassword?: unknown; newPassword?: unknown }>(request);
+  const currentPassword = asTrimmedString(body?.currentPassword);
+  const newPassword = asTrimmedString(body?.newPassword);
+  if (newPassword.length < 8 || newPassword.length > 128 || !/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) {
+    return NextResponse.json(
+      { ok: false, error: "Password must be 8 to 128 characters and include a letter and a number." },
+      { status: 400 }
     );
   }
 

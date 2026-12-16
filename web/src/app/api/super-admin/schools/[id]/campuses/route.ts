@@ -118,6 +118,38 @@ export async function PATCH(
   return apiOk({ campus: data });
 }
 
+/** What deleting a campus would affect: enrolled students and staff linked to it (for the confirm dialog). */
+async function campusUsage(schoolId: string, campusId: string) {
+  const admin = createSupabaseAdminClient();
+  const [students, staff] = await Promise.all([
+    admin.from("students").select("id", { count: "exact", head: true }).eq("school_id", schoolId).eq("campus_id", campusId),
+    admin.from("profiles").select("id", { count: "exact", head: true }).eq("school_id", schoolId).eq("campus_id", campusId),
+  ]);
+  if (students.error) return { error: students.error.message } as const;
+  if (staff.error) return { error: staff.error.message } as const;
+  return { students: students.count ?? 0, staff: staff.count ?? 0 } as const;
+}
+
+export async function GET(
+  request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const guard = await requireApiAuth({
+    allowedRoles: ["superadmin"],
+    allowMockRead: false,
+  });
+  if (!guard.ok) return guard.response;
+
+  const { id } = await context.params;
+  if (!UUID_RE.test(id)) return apiError("A valid school ID is required.", 400);
+  const campusId = asTrimmedString(new URL(request.url).searchParams.get("campusId"));
+  if (!UUID_RE.test(campusId)) return apiError("A valid campusId is required.", 400);
+
+  const usage = await campusUsage(id, campusId);
+  if ("error" in usage) return apiError("Could not check the campus.", 500);
+  return apiOk({ students: usage.students, staff: usage.staff });
+}
+
 export async function DELETE(
   request: Request,
   context: { params: Promise<{ id: string }> }
@@ -143,11 +175,34 @@ export async function DELETE(
   const { data: list, error: listErr } = await admin
     .from("campuses")
     .select("id")
-    .eq("school_id", id);
+    .eq("school_id", id)
+    .order("created_at", { ascending: true });
 
   if (listErr) return apiError(listErr.message, 500);
   if (!list || list.length <= 1) {
     return apiError("A school must keep at least one campus.", 400);
+  }
+  if (!list.some((c) => c.id === campusId)) return apiError("Campus not found for this school.", 404);
+
+  // Deleting a campus removes its students, classes and records with it, so a campus that holds students cannot be deleted.
+  const usage = await campusUsage(id, campusId);
+  if ("error" in usage) return apiError("Could not check the campus.", 500);
+  if (usage.students > 0) {
+    return apiError(
+      `This campus has ${usage.students.toLocaleString("en-US")} student${usage.students === 1 ? "" : "s"}. Move or remove them first, then delete the campus.`,
+      409
+    );
+  }
+  // School admins must never be left without a campus (every API would answer 403): move them to a remaining campus.
+  const remaining = list.find((c) => c.id !== campusId);
+  if (remaining) {
+    const { error: moveErr } = await admin
+      .from("profiles")
+      .update({ campus_id: remaining.id })
+      .eq("school_id", id)
+      .eq("campus_id", campusId)
+      .eq("role", "admin");
+    if (moveErr) return apiError("Could not move the school admin to another campus.", 500);
   }
 
   const { data, error } = await admin

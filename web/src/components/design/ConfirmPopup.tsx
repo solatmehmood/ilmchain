@@ -16,6 +16,8 @@ export interface ConfirmPopupProps {
   cancelLabel?: string;
   confirmLabel?: string;
   confirmIcon?: string;
+  /** Blocks the confirm button (e.g. while a pre-check runs or when the action is not allowed). */
+  confirmDisabled?: boolean;
   width?: number;
   children?: React.ReactNode;
 }
@@ -36,6 +38,7 @@ export function ConfirmPopup({
   cancelLabel = "No",
   confirmLabel = tone === "danger" ? "Yes, Delete" : "Yes",
   confirmIcon = tone === "danger" ? "trash" : "check",
+  confirmDisabled = false,
   width = 440,
   children,
 }: ConfirmPopupProps) {
@@ -57,6 +60,7 @@ export function ConfirmPopup({
               type="button"
               className={`btn ${tone === "danger" ? "btn-danger" : "btn-primary"}`}
               onClick={onConfirm}
+              disabled={confirmDisabled}
             >
               <Icon name={confirmIcon} size={15} />
               {confirmLabel}

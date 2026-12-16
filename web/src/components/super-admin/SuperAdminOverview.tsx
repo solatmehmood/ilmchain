@@ -11,6 +11,7 @@ import { useSuperAdmin } from "@/lib/services/superAdminStore";
 import { getAppToday } from "@/lib/services/authService";
 import { Icon } from "@/components/design/Icon";
 import { Badge, Chart, PageHead, PlanBadge, Stat, Tween } from "@/components/design/kit";
+import { studentsShown } from "@/components/super-admin/studentCount";
 import { AddSchoolDrawer } from "@/components/super-admin/AddSchoolDrawer";
 import { SER, colChart, fdate, monthLabel as dMonthLabel, tipAttr, usd } from "@/lib/design/charts";
 
@@ -52,7 +53,7 @@ function invoicesFor(school: School): SchoolInvoice[] {
 
 export function SuperAdminOverview() {
   const router = useRouter();
-  const { schools } = useSuperAdmin();
+  const { schools, plans } = useSuperAdmin();
   const [planFilter, setPlanFilter] = useState<"all" | PlanTier>("all");
   const [addOpen, setAddOpen] = useState(false);
 
@@ -72,13 +73,8 @@ export function SuperAdminOverview() {
     const totalMonthly = activeMrr + lockedValue;
     const campuses = schools.reduce((acc, s) => acc + s.campuses.length, 0);
     const multiCampus = schools.filter((s) => s.campuses.length > 1).length;
-    const students = schools.reduce(
-      (acc, s) =>
-        acc +
-        (s.studentsCount ??
-          s.campuses.reduce((cAcc, c) => cAcc + c.studentsCount, 0)),
-      0
-    );
+    const students = schools.reduce((acc, s) => acc + studentsShown(s).n, 0);
+    const studentsApprox = schools.some((s) => studentsShown(s).approx);
 
     const monthTotals = new Map<
       string,
@@ -112,7 +108,7 @@ export function SuperAdminOverview() {
     const totalCollected = collected.reduce((a, b) => a + b, 0);
     const collectionRate = totalInvoiced
       ? Math.round((totalCollected / totalInvoiced) * 100)
-      : 100;
+      : null;
 
     const endingSoon = schools
       .map((school) => {
@@ -141,9 +137,11 @@ export function SuperAdminOverview() {
       campuses,
       multiCampus,
       students,
+      studentsApprox,
       months,
       invoiced,
       collected,
+      totalInvoiced,
       collectionRate,
       overdue,
       unpaidCount,
@@ -158,19 +156,20 @@ export function SuperAdminOverview() {
   const planRows = useMemo(
     () =>
       (["Starter", "Growth", "Enterprise"] as PlanTier[]).map((tier) => {
-        const list = schools.filter((s) => s.plan === tier);
+        // Same definition as the Total below: billing schools only (Active, Grace, Locked), trials excluded.
+        const list = schools.filter((s) => s.plan === tier && s.status !== "Trial");
         const sum = list.reduce((acc, s) => acc + s.monthlyFeePKR, 0);
         return {
           tier,
           count: list.length,
           sum,
-          unit: list[0]?.monthlyFeePKR ?? 0,
+          unit: plans.find((p) => p.tier === tier)?.monthlyFeePKR ?? list[0]?.monthlyFeePKR ?? 0,
           share: metrics.totalMonthly
             ? Math.round((sum / metrics.totalMonthly) * 100)
             : 0,
         };
       }),
-    [metrics.totalMonthly, schools]
+    [metrics.totalMonthly, plans, schools]
   );
 
   const endingFiltered = useMemo(
@@ -184,7 +183,7 @@ export function SuperAdminOverview() {
   const statusPct = (value: number) =>
     metrics.totalMonthly ? ((value / metrics.totalMonthly) * 100).toFixed(2) : "0";
   const { months, invoiced: inv, collected: col } = metrics;
-  const chartSvg = months.length
+  const chartSvg = metrics.totalInvoiced > 0
     ? colChart({
         h: 195,
         labels: months.map((m) => dMonthLabel(m)),
@@ -270,7 +269,7 @@ export function SuperAdminOverview() {
             icon="users"
             tone="blue"
             value={<Tween k="ov-stu" val={metrics.students} />}
-            sub={`across ${metrics.campuses} campuses · ${metrics.multiCampus} multi-campus group${metrics.multiCampus === 1 ? "" : "s"}`}
+            sub={`across ${metrics.campuses} campuses · ${metrics.multiCampus} multi-campus group${metrics.multiCampus === 1 ? "" : "s"}${metrics.studentsApprox ? " · includes approx. figures until students are enrolled" : ""}`}
           />
         </button>
         <button
@@ -284,7 +283,7 @@ export function SuperAdminOverview() {
             icon="wallet"
             tone="green"
             value={<Tween k="ov-mrr" val={metrics.activeMrr} fmt="usd" />}
-            sub={`${usd(metrics.activeMrr * 12)}/yr · ${metrics.collectionRate}% collection rate`}
+            sub={`${usd(metrics.activeMrr * 12)}/yr · ${metrics.collectionRate === null ? "No invoices yet" : `${metrics.collectionRate}% collection rate`}`}
           />
         </button>
         <button
@@ -312,7 +311,7 @@ export function SuperAdminOverview() {
                 </span>
                 Billing And Revenue Progress
               </h3>
-              <p>Invoiced vs. collected in PKR ({metrics.collectionRate}% collected)</p>
+              <p>Invoiced vs. collected in PKR ({metrics.collectionRate === null ? "No invoices yet" : `${metrics.collectionRate}% collected`})</p>
             </div>
             <div className="ch-legend">
               <span>
@@ -326,7 +325,7 @@ export function SuperAdminOverview() {
             </div>
           </div>
           <div className="card-body">
-            {months.length ? <Chart svg={chartSvg} /> : <div className="empty-row">No invoices yet.</div>}
+            {metrics.totalInvoiced > 0 ? <Chart svg={chartSvg} /> : <div className="empty-row">No invoices yet.</div>}
             <div className="mix-wrap">
               <div className="row-between">
                 <span className="sm strong">School status distribution</span>
@@ -365,7 +364,7 @@ export function SuperAdminOverview() {
                 </span>
                 Subscription Plans Breakdown
               </h3>
-              <p>Active schools and monthly contract value by tier (PKR)</p>
+              <p>Billing schools (trials excluded) and monthly contract value by tier (PKR)</p>
             </div>
             <button className="btn btn-sm" onClick={() => router.push("/super-admin/plans")}>
               Edit Plans

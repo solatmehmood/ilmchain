@@ -33,7 +33,8 @@ export function ChangePasswordCard({ forced, homeHref, standalone }: { forced: b
     e.preventDefault();
     if (busy) return;
     if (!cur.trim() || !next.trim()) return designToast("Please fill in your current and new password.", "error");
-    if (next.trim().length < 8) return designToast("New password must be at least 8 characters.", "error");
+    if (next.trim().length < 8 || !/[A-Za-z]/.test(next) || !/\d/.test(next))
+      return designToast("New password must be at least 8 characters with a letter and a number.", "error");
     if (next !== conf) return designToast("New password and confirmation do not match.", "error");
     const backend = isSupabaseConfigured();
     if (backend) {
@@ -71,7 +72,7 @@ export function ChangePasswordCard({ forced, homeHref, standalone }: { forced: b
             </span>
             Change Password
           </h3>
-          <p>{forced ? "Set a new password to continue using Ilmchain" : "Use at least 8 characters"}</p>
+          <p>{forced ? "Set a new password to continue using Ilmchain" : "Use at least 8 characters with a letter and a number"}</p>
         </div>
       </div>
       <form className="card-body" onSubmit={savePw} noValidate>

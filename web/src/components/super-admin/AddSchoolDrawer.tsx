@@ -8,7 +8,7 @@ import { useSuperAdmin } from "@/lib/services/superAdminStore";
 import { getAppToday } from "@/lib/services/authService";
 import { useToast } from "@/components/ui/ToastProvider";
 import { Icon } from "@/components/design/Icon";
-import { DesignDrawer, Field, FormError } from "@/components/design/kit";
+import { DesignDrawer, DesignModal, Field, FormError } from "@/components/design/kit";
 import { addDays, fdate, usd } from "@/lib/design/charts";
 import { compressImageFile } from "@/lib/utils/imageCompression";
 import { initials } from "@/lib/design/markup";
@@ -19,6 +19,7 @@ export const PLAN_LOCK: Record<PlanTier, FeatureKey[]> = {
   Growth: [],
   Enterprise: [],
 };
+export const PAYMENT_METHODS = ["Card", "Bank transfer", "Invoice (manual)"];
 export const COUNTRIES = ["Pakistan", "UAE", "Saudi Arabia", "Sri Lanka", "Bangladesh", "United Kingdom", "Other"];
 export function slugify(n: string) {
   return String(n || "")
@@ -148,10 +149,13 @@ export function SlugField({
   onChange,
   err,
   live = true,
+  note,
 }: {
   value: string;
   onChange: (v: string) => void;
   err: string;
+  /** Extra warning line (Edit: the portal address is changing). */
+  note?: string;
   /** Design slugLive() only marks the hint good/bad after the field is edited. */
   live?: boolean;
 }) {
@@ -170,6 +174,7 @@ export function SlugField({
           placeholder="e.g. greenfield"
           autoComplete="off"
           spellCheck={false}
+          maxLength={48}
           onChange={(e) => onChange(e.target.value)}
         />
       </div>
@@ -186,10 +191,35 @@ export function SlugField({
           )}
         </span>
       </span>
+      {note ? (
+        <span className="hint" id="slug-change-note">
+          <Icon name="info" size={12} />
+          <span>{note}</span>
+        </span>
+      ) : null}
     </div>
   );
 }
 
+
+const BLANK_ADD = {
+  name: "",
+  slug: "",
+  slugTouched: false,
+  city: "",
+  country: "Pakistan",
+  address: "",
+  logoUrl: "",
+  admin: "",
+  plan: "Growth" as PlanTier,
+  students: "" as number | "",
+  method: "Card",
+  status: "Trial" as "Trial" | "Active" | "Grace",
+  campMode: "single",
+  campCount: "" as number | "",
+  roles: { group: true, admin: true, accountant: true, teacher: true, parent: true } as EnabledRoles,
+  allmods: true,
+};
 
 export function AddSchoolDrawer({
   open,
@@ -207,48 +237,20 @@ export function AddSchoolDrawer({
   const slugCheck = useSlugCheck();
   const priceOf = (tier: PlanTier) => plans.find((p) => p.tier === tier)?.monthlyFeePKR ?? 0;
   const capOf = (tier: PlanTier) => plans.find((p) => p.tier === tier)?.studentLimit ?? null;
-  const [af, setAf] = useState({
-    name: "",
-    slug: "",
-    slugTouched: false,
-    city: "",
-    country: "Pakistan",
-    address: "",
-    logoUrl: "",
-    admin: "",
-    plan: "Growth" as PlanTier,
-    students: 800,
-    method: "Card",
-    status: "Trial" as "Trial" | "Active" | "Grace",
-    campMode: "single",
-    campCount: 5,
-    roles: { group: true, admin: true, accountant: true, teacher: true, parent: true } as EnabledRoles,
-    allmods: true,
-  });
+  const [af, setAf] = useState(BLANK_ADD);
   const [addErr, setAddErr] = useState("");
+  const [discardAsk, setDiscardAsk] = useState(false);
+  // Closing with typed data asks first (same as the Edit drawer); a pristine form closes silently.
+  const requestClose = () => {
+    if (JSON.stringify(af) !== JSON.stringify(BLANK_ADD)) setDiscardAsk(true);
+    else onClose();
+  };
   useEffect(() => {
     if (open) openAdd();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
   function openAdd() {
-    setAf({
-      name: "",
-      slug: "",
-      slugTouched: false,
-      city: "",
-      country: "Pakistan",
-      address: "",
-      logoUrl: "",
-      admin: "",
-      plan: "Growth",
-      students: capOf("Growth") ?? 800,
-      method: "Card",
-      status: "Trial",
-      campMode: "single",
-      campCount: 5,
-      roles: { group: true, admin: true, accountant: true, teacher: true, parent: true },
-      allmods: true,
-    });
+    setAf(BLANK_ADD);
     setAddErr("");
   }
   const onLogoPick = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -268,14 +270,18 @@ export function AddSchoolDrawer({
       return setAddErr("Enter a school name, city and a valid principal email.");
     const slugErr = slugCheck(af.slug, null);
     if (slugErr) return setAddErr(slugErr);
-    const stuVal = Math.max(1, +af.students || 1);
+    // Approx. students is optional: empty means "not provided"; a typed value is used exactly as typed or reported.
     const planCap = capOf(af.plan);
-    if (planCap && stuVal > planCap)
+    if (af.students !== "" && !(Number.isInteger(+af.students) && +af.students >= 0 && +af.students <= 1_000_000))
+      return setAddErr("Students (approx.) must be a whole number from 0 to 1,000,000, or leave it empty.");
+    const stuVal = af.students === "" ? undefined : +af.students;
+    if (stuVal !== undefined && planCap && stuVal > planCap)
       return setAddErr(
         `Students (${stuVal.toLocaleString("en-US")}) cannot exceed the ${planCap.toLocaleString("en-US")} student limit set for the ${af.plan} plan.`
       );
-    const nC = af.campMode === "multi" ? Math.round(+af.campCount) : 1;
-    if (!(nC >= 1 && nC <= 30)) return setAddErr("A school can have 1 to 30 campuses.");
+    const nC = af.campMode === "multi" ? +af.campCount : 1;
+    if (af.campMode === "multi" && af.campCount === "") return setAddErr("Enter the number of campuses, from 1 to 30.");
+    if (!(Number.isInteger(nC) && nC >= 1 && nC <= 30)) return setAddErr("Number of campuses must be a whole number from 1 to 30.");
     const isTrial = af.status === "Trial";
     const trialEnd = isTrial ? addDays(TODAY, 15) : null;
     const roleNames = [
@@ -318,7 +324,8 @@ export function AddSchoolDrawer({
         country: af.country,
         address: af.address.trim() || undefined,
         logoUrl: af.logoUrl || undefined,
-        studentsCount: stuVal,
+        studentsCount: stuVal ?? 0,
+        expectedStudents: stuVal,
         paymentMethod: af.method,
         status: af.status,
         features: base,
@@ -352,12 +359,12 @@ export function AddSchoolDrawer({
       {/* Add school drawer */}
       <DesignDrawer
         open={open}
-        onClose={onClose}
+        onClose={requestClose}
         title="Add school"
         sub="Create a new tenant on a monthly subscription."
         foot={
           <>
-            <button className="btn" onClick={onClose}>
+            <button className="btn" onClick={requestClose}>
               <Icon name="x" size={15} />
               Cancel
             </button>
@@ -375,6 +382,7 @@ export function AddSchoolDrawer({
                 type="text"
                 name="name"
                 placeholder="e.g. Greenfield Grammar School"
+                maxLength={120}
                 value={af.name}
                 onChange={(e) =>
                   setAf({ ...af, name: e.target.value, slug: af.slugTouched ? af.slug : slugify(e.target.value) })
@@ -387,7 +395,7 @@ export function AddSchoolDrawer({
               err={slugCheck(af.slug, null)}
             />
             <Field label="City" req ic="pin">
-              <input type="text" name="city" placeholder="e.g. Karachi" value={af.city} onChange={(e) => setAf({ ...af, city: e.target.value })} />
+              <input type="text" name="city" placeholder="e.g. Karachi" maxLength={80} value={af.city} onChange={(e) => setAf({ ...af, city: e.target.value })} />
             </Field>
             <Field label="Country">
               <select name="country" value={af.country} onChange={(e) => setAf({ ...af, country: e.target.value })}>
@@ -403,6 +411,7 @@ export function AddSchoolDrawer({
                 type="text"
                 name="address"
                 placeholder="e.g. Plot 14, DHA Phase 6, Karachi"
+                maxLength={240}
                 value={af.address}
                 onChange={(e) => setAf({ ...af, address: e.target.value })}
               />
@@ -456,6 +465,7 @@ export function AddSchoolDrawer({
                 type="email"
                 name="admin"
                 placeholder="principal@school.edu"
+                maxLength={254}
                 value={af.admin}
                 onChange={(e) => setAf({ ...af, admin: e.target.value })}
               />
@@ -466,8 +476,7 @@ export function AddSchoolDrawer({
                 value={af.plan}
                 onChange={(e) => {
                   const p = e.target.value as PlanTier;
-                  const cap = capOf(p);
-                  setAf({ ...af, plan: p, students: cap ? Math.min(af.students, cap) : af.students });
+                  setAf({ ...af, plan: p });
                 }}
               >
                 {plans.map((p) => (
@@ -492,19 +501,17 @@ export function AddSchoolDrawer({
                 type="number"
                 name="students"
                 id="sg-add-students"
-                min="1"
-                max={capOf(af.plan) ?? undefined}
+                min="0"
+                step="1"
+                max={capOf(af.plan) ?? 1_000_000}
+                placeholder="e.g. 800"
                 value={af.students}
-                onChange={(e) => {
-                  const cap = capOf(af.plan);
-                  const v = Number(e.target.value);
-                  setAf({ ...af, students: cap ? Math.min(v, cap) : v });
-                }}
+                onChange={(e) => setAf({ ...af, students: e.target.value === "" ? "" : Number(e.target.value) })}
               />
             </Field>
             <Field label="Payment method">
               <select name="method" value={af.method} onChange={(e) => setAf({ ...af, method: e.target.value })}>
-                {["Card", "Bank transfer", "Invoice (manual)"].map((m) => (
+                {PAYMENT_METHODS.map((m) => (
                   <option key={m} value={m}>
                     {m}
                   </option>
@@ -545,8 +552,9 @@ export function AddSchoolDrawer({
                   name="campCount"
                   min="2"
                   max="30"
+                  placeholder="e.g. 5"
                   value={af.campCount}
-                  onChange={(e) => setAf({ ...af, campCount: Number(e.target.value) })}
+                  onChange={(e) => setAf({ ...af, campCount: e.target.value === "" ? "" : Number(e.target.value) })}
                 />
               </Field>
             </div>
@@ -559,6 +567,35 @@ export function AddSchoolDrawer({
           </div>
         </form>
       </DesignDrawer>
+
+      {/* Discard add confirm */}
+      <DesignModal
+        open={discardAsk}
+        onClose={() => setDiscardAsk(false)}
+        title="Discard unsaved changes?"
+        width={470}
+        foot={
+          <>
+            <button className="btn" onClick={() => setDiscardAsk(false)}>
+              <Icon name="edit" size={15} />
+              Keep editing
+            </button>
+            <button
+              className="btn btn-danger"
+              onClick={() => {
+                setDiscardAsk(false);
+                onClose();
+                toast("Changes discarded", "info", "Nothing was saved. No school was created.");
+              }}
+            >
+              <Icon name="undo" size={15} />
+              Discard changes
+            </button>
+          </>
+        }
+      >
+        <p className="sec">You entered details for a new school. If you leave now, they won’t be saved.</p>
+      </DesignModal>
     </>
   );
 }

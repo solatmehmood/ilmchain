@@ -55,3 +55,12 @@ Production build kills any dev server on the same `.next`.
 - Saved admin extras (events, deleted tests, family links, profile, session) are seen by School Admin only; other roles read their own tables.
 - Plan "included features" switches are remembered but still not applied to schools.
 - Production has fee figures for the current month only; earlier months show 0 in Executive month filters.
+
+## 2026-12-15: Super Admin design deviations (approved by the owner, baselines not yet updated)
+- Revenue: only the page-head Export exists (the ledger-card "Export CSV" was removed).
+- Add School: Students (approx.) is empty with placeholder "e.g. 800" and optional; Edit has an editable "Students (approx.)" plus "Enrolled: N" (Supabase mode).
+- Edit School: payment method is a select (same options as Add); slug follows the name until edited, with a warning hint; changing the admin email asks for confirmation.
+- Account Settings: Back To Overview and Cancel are hidden while a password change is forced.
+- Bell (all roles): notifications are marked read when the panel closes; read ones are not dimmed.
+- Open: Brevo bounce webhook + `bounced` status needs a migration (`notification_logs.status` CHECK). Production Supabase must set the password policy (min 8, letters + digits) and Auth rate limits by hand in the dashboard (local `supabase/config.jsonc` only affects local).
+- Optimistic UI stays after a failed Edit save (error toast shown; the school list re-syncs when the server is reachable).

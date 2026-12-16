@@ -5,11 +5,14 @@ import {
   generateTempPassword,
   isValidEmail,
   isValidSlug,
+  MAX_COUNT,
+  parseBoundedInt,
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
+import { checkEmailDomain } from "@/lib/supabase/emailDomain";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { RESERVED_SLUGS, readSchoolExtras, saveSchoolExtra } from "@/lib/supabase/schoolExtras";
+import { RESERVED_SLUGS, readSchoolExtras, saveSchoolExtra, type SchoolExtra } from "@/lib/supabase/schoolExtras";
 import { sendEmailAndLog } from "@/lib/services/notifyEmail";
 import { MOCK_SCHOOLS } from "@/lib/services/mockData";
 
@@ -79,8 +82,32 @@ export async function GET(request: Request) {
       )
     : data ?? [];
 
-  const extras = await readSchoolExtras(filtered.map((s) => s.id));
-  return apiOk({ mode: "supabase", schools: filtered.map((s) => ({ ...s, extra: extras.get(s.id) ?? null })) });
+  const ids = filtered.map((s) => s.id);
+  const extras = await readSchoolExtras(ids);
+  // A school whose latest credentials email bounced (see /api/webhooks/brevo) is flagged for the Super Admin.
+  const { data: credLogs } = ids.length
+    ? await guard.supabase
+        .from("notification_logs")
+        .select("school_id, status, error_message, created_at")
+        .eq("event_type", "credentials")
+        .in("school_id", ids)
+        .order("created_at", { ascending: false })
+        .limit(500)
+    : { data: [] };
+  const latestCred = new Map<string, { status: string; error_message: string | null; created_at: string }>();
+  for (const l of credLogs ?? []) if (!latestCred.has(l.school_id)) latestCred.set(l.school_id, l);
+  return apiOk({
+    mode: "supabase",
+    schools: filtered.map((s) => {
+      const c = latestCred.get(s.id);
+      const bounced = c?.status === "failed" && String(c.error_message ?? "").startsWith("Bounced:");
+      return {
+        ...s,
+        extra: extras.get(s.id) ?? null,
+        credentials_bounce: bounced ? { reason: String(c!.error_message).slice("Bounced:".length).trim(), at: c!.created_at } : null,
+      };
+    }),
+  });
 }
 
 interface CreateSchoolPayload {
@@ -101,6 +128,7 @@ interface CreateSchoolPayload {
   enabledRoles?: unknown;
   features?: unknown;
   paymentMethod?: unknown;
+  expectedStudents?: unknown;
 }
 
 const DEFAULT_FEATURES: Record<string, boolean> = {
@@ -134,7 +162,7 @@ export async function POST(request: Request) {
   const slug = asTrimmedString(body.slug).toLowerCase();
   const city = asTrimmedString(body.city);
   const country = asTrimmedString(body.country) || "Pakistan";
-  const address = asTrimmedString(body.address).slice(0, 240);
+  const address = asTrimmedString(body.address);
   const rawLogo = asTrimmedString(body.logoUrl);
   const logoUrl =
     rawLogo &&
@@ -176,6 +204,20 @@ export async function POST(request: Request) {
   if (!name || !city) {
     return apiError("School name and city are required.", 400);
   }
+  const campusNameList = Array.isArray(body.campusNames) ? body.campusNames : [];
+  const lengthLimits: [string, unknown, number][] = [
+    ["School name", name, 120],
+    ["City", city, 80],
+    ["Country", country, 80],
+    ["Address", body.address, 240],
+    ["Assistant name", assistantName, 40],
+    ["Principal name", body.principalName, 120],
+    ["Payment method", body.paymentMethod, 80],
+    ...campusNameList.map((v): [string, unknown, number] => ["Campus name", v, 120]),
+  ];
+  for (const [label, value, max] of lengthLimits) {
+    if (asTrimmedString(value).length > max) return apiError(`${label} must be ${max} characters or fewer.`, 400);
+  }
   if (!isValidSlug(slug)) {
     return apiError(
       "School slug must be 3–48 lowercase alphanumeric characters or hyphens.",
@@ -188,6 +230,13 @@ export async function POST(request: Request) {
   if (!isValidEmail(principalEmail)) {
     return apiError("A valid Principal Email is required.", 400);
   }
+  const domainErr = await checkEmailDomain(principalEmail);
+  if (domainErr) return apiError(domainErr, 400);
+  const expectedStudents =
+    body.expectedStudents === undefined || body.expectedStudents === null
+      ? undefined
+      : parseBoundedInt(body.expectedStudents, 0, MAX_COUNT);
+  if (expectedStudents === null) return apiError(`Students (approx.) must be a whole number from 0 to ${MAX_COUNT.toLocaleString("en-US")}.`, 400);
   if (!ALLOWED_PLANS.has(plan)) {
     return apiError("Invalid subscription plan.", 400);
   }
@@ -211,9 +260,9 @@ export async function POST(request: Request) {
 
   let resolvedStudentLimit: number | null = planCfg.student_limit;
   if (body.studentLimit !== undefined && body.studentLimit !== null) {
-    const reqLim = Number(body.studentLimit);
-    if (!Number.isInteger(reqLim) || reqLim < 1) {
-      return apiError("studentLimit must be a positive integer.", 400);
+    const reqLim = parseBoundedInt(body.studentLimit, 1, MAX_COUNT);
+    if (reqLim === null) {
+      return apiError(`studentLimit must be a whole number from 1 to ${MAX_COUNT.toLocaleString("en-US")}.`, 400);
     }
     if (planCfg.student_limit !== null && reqLim > planCfg.student_limit) {
       return apiError(
@@ -243,16 +292,16 @@ export async function POST(request: Request) {
   const { data: school, error: createErr } = await guard.supabase
     .from("schools")
     .insert({
-      name: name.slice(0, 120),
+      name,
       slug,
-      city: city.slice(0, 80),
-      country: country.slice(0, 80),
+      city,
+      country,
       principal_email: principalEmail,
       plan,
       status,
       student_limit: resolvedStudentLimit,
       monthly_fee_pkr: planCfg.monthly_fee_pkr,
-      assistant_name: assistantName.slice(0, 40),
+      assistant_name: assistantName,
       logo_url: logoUrl,
       trial_ends_at: trialEndsAt,
       enabled_roles: enabledRoles,
@@ -275,7 +324,7 @@ export async function POST(request: Request) {
     school_id: school.id,
     slug: `campus-${i + 1}`,
     name: asTrimmedString(rawNames[i]) || `Campus ${i + 1} — ${city}`,
-    city: city.slice(0, 80),
+    city,
     head_name: "",
   }));
 
@@ -358,8 +407,9 @@ export async function POST(request: Request) {
     return apiError(`Principal profile creation failed: ${profileErr.message}`, 500);
   }
 
-  const paymentMethod = asTrimmedString(body.paymentMethod).slice(0, 80);
-  const extraPatch: { paymentMethod?: string; address?: string } = {};
+  const paymentMethod = asTrimmedString(body.paymentMethod);
+  const extraPatch: SchoolExtra = {};
+  if (expectedStudents !== undefined) extraPatch.expectedStudents = expectedStudents;
   if (paymentMethod) extraPatch.paymentMethod = paymentMethod;
   if (address) extraPatch.address = address;
   if (Object.keys(extraPatch).length) await saveSchoolExtra(school.id, extraPatch);

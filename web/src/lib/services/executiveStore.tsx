@@ -415,7 +415,9 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
   const [addedExpenses, setAddedExpenses] = useState<AddedExpense[]>([]);
   const [staffOnboarding, setStaffOnboarding] =
     useState<(StaffOnboarding & { staffName: string; campusName: string }) | null>(null);
-  const userId = useAuth().session?.user.id;
+  const authSession = useAuth().session;
+  // No saved-state call while a password change is forced (the API answers 403).
+  const userId = authSession?.mustChangePassword ? undefined : authSession?.user.id;
   const [campusOverrides, setCampusOverrides] = usePersistedState<Record<string, Partial<GpCampus>>>("campusInfo", NO_OVERRIDES, userId);
   const [sessionName, setSessionName] = usePersistedState<string>("sessionName", "2026–27", userId);
   const [ui, setUiState] = useState<ExecutiveUi>(INITIAL_UI);
@@ -470,8 +472,10 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
   const hasCampuses = (activeSchool?.campuses.length ?? 0) > 0;
   useEffect(() => {
     if (!backend) return;
+    // A forced password change blocks every data call (403): data loads after the new password is set.
+    if (session?.mustChangePassword || new URLSearchParams(window.location.search).get("forcePasswordChange") === "1") return;
     if (sessionRole === "group" && hasCampuses) void syncFromDb();
-  }, [backend, sessionRole, hasCampuses, syncFromDb]);
+  }, [backend, sessionRole, session?.mustChangePassword, hasCampuses, syncFromDb]);
 
   useEffect(() => {
     if (backend) return; // DB is the source of truth; localStorage only in mock mode

@@ -16,7 +16,6 @@ import { sendEmailAndLog } from "@/lib/services/notifyEmail";
 
 interface ForgotPasswordPayload {
   email?: unknown;
-  schoolName?: unknown;
   returnTo?: unknown;
 }
 
@@ -25,7 +24,6 @@ export async function POST(request: Request) {
   if (!body) return apiError("Invalid JSON payload.", 400);
 
   const email = asTrimmedString(body.email).toLowerCase();
-  const schoolName = asTrimmedString(body.schoolName) || "Ilmchain Platform";
   const returnTo = asTrimmedString(body.returnTo);
   const safeReturn = returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/login";
 
@@ -54,6 +52,10 @@ export async function POST(request: Request) {
   const origin = configuredBase || (isLocalDevOrigin ? reqOrigin : "https://ilmchain.com");
   const resetRedirect = `${origin.replace(/\/$/, "")}/reset-password?from=${encodeURIComponent(safeReturn)}`;
 
+  // Every outcome answers the same { ok: true, sent: true }: the response never reveals whether the account exists
+  // or whether the email was delivered. Failures are logged server-side only.
+  const answer = () => apiOk({ sent: true });
+
   if (isSupabaseConfigured()) {
     try {
       const admin = createSupabaseAdminClient();
@@ -62,11 +64,12 @@ export async function POST(request: Request) {
         email,
         options: { redirectTo: resetRedirect },
       });
+      if (error || !data?.properties?.hashed_token) return answer();
 
-      // Avoid account enumeration: always return ok: true even if email is not registered.
-      if (error || !data?.properties?.hashed_token) {
-        return apiOk({ sent: true });
-      }
+      // The school name comes from the database, never from the request body.
+      const { data: prof } = await admin.from("profiles").select("schools(name)").eq("email", email).maybeSingle();
+      const sch = (prof as { schools?: { name?: string } | Array<{ name?: string }> | null } | null)?.schools;
+      const schoolName = (Array.isArray(sch) ? sch[0]?.name : sch?.name) || "Ilmchain";
 
       const emailStatus = await sendEmailAndLog({
         to: email,
@@ -76,23 +79,16 @@ export async function POST(request: Request) {
         // Our page verifies the token itself: action_link returns a hash session the PKCE browser client rejects.
         payload: { resetUrl: `${resetRedirect}&token_hash=${data.properties.hashed_token}` },
       });
-
-      if (emailStatus.status === "failed") {
-        return apiError(emailStatus.error || "Could not send password reset email.", 502);
-      }
-
-      return apiOk({ sent: true, emailStatus });
+      if (emailStatus.status === "failed") console.error("forgot-password email failed:", emailStatus.error);
     } catch (err) {
-      return apiError(
-        err instanceof Error ? err.message : "Could not process password reset request.",
-        500
-      );
+      console.error("forgot-password failed:", err instanceof Error ? err.message : err);
     }
+    return answer();
   }
 
   // Local mock mode: send a real email if Brevo/Resend is configured so the flow can be tested end-to-end.
   const demoResetUrl = `${resetRedirect}&email=${encodeURIComponent(email)}&mode=demo`;
-  const rendered = renderNotificationTemplate("password_reset", schoolName, {
+  const rendered = renderNotificationTemplate("password_reset", "Ilmchain", {
     resetUrl: demoResetUrl,
   });
   const emailStatus = await sendEmailNotification({
@@ -101,10 +97,6 @@ export async function POST(request: Request) {
     text: rendered.text,
     html: rendered.html,
   });
-
-  if (emailStatus.status === "failed") {
-    return apiError(emailStatus.error || "Could not send password reset email.", 502);
-  }
-
-  return apiOk({ sent: true, emailStatus });
+  if (emailStatus.status === "failed") console.error("forgot-password email failed:", emailStatus.error);
+  return answer();
 }
