@@ -100,11 +100,33 @@ export async function GET() {
   // Per-campus figures for the Executive pages. Attendance uses counts, not rows: it outgrows the 1000-row page quickly.
   const today = getAppToday();
   const db = guard.supabase;
-  const count = async (table: string, campusId: string, status?: string[]) => {
+  const count = async (table: string, campusId: string, status?: string[], from?: string, to?: string) => {
     let q = db.from(table).select("id", { count: "exact", head: true }).eq("school_id", schoolId).eq("campus_id", campusId);
     if (status) q = q.in("status", status);
+    if (from) q = q.gte("att_date", from);
+    if (to) q = q.lte("att_date", to);
     return (await q).count ?? 0;
   };
+  const ATTENDED = ["Present", "Late"];
+  const shift = (iso: string, days: number) => {
+    const d = new Date(`${iso}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
+  };
+  const monday = shift(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7));
+  const weekStarts = Array.from({ length: 6 }, (_, i) => shift(monday, -7 * (5 - i)));
+  const months = [2, 1, 0].map((back) => {
+    const d = new Date(`${today.slice(0, 7)}-01T00:00:00Z`);
+    d.setUTCMonth(d.getUTCMonth() - back);
+    return d.toISOString().slice(0, 7);
+  });
+  const { data: history, error: histErr } = await db
+    .from("fee_challans")
+    .select("campus_id, billing_month, tuition_pkr, activity_pkr, computer_pkr, extra_charges, discount_amount_pkr, fine_pkr, paid_pkr")
+    .eq("school_id", schoolId)
+    .in("billing_month", months)
+    .limit(20000);
+  if (histErr) return apiError(histErr.message, 500);
   const { data: money, error: moneyErr } = await db
     .from("fee_challans")
     .select("campus_id, billing_month, due_date, tuition_pkr, activity_pkr, computer_pkr, extra_charges, discount_amount_pkr, fine_pkr, paid_pkr")
@@ -112,7 +134,8 @@ export async function GET() {
     .or(`billing_month.eq.${today.slice(0, 7)},due_date.lt.${today}`)
     .limit(10000);
   if (moneyErr) return apiError(moneyErr.message, 500);
-  const due = (c: NonNullable<typeof money>[number]) =>
+  type MoneyRow = Omit<NonNullable<typeof money>[number], "due_date" | "billing_month">;
+  const due = (c: MoneyRow) =>
     Math.max(
       0,
       Number(c.tuition_pkr ?? 0) + Number(c.activity_pkr ?? 0) + Number(c.computer_pkr ?? 0) + Number(c.fine_pkr ?? 0) +
@@ -124,11 +147,22 @@ export async function GET() {
     (campusesRes.data ?? []).map(async (campus) => {
       const rows = (money ?? []).filter((c) => c.campus_id === campus.id);
       const month = rows.filter((c) => c.billing_month === today.slice(0, 7));
-      const [marked, attended, onlineClasses, tests] = await Promise.all([
+      const [marked, attended, onlineClasses, tests, markedToday, presentToday, weeks] = await Promise.all([
         count("attendance", campus.id),
-        count("attendance", campus.id, ["Present", "Late"]),
+        count("attendance", campus.id, ATTENDED),
         count("online_classes", campus.id),
         count("tests", campus.id),
+        count("attendance", campus.id, undefined, today, today),
+        count("attendance", campus.id, ATTENDED, today, today),
+        Promise.all(
+          weekStarts.map(async (w) => {
+            const [m, a] = await Promise.all([
+              count("attendance", campus.id, undefined, w, shift(w, 6)),
+              count("attendance", campus.id, ATTENDED, w, shift(w, 6)),
+            ]);
+            return { w, pct: m ? Math.round((a / m) * 1000) / 10 : null };
+          })
+        ),
       ]);
       return {
         campus_id: campus.id,
@@ -141,6 +175,14 @@ export async function GET() {
         attendancePct: marked ? Math.round((attended / marked) * 1000) / 10 : 0,
         onlineClassesCount: onlineClasses,
         testsCompleted: tests,
+        attendanceMarked: marked,
+        todayMarked: markedToday,
+        todayPresent: presentToday,
+        weeks: weeks.filter((w) => w.pct !== null),
+        months: months.map((m) => {
+          const h = (history ?? []).filter((c) => c.campus_id === campus.id && c.billing_month === m);
+          return { m, billed: h.reduce((a, c) => a + due(c), 0), collected: h.reduce((a, c) => a + Number(c.paid_pkr ?? 0), 0) };
+        }),
       };
     })
   );

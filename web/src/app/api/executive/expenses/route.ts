@@ -3,11 +3,14 @@ import {
   apiOk,
   asTrimmedString,
   isValidIsoDate,
+  MAX_FEE_PKR,
+  parseBoundedInt,
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { fromDbId } from "@/lib/supabase/idMap";
+import { schoolModuleOn } from "@/lib/supabase/schoolFeatures";
 
 /**
  * Executive Principal finance rows. Reads use the caller's client (RLS: group may select expenses/assets);
@@ -82,6 +85,7 @@ export async function GET() {
 
   if (e1) return apiError(e1.message, 500);
   if (e2) return apiError(e2.message, 500);
+  if (!(await schoolModuleOn(guard.supabase, schoolId, "expenses"))) return apiOk({ mode: "supabase", expenses: [] });
 
   return apiOk({
     mode: "supabase",
@@ -117,11 +121,12 @@ export async function POST(request: Request) {
   const type = asTrimmedString(body.type) || "OpEx";
   const category = asTrimmedString(body.category);
   const description = asTrimmedString(body.description);
-  const amount = Number(body.amount);
+  const amount = parseBoundedInt(body.amount, 1, MAX_FEE_PKR);
 
+  if (!(await schoolModuleOn(guard.supabase, schoolId, "expenses"))) return apiError("Expenses is turned off for this school.", 403);
   if (!campusId) return apiError("campus_id is required.", 400);
   if (!category || !description) return apiError("Expense title and category are required.", 400);
-  if (!Number.isInteger(amount) || amount <= 0) return apiError("Amount must be a positive integer (PKR).", 400);
+  if (amount === null) return apiError(`Amount must be a whole number of PKR between 1 and ${MAX_FEE_PKR}.`, 400);
   if (date && !isValidIsoDate(date)) return apiError("Date must be a valid ISO date.", 400);
   if (type !== "OpEx" && type !== "CapEx") return apiError("type must be OpEx or CapEx.", 400);
 
@@ -148,6 +153,8 @@ export async function POST(request: Request) {
         qty: 1,
         value_pkr: amount,
         condition: "Good",
+        // assets has no purchase-date column: created_at is the purchase date everywhere it is read.
+        created_at: `${expenseDate}T12:00:00Z`,
       })
       .select("id, campus_id, name, category, value_pkr, created_at")
       .single();

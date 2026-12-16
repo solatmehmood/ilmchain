@@ -111,3 +111,10 @@ Causes: one agent walking pages serially (~98 min/pass), dev server under load, 
 ### 2026-12-16 · superadmin · run 5 (round 4 verify)
 19. **A width-specific finding is a range**: run 4 reported the Trial pill at 1024 only, the fix covered 901-1100, the same wrap was present at 1101-1280. Rule: when a layout defect is found at one width, measure it at every breakpoint neighbour (901, 1024, 1100, 1101, 1180, 1280, 1366, 1440) before writing the finding, and report the range. Script: `sa6-pill.cjs`.
 | 2026-12-16 | superadmin run 5 (round 4 verify) | n/a | n/a | 1 MISSED-EARLIER (cosmetic) | 0 | 1 finding | see report |
+
+### 2026-12-16 · executive · run 1
+20. **Demo fallbacks hide in live mode.** Executive campus pages rendered hardcoded students, diary rows and chart history for a real tenant; earlier PASS runs used the Beaconwood seed, where they look right. Rule: walk every role on a fresh tenant with known figures and compare every name and number with the DB (`ex-setup.cjs` + `ex-walk.cjs`).
+21. **Un-awaited multi-write actions.** Replace Campus Admin fired create and demote in parallel; the success toast showed while the demote got 409. Rule: for every action that does more than one write, record the API calls and read the end state from the DB.
+22. **Guards are one-directional until tested both ways.** The profile trigger blocked self-deactivation but not self-reactivation. Rule: for every state guard, try the reverse transition with the user's own token over Supabase REST.
+23. **Dry-run email is off under `next start`.** Blank the provider keys on any production-mode QA server.
+| 2026-12-16 | executive run 1 | n/a | n/a | n/a | sweep NO-EFFECT on selected tabs | 3 blocker, 10 major, 13 minor | see report |

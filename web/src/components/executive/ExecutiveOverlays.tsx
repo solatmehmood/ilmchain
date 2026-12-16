@@ -21,6 +21,9 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { useExecutive, useGpCampuses, type ExecutiveStaffMember, type StaffRoleLabel } from "@/lib/services/executiveStore";
 import { CAPEX_CATS, OPEX_CATS, cvOpen, cvRate, cvToday, type GpCampus } from "@/lib/services/executiveCampus";
 import { downloadCSV } from "@/lib/utils/format";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { PHONE_ERROR, isValidPhone } from "@/lib/utils/phone";
+import { issueRef } from "@/lib/utils/issueRef";
 
 const amp = (s: string) => s.replace(/ & /g, " And ");
 
@@ -51,14 +54,15 @@ export function NewAnnouncementModal({ open, onClose }: { open: boolean; onClose
   const { C } = useGpCampuses();
   const { addNotice } = useExecutive();
   const [title, setTitle] = useState("");
-  const [scope, setScope] = useState("All Campuses");
+  const [scopeId, setScopeId] = useState("all");
+  const [busy, setBusy] = useState(false);
   const [aud, setAud] = useState<keyof typeof AUDIENCE_MAP>("All Roles (Staff & Parents)");
   const [body, setBody] = useState("");
   const [email, setEmail] = useState(true);
   useEffect(() => {
     if (!open) return;
     setTitle("");
-    setScope("All Campuses");
+    setScopeId("all");
     setAud("All Roles (Staff & Parents)");
     setBody("");
     setEmail(true);
@@ -69,10 +73,25 @@ export function NewAnnouncementModal({ open, onClose }: { open: boolean; onClose
       designToast("Announcement title is required.", "error");
       return;
     }
-    const delivery = await addNotice(
+    if (!body.trim()) {
+      designToast("Announcement details are required.", "error");
+      return;
+    }
+    if (busy) return;
+    const target = scopeId === "all" ? null : C.find((c) => c.id === scopeId);
+    if (target === undefined) {
+      designToast("Choose the campus again.", "error", "The selected campus is no longer in the list.");
+      return;
+    }
+    const scope = target ? target.name : "All Campuses";
+    setBusy(true);
+    const { ok, delivery } = await addNotice(
       { campusScope: scope, kind: "Notice", title: t, date: getAppToday(), audience: AUDIENCE_MAP[aud], summary: body.trim() },
+      target ? target.id : null,
       email
     );
+    setBusy(false);
+    if (!ok) return;
     onClose();
     const detail = !delivery
       ? "Shown to " + scope + (email ? " (in-app)." : " (in-app only).")
@@ -111,10 +130,10 @@ export function NewAnnouncementModal({ open, onClose }: { open: boolean; onClose
       <div className="sg-grid-2" style={{ marginBottom: 14 }}>
         <div className="sg-field" style={{ margin: 0 }}>
           <label htmlFor="sg-nt-scope">Target Campuses</label>
-          <select className="sg-input" id="sg-nt-scope" value={scope} onChange={(e) => setScope(e.target.value)}>
-            <option value="All Campuses">All Campuses ({C.length})</option>
+          <select className="sg-input" id="sg-nt-scope" value={scopeId} onChange={(e) => setScopeId(e.target.value)}>
+            <option value="all">All Campuses ({C.length})</option>
             {C.map((c) => (
-              <option key={c.id} value={c.name}>
+              <option key={c.id} value={c.id}>
                 {c.name}
               </option>
             ))}
@@ -143,7 +162,7 @@ export function NewAnnouncementModal({ open, onClose }: { open: boolean; onClose
       </div>
       <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "var(--text-2)", cursor: "pointer" }}>
         <input type="checkbox" id="sg-nt-email" checked={email} onChange={(e) => setEmail(e.target.checked)} style={{ accentColor: "var(--blue)" }} />
-        <span>Also email this announcement (email delivery is not connected yet)</span>
+        <span>Also email this announcement</span>
       </label>
     </DesignModal>
   );
@@ -172,9 +191,9 @@ export function AddExpenseModal({ open, onClose, defaultCid }: { open: boolean; 
   }, [open]);
   const cats = type === "CapEx" ? CAPEX_CATS : OPEX_CATS;
   const save = () => {
-    const amount = parseInt(amt, 10);
-    if (isNaN(amount) || amount <= 0) {
-      designToast("Enter a valid expense amount in PKR.", "error");
+    const amount = Number(amt);
+    if (!Number.isInteger(amount) || amount <= 0 || amount > 100_000_000) {
+      designToast("Enter a valid expense amount in PKR.", "error", "Whole rupees only, up to PKR 100,000,000.");
       return;
     }
     const c = C.find((x) => x.id === cid);
@@ -386,17 +405,10 @@ export function StaffFormDrawer({
   presetRole?: StaffRoleLabel;
 }) {
   const { C } = useGpCampuses();
-  const { staff, addStaffMember, updateStaffMember, lastStaffOnboarding, clearStaffOnboarding } = useExecutive();
-  const { activeSchool } = useAuth();
+  const { staff, addStaffMember, updateStaffMember } = useExecutive();
   const guard = useGuard();
   const c = C.find((x) => x.id === cid) || C[0];
   const s = id ? staff.find((x) => x.id === id) ?? null : null;
-  // Only the drawer that created the member shows the one-time credentials panel.
-  const [showCreds, setShowCreds] = useState(false);
-  const closeCreds = () => {
-    setShowCreds(false);
-    clearStaffOnboarding();
-  };
   const [v, setV] = useState({ name: "", campus: "", role: "Teacher" as StaffRoleLabel, assign: "", email: "", phone: "", status: "Active" as ExecutiveStaffMember["status"] });
   const [err, setErr] = useState("");
   useEffect(() => {
@@ -421,15 +433,16 @@ export function StaffFormDrawer({
     if (!name || !email) return setErr("Add a full name and an email address.");
     if (!/^\S+@\S+\.\S+$/.test(email)) return setErr("Enter a valid email address.");
     if (staff.some((x) => x !== s && x.email.toLowerCase() === email.toLowerCase())) return setErr("Another staff member already uses this email.");
+    if ((!s || v.phone.trim() !== s.phone) && !isValidPhone(v.phone.trim())) return setErr(PHONE_ERROR);
     if (staff.some((x) => x !== s && x.campus_id === target.id && x.name.toLowerCase() === name.toLowerCase()))
       return setErr(`${target.name} already has a staff member called ${name}.`);
     const assignment = v.assign.trim() || (v.role === "Accountant" ? "Accounts & cashier" : v.role === "School Admin" ? `School Admin · ${target.name}` : "Teacher");
     const rec = { name, role: v.role, assignment, email, phone: v.phone.trim(), status: v.status, campus_id: target.id, campusName: target.name };
-    if (s) updateStaffMember(s.id, rec);
-    else {
-      setShowCreds(true);
-      addStaffMember(rec);
-    }
+    if (s) {
+      // Only changed fields are written, so an untouched Status never re-enables a suspended account.
+      const patch = Object.fromEntries(Object.entries(rec).filter(([k, x]) => s[k as keyof typeof rec] !== x));
+      if (Object.keys(patch).length) updateStaffMember(s.id, patch);
+    } else addStaffMember(rec);
     onClose();
     designToast(
       s ? "Staff member updated" : "Staff member added",
@@ -437,14 +450,8 @@ export function StaffFormDrawer({
       `${name} · ${v.role} · ${target.name}${s && target.id !== orig.id ? ` (moved from ${orig.name})` : ""}.`
     );
   };
-  const loginPath = activeSchool ? `/${activeSchool.slug}/login` : "/login";
-  const copy = (label: string, value: string) =>
-    navigator.clipboard
-      ?.writeText(value)
-      .then(() => designToast(`${label} copied`, "ok"))
-      .catch(() => designToast("Copy the value below", "warn", value));
+  const emailLocked = Boolean(s) && isSupabaseConfigured();
   return (
-    <>
     <DesignDrawer
       open={open}
       onClose={onClose}
@@ -491,8 +498,8 @@ export function StaffFormDrawer({
           <Field label="Assignment" cls="span2" ic="briefcase" hint="Classes, subjects or duties shown in the directory.">
             <input type="text" name="assign" value={v.assign} placeholder="e.g. Class One-B · English, Mathematics" onChange={set("assign")} />
           </Field>
-          <Field label="Email" req ic="mail" hint="Must be unique across the school (duplicate emails blocked).">
-            <input type="email" name="email" value={v.email} placeholder={emailPlaceholder()} onChange={set("email")} />
+          <Field label="Email" req ic="mail" hint={emailLocked ? "This is the sign-in email and cannot be changed here." : "Must be unique across the school (duplicate emails blocked)."}>
+            <input type="email" name="email" readOnly={emailLocked} value={v.email} placeholder={emailPlaceholder()} onChange={set("email")} />
           </Field>
           <Field label="Phone" ic="phone">
             <input type="text" name="phone" value={v.phone} placeholder="+92 3xx xxx xxxx" onChange={set("phone")} />
@@ -518,11 +525,22 @@ export function StaffFormDrawer({
         </div>
       </form>
     </DesignDrawer>
+  );
+}
 
-    {/* App-only: the temporary password is generated server-side and no email provider is wired,
-        so the principal must receive it here before handing the account over. */}
+/** App-only: the temporary password is generated server-side and shown once. Mounted once, in the shell, so Add Staff and Replace share it. */
+export function StaffCredentialsDrawer() {
+  const { lastStaffOnboarding, clearStaffOnboarding: closeCreds } = useExecutive();
+  const { activeSchool } = useAuth();
+  const loginPath = activeSchool ? `/${activeSchool.slug}/login` : "/login";
+  const copy = (label: string, value: string) =>
+    navigator.clipboard
+      ?.writeText(value)
+      .then(() => designToast(`${label} copied`, "ok"))
+      .catch(() => designToast("Copy the value below", "warn", value));
+  return (
     <DesignDrawer
-      open={showCreds && Boolean(lastStaffOnboarding)}
+      open={Boolean(lastStaffOnboarding)}
       onClose={closeCreds}
       title="Staff login credentials"
       sub={lastStaffOnboarding ? `${lastStaffOnboarding.staffName} · ${lastStaffOnboarding.campusName}` : undefined}
@@ -590,7 +608,6 @@ export function StaffFormDrawer({
         </div>
       ) : null}
     </DesignDrawer>
-    </>
   );
 }
 
@@ -716,7 +733,7 @@ export function ExportCampusesModal({ open, onClose }: { open: boolean; onClose:
     {
       l: "Complaints By Campus",
       h: "Complaints and feedback with their status",
-      rows: () => [["Campus", "Ref", "Subject", "From", "Type", "Status", "Date"], ...C.flatMap((c, i) => V[i]!.complaints.map((x) => [c.name, x.id, x.subject, x.source, x.type, x.status, x.date]))],
+      rows: () => [["Campus", "Ref", "Subject", "From", "Type", "Status", "Date"], ...C.flatMap((c, i) => V[i]!.complaints.map((x) => [c.name, issueRef(x.id), x.subject, x.source, x.type, x.status, x.date]))],
       file: "campus-complaints.csv",
     },
   ];
@@ -777,7 +794,8 @@ export function ExportCampusesModal({ open, onClose }: { open: boolean; onClose:
 
 /* ---------- Replace Campus Admin (gsReplaceForm / gs-replace-save) ---------- */
 export function ReplaceAdminModal({ open, onClose, cid }: { open: boolean; onClose: () => void; cid: string | null }) {
-  const { staff, addStaffMember, updateStaffMember, deleteStaffMember } = useExecutive();
+  const { staff, replaceCampusAdmin } = useExecutive();
+  const [busy, setBusy] = useState(false);
   const { C } = useGpCampuses();
   const guard = useGuard();
   const c = C.find((x) => x.id === cid) ?? null;
@@ -800,10 +818,11 @@ export function ReplaceAdminModal({ open, onClose, cid }: { open: boolean; onClo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, cid]);
   if (!c || !a) return null;
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!guard()) return;
-    let nId: string | null = null;
+    if (busy || !guard()) return;
+    let nId: string | undefined;
+    let create: Omit<ExecutiveStaffMember, "id" | "school_id"> | undefined;
     let nName = "";
     if (mode === "promote") {
       const n = others.find((x) => x.id === pid);
@@ -816,12 +835,13 @@ export function ReplaceAdminModal({ open, onClose, cid }: { open: boolean; onClo
       if (!nm || !/^\S+@\S+\.\S+$/.test(em)) return setErr("Add the new Campus Admin’s full name and a valid email.");
       if (staff.some((x) => x.email.toLowerCase() === em.toLowerCase())) return setErr("Another staff member already uses this email.");
       nName = nm;
-      addStaffMember({ name: nm, email: em, phone: "", status: "Active", role: "School Admin", assignment: `Campus Principal · ${c.name}`, campus_id: c.id, campusName: c.name });
+      create = { name: nm, email: em, phone: "", status: "Active", role: "School Admin", assignment: `Campus Principal · ${c.name}`, campus_id: c.id, campusName: c.name };
     }
-    if (nId) updateStaffMember(nId, { role: "School Admin", assignment: `Campus Principal · ${c.name}` });
-    if (prev === "remove") deleteStaffMember(a.id);
-    else updateStaffMember(a.id, { role: prev as StaffRoleLabel, assignment: prev === "Accountant" ? "Accounts & cashier" : "Teacher" });
+    setBusy(true);
+    const ok = await replaceCampusAdmin({ previousId: a.id, promoteId: nId, create, assignment: `Campus Principal · ${c.name}`, previous: prev as "Teacher" | "Accountant" | "remove" });
+    setBusy(false);
     onClose();
+    if (!ok) return;
     designToast(
       "Campus Admin replaced",
       "ok",
@@ -841,7 +861,7 @@ export function ReplaceAdminModal({ open, onClose, cid }: { open: boolean; onClo
             <Icon name="x" size={15} />
             Cancel
           </button>
-          <button className="btn btn-primary" type="submit" form="gs-rep-form">
+          <button className="btn btn-primary" type="submit" form="gs-rep-form" disabled={busy}>
             <Icon name="refresh" size={15} />
             Replace Campus Admin
           </button>
@@ -920,6 +940,7 @@ export function useReplaceCheck() {
 /* ---------- Issue detail + Executive reply (sgOpenIssueDetail / sgSaveIssueReply) ---------- */
 export function IssueDetailDrawer({ open, onClose, issueId, toExec }: { open: boolean; onClose: () => void; issueId: string | null; toExec?: boolean }) {
   const { issues, updateIssue } = useExecutive();
+  const execName = useAuth().session?.user.name ?? "";
   const { C } = useGpCampuses();
   const k = issueId ? issues.find((x) => x.id === issueId) ?? null : null;
   const [st, setSt] = useState("Open");
@@ -951,13 +972,13 @@ export function IssueDetailDrawer({ open, onClose, issueId, toExec }: { open: bo
         : delivery.status === "failed"
           ? " · Email to the reporter failed."
           : " · Email queued (no provider connected yet).";
-    designToast("Response sent.", "ok", `Issue ${k.id} updated to ${st}.${emailNote}`);
+    designToast("Response sent.", "ok", `Issue ${issueRef(k.id)} updated to ${st}.${emailNote}`);
   };
   return (
     <DesignDrawer
       open={open}
       onClose={onClose}
-      title={`Issue Details · ${k.id}`}
+      title={`Issue Details · ${issueRef(k.id)}`}
       sub={`${c?.name ?? k.campusName} · ${cat}`}
       foot={
         <>
@@ -1011,7 +1032,7 @@ export function IssueDetailDrawer({ open, onClose, issueId, toExec }: { open: bo
       {k.response ? (
         <div style={{ padding: "12px 14px", borderRadius: 10, background: "var(--blue-soft)", borderLeft: "3px solid var(--blue)", marginBottom: 16 }}>
           <div className="sm strong" style={{ color: "var(--navy)", marginBottom: 4 }}>
-            Previous Executive Response ({EXEC_PERSON()})
+            Previous Executive Response{execName ? ` (${execName})` : ""}
           </div>
           <div style={{ fontSize: 13, color: "var(--text)" }}>{k.response}</div>
         </div>
@@ -1038,9 +1059,8 @@ export function IssueDetailDrawer({ open, onClose, issueId, toExec }: { open: bo
       </div>
       <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "12.5px", color: "var(--text-2)", cursor: "pointer" }}>
         <input type="checkbox" id="sg-ir-email" checked={notify} onChange={(e) => setNotify(e.target.checked)} style={{ accentColor: "var(--blue)" }} />
-        <span>Notify reporter &amp; Campus Admin via email (not connected yet)</span>
+        <span>Notify reporter via email</span>
       </label>
     </DesignDrawer>
   );
 }
-const EXEC_PERSON = () => MOCK_PROFILES.group.name;

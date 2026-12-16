@@ -331,7 +331,7 @@ const INITIAL_PAYROLL_SLIPS: PayrollSlip[] = [
 
 /** Read local Staff Attendance register (shared with School Admin AttendanceView) for a given YYYY-MM. */
 function readLocalStaffAbsentCounts(month: string): Record<string, StaffAttendanceTally> {
-  if (typeof window === "undefined") return {};
+  if (typeof window === "undefined" || isSupabaseConfigured()) return {};
   try {
     const raw = window.localStorage.getItem("ilmchain_staff_attendance_v1");
     if (!raw) return {};

@@ -21,7 +21,7 @@ import type { ShellBellItem, ShellFrameProps } from "@/components/design/ShellFr
 import { schoolLogoHTML, initials } from "@/lib/design/markup";
 import { fdate } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
-import { StaffFormDrawer, useGuard } from "@/components/executive/ExecutiveOverlays";
+import { StaffCredentialsDrawer, StaffFormDrawer, useGuard } from "@/components/executive/ExecutiveOverlays";
 
 /**
  * Design NAV.group order + the app-only "Complaints And Feedback" page (user-approved
@@ -154,7 +154,7 @@ export function useExecutiveShell(): Omit<ShellFrameProps, "children"> {
         <div className="st-txt">
           <b>{activeSchool?.name}</b>
           <span>
-            {C.length} Campuses · Session {sessionName}
+            {C.length} {C.length === 1 ? "Campus" : "Campuses"} · Session {sessionName}
           </span>
           <span className="side-dom">
             <Icon name="globe" size={11} />
@@ -176,6 +176,7 @@ export function useExecutiveShell(): Omit<ShellFrameProps, "children"> {
       <>
         <QuickSearchBox all={qs} />
         <StaffFormDrawer open={staffForm} onClose={() => setStaffForm(false)} cid={C[0]?.id ?? ""} />
+        <StaffCredentialsDrawer />
       </>
     ),
   };

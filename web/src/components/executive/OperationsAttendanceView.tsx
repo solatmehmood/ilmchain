@@ -9,6 +9,8 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { issueRef } from "@/lib/utils/issueRef";
 import { useExecutive, useGpCampuses } from "@/lib/services/executiveStore";
 import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
@@ -53,8 +55,9 @@ export function OperationsAttendanceView() {
   const updateStaffStatus = (staffId: string, campusId: string, staffName: string, status: StaffAttStatus) => {
     if (!guard()) return;
     const prev = staffMarks[staffId];
-    void saveDayMarks(staffDate, { ...staffMarks, [staffId]: { ...prev, status } }, { [staffId]: campusId });
-    designToast("Staff attendance updated", "ok", `${staffName} marked ${STAFF_ATT_LABEL[status]} for ${fdate(staffDate)}.`);
+    void saveDayMarks(staffDate, { [staffId]: { ...prev, status } }, { [staffId]: campusId }).then((ok) => {
+      if (ok) designToast("Staff attendance updated", "ok", `${staffName} marked ${STAFF_ATT_LABEL[status]} for ${fdate(staffDate)}.`);
+    });
   };
   const exportStaffCsv = () => {
     downloadCSV(`ilmchain-staff-attendance-${staffDate}.csv`, [
@@ -80,7 +83,7 @@ export function OperationsAttendanceView() {
   const rawIssues = items.flatMap((x) =>
     x.v.complaints.map((k, idx) => {
       const isStaff = STAFF_RX.test(String(k.source || "Parent"));
-      return { ...k, cid: x.c.id, campus: x.c.name, sourceLabel: isStaff ? "Staff / Teacher" : "Student / Parent", isStaff, toExec: idx === 0, reply: replyOf(k.id) };
+      return { ...k, cid: x.c.id, campus: x.c.name, sourceLabel: isStaff ? "Staff / Teacher" : "Student / Parent", isStaff, toExec: !isSupabaseConfigured() && idx === 0, reply: replyOf(k.id) };
     })
   );
   const cntAll = rawIssues.length;
@@ -98,6 +101,7 @@ export function OperationsAttendanceView() {
   const openByC = items.map((x) => x.v.complaints.filter((k) => k.status !== "Resolved").length);
   const resByC = items.map((x) => x.v.complaints.filter((k) => k.status === "Resolved").length);
   const execOpen = rawIssues.filter((k) => k.toExec && k.status !== "Resolved").length;
+  const openStu = rawIssues.filter((k) => !k.isStaff && k.status === "Open").length;
   const filtered = fTab !== "all" || fCamp !== "all" || fStat !== "all" || !!fQ;
   const view = ui.gpOpsView === "staff" || ui.gpOpsView === "issues" ? ui.gpOpsView : "students";
   const openCnt = rawIssues.filter((k) => k.status !== "Resolved").length;
@@ -105,7 +109,7 @@ export function OperationsAttendanceView() {
     ["all", `All Issues (${cntAll})`],
     ["student", `Students / Parents (${cntStu})`],
     ["staff", `Staff / Teachers (${cntStaff})`],
-    ["exec", `To Executive (${cntExec})`],
+    ...(isSupabaseConfigured() ? [] : ([["exec", `To Executive (${cntExec})`]] as Array<[string, string]>)),
   ];
 
   return (
@@ -328,7 +332,7 @@ export function OperationsAttendanceView() {
       ) : (
         <>
           <div className="stats">
-            <GpStat label="Open issues" value={openCnt} sub={`${cntStu} student/parent · ${cntStaff} staff · ${execOpen} to Executive`} />
+            <GpStat label="Open issues" value={openCnt} sub={isSupabaseConfigured() ? `${openStu} student/parent · ${openCnt - openStu} staff` : `${cntStu} student/parent · ${cntStaff} staff · ${execOpen} to Executive`} />
             <GpStat label="Resolved issues" value={rawIssues.filter((k) => k.status === "Resolved").length} sub="Closed this term" />
           </div>
       <div className="card mb">
@@ -432,7 +436,7 @@ export function OperationsAttendanceView() {
                 allIssues.map((k) => (
                   <tr key={k.id} className="clickable" onClick={() => setOpen({ id: k.id, toExec: k.toExec })}>
                     <td className="nw">
-                      <div className="mono strong">{k.id}</div>
+                      <div className="mono strong">{issueRef(k.id)}</div>
                       <div className="sm muted">{fdate(k.date || getAppToday())}</div>
                     </td>
                     <td className="strong nw">{k.campus}</td>

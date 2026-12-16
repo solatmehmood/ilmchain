@@ -1,6 +1,7 @@
 import {
   apiError,
   apiOk,
+  asTrimmedString,
   generateTempPassword,
   isValidEmail,
   parseJsonBody,
@@ -8,6 +9,8 @@ import {
 } from "@/lib/supabase/apiGuard";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { sendEmailAndLog } from "@/lib/services/notifyEmail";
+import { UUID_RE } from "@/lib/supabase/schoolExtras";
+import { PHONE_ERROR, isValidPhone } from "@/lib/utils/phone";
 
 const ASSIGNABLE_STAFF_ROLES = new Set(["admin", "accountant", "teacher"]);
 
@@ -59,7 +62,7 @@ export async function GET(request: Request) {
 
   let query = guard.supabase
     .from("profiles")
-    .select("id, school_id, campus_id, role, full_name, email, phone, title, assignment, avatar_url, is_active, created_at")
+    .select("id, school_id, campus_id, role, full_name, email, phone, title, assignment, avatar_url, is_active, on_leave, created_at")
     .eq("school_id", schoolId)
     .in("role", ["group", "admin", "accountant", "teacher"])
     .order("created_at", { ascending: false });
@@ -106,11 +109,13 @@ export async function POST(request: Request) {
   const body = await parseJsonBody<CreateStaffPayload>(request);
   if (!body) return apiError("Invalid JSON payload.", 400);
 
-  const fullName = body.full_name?.trim() ?? "";
-  const email = body.email?.trim().toLowerCase() ?? "";
-  const phone = body.phone?.trim() ?? "";
+  const fullName = asTrimmedString(body.full_name);
+  const email = asTrimmedString(body.email).toLowerCase();
+  const phone = asTrimmedString(body.phone);
   const role = body.role ?? "teacher";
-  const campusId = guard.profile.role === "admin" ? (guard.profile.campus_id ?? "") : (body.campus_id?.trim() ?? "");
+  const campusId = guard.profile.role === "admin" ? (guard.profile.campus_id ?? "") : asTrimmedString(body.campus_id);
+  if (phone && !isValidPhone(phone)) return apiError(PHONE_ERROR, 400);
+  if (campusId && !UUID_RE.test(campusId)) return apiError("campus_id is not valid.", 400);
 
   if (!fullName || !isValidEmail(email)) {
     return apiError("Full name and a valid email address are required.", 400);
@@ -164,8 +169,8 @@ export async function POST(request: Request) {
       full_name: fullName,
       email,
       phone,
-      title: body.title?.trim() || defaultTitle,
-      assignment: (body.assignment ?? "").trim().slice(0, 120),
+      title: asTrimmedString(body.title) || defaultTitle,
+      assignment: asTrimmedString(body.assignment).slice(0, 120),
       must_change_password: true,
       is_active: true,
     })
@@ -213,6 +218,7 @@ interface UpdateStaffPayload {
   role?: "admin" | "accountant" | "teacher";
   campus_id?: string;
   is_active?: boolean;
+  on_leave?: boolean;
   title?: string;
   full_name?: string;
   phone?: string;
@@ -232,6 +238,7 @@ export async function PATCH(request: Request) {
 
   const body = await parseJsonBody<UpdateStaffPayload>(request);
   if (!body?.id) return apiError("Staff profile id is required.", 400);
+  if (typeof body.id !== "string" || !UUID_RE.test(body.id)) return apiError("Staff profile id is not valid.", 400);
 
   if (body.id === guard.profile.id) {
     return apiError("Self-role immutability: you cannot modify your own role or status here.", 403);
@@ -266,7 +273,11 @@ export async function PATCH(request: Request) {
   }
 
   if (typeof body.full_name === "string" && body.full_name.trim()) patch.full_name = body.full_name.trim().slice(0, 120);
-  if (typeof body.phone === "string") patch.phone = body.phone.trim().slice(0, 40);
+  if (typeof body.phone === "string") {
+    if (body.phone.trim() && !isValidPhone(body.phone.trim())) return apiError(PHONE_ERROR, 400);
+    patch.phone = body.phone.trim().slice(0, 40);
+  }
+  if (typeof body.on_leave === "boolean") patch.on_leave = body.on_leave;
   if (typeof body.assignment === "string") patch.assignment = body.assignment.trim().slice(0, 120);
 
   if (Object.keys(patch).length === 0) {
@@ -335,6 +346,7 @@ export async function DELETE(request: Request) {
 
   const id = new URL(request.url).searchParams.get("id");
   if (!id) return apiError("Staff profile id is required.", 400);
+  if (!UUID_RE.test(id)) return apiError("Staff profile id is not valid.", 400);
   if (id === guard.profile.id) return apiError("You cannot remove your own account.", 403);
 
   const adminClient = createSupabaseAdminClient();

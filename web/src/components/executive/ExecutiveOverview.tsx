@@ -1,5 +1,7 @@
 "use client";
 
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+
 /** Exact port of design P['gp-overview'] (executive-principal-locked.html, final definition). */
 
 import { curMon, curMonth, curMonYear, thisMonth } from "@/lib/config/months";
@@ -81,11 +83,11 @@ export function ExecutiveOverview() {
     const gaps: string[] = [], strengths: string[] = [];
     if (s.att < 90) gaps.push(`Attendance ${s.att}%`);
     if (s.fee < 80) gaps.push(`Fee collection ${s.fee}%`);
-    if (s.acad < 75) gaps.push(`Academic avg ${s.acad}%`);
+    if (s.acad !== null && s.acad < 75) gaps.push(`Academic avg ${s.acad}%`);
     if (s.open >= 2) gaps.push(`${s.open} open issues`);
     if (s.att >= 92) strengths.push(`Attendance ${s.att}%`);
     if (s.fee >= 85) strengths.push(`Collection ${s.fee}%`);
-    if (s.acad >= 78) strengths.push(`Academics ${s.acad}%`);
+    if (s.acad !== null && s.acad >= 78) strengths.push(`Academics ${s.acad}%`);
     return { c, idx, ...s, gaps, strengths };
   }).sort((a, b) => b.score - a.score);
 
@@ -256,7 +258,7 @@ export function ExecutiveOverview() {
                     </span>
                     Term Attendance By Campus
                   </h3>
-                  <p>Since 01 Oct · marker = 90% target</p>
+                  <p>{isSupabaseConfigured() ? "All recorded days · marker = 90% target" : "Since 01 Oct · marker = 90% target"}</p>
                 </div>
               </div>
               <div className="card-body">

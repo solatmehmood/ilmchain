@@ -533,3 +533,15 @@ tr[data-pg-hidden="1"] {
 @media (max-width: 640px) {
   body:has(a.nav-item[href="/super-admin"]) #content .stats .stat-value { font-size: clamp(16px, 5.2vw, 25px) !important; white-space: nowrap; }
 }
+
+/* Executive QA 2026-12-16: campus code badge contrast (2.98:1 before). */
+.cp-code.t-amber { color: var(--amber-tx); }
+/* Campus directory fits 901-1120px: the row itself opens the campus, so the badge and Explore column give way. */
+@media (min-width: 901px) and (max-width: 1120px) {
+  .table-wrap .table[data-campus-dir] .cp-code.sm { display: none; }
+  .table-wrap .table[data-campus-dir] :is(th, td):last-child:not([colspan]) { display: none; }
+  .table-wrap .table:has(.gs-del) :is(th, td) { padding-left: 4px !important; padding-right: 4px !important; }
+  .table-wrap .table:has(.gs-del) .btn { padding-left: 7px; padding-right: 7px; }
+}
+/* Change Password matches the width of the cards it shares a grid with. */
+.grid-2 > .card:has(> form.card-body input[type="password"]) { max-width: none !important; }

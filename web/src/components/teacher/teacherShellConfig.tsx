@@ -16,6 +16,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { Icon } from "@/components/design/Icon";
 import { QuickSearchBox, type QuickSearchItem } from "@/components/design/QuickSearch";
 import type { ShellBellItem, ShellFrameProps } from "@/components/design/ShellFrame";
+import { useSchoolNotices } from "@/lib/services/useSchoolNotices";
 import { schoolBanner, schoolTicker } from "@/components/design/schoolChrome";
 import { schoolLogoHTML, initials } from "@/lib/design/markup";
 import { designToast } from "@/lib/design/toasts";
@@ -67,7 +68,8 @@ export function useTeacherShell(): Omit<ShellFrameProps, "children"> {
   };
 
   // Design notifications() teacher branch (max 6).
-  const bellItems: ShellBellItem[] = useMemo(() => {
+  const noticeItems = useSchoolNotices(readNotifs);
+  const roleBellItems: ShellBellItem[] = useMemo(() => {
     const L: Array<Omit<ShellBellItem, "id" | "read">> = [];
     if (feat("attendance") && !v.registers[`${ui.att.cls}|${v.today}`])
       L.push({ icon: "check", tone: "t-amber", title: `Attendance not marked · ${ui.att.cls}`, detail: fdate(v.today), onGo: () => router.push("/teacher/attendance") });
@@ -81,6 +83,7 @@ export function useTeacherShell(): Omit<ShellFrameProps, "children"> {
       return { ...n, id, read: !!readNotifs[id] };
     });
   }, [feat, v.registers, v.complaints, v.today, ui.att.cls, readNotifs, router]);
+  const bellItems: ShellBellItem[] = [...noticeItems, ...roleBellItems];
 
   // Design cmdkAll() for role teacher (Switch role entries are preview-only and not ported).
   const qs: QuickSearchItem[] = useMemo(() => {

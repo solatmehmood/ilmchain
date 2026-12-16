@@ -31,7 +31,7 @@ type CampusName = (campusId: string) => string;
 
 interface DbStaff {
   id: string; school_id: string; campus_id: string | null; role: string; full_name: string; email: string;
-  phone: string; title: string; assignment: string; is_active: boolean;
+  phone: string; title: string; assignment: string; is_active: boolean; on_leave?: boolean;
 }
 interface DbNotice {
   id: string; school_id: string; campus_id: string | null; kind: "Notice" | "PTM"; title: string;
@@ -60,7 +60,7 @@ export async function apiFetchStaff(campusName: CampusName): Promise<ExecutiveSt
         assignment: s.assignment || s.title,
         email: s.email,
         phone: s.phone,
-        status: s.is_active ? "Active" : "On Leave",
+        status: s.is_active && !s.on_leave ? "Active" : "On Leave",
       } satisfies ExecutiveStaffMember;
     });
 }
@@ -179,9 +179,18 @@ export async function apiPatchStaff(id: string, patch: Partial<Omit<ExecutiveSta
   if (patch.assignment !== undefined) body.assignment = patch.assignment;
   if (patch.role !== undefined) body.role = LABEL_TO_ROLE[patch.role];
   if (patch.campus_id !== undefined) body.campus_id = toDbId(patch.campus_id);
-  if (patch.status !== undefined) body.is_active = patch.status === "Active";
+  if (patch.status !== undefined) {
+    // On Leave is an HR status: the person keeps their login.
+    body.is_active = true;
+    body.on_leave = patch.status === "On Leave";
+  }
   if (Object.keys(body).length === 1) return; // e.g. email/campusName: no column to write
   await call("PATCH", "/api/executive/staff", body);
+}
+
+/** Access switch used by delete + Undo: the account is suspended first and removed only after the Undo window. */
+export async function apiSetStaffAccess(id: string, active: boolean): Promise<void> {
+  await call("PATCH", "/api/executive/staff", { id, is_active: active });
 }
 
 export async function apiDeleteStaff(id: string): Promise<void> {
@@ -190,7 +199,7 @@ export async function apiDeleteStaff(id: string): Promise<void> {
 
 export async function apiCreateNotice(
   n: Omit<ExecutiveNotice, "id" | "school_id">,
-  campusIdByName: (name: string) => string | null,
+  campusId: string | null,
   notify = true
 ): Promise<BulkDelivery | null> {
   const j = await call("POST", "/api/executive/notices", {
@@ -199,7 +208,7 @@ export async function apiCreateNotice(
     summary: n.summary,
     audience: n.audience,
     event_date: n.date,
-    campus_id: n.campusScope === "All Campuses" ? null : toDbId(campusIdByName(n.campusScope)),
+    campus_id: campusId ? toDbId(campusId) : null,
     notify,
   });
   return (j.delivery as BulkDelivery | undefined) ?? null;

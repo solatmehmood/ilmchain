@@ -28,10 +28,12 @@ import {
   apiPatchCampus,
   apiPatchIssue,
   apiPatchStaff,
+  apiSetStaffAccess,
   type BulkDelivery,
   type EmailDelivery,
   type StaffOnboarding,
 } from "@/lib/services/executiveApi";
+import { featureOn } from "@/lib/supabase/schoolFeatures";
 import {
   buildGpCampus,
   campusView,
@@ -66,6 +68,12 @@ export interface CampusFinanceSummary {
   attendancePct: number;
   onlineClassesCount: number;
   testsCompleted: number;
+  /** Supabase mode only. */
+  attendanceMarked?: number;
+  todayMarked?: number;
+  todayPresent?: number;
+  weeks?: Array<{ w: string; pct: number | null }>;
+  months?: Array<{ m: string; billed: number; collected: number }>;
 }
 
 export interface ExecutiveNotice {
@@ -361,6 +369,9 @@ export interface ExecutiveUi {
   gpNotScope: string;
 }
 
+const NO_READS: Record<string, boolean> = {};
+/** How long a deleted staff account stays restorable before it is removed for good. */
+const UNDO_WINDOW_MS = 10_000;
 const NO_OVERRIDES: Record<string, Partial<GpCampus>> = {};
 const INITIAL_UI: ExecutiveUi = {
   gpCampusOpen: false, gpCampus: null, gpCampusSub: null, gpCampQ: "", gpCampSt: "all", gpCampPerf: "all",
@@ -391,8 +402,16 @@ interface ExecutiveContextValue {
   /** Removes a staff member; returns what Undo needs to restore it. */
   deleteStaffMember: (id: string) => { member: ExecutiveStaffMember; index: number } | null;
   restoreStaffMember: (member: ExecutiveStaffMember, index: number) => void;
+  /** Installs the new Campus Admin first, then demotes or removes the previous one. False when any step failed. */
+  replaceCampusAdmin: (input: {
+    previousId: string;
+    promoteId?: string;
+    create?: Omit<ExecutiveStaffMember, "id" | "school_id">;
+    assignment: string;
+    previous: "Teacher" | "Accountant" | "remove";
+  }) => Promise<boolean>;
   /** Resolves with the email delivery summary in Supabase mode; null in mock mode. */
-  addNotice: (notice: Omit<ExecutiveNotice, "id" | "school_id">, emailNotify?: boolean) => Promise<BulkDelivery | null>;
+  addNotice: (notice: Omit<ExecutiveNotice, "id" | "school_id">, campusId: string | null, emailNotify?: boolean) => Promise<{ ok: boolean; delivery: BulkDelivery | null }>;
   updateIssue: (
     id: string,
     patch: { status: IssueStatus; response: string; notify?: boolean }
@@ -425,7 +444,7 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
   const [campusOverrides, setCampusOverrides] = usePersistedState<Record<string, Partial<GpCampus>>>("campusInfo", NO_OVERRIDES, userId);
   const [sessionName, setSessionName] = usePersistedState<string>("sessionName", "2026–27", userId);
   const [ui, setUiState] = useState<ExecutiveUi>(INITIAL_UI);
-  const [readNotifs, setReadNotifs] = useState<Record<string, boolean>>({});
+  const [readNotifs, setReadNotifs] = usePersistedState<Record<string, boolean>>("readNotifs", NO_READS, userId);
 
   // Callbacks read the latest lists through refs so actions fired later (toast Undo) never use stale state.
   const staffRef = useRef(staff);
@@ -434,7 +453,9 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
   const { session, activeSchool } = useAuth();
   const backend = isSupabaseConfigured();
   const campusesRef = useRef(activeSchool?.campuses ?? []);
-  campusesRef.current = activeSchool?.campuses ?? [];
+  // Renames made in this portal live in campusOverrides until the school reloads.
+  campusesRef.current = (activeSchool?.campuses ?? []).map((c) => ({ ...c, name: campusOverrides[c.id]?.name ?? c.name }));
+  const pendingDeletes = useRef(new Map<string, { timer: ReturnType<typeof setTimeout>; suspended: Promise<void> }>());
 
   // Supabase mode: the database is the source of truth. Reload staff/notices/issues (also rolls back a failed write).
   const syncFromDb = useCallback(async () => {
@@ -448,8 +469,9 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
         apiFetchCampusStats(),
       ]);
       setLiveStats(stats);
-      staffRef.current = st;
-      setStaff(st);
+      const visible = st.filter((s) => !pendingDeletes.current.has(s.id));
+      staffRef.current = visible;
+      setStaff(visible);
       setNotices(no);
       setIssues(is);
       setAddedExpenses(ex.map((e) => ({ id: e.id, campus_id: e.campus_id, date: e.date, type: e.type, cat: e.cat, desc: e.desc, amount: e.amount, by: "" })));
@@ -514,7 +536,7 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
   const setUi = useCallback((patch: Partial<ExecutiveUi>) => setUiState((u) => ({ ...u, ...patch })), []);
   const markNotifsRead = useCallback(
     (ids: string[]) => setReadNotifs((r) => ({ ...r, ...Object.fromEntries(ids.map((id) => [id, true])) })),
-    []
+    [setReadNotifs]
   );
 
   const writeStaff = useCallback((next: ExecutiveStaffMember[]) => {
@@ -544,16 +566,47 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
     [writeStaff, writeThrough]
   );
 
+  // Leaving or reloading the page ends the Undo window: finish the pending deletes now.
+  useEffect(() => {
+    const flush = () => {
+      pendingDeletes.current.forEach(({ timer }, id) => {
+        clearTimeout(timer);
+        void fetch(`/api/executive/staff?id=${encodeURIComponent(id)}`, { method: "DELETE", keepalive: true });
+      });
+      pendingDeletes.current.clear();
+    };
+    window.addEventListener("pagehide", flush);
+    return () => window.removeEventListener("pagehide", flush);
+  }, []);
+
   const deleteStaffMember = useCallback(
     (id: string) => {
       const index = staffRef.current.findIndex((s) => s.id === id);
       if (index < 0) return null;
       const member = staffRef.current[index]!;
       writeStaff(staffRef.current.filter((s) => s.id !== id));
-      writeThrough(() => apiDeleteStaff(id));
+      if (!backend) return { member, index };
+      // Access ends now; the row is removed after the Undo window, so Undo gives back the same account.
+      const suspended = apiSetStaffAccess(id, false);
+      const timer = setTimeout(() => {
+        void suspended
+          .then(() => apiDeleteStaff(id))
+          .catch(() => undefined)
+          .finally(() => {
+            pendingDeletes.current.delete(id);
+            void syncFromDb();
+          });
+      }, UNDO_WINDOW_MS);
+      pendingDeletes.current.set(id, { timer, suspended });
+      suspended.catch((err) => {
+        clearTimeout(timer);
+        pendingDeletes.current.delete(id);
+        designToast(err instanceof Error ? err.message : "Could not remove the staff member.", "error");
+        void syncFromDb();
+      });
       return { member, index };
     },
-    [writeStaff, writeThrough]
+    [backend, writeStaff, syncFromDb]
   );
 
   const restoreStaffMember = useCallback(
@@ -561,35 +614,75 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
       const next = staffRef.current.filter((s) => s.id !== member.id);
       next.splice(Math.min(index, next.length), 0, member);
       writeStaff(next);
-      // the DB row was deleted: Undo re-creates the account (new id, new temporary password)
-      writeThrough(() => apiCreateStaff(member), true);
+      if (!backend) return;
+      const pending = pendingDeletes.current.get(member.id);
+      if (!pending) {
+        designToast("This account was already removed.", "error", "Add the staff member again from the directory.");
+        void syncFromDb();
+        return;
+      }
+      clearTimeout(pending.timer);
+      pendingDeletes.current.delete(member.id);
+      writeThrough(() => pending.suspended.then(() => apiSetStaffAccess(member.id, true)), true);
     },
-    [writeStaff, writeThrough]
+    [backend, writeStaff, writeThrough, syncFromDb]
+  );
+
+  const replaceCampusAdmin = useCallback<ExecutiveContextValue["replaceCampusAdmin"]>(
+    async ({ previousId, promoteId, create, assignment, previous }) => {
+      const prevPatch = { role: previous as StaffRoleLabel, assignment: previous === "Accountant" ? "Accounts & cashier" : "Teacher" };
+      if (!backend) {
+        let next = staffRef.current;
+        if (create) next = [{ ...create, id: `stf-${Date.now()}`, school_id: "sch-1" }, ...next];
+        if (promoteId) next = next.map((s) => (s.id === promoteId ? { ...s, role: "School Admin", assignment } : s));
+        next = previous === "remove" ? next.filter((s) => s.id !== previousId) : next.map((s) => (s.id === previousId ? { ...s, ...prevPatch } : s));
+        writeStaff(next);
+        return true;
+      }
+      let installed = false;
+      try {
+        if (create) {
+          const onboarding = await apiCreateStaff(create);
+          if (onboarding) setStaffOnboarding({ ...onboarding, staffName: create.name, campusName: create.campusName });
+        } else if (promoteId) {
+          await apiPatchStaff(promoteId, { role: "School Admin", assignment });
+        }
+        installed = true;
+        if (previous === "remove") await apiDeleteStaff(previousId);
+        else await apiPatchStaff(previousId, prevPatch);
+        await syncFromDb();
+        return true;
+      } catch (err) {
+        designToast(
+          installed ? "New Campus Admin added, but the previous one was not changed." : "Campus Admin was not replaced.",
+          "error",
+          err instanceof Error ? err.message : undefined
+        );
+        await syncFromDb();
+        return false;
+      }
+    },
+    [backend, writeStaff, syncFromDb]
   );
 
   const addNotice = useCallback(
-    async (notice: Omit<ExecutiveNotice, "id" | "school_id">, emailNotify = true): Promise<BulkDelivery | null> => {
-      setNotices((prev) => {
-        const next: ExecutiveNotice[] = [
-          { ...notice, id: `not-${Date.now()}`, school_id: "sch-1" },
-          ...prev,
-        ];
-        if (!backend) persist(EX_NOTICES_KEY, next);
-        return next;
-      });
-      if (!backend) return null;
+    async (notice: Omit<ExecutiveNotice, "id" | "school_id">, campusId: string | null, emailNotify = true) => {
+      if (!backend) {
+        setNotices((prev) => {
+          const next: ExecutiveNotice[] = [{ ...notice, id: `not-${Date.now()}`, school_id: "sch-1" }, ...prev];
+          persist(EX_NOTICES_KEY, next);
+          return next;
+        });
+        return { ok: true, delivery: null };
+      }
       try {
-        const delivery = await apiCreateNotice(
-          notice,
-          (name) => campusesRef.current.find((c) => c.name === name)?.id ?? null,
-          emailNotify
-        );
+        const delivery = await apiCreateNotice(notice, campusId, emailNotify);
         await syncFromDb();
-        return delivery;
+        return { ok: true, delivery };
       } catch (err) {
         designToast(err instanceof Error ? err.message : "Could not publish the announcement.", "error");
         await syncFromDb();
-        return null;
+        return { ok: false, delivery: null };
       }
     },
     [backend, syncFromDb]
@@ -681,13 +774,14 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
       updateStaffMember,
       deleteStaffMember,
       restoreStaffMember,
+      replaceCampusAdmin,
       addNotice,
       updateIssue,
       updateCampusInfo,
       addExpense,
     }),
     [liveStats, staff, notices, issues, addedExpenses, campusOverrides, sessionName, ui, readNotifs, setUi, markNotifsRead, staffOnboarding,
-      addStaffMember, updateStaffMember, deleteStaffMember, restoreStaffMember, addNotice, updateIssue, updateCampusInfo, addExpense]
+      addStaffMember, updateStaffMember, deleteStaffMember, restoreStaffMember, replaceCampusAdmin, addNotice, updateIssue, updateCampusInfo, addExpense]
   );
 
   return (
@@ -726,7 +820,7 @@ export function useGpCampuses(): {
       campusView(c, getAppToday(), campusStats.find((s) => s.campus_id === c.id), staff, issues, addedExpenses)
     );
     const feats = (activeSchool?.features ?? {}) as Record<string, boolean>;
-    const sfeat = (k: string) => !!feats[k];
+    const sfeat = (k: string) => featureOn(feats, k, campuses.length);
     const cfeat = (c: GpCampus, k: string) => !!feats[k] && c.features[k] !== false;
     return { C, V, sfeat, cfeat };
   }, [activeSchool, campusStats, staff, issues, addedExpenses, campusOverrides]);

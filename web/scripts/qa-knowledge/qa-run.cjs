@@ -12,7 +12,7 @@ const cleanup = () => { if (server) { try { process.kill(-server.pid); } catch {
   step('snapshot DB'); if (node('qa-db.cjs', ['snapshot']).status !== 0) process.exit(2);
   process.on('SIGINT', () => { cleanup(); process.exit(130); });
   try {
-    const benv = { ...env, NODE_ENV: 'production', NEXT_DIST_DIR: '.next-qa', NEXT_PUBLIC_BACKEND: 'supabase', NEXT_PUBLIC_APP_URL: env.APP_URL };
+    const benv = { ...env, NODE_ENV: 'production', NEXT_DIST_DIR: '.next-qa', NEXT_PUBLIC_BACKEND: 'supabase', NEXT_PUBLIC_APP_URL: env.APP_URL, BREVO_API_KEY: '', RESEND_API_KEY: '' };
     if (!NOBUILD || !fs.existsSync(path.join(WEB, '.next-qa'))) { step('production build (.next-qa)'); const b = spawnSync('npx', ['next', 'build'], { cwd: WEB, env: benv, stdio: 'inherit' }); if (b.status !== 0) throw new Error('build failed'); }
     step(`start prod server :${PORT}`); server = spawn('npx', ['next', 'start', '-p', PORT], { cwd: WEB, env: benv, detached: true, stdio: 'ignore' });
     for (let i = 0; i < 60; i++) { const ok = spawnSync('curl', ['-s', '-o', '/dev/null', '-w', '%{http_code}', env.APP_URL + '/login']).stdout.toString(); if (ok === '200') break; spawnSync('sleep', ['1']); }

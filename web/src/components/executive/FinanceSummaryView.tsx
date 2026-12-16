@@ -22,15 +22,18 @@ import { shortName } from "@/components/executive/ExecutiveOverview";
 export function FinanceSummaryView() {
   const router = useRouter();
   const { ui, setUi } = useExecutive();
-  const { C, V } = useGpCampuses();
+  const { C, V, sfeat } = useGpCampuses();
   const [expOpen, setExpOpen] = useState(false);
   const thisMon = getAppToday().slice(0, 7);
   const fCamp = ui.gpFinCamp || "all", fType = ui.gpFinType || "all", fMon = ui.gpFinMon || thisMon;
   const monLbl = monthLabel(fMon);
-  const monMult = fMon === thisMon ? 1 : isSupabaseConfigured() ? 0 : fMon === "2026-11" ? 0.92 : 0.85;
+  // Live: that month's vouchers (the API returns the last three months). Demo: the design scales the current month.
+  const liveMon = isSupabaseConfigured() && fMon !== thisMon;
+  const monMult = fMon === thisMon || liveMon ? 1 : fMon === "2026-11" ? 0.92 : 0.85;
+  const feeOf = (v: (typeof V)[number]) => (liveMon ? (v.fees.months.find((m) => m.m === fMon) ?? { billed: 0, collected: 0 }) : v.fees);
   const items = C.map((c, i) => ({ c, v: V[i]! })).filter((x) => fCamp === "all" || x.c.id === fCamp);
-  const billed = Math.round(items.reduce((a, x) => a + x.v.fees.billed, 0) * monMult);
-  const got = Math.round(items.reduce((a, x) => a + x.v.fees.collected, 0) * monMult);
+  const billed = Math.round(items.reduce((a, x) => a + feeOf(x.v).billed, 0) * monMult);
+  const got = Math.round(items.reduce((a, x) => a + feeOf(x.v).collected, 0) * monMult);
   const allExp = items.flatMap((x) => x.v.expenses.map((e) => ({ ...e, campus: x.c.name })));
   const decExp = allExp.filter((e) => String(e.date || "").startsWith(fMon) && (fType === "all" || e.type === fType));
   const decTotal = decExp.reduce((a, e) => a + e.amount, 0);
@@ -39,15 +42,16 @@ export function FinanceSummaryView() {
   const shortLabels = items.map((x) => shortName(x.c.name));
   const campOpEx = items.map((x) => x.v.expenses.filter((e) => e.type === "OpEx" && String(e.date || "").startsWith(fMon)).reduce((a, e) => a + e.amount, 0));
   const campCapEx = items.map((x) => x.v.expenses.filter((e) => e.type === "CapEx" && String(e.date || "").startsWith(fMon)).reduce((a, e) => a + e.amount, 0));
-  const billedC = items.map((x) => Math.round(x.v.fees.billed * monMult));
-  const gotC = items.map((x) => Math.round(x.v.fees.collected * monMult));
+  const billedC = items.map((x) => Math.round(feeOf(x.v).billed * monMult));
+  const gotC = items.map((x) => Math.round(feeOf(x.v).collected * monMult));
   const defaultCid = fCamp !== "all" ? fCamp : undefined;
   const inspect = (id: string) => {
     setUi({ gpCampus: id, gpCampusOpen: true, gpCampusSub: null, gpStuCls: "all" });
     router.push("/executive/campuses");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
-  const view = ui.gpFinView === "expenses" ? "expenses" : "fees";
+  const expensesOn = !isSupabaseConfigured() || sfeat("expenses");
+  const view = expensesOn && ui.gpFinView === "expenses" ? "expenses" : "fees";
   // Net surplus counts every expense of the month, whatever the type filter on the Expenses tab says.
   const monthSpend = allExp.filter((e) => String(e.date || "").startsWith(fMon)).reduce((a, e) => a + e.amount, 0);
 
@@ -58,10 +62,12 @@ export function FinanceSummaryView() {
         sub={`Fee revenue and expenses for ${monLbl} across campuses.`}
         actions={
           <>
-            <button type="button" className="btn btn-primary" onClick={() => setExpOpen(true)}>
-              <Icon name="plus" size={14} />
-              Add Expense
-            </button>
+            {expensesOn ? (
+              <button type="button" className="btn btn-primary" onClick={() => setExpOpen(true)}>
+                <Icon name="plus" size={14} />
+                Add Expense
+              </button>
+            ) : null}
             <button type="button" className="btn" onClick={() => router.push("/executive")}>
               Back To Overview
             </button>
@@ -72,7 +78,7 @@ export function FinanceSummaryView() {
         <Segx
           opts={[
             ["fees", "Fees"],
-            ["expenses", "Expenses"],
+            ...(expensesOn ? ([["expenses", "Expenses"]] as Array<[string, string]>) : []),
           ]}
           cur={view}
           onPick={(x) => setUi({ gpFinView: x })}

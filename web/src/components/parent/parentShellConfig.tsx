@@ -16,6 +16,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { Icon } from "@/components/design/Icon";
 import { QuickSearchBox, type QuickSearchItem } from "@/components/design/QuickSearch";
 import type { ShellBellItem, ShellFrameProps } from "@/components/design/ShellFrame";
+import { useSchoolNotices } from "@/lib/services/useSchoolNotices";
 import { schoolBanner, schoolTicker } from "@/components/design/schoolChrome";
 import { schoolLogoHTML, initials } from "@/lib/design/markup";
 import { designToast } from "@/lib/design/toasts";
@@ -70,7 +71,8 @@ export function useParentShell(): Omit<ShellFrameProps, "children"> {
   const navCount: Record<string, [number | string, string]> = { "p-fees": [dueCount, "amber"], "p-ptm": [ptmCount, "amber"] };
 
   // Design notifications() parent branch (max 6).
-  const bellItems: ShellBellItem[] = useMemo(() => {
+  const noticeItems = useSchoolNotices(readNotifs);
+  const roleBellItems: ShellBellItem[] = useMemo(() => {
     if (!feat("portal")) return [];
     const L: Array<Omit<ShellBellItem, "id" | "read">> = [];
     const due = v.challansOf(v.child).filter((c) => v.cBal(c) > 0);
@@ -87,6 +89,7 @@ export function useParentShell(): Omit<ShellFrameProps, "children"> {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [v.child, v.diary, v.challansOf, readNotifs, router]);
+  const bellItems: ShellBellItem[] = [...noticeItems, ...roleBellItems];
 
   // Design cmdkAll() for role parent (Switch role entries are preview-only and not ported).
   const qs: QuickSearchItem[] = useMemo(() => {

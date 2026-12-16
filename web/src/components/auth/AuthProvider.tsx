@@ -200,8 +200,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async (patch: { name: string; phone: string; avatarUrl?: string }) => {
       if (!session) return;
       const cleanName = patch.name.trim() || session.user.name;
-      // Super Admin may clear the phone number; other roles keep the stored one when the field is empty.
-      const cleanPhone = patch.phone.trim() || (session.user.role === "superadmin" ? "" : session.user.phone);
+      const cleanPhone = patch.phone.trim();
       if (isSupabaseConfigured()) {
         try {
           const res = await fetch("/api/auth/me", {

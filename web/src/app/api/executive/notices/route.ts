@@ -1,12 +1,14 @@
 import {
   apiError,
   apiOk,
+  asTrimmedString,
   isValidIsoDate,
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { sendEmailBatch } from "@/lib/services/notifyEmail";
+import { UUID_RE } from "@/lib/supabase/schoolExtras";
 
 const ALLOWED_AUDIENCES = new Set(["Parents & Staff", "All Staff", "Parents Only", "All", "Parents", "Teachers", "Staff"]);
 
@@ -84,12 +86,12 @@ export async function POST(request: Request) {
   const payload = await parseJsonBody<CreateNoticePayload>(request);
   if (!payload) return apiError("Invalid JSON payload.", 400);
 
-  const title = payload.title?.trim() ?? "";
-  const summaryText = (payload.summary ?? payload.body ?? "").trim();
-  const audience = payload.audience?.trim() || "Parents & Staff";
+  const title = asTrimmedString(payload.title);
+  const summaryText = asTrimmedString(payload.summary ?? payload.body);
+  const audience = asTrimmedString(payload.audience) || "Parents & Staff";
   const kind = payload.kind === "PTM" || payload.is_ptm ? "PTM" : "Notice";
   const eventDate =
-    payload.event_date?.trim() || new Date().toISOString().slice(0, 10);
+    asTrimmedString(payload.event_date) || new Date().toISOString().slice(0, 10);
 
   if (!title || !summaryText) {
     return apiError("Notice title and summary are required.", 400);
@@ -103,6 +105,9 @@ export async function POST(request: Request) {
 
   // Campus Admin is strictly restricted to their own campus_id
   let targetCampusId: string | null = payload.campus_id ?? null;
+  if (targetCampusId !== null && (typeof targetCampusId !== "string" || !UUID_RE.test(targetCampusId))) {
+    return apiError("campus_id is not valid.", 400);
+  }
   if (guard.profile.role === "admin") {
     targetCampusId = guard.profile.campus_id;
     if (!targetCampusId) return apiError("Campus scope missing.", 403);

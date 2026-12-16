@@ -1,6 +1,6 @@
 # Executive Principal Module — Knowledge Base
 
-Status: **ALL PAGES PORTED** (rounds 1–3), awaiting QA layout sign-off. Data is dummy app data by user decision (layout-only parity; 08 Dec date and seeds kept). Handoff: `docs/progress/executive-principal.md`.
+Status: **ALL PAGES PORTED**; pre-production QA run 1 (2026-12-16) findings fixed locally, see `docs/progress/qa-executive-run1.md`. Data is dummy app data by user decision (layout-only parity; 08 Dec date and seeds kept). Handoff: `docs/progress/executive-principal.md`.
 Design: `design-preview/executive-principal-locked.html` (role `group`, `ui.page.group`). Final `P['…']` definitions are the spec.
 Routes: `/executive` (gp-overview), `/executive/campuses` (gp-campus), `/executive/staff` (gp-staff), `/executive/finance` (gp-finance), `/executive/ops` (gp-ops), `/executive/complaints` (app-only). `/executive/notices` (gp-notices), `/executive/guides` (gp-guides), `/executive/settings` (account-settings).
 Login: `/beacons/login` → `principal@beacons.edu` / `Beacons@2026`.
@@ -34,7 +34,7 @@ Formulas: December fees = app billed/collected. Term attendance = app `attendanc
 | Banner | Grace / Locked (school status). "Open billing" shows the info toast "Billing is managed by Ilmchain" (the design switches to the SA role instead; intentional). Locked → `body.is-locked`, and `useGuard()` blocks writes with the toast "Action blocked — read-only lockout". |
 | Bottom nav | Overview, Campuses, Staff + More. |
 | Ctrl/Cmd+K | Pages, 4 actions, campuses. |
-| Profile | Account Settings → `/executive/settings` (not ported yet); Logout. |
+| Profile | Account Settings → `/executive/settings`; Logout. |
 | Extras | Staff form drawer (quick action "Add staff"). |
 
 ## Overview (`executive/ExecutiveOverview.tsx`, design `gp-overview`)
@@ -96,7 +96,7 @@ Overlays live in `executive/ExecutiveOverlays.tsx`. Shared bits (`GpStat` icon/t
 - Greet-date week/term comes from the app session config ("Week 19 of 43 · Term 2" vs design "Week 18 of 48 · Mid-Term").
 - "Open billing" banner button → toast (no role switch in the app).
 - CSV exports are zipped (app policy).
-- No SMS wording: gp-finance defaulter card says "WhatsApp" where the design says "SMS" (project rule).
+- No SMS wording (project rule).
 - The old app Finance page CSV/PDF export buttons were dropped (design gp-finance has no export).
 - Account settings email is read-only (design allows editing; the app's sign-in email is the identity, same decision as SA).
 
@@ -128,7 +128,15 @@ Overlays live in `executive/ExecutiveOverlays.tsx`. Shared bits (`GpStat` icon/t
 
 
 ## Backend wiring (Supabase mode, 2026-12-12)
-Flag `NEXT_PUBLIC_BACKEND=supabase`. `executiveStore.tsx` hydrates staff/notices/issues from `/api/executive/{staff,notices,issues}` via `lib/services/executiveApi.ts` and writes through (optimistic, rollback by resync). Mock mode still uses localStorage. Local-only (no API/column): campus info edits, added expenses, campusStats, session name. Check: `node --env-file=.env.local scripts/qa-knowledge/supabase-executive-check.cjs` (dev server :3011, see `docs/progress/backend.md`). Troubleshooting: error toast "Could not save to the server." = API error, store resyncs to DB truth.
+Flag `NEXT_PUBLIC_BACKEND=supabase`. `executiveStore.tsx` hydrates staff/notices/issues from `/api/executive/{staff,notices,issues}` via `lib/services/executiveApi.ts` and writes through (optimistic, rollback by resync). Mock mode still uses localStorage. Added expenses go through `/api/executive/expenses`, campus figures come from `/api/executive/overview`, campus info and session name persist via `/api/ui-state`. Staff attendance is still browser-only. Check: `node --env-file=.env.local scripts/qa-knowledge/supabase-executive-check.cjs` (dev server :3011, see `docs/progress/backend.md`). Troubleshooting: error toast "Could not save to the server." = API error, store resyncs to DB truth.
 
 ## 2026-12-15
 Month labels and filters follow `getAppToday()` (`lib/config/months.ts`). Campus figures are live (`campusStats`). Campus info and session name persist via `/api/ui-state`. Multi-Campus is on for every new school.
+
+## Live-mode behaviour (2026-12-16, after QA run 1)
+- One-campus schools see every page regardless of the Multi-Campus Oversight switch (`lib/supabase/schoolFeatures.ts` `featureOn`). Multi-campus schools are still gated by it.
+- Campus sub-pages Students and Attendance (diary, online classes) read `/api/executive/campus-detail`. `CAMPUS_SEEDS` is mock-only. Without marks, the campus score is 50% attendance + 50% fee collection.
+- Staff: On Leave is `profiles.on_leave` (login keeps working); `is_active` means access. Sign-in email is read-only in Edit. Delete suspends, then removes after 10s unless Undo is pressed. Replace Campus Admin is sequential (`replaceCampusAdmin`); the temporary password drawer is `StaffCredentialsDrawer` in the shell.
+- Staff attendance is stored in `staff_attendance` (shared by Executive, School Admin, Accountant payroll).
+- Announcements target a campus by id and also appear in the Teacher, Accountant and Parent bell (`/api/notices`).
+- "To Executive" tag and tab exist only in the mock demo.

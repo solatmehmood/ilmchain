@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { DEMO_TODAY } from "@/lib/services/authService";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { toDbId } from "@/lib/supabase/idMap";
+import { designToast } from "@/lib/design/toasts";
 
 export type StaffAttStatus = "P" | "A" | "L" | "Lv";
 
@@ -68,7 +69,7 @@ export function defaultStaffMarksForDate(
   date: string,
   staffList: StaffLike[]
 ): Record<string, StaffAttEntry> {
-  if (date !== DEMO_TODAY) return {};
+  if (date !== DEMO_TODAY || isSupabaseConfigured()) return {};
   const out: Record<string, StaffAttEntry> = {};
   staffList.forEach((s, idx) => {
     if (s.status === "On Leave" || s.status === "Inactive") {
@@ -126,6 +127,7 @@ export function useStaffAttendance(date: string, staffList: StaffLike[]) {
   const backend = isSupabaseConfigured();
 
   useEffect(() => {
+    if (backend) return; // live mode: the database is the register
     setRegister(readStorage());
     const onSync = () => setRegister(readStorage());
     window.addEventListener(SYNC_EVENT, onSync);
@@ -134,7 +136,7 @@ export function useStaffAttendance(date: string, staffList: StaffLike[]) {
       window.removeEventListener(SYNC_EVENT, onSync);
       window.removeEventListener("storage", onSync);
     };
-  }, []);
+  }, [backend]);
 
   // Load saved rows from Supabase when configured (silently falls back to local state if table not migrated yet).
   useEffect(() => {
@@ -175,34 +177,45 @@ export function useStaffAttendance(date: string, staffList: StaffLike[]) {
       targetDate: string,
       dayMarks: Record<string, StaffAttEntry>,
       campusByStaffId?: Record<string, string>
-    ): Promise<void> => {
-      setRegister((prev) => {
-        const next: StaffAttRegister = {
-          ...prev,
-          [targetDate]: { ...(prev[targetDate] ?? {}), ...dayMarks },
-        };
-        writeStorage(next);
-        return next;
-      });
+    ): Promise<boolean> => {
+      const apply = () =>
+        setRegister((prev) => {
+          const next: StaffAttRegister = {
+            ...prev,
+            [targetDate]: { ...(prev[targetDate] ?? {}), ...dayMarks },
+          };
+          if (!backend) writeStorage(next);
+          return next;
+        });
 
-      if (!backend) return;
+      if (!backend) {
+        apply();
+        return true;
+      }
       const entries = Object.entries(dayMarks).map(([staffId, entry]) => ({
         staff_id: staffId,
         campus_id: campusByStaffId?.[staffId] ? toDbId(campusByStaffId[staffId]) : undefined,
         status: entry.status,
         note: entry.note ?? "",
       }));
-      if (entries.length === 0) return;
+      if (entries.length === 0) return true;
 
       try {
-        await fetch("/api/admin/staff-attendance", {
+        const res = await fetch("/api/admin/staff-attendance", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "same-origin",
           body: JSON.stringify({ date: targetDate, entries }),
         });
-      } catch {
-        // Local persistence already succeeded
+        const json = (await res.json().catch(() => null)) as { ok?: boolean; error?: string; pendingMigration?: boolean } | null;
+        if (!res.ok || !json?.ok || json.pendingMigration) {
+          throw new Error(json?.pendingMigration ? "Staff attendance is not set up on this database yet." : (json?.error ?? "Could not save staff attendance."));
+        }
+        apply();
+        return true;
+      } catch (e) {
+        designToast(e instanceof Error ? e.message : "Could not save staff attendance.", "error");
+        return false;
       }
     },
     [backend]

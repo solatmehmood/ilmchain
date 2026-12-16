@@ -1,0 +1,2212 @@
+{
+ "role": "group",
+ "generatedAt": "2026-12-16T13:06:09.030Z",
+ "app": "http://localhost:3013",
+ "pages": [
+  {
+   "id": "gp-overview",
+   "url": "/executive",
+   "controls": [
+    {
+     "id": "group/gp-overview/control/export",
+     "label": "Export",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-overview/control/switch-academic-session",
+     "label": "Switch academic session",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-overview/control/open-campus-selector",
+     "label": "Open Campus Selector",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-overview/control/view-students-by-campus",
+     "label": "View students by campus",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-overview/control/open-staff-directory",
+     "label": "Open Staff Directory",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-overview/control/open-fees-expenses",
+     "label": "Open Fees & Expenses",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-overview/control/open-current-month-expenses",
+     "label": "Open Current Month Expenses",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-overview/control/view-dec-2026-net-surplus",
+     "label": "View Dec 2026 Net Surplus",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-overview/control/open-attendance-issues",
+     "label": "Open Attendance & Issues",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-overview/control/open-attendance-issues#2",
+     "label": "Open Attendance & Issues",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-overview/control/inspect",
+     "label": "Inspect",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": true,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-overview/control/inspect#2",
+     "label": "Inspect",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": true,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-overview/control/open-qa-test-north-staff",
+     "label": "Open QA-Test North staff",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-overview/control/open-qa-test-south-staff",
+     "label": "Open QA-Test South staff",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    }
+   ],
+   "fields": [],
+   "numbers": [
+    {
+     "id": "group/gp-overview/number/qa-test-exec-school-all-campuses-executi",
+     "text": "2",
+     "context": "QA-Test Exec School/All Campuses/Executi"
+    },
+    {
+     "id": "group/gp-overview/number/qa-test-exec-school-all-campuses-executi#2",
+     "text": "16 Dec 2026",
+     "context": "QA-Test Exec School/All Campuses/Executi"
+    },
+    {
+     "id": "group/gp-overview/number/qa-test-exec-school-all-campuses-executi#3",
+     "text": "20",
+     "context": "QA-Test Exec School/All Campuses/Executi"
+    },
+    {
+     "id": "group/gp-overview/number/qa-test-exec-school-all-campuses-executi#4",
+     "text": "43",
+     "context": "QA-Test Exec School/All Campuses/Executi"
+    },
+    {
+     "id": "group/gp-overview/number/qa-test-exec-school-all-campuses-executi#5",
+     "text": "Term 2",
+     "context": "QA-Test Exec School/All Campuses/Executi"
+    },
+    {
+     "id": "group/gp-overview/number/session-active-2026-27",
+     "text": "2026–27",
+     "context": "Session Active"
+    },
+    {
+     "id": "group/gp-overview/number/2",
+     "text": "2",
+     "context": ""
+    },
+    {
+     "id": "group/gp-overview/number/2-active-0-sections",
+     "text": "2 active · 0 sections",
+     "context": ""
+    },
+    {
+     "id": "group/gp-overview/number/15",
+     "text": "15",
+     "context": ""
+    },
+    {
+     "id": "group/gp-overview/number/across-2-campuses-0-sections",
+     "text": "Across 2 campuses · 0 sections",
+     "context": ""
+    },
+    {
+     "id": "group/gp-overview/number/4",
+     "text": "4",
+     "context": ""
+    },
+    {
+     "id": "group/gp-overview/number/dec-2026-fee-revenue",
+     "text": "Dec 2026 fee revenue",
+     "context": ""
+    },
+    {
+     "id": "group/gp-overview/number/pkr-80-000",
+     "text": "PKR 80,000",
+     "context": ""
+    },
+    {
+     "id": "group/gp-overview/number/53-of-pkr-150-000-billed-this-month",
+     "text": "53% of PKR 150,000 billed this month",
+     "context": ""
+    },
+    {
+     "id": "group/gp-overview/number/dec-2026-expenses",
+     "text": "Dec 2026 expenses",
+     "context": ""
+    },
+    {
+     "id": "group/gp-overview/number/pkr-175-000",
+     "text": "PKR 175,000",
+     "context": ""
+    },
+    {
+     "id": "group/gp-overview/number/dec-2026-net-surplus",
+     "text": "Dec 2026 net surplus",
+     "context": ""
+    },
+    {
+     "id": "group/gp-overview/number/pkr-95-000",
+     "text": "PKR -95,000",
+     "context": ""
+    },
+    {
+     "id": "group/gp-overview/number/0-of-0-present-0-unmarked",
+     "text": "0 of 0 present · 0 unmarked",
+     "context": ""
+    },
+    {
+     "id": "group/gp-overview/number/complaints-feedback-across-2-campuses",
+     "text": "Complaints & feedback across 2 campuses",
+     "context": ""
+    },
+    {
+     "id": "group/gp-overview/number/fee-revenue-by-campusbilled-vs-collect-d",
+     "text": "Dec 2026",
+     "context": " Fee Revenue By CampusBilled vs. collect"
+    },
+    {
+     "id": "group/gp-overview/number/25k50k75k100kqa-test-northqa-test-south-",
+     "text": "0",
+     "context": "25k50k75k100kQA-Test NorthQA-Test South"
+    },
+    {
+     "id": "group/gp-overview/number/050k75k100kqa-test-northqa-test-south-25",
+     "text": "25k",
+     "context": "050k75k100kQA-Test NorthQA-Test South"
+    },
+    {
+     "id": "group/gp-overview/number/025k75k100kqa-test-northqa-test-south-50",
+     "text": "50k",
+     "context": "025k75k100kQA-Test NorthQA-Test South"
+    },
+    {
+     "id": "group/gp-overview/number/025k50k100kqa-test-northqa-test-south-75",
+     "text": "75k",
+     "context": "025k50k100kQA-Test NorthQA-Test South"
+    },
+    {
+     "id": "group/gp-overview/number/025k50k75kqa-test-northqa-test-south-100",
+     "text": "100k",
+     "context": "025k50k75kQA-Test NorthQA-Test South"
+    },
+    {
+     "id": "group/gp-overview/number/term-attendance-by-campus-since-01-oct-m",
+     "text": "Since 01 Oct · marker = 90% target",
+     "context": "Term Attendance By Campus"
+    },
+    {
+     "id": "group/gp-overview/number/qa-test-northqa-test-south80-90",
+     "text": "90%",
+     "context": "QA-Test NorthQA-Test South80%"
+    },
+    {
+     "id": "group/gp-overview/number/qa-test-north90-qa-test-south-80",
+     "text": "80%",
+     "context": "QA-Test North90%QA-Test South"
+    },
+    {
+     "id": "group/gp-overview/number/50k100k150k200kqa-test-northqa-test-sout",
+     "text": "0",
+     "context": "50k100k150k200kQA-Test NorthQA-Test Sout"
+    },
+    {
+     "id": "group/gp-overview/number/0100k150k200kqa-test-northqa-test-south-",
+     "text": "50k",
+     "context": "0100k150k200kQA-Test NorthQA-Test South"
+    },
+    {
+     "id": "group/gp-overview/number/050k150k200kqa-test-northqa-test-south-1",
+     "text": "100k",
+     "context": "050k150k200kQA-Test NorthQA-Test South"
+    },
+    {
+     "id": "group/gp-overview/number/050k100k200kqa-test-northqa-test-south-1",
+     "text": "150k",
+     "context": "050k100k200kQA-Test NorthQA-Test South"
+    },
+    {
+     "id": "group/gp-overview/number/050k100k150kqa-test-northqa-test-south-2",
+     "text": "200k",
+     "context": "050k100k150kQA-Test NorthQA-Test South"
+    },
+    {
+     "id": "group/gp-overview/number/campus-performance-rankingcomposite-scor",
+     "text": "72",
+     "context": "Campus Performance RankingComposite scor"
+    },
+    {
+     "id": "group/gp-overview/number/campus-performance-rankingcomposite-scor#2",
+     "text": "/100)",
+     "context": "Campus Performance RankingComposite scor"
+    },
+    {
+     "id": "group/gp-overview/number/campus-performance-rankingcomposite-scor#3",
+     "text": "65",
+     "context": "Campus Performance RankingComposite scor"
+    },
+    {
+     "id": "group/gp-overview/number/tesqa-test-northqa-test-admin-north72-1-",
+     "text": "1",
+     "context": "#TESQA-Test NorthQA-Test Admin North72/1"
+    },
+    {
+     "id": "group/gp-overview/number/1tesqa-test-northqa-test-admin-north-10-",
+     "text": "72",
+     "context": "#1TESQA-Test NorthQA-Test Admin North/10"
+    },
+    {
+     "id": "group/gp-overview/number/1tesqa-test-northqa-test-admin-north72l-",
+     "text": "/100",
+     "context": "#1TESQA-Test NorthQA-Test Admin North72L"
+    },
+    {
+     "id": "group/gp-overview/number/1tesqa-test-northqa-test-admin-north72-f",
+     "text": "Fee collection 60% · 2 open issues",
+     "context": "#1TESQA-Test NorthQA-Test Admin North72/"
+    },
+    {
+     "id": "group/gp-overview/number/tesqa-test-southqa-test-admin-south65-1-",
+     "text": "2",
+     "context": "#TESQA-Test SouthQA-Test Admin South65/1"
+    },
+    {
+     "id": "group/gp-overview/number/2tesqa-test-southqa-test-admin-south-10-",
+     "text": "65",
+     "context": "#2TESQA-Test SouthQA-Test Admin South/10"
+    },
+    {
+     "id": "group/gp-overview/number/2tesqa-test-southqa-test-admin-south65l-",
+     "text": "/100",
+     "context": "#2TESQA-Test SouthQA-Test Admin South65L"
+    },
+    {
+     "id": "group/gp-overview/number/2tesqa-test-southqa-test-admin-south65-a",
+     "text": "Attendance 80% · Fee collection 40%",
+     "context": "#2TESQA-Test SouthQA-Test Admin South65/"
+    },
+    {
+     "id": "group/gp-overview/number/how-qa-test-exec-school-is-organisedlead",
+     "text": "2",
+     "context": "How QA-Test Exec School Is OrganisedLead"
+    },
+    {
+     "id": "group/gp-overview/number/how-qa-test-exec-school-is-organisedlead#2",
+     "text": "1",
+     "context": "How QA-Test Exec School Is OrganisedLead"
+    },
+    {
+     "id": "group/gp-overview/number/how-qa-test-exec-school-is-organisedlead#3",
+     "text": "10",
+     "context": "How QA-Test Exec School Is OrganisedLead"
+    },
+    {
+     "id": "group/gp-overview/number/how-qa-test-exec-school-is-organisedlead#4",
+     "text": "0",
+     "context": "How QA-Test Exec School Is OrganisedLead"
+    },
+    {
+     "id": "group/gp-overview/number/how-qa-test-exec-school-is-organisedlead#5",
+     "text": "5",
+     "context": "How QA-Test Exec School Is OrganisedLead"
+    }
+   ],
+   "drawers": [],
+   "enumeratedZero": false
+  },
+  {
+   "id": "gp-campus",
+   "url": "/executive/campuses",
+   "controls": [
+    {
+     "id": "group/gp-campus/control/export",
+     "label": "Export",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-campus/control/explore",
+     "label": "Explore →",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": true,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-campus/control/explore#2",
+     "label": "Explore →",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": true,
+     "href": "",
+     "named": true
+    }
+   ],
+   "fields": [
+    {
+     "id": "group/gp-campus/field/input-search",
+     "label": "",
+     "type": "input:search",
+     "name": "",
+     "placeholder": "Search campus",
+     "value": "",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "group/gp-campus/field/all-performanceperforming-wellsteadyneed",
+     "label": "All PerformancePerforming WellSteadyNeed",
+     "type": "select",
+     "name": "",
+     "placeholder": "",
+     "value": "all",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "group/gp-campus/field/all-performanceperforming-wellsteadyneed#2",
+     "label": "All PerformancePerforming WellSteadyNeed",
+     "type": "select",
+     "name": "",
+     "placeholder": "",
+     "value": "all",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    }
+   ],
+   "numbers": [
+    {
+     "id": "group/gp-campus/number/all-campuses-of-2-click-any-campus-row-2",
+     "text": "2",
+     "context": "All Campuses ( of 2)Click any campus row"
+    },
+    {
+     "id": "group/gp-campus/number/tesqa-test-northlahore-qa-test-admin-n-1",
+     "text": "10",
+     "context": "TESQA-Test NorthLahore · QA-Test Admin N"
+    },
+    {
+     "id": "group/gp-campus/number/tesqa-test-northlahore-qa-test-admin-n-0",
+     "text": "0 classes",
+     "context": "TESQA-Test NorthLahore · QA-Test Admin N"
+    },
+    {
+     "id": "group/gp-campus/number/tesqa-test-northlahore-qa-test-admin-n-9",
+     "text": "90%",
+     "context": "TESQA-Test NorthLahore · QA-Test Admin N"
+    },
+    {
+     "id": "group/gp-campus/number/tesqa-test-northlahore-qa-test-admin-n-p",
+     "text": "PKR 60,000",
+     "context": "TESQA-Test NorthLahore · QA-Test Admin N"
+    },
+    {
+     "id": "group/gp-campus/number/tesqa-test-northlahore-qa-test-admin-n-6",
+     "text": "60",
+     "context": "TESQA-Test NorthLahore · QA-Test Admin N"
+    },
+    {
+     "id": "group/gp-campus/number/tesqa-test-northlahore-qa-test-admin-n-7",
+     "text": "72",
+     "context": "TESQA-Test NorthLahore · QA-Test Admin N"
+    },
+    {
+     "id": "group/gp-campus/number/tesqa-test-southlahore-qa-test-admin-s-5",
+     "text": "5",
+     "context": "TESQA-Test SouthLahore · QA-Test Admin S"
+    },
+    {
+     "id": "group/gp-campus/number/tesqa-test-southlahore-qa-test-admin-s-0",
+     "text": "0 classes",
+     "context": "TESQA-Test SouthLahore · QA-Test Admin S"
+    },
+    {
+     "id": "group/gp-campus/number/tesqa-test-southlahore-qa-test-admin-s-8",
+     "text": "80%",
+     "context": "TESQA-Test SouthLahore · QA-Test Admin S"
+    },
+    {
+     "id": "group/gp-campus/number/tesqa-test-southlahore-qa-test-admin-s-p",
+     "text": "PKR 20,000",
+     "context": "TESQA-Test SouthLahore · QA-Test Admin S"
+    },
+    {
+     "id": "group/gp-campus/number/tesqa-test-southlahore-qa-test-admin-s-4",
+     "text": "40",
+     "context": "TESQA-Test SouthLahore · QA-Test Admin S"
+    },
+    {
+     "id": "group/gp-campus/number/tesqa-test-southlahore-qa-test-admin-s-6",
+     "text": "65",
+     "context": "TESQA-Test SouthLahore · QA-Test Admin S"
+    }
+   ],
+   "drawers": [],
+   "enumeratedZero": false
+  },
+  {
+   "id": "gp-staff",
+   "url": "/executive/staff",
+   "controls": [
+    {
+     "id": "group/gp-staff/control/export",
+     "label": "Export",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-staff/control/add-staff-member",
+     "label": "Add Staff Member",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-staff/control/all-roles",
+     "label": "All Roles",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-staff/control/school-admins",
+     "label": "School Admins",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-staff/control/accountants",
+     "label": "Accountants",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-staff/control/teachers",
+     "label": "Teachers",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-staff/control/add-staff",
+     "label": "Add Staff",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-staff/control/edit",
+     "label": "Edit",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": true,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-staff/control/replace",
+     "label": "Replace",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": true,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-staff/control/delete-qa-test-admin-north",
+     "label": "Delete QA-Test Admin North",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": true,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-staff/control/edit#2",
+     "label": "Edit",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": true,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-staff/control/delete-qa-test-accountant",
+     "label": "Delete QA-Test Accountant",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": true,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-staff/control/edit#3",
+     "label": "Edit",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": true,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-staff/control/delete-qa-test-teacher",
+     "label": "Delete QA-Test Teacher",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": true,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-staff/control/add-staff#2",
+     "label": "Add Staff",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-staff/control/replace#2",
+     "label": "Replace",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": true,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-staff/control/delete-qa-test-admin-south",
+     "label": "Delete QA-Test Admin South",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": true,
+     "href": "",
+     "named": true
+    }
+   ],
+   "fields": [
+    {
+     "id": "group/gp-staff/field/input-search",
+     "label": "",
+     "type": "input:search",
+     "name": "",
+     "placeholder": "Search name, email or class…",
+     "value": "",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "group/gp-staff/field/all-campusesqa-test-northqa-test-south",
+     "label": "All CampusesQA-Test NorthQA-Test South",
+     "type": "select",
+     "name": "gscampus",
+     "placeholder": "",
+     "value": "all",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    }
+   ],
+   "numbers": [
+    {
+     "id": "group/gp-staff/number/4",
+     "text": "4",
+     "context": ""
+    },
+    {
+     "id": "group/gp-staff/number/across-2-campuses",
+     "text": "Across 2 campuses",
+     "context": ""
+    },
+    {
+     "id": "group/gp-staff/number/2-2",
+     "text": "2/2",
+     "context": ""
+    },
+    {
+     "id": "group/gp-staff/number/1",
+     "text": "1",
+     "context": ""
+    },
+    {
+     "id": "group/gp-staff/number/0-on-leave",
+     "text": "0 on leave",
+     "context": ""
+    },
+    {
+     "id": "group/gp-staff/number/all-staff-4",
+     "text": "4",
+     "context": "All Staff"
+    },
+    {
+     "id": "group/gp-staff/number/tesqa-test-north-of-3-staff-shown-prin-3",
+     "text": "3",
+     "context": "TESQA-Test North of 3 staff shown · prin"
+    },
+    {
+     "id": "group/gp-staff/number/qaqa-test-admin-northcampus-adminadminac",
+     "text": "qa-test-ex-admin1@ilmchain.test",
+     "context": "QAQA-Test Admin NorthCampus AdminadminAc"
+    },
+    {
+     "id": "group/gp-staff/number/tesqa-test-south-of-1-staff-shown-prin-1",
+     "text": "1",
+     "context": "TESQA-Test South of 1 staff shown · prin"
+    },
+    {
+     "id": "group/gp-staff/number/qaqa-test-admin-southcampus-adminadminac",
+     "text": "qa-test-ex-admin2@ilmchain.test",
+     "context": "QAQA-Test Admin SouthCampus AdminadminAc"
+    }
+   ],
+   "drawers": [
+    {
+     "id": "group/gp-staff/drawer/add-staff-member",
+     "title": "Add Staff Member",
+     "opener": "add",
+     "controls": [
+      {
+       "id": "group/gp-staff/drawer/add-staff-member/control/close",
+       "label": "Close",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "group/gp-staff/drawer/add-staff-member/control/cancel",
+       "label": "Cancel",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "group/gp-staff/drawer/add-staff-member/control/add-staff-member",
+       "label": "Add Staff Member",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      }
+     ],
+     "fields": [
+      {
+       "id": "group/gp-staff/drawer/add-staff-member/field/full-name",
+       "label": "Full name*",
+       "type": "input:text",
+       "name": "name",
+       "placeholder": "e.g. Ms. Sana Riaz",
+       "value": "",
+       "readOnly": false,
+       "required": true,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": true,
+        "noMaxlength": true
+       }
+      },
+      {
+       "id": "group/gp-staff/drawer/add-staff-member/field/campus-qa-test-northqa-test-south",
+       "label": "Campus*QA-Test NorthQA-Test South",
+       "type": "select",
+       "name": "campus",
+       "placeholder": "",
+       "value": "0d7b162a-a417-4565-b0fa-db965a",
+       "readOnly": false,
+       "required": true,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": true,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "group/gp-staff/drawer/add-staff-member/field/role-school-adminaccountantteacherselect",
+       "label": "Role*School AdminAccountantTeacherSelect",
+       "type": "select",
+       "name": "role",
+       "placeholder": "",
+       "value": "Teacher",
+       "readOnly": false,
+       "required": true,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": true,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "group/gp-staff/drawer/add-staff-member/field/assignmentclasses-subjects-or-duties-sh",
+       "label": "AssignmentClasses, subjects or duties sh",
+       "type": "input:text",
+       "name": "assign",
+       "placeholder": "e.g. Class One-B · English, Mathematics",
+       "value": "",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": true
+       }
+      },
+      {
+       "id": "group/gp-staff/drawer/add-staff-member/field/email-must-be-unique-across-the-school",
+       "label": "Email*Must be unique across the school (",
+       "type": "input:email",
+       "name": "email",
+       "placeholder": "name@school.edu",
+       "value": "",
+       "readOnly": false,
+       "required": true,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": true,
+        "noMaxlength": true
+       }
+      },
+      {
+       "id": "group/gp-staff/drawer/add-staff-member/field/phone",
+       "label": "Phone",
+       "type": "input:text",
+       "name": "phone",
+       "placeholder": "+92 3xx xxx xxxx",
+       "value": "",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": true
+       }
+      },
+      {
+       "id": "group/gp-staff/drawer/add-staff-member/field/statusactiveon-leave",
+       "label": "StatusActiveOn Leave",
+       "type": "select",
+       "name": "status",
+       "placeholder": "",
+       "value": "Active",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      }
+     ],
+     "numbers": []
+    },
+    {
+     "id": "group/gp-staff/drawer/edit-staff-member",
+     "title": "Edit Staff Member",
+     "opener": "edit",
+     "controls": [
+      {
+       "id": "group/gp-staff/drawer/edit-staff-member/control/close",
+       "label": "Close",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "group/gp-staff/drawer/edit-staff-member/control/cancel",
+       "label": "Cancel",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "group/gp-staff/drawer/edit-staff-member/control/save-changes",
+       "label": "Save Changes",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      }
+     ],
+     "fields": [
+      {
+       "id": "group/gp-staff/drawer/edit-staff-member/field/full-name",
+       "label": "Full name*",
+       "type": "input:text",
+       "name": "name",
+       "placeholder": "e.g. Ms. Sana Riaz",
+       "value": "QA-Test Admin North",
+       "readOnly": false,
+       "required": true,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": true,
+        "noMaxlength": true
+       }
+      },
+      {
+       "id": "group/gp-staff/drawer/edit-staff-member/field/campus-qa-test-northqa-test-south",
+       "label": "Campus*QA-Test NorthQA-Test South",
+       "type": "select",
+       "name": "campus",
+       "placeholder": "",
+       "value": "0d7b162a-a417-4565-b0fa-db965a",
+       "readOnly": false,
+       "required": true,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": true,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "group/gp-staff/drawer/edit-staff-member/field/role-school-adminaccountantteacherselect",
+       "label": "Role*School AdminAccountantTeacherSelect",
+       "type": "select",
+       "name": "role",
+       "placeholder": "",
+       "value": "School Admin",
+       "readOnly": false,
+       "required": true,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": true,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "group/gp-staff/drawer/edit-staff-member/field/assignmentclasses-subjects-or-duties-sh",
+       "label": "AssignmentClasses, subjects or duties sh",
+       "type": "input:text",
+       "name": "assign",
+       "placeholder": "e.g. Class One-B · English, Mathematics",
+       "value": "admin",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": true
+       }
+      },
+      {
+       "id": "group/gp-staff/drawer/edit-staff-member/field/email-must-be-unique-across-the-school",
+       "label": "Email*Must be unique across the school (",
+       "type": "input:email",
+       "name": "email",
+       "placeholder": "name@school.edu",
+       "value": "qa-test-ex-admin1@ilmchain.tes",
+       "readOnly": false,
+       "required": true,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": true,
+        "noMaxlength": true
+       }
+      },
+      {
+       "id": "group/gp-staff/drawer/edit-staff-member/field/phone",
+       "label": "Phone",
+       "type": "input:text",
+       "name": "phone",
+       "placeholder": "+92 3xx xxx xxxx",
+       "value": "",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": true
+       }
+      },
+      {
+       "id": "group/gp-staff/drawer/edit-staff-member/field/statusactiveon-leave",
+       "label": "StatusActiveOn Leave",
+       "type": "select",
+       "name": "status",
+       "placeholder": "",
+       "value": "Active",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      }
+     ],
+     "numbers": []
+    }
+   ],
+   "enumeratedZero": false
+  },
+  {
+   "id": "gp-finance",
+   "url": "/executive/finance",
+   "controls": [
+    {
+     "id": "group/gp-finance/control/add-expense",
+     "label": "Add Expense",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-finance/control/back-to-overview",
+     "label": "Back To Overview",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-finance/control/fees",
+     "label": "Fees",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-finance/control/expenses",
+     "label": "Expenses",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-finance/control/select-month",
+     "label": "Select month",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-finance/control/clear-month-filter",
+     "label": "Clear month filter",
+     "tag": "span",
+     "role": "button",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-finance/control/reset",
+     "label": "Reset",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-finance/control/inspect-campus",
+     "label": "Inspect Campus",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": true,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-finance/control/inspect-campus#2",
+     "label": "Inspect Campus",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": true,
+     "href": "",
+     "named": true
+    }
+   ],
+   "fields": [
+    {
+     "id": "group/gp-finance/field/dec-2026all-campusesqa-test-northqa-test",
+     "label": "Dec 2026All CampusesQA-Test NorthQA-Test",
+     "type": "select",
+     "name": "",
+     "placeholder": "",
+     "value": "all",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    }
+   ],
+   "numbers": [
+    {
+     "id": "group/gp-finance/number/all-campusesqa-test-northqa-test-southre",
+     "text": "Dec 2026",
+     "context": "All CampusesQA-Test NorthQA-Test SouthRe"
+    },
+    {
+     "id": "group/gp-finance/number/dec-2026-fee-revenue",
+     "text": "Dec 2026 fee revenue",
+     "context": ""
+    },
+    {
+     "id": "group/gp-finance/number/pkr-80-000",
+     "text": "PKR 80,000",
+     "context": ""
+    },
+    {
+     "id": "group/gp-finance/number/53-of-pkr-150-000-billed",
+     "text": "53% of PKR 150,000 billed",
+     "context": ""
+    },
+    {
+     "id": "group/gp-finance/number/pkr-70-000",
+     "text": "PKR 70,000",
+     "context": ""
+    },
+    {
+     "id": "group/gp-finance/number/uncollected-balance-in-dec-2026",
+     "text": "Uncollected balance in Dec 2026",
+     "context": ""
+    },
+    {
+     "id": "group/gp-finance/number/net-surplus-dec-2026",
+     "text": "Net surplus (Dec 2026)",
+     "context": ""
+    },
+    {
+     "id": "group/gp-finance/number/pkr-95-000",
+     "text": "PKR -95,000",
+     "context": ""
+    },
+    {
+     "id": "group/gp-finance/number/collected-minus-dec-2026-expenses",
+     "text": "Collected minus Dec 2026 expenses",
+     "context": ""
+    },
+    {
+     "id": "group/gp-finance/number/fee-revenue-by-campusbilled-vs-collect-d",
+     "text": "Dec 2026",
+     "context": " Fee Revenue By CampusBilled vs. collect"
+    },
+    {
+     "id": "group/gp-finance/number/25k50k75k100kqa-test-northqa-test-south-",
+     "text": "0",
+     "context": "25k50k75k100kQA-Test NorthQA-Test South"
+    },
+    {
+     "id": "group/gp-finance/number/050k75k100kqa-test-northqa-test-south-25",
+     "text": "25k",
+     "context": "050k75k100kQA-Test NorthQA-Test South"
+    },
+    {
+     "id": "group/gp-finance/number/025k75k100kqa-test-northqa-test-south-50",
+     "text": "50k",
+     "context": "025k75k100kQA-Test NorthQA-Test South"
+    },
+    {
+     "id": "group/gp-finance/number/025k50k100kqa-test-northqa-test-south-75",
+     "text": "75k",
+     "context": "025k50k100kQA-Test NorthQA-Test South"
+    },
+    {
+     "id": "group/gp-finance/number/025k50k75kqa-test-northqa-test-south-100",
+     "text": "100k",
+     "context": "025k50k75kQA-Test NorthQA-Test South"
+    },
+    {
+     "id": "group/gp-finance/number/campus-fee-collection-summary-billing-an",
+     "text": "Dec 2026",
+     "context": "Campus Fee Collection Summary billing an"
+    },
+    {
+     "id": "group/gp-finance/number/qa-test-northpkr-100-000pkr-60-00060-ins",
+     "text": "10",
+     "context": "QA-Test NorthPKR 100,000PKR 60,00060%Ins"
+    },
+    {
+     "id": "group/gp-finance/number/qa-test-north10pkr-60-00060-inspect-camp",
+     "text": "PKR 100,000",
+     "context": "QA-Test North10PKR 60,00060%Inspect Camp"
+    },
+    {
+     "id": "group/gp-finance/number/qa-test-north10pkr-100-00060-inspect-cam",
+     "text": "PKR 60,000",
+     "context": "QA-Test North10PKR 100,00060%Inspect Cam"
+    },
+    {
+     "id": "group/gp-finance/number/qa-test-north10pkr-100-000pkr-60-000insp",
+     "text": "60%",
+     "context": "QA-Test North10PKR 100,000PKR 60,000Insp"
+    },
+    {
+     "id": "group/gp-finance/number/qa-test-southpkr-50-000pkr-20-00040-insp",
+     "text": "5",
+     "context": "QA-Test SouthPKR 50,000PKR 20,00040%Insp"
+    },
+    {
+     "id": "group/gp-finance/number/qa-test-south5pkr-20-00040-inspect-campu",
+     "text": "PKR 50,000",
+     "context": "QA-Test South5PKR 20,00040%Inspect Campu"
+    },
+    {
+     "id": "group/gp-finance/number/qa-test-south5pkr-50-00040-inspect-campu",
+     "text": "PKR 20,000",
+     "context": "QA-Test South5PKR 50,00040%Inspect Campu"
+    },
+    {
+     "id": "group/gp-finance/number/qa-test-south5pkr-50-000pkr-20-000inspec",
+     "text": "40%",
+     "context": "QA-Test South5PKR 50,000PKR 20,000Inspec"
+    }
+   ],
+   "drawers": [
+    {
+     "id": "group/gp-finance/drawer/add-expense",
+     "title": "Add Expense",
+     "opener": "add",
+     "controls": [
+      {
+       "id": "group/gp-finance/drawer/add-expense/control/close",
+       "label": "Close",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "group/gp-finance/drawer/add-expense/control/cancel",
+       "label": "Cancel",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "group/gp-finance/drawer/add-expense/control/save-expense",
+       "label": "Save Expense",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      }
+     ],
+     "fields": [
+      {
+       "id": "group/gp-finance/drawer/add-expense/field/campustes-qa-test-northtes-qa-test-s",
+       "label": "CampusTES — QA-Test NorthTES — QA-Test S",
+       "type": "select",
+       "name": "",
+       "placeholder": "",
+       "value": "0d7b162a-a417-4565-b0fa-db965a",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "group/gp-finance/drawer/add-expense/field/expense-typerunning-costone-time-purchas",
+       "label": "Expense TypeRunning costOne-time purchas",
+       "type": "select",
+       "name": "",
+       "placeholder": "",
+       "value": "OpEx",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "group/gp-finance/drawer/add-expense/field/categoryelectricityinternetkitchen-and-s",
+       "label": "CategoryElectricityInternetKitchen And S",
+       "type": "select",
+       "name": "",
+       "placeholder": "",
+       "value": "Electricity",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "group/gp-finance/drawer/add-expense/field/amount-pkr",
+       "label": "Amount (PKR)",
+       "type": "input:number",
+       "name": "",
+       "placeholder": "e.g. 15000",
+       "value": "",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "group/gp-finance/drawer/add-expense/field/date",
+       "label": "Date",
+       "type": "input:date",
+       "name": "",
+       "placeholder": "",
+       "value": "2026-12-16",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "group/gp-finance/drawer/add-expense/field/description",
+       "label": "Description",
+       "type": "input:text",
+       "name": "",
+       "placeholder": "e.g. Generator fuel or lab chairs",
+       "value": "",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": true
+       }
+      }
+     ],
+     "numbers": []
+    }
+   ],
+   "enumeratedZero": false
+  },
+  {
+   "id": "gp-ops",
+   "url": "/executive/ops",
+   "controls": [
+    {
+     "id": "group/gp-ops/control/back-to-overview",
+     "label": "Back To Overview",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-ops/control/students",
+     "label": "Students",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-ops/control/staff",
+     "label": "Staff",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-ops/control/issues-2",
+     "label": "Issues (2)",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-ops/control/open-options",
+     "label": "Open options",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    }
+   ],
+   "fields": [
+    {
+     "id": "group/gp-ops/field/input-text",
+     "label": "",
+     "type": "input:text",
+     "name": "",
+     "placeholder": "Select…",
+     "value": "All Campuses",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": true
+     }
+    }
+   ],
+   "numbers": [
+    {
+     "id": "group/gp-ops/number/studentsstaff-issues-2",
+     "text": "Issues (2)",
+     "context": "StudentsStaff"
+    },
+    {
+     "id": "group/gp-ops/number/0-of-0-students-present",
+     "text": "0 of 0 students present",
+     "context": ""
+    },
+    {
+     "id": "group/gp-ops/number/term-attendance-by-campus-target-benchma",
+     "text": "Target benchmark = 90%",
+     "context": "Term Attendance By Campus"
+    },
+    {
+     "id": "group/gp-ops/number/qa-test-northqa-test-south80-90",
+     "text": "90%",
+     "context": "QA-Test NorthQA-Test South80%"
+    },
+    {
+     "id": "group/gp-ops/number/qa-test-north90-qa-test-south-80",
+     "text": "80%",
+     "context": "QA-Test North90%QA-Test South"
+    }
+   ],
+   "drawers": [],
+   "enumeratedZero": false
+  },
+  {
+   "id": "gp-notices",
+   "url": "/executive/notices",
+   "controls": [
+    {
+     "id": "group/gp-notices/control/new-announcement",
+     "label": "New Announcement",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    }
+   ],
+   "fields": [
+    {
+     "id": "group/gp-notices/field/published-announcements-1-notices-shown",
+     "label": "Published Announcements (1)Notices shown",
+     "type": "select",
+     "name": "",
+     "placeholder": "",
+     "value": "all",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    }
+   ],
+   "numbers": [
+    {
+     "id": "group/gp-notices/number/1",
+     "text": "1",
+     "context": ""
+    },
+    {
+     "id": "group/gp-notices/number/published-announcements-notices-shown-1",
+     "text": "1",
+     "context": "Published Announcements ()Notices shown "
+    },
+    {
+     "id": "group/gp-notices/number/all-campusesall-staffqa-test-all-campus-",
+     "text": "16 Dec 2026",
+     "context": "All CampusesAll StaffQA-Test All campus "
+    }
+   ],
+   "drawers": [
+    {
+     "id": "group/gp-notices/drawer/broadcast-new-announcement",
+     "title": "Broadcast New Announcement",
+     "opener": "add",
+     "controls": [
+      {
+       "id": "group/gp-notices/drawer/broadcast-new-announcement/control/close",
+       "label": "Close",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "group/gp-notices/drawer/broadcast-new-announcement/control/cancel",
+       "label": "Cancel",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      },
+      {
+       "id": "group/gp-notices/drawer/broadcast-new-announcement/control/publish-announcement",
+       "label": "Publish Announcement",
+       "tag": "button",
+       "role": "",
+       "disabled": false,
+       "inRow": false,
+       "href": "",
+       "named": true
+      }
+     ],
+     "fields": [
+      {
+       "id": "group/gp-notices/drawer/broadcast-new-announcement/field/announcement-title",
+       "label": "Announcement Title",
+       "type": "input:text",
+       "name": "",
+       "placeholder": "e.g. Winter Break Schedule — Session 2026–27",
+       "value": "",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": true
+       }
+      },
+      {
+       "id": "group/gp-notices/drawer/broadcast-new-announcement/field/target-campusesall-campuses-2-qa-test-n",
+       "label": "Target CampusesAll Campuses (2)QA-Test N",
+       "type": "select",
+       "name": "",
+       "placeholder": "",
+       "value": "All Campuses",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "group/gp-notices/drawer/broadcast-new-announcement/field/audienceall-roles-staff-and-parents-sta",
+       "label": "AudienceAll Roles (Staff And Parents)Sta",
+       "type": "select",
+       "name": "",
+       "placeholder": "",
+       "value": "All Roles (Staff & Parents)",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "group/gp-notices/drawer/broadcast-new-announcement/field/announcement-details",
+       "label": "Announcement Details",
+       "type": "textarea:textarea",
+       "name": "",
+       "placeholder": "Write the full announcement message…",
+       "value": "",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      },
+      {
+       "id": "group/gp-notices/drawer/broadcast-new-announcement/field/also-email-this-announcement-email-deli",
+       "label": "Also email this announcement (email deli",
+       "type": "input:checkbox",
+       "name": "",
+       "placeholder": "",
+       "value": "true",
+       "readOnly": false,
+       "required": false,
+       "maxlength": 0,
+       "auto": {
+        "iconOverlap": false,
+        "prefilledNoPlaceholder": false,
+        "requiredMarkerNoAttr": false,
+        "noMaxlength": false
+       }
+      }
+     ],
+     "numbers": []
+    }
+   ],
+   "enumeratedZero": false
+  },
+  {
+   "id": "gp-guides",
+   "url": "/executive/guides",
+   "controls": [
+    {
+     "id": "group/gp-guides/control/all-topics",
+     "label": "All topics",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-guides/control/overview",
+     "label": "Overview",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-guides/control/campus-selector",
+     "label": "Campus Selector",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-guides/control/play-read-the-all-campuses-dashboard",
+     "label": "Play Read the All Campuses dashboard",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-guides/control/play-inspect-one-campus-in-depth",
+     "label": "Play Inspect one campus in depth",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/gp-guides/control/play-spot-campuses-that-need-attention",
+     "label": "Play Spot campuses that need attention",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    }
+   ],
+   "fields": [
+    {
+     "id": "group/gp-guides/field/input-search",
+     "label": "",
+     "type": "input:search",
+     "name": "",
+     "placeholder": "Search guides",
+     "value": "",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    }
+   ],
+   "numbers": [
+    {
+     "id": "group/gp-guides/number/overviewread-the-all-campuses-dashboardc",
+     "text": "2:30",
+     "context": "OverviewRead the All Campuses dashboardC"
+    },
+    {
+     "id": "group/gp-guides/number/2-30overviewread-the-all-campuses-dashbo",
+     "text": "4",
+     "context": "2:30OverviewRead the All Campuses dashbo"
+    },
+    {
+     "id": "group/gp-guides/number/all-guides-2",
+     "text": "2",
+     "context": "All guides "
+    },
+    {
+     "id": "group/gp-guides/number/campus-selectorinspect-one-campus-in-dep",
+     "text": "3:05",
+     "context": "Campus SelectorInspect one campus in dep"
+    },
+    {
+     "id": "group/gp-guides/number/3-05campus-selectorinspect-one-campus-in",
+     "text": "4",
+     "context": "3:05Campus SelectorInspect one campus in"
+    },
+    {
+     "id": "group/gp-guides/number/campus-selectorspot-campuses-that-need-a",
+     "text": "1:55",
+     "context": "Campus SelectorSpot campuses that need a"
+    },
+    {
+     "id": "group/gp-guides/number/1-55campus-selectorspot-campuses-that-ne",
+     "text": "4",
+     "context": "1:55Campus SelectorSpot campuses that ne"
+    }
+   ],
+   "drawers": [],
+   "enumeratedZero": false
+  },
+  {
+   "id": "settings",
+   "url": "/executive/settings",
+   "controls": [
+    {
+     "id": "group/settings/control/back-to-overview",
+     "label": "Back To Overview",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/settings/control/remove-picture",
+     "label": "Remove Picture",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/settings/control/cancel",
+     "label": "Cancel",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/settings/control/save-changes",
+     "label": "Save Changes",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/settings/control/reset-to-crest",
+     "label": "Reset To Crest",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/settings/control/classic-navy",
+     "label": "Classic Navy",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/settings/control/royal-emerald",
+     "label": "Royal Emerald",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/settings/control/oxford-crimson",
+     "label": "Oxford Crimson",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/settings/control/deep-indigo",
+     "label": "Deep Indigo",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/settings/control/logout",
+     "label": "Logout",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/settings/control/show-current-password",
+     "label": "Show current password",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/settings/control/show-new-password",
+     "label": "Show new password",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/settings/control/show-confirm-password",
+     "label": "Show confirm password",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    },
+    {
+     "id": "group/settings/control/update-password",
+     "label": "Update Password",
+     "tag": "button",
+     "role": "",
+     "disabled": false,
+     "inRow": false,
+     "href": "",
+     "named": true
+    }
+   ],
+   "fields": [
+    {
+     "id": "group/settings/field/full-name",
+     "label": "Full Name",
+     "type": "input:text",
+     "name": "",
+     "placeholder": "Enter full name",
+     "value": "QA-Test Principal",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": true
+     }
+    },
+    {
+     "id": "group/settings/field/phone-number",
+     "label": "Phone Number",
+     "type": "input:tel",
+     "name": "",
+     "placeholder": "+92 300 000 0000",
+     "value": "",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "group/settings/field/email-address",
+     "label": "Email Address",
+     "type": "input:email",
+     "name": "",
+     "placeholder": "name@school.edu",
+     "value": "qa-test-ex-group@ilmchain.test",
+     "readOnly": true,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": true
+     }
+    },
+    {
+     "id": "group/settings/field/custom-color",
+     "label": "Custom Color",
+     "type": "input:color",
+     "name": "",
+     "placeholder": "",
+     "value": "#162b4d",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "group/settings/field/input-password",
+     "label": "",
+     "type": "input:password",
+     "name": "",
+     "placeholder": "",
+     "value": "",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "group/settings/field/input-password#2",
+     "label": "",
+     "type": "input:password",
+     "name": "",
+     "placeholder": "",
+     "value": "",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    },
+    {
+     "id": "group/settings/field/input-password#3",
+     "label": "",
+     "type": "input:password",
+     "name": "",
+     "placeholder": "",
+     "value": "",
+     "readOnly": false,
+     "required": false,
+     "maxlength": 0,
+     "auto": {
+      "iconOverlap": false,
+      "prefilledNoPlaceholder": false,
+      "requiredMarkerNoAttr": false,
+      "noMaxlength": false
+     }
+    }
+   ],
+   "numbers": [],
+   "drawers": [],
+   "enumeratedZero": false
+  }
+ ],
+ "totalRows": 238
+}

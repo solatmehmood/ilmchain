@@ -10,7 +10,7 @@ Check here before debugging. Items are classified: **APP** (real, open), **DATA*
 - **APP** Layout defects found by `layout-audit.cjs` fixed 2026-12-13 (tab wrap and table tightening via `lib/design/fit.ts` + `design-fixes.css`). Phones keep sideways table scroll (intended).
 - **APP** Fee reminders need `guardian_email`; DEV demo students have none, so reminders report "No guardian email on file".
 - **APP** (2026-12-14) Supabase wiring is merged into `main`; mock stays the default without `NEXT_PUBLIC_BACKEND=supabase`. Demo deploy OK. Production blockers: own Supabase project with no demo users, no first-super-admin bootstrap script, `supabase/cloud-setup.sql` lacks `platform_settings` and staff payroll (run `supabase/migrations/*.sql` in order).
-- **APP** In **mock mode** (without `NEXT_PUBLIC_BACKEND=supabase`), many writes are session-only (lost on reload). In **Supabase mode**, core writes persist to DB; remaining partial/unpersisted items are Executive `campusStats` (static dummy KPIs), SA plan "included features" & DB `invoices` table, Accountant fee reminders, and Teacher/Parent PTMs.
+- **APP** In **mock mode** (without `NEXT_PUBLIC_BACKEND=supabase`), many writes are session-only (lost on reload). In **Supabase mode**, core writes persist to DB; remaining partial/unpersisted items are SA plan "included features" & DB `invoices` table, Accountant fee reminders, and Teacher/Parent PTMs.
 - **FIXED 2026-12-12** `favicon.ico` added at `web/src/app/favicon.ico`; pages now load it from `/favicon.ico` (200) and the console is clean.
 - **APP** CSV exports are zipped (`downloadCSV` compression policy, user decision); design downloads plain CSV.
 - **APP** Legacy Tailwind `AppShell`, legacy `components/parent/Parent{Attendance,Exams,Feedback}View.tsx`, `ChildSwitcher.tsx` still in the tree (unused by ported routes). Safe cleanup candidates only after the user agrees.
@@ -77,3 +77,9 @@ Production build kills any dev server on the same `.next`.
 - Fees And Expenses has Fees / Expenses tabs and no defaulters sample table; Attendance And Issues has Students / Staff / Issues tabs.
 - `OpEx` / `CapEx` are displayed as "Running costs" / "One-time purchases" in Executive and School Admin. Stored values are unchanged.
 - `strict.cjs` / `overlaydiff2.cjs` against the locked design will differ on these areas by design. Spec: `docs/superpowers/specs/2026-12-16-executive-declutter-design.md`.
+
+## After Executive QA (2026-12-16)
+Run 1 findings are fixed locally; details in `docs/progress/qa-executive-run1.md` section 10.
+- **Release step:** apply `supabase/migrations/202612160001_profile_reactivation_guard.sql` before deploying (self-reactivation guard, `profiles.on_leave`, `staff_attendance` table, parent notice policy).
+- **Trap:** staff delete removes the row 10s after suspending it (Undo window), or at once on `pagehide`.
+- **Trap:** never render `CAMPUS_SEEDS` or other demo rows when `isSupabaseConfigured()`.

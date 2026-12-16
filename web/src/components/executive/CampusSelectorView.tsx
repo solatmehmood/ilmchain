@@ -10,7 +10,9 @@
 
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { curMon, curMonth, curMonYear, thisMonth } from "@/lib/config/months";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { toDbId } from "@/lib/supabase/idMap";
+import { issueRef } from "@/lib/utils/issueRef";
 import { useRouter } from "next/navigation";
 import { useExecutive, useGpCampuses, type ExecutiveStaffMember, type ExecutiveUi, type StaffRoleLabel } from "@/lib/services/executiveStore";
 import { getAppToday } from "@/lib/services/authService";
@@ -135,7 +137,7 @@ export function CampusSelectorView() {
             </div>
           </div>
           <div className="table-wrap">
-            <table className="table">
+            <table className="table" data-campus-dir="">
               <thead>
                 <tr>
                   <th>Campus And School Admin</th>
@@ -228,7 +230,7 @@ export function CampusSelectorView() {
   const decOp = v.expenses.filter((e) => e.type === "OpEx" && e.date.startsWith(monthPre)).reduce((a, e) => a + e.amount, 0);
   const decCap = v.expenses.filter((e) => e.type === "CapEx" && e.date.startsWith(monthPre)).reduce((a, e) => a + e.amount, 0);
   const decExp = decOp + decCap;
-  const acadAvg = v.results.length ? Math.round(avgOf(v.results.map((r) => r.avg))) : 78;
+  const acadAvg = v.results.length ? Math.round(avgOf(v.results.map((r) => r.avg))) : null;
   const addStaff = () => guard() && setStaffForm({ cid: c.id });
 
   /* ---------------- LEVEL 3 ---------------- */
@@ -242,7 +244,7 @@ export function CampusSelectorView() {
       results: { title: "Results, Tests, PTMs & Complaints", desc: `Academic results, test reports, PTMs, and complaints at ${c.name}` },
     };
     let body: React.ReactNode = null;
-    if (sub === "students") body = <StudentsBody c={c} v={v} noCount={noCount} />;
+    if (sub === "students") body = isSupabaseConfigured() ? <LiveStudentsBody c={c} /> : <StudentsBody c={c} v={v} noCount={noCount} />;
     else if (sub === "staff") {
       const list = peopleOf(c);
       const sQ = ui.gpStQ.trim().toLowerCase();
@@ -338,8 +340,9 @@ export function CampusSelectorView() {
       );
     } else if (sub === "fees") {
       const fMon = ui.gpCampRevMon || thisMonth();
-      // Production has figures for the current month only; the demo scales them for earlier months.
-      const mult = fMon === thisMonth() ? 1 : isSupabaseConfigured() ? 0 : fMon === "2026-11" ? 0.92 : 0.85;
+      // Live: that month's vouchers (the API returns the last three months). Demo: the design scales the current month.
+      const mult = fMon === thisMonth() || isSupabaseConfigured() ? 1 : fMon === "2026-11" ? 0.92 : 0.85;
+      const monFees = isSupabaseConfigured() && fMon !== thisMonth() ? (v.fees.months.find((x) => x.m === fMon) ?? { billed: 0, collected: 0 }) : v.fees;
       body = !cfeat(c, "fees") ? (
         <EmptyState icon="toggle" title={`Fees Is Turned Off For ${c.name}`} text="Turn it on under Feature Toggles." />
       ) : (
@@ -357,7 +360,7 @@ export function CampusSelectorView() {
                   ariaLabel="Select revenue month"
                 />
                 <span className="pill st-Active" style={{ height: 24, fontSize: "11.5px" }}>
-                  Collected: {usd(Math.round(v.fees.collected * mult))} / {usd(Math.round(v.fees.billed * mult))}
+                  Collected: {usd(Math.round(monFees.collected * mult))} / {usd(Math.round(monFees.billed * mult))}
                 </span>
               </div>
             </div>
@@ -390,7 +393,7 @@ export function CampusSelectorView() {
           {cfeat(c, "attendance") ? <AttendanceBody c={c} v={v} noCount={noCount} /> : null}
           {cfeat(c, "online") ? (
             <div className="mt">
-              <OnlineBody c={c} />
+              {isSupabaseConfigured() ? <LiveOnlineBody c={c} /> : <OnlineBody c={c} />}
             </div>
           ) : null}
         </>
@@ -449,12 +452,22 @@ export function CampusSelectorView() {
   }
 
   /* ---------------- LEVEL 2 ---------------- */
-  const revLabels = ["Oct", "Nov", "Dec"];
-  const revData = [Math.round(v.fees.collected * 0.84), Math.round(v.fees.collected * 0.92), v.fees.collected];
-  const expData = [Math.round(decExp * 0.88), Math.round(decExp * 0.95), decExp];
-  const wkPts = v.att.weeks.length
-    ? v.att.weeks.map((w, idx) => ({ l: "W" + (idx + 1), v: w.pct != null ? w.pct : item.att }))
-    : [{ l: "W1", v: 88 }, { l: "W2", v: 91 }, { l: "W3", v: 90 }, { l: "W4", v: item.att }];
+  const live = isSupabaseConfigured();
+  const liveMonths = live
+    ? [...new Set([...v.fees.months.map((x) => x.m), ...v.expenses.map((x) => x.date.slice(0, 7)), monthPre])].filter((m) => m <= monthPre).sort().slice(-3)
+    : [];
+  const revLabels = live ? liveMonths.map((m) => monthLabel(m)) : ["Oct", "Nov", "Dec"];
+  const revData = live
+    ? liveMonths.map((m) => v.fees.months.find((x) => x.m === m)?.collected ?? 0)
+    : [Math.round(v.fees.collected * 0.84), Math.round(v.fees.collected * 0.92), v.fees.collected];
+  const expData = live
+    ? liveMonths.map((m) => v.expenses.filter((x) => x.date.startsWith(m)).reduce((a, x) => a + x.amount, 0))
+    : [Math.round(decExp * 0.88), Math.round(decExp * 0.95), decExp];
+  const wkPts = live
+    ? v.att.weeks.map((w) => ({ l: fshort(w.w), v: w.pct ?? 0 }))
+    : v.att.weeks.length
+      ? v.att.weeks.map((w, idx) => ({ l: "W" + (idx + 1), v: w.pct != null ? w.pct : item.att }))
+      : [{ l: "W1", v: 88 }, { l: "W2", v: 91 }, { l: "W3", v: 90 }, { l: "W4", v: item.att }];
   const cStaff = peopleOf(c).length;
   return (
     <>
@@ -553,7 +566,7 @@ export function CampusSelectorView() {
           <GpStat noCount={noCount} label="Attendance & online" value={v.att.term != null ? v.att.term + "%" : "—"} sub="Term avg · daily diary & Zoom/Meet logs" />
         </button>
         <button type="button" className="sg-stat-click" onClick={() => openSub("results")} title="Open Results, PTMs & Complaints">
-          <GpStat noCount={noCount} label="Results & open issues" value={acadAvg + "%"} sub={`${cvOpen(v)} open issue${cvOpen(v) === 1 ? "" : "s"} · test reports & PTMs`} />
+          <GpStat noCount={noCount} label="Results & open issues" value={acadAvg === null ? "—" : acadAvg + "%"} sub={`${cvOpen(v)} open issue${cvOpen(v) === 1 ? "" : "s"} · test reports & PTMs`} />
         </button>
       </div>
       <div className="grid-2 mb sa-top">
@@ -590,7 +603,7 @@ export function CampusSelectorView() {
                 ],
                 fmt: usd,
                 tickFmt: kTick,
-                tips: (idx) => tipAttr(`${c.name} · ${revLabels[idx]} 2026`, [[SER.a, "Revenue", usd(revData[idx]!)], [SER.b, "Expenses", usd(expData[idx]!)], ["", "Net", usd(revData[idx]! - expData[idx]!)]]),
+                tips: (idx) => tipAttr(live ? `${c.name} · ${revLabels[idx]}` : `${c.name} · ${revLabels[idx]} 2026`, [[SER.a, "Revenue", usd(revData[idx]!)], [SER.b, "Expenses", usd(expData[idx]!)], ["", "Net", usd(revData[idx]! - expData[idx]!)]]),
                 aria: `${c.name} revenue vs expenses`,
               })}
             />
@@ -609,10 +622,14 @@ export function CampusSelectorView() {
             </div>
           </div>
           <div className="card-body">
-            <Chart
-              id="gp-ln-perf"
-              svg={lineChart("gp-ln-perf", { pts: wkPts, h: 195, min: 60, max: 100, fmt: (x) => x + "%", tickFmt: (x) => Math.round(x) + "%", target: 90, targetLabel: "Target", aria: `${c.name} weekly attendance trend` })}
-            />
+            {wkPts.length > 1 ? (
+              <Chart
+                id="gp-ln-perf"
+                svg={lineChart("gp-ln-perf", { pts: wkPts, h: 195, min: live ? Math.min(60, Math.floor(Math.min(...wkPts.map((x) => x.v)) / 10) * 10) : 60, max: 100, fmt: (x) => x + "%", tickFmt: (x) => Math.round(x) + "%", target: 90, targetLabel: "Target", aria: `${c.name} weekly attendance trend` })}
+              />
+            ) : (
+              <div className="empty-row">Not enough attendance yet. The trend appears after two weeks of marking.</div>
+            )}
           </div>
         </div>
       </div>
@@ -811,6 +828,231 @@ function StudentsBody({ c, v }: { c: GpCampus; v: CampusView; noCount: boolean }
   );
 }
 
+/* ---- Supabase mode: the campus's own records (the two bodies above/below are demo data) ---- */
+interface CampusDetail {
+  students: Array<{ id: string; admission_no: string; full_name: string; class_name: string; guardian_name: string }>;
+  diary: Array<{ id: string; class_name: string; subject: string; title: string; created_at: string; teacher: string }>;
+  online: Array<{ id: string; class_name: string; subject: string; class_date: string; class_time: string; platform: string; attendees_count: number; status: string }>;
+}
+
+function useCampusDetail(campusId: string): { data: CampusDetail | null; error: string } {
+  const [state, setState] = useState<{ data: CampusDetail | null; error: string }>({ data: null, error: "" });
+  useEffect(() => {
+    let on = true;
+    setState({ data: null, error: "" });
+    fetch(`/api/executive/campus-detail?campusId=${encodeURIComponent(toDbId(campusId) ?? campusId)}`, { credentials: "same-origin" })
+      .then(async (r) => {
+        const j = (await r.json().catch(() => null)) as (CampusDetail & { ok?: boolean; error?: string }) | null;
+        if (!r.ok || !j?.ok) throw new Error(j?.error ?? "Could not load campus records.");
+        if (on) setState({ data: j, error: "" });
+      })
+      .catch((e: unknown) => {
+        if (on) setState({ data: null, error: e instanceof Error ? e.message : "Could not load campus records." });
+      });
+    return () => {
+      on = false;
+    };
+  }, [campusId]);
+  return state;
+}
+
+function LiveStudentsBody({ c }: { c: GpCampus }) {
+  const { ui, setUi } = useExecutive();
+  const { data, error } = useCampusDetail(c.id);
+  if (error) return <EmptyState icon="alert" title="Could Not Load Students" text={error} />;
+  if (!data) return <div className="empty-row">Loading students…</div>;
+  if (!data.students.length) return <EmptyState icon="users" title="No Students Yet" text={`Students appear here once they are admitted at ${c.name}.`} />;
+  const classes = [...new Set(data.students.map((s) => s.class_name))].sort();
+  const fCls = classes.includes(ui.gpStuCls) ? ui.gpStuCls : "all";
+  const q = ui.gpStuQ.trim().toLowerCase();
+  const fs = data.students.filter((s) => (fCls === "all" || s.class_name === fCls) && (!q || `${s.full_name} ${s.admission_no} ${s.guardian_name} ${s.class_name}`.toLowerCase().includes(q)));
+  return (
+    <>
+      <div className="card mb">
+        <div className="card-head">
+          <div>
+            <h3>
+              <span className="h-ic t-navy">
+                <Icon name="grid" size={15} />
+              </span>
+              Classes — {c.name}
+            </h3>
+            <p>Click any class to filter its students</p>
+          </div>
+        </div>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Class</th>
+                <th>Enrolled</th>
+                <th className="r">Focus</th>
+              </tr>
+            </thead>
+            <tbody>
+              {classes.map((cl) => (
+                <tr key={cl} className="clickable" onClick={() => setUi({ gpStuCls: cl })}>
+                  <td className="strong">{cl}</td>
+                  <td className="strong">{data.students.filter((s) => s.class_name === cl).length}</td>
+                  <td className="r">
+                    <button type="button" className="btn btn-sm">
+                      Filter Students
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div className="card">
+        <div className="card-head" style={{ flexWrap: "wrap", gap: 10 }}>
+          <div>
+            <h3>
+              <span className="h-ic t-blue">
+                <Icon name="users" size={15} />
+              </span>
+              Students — {c.name}
+              {fCls !== "all" ? " · " + fCls : ""}
+            </h3>
+            <p>
+              Showing {fs.length} of {data.students.length}
+            </p>
+          </div>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <input type="search" className="input" style={{ width: 165, height: 32 }} placeholder="Search student" value={ui.gpStuQ} onChange={(e) => setUi({ gpStuQ: e.target.value })} aria-label="Search students" />
+            <select className="input" style={{ width: "auto", height: 32 }} value={fCls} onChange={(e) => setUi({ gpStuCls: e.target.value })} aria-label="Filter by class">
+              <option value="all">All Classes</option>
+              {classes.map((cl) => (
+                <option key={cl} value={cl}>
+                  {cl}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Admission No</th>
+                <th>Student</th>
+                <th>Class</th>
+                <th>Guardian</th>
+              </tr>
+            </thead>
+            <tbody>
+              {fs.length
+                ? fs.map((s) => (
+                    <tr key={s.id}>
+                      <td className="mono">{s.admission_no}</td>
+                      <td className="strong">{s.full_name}</td>
+                      <td>{s.class_name}</td>
+                      <td>{s.guardian_name}</td>
+                    </tr>
+                  ))
+                : tblEmpty(4, "No students match the selected filters.")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function LiveOnlineBody({ c }: { c: GpCampus }) {
+  const { data, error } = useCampusDetail(c.id);
+  if (error) return <EmptyState icon="alert" title="Could Not Load Diary And Online Classes" text={error} />;
+  if (!data) return <div className="empty-row">Loading diary and online classes…</div>;
+  return (
+    <>
+      <div className="card mb">
+        <div className="card-head">
+          <div>
+            <h3>
+              <span className="h-ic t-blue">
+                <Icon name="book" size={15} />
+              </span>
+              Daily Diary And Homework — {c.name}
+            </h3>
+            <p>Diary entries posted for {fdate(getAppToday())}</p>
+          </div>
+        </div>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Class</th>
+                <th>Teacher</th>
+                <th>Subject</th>
+                <th>Topic / Homework</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.diary.length
+                ? data.diary.map((d) => (
+                    <tr key={d.id}>
+                      <td className="strong">{d.class_name}</td>
+                      <td>{d.teacher || "—"}</td>
+                      <td>{d.subject}</td>
+                      <td>{d.title}</td>
+                    </tr>
+                  ))
+                : tblEmpty(4, "No diary entries posted today.")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div className="card">
+        <div className="card-head">
+          <div>
+            <h3>
+              <span className="h-ic t-navy">
+                <Icon name="video" size={15} />
+              </span>
+              Zoom / Google Meet Classes — {c.name}
+            </h3>
+            <p>Online classes recorded at this campus</p>
+          </div>
+        </div>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Schedule</th>
+                <th>Class And Subject</th>
+                <th>Platform</th>
+                <th>Attendees</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.online.length
+                ? data.online.map((m) => (
+                    <tr key={m.id}>
+                      <td className="nw strong">
+                        {fdate(m.class_date)} · {m.class_time}
+                      </td>
+                      <td>
+                        <div className="strong">{m.subject}</div>
+                        <div className="sm muted">{m.class_name}</div>
+                      </td>
+                      <td>{m.platform}</td>
+                      <td className="strong">{m.attendees_count}</td>
+                      <td>
+                        <GpBadge t={m.status} kind={m.status === "Completed" ? "green" : "blue"} />
+                      </td>
+                    </tr>
+                  ))
+                : tblEmpty(5, "No online classes recorded yet.")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </>
+  );
+}
+
 function OnlineBody({ c }: { c: GpCampus }) {
   const L = c.code.slice(0, 1);
   const diary = [
@@ -997,7 +1239,7 @@ function AttendanceBody({ c, v, noCount }: { c: GpCampus; v: CampusView; noCount
     <>
       <div className="stats stats-4">
         <GpStat noCount={noCount} label="Attendance today" value={t != null ? t + "%" : "—"} sub={`${v.att.present} of ${v.att.marked} students present`} />
-        <GpStat noCount={noCount} label="Term attendance" value={v.att.term != null ? v.att.term + "%" : "—"} sub="Since 01 Oct · target 90%" />
+        <GpStat noCount={noCount} label="Term attendance" value={v.att.term != null ? v.att.term + "%" : "—"} sub={isSupabaseConfigured() ? "All recorded days · target 90%" : "Since 01 Oct · target 90%"} />
         <GpStat noCount={noCount} label="Sections not marked" value={v.att.secUn} sub={v.att.secUn ? "Class teachers have been reminded" : "All sections marked today"} />
         <GpStat
           noCount={noCount}
@@ -1141,12 +1383,9 @@ function AttendanceBody({ c, v, noCount }: { c: GpCampus; v: CampusView; noCount
                                 aria-pressed={st === mk}
                                 onClick={() => {
                                   if (!guard()) return;
-                                  void saveDayMarks(
-                                    staffDate,
-                                    { ...staffMarks, [s.id]: { ...entry, status: mk } },
-                                    { [s.id]: c.id }
-                                  );
-                                  designToast("Staff attendance updated", "ok", `${s.name} marked ${STAFF_ATT_LABEL[mk]} for ${fdate(staffDate)}.`);
+                                  void saveDayMarks(staffDate, { [s.id]: { ...entry, status: mk } }, { [s.id]: c.id }).then((ok) => {
+                                    if (ok) designToast("Staff attendance updated", "ok", `${s.name} marked ${STAFF_ATT_LABEL[mk]} for ${fdate(staffDate)}.`);
+                                  });
                                 }}
                               >
                                 {STAFF_ATT_LABEL[mk]}
@@ -1479,7 +1718,7 @@ function ComplaintsBody({ c, v, cur, onPick, noCount }: { c: GpCampus; v: Campus
               {L.length
                 ? L.map((x) => (
                     <tr key={x.id}>
-                      <td className="mono sm nw">{x.id}</td>
+                      <td className="mono sm nw">{issueRef(x.id)}</td>
                       <td>{x.subject}</td>
                       <td>{x.source}</td>
                       <td>{x.type}</td>

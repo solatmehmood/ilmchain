@@ -19,6 +19,8 @@ Agents MUST update this file at every checkpoint (item finished, blocked, or sto
 - Login: `/beacons/login` · `principal@beacons.edu` / `Beacons@2026`.
 
 ## Status log (newest first)
+- 2026-12-16: all QA run 1 findings fixed and verified locally (section 10 of `docs/progress/qa-executive-run1.md`). Uncommitted, not deployed. Needs migration `202612160001` on staging/prod before deploy.
+- 2026-12-16: **VERDICT: FAIL** (pre-production QA run 1, Supabase mode, coverage partial). 3 blockers, 10 major, minors. Report: `docs/progress/qa-executive-run1.md`. No app code changed.
 - 2026-12-11 — **DONE.** QA rounds 1–3 layout-only: 2 GAPs (missing "Report exported" toasts on campus Export modal + Staff Export) fixed; group smoke 74/74; typecheck + lint:tokens clean; production build exit 0. Docs/memory updated. Next role: School Admin.
 - 2026-12-11 — QA: rounds 1–3 verified (layout only), FAIL with 2 GAPs. Structural diffs are 0 for all 7 gp pages, the 5 shell regions, campus explore + 6 subs, account settings and 15 overlays. Animations match (only mouse-hover nav transitions differ, which is a harness artifact). Mobile 375 geometry is identical on all pages. typecheck + lint:tokens clean. SA regression: strict byte-identical, overlays structural 0, smoke 27/28 (cmdk step flaky on a slow dev compile; works in a manual probe). Smoke group app 72/74. GAPs: (1) `ExecutiveOverlays.tsx` export modal `go()` shows no "Report Exported" toast; (2) `StaffDirectoryView.tsx` `exportStaff` shows no "Report Exported" toast. Console 404 = `/favicon.ico` (app-wide, no favicon in `web/public`). Evidence: `/tmp/ilmchain-qa/group/r1|r2|r3/`, `/tmp/ilmchain-qa/sa/`.
 - 2026-12-11 — Dev round 3 DONE → QA. strict ROLE=group: gp-guides content 0, gp-notices DATA only, account-settings walker diff = NO DIFF; SA strict byte-identical (incl. shared guides view); smoke OK, 375px no h-scroll; typecheck + lint:tokens clean. User decision: data is dummy — keep app data/08 Dec, fix layout GAPs only.
@@ -33,4 +35,4 @@ Agents MUST update this file at every checkpoint (item finished, blocked, or sto
 - 2026-12-10 — Round 1 started for both agents; both stopped by API usage limit, resumed same session. Dev last note: "Reuse SA's Segx; drop mine." QA last note: writing group smoke section (`TARGET=design`).
 
 ## Next action
-Dev: fix the 2 export-toast GAPs (design: `toast('Report exported','ok',null,'<file> · N rows')`). QA: re-run `ROLE=group smoke.cjs` (expect 74/74), then sign off.
+Owner tests locally (including email). Then: apply migration `202612160001` to staging, deploy to staging on owner OK.

@@ -283,7 +283,7 @@ export function AttendanceView() {
   const saveStaff = async () => {
     if (!guard()) return;
     const campusByStaff = Object.fromEntries(v.staff.map((s) => [s.id, s.campus_id]));
-    await saveDayMarks(date, curStaffMarks, campusByStaff);
+    if (!(await saveDayMarks(date, curStaffMarks, campusByStaff))) return;
     setStaffDraft((prev) => {
       const next = { ...prev };
       delete next[date];

@@ -17,6 +17,8 @@ const PORTAL_PREFIX_ROLE: Array<{ prefix: string; role: Role }> = [
 /** Short-lived HMAC-signed cookie so rapid in-portal navigations skip redundant Supabase round-trips. */
 const MW_CACHE_COOKIE = "ilm_mw_v";
 const MW_CACHE_TTL_MS = 45_000;
+/** Slug of the school last used in this browser. Not a credential: it only picks which branded login page to show. */
+const SCHOOL_COOKIE = "ilm_school";
 
 interface MwCachePayload {
   uid: string;
@@ -179,7 +181,9 @@ export async function middleware(request: NextRequest) {
 
   if (!user) {
     const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/login";
+    // School users cannot sign in on the platform page, so send them to their own school's login when it is known.
+    const slug = matchedPortal.role === "superadmin" ? "" : (request.cookies.get(SCHOOL_COOKIE)?.value ?? "");
+    loginUrl.pathname = /^[a-z0-9][a-z0-9-]{1,47}$/.test(slug) ? `/${slug}/login` : "/login";
     // Remember the deep link; the login card only honours it for the signed-in role's own portal.
     loginUrl.search = "";
     loginUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
@@ -221,6 +225,15 @@ export async function middleware(request: NextRequest) {
       .single();
 
     if (school) {
+      if (school.slug && request.cookies.get(SCHOOL_COOKIE)?.value !== school.slug) {
+        response.cookies.set(SCHOOL_COOKIE, school.slug, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "lax",
+          path: "/",
+          maxAge: 180 * 24 * 60 * 60,
+        });
+      }
       const today = getAppToday();
       const isDeleted = Boolean(school.deleted_at);
       const trialExpired =

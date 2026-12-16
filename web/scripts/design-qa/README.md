@@ -158,3 +158,10 @@ node $S/smoke.cjs                                   # -> smoke-parent.cjs (75 st
 - (qa-knowledge, SA run 5) `sa6-profile.cjs` (non-SA profile save via UI, SA MRR wrap at 360/375, collapsed sidebar at 768).
 
 - (qa-knowledge, SA 2026-12-16) `sa7-verify.cjs` (campus form fields, campus delete copy, Add School length limits, students minimum 0). Run only via `QA_EXTRA_ONLY=sa7-verify.cjs npm run qa:run`.
+
+## Executive Principal Supabase QA (`web/scripts/qa-knowledge/`, 2026-12-16)
+`ex-setup.cjs` (two QA-Test tenants with known figures, writes `$SA_OUT/ex.json`), `ex-walk.cjs` (read-only walk of every page and tab), `ex-flows.cjs` (UI write flows with DB read-back), `ex-sec.cjs` (role grid, tenant isolation, feature and lockout guards, password, logout). Local DB only; wrap in `qa-db.cjs snapshot` / `restore`. Blank `BREVO_API_KEY` and `RESEND_API_KEY` on the server under test: `next start` ignores the email dry-run.
+
+Also: `ex-fixes.cjs` (regression checks for every QA run 1 fix) and `ex-more.cjs` (uploads, CSV contents, offline, session expiry, deep link, other-role smoke). Both take `STEPS=<regex>` and need a fresh `ex-setup.cjs` fixture.
+
+`ex-rest.cjs`: Executive forgot/reset password (no delivery), avatar validation, forced password change, keyboard, bad input.

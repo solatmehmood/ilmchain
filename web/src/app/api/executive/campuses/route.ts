@@ -141,7 +141,7 @@ export async function PATCH(request: Request) {
   const headName = asTrimmedString(body.head_name);
   if (name) patch.name = name.slice(0, 120);
   if (city) patch.city = city.slice(0, 80);
-  if (headName !== undefined) patch.head_name = headName.slice(0, 120);
+  if (body.head_name !== undefined) patch.head_name = headName.slice(0, 120);
   if (Object.keys(patch).length === 0) return apiError("Nothing to update.", 400);
 
   const { data, error } = await guard.supabase

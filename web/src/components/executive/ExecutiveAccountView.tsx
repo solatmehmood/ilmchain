@@ -18,6 +18,7 @@ import { designToast } from "@/lib/design/toasts";
 import { ACCENT_PRESETS, DEFAULT_ACCENT, avatarTone, crestSVG, initials } from "@/lib/design/markup";
 import { compressImageFile } from "@/lib/utils/imageCompression";
 import { GpHead } from "@/components/executive/gpKit";
+import { PHONE_ERROR, isValidPhone } from "@/lib/utils/phone";
 
 /**
  * Shared by every school role (design: group + admin canBrand; accountant without). `homeHref` = role overview;
@@ -92,15 +93,16 @@ export function ExecutiveAccountView({
   const save = () => {
     if (!name.trim()) return designToast("Full Name is required.", "error");
     if (!email.trim() || email.indexOf("@") < 1) return designToast("Enter a valid email address.", "error");
-    updateProfileSelf({ name: name.trim(), phone: phone.trim(), avatarUrl: avatar });
-    designToast("Account settings saved.", "ok", "Your name, phone, email, and picture have been updated.");
+    if (session.user.role === "group" && phone.trim() && !isValidPhone(phone.trim())) return designToast(PHONE_ERROR, "error");
+    // updateProfileSelf shows the one success (or error) toast, after the server answers.
+    void updateProfileSelf({ name: name.trim(), phone: phone.trim(), avatarUrl: avatar });
   };
 
   return (
     <>
       {(head ?? ((p) => <GpHead {...p} />))({
         title: "Account Settings",
-        sub: "Update your personal profile details, school branding, and background-only color scheme.",
+        sub: "Update your personal profile details, school branding, and portal accent color.",
         actions: (
           <button type="button" className="btn" onClick={home}>
             Back To Overview
@@ -251,7 +253,7 @@ export function ExecutiveAccountView({
         ) : null}
       </div>
       {!forcePw ? (
-        <div style={{ marginTop: 16, maxWidth: canBrand ? undefined : 640 }}>
+        <div className={canBrand ? "grid-2" : undefined} style={{ marginTop: 16, maxWidth: canBrand ? undefined : 640 }}>
           <ChangePasswordCard forced={false} homeHref={homeHref} />
         </div>
       ) : null}

@@ -27,9 +27,9 @@ export async function PATCH(request: Request) {
   if (typeof body.name === "string" && body.name.trim()) patch.full_name = body.name.trim().slice(0, 120);
   if (typeof body.phone === "string") {
     const phone = body.phone.trim();
-    if (!isValidPhone(phone)) {
+    if (phone && !isValidPhone(phone)) {
       const { data: own } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
-      if (own?.role === "superadmin") return NextResponse.json({ ok: false, error: PHONE_ERROR }, { status: 400 });
+      if (own?.role === "superadmin" || own?.role === "group") return NextResponse.json({ ok: false, error: PHONE_ERROR }, { status: 400 });
     }
     patch.phone = phone.slice(0, 40);
   }

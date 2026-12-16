@@ -162,6 +162,7 @@ Flag `NEXT_PUBLIC_BACKEND=supabase` (+ keys in `web/.env.local` / Vercel env) sw
 Full handoff, commands and rules: `docs/progress/backend.md`. Deploy notes: `docs/DEPLOYMENT.md`.
 
 ## Known open items
+- Executive QA run 1 fixes (2026-12-16, local, uncommitted): apply migration `202612160001_profile_reactivation_guard.sql` to staging/prod before deploying. One-campus principal sees every page regardless of Multi-Campus Oversight (user decision). Details: `docs/progress/qa-executive-run1.md`.
 - `favicon.ico` added (`web/src/app/favicon.ico`) — the console 404 on every page is resolved (2026-12-12).
 - SA `smoke.cjs` step "cmdk quick search" times out after the 375px mobile step; manual check at 1440 + 375 works (opens `?open=sch-2` drawer) — harness timing, not app.
 - App `students` module shows "Students & Admissions" where the design shows "Parent Portal" (awaiting user decision).
