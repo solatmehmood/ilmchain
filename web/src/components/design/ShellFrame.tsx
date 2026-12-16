@@ -127,7 +127,7 @@ export function ShellFrame({
 }: ShellFrameProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { hydrated, session, pendingRedirect, signOut } = useAuth();
+  const { hydrated, session, pendingRedirect, activeSchool, signOut } = useAuth();
   const p_short = (label: string): string | undefined => (shortLabels && label in shortLabels ? shortLabels[label] : SHORT[label]);
   const [openMenu, setOpenMenu] = useState<null | "bell-menu" | "profile-menu">(null);
   const [today, setToday] = useState<string>("");
@@ -470,7 +470,7 @@ export function ShellFrame({
                     Logout
                   </span>
                   <br />
-                  <span className="mi-s">Sign out of Ilmchain</span>
+                  <span className="mi-s">Sign out of {role === "superadmin" ? "Ilmchain" : activeSchool?.name ?? "Ilmchain"}</span>
                 </span>
               </button>
             </div>

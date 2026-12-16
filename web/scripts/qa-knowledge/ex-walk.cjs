@@ -33,7 +33,7 @@ const dir = path.join(L.OUT, 'walk'); fs.mkdirSync(dir, { recursive: true });
     const subs = ['Students', 'Staff', 'Fee', 'Expenses', 'Attendance', 'Results'];
     const txt = await p.locator('#content .sg-stat-click, #content [class*=stat]').allInnerTexts();
     console.log('L2 stat buttons:', JSON.stringify(txt.slice(0, 12)));
-    if (await click('#content button:has-text("Manage Staff")', '04-campus-L3-staff')) {
+    if (await click('#content button[title^="Open Campus Staff CRUD"]', '04-campus-L3-staff')) {
       for (const s of ['Students', 'Fee', 'Expenses', 'Attendance', 'Results']) await click(`#content button.btn:has-text("${s}")`, `05-campus-L3-${s.toLowerCase()}`);
     }
   }

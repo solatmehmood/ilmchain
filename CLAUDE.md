@@ -31,7 +31,8 @@ Allowed differences only:
 
 7. User-approved (2026-12-16): at 641-900px the sidebar is a closed overlay drawer (all roles); SA Schools rows are cards at 901-1300px; SA campus drawer has no email, phone or status fields.
 
-8. User-approved (2026-12-16), Executive declutter: no stat cards on Campus Selector, no School Admins strip on Staff Directory, tabs on Fees And Expenses and Attendance And Issues, no defaulters sample; OpEx/CapEx displayed as "Running costs" / "One-time purchases" (Executive + School Admin). See `docs/modules/executive-principal.md`.
+8. User-approved (2026-12-16), Executive declutter: no stat cards on Campus Selector, no School Admins strip on Staff Directory, tabs on Fees And Expenses and Attendance And Issues, no defaulters sample; OpEx/CapEx displayed as "Running costs" / "One-time purchases" (Executive + School Admin); Executive Add Staff has no Status field (Edit keeps it) and campus "Manage Staff" opens Staff Directory filtered to that campus. See `docs/modules/executive-principal.md`.
+9. User-approved (2026-12-17): the profile menu's Logout subtitle reads "Sign out of <school name>" for every school role ("Ilmchain" for Super Admin), in the shared `design/ShellFrame.tsx`.
 
 ## Architecture decision (user-approved 2026-12-10) — shared shell for all roles
 

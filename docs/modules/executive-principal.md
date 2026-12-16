@@ -140,3 +140,10 @@ Month labels and filters follow `getAppToday()` (`lib/config/months.ts`). Campus
 - Staff attendance is stored in `staff_attendance` (shared by Executive, School Admin, Accountant payroll).
 - Announcements target a campus by id and also appear in the Teacher, Accountant and Parent bell (`/api/notices`).
 - "To Executive" tag and tab exist only in the mock demo.
+
+## Staff form and Manage Staff (owner, 2026-12-16)
+- Add Staff has no Status field (new staff are Active); Edit Staff keeps Status for On Leave.
+- Add Staff waits for the server in Supabase mode: success toast and drawer close only after the account is stored; a failure is shown in the form.
+- A 401 from any Executive API call shows one "Your session ended" message and signs the user out to their own login page (`SessionEndedError` in `executiveApi.ts`, `failed()` in `executiveStore.tsx`).
+- Campus page "Manage Staff" opens `/executive/staff` filtered to that campus (design opens the campus staff sub-page; owner changed the flow). The "Campus staff" stat card still opens the sub-page.
+- Trap: `qa-db.cjs restore` on the local DB signs out anyone testing on :3011 and erases what they created since the snapshot.

@@ -543,7 +543,7 @@ export function CampusSelectorView() {
             <Icon name="plus" size={14} />
             Add Staff
           </button>
-          <button type="button" className="btn btn-sm btn-primary" onClick={() => openSub("staff")}>
+          <button type="button" className="btn btn-sm btn-primary" onClick={() => { setUi({ gsCampus: c.id, gsQ: "", gsRole: "all" }); router.push("/executive/staff"); }}>
             <Icon name="users" size={14} />
             Manage Staff
           </button>

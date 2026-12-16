@@ -9,7 +9,7 @@
  */
 
 import { emailPlaceholder } from "@/lib/config/emailPlaceholder";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { DesignDrawer, DesignModal, Field, FormError, ModalAsDrawerContext } from "@/components/design/kit";
 import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
@@ -411,6 +411,7 @@ export function StaffFormDrawer({
   const s = id ? staff.find((x) => x.id === id) ?? null : null;
   const [v, setV] = useState({ name: "", campus: "", role: "Teacher" as StaffRoleLabel, assign: "", email: "", phone: "", status: "Active" as ExecutiveStaffMember["status"] });
   const [err, setErr] = useState("");
+  const saving = useRef(false);
   useEffect(() => {
     if (!open || !c) return;
     const hasAdmin = staff.some((x) => x.campus_id === c.id && x.role === "School Admin");
@@ -424,9 +425,9 @@ export function StaffFormDrawer({
   }, [open, cid, id]);
   if (!c) return null;
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setV((o) => ({ ...o, [k]: e.target.value }));
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!guard()) return;
+    if (saving.current || !guard()) return;
     const name = v.name.trim(), email = v.email.trim();
     const target = C.find((x) => x.id === v.campus) || c;
     const orig = s ? C.find((x) => x.id === s.campus_id) || c : c;
@@ -442,7 +443,16 @@ export function StaffFormDrawer({
       // Only changed fields are written, so an untouched Status never re-enables a suspended account.
       const patch = Object.fromEntries(Object.entries(rec).filter(([k, x]) => s[k as keyof typeof rec] !== x));
       if (Object.keys(patch).length) updateStaffMember(s.id, patch);
-    } else addStaffMember(rec);
+    } else {
+      saving.current = true;
+      try {
+        await addStaffMember(rec);
+      } catch (x) {
+        return setErr(x instanceof Error ? x.message : "Could not save to the server.");
+      } finally {
+        saving.current = false;
+      }
+    }
     onClose();
     designToast(
       s ? "Staff member updated" : "Staff member added",
@@ -504,12 +514,14 @@ export function StaffFormDrawer({
           <Field label="Phone" ic="phone">
             <input type="text" name="phone" value={v.phone} placeholder="+92 3xx xxx xxxx" onChange={set("phone")} />
           </Field>
-          <Field label="Status">
-            <select name="status" value={v.status} onChange={set("status")}>
-              <option value="Active">Active</option>
-              <option value="On Leave">On Leave</option>
-            </select>
-          </Field>
+          {s ? (
+            <Field label="Status">
+              <select name="status" value={v.status} onChange={set("status")}>
+                <option value="Active">Active</option>
+                <option value="On Leave">On Leave</option>
+              </select>
+            </Field>
+          ) : null}
           {!s ? (
             <div className="info-box span2">
               <Icon name="mail" size={16} />

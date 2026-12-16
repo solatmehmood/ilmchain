@@ -83,3 +83,5 @@ Run 1 findings are fixed locally; details in `docs/progress/qa-executive-run1.md
 - **Release step:** apply `supabase/migrations/202612160001_profile_reactivation_guard.sql` before deploying (self-reactivation guard, `profiles.on_leave`, `staff_attendance` table, parent notice policy).
 - **Trap:** staff delete removes the row 10s after suspending it (Undo window), or at once on `pagehide`.
 - **Trap:** never render `CAMPUS_SEEDS` or other demo rows when `isSupabaseConfigured()`.
+
+- **APP** (2026-12-16) Session-ended handling (one message + return to login on a 401) is fixed for Executive only. Check the other roles' stores for duplicate `Unauthorized.` toasts on their own QA turn.

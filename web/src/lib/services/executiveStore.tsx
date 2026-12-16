@@ -29,6 +29,7 @@ import {
   apiPatchIssue,
   apiPatchStaff,
   apiSetStaffAccess,
+  SessionEndedError,
   type BulkDelivery,
   type EmailDelivery,
   type StaffOnboarding,
@@ -397,7 +398,8 @@ interface ExecutiveContextValue {
   /** Credentials for the staff member that was just created (shown once, then cleared). */
   lastStaffOnboarding: (StaffOnboarding & { staffName: string; campusName: string }) | null;
   clearStaffOnboarding: () => void;
-  addStaffMember: (member: Omit<ExecutiveStaffMember, "id" | "school_id">) => void;
+  /** Resolves once the member is stored; rejects with the server's message so the form can stay open. */
+  addStaffMember: (member: Omit<ExecutiveStaffMember, "id" | "school_id">) => Promise<void>;
   updateStaffMember: (id: string, patch: Partial<Omit<ExecutiveStaffMember, "id" | "school_id">>) => void;
   /** Removes a staff member; returns what Undo needs to restore it. */
   deleteStaffMember: (id: string) => { member: ExecutiveStaffMember; index: number } | null;
@@ -450,11 +452,22 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
   const staffRef = useRef(staff);
   staffRef.current = staff;
 
-  const { session, activeSchool } = useAuth();
+  const { session, activeSchool, signOut } = useAuth();
   const backend = isSupabaseConfigured();
   const campusesRef = useRef(activeSchool?.campuses ?? []);
   // Renames made in this portal live in campusOverrides until the school reloads.
   campusesRef.current = (activeSchool?.campuses ?? []).map((c) => ({ ...c, name: campusOverrides[c.id]?.name ?? c.name }));
+  const sessionEnded = useRef(false);
+  /** Shows a failed request once. A dead session gets one message and is signed out to the user's own login page. */
+  const failed = useCallback((err: unknown, fallback: string) => {
+    if (sessionEnded.current) return;
+    if (err instanceof SessionEndedError) {
+      sessionEnded.current = true;
+      signOut(err.message);
+      return;
+    }
+    designToast(err instanceof Error ? err.message : fallback, "error");
+  }, [signOut]);
   const pendingDeletes = useRef(new Map<string, { timer: ReturnType<typeof setTimeout>; suspended: Promise<void> }>());
 
   // Supabase mode: the database is the source of truth. Reload staff/notices/issues (also rolls back a failed write).
@@ -476,9 +489,9 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
       setIssues(is);
       setAddedExpenses(ex.map((e) => ({ id: e.id, campus_id: e.campus_id, date: e.date, type: e.type, cat: e.cat, desc: e.desc, amount: e.amount, by: "" })));
     } catch (err) {
-      designToast(err instanceof Error ? err.message : "Could not load data from the server.", "error");
+      failed(err, "Could not load data from the server.");
     }
-  }, []);
+  }, [failed]);
 
   // Write-through: API call after the optimistic local update; on failure show the real error and reload the truth.
   const writeThrough = useCallback(
@@ -487,11 +500,11 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
       void task()
         .then(() => (resync ? syncFromDb() : undefined))
         .catch((err) => {
-          designToast(err instanceof Error ? err.message : "Could not save to the server.", "error");
-          void syncFromDb();
+          failed(err, "Could not save to the server.");
+          if (!(err instanceof SessionEndedError)) void syncFromDb();
         });
     },
-    [backend, syncFromDb]
+    [backend, syncFromDb, failed]
   );
 
   const sessionRole = session?.user.role;
@@ -546,16 +559,23 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
   }, [backend]);
 
   const addStaffMember = useCallback(
-    (member: Omit<ExecutiveStaffMember, "id" | "school_id">) => {
-      writeStaff([{ ...member, id: `stf-${Date.now()}`, school_id: "sch-1" }, ...staffRef.current]);
-      writeThrough(async () => {
+    async (member: Omit<ExecutiveStaffMember, "id" | "school_id">) => {
+      if (!backend) {
+        writeStaff([{ ...member, id: `stf-${Date.now()}`, school_id: "sch-1" }, ...staffRef.current]);
+        return;
+      }
+      try {
         const onboarding = await apiCreateStaff(member);
         if (onboarding) {
           setStaffOnboarding({ ...onboarding, staffName: member.name, campusName: member.campusName });
         }
-      }, true);
+      } catch (err) {
+        if (err instanceof SessionEndedError) failed(err, "");
+        throw err;
+      }
+      void syncFromDb();
     },
-    [writeStaff, writeThrough]
+    [backend, writeStaff, syncFromDb, failed]
   );
 
   const updateStaffMember = useCallback(
@@ -601,7 +621,7 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
       suspended.catch((err) => {
         clearTimeout(timer);
         pendingDeletes.current.delete(id);
-        designToast(err instanceof Error ? err.message : "Could not remove the staff member.", "error");
+        failed(err, "Could not remove the staff member.");
         void syncFromDb();
       });
       return { member, index };
@@ -653,6 +673,10 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
         await syncFromDb();
         return true;
       } catch (err) {
+        if (err instanceof SessionEndedError) {
+          failed(err, "");
+          return false;
+        }
         designToast(
           installed ? "New Campus Admin added, but the previous one was not changed." : "Campus Admin was not replaced.",
           "error",
@@ -662,7 +686,7 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
         return false;
       }
     },
-    [backend, writeStaff, syncFromDb]
+    [backend, writeStaff, syncFromDb, failed]
   );
 
   const addNotice = useCallback(
@@ -680,7 +704,7 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
         await syncFromDb();
         return { ok: true, delivery };
       } catch (err) {
-        designToast(err instanceof Error ? err.message : "Could not publish the announcement.", "error");
+        failed(err, "Could not publish the announcement.");
         await syncFromDb();
         return { ok: false, delivery: null };
       }
@@ -706,7 +730,7 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
         await syncFromDb();
         return delivery;
       } catch (err) {
-        designToast(err instanceof Error ? err.message : "Could not save the response.", "error");
+        failed(err, "Could not save the response.");
         await syncFromDb();
         return null;
       }

@@ -11,6 +11,9 @@ import type {
 /** Thin client for /api/executive/*. Used by executiveStore only when the Supabase backend flag is on. */
 
 interface ApiOk { ok: true; [k: string]: unknown }
+/** The server no longer knows this session (expired, signed out elsewhere, or revoked). */
+export class SessionEndedError extends Error {}
+
 async function call(method: string, url: string, body?: unknown): Promise<ApiOk> {
   const res = await fetch(url, {
     method,
@@ -19,6 +22,7 @@ async function call(method: string, url: string, body?: unknown): Promise<ApiOk>
     credentials: "same-origin",
   });
   const json = (await res.json().catch(() => null)) as (ApiOk & { error?: string }) | null;
+  if (res.status === 401) throw new SessionEndedError("Your session ended. Sign in again.");
   if (!res.ok || !json || json.ok !== true) throw new Error(json?.error ?? `Request failed (${res.status}).`);
   return json;
 }

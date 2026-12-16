@@ -104,7 +104,7 @@ const step = async (name, fn) => { if (process.env.STEPS && !new RegExp(process.
   await step('inline role change', async () => {
     await go('/executive/campuses');
     await row('QA-Test South').locator('button:has-text("Explore")').click(); await wait(1200);
-    await p.locator('#content button:has-text("Manage Staff")').click(); await wait(1200);
+    await p.locator('#content button[title^="Open Campus Staff CRUD"]').click(); await wait(1200);
     const s = row('QA-Test New Teacher').locator('select').first();
     await clearToasts();
     await s.evaluate(e => { const d = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value'); d.set.call(e, 'Accountant'); e.dispatchEvent(new Event('change', { bubbles: true })); }); await wait(3000);
