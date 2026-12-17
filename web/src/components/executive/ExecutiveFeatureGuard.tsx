@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useGpCampuses } from "@/lib/services/executiveStore";
 import { Icon } from "@/components/design/Icon";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 /** Route-level gate for modules the Super Admin switched OFF. The sidebar hides them; this stops deep links. */
 const PAGE_FEATURE: Record<string, string> = {
@@ -25,8 +26,11 @@ export function ExecutiveFeatureGuard({ children }: { children: React.ReactNode 
   const pathname = usePathname();
   const router = useRouter();
   const { sfeat } = useGpCampuses();
+  const { activeSchool } = useAuth();
   const key = PAGE_FEATURE[(pathname ?? "").replace(/\/$/, "")];
 
+  // After a refresh the school (and its feature switches) arrives a moment later; until then no switch is known to be off.
+  if (!activeSchool) return <div className="empty-row">Loading…</div>;
   if (!key || sfeat(key)) return <>{children}</>;
 
   return (

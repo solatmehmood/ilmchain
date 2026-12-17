@@ -164,7 +164,7 @@ export function useExecutiveShell(): Omit<ShellFrameProps, "children"> {
         </div>
       </div>
     ),
-    sideNote: offNames.length ? (
+    sideNote: activeSchool && offNames.length ? (
       <div className="side-note">
         {off.length} page{off.length > 1 ? "s" : ""} hidden — {offNames.join(", ")} turned off by the platform admin.
       </div>

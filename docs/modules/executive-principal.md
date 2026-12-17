@@ -161,3 +161,4 @@ Staff Directory shows a **Salary** button on accountant rows. It opens `Accounta
 - API: `executive/staff` POST/PATCH/DELETE limit role `group` to School Admins; `executive/expenses` POST and `admin/staff-attendance` POST refuse `group`.
 - Campus overview cards open the matching sidebar page with that campus preselected in its filter: staff, fees, expenses, attendance, issues (Students stays in the campus view).
 - Campus figures (Supabase mode): class count comes from `classes_sections` (`classesCount` in `/api/executive/overview`). `campusScore` scores only recorded components; a campus with no attendance, fees or results shows "No data yet" and ranks last.
+- After a refresh, pages wait for `activeSchool` (`ExecutiveFeatureGuard` shows "Loading…", no "pages hidden" side note) so feature switches are not read as off while loading.
