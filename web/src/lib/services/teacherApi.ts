@@ -22,8 +22,8 @@ async function call(method: string, url: string, body?: unknown): Promise<Row> {
 }
 const rows = (v: unknown) => (v ?? []) as Row[];
 
-/** Exam sheet key `${term}|${className}|${subject}` -> student (admission no) -> total out of 100. */
-export type MarkSheets = Record<string, Record<string, number>>;
+/** Exam sheet key `${term}|${className}|${subject}` -> student (admission no) -> written (/70) and practical (/30). */
+export type MarkSheets = Record<string, Record<string, { w: number; p: number }>>;
 
 export interface TeacherSnapshot {
   students: Student[];
@@ -97,17 +97,18 @@ export async function apiFetchTeacher(userId: string): Promise<TeacherSnapshot> 
 
   const diary: DiaryEntry[] = rows(d.diary)
     .filter((x) => mine(x.posted_by))
-    .map((x) => ({ ...scope(x), date: str(x.entry_date), title: str(x.title), instructions: str(x.instructions) }));
+    .map((x) => ({ ...scope(x), date: str(x.entry_date), title: str(x.title), instructions: str(x.instructions), type: (str(x.entry_type) || "Homework") as DiaryEntry["type"], due: str(x.due_date) }));
 
   const onlineClasses: TeacherOnlineClass[] = rows(oc.onlineClasses)
     .filter((x) => x.teacher_id === userId)
     .map((x) => ({
       ...scope(x), date: str(x.class_date), time: str(x.class_time), platform: str(x.platform) as TeacherOnlineClass["platform"],
       meetingUrl: str(x.meeting_url), status: str(x.status) as TeacherOnlineClass["status"],
+      durationMin: x.duration_min == null ? undefined : num(x.duration_min),
     }));
 
   const tests: TeacherTest[] = rows(t.tests).map((x) => ({
-    ...scope(x), date: str(x.test_date), title: str(x.title), totalMarks: num(x.total_marks),
+    ...scope(x), mine: x.created_by === userId, date: str(x.test_date), title: str(x.title), totalMarks: num(x.total_marks),
     avgScore: x.avg_score == null ? undefined : num(x.avg_score), status: str(x.status) as TeacherTest["status"],
     testType: x.test_type ? str(x.test_type) : undefined, startTime: x.start_time ? str(x.start_time) : undefined,
     durationMin: x.duration_min == null ? undefined : num(x.duration_min), topics: x.topics ? str(x.topics) : undefined,
@@ -121,7 +122,10 @@ export async function apiFetchTeacher(userId: string): Promise<TeacherSnapshot> 
     if (!id) return;
     const totalMarks = num(x.total_marks);
     const total = totalMarks > 0 ? Math.round((num(x.obtained_marks) / totalMarks) * 100) : 0;
-    (markSheets[`${str(x.term)}|${str(st?.class_name)}|${str(x.subject)}`] ||= {})[id] = total;
+    // Rows saved before the split was stored hold the total only: show those 70 : 30.
+    const w = x.written_marks == null ? Math.min(70, Math.round(total * 0.7)) : num(x.written_marks);
+    const p = x.practical_marks == null ? Math.min(30, total - w) : num(x.practical_marks);
+    (markSheets[`${str(x.term)}|${str(st?.class_name)}|${str(x.subject)}`] ||= {})[id] = { w, p };
     examMarks[id] ??= total; // newest first
   });
 
@@ -159,11 +163,19 @@ export async function apiSaveAttendance(
 }
 
 export async function apiAddDiary(e: Omit<DiaryEntry, "id" | "school_id" | "campus_id">): Promise<void> {
-  await call("POST", "/api/teacher/diary", { class_name: e.className, subject: e.subject, entry_date: e.date, title: e.title, instructions: e.instructions });
+  await call("POST", "/api/teacher/diary", { class_name: e.className, subject: e.subject, entry_date: e.date, title: e.title, instructions: e.instructions, entry_type: e.type, due_date: e.due || null });
 }
 
 export async function apiAddOnline(o: Omit<TeacherOnlineClass, "id" | "school_id" | "campus_id" | "status">): Promise<void> {
-  await call("POST", "/api/teacher/online-classes", { class_name: o.className, subject: o.subject, class_date: o.date, class_time: o.time, platform: o.platform, meeting_url: o.meetingUrl });
+  await call("POST", "/api/teacher/online-classes", { class_name: o.className, subject: o.subject, class_date: o.date, class_time: o.time, platform: o.platform, meeting_url: o.meetingUrl, duration_min: o.durationMin });
+}
+
+export async function apiSetOnlineStatus(id: string, status: TeacherOnlineClass["status"]): Promise<void> {
+  await call("PATCH", "/api/teacher/online-classes", { id, status });
+}
+
+export async function apiRemoveTest(id: string): Promise<void> {
+  await call("DELETE", `/api/teacher/tests?id=${encodeURIComponent(id)}`);
 }
 
 function testDetails(t: Partial<Pick<TeacherTest, "testType" | "startTime" | "durationMin" | "topics">>) {
@@ -193,7 +205,7 @@ export async function apiUpdateTest(
   await call("PATCH", "/api/teacher/tests", body);
 }
 
-export async function apiSaveMarks(term: string, subject: string, entries: Array<{ student_id: string; obtained_marks: number }>): Promise<void> {
+export async function apiSaveMarks(term: string, subject: string, entries: Array<{ student_id: string; obtained_marks: number; written_marks: number; practical_marks: number }>): Promise<void> {
   await call("POST", "/api/teacher/exam-marks", { term, subject, entries: entries.map((e) => ({ ...e, total_marks: 100 })) });
 }
 

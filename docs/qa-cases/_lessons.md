@@ -136,3 +136,10 @@ Report: `docs/progress/qa-accountant-run1.md` (FAIL: 7 blockers, 16 majors, 14 m
 - Open an edit form and press Save with no changes, then diff the row in the database (found a deleted extra charge).
 - Use fixture values that differ from every hardcoded default, and give the fixture a school name that is not the demo one (found the demo bank account and invented fees/salaries).
 - Try the same money column through Supabase REST with the role's own token. API guards said nothing about RLS allowing `paid_pkr` updates.
+
+## 2026-12-17, Teacher run 1
+
+Report: `docs/progress/qa-teacher-run1.md` (FAIL: 4 blockers, 11 majors, 15 minors).
+- Always include a same-campus colleague with no assignment in the fixture. Cross-school tests all passed; the blockers were all "right campus, wrong teacher".
+- For every write that another role should see, open that role's page. Cancel class, remove test, diary type and teacher meetings all looked saved on the teacher's own screen.
+- For every "X was notified" message, count `notification_logs` rows.

@@ -73,7 +73,7 @@ export function schoolTicker(
  * Design banner(). "Open billing" switches to the Super Admin panel in the design preview; school
  * roles cannot open platform billing in the app, so it explains who to contact instead.
  */
-export function schoolBanner(school: School | null | undefined, defaultGraceDays: number): React.ReactNode {
+export function schoolBanner(school: School | null | undefined, defaultGraceDays: number, opts: { billing?: boolean } = {}): React.ReactNode {
   const st = school?.status;
   const graceDays = school?.graceOverride?.days ?? defaultGraceDays;
   const openBilling = () =>
@@ -85,10 +85,12 @@ export function schoolBanner(school: School | null | undefined, defaultGraceDays
         <div className="b-txt">
           <b>Read-only lockout.</b> {school!.name}&apos;s subscription is suspended. You can view records, but creating or editing data is disabled until billing is restored.
         </div>
-        <button className="btn btn-sm" onClick={openBilling}>
-          <Icon name="card" size={14} />
-          Open billing
-        </button>
+        {opts.billing === false ? null : (
+          <button className="btn btn-sm" onClick={openBilling}>
+            <Icon name="card" size={14} />
+            Open billing
+          </button>
+        )}
       </div>
     );
   if (st === "Grace") {

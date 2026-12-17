@@ -98,3 +98,6 @@ In Supabase mode the bell lists Executive announcements for this role first (`GE
 - `/api/parent/children` returns active children and children with `students.status = 'passed_out'`; children who left the school are not returned.
 - Diary, online classes, tests, marks and attendance are read for the child's own `session_id`: a promoted child shows the new year, a passed-out child keeps the final year. Challans and receipts are not session-scoped.
 - There is no session picker: a promoted child's previous report card is stored but not shown (owner decision pending).
+
+## Changes from Teacher QA run 1 (2026-12-18, Supabase mode)
+Diary rows carry the teacher's type and due date; cancelled online classes are not listed; teacher-scheduled meetings match children by admission number. Shared `t-att-tb1` CSS changes in `design-fixes.css` also reach Online Classes and Parent Meetings. Details: `docs/progress/qa-teacher-run1.md` section 6.

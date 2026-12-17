@@ -174,8 +174,8 @@ export function TeacherTestsView() {
                             open({ kind: "test", id: t.id });
                           }}
                         >
-                          <Icon name={t.done ? "eye" : "edit"} size={13} />
-                          {t.done ? "View" : "Edit"}
+                          <Icon name={t.done || !t.mine ? "eye" : "edit"} size={13} />
+                          {t.done || !t.mine ? "View" : "Edit"}
                         </button>
                       </td>
                     </tr>

@@ -103,3 +103,15 @@ In Supabase mode the bell lists Executive announcements for this role first (`GE
 
 - `/teacher/promotion`: students of the classes where this teacher is the class teacher, with Promote / Repeat. It is a recommendation only (`sg_promotion_recommend`); the School Admin decides.
 - After a new year is started, tests, diary, online classes, attendance and marks show the new session only.
+
+## Supabase mode rules (QA run 1 fixes, 2026-12-17/18)
+
+Mock mode keeps the locked design. With `NEXT_PUBLIC_BACKEND=supabase`:
+
+- **Who may write** (API `lib/supabase/teacherScope.ts` + RLS `202612200001`): attendance and exam marks by the class teacher of the student's class in the running session (School Admin: any class of the campus); diary entries by their author; online classes by their host; tests by `tests.created_by`. A new teacher write path needs both checks.
+- **Attendance / Exam Marks**: class pickers list `v.writeClasses`; a teacher with no class sees an empty state. Pass mark 40 (`passPct()`), written and practical stored separately, unsaved marks kept per term/class/subject.
+- **Online Classes**: teacher pastes the meeting link; Cancel persists as status `Cancelled` and the class leaves the parent and admin lists; no Join Rate, auto-attendance column or log. Live/Ended uses `nowHM()` (Pakistan time).
+- **Tests And Exams**: Remove deletes the row; `t.mine === false` opens read-only.
+- **Diary**: type and due date are stored (`entry_type`, `due_date`) and shown to parents.
+- **No notification wording**: nothing is sent from these actions, so toasts and subtitles do not say parents were notified.
+- **Promotion**: remark saves on blur once a recommendation exists; locked after the School Admin confirms the campus plan.

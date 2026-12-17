@@ -5,6 +5,9 @@ import {
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
+import { runningSession, studentWriteError, subjectExists } from "@/lib/supabase/teacherScope";
+
+const TERMS = new Set(["First Term", "Mid-Term", "Final Term"]);
 
 function computeGrade(obtained: number, total: number): string {
   const pct = total > 0 ? (obtained / total) * 100 : 0;
@@ -80,6 +83,8 @@ interface MarkEntryInput {
   student_id?: string;
   obtained_marks?: number;
   total_marks?: number;
+  written_marks?: number;
+  practical_marks?: number;
   remark?: string | null;
 }
 
@@ -94,6 +99,7 @@ export async function POST(request: Request) {
     allowedRoles: ["teacher", "admin"],
     allowMockRead: false,
     requireWritable: true,
+    feature: "exams",
   });
   if (!guard.ok) return guard.response;
 
@@ -104,7 +110,8 @@ export async function POST(request: Request) {
   const body = await parseJsonBody<SaveMarksPayload>(request);
   if (!body) return apiError("Invalid JSON payload.", 400);
 
-  const term = body.term?.trim() || "Term 2";
+  const term = body.term?.trim() ?? "";
+  if (!TERMS.has(term)) return apiError("term must be First Term, Mid-Term or Final Term.", 400);
   const subject = body.subject?.trim() ?? "";
 
   if (!subject) return apiError("subject is required.", 400);
@@ -120,7 +127,15 @@ export async function POST(request: Request) {
       return apiError("Each entry requires student_id.", 400);
     }
     const total = Number(entry.total_marks ?? 100);
-    const obtained = Number(entry.obtained_marks);
+    const obtained = typeof entry.obtained_marks === "number" ? entry.obtained_marks : NaN;
+    for (const part of [entry.written_marks, entry.practical_marks]) {
+      if (part !== undefined && (typeof part !== "number" || !Number.isFinite(part) || part < 0 || part > total)) {
+        return apiError("written_marks and practical_marks must be numbers between 0 and total_marks.", 400);
+      }
+    }
+    if ((entry.written_marks === undefined) !== (entry.practical_marks === undefined) || (entry.written_marks !== undefined && Math.abs(entry.written_marks + entry.practical_marks! - obtained) > 0.01)) {
+      return apiError("written_marks and practical_marks must be sent together and add up to obtained_marks.", 400);
+    }
     if (!Number.isFinite(total) || total <= 0 || total > 1000) {
       return apiError("total_marks must be between 1 and 1000.", 400);
     }
@@ -129,32 +144,13 @@ export async function POST(request: Request) {
     }
   }
 
-  const { data: session, error: sessErr } = await guard.supabase
-    .from("academic_sessions")
-    .select("id")
-    .eq("school_id", schoolId)
-    .eq("is_default", true)
-    .limit(1)
-    .single();
+  if (!(await subjectExists(guard.profile, subject))) return apiError("subject is not one of your school's subjects.", 400);
+  const session = await runningSession(guard.supabase, schoolId);
+  if (!session) return apiError("Active academic session not found.", 400);
 
-  if (sessErr || !session) return apiError("Active academic session not found.", 400);
-
-  // Verify every student belongs to caller's school & campus
   const requestedIds = Array.from(new Set(body.entries.map((e) => e.student_id!.trim())));
-  const { data: validStudents, error: stuErr } = await guard.supabase
-    .from("students")
-    .select("id")
-    .eq("school_id", schoolId)
-    .eq("campus_id", campusId)
-    .in("id", requestedIds);
-
-  if (stuErr) return apiError(stuErr.message, 500);
-  if ((validStudents ?? []).length !== requestedIds.length) {
-    return apiError(
-      "One or more student_id values do not belong to your campus.",
-      403
-    );
-  }
+  const denied = await studentWriteError(guard.supabase, guard.profile, session.id, requestedIds, "enter marks");
+  if (denied) return apiError(denied, 403);
 
   // Deduplicate by student_id (last entry wins) to avoid Postgres ON CONFLICT duplicate-row 500s
   const deduped = new Map<string, MarkEntryInput>();
@@ -163,6 +159,7 @@ export async function POST(request: Request) {
   }
 
   const nowIso = new Date().toISOString();
+  const anyRemark = body.entries.some((e) => e.remark !== undefined);
   const rows = Array.from(deduped.entries()).map(([sid, e]) => {
     const total = Number(e.total_marks ?? 100);
     const obtained = Number(e.obtained_marks);
@@ -176,7 +173,10 @@ export async function POST(request: Request) {
       obtained_marks: obtained,
       total_marks: total,
       grade: computeGrade(obtained, total),
-      remark: e.remark?.trim().slice(0, 240) || null,
+      written_marks: e.written_marks ?? null,
+      practical_marks: e.practical_marks ?? null,
+      // Only touch the remark when the caller sent one: a marks save must not erase it.
+      ...(anyRemark ? { remark: e.remark?.trim().slice(0, 240) || null } : {}),
       updated_at: nowIso,
     };
   });

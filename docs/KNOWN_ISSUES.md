@@ -98,3 +98,10 @@ Blockers B1-B3 and majors M1-M16 (incl. M1b) are fixed locally; details in `docs
 
 All 7 blockers, 16 majors and 14 minors are fixed locally (branch `fix/accountant-qa-run1`); details in `docs/progress/qa-accountant-run1.md` section 9. Migrations `202612180001`, `202612180002` and `202612180003` must be applied to staging/production, in order, before the code is deployed. The four items left open after the first round were fixed the same day (section 10). Still open:
 - **QA** Mock `smoke.cjs` step `shell: bell Mark All Read + toast` fails for the accountant (also on HEAD before these fixes).
+
+## Teacher pre-production QA run 1 (2026-12-17), open
+
+All 30 findings fixed on branch `fix/teacher-qa-run1` (details: `docs/progress/qa-teacher-run1.md` section 6). Migration `202612200001` must be applied before deploying. Still open:
+- School Admin result screens, printed result cards and the Parent report card pass at 50; Teacher Exam Marks and Promotion pass at 40.
+- An online class that runs past midnight shows Ended after midnight.
+- A teacher can still read all columns of their campus's `students` rows with a direct database query (the app API no longer returns the private ones).

@@ -12,7 +12,7 @@ import React, {
 import type { Student } from "@/lib/types/domain";
 import { DEMO_STUDENTS } from "@/lib/services/demoRoster";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { apiAddDiary, apiAddFeedback, apiAddOnline, apiAddTest, apiFetchTeacher, apiSaveAttendance, apiSaveMarks, apiUpdateTest, type MarkSheets } from "@/lib/services/teacherApi";
+import { apiAddDiary, apiAddFeedback, apiAddOnline, apiAddTest, apiFetchTeacher, apiRemoveTest, apiSaveAttendance, apiSaveMarks, apiSetOnlineStatus, apiUpdateTest, type MarkSheets } from "@/lib/services/teacherApi";
 import { getAppToday } from "@/lib/config/demoDate";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { designToast } from "@/lib/design/toasts";
@@ -28,6 +28,8 @@ export interface DiaryEntry {
   subject: string;
   title: string;
   instructions: string;
+  type?: "Homework" | "Diary" | "Notice";
+  due?: string;
 }
 
 export interface TeacherOnlineClass {
@@ -40,10 +42,13 @@ export interface TeacherOnlineClass {
   subject: string;
   platform: "Zoom" | "Google Meet";
   meetingUrl: string;
-  status: "Scheduled" | "Completed";
+  status: "Scheduled" | "Completed" | "Cancelled";
+  durationMin?: number;
 }
 
 export interface TeacherTest {
+  /** Supabase mode: false for a colleague's or the office's test (read-only). */
+  mine?: boolean;
   id: string;
   school_id: string;
   campus_id: string;
@@ -204,6 +209,10 @@ interface TeacherContextValue {
     patch: Partial<Pick<TeacherTest, "className" | "subject" | "date" | "title" | "totalMarks" | "status" | "testType" | "startTime" | "durationMin" | "topics">>
   ) => void;
   setExamMark: (studentId: string, score: number) => void;
+  /** Supabase mode only. */
+  setOnlineStatus: (id: string, status: TeacherOnlineClass["status"]) => void;
+  /** Supabase mode only. */
+  removeTest: (id: string) => void;
   /** Returns the new row id (design toast "<id> submitted. Status: Open."). */
   addFeedback: (
     item: Omit<TeacherFeedbackItem, "id" | "school_id" | "campus_id" | "status">
@@ -211,7 +220,7 @@ interface TeacherContextValue {
   /** Saved exam sheets from the DB; null in mock mode. */
   markSheets: MarkSheets | null;
   /** Persists a saved sheet (no-op in mock mode, where the view keeps it for the session). */
-  saveMarks: (term: string, cls: string, subject: string, totals: Record<string, number>) => void;
+  saveMarks: (term: string, cls: string, subject: string, sheet: Record<string, { w: number; p: number }>) => void;
 }
 
 const TeacherContext = createContext<TeacherContextValue | null>(null);
@@ -219,7 +228,8 @@ const TeacherContext = createContext<TeacherContextValue | null>(null);
 export function TeacherProvider({ children }: { children: React.ReactNode }) {
   const backend = isSupabaseConfigured();
   const { session } = useAuth();
-  const userId = session?.user.id;
+  // Data routes refuse a temporary password: do not ask them until it has been changed.
+  const userId = session?.mustChangePassword ? undefined : session?.user.id;
   const role = session?.user.role;
   const schoolId = session?.user.school_id ?? "sch-1";
   const campusId = session?.user.campus_id ?? "cmp-1";
@@ -336,12 +346,13 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
   );
 
   const saveMarks = useCallback(
-    (term: string, cls: string, subject: string, totals: Record<string, number>) => {
+    (term: string, cls: string, subject: string, sheet: Record<string, { w: number; p: number }>) => {
       if (!backend) return;
-      setMarkSheets((prev) => ({ ...prev, [`${term}|${cls}|${subject}`]: totals }));
-      const entries = Object.entries(totals)
-        .map(([id, t]) => ({ student_id: dbIds.current[id], obtained_marks: t }))
-        .filter((e): e is { student_id: string; obtained_marks: number } => Boolean(e.student_id));
+      const key = `${term}|${cls}|${subject}`;
+      setMarkSheets((prev) => ({ ...prev, [key]: { ...prev?.[key], ...sheet } }));
+      const entries = Object.entries(sheet)
+        .map(([id, m]) => ({ student_id: dbIds.current[id]!, obtained_marks: m.w + m.p, written_marks: m.w, practical_marks: m.p }))
+        .filter((e) => Boolean(e.student_id));
       if (entries.length > 0) {
         writeThrough(() => apiSaveMarks(term, subject, entries));
       }
@@ -422,6 +433,7 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
         {
           ...test,
           id: `tt-${Date.now()}`,
+          mine: true,
           school_id: schoolId,
           campus_id: campusId,
           status: "Scheduled",
@@ -440,6 +452,22 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
     ) => {
       setTests((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
       writeThrough(() => apiUpdateTest(id, patch));
+    },
+    [writeThrough]
+  );
+
+  const setOnlineStatus = useCallback(
+    (id: string, status: TeacherOnlineClass["status"]) => {
+      setOnlineClasses((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
+      writeThrough(() => apiSetOnlineStatus(id, status));
+    },
+    [writeThrough]
+  );
+
+  const removeTest = useCallback(
+    (id: string) => {
+      setTests((prev) => prev.filter((t) => t.id !== id));
+      writeThrough(() => apiRemoveTest(id));
     },
     [writeThrough]
   );
@@ -493,6 +521,8 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
       addTest,
       updateTest,
       setExamMark,
+      setOnlineStatus,
+      removeTest,
       addFeedback,
     }),
     [
@@ -513,6 +543,8 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
       students,
       onlineClasses,
       setExamMark,
+      setOnlineStatus,
+      removeTest,
       setStudentAttendance,
       tests,
       updateTest,

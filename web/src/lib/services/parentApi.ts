@@ -79,12 +79,12 @@ export async function apiFetchParent(): Promise<ParentData> {
       term: str(m.term),
     }));
     rows(res.diary).forEach((d) =>
-      once(out.diary, { id: str(d.id), className: str(d.class_name), date: str(d.entry_date), subject: str(d.subject), title: str(d.title), details: str(d.instructions) })
+      once(out.diary, { id: str(d.id), className: str(d.class_name), date: str(d.entry_date), subject: str(d.subject), title: str(d.title), details: str(d.instructions), type: (str(d.entry_type) || "Homework") as "Homework" | "Diary" | "Notice", due: str(d.due_date) })
     );
     rows(res.onlineClasses).forEach((o) =>
       once(out.online, {
         id: str(o.id), className: str(o.class_name), date: str(o.class_date), time: to12(str(o.class_time)), subject: str(o.subject),
-        teacher: str(o.teacher_name) || "Class Teacher", joinUrl: str(o.meeting_url), status: str(o.status) === "Completed" ? "Completed" : "Upcoming",
+        teacher: str(o.teacher_name) || "Class Teacher", joinUrl: str(o.meeting_url), status: str(o.status) === "Completed" ? "Completed" : str(o.status) === "Cancelled" ? "Cancelled" : "Upcoming", durationMin: o.duration_min == null ? undefined : Number(o.duration_min),
       })
     );
     rows(res.tests).forEach((t) =>

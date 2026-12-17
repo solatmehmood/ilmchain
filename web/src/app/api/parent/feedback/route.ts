@@ -57,6 +57,7 @@ export async function POST(request: Request) {
     allowedRoles: ["parent", "teacher"],
     allowMockRead: false,
     requireWritable: true,
+    feature: "complaints",
   });
   if (!guard.ok) return guard.response;
 

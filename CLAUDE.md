@@ -42,6 +42,8 @@ Allowed differences only:
 
 12. User-approved (2026-12-17), app-only, Supabase mode: **Promotion** and **Alumni** pages. Teacher (class teacher) recommends Promote / Repeat at `/teacher/promotion`; each School Admin confirms their campus plan at `/admin/promotion` and, once every campus is confirmed, starts the new year. The Executive Principal has no part in promotion (owner, 2026-12-17). Alumni at `/admin/alumni` and `/executive/alumni`. Parents keep access to a passed-out child. Code: `components/promotion/*`, `api/promotion`, `api/alumni`, migration `202612190001_student_promotion.sql`.
 
+13. User-approved (2026-12-17, Teacher QA run 1), Teacher in Supabase mode only (mock keeps the design): attendance and exam marks are for the class teacher's own classes only; Exam Marks pass mark is 40; Schedule Online Class has a required Meeting Link field; no "parents notified" or auto-attendance / join-log wording or columns; tests scheduled by someone else open read-only.
+
 ## Architecture decision (user-approved 2026-12-10) — shared shell for all roles
 
 - **One shell**: `components/design/DesignShell.tsx` is role-config driven (nav, tenant pill, bell source, profile, bnav, quick-search actions).
@@ -171,6 +173,7 @@ Flag `NEXT_PUBLIC_BACKEND=supabase` (+ keys in `web/.env.local` / Vercel env) sw
 Full handoff, commands and rules: `docs/progress/backend.md`. Deploy notes: `docs/DEPLOYMENT.md`.
 
 ## Known open items
+- Teacher QA run 1 fixes (2026-12-17/18, local, branch `fix/teacher-qa-run1`): apply migration `202612200001_teacher_write_guards.sql` to staging/prod before deploying. Details: `docs/progress/qa-teacher-run1.md` section 6.
 - Promotion / Alumni (2026-12-17, local, branch `feat/student-promotion`): apply migrations `202612190001_student_promotion.sql` and `202612190002_alumni_move.sql` in order to staging/prod before deploying. Reads that match rows by class name must be scoped to the current session (`lib/supabase/currentSession.ts`).
 - "Today" is Pakistan time: use `getAppToday()` / `appDate()` from `lib/config/demoDate.ts`, never `toISOString().slice(0, 10)` (UTC, yesterday until 05:00 PKT).
 - School Admin QA run 1 fixes (2026-12-16/17, committed on `fix/school-admin-qa-run1`): apply migration `202612170001_school_admin_fields.sql` to staging/prod before deploying. Minors m1-m15 fixed 2026-12-17. Details: `docs/progress/qa-admin-run1.md` sections 11-14.

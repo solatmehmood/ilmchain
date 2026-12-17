@@ -8,6 +8,7 @@
  * App-only page My Students (/teacher/students) is not in the design NAV → kept as a route only.
  */
 
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React, { useMemo } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ROLE_NAV_ITEMS, type NavItem } from "@/lib/config/navigation";
@@ -150,7 +151,7 @@ export function useTeacherShell(): Omit<ShellFrameProps, "children"> {
     ) : undefined,
     settingsHref: "/teacher/settings",
     ticker: schoolTicker(tkPaused, () => setTkPaused(!tkPaused), activeSchool),
-    banner: schoolBanner(activeSchool, billingRules.graceDays),
+    banner: schoolBanner(activeSchool, billingRules.graceDays, { billing: !isSupabaseConfigured() }),
     locked: activeSchool?.status === "Locked",
     extras: (
       <>

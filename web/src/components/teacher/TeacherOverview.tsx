@@ -10,7 +10,7 @@ import { Chart, Tween } from "@/components/design/kit";
 import { addDays, daysBetween, fdate, lineChart } from "@/lib/design/charts";
 import { useTcUi, useTcView, dow, type TcOnline, type TcView } from "@/components/teacher/tcUi";
 import { DT, OcBadge, Person, StatClick, TcBadge, TcStat, WEEKDAY, fshort, greet, kindCls, ptmKids, t12 } from "@/components/teacher/tcKit";
-import { DEMO_NOW } from "@/components/admin/adDerive";
+import { nowHM } from "@/components/teacher/tcUi";
 
 /** Route of each design teacher page id. */
 export const TC_ROUTE: Record<string, string> = {
@@ -322,7 +322,7 @@ export function TeacherOverview() {
                 </span>
                 Today’s Online Classes And Agenda
               </h3>
-              <p>Online classes, attendance And tests for today · {t12(DEMO_NOW)}</p>
+              <p>Online classes, attendance {v.live ? "and" : "And"} tests for today · {t12(nowHM())}</p>
             </div>
             {feat("online") ? (
               <button type="button" className="btn btn-sm" onClick={() => nav("t-online")}>

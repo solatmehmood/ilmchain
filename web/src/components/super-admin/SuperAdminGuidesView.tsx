@@ -505,7 +505,7 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
                   <div>
                     <dt>Added</dt>
                     <dd>
-                      {/^\d{4}-/.test(open.updatedAt) ? fdate(open.updatedAt) : open.updatedAt} · Ilmchain Team
+                      {/^\d{4}-/.test(open.updatedAt) ? fdate(open.updatedAt.slice(0, 10)) : open.updatedAt} · Ilmchain Team
                     </dd>
                   </div>
                 </dl>

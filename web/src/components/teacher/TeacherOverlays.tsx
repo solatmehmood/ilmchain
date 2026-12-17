@@ -16,8 +16,8 @@ import { TC_HEX } from "@/lib/design/tcMarkup";
 import { CancelBtn, FI, FSeg, Sel } from "@/components/admin/AdminOverlays";
 import { OTHER_KIND, TEST_KINDS } from "@/components/admin/TestScheduleView";
 import { Av } from "@/components/admin/SiblingLinksView";
-import { useTcUi, useTcView, dow, pad, OC_SUBJ, SUBJECTS, type TcOverlay, type TcPtm, type TcTest } from "@/components/teacher/tcUi";
-import { DEMO_NOW, OcBadge, PlatIc, TcBadge, WEEKDAY, dlCSV, exportDef, t12, toMin } from "@/components/teacher/tcKit";
+import { useTcUi, useTcView, dow, nowHM, pad, OC_SUBJ, SUBJECTS, type TcOverlay, type TcPtm, type TcTest } from "@/components/teacher/tcUi";
+import { OcBadge, PlatIc, TcBadge, WEEKDAY, dlCSV, exportDef, t12, toMin } from "@/components/teacher/tcKit";
 
 type OP = { open: boolean; onClose: () => void };
 type V = ReturnType<typeof useTcView>;
@@ -82,11 +82,11 @@ function DiaryForm({ open, onClose }: OP) {
     if (!f.title.trim() || !f.body.trim()) return setErr("Add a title and details.");
     if (f.type === "Homework" && f.due && f.due < minDate) return setErr("Homework due date must be today or later.");
     const title = f.title.trim();
-    v.store.addDiaryEntry({ date: v.today, className: f.cls, subject: f.type === "Notice" ? "" : f.subject, title, instructions: f.body.trim() });
+    v.store.addDiaryEntry({ date: v.today, className: f.cls, subject: f.type === "Notice" ? "" : f.subject, title, instructions: f.body.trim(), type: f.type, due: f.type === "Homework" ? f.due : "" });
     setExt((e) => ({ ...e, diaryMeta: { ...e.diaryMeta, [`${v.today}|${f.cls}|${title}`]: { type: f.type, due: f.type === "Homework" ? f.due : "" } } }));
     setUi({ diaryType: "All" });
     onClose();
-    designToast(`${f.type === "Diary" ? "Class diary" : f.type} posted to ${f.cls}.${f.notify ? " Parents notified." : ""}`);
+    designToast(`${f.type === "Diary" ? "Class diary" : f.type} posted to ${f.cls}.${f.notify && !v.live ? " Parents notified." : ""}`);
   };
   return (
     <DesignDrawer
@@ -122,9 +122,11 @@ function DiaryForm({ open, onClose }: OP) {
           <Field label="Due Date" cls="diary-due" ic="calendar" style={f.type === "Homework" ? undefined : { display: "none" }}>
             <input type="date" name="due" value={f.due} min={minDate} onChange={(e) => up({ due: e.target.value })} />
           </Field>
-          <label className="check span2">
-            <input type="checkbox" name="notify" checked={f.notify} onChange={(e) => up({ notify: e.target.checked })} /> Notify parents by app and WhatsApp
-          </label>
+          {v.live ? null : (
+            <label className="check span2">
+              <input type="checkbox" name="notify" checked={f.notify} onChange={(e) => up({ notify: e.target.checked })} /> Notify parents by app and WhatsApp
+            </label>
+          )}
           <FormErr msg={err} cls="span2" />
         </div>
       </form>
@@ -297,13 +299,13 @@ function OnlineForm({ open, onClose }: OP) {
   const subsOf = (_c?: string) => v.subjects;
   const cls0 = v.myClasses[0] ?? "";
   const minDate = minTodayIso(v.today);
-  const [f, setF] = useState({ cls: cls0, subject: subsOf(cls0)[0] ?? "", platform: "Zoom", date: addDays(minDate, 3), start: "10:00", dur: "40" });
+  const [f, setF] = useState({ cls: cls0, subject: subsOf(cls0)[0] ?? "", platform: "Zoom", date: addDays(minDate, 3), start: "10:00", dur: "40", link: "" });
   const [err, setErr] = useState("");
   const up = (x: Partial<typeof f>) => setF((y) => ({ ...y, ...x }));
   const save = () => {
     if (!guard()) return;
     if (!f.date || !f.start) return setErr("Choose a date and a start time.");
-    if (f.date < minDate || (f.date === v.today && toMin(f.start) <= toMin(DEMO_NOW))) return setErr("Pick a time later than now — online classes can’t be scheduled in the past.");
+    if (f.date < minDate || (f.date === v.today && toMin(f.start) <= toMin(nowHM()))) return setErr("Pick a time later than now — online classes can’t be scheduled in the past.");
     const s0 = toMin(f.start), e0 = s0 + +f.dur;
     const over = (o: V["online"][number]) => !o.cancelled && o.date === f.date && toMin(o.start) < e0 && toMin(o.start) + o.dur > s0;
     const c1 = v.online.find((o) => o.cls === f.cls && over(o));
@@ -311,19 +313,20 @@ function OnlineForm({ open, onClose }: OP) {
     const c2 = v.online.find((o) => o.teacher === v.TEACHER && over(o));
     if (c2) return setErr(`${v.TEACHER} is already hosting ${c2.cls} ${c2.subject} at ${t12(c2.start)}.`);
     const n = v.online.length + 2401;
-    const link = f.platform === "Zoom" ? `https://zoom.us/j/8${String(Date.now()).slice(-9)}` : `https://meet.google.com/bwa-${String(n).slice(-3)}x-${pad(v.online.length, 3)}`;
+    if (v.live && !/^https:\/\/[^\s/]+\.[^\s]+$/.test(f.link.trim())) return setErr(`Paste the ${f.platform} link for this class. It must start with https://`);
+    const link = v.live ? f.link.trim() : f.platform === "Zoom" ? `https://zoom.us/j/8${String(Date.now()).slice(-9)}` : `https://meet.google.com/bwa-${String(n).slice(-3)}x-${pad(v.online.length, 3)}`;
     const time = to12(f.start);
-    v.store.addOnlineClass({ date: f.date, time, className: f.cls, subject: f.subject, platform: f.platform as "Zoom" | "Google Meet", meetingUrl: link });
+    v.store.addOnlineClass({ date: f.date, time, className: f.cls, subject: f.subject, platform: f.platform as "Zoom" | "Google Meet", meetingUrl: link, durationMin: +f.dur });
     setExt((e) => ({ ...e, onlineMeta: { ...e.onlineMeta, [`${f.date}|${time}|${f.cls}|${f.subject}`]: { dur: +f.dur } } }));
     onClose();
-    designToast("Online class scheduled", "ok", `${f.subject} · ${f.cls} · ${fdate(f.date)} ${t12(f.start)} on ${f.platform}. ${v.TEACHER} and families were notified.`);
+    designToast("Online class scheduled", "ok", `${f.subject} · ${f.cls} · ${fdate(f.date)} ${t12(f.start)} on ${f.platform}.${v.live ? " Families see it in the parent portal." : ` ${v.TEACHER} and families were notified.`}`);
   };
   return (
     <DesignDrawer
       open={open}
       onClose={onClose}
       title="Schedule Online Class"
-      sub="Creates the meeting link and records auto-attendance when class starts."
+      sub={v.live ? "Create the meeting in Zoom or Google Meet, then paste its link here." : "Creates the meeting link and records auto-attendance when class starts."}
       foot={
         <>
           <CancelBtn onClick={onClose} />
@@ -357,9 +360,10 @@ function OnlineForm({ open, onClose }: OP) {
           <Field label="Duration">
             <Sel name="dur" opts={["30", "35", "40", "45", "60"].map((m) => [m, `${m} minutes`] as [string, string])} value={f.dur} onChange={(x) => up({ dur: x })} />
           </Field>
+          {v.live ? <FI label="Meeting Link" req cls="span2" type="url" name="link" value={f.link} placeholder={f.platform === "Zoom" ? "https://zoom.us/j/…" : "https://meet.google.com/…"} onChange={(e) => up({ link: e.target.value })} /> : null}
         </div>
         <p className="sm muted mt">
-          <Icon name="info" size={13} /> Students and parents see the class in their portal; join logs feed Daily Attendance automatically.
+          <Icon name="info" size={13} /> {v.live ? "Students and parents see the class and its Join link in their portal." : "Students and parents see the class in their portal; join logs feed Daily Attendance automatically."}
         </p>
         <FormErr msg={err} cls="mt-s" />
       </form>
@@ -380,13 +384,15 @@ function OnlineDrawer({ id, open, onClose }: OP & { id: string }) {
   const shown = S.rows.filter((x) => logF === "all" || (logF === "present" ? x.mins >= o.dur * 0.5 || /In class/.test(x.st) : !/^(Present|In class)$/.test(x.st)));
   const cancel = () => {
     if (!guard()) return;
-    setExt((e) => ({ ...e, onlineMeta: { ...e.onlineMeta, [o.id]: { ...(e.onlineMeta[o.id] ?? {}), cancelled: true } } }));
+    if (v.live) v.store.setOnlineStatus(o.id, "Cancelled");
+    else setExt((e) => ({ ...e, onlineMeta: { ...e.onlineMeta, [o.id]: { ...(e.onlineMeta[o.id] ?? {}), cancelled: true } } }));
     onClose();
-    designToast("Online class cancelled", "ok", `${o.subject} · ${o.cls} · ${fdate(o.date)} ${t12(o.start)}. Host, students and parents were notified.`, {
+    designToast("Online class cancelled", "ok", `${o.subject} · ${o.cls} · ${fdate(o.date)} ${t12(o.start)}.${v.live ? " It no longer shows for families." : " Host, students and parents were notified."}`, {
       label: "Undo",
       icon: "undo",
       onClick: () => {
-        setExt((e) => ({ ...e, onlineMeta: { ...e.onlineMeta, [o.id]: { ...(e.onlineMeta[o.id] ?? {}), cancelled: false } } }));
+        if (v.live) v.store.setOnlineStatus(o.id, "Scheduled");
+        else setExt((e) => ({ ...e, onlineMeta: { ...e.onlineMeta, [o.id]: { ...(e.onlineMeta[o.id] ?? {}), cancelled: false } } }));
         designToast("Class restored", "info", `${o.subject} · ${o.cls} is back on the schedule.`);
       },
     });
@@ -439,7 +445,7 @@ function OnlineDrawer({ id, open, onClose }: OP & { id: string }) {
               Cancel class
             </button>
           ) : null}
-          {S.st !== "Scheduled" && S.st !== "Cancelled" ? (
+          {!v.live && S.st !== "Scheduled" && S.st !== "Cancelled" ? (
             <button className="btn" onClick={exportLog}>
               <Icon name="download" size={15} />
               Export log
@@ -457,7 +463,7 @@ function OnlineDrawer({ id, open, onClose }: OP & { id: string }) {
           <OcBadge st={S.st} />
           <PlatIc p={o.platform} />
           <span className="grow" />
-          {S.st !== "Scheduled" && S.st !== "Cancelled" ? (
+          {!v.live && S.st !== "Scheduled" && S.st !== "Cancelled" ? (
             <span className="sm muted">
               {S.st === "Live" ? "Joined so far" : "Auto-marked present"}:{" "}
               <b className="strong">
@@ -472,7 +478,7 @@ function OnlineDrawer({ id, open, onClose }: OP & { id: string }) {
             Host
           </dt>
           <dd>
-            {o.teacher} <span className={`hs ${host.k}`}>{host.t}</span> <span className="sm muted">{host.d}</span>
+            {o.teacher} {v.live ? null : (<><span className={`hs ${host.k}`}>{host.t}</span> <span className="sm muted">{host.d}</span></>)}
           </dd>
           <dt>
             <Icon name="clock" size={13} />
@@ -492,7 +498,13 @@ function OnlineDrawer({ id, open, onClose }: OP & { id: string }) {
           </dd>
         </dl>
       </section>
-      {S.st === "Scheduled" || S.st === "Cancelled" ? (
+      {v.live ? (
+        S.st === "Cancelled" ? (
+          <section className="dsec">
+            <div className="empty-row">This class was cancelled.</div>
+          </section>
+        ) : null
+      ) : S.st === "Scheduled" || S.st === "Cancelled" ? (
         <section className="dsec">
           <div className="empty-row">{S.st === "Cancelled" ? "This class was cancelled. Students and the host were notified." : `Attendance will be recorded automatically from ${o.platform} once the class starts at ${t12(o.start)}.`}</div>
         </section>
@@ -597,7 +609,56 @@ function TestOpen({ id, open, onClose }: OP & { id: string }) {
   const v = useTcView();
   const t = v.tests.find((x) => x.id === id);
   if (!t) return null;
-  if (!t.done) return <TestForm id={id} open={open} onClose={onClose} />;
+  if (!t.done && t.mine) return <TestForm id={id} open={open} onClose={onClose} />;
+  if (!t.done)
+    return (
+      <DesignDrawer
+        open={open}
+        onClose={onClose}
+        title={`${t.subject} ${t.kind}`}
+        sub={`${t.cls} · ${fdate(t.date)} · Scheduled`}
+        foot={
+          <button type="button" className="btn btn-primary" onClick={onClose}>
+            <Icon name="x" size={15} />
+            Close
+          </button>
+        }
+      >
+        <section className="dsec">
+          <dl className="kv">
+            <dt>
+              <Icon name="book" size={13} />
+              Title
+            </dt>
+            <dd>{t.title}</dd>
+            {t.topics ? (
+              <>
+                <dt>
+                  <Icon name="book" size={13} />
+                  Topics
+                </dt>
+                <dd>{t.topics}</dd>
+              </>
+            ) : null}
+            <dt>
+              <Icon name="clock" size={13} />
+              Time
+            </dt>
+            <dd>
+              {t12(t.time)} · {t.dur} minutes
+            </dd>
+            <dt>
+              <Icon name="award" size={13} />
+              Marks
+            </dt>
+            <dd>Out of {t.marks}</dd>
+          </dl>
+          <p className="sm muted mt">
+            <Icon name="info" size={13} /> This test was scheduled by someone else, so only they or the School Admin can change it.
+          </p>
+        </section>
+      </DesignDrawer>
+    );
   return (
     <DesignDrawer
       open={open}
@@ -675,6 +736,12 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
   const up = (x: Partial<typeof f>) => setF((y) => ({ ...y, ...x }));
   const remove = () => {
     if (!guard() || !t) return;
+    if (v.live) {
+      v.store.removeTest(t.id);
+      onClose();
+      const undo = t.date >= v.today ? { label: "Undo", icon: "undo", onClick: () => v.store.addTest({ date: t.date, className: t.cls, subject: t.subject, title: t.title, totalMarks: t.marks, testType: t.kind, startTime: t.time, durationMin: t.dur, topics: t.topics }) } : undefined;
+      return designToast("Test removed from the schedule", "ok", `${t.subject} ${t.kind.toLowerCase()} · ${t.cls} · ${fdate(t.date)}`, undo);
+    }
     setExt((e) => ({ ...e, delTests: [...e.delTests, t.id] }));
     onClose();
     designToast("Test removed from the schedule", "ok", `${t.subject} ${t.kind.toLowerCase()} · ${t.cls} · ${fdate(t.date)}`, {
@@ -690,6 +757,7 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
     if (!guard()) return;
     if (!f.kind.trim()) return setErr("Enter the test or exam type.");
     if (!f.title.trim() || !f.topics.trim() || !f.date || !f.time || !(+f.marks > 0)) return setErr("Add a title, syllabus topics, date, time and total marks.");
+    if (v.live && (!Number.isInteger(+f.marks) || +f.marks > 1000)) return setErr("Total marks must be a whole number between 1 and 1000.");
     if (f.date < minDate) return setErr("Tests can only be scheduled from today onwards.");
     if ([0, 6].includes(dow(f.date))) return setErr(`${fdate(f.date)} is a ${WEEKDAY[dow(f.date)]} — pick a school day.`);
     const kind = f.kind.trim(), details = { testType: kind, startTime: f.time, durationMin: +f.dur > 0 ? Math.round(+f.dur) : 20, topics: f.topics.trim() };

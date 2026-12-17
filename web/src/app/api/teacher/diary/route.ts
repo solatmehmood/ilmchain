@@ -7,6 +7,10 @@ import {
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
+import { isUuid } from "@/lib/supabase/apiGuard";
+import { classExists } from "@/lib/supabase/teacherScope";
+
+const ENTRY_TYPES = new Set(["Homework", "Diary", "Notice"]);
 
 const MOCK_DIARY = [
   {
@@ -75,6 +79,8 @@ interface CreateDiaryPayload {
   entry_date?: string;
   title?: string;
   instructions?: string;
+  entry_type?: string;
+  due_date?: string | null;
 }
 
 export async function POST(request: Request) {
@@ -82,6 +88,7 @@ export async function POST(request: Request) {
     allowedRoles: ["teacher", "admin"],
     allowMockRead: false,
     requireWritable: true,
+    feature: "diary",
   });
   if (!guard.ok) return guard.response;
 
@@ -106,6 +113,11 @@ export async function POST(request: Request) {
     return apiError("entry_date must be YYYY-MM-DD.", 400);
   }
 
+  const entryType = body.entry_type ?? "Homework";
+  if (!ENTRY_TYPES.has(entryType)) return apiError("entry_type must be Homework, Diary or Notice.", 400);
+  const dueDate = entryType === "Homework" && body.due_date ? body.due_date : null;
+  if (dueDate && !isValidIsoDate(dueDate)) return apiError("due_date must be YYYY-MM-DD.", 400);
+
   const { data: session, error: sessErr } = await guard.supabase
     .from("academic_sessions")
     .select("id")
@@ -115,6 +127,7 @@ export async function POST(request: Request) {
     .single();
 
   if (sessErr || !session) return apiError("Active academic session not found.", 400);
+  if (!(await classExists(guard.supabase, campusId, session.id, className))) return apiError("class_name is not a class of your campus.", 400);
 
   const { data, error } = await guard.supabase
     .from("diary_entries")
@@ -128,6 +141,8 @@ export async function POST(request: Request) {
       title: title.slice(0, 160),
       instructions: instructions.slice(0, 2000),
       posted_by: guard.profile.id,
+      entry_type: entryType,
+      due_date: dueDate,
     })
     .select()
     .single();
@@ -141,6 +156,7 @@ export async function DELETE(request: Request) {
     allowedRoles: ["teacher", "admin"],
     allowMockRead: false,
     requireWritable: true,
+    feature: "diary",
   });
   if (!guard.ok) return guard.response;
 
@@ -150,12 +166,12 @@ export async function DELETE(request: Request) {
 
   const url = new URL(request.url);
   const id = url.searchParams.get("id");
-  if (!id) return apiError("id query param is required.", 400);
+  if (!isUuid(id)) return apiError("id must be a valid id.", 400);
 
   let query = guard.supabase
     .from("diary_entries")
     .delete()
-    .eq("id", id)
+    .eq("id", id!)
     .eq("school_id", schoolId)
     .eq("campus_id", campusId);
 

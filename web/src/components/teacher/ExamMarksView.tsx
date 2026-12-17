@@ -7,7 +7,7 @@ import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
 import { designToast } from "@/lib/design/toasts";
 import { TC_HEX } from "@/lib/design/tcMarkup";
-import { useTcUi, useTcView, EXAM_TERMS, SUBJECTS, TEST_SUBJ, gradeKind, pad, type MarkCell } from "@/components/teacher/tcUi";
+import { useTcUi, useTcView, EXAM_TERMS, SUBJECTS, TEST_SUBJ, gradeKind, pad, passPct, type MarkCell } from "@/components/teacher/tcUi";
 import { Person, TcBadge, TcHead, pf, rowCalc, tcPDF, validP, validW } from "@/components/teacher/tcKit";
 
 /** Design TEST_TEACH: who teaches each subject of a class (class-teacher view of the other subjects). */
@@ -16,14 +16,19 @@ const TEST_TEACH: Record<string, Record<string, string>> = {};
 export function ExamMarksView() {
   const { ui, setUi, setExt, guard, locked, open } = useTcUi();
   const v = useTcView();
-  const cls = v.myClasses.includes(ui.marks.cls) ? ui.marks.cls : v.myClasses[0] ?? "";
-  const subject = v.mySubjects(cls).includes(ui.marks.subject) ? ui.marks.subject : v.mySubjects(cls)[0] ?? "";
+  const cls = v.writeClasses.includes(ui.marks.cls) ? ui.marks.cls : v.writeClasses[0] ?? "";
+  // Supabase mode saves against the school's subject list only.
+  const subjectsOf = (c: string) => (v.live ? v.subjects : v.mySubjects(c));
+  const subject = subjectsOf(cls).includes(ui.marks.subject) ? ui.marks.subject : subjectsOf(cls)[0] ?? "";
   const term = ui.marks.term;
   const key = `${term}|${cls}|${subject}`;
   const mine = v.myTeach.find((x) => x.cls === cls) || { subjects: [] as string[], ct: false };
-  const myPending = v.myTeach.flatMap((x) => (x.subjects.length ? x.subjects : []).filter((sub) => !v.marks[`${term}|${x.cls}|${sub}`]).map((sub) => [x.cls, sub] as [string, string]));
+  const myPending = v.myTeach.filter((x) => v.writeClasses.includes(x.cls)).flatMap((x) => (x.subjects.length ? x.subjects : []).filter((sub) => subjectsOf(x.cls).includes(sub) && !v.marks[`${term}|${x.cls}|${sub}`]).map((sub) => [x.cls, sub] as [string, string]));
   const others = mine.ct ? v.subjects.filter((sub) => !mine.subjects.includes(sub)) : [];
-  const d: Record<string, MarkCell> = ui.marks.draft ?? { ...(v.marks[key] || {}) };
+  // Supabase mode keeps an unsaved draft per sheet, so switching term, class or subject loses nothing.
+  const draft = v.live ? ui.marks.drafts[key] ?? null : ui.marks.draft;
+  const dirty = v.live ? !!draft : ui.marks.dirty;
+  const d: Record<string, MarkCell> = draft ?? { ...(v.marks[key] || {}) };
   const list = v.studentsIn(cls);
   const dis = locked;
   const setSheet = (patch: Partial<typeof ui.marks>) => setUi((u) => ({ marks: { ...u.marks, cls, subject, ...patch, draft: null, dirty: false } }));
@@ -33,21 +38,28 @@ export function ExamMarksView() {
 
   const onMark = (sid: string, k: "w" | "p", val: string) => {
     const nd = { ...d, [sid]: { ...(d[sid] || { w: "", p: "" }), [k]: val === "" ? "" : +val } };
-    setUi((u) => ({ marks: { ...u.marks, cls, subject, draft: nd, dirty: true } }));
+    setUi((u) => ({ marks: { ...u.marks, cls, subject, draft: nd, dirty: true, drafts: { ...u.marks.drafts, [key]: nd } } }));
   };
   const save = () => {
     if (!guard()) return;
     const bad = list.filter((s) => d[s.id] && (!validW(d[s.id]!.w) || !validP(d[s.id]!.p)));
     if (bad.length) return designToast(pf(`Fix out-of-range marks for ${bad.length} student${bad.length > 1 ? "s" : ""} (written ≤ 70, practical ≤ 30).`), "error");
+    const blank = (x: unknown) => x === "" || x == null;
+    const half = v.live ? list.filter((s) => d[s.id] && blank(d[s.id]!.w) !== blank(d[s.id]!.p)) : [];
+    if (half.length) return designToast(pf(`Enter both written and practical marks for ${half.map((s) => s.name).slice(0, 3).join(", ")}${half.length > 3 ? ` and ${half.length - 3} more` : ""}. Nothing was saved.`), "error");
     const clean: Record<string, { w: number; p: number }> = {};
     list.forEach((s) => {
       const m = d[s.id];
       if (m && m.w !== "" && m.w != null && m.p !== "" && m.p != null) clean[s.id] = { w: +m.w, p: +m.p };
     });
     if (!Object.keys(clean).length) return designToast("Enter marks for at least one student before saving.", "error");
-    setExt((e) => ({ ...e, marks: { ...e.marks, [key]: clean } }));
-    v.store.saveMarks(term, cls, subject, Object.fromEntries(Object.entries(clean).map(([id, m]) => [id, m.w + m.p])));
-    setUi((u) => ({ marks: { ...u.marks, cls, subject, draft: null, dirty: false } }));
+    if (!v.live) setExt((e) => ({ ...e, marks: { ...e.marks, [key]: clean } }));
+    v.store.saveMarks(term, cls, subject, clean);
+    setUi((u) => {
+      const drafts = { ...u.marks.drafts };
+      delete drafts[key];
+      return { marks: { ...u.marks, cls, subject, draft: null, dirty: false, drafts } };
+    });
     designToast(pf(`${subject} marks saved for ${Object.keys(clean).length} students · ${term}.`));
   };
   const pdf = () => {
@@ -57,6 +69,16 @@ export function ExamMarksView() {
     });
     tcPDF(v, `Exam Marks · ${cls} · ${subject}`, `${term} · ${list.length} students`, ["Roll", "Student", "ID", "Written / 70", "Practical / 30", "Total / 100", "Grade"], rows);
   };
+
+  if (v.live && !v.writeClasses.length)
+    return (
+      <>
+        <TcHead v={v} title="Exam Marks" sub="Exam marks are entered by the class teacher." />
+        <div className="card">
+          <div className="empty-row">{v.store.loading ? "Loading…" : "You are not the class teacher of any class. Ask the School Admin if this is wrong."}</div>
+        </div>
+      </>
+    );
 
   return (
     <>
@@ -91,7 +113,7 @@ export function ExamMarksView() {
             name="cls"
             compact
             aria-label="Class"
-            opts={v.myTeach.map((x) => [x.cls, `${x.cls}${x.ct ? " · Class Teacher" : ""}`] as [string, string])}
+            opts={v.myTeach.filter((x) => v.writeClasses.includes(x.cls)).map((x) => [x.cls, `${x.cls}${x.ct ? " · Class Teacher" : ""}`] as [string, string])}
             value={cls}
             onChange={(val) => setSheet({ cls: val })}
           />
@@ -99,7 +121,7 @@ export function ExamMarksView() {
             name="subject"
             compact
             aria-label="Subject"
-            opts={v.mySubjects(cls)}
+            opts={subjectsOf(cls)}
             value={subject}
             onChange={(val) => setSheet({ subject: val })}
           />
@@ -139,7 +161,7 @@ export function ExamMarksView() {
           </div>
         ) : null}
         <div className="sm sec row" style={{ padding: "10px 18px", borderBottom: "1px solid var(--border)", background: TC_HEX.noteBg }}>
-          <Icon name="info" size={15} /> Written out of 70 · Practical / oral out of 30 · Grades: A+ ≥ 90, A ≥ 80, B ≥ 70, C ≥ 60, D ≥ 50, F below 50
+          <Icon name="info" size={15} /> Written out of 70 · Practical / oral out of 30 · Grades: A+ ≥ 90, A ≥ 80, B ≥ 70, C ≥ 60, D ≥ {passPct()}, F below {passPct()}
         </div>
         <div className="table-wrap">
           <table className="table t-marks-tbl">
@@ -157,7 +179,7 @@ export function ExamMarksView() {
               {list.length ? (
                 list.map((s) => {
                   const m = d[s.id] || {};
-                  const r = ui.marks.dirty && !(validW(m.w) && validP(m.p)) ? null : rowCalc(m);
+                  const r = dirty && !(validW(m.w) && validP(m.p)) ? null : rowCalc(m);
                   return (
                     <tr key={s.id}>
                       <td className="mono strong">{pad(s.roll)}</td>
@@ -204,7 +226,7 @@ export function ExamMarksView() {
                   Highest <strong>{Math.max(...totals)}</strong>
                 </span>
                 <span>
-                  Pass rate (≥ 50) <strong>{Math.round((totals.filter((t) => t >= 50).length / totals.length) * 100)}%</strong>
+                  Pass rate (≥ {passPct()}) <strong>{Math.round((totals.filter((t) => t >= passPct()).length / totals.length) * 100)}%</strong>
                 </span>
               </span>
             ) : (
@@ -215,7 +237,7 @@ export function ExamMarksView() {
             )}
           </span>
           <span className="row">
-            <span id="marks-dirty" className="dirty-note" hidden={!ui.marks.dirty}>
+            <span id="marks-dirty" className="dirty-note" hidden={!dirty}>
               <Icon name="clock" size={15} /> Unsaved changes
             </span>
             <button type="button" className="btn btn-primary" onClick={save}>

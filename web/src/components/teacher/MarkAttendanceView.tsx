@@ -18,7 +18,7 @@ export function MarkAttendanceView() {
   const { ui, setUi, setExt, guard, locked, open } = useTcUi();
   const v = useTcView();
   const [pop, setPop] = useState("");
-  const cls = v.myClasses.includes(ui.att.cls) ? ui.att.cls : v.ctClasses[0] || v.myClasses[0] || "";
+  const cls = v.writeClasses.includes(ui.att.cls) ? ui.att.cls : v.ctClasses[0] || v.writeClasses[0] || "";
   const key = `${cls}|${ui.att.date}`;
   const saved = v.registers[key];
   const d: Record<string, AttV> = ui.att.draft ?? (saved ? { ...saved } : {});
@@ -70,15 +70,25 @@ export function MarkAttendanceView() {
     });
     setUi((u) => ({ att: { ...u.att, cls, draft: null, savedAt: nowTime() } }));
     const abs = list.filter((s) => d[s.id] === "A").length;
-    designToast(pf(`Attendance saved for ${cls} · ${fdate(ui.att.date)}.${abs ? ` ${abs} parent${abs > 1 ? "s" : ""} notified of absence.` : ""}`));
+    designToast(pf(`Attendance saved for ${cls} · ${fdate(ui.att.date)}.${abs && !v.live ? ` ${abs} parent${abs > 1 ? "s" : ""} notified of absence.` : ""}`));
   };
+
+  if (v.live && !v.writeClasses.length)
+    return (
+      <>
+        <TcHead v={v} title="Daily Attendance" sub="Daily attendance is marked by the class teacher." />
+        <div className="card">
+          <div className="empty-row">{v.store.loading ? "Loading…" : "You are not the class teacher of any class. Ask the School Admin if this is wrong."}</div>
+        </div>
+      </>
+    );
 
   return (
     <>
       <TcHead
         v={v}
         title="Daily Attendance"
-        sub={`Mark daily attendance for ${cls} — parents are notified automatically on absences.`}
+        sub={v.live ? `Mark daily attendance for ${cls}.` : `Mark daily attendance for ${cls} — parents are notified automatically on absences.`}
         actions={
           <>
             <button type="button" className="btn" onClick={() => open({ kind: "export", k: "att" })}>
@@ -101,7 +111,7 @@ export function MarkAttendanceView() {
           <TcStat label="Present" value={`${cnt.P} / ${tot}`} sub={`${pctPresent}% attendance rate`} />
         </StatClick>
         <StatClick title="Filter Absent students" onClick={() => setUi({ attF: ui.attF === "A" ? "all" : "A" })}>
-          <TcStat label="Absent" value={cnt.A} sub={cnt.A ? `${cnt.A} parent alert${cnt.A > 1 ? "s" : ""} on save` : "Zero absences today"} />
+          <TcStat label="Absent" value={cnt.A} sub={cnt.A ? (v.live ? "Marked absent" : `${cnt.A} parent alert${cnt.A > 1 ? "s" : ""} on save`) : "Zero absences today"} />
         </StatClick>
         <StatClick title="Filter Late students" onClick={() => setUi({ attF: ui.attF === "L" ? "all" : "L" })}>
           <TcStat label="Late & Leave" value={cnt.L + cnt.Lv} sub={`${cnt.L} late · ${cnt.Lv} on leave`} />
@@ -155,7 +165,7 @@ export function MarkAttendanceView() {
             name="cls"
             compact
             aria-label="Class and section"
-            opts={v.myTeach.map((x) => [x.cls, `${x.cls} · ${x.ct ? "Class Teacher" : x.subjects.join(", ")}`] as [string, string])}
+            opts={v.myTeach.filter((x) => v.writeClasses.includes(x.cls)).map((x) => [x.cls, `${x.cls} · ${x.ct ? "Class Teacher" : x.subjects.join(", ")}`] as [string, string])}
             value={cls}
             onChange={(val) => setUi((u) => ({ att: { ...u.att, cls: val, draft: null, savedAt: null } }))}
           />
@@ -279,7 +289,7 @@ export function MarkAttendanceView() {
             <span className="saved-note">
               <Icon name="tick" size={16} /> Attendance saved for {cls} · {fdate(ui.att.date)}
               {ui.att.savedAt ? ` at ${ui.att.savedAt}` : ""}
-              {cnt.A ? ` · ${cnt.A} absence alert${cnt.A > 1 ? "s" : ""} sent to parents` : ""}
+              {cnt.A && !v.live ? ` · ${cnt.A} absence alert${cnt.A > 1 ? "s" : ""} sent to parents` : ""}
             </span>
           ) : dirty ? (
             <span className="dirty-note">

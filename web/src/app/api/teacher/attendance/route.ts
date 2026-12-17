@@ -6,6 +6,8 @@ import {
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
+import { getAppToday } from "@/lib/config/demoDate";
+import { earliestRegisterDate, runningSession, studentWriteError } from "@/lib/supabase/teacherScope";
 
 const ALLOWED_ATT_STATUSES = new Set(["Present", "Absent", "Late"]);
 
@@ -96,6 +98,7 @@ export async function POST(request: Request) {
     allowedRoles: ["teacher", "admin"],
     allowMockRead: false,
     requireWritable: true,
+    feature: "attendance",
   });
   if (!guard.ok) return guard.response;
 
@@ -129,32 +132,14 @@ export async function POST(request: Request) {
     }
   }
 
-  const { data: session, error: sessErr } = await guard.supabase
-    .from("academic_sessions")
-    .select("id")
-    .eq("school_id", schoolId)
-    .eq("is_default", true)
-    .limit(1)
-    .single();
+  const session = await runningSession(guard.supabase, schoolId);
+  if (!session) return apiError("Active academic session not found.", 400);
+  if (attDate > getAppToday()) return apiError("Attendance cannot be marked for a future date.", 400);
+  if (attDate < earliestRegisterDate(session)) return apiError("That date is before the current academic session.", 400);
 
-  if (sessErr || !session) return apiError("Active academic session not found.", 400);
-
-  // Verify every student_id belongs to caller's school & campus
   const requestedIds = Array.from(new Set(body.entries.map((e) => e.student_id!.trim())));
-  const { data: validStudents, error: stuErr } = await guard.supabase
-    .from("students")
-    .select("id, full_name, guardian_phone")
-    .eq("school_id", schoolId)
-    .eq("campus_id", campusId)
-    .in("id", requestedIds);
-
-  if (stuErr) return apiError(stuErr.message, 500);
-  if ((validStudents ?? []).length !== requestedIds.length) {
-    return apiError(
-      "One or more student_id values do not belong to your campus.",
-      403
-    );
-  }
+  const denied = await studentWriteError(guard.supabase, guard.profile, session.id, requestedIds, "mark attendance");
+  if (denied) return apiError(denied, 403);
 
   // Deduplicate by student_id (last entry wins) to avoid Postgres ON CONFLICT duplicate-row 500s
   const deduped = new Map<string, AttendanceEntryInput>();
@@ -180,18 +165,13 @@ export async function POST(request: Request) {
 
   if (upErr) return apiError(upErr.message, 500);
 
-  const absentStudentIds = new Set(
-    rows.filter((r) => r.status === "Absent").map((r) => r.student_id)
-  );
-  const absentAlerts = (validStudents ?? []).filter((s) =>
-    absentStudentIds.has(s.id)
-  );
+  const absentCount = rows.filter((r) => r.status === "Absent").length;
 
   return apiOk(
     {
       savedCount: (saved ?? []).length,
       attendance: saved ?? [],
-      absentCount: absentAlerts.length,
+      absentCount,
     },
     201
   );

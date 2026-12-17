@@ -30,6 +30,8 @@ export interface ParentDiaryCard {
   subject: string;
   title: string;
   details: string;
+  type?: "Homework" | "Diary" | "Notice";
+  due?: string;
 }
 
 export interface ParentOnlineSession {
@@ -40,7 +42,8 @@ export interface ParentOnlineSession {
   subject: string;
   teacher: string;
   joinUrl: string;
-  status: "Upcoming" | "Completed";
+  status: "Upcoming" | "Completed" | "Cancelled";
+  durationMin?: number;
 }
 
 export interface ParentTestItem {

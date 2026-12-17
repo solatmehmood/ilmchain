@@ -267,7 +267,7 @@ export async function apiFetchAdmin(): Promise<AdminSnapshot> {
   const ptms: CampusPtm[] = Array.isArray(pm.ptms) ? (pm.ptms as CampusPtm[]) : [];
 
   const staffById = new Map(staff.map((m) => [m.id, m.name]));
-  const onlineClasses: OnlineClassLog[] = ((oc.onlineClasses as Row[]) ?? []).map((x) => ({
+  const onlineClasses: OnlineClassLog[] = ((oc.onlineClasses as Row[]) ?? []).filter((x) => str(x.status) !== "Cancelled").map((x) => ({
     id: str(x.id),
     school_id: fromDbId(str(x.school_id)) as string,
     campus_id: fromDbId(str(x.campus_id)) as string,

@@ -128,7 +128,7 @@ export async function GET(request: Request) {
       .limit(90),
     guard.supabase
       .from("diary_entries")
-      .select("id, class_name, subject, entry_date, title, instructions")
+      .select("id, class_name, subject, entry_date, title, instructions, entry_type, due_date")
       .eq("school_id", schoolId)
       .eq("campus_id", activeChild.campus_id)
       .eq("class_name", activeChild.class_name)
@@ -137,7 +137,7 @@ export async function GET(request: Request) {
       .limit(30),
     guard.supabase
       .from("online_classes")
-      .select("id, class_name, subject, teacher_id, class_date, class_time, platform, meeting_url, status")
+      .select("id, class_name, subject, teacher_id, class_date, class_time, platform, meeting_url, status, duration_min")
       .eq("school_id", schoolId)
       .eq("campus_id", activeChild.campus_id)
       .eq("class_name", activeChild.class_name)

@@ -58,16 +58,17 @@ async function parentMeetings(parentId: string, schoolId: string) {
   if (error) return apiError("Could not load meetings.", 500);
   const ids = (links ?? []).map((l) => l.student_id as string);
   if (!ids.length) return apiOk({ ptms: [] });
-  const { data: kids, error: kidErr } = await admin.from("students").select("id, campus_id, class_name").eq("school_id", schoolId).in("id", ids);
+  const { data: kids, error: kidErr } = await admin.from("students").select("id, admission_no, campus_id, class_name").eq("school_id", schoolId).in("id", ids);
   if (kidErr) return apiError("Could not load meetings.", 500);
 
   const ptms: Ptm[] = [];
   for (const campusId of new Set((kids ?? []).map((k) => k.campus_id as string))) {
     const here = (kids ?? []).filter((k) => k.campus_id === campusId);
-    const own = new Set(here.flatMap((k) => [k.id as string, fromDbId(k.id) ?? ""]));
+    // Meetings store students by admission number (older rows: row id); the parent portal matches children by admission number.
+    const own = new Map(here.flatMap((k) => [k.id as string, fromDbId(k.id) ?? "", k.admission_no as string].filter(Boolean).map((key) => [key, k.admission_no as string] as const)));
     const { data } = await admin.from("platform_settings").select("value").eq("key", keyFor(schoolId, campusId)).maybeSingle();
     for (const p of (Array.isArray(data?.value) ? data.value : []) as Ptm[]) {
-      const mine = p.sids.filter((s) => own.has(s));
+      const mine = [...new Set(p.sids.flatMap((s) => own.get(s) ?? []))];
       if (p.sids.length ? mine.length : p.cls === "All classes" || here.some((k) => k.class_name === p.cls)) ptms.push({ ...p, sids: mine });
     }
   }

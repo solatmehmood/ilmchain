@@ -18,6 +18,8 @@ import { DEFAULT_SESSION } from "@/lib/services/mockData";
 import { getAppToday } from "@/lib/services/authService";
 import { designToast } from "@/lib/design/toasts";
 import { to24, toMin, DEMO_NOW } from "@/components/admin/adDerive";
+import { appTime } from "@/lib/config/demoDate";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { cBal, cStatus, cTotal, isOverdue } from "@/components/accountant/acUi";
 import type { FeeChallan, FeePayment, Student } from "@/lib/types/domain";
 
@@ -186,16 +188,16 @@ export function usePcView() {
 
     /* diary (type Homework, no due date, posted by the class teacher — app diary cards carry neither) */
     const teacherOf = (cls: string) => st.data.online.find((o) => o.className === cls)?.teacher ?? "Class Teacher";
-    const diary: PcDiary[] = st.data.diary.map((d) => ({ id: d.id, date: d.date, type: "Homework", cls: d.className, subject: d.subject, title: d.title, body: d.details, due: "", by: teacherOf(d.className) }));
+    const diary: PcDiary[] = st.data.diary.map((d) => ({ id: d.id, date: d.date, type: d.type ?? "Homework", cls: d.className, subject: d.subject, title: d.title, body: d.details, due: d.due ?? "", by: teacherOf(d.className) }));
 
     /* online classes (40 min; platform from the link) */
-    const online: PcOnline[] = st.data.online.map((o) => ({ id: o.id, cls: o.className, subject: o.subject, teacher: o.teacher, platform: platformOf(o.joinUrl), date: o.date, start: to24(o.time), dur: 40, link: o.joinUrl, cancelled: false }));
+    const online: PcOnline[] = st.data.online.map((o) => ({ id: o.id, cls: o.className, subject: o.subject, teacher: o.teacher, platform: platformOf(o.joinUrl), date: o.date, start: to24(o.time), dur: o.durationMin ?? 40, link: o.joinUrl, cancelled: o.status === "Cancelled" }));
     const ocStatus = (o: PcOnline) => {
       if (o.cancelled) return "Cancelled";
       if (o.date > today) return "Scheduled";
       if (o.date < today) return "Ended";
       const s = toMin(o.start);
-      const n = toMin(DEMO_NOW);
+      const n = toMin(isSupabaseConfigured() ? appTime() : DEMO_NOW);
       return n < s ? "Scheduled" : n < s + o.dur ? "Live" : "Ended";
     };
     /** Design ocAtt(): the app has no join logs → past classes of this child read "Absent". */

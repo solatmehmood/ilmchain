@@ -156,3 +156,6 @@ No price is invented. Admission saves the student and shows a warning toast; imp
 - Choosing Pass Out or Left School for a student (row dropdown or bulk button) asks "Move to Alumni?" and, on Yes, moves the student immediately (`sg_alumni_move`, migration `202612190002`): inactive, `students.status` set, removed from the draft plan. Refused while the campus plan is confirmed.
 - A class set to "Pass Out (last class)" still moves its students at Start New Year.
 - `/admin/alumni` has Move Back for students who left in the current session (`sg_alumni_restore`); it returns a confirmed plan of that campus to draft. Alumni of earlier sessions cannot be moved back.
+
+## Changes from Teacher QA run 1 (2026-12-18, Supabase mode)
+Online classes a teacher cancels are filtered out of the School Admin snapshot (`adminApi.ts`). Tests created by the office are read-only for teachers (`tests.created_by`). Details: `docs/progress/qa-teacher-run1.md` section 6.

@@ -16,6 +16,7 @@ import { useTeacher, type AttendanceStatus } from "@/lib/services/teacherStore";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { DEFAULT_SESSION, MOCK_PROFILES } from "@/lib/services/mockData";
 import { getAppToday } from "@/lib/services/authService";
+import { appTime } from "@/lib/config/demoDate";
 import { designToast } from "@/lib/design/toasts";
 import { OC_DUR, to24, toMin, DEMO_NOW } from "@/components/admin/adDerive";
 import type { AdPtm } from "@/components/admin/adminUi";
@@ -42,14 +43,18 @@ export const gradeNum = (cls: string) => {
 };
 export const pad = (n: number, w = 2) => String(n).padStart(w, "0");
 export const dow = (iso: string) => new Date(`${iso}T00:00:00`).getDay();
+/** Clock for "is it live / already past" checks: school time in Supabase mode, the design's frozen 10:20 in mock mode. */
+export const nowHM = () => (isSupabaseConfigured() ? appTime() : DEMO_NOW);
+/** Lowest passing percentage: 40 in Supabase mode (same as Promotion), the design's 50 in mock mode. */
+export const passPct = () => (isSupabaseConfigured() ? 40 : 50);
 /** Design gradeFor / gradeKind. */
-export const gradeFor = (p: number) => (p >= 90 ? "A+" : p >= 80 ? "A" : p >= 70 ? "B" : p >= 60 ? "C" : p >= 50 ? "D" : "F");
+export const gradeFor = (p: number) => (p >= 90 ? "A+" : p >= 80 ? "A" : p >= 70 ? "B" : p >= 60 ? "C" : p >= passPct() ? "D" : "F");
 export const gradeKind = (g: string) => (g === "A+" || g === "A" ? "green" : g === "B" || g === "C" ? "blue" : g === "D" ? "amber" : "red");
 
 /* ---------- design entity shapes ---------- */
 export interface TcDiary { id: string; date: string; type: "Homework" | "Diary" | "Notice"; cls: string; subject: string; title: string; body: string; due: string; by: string }
 export interface TcOnline { id: string; cls: string; subject: string; teacher: string; platform: string; date: string; start: string; dur: number; link: string; cancelled: boolean }
-export interface TcTest { id: string; cls: string; subject: string; kind: string; title: string; topics: string; date: string; time: string; dur: number; marks: number; teacher: string; done: boolean; avg: number }
+export interface TcTest { mine: boolean; id: string; cls: string; subject: string; kind: string; title: string; topics: string; date: string; time: string; dur: number; marks: number; teacher: string; done: boolean; avg: number }
 export interface TcMsg { by: string; role: string; date: string; text: string }
 export interface TcCf { id: string; source: "Teacher"; type: string; from: string; category: string; subject: string; body: string; date: string; status: string; thread: TcMsg[] }
 export type TcPtm = AdPtm;
@@ -78,7 +83,7 @@ const UI0 = {
   diaryCls: "Class One-A",
   dSub: "all",
   dQ: "",
-  marks: { term: "Mid-Term", cls: "Class One-A", subject: "Mathematics", draft: null as Record<string, MarkCell> | null, dirty: false },
+  marks: { term: "Mid-Term", cls: "Class One-A", subject: "Mathematics", draft: null as Record<string, MarkCell> | null, dirty: false, drafts: {} as Record<string, Record<string, MarkCell>> },
   myCf: "all",
   tFbCat: "all",
   tFbQ: "",
@@ -149,9 +154,10 @@ export function TeacherUiProvider({ children }: { children: React.ReactNode }) {
   const [tkPaused, setTkPaused] = useState(false);
   const [subjects, setSubjects] = useState<string[]>(SUBJECTS);
   const { activeSchool, session } = useAuth();
-  const [local, setExtState] = usePersistedState<TcExt>("teacher", EXT0, session?.user.id, ["att", "marks", "ptms"]);
+  const mustChangePassword = Boolean(session?.mustChangePassword);
+  const [local, setExtState] = usePersistedState<TcExt>("teacher", EXT0, mustChangePassword ? undefined : session?.user.id, ["att", "marks", "ptms"]);
   // Meetings live in the campus list the office and families read, not in this teacher's own data.
-  const [shared, saveShared, sharedRef] = useSharedPtms<TcPtm>(session?.user.id);
+  const [shared, saveShared, sharedRef] = useSharedPtms<TcPtm>(mustChangePassword ? undefined : session?.user.id);
   const live = isSupabaseConfigured();
   const ext = useMemo(() => (live ? { ...local, ptms: shared } : local), [live, local, shared]);
   const setExt = useCallback(
@@ -166,7 +172,7 @@ export function TeacherUiProvider({ children }: { children: React.ReactNode }) {
   );
   useEffect(() => {
     if (isSupabaseConfigured()) {
-      if (!session) return;
+      if (!session || mustChangePassword) return;
       let alive = true;
       fetch("/api/admin/subjects", { credentials: "same-origin" })
         .then((r) => (r.ok ? r.json() : null))
@@ -189,7 +195,7 @@ export function TeacherUiProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore storage errors
     }
-  }, [session]);
+  }, [session, mustChangePassword]);
   const locked = activeSchool?.status === "Locked";
   /** Design guard(): read-only lockout blocks every write. */
   const guard = useCallback(() => {
@@ -252,7 +258,7 @@ export function useTcView() {
     /* diary (app entries carry no type / due date / author: Homework, no due, posted by the signed-in teacher) */
     const diary: TcDiary[] = st.diary.map((e) => {
       const m = ext.diaryMeta[`${e.date}|${e.className}|${e.title}`];
-      return { id: e.id, date: e.date, type: m?.type ?? "Homework", cls: e.className, subject: e.subject, title: e.title, body: e.instructions, due: m?.due ?? "", by: TEACHER };
+      return { id: e.id, date: e.date, type: e.type ?? m?.type ?? "Homework", cls: e.className, subject: e.subject, title: e.title, body: e.instructions, due: e.due || m?.due || "", by: TEACHER };
     });
 
     /* teaching assignments (design teachOf): the app's classes; class teacher of the class named in the profile title;
@@ -268,6 +274,8 @@ export function useTcView() {
       .sort((a, b) => +b.ct - +a.ct || gradeNum(b.cls) - gradeNum(a.cls));
     const myClasses = myTeach.map((x) => x.cls);
     const ctClasses = myTeach.filter((x) => x.ct).map((x) => x.cls);
+    /** Classes whose register and marks this teacher may write (class teacher only in Supabase mode). */
+    const writeClasses = isSupabaseConfigured() ? ctClasses : myClasses;
     const mySubjects = (cls: string) => {
       const t = myTeach.find((x) => x.cls === cls);
       return t && t.subjects.length ? [...new Set([...t.subjects, ...subjects])] : subjects;
@@ -315,15 +323,16 @@ export function useTcView() {
     /* online classes (app rows: time "10:00 AM", no duration → design default 40 min, hosted by the teacher) */
     const online: TcOnline[] = st.onlineClasses.map((o) => {
       const m = ext.onlineMeta[o.id] ?? ext.onlineMeta[`${o.date}|${o.time}|${o.className}|${o.subject}`] ?? {};
-      return { id: o.id, cls: o.className, subject: o.subject, teacher: TEACHER, platform: o.platform, date: o.date, start: to24(o.time), dur: m.dur ?? OC_DUR, link: o.meetingUrl, cancelled: !!m.cancelled };
+      return { id: o.id, cls: o.className, subject: o.subject, teacher: TEACHER, platform: o.platform, date: o.date, start: to24(o.time), dur: o.durationMin ?? m.dur ?? OC_DUR, link: o.meetingUrl, cancelled: isSupabaseConfigured() ? o.status === "Cancelled" : !!m.cancelled };
     });
 
     /* tests (app rows carry no type / time / duration / topics: type from the title, design form defaults) */
     const tests: TcTest[] = st.tests
-      .filter((t) => !ext.delTests.includes(t.id))
+      .filter((t) => isSupabaseConfigured() || !ext.delTests.includes(t.id))
       .map((t) => {
-        const m = { ...(ext.testMeta[`${t.date}|${t.className}|${t.subject}|${t.title}`] ?? {}), ...(ext.testMeta[t.id] ?? {}) };
+        const m = isSupabaseConfigured() ? {} : { ...(ext.testMeta[`${t.date}|${t.className}|${t.subject}|${t.title}`] ?? {}), ...(ext.testMeta[t.id] ?? {}) };
         const base: TcTest = {
+          mine: t.mine ?? true,
           id: t.id, cls: t.className, subject: t.subject, kind: t.testType ?? kindOf(t.title), title: t.title, topics: t.topics ?? "", date: t.date, time: t.startTime ?? "09:00", dur: t.durationMin ?? 20, marks: t.totalMarks,
           teacher: TEACHER, done: t.status === "Completed", avg: t.avgScore != null && t.totalMarks ? (t.avgScore / t.totalMarks) * 100 : 0,
         };
@@ -345,16 +354,15 @@ export function useTcView() {
       const w = Math.min(70, Math.round(sc * 0.7));
       return { w, p: Math.min(30, sc - w) };
     };
-    // DB mode: saved sheets hold totals only (re-split 70 : 30).
     Object.entries(st.markSheets ?? {}).forEach(([k, sheet]) => {
-      marks[k] = Object.fromEntries(Object.entries(sheet).map(([id, t]) => [id, split(t)]));
+      marks[k] = { ...sheet };
     });
     (st.markSheets ? [] : students).forEach((s) => {
       const sc = st.examMarks[s.id];
       if (sc == null) return;
       (marks[`Mid-Term|${s.cls}|${defSub(s.cls)}`] ||= {})[s.id] = split(sc);
     });
-    Object.assign(marks, ext.marks);
+    if (!st.markSheets) Object.assign(marks, ext.marks);
 
     const ptms: TcPtm[] = ext.ptms;
     const ptmScope = ptms.filter((p) => p.cls === "All classes" || myClasses.includes(p.cls) || p.teacher === TEACHER);
@@ -364,7 +372,7 @@ export function useTcView() {
       if (o.cancelled) return "Cancelled";
       if (o.date > today) return "Scheduled";
       if (o.date < today) return "Ended";
-      const s = toMin(o.start), n = toMin(DEMO_NOW);
+      const s = toMin(o.start), n = toMin(nowHM());
       return n < s ? "Scheduled" : n < s + o.dur ? "Live" : "Ended";
     };
     /** Design ocSum(): app classes carry no join logs → every student is absent / not joined. */
@@ -390,6 +398,8 @@ export function useTcView() {
       myTeach,
       myClasses,
       ctClasses,
+      writeClasses,
+      live: isSupabaseConfigured(),
       mySubjects,
       subjects,
       registers,

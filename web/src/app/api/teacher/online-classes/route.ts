@@ -6,9 +6,13 @@ import {
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
+import { getAppToday } from "@/lib/config/demoDate";
+import { isUuid } from "@/lib/supabase/apiGuard";
+import { classExists } from "@/lib/supabase/teacherScope";
 
 const ALLOWED_PLATFORMS = new Set(["Zoom", "Google Meet"]);
-const ALLOWED_STATUSES = new Set(["Scheduled", "Completed"]);
+const ALLOWED_STATUSES = new Set(["Scheduled", "Completed", "Cancelled"]);
+const CLASS_TIME = /^(0?[1-9]|1[0-2]):[0-5]\d ?(AM|PM)$/i;
 
 function isSafeHttpsUrl(raw: string): boolean {
   if (raw.length > 500) return false;
@@ -89,6 +93,7 @@ interface CreateOnlineClassPayload {
   class_time?: string;
   platform?: "Zoom" | "Google Meet";
   meeting_url?: string;
+  duration_min?: number;
 }
 
 export async function POST(request: Request) {
@@ -96,6 +101,7 @@ export async function POST(request: Request) {
     allowedRoles: ["teacher", "admin"],
     allowMockRead: false,
     requireWritable: true,
+    feature: "online",
   });
   if (!guard.ok) return guard.response;
 
@@ -117,6 +123,10 @@ export async function POST(request: Request) {
     return apiError("class_name, subject, and class_time are required.", 400);
   }
   if (!isValidIsoDate(classDate)) return apiError("class_date must be YYYY-MM-DD.", 400);
+  if (classDate < getAppToday()) return apiError("Online classes can only be scheduled from today onwards.", 400);
+  if (!CLASS_TIME.test(classTime)) return apiError("class_time must look like 10:30 AM.", 400);
+  const duration = body.duration_min ?? null;
+  if (duration !== null && (!Number.isInteger(duration) || duration < 5 || duration > 600)) return apiError("duration_min must be a whole number of minutes between 5 and 600.", 400);
   if (!ALLOWED_PLATFORMS.has(platform)) {
     return apiError("platform must be 'Zoom' or 'Google Meet'.", 400);
   }
@@ -133,6 +143,7 @@ export async function POST(request: Request) {
     .single();
 
   if (sessErr || !session) return apiError("Active academic session not found.", 400);
+  if (!(await classExists(guard.supabase, campusId, session.id, className))) return apiError("class_name is not a class of your campus.", 400);
 
   const { data, error } = await guard.supabase
     .from("online_classes")
@@ -147,6 +158,7 @@ export async function POST(request: Request) {
       class_time: classTime.slice(0, 30),
       platform,
       meeting_url: meetingUrl,
+      duration_min: duration,
       status: "Scheduled",
     })
     .select()
@@ -158,7 +170,7 @@ export async function POST(request: Request) {
 
 interface UpdateOnlineClassPayload {
   id?: string;
-  status?: "Scheduled" | "Completed";
+  status?: "Scheduled" | "Completed" | "Cancelled";
   attendees_count?: number;
 }
 
@@ -167,6 +179,7 @@ export async function PATCH(request: Request) {
     allowedRoles: ["teacher", "admin"],
     allowMockRead: false,
     requireWritable: true,
+    feature: "online",
   });
   if (!guard.ok) return guard.response;
 
@@ -176,6 +189,7 @@ export async function PATCH(request: Request) {
 
   const body = await parseJsonBody<UpdateOnlineClassPayload>(request);
   if (!body?.id) return apiError("id is required.", 400);
+  if (!isUuid(body.id)) return apiError("id must be a valid id.", 400);
 
   const patch: Record<string, unknown> = {};
   if (body.status !== undefined) {

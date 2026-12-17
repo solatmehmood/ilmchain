@@ -6,6 +6,9 @@ import {
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
+import { getAppToday } from "@/lib/config/demoDate";
+import { isUuid } from "@/lib/supabase/apiGuard";
+import { classExists, runningSession } from "@/lib/supabase/teacherScope";
 
 const ALLOWED_STATUSES = new Set(["Scheduled", "Completed"]);
 
@@ -107,6 +110,7 @@ export async function POST(request: Request) {
     allowedRoles: ["teacher", "admin"],
     allowMockRead: false,
     requireWritable: true,
+    feature: "testsched",
   });
   if (!guard.ok) return guard.response;
 
@@ -133,15 +137,10 @@ export async function POST(request: Request) {
     return apiError("total_marks must be an integer between 1 and 1000.", 400);
   }
 
-  const { data: session, error: sessErr } = await guard.supabase
-    .from("academic_sessions")
-    .select("id")
-    .eq("school_id", schoolId)
-    .eq("is_default", true)
-    .limit(1)
-    .single();
-
-  if (sessErr || !session) return apiError("Active academic session not found.", 400);
+  if (testDate < getAppToday()) return apiError("Tests can only be scheduled from today onwards.", 400);
+  const session = await runningSession(guard.supabase, schoolId);
+  if (!session) return apiError("Active academic session not found.", 400);
+  if (!(await classExists(guard.supabase, campusId, session.id, className))) return apiError("class_name is not a class of your campus.", 400);
 
   const { data, error } = await guard.supabase
     .from("tests")
@@ -155,6 +154,7 @@ export async function POST(request: Request) {
       title: title.slice(0, 160),
       total_marks: totalMarks,
       status: "Scheduled",
+      created_by: guard.profile.id,
       ...details,
     })
     .select()
@@ -181,6 +181,7 @@ export async function PATCH(request: Request) {
     allowedRoles: ["teacher", "admin"],
     allowMockRead: false,
     requireWritable: true,
+    feature: "testsched",
   });
   if (!guard.ok) return guard.response;
 
@@ -190,6 +191,7 @@ export async function PATCH(request: Request) {
 
   const body = await parseJsonBody<UpdateTestPayload>(request);
   if (!body?.id) return apiError("id is required.", 400);
+  if (!isUuid(body.id)) return apiError("id must be a valid id.", 400);
 
   const details = detailPatch(body);
   if (typeof details === "string") return apiError(details, 400);
@@ -245,18 +247,42 @@ export async function PATCH(request: Request) {
 
   if (Object.keys(patch).length === 0) return apiError("No valid fields provided.", 400);
 
-  const { data, error } = await guard.supabase
-    .from("tests")
-    .update(patch)
-    .eq("id", body.id)
-    .eq("school_id", schoolId)
-    .eq("campus_id", campusId)
-    .select()
-    .single();
+  if (typeof patch.class_name === "string") {
+    const session = await runningSession(guard.supabase, schoolId);
+    if (!session || !(await classExists(guard.supabase, campusId, session.id, patch.class_name))) return apiError("class_name is not a class of your campus.", 400);
+  }
+
+  let update = guard.supabase.from("tests").update(patch).eq("id", body.id).eq("school_id", schoolId).eq("campus_id", campusId);
+  if (guard.profile.role === "teacher") update = update.eq("created_by", guard.profile.id);
+  const { data, error } = await update.select().single();
 
   if (error) {
     if (error.code === "PGRST116") return apiError("Test not found.", 404);
     return apiError(error.message, 500);
   }
   return apiOk({ test: data });
+}
+
+export async function DELETE(request: Request) {
+  const guard = await requireApiAuth({
+    allowedRoles: ["teacher", "admin"],
+    allowMockRead: false,
+    requireWritable: true,
+    feature: "testsched",
+  });
+  if (!guard.ok) return guard.response;
+
+  const schoolId = guard.profile.school_id;
+  const campusId = guard.profile.campus_id;
+  if (!schoolId || !campusId) return apiError("Campus scope missing.", 403);
+
+  const id = new URL(request.url).searchParams.get("id");
+  if (!isUuid(id)) return apiError("id must be a valid id.", 400);
+
+  let query = guard.supabase.from("tests").delete().eq("id", id!).eq("school_id", schoolId).eq("campus_id", campusId);
+  if (guard.profile.role === "teacher") query = query.eq("created_by", guard.profile.id);
+  const { data, error } = await query.select("id");
+  if (error) return apiError("Could not remove the test.", 500);
+  if (!data?.length) return apiError("Test not found or you do not have permission to remove it.", 404);
+  return apiOk({ deleted: true, id });
 }

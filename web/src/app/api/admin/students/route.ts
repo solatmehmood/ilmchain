@@ -87,6 +87,10 @@ export async function GET(request: Request) {
       )
     : data ?? [];
 
+  if (guard.profile.role === "teacher") {
+    const hidden = ["address", "date_of_birth", "guardian_email", "concession_type", "concession_value", "concession_unit", "concession_note"];
+    return apiOk({ mode: "supabase", students: filtered.map((s) => Object.fromEntries(Object.entries(s).filter(([k]) => !hidden.includes(k)))) });
+  }
   return apiOk({ mode: "supabase", students: filtered });
 }
 

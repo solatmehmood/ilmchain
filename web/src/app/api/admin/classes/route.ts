@@ -85,6 +85,7 @@ export async function GET(request: Request) {
     const fs = feeByKey.get(`${c.campus_id}:${c.session_id}:${c.grade}`);
     const { teacher, ...rest } = c as unknown as Record<string, unknown> & { teacher?: { full_name: string } | { full_name: string }[] | null };
     const teacherName = Array.isArray(teacher) ? teacher[0]?.full_name : teacher?.full_name;
+    if (guard.profile.role === "teacher") return rest;
     return {
       ...rest,
       teacher_name: teacherName ?? "",

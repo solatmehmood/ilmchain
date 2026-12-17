@@ -9,3 +9,13 @@ Also check on this role (shared-file changes from the Super Admin fixes, 2026-12
 - (SA run 4, 2026-12-16) Shared shell: tablet 641-900px sidebar overlays content (same in locked design); forced-password users may make 403 data calls (see admin file). Regression PASS this run: login, landing, one page, no console errors (drawer Tab trap PASS on executive).
 - [FIXED 2026-12-17] 2026-12-16 (seen during Super Admin run 5): Teacher Overview "Today's Attendance" card shows the literal text "undefined · no homeroom duty" for a teacher with no classes assigned (web/src/components/teacher/TeacherOverview.tsx:121, `focus[0]` empty). Test on the Teacher turn.
 - 2026-12-16 (seen during Super Admin run 5): forced-password teacher gets 10-11 x GET /api/* 403 + console errors on the change-password page (prod build); same class as R4-01.
+
+## Status after Teacher run 1 (2026-12-17, `docs/progress/qa-teacher-run1.md`)
+- F1: still open (m11, Back To Overview shown while the password change is forced).
+- F5 and the forced-password 403s: still open (m11, 27 requests with 403 on the dev server).
+- Live teacher walk: done (12 routes).
+- "undefined" on the Today's Attendance card: fix holds for a teacher with no class.
+- Shared-file checks: sign-out cookie removal and forced landing PASS. Bell read state, password policy, deep link `next`, avatar URL validation and `qa:ux` contrast: NOT RUN.
+
+## Status after the run 1 fixes (2026-12-18)
+- F1 and F5: fixed (no Back To Overview while forced; 0 responses with 403 on the forced page).

@@ -613,3 +613,19 @@ body:has(a.nav-item[href="/executive"]) #content table[data-campus-dir] td:first
 .promo-bulk{background:var(--surface-2,transparent);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
 .promo-note{min-width:150px;max-width:240px}
 .promo-in{width:100%;min-width:200px;height:34px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:transparent;font:inherit;font-size:13px}
+
+/* Teacher QA run 1 (2026-12-17). */
+/* m13: the search field must not grow past its box and cover the Reset button or the hint beside it. */
+.t-att-tb1 .search input[type="search"] { width: 100%; min-width: 0; }
+/* M11: Promote / Repeat stay visible on tablets and small laptops. */
+@media (min-width: 641px) and (max-width: 1240px) {
+  .table.promo-t th, .table.promo-t td { padding-left: 7px; padding-right: 7px; white-space: normal; }
+  .table.promo-t td.nw { white-space: normal; }
+  .table.promo-t .promo-in { min-width: 90px; }
+  .table.promo-t .promo-acts { flex-direction: column; align-items: stretch; }
+}
+/* m12: Diary and Parent Meetings tables fit a 1024px screen. */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .t-att-tb1 ~ .table-wrap .table th, .t-att-tb1 ~ .table-wrap .table td { padding-left: 7px; padding-right: 7px; letter-spacing: 0.02em; }
+  .t-att-tb1 ~ .table-wrap .table.t-ptm-tbl th, .t-att-tb1 ~ .table-wrap .table.t-ptm-tbl td { padding-left: 4px !important; padding-right: 4px !important; white-space: normal !important; min-width: 0 !important; }
+}

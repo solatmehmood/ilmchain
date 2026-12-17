@@ -42,7 +42,7 @@ export function TeacherOnlineView() {
       <TcHead
         v={v}
         title="Online Classes"
-        sub={`Zoom and Google Meet classes for ${mine.join(" and ")} — attendance is captured automatically from join logs.`}
+        sub={`Zoom and Google Meet classes for ${mine.join(" and ")}${v.live ? "." : " — attendance is captured automatically from join logs."}`}
         actions={
           <>
             <button type="button" className="btn" onClick={csv}>
@@ -64,9 +64,11 @@ export function TeacherOnlineView() {
         <StatClick title="Filter today's classes" onClick={() => setUi({ tOc: "today" })}>
           <TcStat label="Classes Today" value={today.length} sub={`${live.length} live now`} />
         </StatClick>
-        <StatClick title="Show all classes" onClick={() => setUi({ tOc: "all" })}>
-          <TcStat label="Join Rate" value={t ? `${Math.round((j / t) * 100)}%` : "—"} sub="From completed sessions" />
-        </StatClick>
+        {v.live ? null : (
+          <StatClick title="Show all classes" onClick={() => setUi({ tOc: "all" })}>
+            <TcStat label="Join Rate" value={t ? `${Math.round((j / t) * 100)}%` : "—"} sub="From completed sessions" />
+          </StatClick>
+        )}
         <StatClick title="Filter upcoming classes" onClick={() => setUi({ tOc: "upcoming" })}>
           <TcStat label="Upcoming Classes" value={up.length} sub={upNext ? `Next: ${fshort(upNext.date)}` : "Nothing scheduled"} />
         </StatClick>
@@ -114,7 +116,7 @@ export function TeacherOnlineView() {
             </button>
           ) : null}
           <span className="grow" />
-          <span className="sm muted">Click any row to view auto-attendance log</span>
+          <span className="sm muted">{v.live ? "Click any row for details" : "Click any row to view auto-attendance log"}</span>
         </div>
         <div className="table-wrap">
           <table className="table">
@@ -124,7 +126,7 @@ export function TeacherOnlineView() {
                 <th>Class And Subject</th>
                 <th>Platform</th>
                 <th>Status</th>
-                <th>Auto-Attendance</th>
+                {v.live ? null : <th>Auto-Attendance</th>}
                 <th>Actions</th>
               </tr>
             </thead>
@@ -134,7 +136,7 @@ export function TeacherOnlineView() {
                     const st = v.ocStatus(o), S = st === "Scheduled" || st === "Cancelled" ? null : v.ocSum(o);
                     const joined = S ? S.rows.filter((r) => !["Absent", "Not joined"].includes(r.st)).length : 0;
                     return (
-                      <tr key={o.id} className="click" title="Click to view attendance log" onClick={() => open({ kind: "online", id: o.id })}>
+                      <tr key={o.id} className="click" title={v.live ? "Click for details" : "Click to view attendance log"} onClick={() => open({ kind: "online", id: o.id })}>
                         <td className="nw">
                           <div className="strong">{o.date === TODAY ? "Today" : fshort(o.date)}</div>
                           <div className="cell-sub">
@@ -153,7 +155,7 @@ export function TeacherOnlineView() {
                         <td className="nw">
                           <OcBadge st={st} />
                         </td>
-                        <td className="nw">
+                        <td className="nw" hidden={v.live}>
                           {S ? (
                             <>
                               <b className="num">
@@ -174,14 +176,14 @@ export function TeacherOnlineView() {
                               open({ kind: "online", id: o.id });
                             }}
                           >
-                            <Icon name="activity" size={13} />
-                            Log
+                            <Icon name={v.live ? "eye" : "activity"} size={13} />
+                            {v.live ? "View" : "Log"}
                           </button>
                         </td>
                       </tr>
                     );
                   })
-                : tblEmpty(6, "No online classes match this filter.")}
+                : tblEmpty(v.live ? 5 : 6, "No online classes match this filter.")}
             </tbody>
           </table>
         </div>

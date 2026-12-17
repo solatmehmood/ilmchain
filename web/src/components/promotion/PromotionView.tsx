@@ -137,6 +137,7 @@ type PanelProps = {
 
 function TeacherPanel({ data, head, run, busy }: PanelProps) {
   const rec = new Map(data.recommendations.map((r) => [r.student_id, r.action]));
+  const savedNotes = new Map(data.recommendations.map((r) => [r.student_id, r.note ?? ""]));
   const [notes, setNotes] = useState<Record<string, string>>(() => Object.fromEntries(data.recommendations.map((r) => [r.student_id, r.note ?? ""])));
   const students = data.students.slice().sort((a, b) => a.class_name.localeCompare(b.class_name) || a.roll_no - b.roll_no);
   return (
@@ -145,7 +146,7 @@ function TeacherPanel({ data, head, run, busy }: PanelProps) {
       <div className="card">
         {students.length ? (
           <div className="table-wrap">
-            <table className="table">
+            <table className="table promo-t">
               <thead>
                 <tr>
                   <th>Student</th>
@@ -167,7 +168,13 @@ function TeacherPanel({ data, head, run, busy }: PanelProps) {
                       <td className="nw">{s.class_name}</td>
                       <td className="nw">{cur ? <Badge kind={ACTION_KIND[cur]}>{ACTION_LABEL[cur]}</Badge> : <span className="muted">Not given yet</span>}</td>
                       <td>
-                        <input className="promo-in" type="text" maxLength={300} placeholder="Remark for the School Admin" aria-label={`Remark for ${s.full_name}`} value={notes[s.id] ?? ""} onChange={(e) => setNotes((n) => ({ ...n, [s.id]: e.target.value }))} />
+                        <input className="promo-in" type="text" maxLength={300} placeholder="Remark for the School Admin" aria-label={`Remark for ${s.full_name}`} value={notes[s.id] ?? ""} onChange={(e) => setNotes((n) => ({ ...n, [s.id]: e.target.value }))} onBlur={(e) => {
+                          // Leaving for Promote / Repeat saves the remark with that click; anywhere else, save it now.
+                          if ((e.relatedTarget as HTMLElement | null)?.closest(".promo-acts") || !cur || busy) return;
+                          if ((notes[s.id] ?? "").trim() === (savedNotes.get(s.id) ?? "")) return;
+                          void run({ action: "recommend", student_id: s.id, recommendation: cur, note: notes[s.id] ?? "" }, `Remark saved for ${s.full_name}.`);
+                        }} />
+                        {!cur && (notes[s.id] ?? "").trim() ? <div className="cell-sub">Choose Promote or Repeat to save this remark.</div> : null}
                       </td>
                       <td className="nw">
                         <div className="promo-acts">
