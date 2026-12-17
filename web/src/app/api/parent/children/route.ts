@@ -165,7 +165,7 @@ export async function GET(request: Request) {
       .limit(30),
     guard.supabase
       .from("fee_payments")
-      .select("id, receipt_no, paid_date, amount_pkr, method, fee_challans(challan_no)")
+      .select("id, receipt_no, paid_date, amount_pkr, method, reference, recorded_by, fee_challans(challan_no)")
       .eq("school_id", schoolId)
       .eq("student_id", activeChild.id)
       .order("paid_date", { ascending: false })
@@ -195,8 +195,20 @@ export async function GET(request: Request) {
     for (const t of staff ?? []) teacherNames.set(t.id, t.full_name);
   }
 
+  // Voucher and receipt details the parent cannot read directly (RLS): scoped to this linked child's campus and receipts.
+  const svc = createSupabaseAdminClient();
+  const recorderIds = [...new Set((payRes.data ?? []).map((p) => p.recorded_by).filter(Boolean))] as string[];
+  const [campusRes, rulesRes, recorderRes] = await Promise.all([
+    svc.from("campuses").select("bank_name, bank_account_title, bank_account_no").eq("id", activeChild.campus_id).eq("school_id", schoolId).maybeSingle(),
+    svc.from("discount_rules").select("late_fine_pkr").eq("campus_id", activeChild.campus_id).eq("school_id", schoolId).maybeSingle(),
+    recorderIds.length ? svc.from("profiles").select("id, full_name").eq("school_id", schoolId).in("id", recorderIds) : Promise.resolve({ data: [] as { id: string; full_name: string }[] }),
+  ]);
+  const recorderNames = new Map((recorderRes.data ?? []).map((r) => [r.id, r.full_name]));
+
   return apiOk({
     mode: "supabase",
+    bank: campusRes.data ? { name: campusRes.data.bank_name, title: campusRes.data.bank_account_title, accountNo: campusRes.data.bank_account_no } : null,
+    lateFinePKR: Number(rulesRes.data?.late_fine_pkr ?? 0),
     children: children ?? [],
     activeChild,
     attendance: attRes.data ?? [],
@@ -205,6 +217,6 @@ export async function GET(request: Request) {
     examMarks: marksRes.data ?? [],
     challans: challansRes.data ?? [],
     tests: testsRes.data ?? [],
-    payments: payRes.data ?? [],
+    payments: (payRes.data ?? []).map(({ recorded_by, ...p }) => ({ ...p, recorded_by_name: recorderNames.get(recorded_by ?? "") ?? null })),
   });
 }

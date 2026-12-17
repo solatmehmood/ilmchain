@@ -18,6 +18,23 @@ export function AccountantOverview() {
   const v = useAcView();
   const { ui, setUi, open, log } = useAcUi();
   const { today, sess } = v;
+  if (!v.feat("fees"))
+    return (
+      <>
+        <AcHead v={v} title={`${greet()}, ${v.person}`} sub={`Accounts at ${v.campusName}.`} />
+        <div className="card" data-feature-off="fees">
+          <div className="card-body" style={{ padding: "44px 24px", textAlign: "center" }}>
+            <span className="h-ic t-navy" style={{ margin: "0 auto 14px" }}>
+              <Icon name="lock" size={18} />
+            </span>
+            <h3 style={{ marginBottom: 6 }}>Fees And Challans Is Turned Off</h3>
+            <p className="sm muted" style={{ maxWidth: 460, margin: "0 auto" }}>
+              This module is disabled for your school. Ask the Super Admin to switch it on under Feature Toggles for this campus.
+            </p>
+          </div>
+        </div>
+      </>
+    );
   const m = v.curMonth;
   const pays = v.payments.filter((p) => p.date.startsWith(m)), todayP = v.payments.filter((p) => p.date === today);
   const mc = v.challans.filter((c) => c.month === m), billed = mc.reduce((a, c) => a + cTotal(c), 0), got = mc.reduce((a, c) => a + Math.min(c.paid, cTotal(c)), 0);

@@ -67,3 +67,21 @@ Activity log and reminder dates persist; month lists follow today.
 
 ## School announcements in the bell (2026-12-16)
 In Supabase mode the bell lists Executive announcements for this role first (`GET /api/notices` via `lib/services/useSchoolNotices.ts`, merged in the role's shell config). Added during Executive QA; verify in this role's own QA turn.
+
+## Money rules and database-mode behaviour (QA run 1 fixes, 2026-12-17)
+
+- **Payments** are recorded only through the database function `sg_record_fee_payment` (`POST /api/accountant/payments`). It locks the voucher, refuses overpayment, inserts the receipt with `recorded_by` and `reference`, and updates paid / fine / status in one transaction. Signed-in users cannot insert `fee_payments` or change `fee_challans.paid_pkr` directly. Migration `202612180001_accountant_money_guards.sql`.
+- **Late fine**: if the payment date is after the due date and the voucher has no fine yet, `discount_rules.late_fine_pkr` is added when the payment is collected. The Record Payment drawer shows it and offers a waive checkbox. Future payment dates are refused.
+- **Voucher generation** skips classes without a fee structure (400 if none is left). Row Generate bills that student only; class Generate bills that section only. A monthly activity charge cannot be removed if a voucher was already paid more than the total without it; Remove asks for confirmation.
+- **Payroll**: staff without a saved salary structure are skipped (shown as "Not set"). The Generate drawer total comes from the server (`dry_run`). Only an Approved payslip can be paid; a Paid payslip is immutable. An accountant cannot set their own salary or edit, approve or pay their own payslip (API and database triggers).
+- **Voucher bank account** is `campuses.bank_name / bank_account_title / bank_account_no`, edited by the Principal in Edit Campus Information. With no account saved the voucher says to pay at the school office. Parent vouchers read the same values through `/api/parent/children`.
+- **Receipts** show the name of the user who recorded the payment and the stored reference.
+- **Reminders**: Remind All covers the rows currently shown (age, class, search). `/api/notify` accepts from an accountant only the guardian contact on file for a student of their campus.
+- **Saves are awaited**: success toasts and activity-log entries appear only after the server accepts; a refused save shows the server message. Submit buttons ignore a second click while the first is running (`useSubmit` in `acUi.tsx`).
+- **Fees module off**: accountant APIs answer 403 and the Overview shows "Fees And Challans Is Turned Off".
+- Lists load past 1,000 rows (`fetchAllRows` in `lib/supabase/apiGuard.ts`). Students who left the school keep their name on old vouchers (`formerStudents`).
+- Unknown `/accountant/<path>` redirects to the Overview. Week and term on the Overview come from the school's academic session.
+- Mock mode keeps the locked design: Remove has no confirmation, no "Add another charge", register tab shows the total count, settings subtitle unchanged.
+- The accountant's own salary and payslip approval/payment belong to the Principal: Staff Directory > accountant row > Salary (`executive/AccountantPayDrawer.tsx`, `/api/executive/accountant-pay`, migration `202612180003`).
+- Database mode shows "Loading Fee Records" on Overview and fee pages until the first sync finishes (`AccountantFeatureGuard`, store `loadState`).
+- RLS rule for new policies on large tables: wrap per-user helpers as `(select public.sg_role())` etc. and do not call `sg_can_access_campus(school_id, campus_id)` in a policy, or every row costs about 1 ms (migration `202612180002`).

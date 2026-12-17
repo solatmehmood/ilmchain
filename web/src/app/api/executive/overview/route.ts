@@ -1,4 +1,4 @@
-import { apiError, apiOk, requireApiAuth } from "@/lib/supabase/apiGuard";
+import { apiError, apiOk, fetchAllRows, requireApiAuth } from "@/lib/supabase/apiGuard";
 import { MOCK_SCHOOLS, MOCK_STUDENTS } from "@/lib/services/mockData";
 import { getAppToday } from "@/lib/config/demoDate";
 
@@ -47,25 +47,18 @@ export async function GET() {
         .select("id, slug, name, city, head_name")
         .eq("school_id", schoolId)
         .order("created_at", { ascending: true }),
-      guard.supabase
-        .from("students")
-        .select("id, campus_id")
-        .eq("school_id", schoolId)
-        .eq("is_active", true),
-      guard.supabase
-        .from("profiles")
-        .select("id, campus_id, role")
-        .eq("school_id", schoolId)
-        .eq("is_active", true)
-        .in("role", ["group", "admin", "accountant", "teacher"]),
-      guard.supabase
-        .from("issues")
-        .select("id, status, campus_id")
-        .eq("school_id", schoolId),
-      guard.supabase
-        .from("fee_challans")
-        .select("campus_id, tuition_pkr, activity_pkr, computer_pkr, discount_amount_pkr, fine_pkr, paid_pkr, status")
-        .eq("school_id", schoolId),
+      fetchAllRows((from, to) =>
+        guard.supabase.from("students").select("id, campus_id").eq("school_id", schoolId).eq("is_active", true).order("id").range(from, to)
+      ),
+      fetchAllRows((from, to) =>
+        guard.supabase.from("profiles").select("id, campus_id, role").eq("school_id", schoolId).eq("is_active", true).in("role", ["group", "admin", "accountant", "teacher"]).order("id").range(from, to)
+      ),
+      fetchAllRows((from, to) =>
+        guard.supabase.from("issues").select("id, status, campus_id").eq("school_id", schoolId).order("id").range(from, to)
+      ),
+      fetchAllRows((from, to) =>
+        guard.supabase.from("fee_challans").select("campus_id, tuition_pkr, activity_pkr, computer_pkr, extra_charges, discount_amount_pkr, fine_pkr, paid_pkr, status").eq("school_id", schoolId).order("id").range(from, to)
+      ),
     ]);
 
   const subError =
@@ -91,7 +84,8 @@ export async function GET() {
         Number(c.tuition_pkr ?? 0) +
           Number(c.activity_pkr ?? 0) +
           Number(c.computer_pkr ?? 0) +
-          Number(c.fine_pkr ?? 0) -
+          Number(c.fine_pkr ?? 0) +
+          ((c.extra_charges ?? []) as Array<{ amount?: number }>).reduce((a, e) => a + Number(e.amount ?? 0), 0) -
           Number(c.discount_amount_pkr ?? 0)
       ),
     0
@@ -120,19 +114,25 @@ export async function GET() {
     d.setUTCMonth(d.getUTCMonth() - back);
     return d.toISOString().slice(0, 7);
   });
-  const { data: history, error: histErr } = await db
-    .from("fee_challans")
-    .select("campus_id, billing_month, tuition_pkr, activity_pkr, computer_pkr, extra_charges, discount_amount_pkr, fine_pkr, paid_pkr")
-    .eq("school_id", schoolId)
-    .in("billing_month", months)
-    .limit(20000);
+  const { data: history, error: histErr } = await fetchAllRows((from, to) =>
+    db
+      .from("fee_challans")
+      .select("campus_id, billing_month, tuition_pkr, activity_pkr, computer_pkr, extra_charges, discount_amount_pkr, fine_pkr, paid_pkr")
+      .eq("school_id", schoolId)
+      .in("billing_month", months)
+      .order("id")
+      .range(from, to)
+  );
   if (histErr) return apiError(histErr.message, 500);
-  const { data: money, error: moneyErr } = await db
-    .from("fee_challans")
-    .select("campus_id, billing_month, due_date, tuition_pkr, activity_pkr, computer_pkr, extra_charges, discount_amount_pkr, fine_pkr, paid_pkr")
-    .eq("school_id", schoolId)
-    .or(`billing_month.eq.${today.slice(0, 7)},due_date.lt.${today}`)
-    .limit(10000);
+  const { data: money, error: moneyErr } = await fetchAllRows((from, to) =>
+    db
+      .from("fee_challans")
+      .select("campus_id, billing_month, due_date, tuition_pkr, activity_pkr, computer_pkr, extra_charges, discount_amount_pkr, fine_pkr, paid_pkr")
+      .eq("school_id", schoolId)
+      .or(`billing_month.eq.${today.slice(0, 7)},due_date.lt.${today}`)
+      .order("id")
+      .range(from, to)
+  );
   if (moneyErr) return apiError(moneyErr.message, 500);
   type MoneyRow = Omit<NonNullable<typeof money>[number], "due_date" | "billing_month">;
   const due = (c: MoneyRow) =>

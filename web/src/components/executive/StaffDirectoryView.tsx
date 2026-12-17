@@ -9,6 +9,8 @@
 import React, { useState } from "react";
 import { useExecutive, useGpCampuses, type StaffRoleLabel } from "@/lib/services/executiveStore";
 import { Icon } from "@/components/design/Icon";
+import { AccountantPayDrawer } from "@/components/executive/AccountantPayDrawer";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { EmptyState, Tween } from "@/components/design/kit";
 import { downloadCSV } from "@/lib/utils/format";
 import { designToast } from "@/lib/design/toasts";
@@ -27,6 +29,7 @@ export function StaffDirectoryView() {
   const [form, setForm] = useState<{ cid: string; id?: string; role?: StaffRoleLabel } | null>(null);
   const [delId, setDelId] = useState<string | null>(null);
   const [repCid, setRepCid] = useState<string | null>(null);
+  const [payFor, setPayFor] = useState<{ id: string; name: string } | null>(null);
 
   const people = (cid: string) => staff.filter((s) => s.campus_id === cid);
   const adminOf = (cid: string) => people(cid).find((s) => s.role === "School Admin");
@@ -114,6 +117,14 @@ export function StaffDirectoryView() {
                             </button>{" "}
                           </>
                         ) : null}
+                        {isSupabaseConfigured() && s.role === "Accountant" ? (
+                          <>
+                            <button type="button" className="btn btn-sm" onClick={() => setPayFor({ id: s.id, name: s.name })}>
+                              <Icon name="wallet" size={13} />
+                              Salary
+                            </button>{" "}
+                          </>
+                        ) : null}
                         <button type="button" className="btn btn-sm btn-ghost gs-del" data-write="" aria-label={`Delete ${s.name}`} onClick={() => delCheck(s) && setDelId(s.id)}>
                           <Icon name="trash" size={13} />
                           Delete
@@ -198,6 +209,7 @@ export function StaffDirectoryView() {
       </div>
       <StaffFormDrawer open={form !== null} onClose={() => setForm(null)} cid={form?.cid ?? ""} id={form?.id} presetRole={form?.role} />
       <StaffDeleteModal open={delId !== null} onClose={() => setDelId(null)} staffId={delId} />
+      {isSupabaseConfigured() ? <AccountantPayDrawer staff={payFor} onClose={() => setPayFor(null)} /> : null}
       <ReplaceAdminModal open={repCid !== null} onClose={() => setRepCid(null)} cid={repCid} />
     </>
   );

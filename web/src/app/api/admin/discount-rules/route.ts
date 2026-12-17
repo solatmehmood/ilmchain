@@ -113,9 +113,17 @@ export async function PATCH(request: Request) {
     }
   }
 
+  // The Reference default is what the voucher form applies, so the cap may not sit below it.
+  if (patch.reference_default_pct !== undefined && body.reference_max_pct === undefined) {
+    let q = guard.supabase.from("discount_rules").select("reference_max_pct").eq("school_id", schoolId);
+    q = q.eq("campus_id", campusId);
+    const { data: cur } = await q.maybeSingle();
+    if (Number(patch.reference_default_pct) > Number(cur?.reference_max_pct ?? 25)) patch.reference_max_pct = patch.reference_default_pct;
+  }
+
   if (body.late_fine_pkr !== undefined) {
     const fine = Number(body.late_fine_pkr);
-    if (!Number.isFinite(fine) || fine < 0) {
+    if (!Number.isFinite(fine) || fine < 0 || fine > 100_000_000) {
       return apiError("late_fine_pkr must be a non-negative number.", 400);
     }
     patch.late_fine_pkr = Math.round(fine);

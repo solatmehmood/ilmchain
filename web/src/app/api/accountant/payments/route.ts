@@ -2,11 +2,13 @@ import { appDate } from "@/lib/config/demoDate";
 import {
   apiError,
   apiOk,
+  fetchAllRows,
+  isUuid,
   isValidIsoDate,
+  MAX_FEE_PKR,
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 const MOCK_PAYMENTS = [
   {
@@ -31,6 +33,7 @@ const ALLOWED_METHODS = new Set([
 export async function GET(request: Request) {
   const guard = await requireApiAuth({
     allowedRoles: ["accountant", "admin", "group"],
+    feature: "fees",
     allowMockRead: true,
   });
   if (!guard.ok) return guard.response;
@@ -50,25 +53,23 @@ export async function GET(request: Request) {
   const schoolId = guard.profile.school_id;
   if (!schoolId) return apiError("No school scope assigned.", 400);
 
-  let query = guard.supabase
-    .from("fee_payments")
-    .select("*, students(full_name, class_name), fee_challans(challan_no, billing_month)")
-    .eq("school_id", schoolId)
-    .order("paid_date", { ascending: false });
+  const isGroup = guard.profile.role === "group";
+  const scopeCampus = isGroup ? campusFilter : guard.profile.campus_id;
+  if (!isGroup && !scopeCampus) return apiError("Campus scope missing.", 403);
+  if ([challanId, studentId, campusFilter].some((x) => x && !isUuid(x))) return apiError("Invalid id.", 400);
 
-  if (guard.profile.role === "group") {
-    if (campusFilter) query = query.eq("campus_id", campusFilter);
-  } else {
-    if (!guard.profile.campus_id) return apiError("Campus scope missing.", 403);
-    query = query.eq("campus_id", guard.profile.campus_id);
-  }
-
-  if (challanId) query = query.eq("challan_id", challanId);
-  if (studentId) query = query.eq("student_id", studentId);
-
-  const { data, error } = await query;
+  const { data, error } = await fetchAllRows((from, to) => {
+    let query = guard.supabase
+      .from("fee_payments")
+      .select("*, students(full_name, class_name), fee_challans(challan_no, billing_month), recorder:profiles!recorded_by(full_name)")
+      .eq("school_id", schoolId);
+    if (scopeCampus) query = query.eq("campus_id", scopeCampus);
+    if (challanId) query = query.eq("challan_id", challanId);
+    if (studentId) query = query.eq("student_id", studentId);
+    return query.order("paid_date", { ascending: false }).order("id").range(from, to);
+  });
   if (error) return apiError(error.message, 500);
-  return apiOk({ mode: "supabase", payments: data ?? [] });
+  return apiOk({ mode: "supabase", payments: data });
 }
 
 interface RecordPaymentPayload {
@@ -77,12 +78,15 @@ interface RecordPaymentPayload {
   method?: string;
   paid_date?: string;
   paid_on?: string;
-  receipt_no?: string; // client-chosen so the receipt already on screen keeps its number
+  receipt_no?: string;
+  reference?: string | null;
+  apply_late_fine?: boolean; // default true: a payment dated after the due date includes the campus late fine
 }
 
 export async function POST(request: Request) {
   const guard = await requireApiAuth({
     allowedRoles: ["accountant", "admin"],
+    feature: "fees",
     allowMockRead: false,
     requireWritable: true,
   });
@@ -94,6 +98,7 @@ export async function POST(request: Request) {
 
   const body = await parseJsonBody<RecordPaymentPayload>(request);
   if (!body?.challan_id) return apiError("challan_id is required.", 400);
+  if (!isUuid(body.challan_id)) return apiError("Fee challan not found in your campus.", 404);
 
   const amountPKR = Number(body.amount_pkr ?? 0);
   const method = body.method?.trim() ?? "Cash";
@@ -101,7 +106,7 @@ export async function POST(request: Request) {
     (body.paid_date ?? body.paid_on ?? "").trim() ||
     appDate();
 
-  if (!Number.isFinite(amountPKR) || amountPKR <= 0) {
+  if (!Number.isFinite(amountPKR) || Math.round(amountPKR) <= 0 || amountPKR > MAX_FEE_PKR) {
     return apiError("amount_pkr must be a positive number.", 400);
   }
   const roundedAmount = Math.round(amountPKR);
@@ -116,111 +121,29 @@ export async function POST(request: Request) {
     return apiError("paid_date must be YYYY-MM-DD.", 400);
   }
 
-  // Fetch challan strictly scoped to caller's school & campus
-  const { data: challan, error: chErr } = await guard.supabase
-    .from("fee_challans")
-    .select("*")
-    .eq("id", body.challan_id)
-    .eq("school_id", schoolId)
-    .eq("campus_id", campusId)
-    .single();
-
-  if (chErr || !challan) {
-    return apiError("Fee challan not found in your campus.", 404);
-  }
-
-  const extrasSum = Array.isArray(challan.extra_charges)
-    ? (challan.extra_charges as Array<{ amount?: number }>).reduce(
-        (s, e) => s + Number(e.amount ?? 0),
-        0
-      )
-    : 0;
-
-  const netPayable = Math.max(
-    0,
-    Number(challan.tuition_pkr) +
-      Number(challan.activity_pkr) +
-      Number(challan.computer_pkr) +
-      extrasSum +
-      Number(challan.fine_pkr) -
-      Number(challan.discount_amount_pkr)
-  );
-  const currentPaid = Number(challan.paid_pkr ?? 0);
-  const remaining = Math.max(0, netPayable - currentPaid);
-
-  if (remaining <= 0) {
-    return apiError("This fee challan is already fully paid.", 400);
-  }
-  if (roundedAmount > remaining) {
-    return apiError(
-      `Payment amount (PKR ${roundedAmount}) exceeds remaining balance (PKR ${remaining}).`,
-      400
-    );
-  }
+  if (paidDate > appDate()) return apiError("Payment date cannot be in the future.", 400);
 
   const clientNo = body.receipt_no?.trim() ?? "";
   if (clientNo && !/^RC-\d{4,10}$/.test(clientNo)) return apiError("Invalid receipt_no.", 400);
   const receiptNo = clientNo || `RCP-${paidDate.replace(/-/g, "")}-${Math.floor(1000 + Math.random() * 9000)}`;
-  const { data: payment, error: payErr } = await guard.supabase
-    .from("fee_payments")
-    .insert({
-      receipt_no: receiptNo,
-      school_id: schoolId,
-      campus_id: campusId,
-      session_id: challan.session_id,
-      challan_id: challan.id,
-      student_id: challan.student_id,
-      paid_date: paidDate,
-      amount_pkr: roundedAmount,
-      method,
-      recorded_by: guard.profile.id,
-    })
-    .select()
-    .single();
 
-  if (payErr || !payment) {
-    return apiError(payErr?.message ?? "Failed to record payment.", 500);
+  // Balance check, receipt insert and paid_pkr update happen in one locked transaction.
+  const { data, error } = await guard.supabase.rpc("sg_record_fee_payment", {
+    p_challan: body.challan_id,
+    p_amount: roundedAmount,
+    p_method: method,
+    p_date: paidDate,
+    p_receipt: receiptNo,
+    p_reference: typeof body.reference === "string" ? body.reference.trim().slice(0, 120) : null,
+    p_apply_late_fine: body.apply_late_fine !== false,
+  });
+  if (error) {
+    if (error.code === "P0002") return apiError(error.message, 404);
+    if (error.code === "42501") return apiError(error.message, 403);
+    if (error.code === "22023") return apiError(error.message, 400);
+    if (error.code === "23505") return apiError("That receipt number already exists. Please try again.", 409);
+    return apiError("Could not record the payment. Please try again.", 500);
   }
-
-  const nextPaid = currentPaid + roundedAmount;
-  const nextStatus = nextPaid >= netPayable ? "Paid" : "Partial";
-
-  // Optimistic concurrency check on paid_pkr prevents concurrent overpayment races
-  const { data: updatedChallan, error: upErr } = await guard.supabase
-    .from("fee_challans")
-    .update({
-      paid_pkr: nextPaid,
-      status: nextStatus,
-    })
-    .eq("id", challan.id)
-    .eq("school_id", schoolId)
-    .eq("campus_id", campusId)
-    .eq("paid_pkr", currentPaid)
-    .select()
-    .maybeSingle();
-
-  if (upErr || !updatedChallan) {
-    // Roll back orphaned payment via admin client (fee_payments RLS intentionally disallows client DELETE)
-    const adminClient = createSupabaseAdminClient();
-    await adminClient.from("fee_payments").delete().eq("id", payment.id);
-    if (!upErr && !updatedChallan) {
-      return apiError(
-        "Concurrent payment detected on this challan. Please refresh and retry.",
-        409
-      );
-    }
-    return apiError(
-      `Payment rollback: failed to update challan (${upErr?.message ?? "conflict"}).`,
-      500
-    );
-  }
-
-  return apiOk(
-    {
-      payment,
-      challan: updatedChallan,
-      remainingBalancePKR: Math.max(0, netPayable - nextPaid),
-    },
-    201
-  );
+  const out = data as { payment: unknown; challan: unknown; remaining: number };
+  return apiOk({ payment: out.payment, challan: out.challan, remainingBalancePKR: out.remaining }, 201);
 }

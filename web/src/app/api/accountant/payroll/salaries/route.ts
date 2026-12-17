@@ -1,6 +1,8 @@
 import {
   apiError,
   apiOk,
+  isUuid,
+  MAX_FEE_PKR,
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
@@ -18,6 +20,7 @@ interface UpsertSalaryPayload {
 export async function PATCH(request: Request) {
   const guard = await requireApiAuth({
     allowedRoles: ["accountant", "admin"],
+    feature: "fees",
     allowMockRead: false,
     requireWritable: true,
   });
@@ -29,6 +32,10 @@ export async function PATCH(request: Request) {
 
   const body = await parseJsonBody<UpsertSalaryPayload>(request);
   if (!body?.staff_id) return apiError("staff_id is required.", 400);
+  if (!isUuid(body.staff_id)) return apiError("Staff member not found in your campus.", 404);
+  if (guard.profile.role === "accountant" && body.staff_id === guard.profile.id) {
+    return apiError("You cannot change your own salary.", 403);
+  }
 
   const base = Math.round(Number(body.base_salary_pkr ?? 0));
   const allowances = Math.round(Number(body.allowances_pkr ?? 0));
@@ -37,8 +44,8 @@ export async function PATCH(request: Request) {
   const bankName = (body.bank_name ?? "").trim().slice(0, 100);
   const bankAccount = (body.bank_account ?? "").trim().slice(0, 80);
 
-  if ([base, allowances, defaultDed].some((n) => !Number.isFinite(n) || n < 0)) {
-    return apiError("Salary, allowances, and default deduction must be non-negative.", 400);
+  if ([base, allowances, defaultDed].some((n) => !Number.isFinite(n) || n < 0 || n > MAX_FEE_PKR)) {
+    return apiError("Salary, allowances, and default deduction must be between 0 and 100,000,000.", 400);
   }
   if (!Number.isFinite(workingDays) || workingDays < 1 || workingDays > 31) {
     return apiError("working_days_per_month must be between 1 and 31.", 400);

@@ -58,13 +58,15 @@ export function ParentOverlayHost() {
 }
 
 /** Receipt / voucher document context: the accountant's printable docs fed from the parent view model. */
-function docCtx(v: V): FeeDocCtx {
+function docCtx(v: V, campusId?: string): FeeDocCtx {
+  const fees = campusId ? v.store.data.campusFees?.[campusId] : undefined;
   return {
     school: v.school,
     campusName: v.campusName,
     // design p.by — the accounts office user who issued the receipt (app payments carry no author)
     person: MOCK_PROFILES.accountant.name,
-    policy: { lateFine: 500 },
+    policy: { lateFine: fees ? fees.lateFine : 500 },
+    bank: fees?.bank ?? null,
     stu: v.stu,
     challan: v.challan,
     paymentsFor: v.paymentsFor,
@@ -95,7 +97,7 @@ function VoucherModal({ id, open, onClose }: OP & { id: string }) {
       }
     >
       <div id="voucher-doc">
-        <VoucherDoc v={docCtx(v)} c={c} />
+        <VoucherDoc v={docCtx(v, s.campus_id)} c={c} />
       </div>
     </DesignModal>
   );

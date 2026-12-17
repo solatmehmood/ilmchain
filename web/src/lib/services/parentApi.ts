@@ -63,6 +63,7 @@ export async function apiFetchParent(): Promise<ParentData> {
       discount: str(c.concession_type) === "None" ? "None" : `${str(c.concession_type)} ${num(c.concession_value)}${str(c.concession_unit) === "pkr" ? " PKR" : "%"}`,
     };
     out.children.push(child);
+    (out.campusFees ??= {})[child.campus_id] = { bank: (res.bank as { name: string; title: string; accountNo: string } | null) ?? null, lateFine: num(res.lateFinePKR) };
 
     out.attendance[id] = rows(res.attendance).map((a) => ({
       date: str(a.att_date),
@@ -126,6 +127,8 @@ export async function apiFetchParent(): Promise<ParentData> {
         date: str(p.paid_date),
         amount: num(p.amount_pkr),
         method: str(p.method) as FeePayment["method"],
+        by: str(p.recorded_by_name) || undefined,
+        reference: p.reference ? str(p.reference) : undefined,
       }))
     );
   });

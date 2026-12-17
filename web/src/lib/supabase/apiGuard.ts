@@ -92,6 +92,30 @@ export function isValidSlug(slug: unknown): boolean {
   return /^[a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9])?$/.test(slug.trim());
 }
 
+export function isValidMonth(value: unknown): boolean {
+  return typeof value === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
+}
+
+export function isUuid(value: unknown): boolean {
+  return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
+/**
+ * Read every row of a PostgREST query. One response is capped at the project's `max_rows`, so keep
+ * asking until a page comes back empty. The query must have a unique final order (e.g. `.order("id")`).
+ */
+export async function fetchAllRows<T>(
+  page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>
+): Promise<{ data: T[]; error: { message: string } | null }> {
+  const out: T[] = [];
+  for (;;) {
+    const { data, error } = await page(out.length, out.length + 999);
+    if (error) return { data: out, error };
+    if (!data?.length) return { data: out, error: null };
+    out.push(...data);
+  }
+}
+
 export function isValidIsoDate(value: unknown): boolean {
   if (typeof value !== "string") return false;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -139,18 +163,22 @@ export async function requireApiAuth(options: {
   allowMockRead: true;
   requireWritable?: boolean;
   allowPendingPasswordChange?: boolean;
+  feature?: string;
 }): Promise<ApiGuardResult>;
 export async function requireApiAuth(options: {
   allowedRoles: Role[];
   allowMockRead?: false;
   requireWritable?: boolean;
   allowPendingPasswordChange?: boolean;
+  feature?: string;
 }): Promise<ApiGuardLiveResult>;
 export async function requireApiAuth(options: {
   allowedRoles: Role[];
   allowMockRead?: boolean;
   requireWritable?: boolean;
   allowPendingPasswordChange?: boolean;
+  /** School module switch (schools.features key) that must not be off. */
+  feature?: string;
 }): Promise<ApiGuardResult> {
   const {
     allowedRoles,
@@ -218,7 +246,7 @@ export async function requireApiAuth(options: {
     }
     const { data: school, error: schoolErr } = await supabase
       .from("schools")
-      .select("status, lockout_mode, trial_ends_at, deleted_at")
+      .select("status, lockout_mode, trial_ends_at, deleted_at, features")
       .eq("id", profile.school_id)
       .single();
 
@@ -243,6 +271,10 @@ export async function requireApiAuth(options: {
           403
         ),
       };
+    }
+
+    if (options.feature && (school.features as Record<string, unknown> | null)?.[options.feature] === false) {
+      return { ok: false, response: apiError("This module is turned off for your school.", 403) };
     }
 
     // Blur-mode locked schools block all mutations

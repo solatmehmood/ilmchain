@@ -5,19 +5,23 @@
  * Challan Register tab (ui.chTab 'challans') and Fee Structure And Rules tab (ui.chTab 'structure').
  */
 
-import React from "react";
+import React, { useState } from "react";
+import { ConfirmPopup } from "@/components/design/ConfirmPopup";
 import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
 import { Badge, Tween } from "@/components/design/kit";
 import { daysBetween, fdate, monthLabel } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { AcHead, AdExportBtn, AdStat, DateWrap, Segx, StatClick, chList, fshort, money, pf, runExport, sgCSV, sgPDF } from "@/components/accountant/acKit";
-import { cBal, cTotal, FEE_K, feeSt, gradeNum, issuedOf, isOverdue, useAcUi, useAcView } from "@/components/accountant/acUi";
+import { cBal, cTotal, FEE_K, feeSt, gradeNum, issuedOf, isOverdue, useAcUi, useAcView, useSubmit } from "@/components/accountant/acUi";
 import type { FeeChallan } from "@/lib/types/domain";
 
 export function FeesChallansView() {
   const v = useAcView();
   const { ui, setUi, open, guard, log } = useAcUi();
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [removeBusy, runRemove] = useSubmit();
   const tab = ui.chTab;
   const pol = v.policy;
   const exportBtn = <AdExportBtn onClick={() => runExport("challans", v, ui, log)} />;
@@ -38,7 +42,7 @@ export function FeesChallansView() {
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
         <button type="button" className={`btn btn-sm ${tab === "challans" ? "btn-primary" : ""}`} onClick={() => setUi({ chTab: "challans" })}>
           <Icon name="file" size={14} />
-          Challan Register ({v.challans.length})
+          Challan Register ({isSupabaseConfigured() ? chList(v, ui).length : v.challans.length})
         </button>
         <button type="button" className={`btn btn-sm ${tab === "structure" ? "btn-primary" : ""}`} onClick={() => setUi({ chTab: "structure" })}>
           <Icon name="sliders" size={14} />
@@ -55,8 +59,10 @@ export function FeesChallansView() {
     const removeAct = (id: string) => {
       const item = acts.find((a) => a.id === id);
       if (!item) return;
-      v.removeMonthlyActivity(id);
-      designToast(`Removed ${item.label} from ${monthLabel(item.month)} challans.`, "ok");
+      void runRemove(async () => {
+        await v.removeMonthlyActivity(id);
+        designToast(`Removed ${item.label} from ${monthLabel(item.month)} challans.`, "ok");
+      });
     };
     return (
       <>
@@ -199,7 +205,7 @@ export function FeesChallansView() {
                       </td>
                       <td className="num strong">{money(a.amount)}</td>
                       <td>
-                        <button type="button" className="btn btn-sm" onClick={() => guard() && removeAct(a.id)}>
+                        <button type="button" className="btn btn-sm" disabled={removeBusy} onClick={() => guard() && (isSupabaseConfigured() ? setConfirmId(a.id) : removeAct(a.id))}>
                           Remove
                         </button>
                       </td>
@@ -216,6 +222,23 @@ export function FeesChallansView() {
             </div>
           )}
         </div>
+        {(() => {
+          const item = acts.find((a) => a.id === confirmId);
+          return item ? (
+            <ConfirmPopup
+              open
+              onClose={() => setConfirmId(null)}
+              onConfirm={() => {
+                setConfirmId(null);
+                removeAct(item.id);
+              }}
+              title="Remove activity charge"
+              heading={`Remove ${item.label} (${money(item.amount)})?`}
+              description={`It will be taken off every unpaid ${monthLabel(item.month)} voucher it was added to. Paid vouchers keep it.`}
+              confirmLabel="Yes, Remove"
+            />
+          ) : null;
+        })()}
       </>
     );
   }

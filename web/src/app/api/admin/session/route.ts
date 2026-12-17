@@ -5,7 +5,7 @@ import { apiError, apiOk, asTrimmedString, isValidIsoDate, parseJsonBody, requir
 const COLS = "id, name, term, start_date, end_date";
 
 export async function GET() {
-  const guard = await requireApiAuth({ allowedRoles: ["admin"] });
+  const guard = await requireApiAuth({ allowedRoles: ["admin", "accountant"] });
   if (!guard.ok) return guard.response;
   const schoolId = guard.profile.school_id;
   if (!schoolId) return apiError("No school scope assigned.", 400);

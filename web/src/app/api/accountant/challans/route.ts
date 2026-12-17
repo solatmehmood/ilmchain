@@ -1,7 +1,11 @@
 import {
   apiError,
   apiOk,
+  fetchAllRows,
+  isUuid,
   isValidIsoDate,
+  isValidMonth,
+  MAX_FEE_PKR,
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
@@ -35,6 +39,7 @@ interface InstallmentInput {
 export async function GET(request: Request) {
   const guard = await requireApiAuth({
     allowedRoles: ["accountant", "admin", "group"],
+    feature: "fees",
     allowMockRead: true,
   });
   if (!guard.ok) return guard.response;
@@ -58,37 +63,43 @@ export async function GET(request: Request) {
   const schoolId = guard.profile.school_id;
   if (!schoolId) return apiError("No school scope assigned.", 400);
 
-  let query = guard.supabase
-    .from("fee_challans")
-    .select(
-      "*, students(id, admission_no, full_name, class_name, guardian_name, guardian_phone)"
-    )
-    .eq("school_id", schoolId)
-    .order("created_at", { ascending: false });
+  const isGroup = guard.profile.role === "group";
+  const scopeCampus = isGroup ? campusFilter : guard.profile.campus_id;
+  if (!isGroup && !scopeCampus) return apiError("Campus scope missing.", 403);
+  if ([studentId, campusFilter].some((x) => x && !isUuid(x))) return apiError("Invalid id.", 400);
 
-  if (guard.profile.role === "group") {
-    if (campusFilter) query = query.eq("campus_id", campusFilter);
-  } else {
-    if (!guard.profile.campus_id) return apiError("Campus scope missing.", 403);
-    query = query.eq("campus_id", guard.profile.campus_id);
-  }
-
-  if (monthFilter) query = query.eq("billing_month", monthFilter);
-  if (statusFilter && ALLOWED_STATUSES.has(statusFilter)) {
-    query = query.eq("status", statusFilter);
-  }
-  if (studentId) query = query.eq("student_id", studentId);
-
-  const { data, error } = await query;
+  const { data, error } = await fetchAllRows((from, to) => {
+    let query = guard.supabase
+      .from("fee_challans")
+      .select(
+        "*, students(id, admission_no, full_name, class_name, roll_no, guardian_name, guardian_phone, is_active)"
+      )
+      .eq("school_id", schoolId);
+    if (scopeCampus) query = query.eq("campus_id", scopeCampus);
+    if (monthFilter) query = query.eq("billing_month", monthFilter);
+    if (statusFilter && ALLOWED_STATUSES.has(statusFilter)) query = query.eq("status", statusFilter);
+    if (studentId) query = query.eq("student_id", studentId);
+    return query.order("created_at", { ascending: false }).order("id").range(from, to);
+  });
   if (error) return apiError(error.message, 500);
-  return apiOk({ mode: "supabase", challans: data ?? [] });
+  let bank = null;
+  if (scopeCampus) {
+    const { data: campus } = await guard.supabase
+      .from("campuses")
+      .select("bank_name, bank_account_title, bank_account_no")
+      .eq("id", scopeCampus)
+      .maybeSingle();
+    if (campus) bank = { name: campus.bank_name, title: campus.bank_account_title, accountNo: campus.bank_account_no };
+  }
+  return apiOk({ mode: "supabase", challans: data, bank });
 }
 
 interface BulkGeneratePayload {
   billing_month?: string; // "YYYY-MM"
   month?: string;
   due_date?: string; // "YYYY-MM-DD"
-  class_name?: string; // optional filter
+  class_name?: string; // optional filter: one section
+  admission_nos?: string[]; // optional filter: these students only
   grades?: string[]; // optional filter, e.g. ["Class One"]
   apply_discounts?: boolean; // default true
   extra_label?: string;
@@ -98,6 +109,7 @@ interface BulkGeneratePayload {
 export async function POST(request: Request) {
   const guard = await requireApiAuth({
     allowedRoles: ["accountant", "admin"],
+    feature: "fees",
     allowMockRead: false,
     requireWritable: true,
   });
@@ -116,7 +128,7 @@ export async function POST(request: Request) {
   const classNameFilter =
     rawClassFilter.toLowerCase() === "all" ? "" : rawClassFilter;
 
-  if (!/^\d{4}-\d{2}$/.test(billingMonth)) {
+  if (!isValidMonth(billingMonth)) {
     return apiError("billing_month must be in YYYY-MM format.", 400);
   }
   if (!isValidIsoDate(dueDate)) {
@@ -124,10 +136,11 @@ export async function POST(request: Request) {
   }
 
   const grades = Array.isArray(body.grades) ? new Set(body.grades.map(String)) : null;
+  const admissionNos = Array.isArray(body.admission_nos) ? new Set(body.admission_nos.map(String)) : null;
   const applyDiscounts = body.apply_discounts !== false;
   const extraLabel = body.extra_label?.trim().slice(0, 100) ?? "";
   const extraAmount = Math.round(Number(body.extra_amount_pkr ?? 0));
-  if (!Number.isFinite(extraAmount) || extraAmount < 0) return apiError("extra_amount_pkr must be non-negative.", 400);
+  if (!Number.isFinite(extraAmount) || extraAmount < 0 || extraAmount > MAX_FEE_PKR) return apiError("extra_amount_pkr must be between 0 and 100,000,000.", 400);
 
   const { data: session, error: sessErr } = await guard.supabase
     .from("academic_sessions")
@@ -139,21 +152,21 @@ export async function POST(request: Request) {
 
   if (sessErr || !session) return apiError("Active academic session not found.", 400);
 
-  let stuQuery = guard.supabase
-    .from("students")
-    .select(
-      "id, class_id, class_name, concession_type, concession_value, concession_unit, concession_note"
-    )
-    .eq("school_id", schoolId)
-    .eq("campus_id", campusId)
-    .eq("is_active", true);
-
-  if (classNameFilter) {
-    stuQuery = stuQuery.eq("class_name", classNameFilter);
-  }
+  const stuQuery = () => {
+    let q = guard.supabase
+      .from("students")
+      .select(
+        "id, admission_no, class_id, class_name, concession_type, concession_value, concession_unit, concession_note"
+      )
+      .eq("school_id", schoolId)
+      .eq("campus_id", campusId)
+      .eq("is_active", true);
+    if (classNameFilter) q = q.eq("class_name", classNameFilter);
+    return q.order("id");
+  };
 
   const [stuRes, clsRes, feeRes, actRes, existingRes] = await Promise.all([
-    stuQuery,
+    fetchAllRows((from, to) => stuQuery().range(from, to)),
     guard.supabase
       .from("classes_sections")
       .select("id, grade")
@@ -171,12 +184,16 @@ export async function POST(request: Request) {
       .eq("school_id", schoolId)
       .eq("campus_id", campusId)
       .eq("billing_month", billingMonth),
-    guard.supabase
-      .from("fee_challans")
-      .select("student_id")
-      .eq("school_id", schoolId)
-      .eq("campus_id", campusId)
-      .eq("billing_month", billingMonth),
+    fetchAllRows((from, to) =>
+      guard.supabase
+        .from("fee_challans")
+        .select("student_id")
+        .eq("school_id", schoolId)
+        .eq("campus_id", campusId)
+        .eq("billing_month", billingMonth)
+        .order("id")
+        .range(from, to)
+    ),
   ]);
 
   const queryErr =
@@ -189,9 +206,11 @@ export async function POST(request: Request) {
   const activities = actRes.data ?? [];
 
   const toInsert = [];
+  const gradesWithoutFees = new Set<string>();
   let seq = 1;
   for (const stu of stuRes.data ?? []) {
     if (existingSet.has(stu.id)) continue;
+    if (admissionNos && !admissionNos.has(stu.admission_no)) continue;
 
     const grade =
       (stu.class_id ? gradeByClassId.get(stu.class_id) : undefined) ||
@@ -199,9 +218,14 @@ export async function POST(request: Request) {
       stu.class_name;
     if (grades && !grades.has(grade)) continue;
     const fs = feeByGrade.get(grade);
-    const tuitionPKR = Number(fs?.tuition_pkr ?? 14000);
-    const activityPKR = Number(fs?.activity_pkr ?? 1000);
-    const computerPKR = Number(fs?.computer_pkr ?? 500);
+    const tuitionPKR = Number(fs?.tuition_pkr ?? 0);
+    const activityPKR = Number(fs?.activity_pkr ?? 0);
+    const computerPKR = Number(fs?.computer_pkr ?? 0);
+    // Never bill an invented amount: a grade needs its fee structure first.
+    if (tuitionPKR + activityPKR + computerPKR <= 0) {
+      gradesWithoutFees.add(grade);
+      continue;
+    }
 
     const extraCharges = activities
       .filter(
@@ -247,8 +271,10 @@ export async function POST(request: Request) {
     });
   }
 
+  const skippedGrades = [...gradesWithoutFees];
   if (toInsert.length === 0) {
-    return apiOk({ generatedCount: 0, challans: [] });
+    if (skippedGrades.length) return apiError(`Set the fee structure for ${skippedGrades.join(", ")} first (Fees And Challans, Fee Structure And Rules).`, 400);
+    return apiOk({ generatedCount: 0, challans: [], skippedGrades });
   }
 
   const { data: created, error: insErr } = await guard.supabase
@@ -256,8 +282,11 @@ export async function POST(request: Request) {
     .insert(toInsert)
     .select();
 
-  if (insErr) return apiError(insErr.message, 500);
-  return apiOk({ generatedCount: (created ?? []).length, challans: created ?? [] }, 201);
+  if (insErr) {
+    if (insErr.code === "23505") return apiError("These vouchers were just generated in another request. Refresh to see them.", 409);
+    return apiError(insErr.message, 500);
+  }
+  return apiOk({ generatedCount: (created ?? []).length, challans: created ?? [], skippedGrades }, 201);
 }
 
 interface CustomizeChallanPayload {
@@ -275,6 +304,7 @@ interface CustomizeChallanPayload {
 export async function PATCH(request: Request) {
   const guard = await requireApiAuth({
     allowedRoles: ["accountant", "admin"],
+    feature: "fees",
     allowMockRead: false,
     requireWritable: true,
   });
@@ -286,6 +316,7 @@ export async function PATCH(request: Request) {
 
   const body = await parseJsonBody<CustomizeChallanPayload>(request);
   if (!body?.id) return apiError("Challan id is required.", 400);
+  if (!isUuid(body.id)) return apiError("Fee challan not found in your campus.", 404);
 
   const { data: existing, error: fetchErr } = await guard.supabase
     .from("fee_challans")
@@ -320,7 +351,7 @@ export async function PATCH(request: Request) {
       ? Number(rawDiscountInput)
       : Number(existing.discount_amount_pkr);
 
-  if (!Number.isFinite(nextDiscountAmountPKR) || nextDiscountAmountPKR < 0) {
+  if (!Number.isFinite(nextDiscountAmountPKR) || nextDiscountAmountPKR < 0 || nextDiscountAmountPKR > MAX_FEE_PKR) {
     return apiError("discount_amount_pkr must be non-negative.", 400);
   }
 
@@ -368,7 +399,7 @@ export async function PATCH(request: Request) {
   const rawFineInput = body.fine_pkr !== undefined ? body.fine_pkr : body.fine;
   const nextFinePKR =
     rawFineInput !== undefined ? Number(rawFineInput) : Number(existing.fine_pkr);
-  if (!Number.isFinite(nextFinePKR) || nextFinePKR < 0) {
+  if (!Number.isFinite(nextFinePKR) || nextFinePKR < 0 || nextFinePKR > MAX_FEE_PKR) {
     return apiError("fine_pkr must be non-negative.", 400);
   }
 
@@ -386,7 +417,8 @@ export async function PATCH(request: Request) {
     if (
       !item?.label?.trim() ||
       !Number.isFinite(Number(item.amount)) ||
-      Number(item.amount) < 0
+      Number(item.amount) < 0 ||
+      Number(item.amount) > MAX_FEE_PKR
     ) {
       return apiError(
         "Each extra charge must have a label and non-negative amount.",

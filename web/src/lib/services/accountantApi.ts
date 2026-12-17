@@ -1,4 +1,5 @@
 import type {
+  CampusBank,
   DiscountRuleConfig,
   ExtraChargeItem,
   FeeChallan,
@@ -45,6 +46,11 @@ export interface AccountantSnapshot {
   rules: DiscountRuleConfig | null;
   lateFinePKR: number;
   students: Student[];
+  /** Students who left the school but still appear on vouchers. */
+  formerStudents: Student[];
+  bank: CampusBank | null;
+  /** The school's academic session, or null when it has none. */
+  session: { name: string; term: string; startDate: string; endDate: string } | null;
   classFees: ClassFeeRule[];
   /** grade -> one class row id; the fee structure is stored per grade. */
   classIds: Record<string, string>;
@@ -67,13 +73,6 @@ const ROLE_LABEL: Record<string, PayrollStaffRole> = {
   accountant: "Accountant",
 };
 
-const DEFAULT_BASE: Record<PayrollStaffRole, number> = {
-  "School Admin": 95000,
-  Accountant: 65000,
-  Teacher: 52000,
-  Support: 32000,
-};
-
 const GRADE_ORDER = ["Playgroup", "Nursery", "Prep", "KG", "Class One", "Class Two", "Class Three", "Class Four", "Class Five", "Class Six", "Class Seven", "Class Eight", "Class Nine", "Class Ten"];
 const rank = (g: string) => { const k = GRADE_ORDER.indexOf(g); return k < 0 ? GRADE_ORDER.length : k; };
 
@@ -81,20 +80,27 @@ export async function apiFetchAccountant(payrollMonth?: string): Promise<Account
   const payrollUrl = payrollMonth
     ? `/api/accountant/payroll?month=${encodeURIComponent(payrollMonth)}`
     : "/api/accountant/payroll";
-  const [r, s, c, a, ch, p, pr] = await Promise.all([
+  // With the Fees module switched off the fee APIs answer 403; the portal then shows no fee data.
+  const off = (empty: Row) => (err: unknown) => {
+    if (err instanceof Error && /turned off for your school/.test(err.message)) return empty;
+    throw err;
+  };
+  const [r, s, c, a, ch, p, pr, se] = await Promise.all([
     call("GET", "/api/admin/discount-rules"),
     call("GET", "/api/admin/students"),
     call("GET", "/api/admin/classes"),
-    call("GET", "/api/accountant/activities"),
-    call("GET", "/api/accountant/challans"),
-    call("GET", "/api/accountant/payments"),
+    call("GET", "/api/accountant/activities").catch(off({ activities: [] })),
+    call("GET", "/api/accountant/challans").catch(off({ challans: [] })),
+    call("GET", "/api/accountant/payments").catch(off({ payments: [] })),
     call("GET", payrollUrl).catch(() => ({
       staff: [],
       salaries: [],
       slips: [],
       attendanceByStaff: {},
     }) as Row),
+    call("GET", "/api/admin/session").catch(() => ({ session: null }) as Row),
   ]);
+  const ses = se.session as Row | null;
 
   const rr = r.rules as Row | null;
   const rules: DiscountRuleConfig | null = rr
@@ -156,7 +162,32 @@ export async function apiFetchAccountant(payrollMonth?: string): Promise<Account
     };
   });
 
+  const students = mapStudentRows(s.students as Row[]).map((x) => ({ ...x, attendancePct: x.attendancePct ?? 100 }));
+  const known = new Set(students.map((x) => x.id));
+  const formerStudents: Student[] = [];
+  for (const x of ch.challans as Row[]) {
+    const st = x.students as Row | null;
+    const id = str(st?.admission_no);
+    if (!st || !id || known.has(id)) continue;
+    known.add(id);
+    formerStudents.push({
+      id,
+      school_id: fromDbId(str(x.school_id)) as string,
+      campus_id: fromDbId(str(x.campus_id)) as string,
+      session_id: "ses-2026-27",
+      roll: num(st.roll_no),
+      name: str(st.full_name),
+      className: str(st.class_name),
+      guardianName: str(st.guardian_name),
+      guardianPhone: str(st.guardian_phone),
+      attendancePct: 100,
+      discount: "None",
+    });
+  }
+
   const payments: FeePayment[] = (p.payments as Row[]).map((x) => ({
+    by: str((x.recorder as Row | null)?.full_name) || undefined,
+    reference: x.reference ? str(x.reference) : undefined,
     id: str(x.receipt_no),
     school_id: fromDbId(str(x.school_id)) as string,
     campus_id: fromDbId(str(x.campus_id)) as string,
@@ -181,17 +212,19 @@ export async function apiFetchAccountant(payrollMonth?: string): Promise<Account
   }));
 
   const salMap = new Map<string, Row>(((pr.salaries as Row[]) ?? []).map((x) => [str(x.staff_id), x]));
-  const staffSalaries: StaffSalaryConfig[] = staff.map((st) => {
+  // Only saved salary structures: staff without one show as "Not set".
+  const staffSalaries: StaffSalaryConfig[] = staff.flatMap((st) => {
     const row = salMap.get(st.id);
-    return {
+    if (!row) return [];
+    return [{
       staff_id: st.id,
-      baseSalary: row ? num(row.base_salary_pkr) : DEFAULT_BASE[st.role],
-      allowances: row ? num(row.allowances_pkr) : 5000,
-      defaultDeduction: row ? num(row.default_deduction_pkr) : 0,
-      workingDaysPerMonth: row ? num(row.working_days_per_month) || 26 : 26,
-      bankName: row ? str(row.bank_name) : "",
-      bankAccount: row ? str(row.bank_account) : "",
-    };
+      baseSalary: num(row.base_salary_pkr),
+      allowances: num(row.allowances_pkr),
+      defaultDeduction: num(row.default_deduction_pkr),
+      workingDaysPerMonth: num(row.working_days_per_month) || 26,
+      bankName: str(row.bank_name),
+      bankAccount: str(row.bank_account),
+    }];
   });
 
   const payrollDbIds: Record<string, string> = {};
@@ -226,7 +259,10 @@ export async function apiFetchAccountant(payrollMonth?: string): Promise<Account
   return {
     rules,
     lateFinePKR: rr ? num(rr.late_fine_pkr) : 500,
-    students: mapStudentRows(s.students as Row[]).map((x) => ({ ...x, attendancePct: x.attendancePct ?? 100 })),
+    students,
+    formerStudents,
+    bank: (ch.bank as CampusBank | null) ?? null,
+    session: ses ? { name: str(ses.name), term: str(ses.term), startDate: str(ses.start_date), endDate: str(ses.end_date) } : null,
     classFees,
     classIds,
     activities,
@@ -245,16 +281,18 @@ export async function apiSaveFeeStructure(classId: string, fee: Omit<ClassFeeRul
   await call("PATCH", "/api/admin/classes", { class_id: classId, tuition_pkr: fee.tuition, activity_pkr: fee.activity, computer_pkr: fee.computer });
 }
 
-export async function apiAddActivity(x: Omit<MonthlyActivityRule, "id">): Promise<void> {
-  await call("POST", "/api/accountant/activities", { billing_month: x.month, target_class: x.className, label: x.label, amount_pkr: x.amount });
+export async function apiAddActivity(x: Omit<MonthlyActivityRule, "id">): Promise<number> {
+  const r = await call("POST", "/api/accountant/activities", { billing_month: x.month, target_class: x.className, label: x.label, amount_pkr: x.amount });
+  return num(r.updatedChallansCount);
 }
 
 export async function apiRemoveActivity(id: string): Promise<void> {
   await call("DELETE", `/api/accountant/activities?id=${encodeURIComponent(id)}`);
 }
 
-export async function apiGenerateChallans(x: { month: string; dueDate: string; grades: string[]; applyDiscounts: boolean; extraLabel?: string; extraAmount?: number }): Promise<void> {
-  await call("POST", "/api/accountant/challans", { billing_month: x.month, due_date: x.dueDate, grades: x.grades, apply_discounts: x.applyDiscounts, extra_label: x.extraLabel ?? "", extra_amount_pkr: x.extraAmount ?? 0 });
+export async function apiGenerateChallans(x: { month: string; dueDate: string; grades: string[]; applyDiscounts: boolean; extraLabel?: string; extraAmount?: number; className?: string; admissionNos?: string[] }): Promise<{ count: number; skippedGrades: string[] }> {
+  const r = await call("POST", "/api/accountant/challans", { billing_month: x.month, due_date: x.dueDate, grades: x.grades, class_name: x.className, admission_nos: x.admissionNos, apply_discounts: x.applyDiscounts, extra_label: x.extraLabel ?? "", extra_amount_pkr: x.extraAmount ?? 0 });
+  return { count: num(r.generatedCount), skippedGrades: (r.skippedGrades ?? []) as string[] };
 }
 
 export async function apiCustomizeChallan(dbId: string, c: FeeChallan): Promise<void> {
@@ -268,8 +306,8 @@ export async function apiCustomizeChallan(dbId: string, c: FeeChallan): Promise<
   });
 }
 
-export async function apiRecordPayment(dbId: string, p: FeePayment): Promise<void> {
-  await call("POST", "/api/accountant/payments", { challan_id: dbId, amount_pkr: p.amount, method: p.method, paid_date: p.date, receipt_no: p.id });
+export async function apiRecordPayment(dbId: string, p: FeePayment, applyLateFine: boolean): Promise<void> {
+  await call("POST", "/api/accountant/payments", { challan_id: dbId, amount_pkr: p.amount, method: p.method, paid_date: p.date, receipt_no: p.id, reference: p.reference ?? null, apply_late_fine: applyLateFine });
 }
 
 export async function apiSaveStaffSalary(cfg: StaffSalaryConfig): Promise<void> {
@@ -284,20 +322,27 @@ export async function apiSaveStaffSalary(cfg: StaffSalaryConfig): Promise<void> 
   });
 }
 
-export async function apiGeneratePayroll(x: { month: string; role?: string; useAttendanceDeductions: boolean }): Promise<void> {
-  const roleApi =
-    x.role === "Teacher"
-      ? "teacher"
-      : x.role === "School Admin"
-      ? "admin"
-      : x.role === "Accountant"
-      ? "accountant"
-      : "all";
-  await call("POST", "/api/accountant/payroll", {
+export interface PayrollPreview {
+  eligible: number;
+  newCount: number;
+  totalNet: number;
+  withoutSalary: string[];
+}
+
+const ROLE_API: Record<string, string> = { all: "all", Teacher: "teacher", "School Admin": "admin", Accountant: "accountant", Support: "support" };
+
+export async function apiPreviewPayroll(x: { month: string; role: string; useAttendanceDeductions: boolean }): Promise<PayrollPreview> {
+  const r = await call("POST", "/api/accountant/payroll", { payroll_month: x.month, role: ROLE_API[x.role] ?? "all", use_attendance_deductions: x.useAttendanceDeductions, dry_run: true });
+  return { eligible: num(r.eligible), newCount: num(r.newCount), totalNet: num(r.totalNet), withoutSalary: (r.withoutSalary ?? []) as string[] };
+}
+
+export async function apiGeneratePayroll(x: { month: string; role: string; useAttendanceDeductions: boolean }): Promise<number> {
+  const r = await call("POST", "/api/accountant/payroll", {
     payroll_month: x.month,
-    role: roleApi,
+    role: ROLE_API[x.role] ?? "all",
     use_attendance_deductions: x.useAttendanceDeductions,
   });
+  return num(r.generatedCount);
 }
 
 export async function apiUpdatePayslip(dbId: string, s: PayrollSlip): Promise<void> {
@@ -319,12 +364,13 @@ export async function apiUpdatePayslip(dbId: string, s: PayrollSlip): Promise<vo
 export async function apiPayPayslips(
   dbIds: string[],
   input: { method: PayrollPaymentMethod; paidDate: string; ref?: string }
-): Promise<void> {
-  await call("PATCH", "/api/accountant/payroll", {
+): Promise<number> {
+  const r = await call("PATCH", "/api/accountant/payroll", {
     action: "pay",
     ids: dbIds,
     payment_method: input.method,
     paid_date: input.paidDate,
     payment_ref: input.ref ?? null,
   });
+  return num(r.paidCount);
 }

@@ -166,7 +166,7 @@ export function runExport(k: "acfeed" | "acclass" | "challans" | "payments" | "d
       ["Receipt", "Date", "Student", "Class", "Voucher", "Month", "Method", "Amount", "Reference", "Received by"],
       ...collList(v, ui).map((p) => {
         const s = v.stu(p.student_id), c = v.challan(p.challan_id);
-        return [p.id, p.date, s?.name ?? "", s?.className ?? "", p.challan_id, c?.month ?? "", p.method, p.amount, "", v.person];
+        return [p.id, p.date, s?.name ?? "", s?.className ?? "", p.challan_id, c?.month ?? "", p.method, p.amount, p.reference ?? "", p.by ?? v.person];
       }),
     ]);
   if (k === "defaulters")

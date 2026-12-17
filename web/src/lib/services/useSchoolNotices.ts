@@ -5,14 +5,16 @@ import type { ShellBellItem } from "@/components/design/ShellFrame";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { fdate } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 interface Row { id: string; title: string; summary: string; event_date: string }
 
 /** Announcements published by the principal or campus admin, as bell items. Live mode only; the demo keeps its own list. */
 export function useSchoolNotices(readNotifs: Record<string, boolean>): ShellBellItem[] {
   const [rows, setRows] = useState<Row[]>([]);
+  const forced = useAuth().session?.mustChangePassword === true;
   useEffect(() => {
-    if (!isSupabaseConfigured()) return;
+    if (!isSupabaseConfigured() || forced) return;
     let on = true;
     fetch("/api/notices", { credentials: "same-origin" })
       .then((r) => (r.ok ? r.json() : null))
@@ -23,7 +25,7 @@ export function useSchoolNotices(readNotifs: Record<string, boolean>): ShellBell
     return () => {
       on = false;
     };
-  }, []);
+  }, [forced]);
   return rows.map((n) => ({
     id: `notice-${n.id}`,
     read: !!readNotifs[`notice-${n.id}`],

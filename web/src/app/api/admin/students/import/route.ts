@@ -100,9 +100,9 @@ export async function POST(request: Request) {
   const feeMap = new Map<string, { tuition: number; activity: number; computer: number }>();
   for (const f of (feeRows ?? []).filter((r) => r.session_id === session.id)) {
     feeMap.set(String(f.grade).toLowerCase(), {
-      tuition: Number(f.tuition_pkr ?? 14000),
-      activity: Number(f.activity_pkr ?? 1000),
-      computer: Number(f.computer_pkr ?? 500),
+      tuition: Number(f.tuition_pkr ?? 0),
+      activity: Number(f.activity_pkr ?? 0),
+      computer: Number(f.computer_pkr ?? 0),
     });
   }
 
@@ -171,7 +171,11 @@ export async function POST(request: Request) {
         return;
       }
       if (concessionUnit === "pkr") {
-        const baseTuition = feeMap.get(resolvedGrade.toLowerCase())?.tuition ?? 14000;
+        const baseTuition = feeMap.get(resolvedGrade.toLowerCase())?.tuition;
+        if (baseTuition === undefined) {
+          failed.push({ rowNum, name: fullName, error: `Set the fee structure for ${resolvedGrade} before giving a fixed PKR discount.` });
+          return;
+        }
         const maxPKR = Math.round((baseTuition * maxPct) / 100);
         if (concessionValue > maxPKR) {
           failed.push({ rowNum, name: fullName, error: `${concessionType} discount exceeds campus cap (PKR ${maxPKR}).` });
@@ -234,12 +238,18 @@ export async function POST(request: Request) {
   // Optional current-month fee challan generation
   let challansCreated = 0;
   let challanError: string | null = null;
+  const skippedGrades = new Set<string>();
   if (body.gen_challan && inserted.length > 0) {
     const month = appDate().slice(0, 7);
     const metaByAdm = new Map(toInsert.map((x) => [x.admissionNo, x]));
-    const challanRows = inserted.map((stu) => {
+    const challanRows = inserted.flatMap((stu) => {
       const m = metaByAdm.get(stu.admission_no);
-      const fee = feeMap.get((m?.grade ?? "").toLowerCase()) ?? { tuition: 14000, activity: 1000, computer: 500 };
+      const fee = feeMap.get((m?.grade ?? "").toLowerCase());
+      // No fee structure: never invent a price.
+      if (!fee) {
+        skippedGrades.add(m?.grade ?? "");
+        return [];
+      }
       const base = fee.tuition + fee.activity + fee.computer;
       const cType = m?.concessionType ?? "None";
       const cVal = m?.concessionValue ?? 0;
@@ -250,13 +260,13 @@ export async function POST(request: Request) {
           : cUnit === "pct"
             ? Math.min(base, Math.round((base * cVal) / 100))
             : Math.min(base, Math.round(cVal));
-      return {
+      return [{
         school_id: schoolId,
         campus_id: campusId,
         session_id: session.id,
         student_id: stu.id,
         billing_month: month,
-        due_date: `${month}-10`,
+        due_date: `${month}-10` < appDate() ? appDate() : `${month}-10`,
         challan_no: `CH-${month.replace("-", "")}-${stu.admission_no}`,
         tuition_pkr: fee.tuition,
         activity_pkr: fee.activity,
@@ -267,17 +277,20 @@ export async function POST(request: Request) {
         fine_pkr: 0,
         paid_pkr: 0,
         status: "Unpaid",
-      };
+      }];
     });
-    const { error: chErr } = await guard.supabase.from("fee_challans").insert(challanRows);
-    if (chErr) challanError = chErr.message;
-    else challansCreated = challanRows.length;
+    if (challanRows.length) {
+      const { error: chErr } = await guard.supabase.from("fee_challans").insert(challanRows);
+      if (chErr) challanError = chErr.message;
+      else challansCreated = challanRows.length;
+    }
   }
 
   return apiOk(
     {
       imported: inserted.length,
       challansCreated,
+      ...(skippedGrades.size ? { skippedGrades: [...skippedGrades] } : {}),
       ...(challanError ? { challanError } : {}),
       failed,
     },

@@ -126,3 +126,13 @@ Causes: one agent walking pages serially (~98 min/pass), dev server under load, 
 - Open every state of a drawer (Scheduled and Ended). The invented per-student attendance only appeared on an Ended class.
 - Short-lived messages (login error, ~3s) must be sampled from the moment of submit.
 - Metrics: 3 blockers, 17 majors (incl. M1b), 15 minors, 3 owner questions; layout-audit 98 screens / 6 findings.
+
+## 2026-12-17, Accountant run 1
+
+Report: `docs/progress/qa-accountant-run1.md` (FAIL: 7 blockers, 16 majors, 14 minors). Checks that found real bugs and belong in every money-handling run:
+- Make the server refuse a write that the UI thinks is fine (do the same action first from a second session), then read the toast. Happy paths never show that an optimistic store issues receipts for unsaved payments.
+- Seed more rows than PostgREST `max_rows` (1,000) in an isolated school and compare every total with `sum()` in the database.
+- For every bulk or filtered action, count the server writes against the number on the button (row Generate billed a grade; Remind All ignored the filter).
+- Open an edit form and press Save with no changes, then diff the row in the database (found a deleted extra charge).
+- Use fixture values that differ from every hardcoded default, and give the fixture a school name that is not the demo one (found the demo bank account and invented fees/salaries).
+- Try the same money column through Supabase REST with the role's own token. API guards said nothing about RLS allowing `paid_pkr` updates.

@@ -246,6 +246,8 @@ export interface ParentData {
   challans: FeeChallan[];
   payments: FeePayment[];
   messages: ParentMessage[];
+  /** Database mode: what each campus prints on its vouchers. */
+  campusFees?: Record<string, { bank: import("@/lib/types/domain").CampusBank | null; lateFine: number }>;
 }
 
 const MOCK_DATA: ParentData = {

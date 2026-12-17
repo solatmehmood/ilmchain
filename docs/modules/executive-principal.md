@@ -150,3 +150,6 @@ Month labels and filters follow `getAppToday()` (`lib/config/months.ts`). Campus
 
 ## 2026-12-17: School Name field (owner decision)
 Account Settings > School Logo card has a School Name field with its own Save button (Supabase mode, role `group` only; `ExecutiveAccountView.tsx`, `PATCH /api/admin/branding`). School Admins cannot rename the school.
+
+## Accountant salary and payslips (2026-12-17, database mode only)
+Staff Directory shows a **Salary** button on accountant rows. It opens `AccountantPayDrawer`: set that accountant's salary, Approve a Draft payslip, Mark Paid an Approved one (confirmation first). API `/api/executive/accountant-pay`, database functions from migration `202612180003`. Not rendered in mock mode.

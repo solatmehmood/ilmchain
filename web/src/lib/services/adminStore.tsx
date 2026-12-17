@@ -307,7 +307,7 @@ interface AdminContextValue {
   deleteStaffMember: (staffId: string, currentUserEmail?: string) => Promise<{ ok: boolean; error?: string }>;
   updateStaffRole: (staffId: string, nextRole: CampusStaffMember["role"], currentUserEmail: string) => Promise<{ ok: boolean; error?: string }>;
   toggleStaffStatus: (staffId: string, currentUserEmail: string) => Promise<{ ok: boolean; error?: string }>;
-  addStudent: (student: Omit<AdminStudent, "id" | "school_id" | "campus_id" | "session_id" | "roll" | "attendancePct">) => Promise<{ ok: boolean; roll?: number }>;
+  addStudent: (student: Omit<AdminStudent, "id" | "school_id" | "campus_id" | "session_id" | "roll" | "attendancePct">) => Promise<{ ok: boolean; roll?: number; challanSkipped?: string }>;
   importStudents: (rows: Array<{ rowNum: number; data: BulkStudentRowInput }>, genChallan?: boolean) => Promise<BulkImportResult>;
   addTest: (test: Omit<CampusTest, "id" | "school_id" | "campus_id" | "status">) => Promise<boolean>;
   deleteTest: (id: string) => Promise<boolean>;
@@ -751,14 +751,14 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         AdminStudent,
         "id" | "school_id" | "campus_id" | "session_id" | "roll" | "attendancePct"
       >
-    ): Promise<{ ok: boolean; roll?: number }> => {
+    ): Promise<{ ok: boolean; roll?: number; challanSkipped?: string }> => {
       if (backend) {
         const cls = classesRef.current.find((c) => `${c.grade}-${c.section}` === input.className);
-        let roll: number | undefined;
+        let res: { roll?: number; challanSkipped?: string } = {};
         const ok = await writeThrough(async () => {
-          roll = await apiAdmitStudent(input, cls?.id, defaultPctRef.current(input.concessionType ?? "None"));
+          res = await apiAdmitStudent(input, cls?.id, defaultPctRef.current(input.concessionType ?? "None"));
         }, true);
-        return { ok, roll };
+        return { ok, ...res };
       }
       setStudents((prev) => {
         const roll = prev.filter((s) => s.className === input.className).length + 1;

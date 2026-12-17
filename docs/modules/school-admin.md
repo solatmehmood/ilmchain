@@ -128,3 +128,6 @@ Expense types are displayed as "Running costs" (bills, stationery, repairs) and 
 - Bell read state: localStorage `ilm:admin-bell-read:<userId>`, ids keyed by complaint id and date.
 - Narrow laptops (901-1320px): admin-scoped table and week-grid fit rules in `styles/design-fixes.css`.
 - Regression: `scripts/qa-knowledge/ad-fixes.cjs` (steps `m*`), `scripts/qa-knowledge/ad-visual.cjs`.
+
+## Admission and import vouchers without a fee structure (2026-12-17, database mode)
+No price is invented. Admission saves the student and shows a warning toast; import reports the classes that got no voucher (`skippedGrades`); a fixed PKR discount for such a class is refused. Voucher due date is the 10th, or today if later.

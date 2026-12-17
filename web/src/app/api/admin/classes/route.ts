@@ -349,8 +349,8 @@ export async function PATCH(request: Request) {
   for (const key of ["tuition_pkr", "activity_pkr", "computer_pkr"] as const) {
     if (body[key] !== undefined) {
       const val = Number(body[key]);
-      if (!Number.isFinite(val) || val < 0) {
-        return apiError(`${key} must be a non-negative number.`, 400);
+      if (!Number.isFinite(val) || val < 0 || val > 100_000_000) {
+        return apiError(`${key} must be between 0 and 100,000,000.`, 400);
       }
       feePatch[key] = Math.round(val);
       hasFeeUpdate = true;

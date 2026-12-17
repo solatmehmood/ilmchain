@@ -129,7 +129,7 @@ export async function POST(request: Request) {
   const channel = body.channel;
   const eventType = body.event_type;
   const recipient = typeof body.recipient === "string" ? body.recipient.trim() : "";
-  const payload =
+  let payload: Record<string, unknown> =
     body.payload && typeof body.payload === "object" ? body.payload : {};
 
   if (!channel || !ALLOWED_CHANNELS.has(channel)) {
@@ -158,6 +158,31 @@ export async function POST(request: Request) {
       "A valid recipient WhatsApp phone number (10–15 digits) is required.",
       400
     );
+  }
+
+  // An accountant may only message a guardian on file in their campus, about that guardian's own student.
+  if (guard.profile.role === "accountant") {
+    const { school_id: sid, campus_id: cid } = guard.profile;
+    if (!sid || !cid) return apiError("Campus scope missing.", 403);
+    const phone = channel === "whatsapp" ? normalizeWhatsAppPhone(recipient) : null;
+    let q = guard.supabase
+      .from("students")
+      .select("full_name, guardian_email, guardian_phone")
+      .eq("school_id", sid)
+      .eq("campus_id", cid)
+      .eq("full_name", typeof payload.studentName === "string" ? payload.studentName : "");
+    if (channel === "email") q = q.ilike("guardian_email", recipient.replace(/[\\%_]/g, "\\$&"));
+    const { data: matches, error: matchErr } = await q;
+    if (matchErr) return apiError(matchErr.message, 500);
+    const match = (matches ?? []).find((m) => channel === "email" || normalizeWhatsAppPhone(String(m.guardian_phone ?? "")) === phone);
+    if (!match) return apiError("Reminders can only be sent to the guardian on file for a student in your campus.", 403);
+    const clean = (k: string) => (typeof payload[k] === "string" || typeof payload[k] === "number" ? String(payload[k]).replace(/[^\p{L}\p{N} .,:/()#-]/gu, "").slice(0, 60) : undefined);
+    payload = {
+      studentName: match.full_name,
+      ...Object.fromEntries(
+        ["billingMonth", "amountPKR", "dueDate", "challanNo", "receiptNo", "remainingPKR"].flatMap((k) => (clean(k) === undefined ? [] : [[k, clean(k)]]))
+      ),
+    };
   }
 
   // Resolve school name & per-school WhatsApp Cloud API config via admin client

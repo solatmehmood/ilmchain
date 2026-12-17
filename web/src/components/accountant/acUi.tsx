@@ -8,12 +8,13 @@
  */
 
 import { usePersistedState } from "@/lib/services/usePersistedState";
-import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useAccountant, challanBalance, challanTotal } from "@/lib/services/accountantStore";
 import { DEFAULT_SESSION } from "@/lib/services/mockData";
 import { getAppToday } from "@/lib/services/authService";
 import { designToast } from "@/lib/design/toasts";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import type { FeeChallan, FeePayment, Student } from "@/lib/types/domain";
 
 /** Overlays opened from anywhere (pages, toasts, quick search). */
@@ -95,12 +96,14 @@ const Ctx = createContext<AcUiValue | null>(null);
 export const nowTime = () => new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
 
 const NO_LOG: AcLogItem[] = [];
+const NO_READS: Record<string, boolean> = {};
 
 export function AccountantUiProvider({ children }: { children: React.ReactNode }) {
-  const userId = useAuth().session?.user.id;
+  const authSession = useAuth().session;
+  const userId = authSession?.mustChangePassword ? undefined : authSession?.user.id;
   const [overlay, setOverlay] = useState<AcOverlay>(null);
   const [ui, setUiState] = useState<AcUiState>(UI0);
-  const [readNotifs, setRead] = useState<Record<string, boolean>>({});
+  const [readNotifs, setRead] = usePersistedState<Record<string, boolean>>("readNotifs", NO_READS, userId);
   const [tkPaused, setTkPaused] = useState(false);
   const [log, setLog] = usePersistedState<AcLogItem[]>("acLog", NO_LOG, userId);
   const { activeSchool, session } = useAuth();
@@ -128,7 +131,7 @@ export function AccountantUiProvider({ children }: { children: React.ReactNode }
   );
   const close = useCallback(() => setOverlay(null), []);
   const setUi = useCallback((patch: Partial<AcUiState>) => setUiState((u) => ({ ...u, ...patch })), []);
-  const markNotifsRead = useCallback((ids: string[]) => setRead((r) => ({ ...r, ...Object.fromEntries(ids.map((i) => [i, true])) })), []);
+  const markNotifsRead = useCallback((ids: string[]) => setRead((r) => ({ ...r, ...Object.fromEntries(ids.map((i) => [i, true])) })), [setRead]);
   const person = session?.user.name ?? "";
   const acLog = useCallback(
     (kind: AcLogItem["kind"], t: string, d = "") => setLog((l) => [{ date: getAppToday(), time: nowTime(), kind, t, d, by: person }, ...l].slice(0, 200)),
@@ -145,6 +148,35 @@ export function useAcUi() {
   const c = useContext(Ctx);
   if (!c) throw new Error("useAcUi must be used inside <AccountantUiProvider>");
   return c;
+}
+
+/**
+ * One in-flight submit per form. Success messages belong inside `fn`, after its await;
+ * a rejected write shows the server's message and nothing else.
+ */
+export function useSubmit(onError?: (msg: string) => void) {
+  const running = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const run = useCallback(
+    async (fn: () => Promise<void>) => {
+      if (running.current) return;
+      running.current = true;
+      setBusy(true);
+      onError?.("");
+      try {
+        await fn();
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : "Could not save. Please try again.";
+        onError?.(msg);
+        designToast(msg, "error");
+      } finally {
+        running.current = false;
+        setBusy(false);
+      }
+    },
+    [onError]
+  );
+  return [busy, run] as const;
 }
 
 /* ---------- design challan maths (applied to app challans) ---------- */
@@ -185,7 +217,8 @@ export function useAcView() {
     const students: Student[] = st.students;
     const classLabels = [...new Set(students.map((s) => s.className))].sort((a, b) => gradeNum(a) - gradeNum(b) || a.localeCompare(b));
     const studentsIn = (cls: string) => students.filter((s) => s.className === cls).sort((a, b) => a.roll - b.roll || a.name.localeCompare(b.name));
-    const stu = (id: string) => students.find((s) => s.id === id);
+    // Vouchers and receipts of students who left still need their name and class.
+    const stu = (id: string) => students.find((s) => s.id === id) ?? st.formerStudents.find((s) => s.id === id);
     const challan = (id: string) => st.challans.find((c) => c.id === id);
     const payslip = (id: string) => st.payrollSlips.find((p) => p.id === id);
     const pays = st.payments.slice().sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
@@ -208,7 +241,7 @@ export function useAcView() {
       slug: activeSchool?.slug ?? "",
       person: session?.user.name ?? "",
       email: session?.user.email ?? "",
-      sess: DEFAULT_SESSION,
+      sess: st.academicSession ?? DEFAULT_SESSION,
       feat,
       today: getAppToday(),
       curMonth: getAppToday().slice(0, 7),
@@ -222,6 +255,8 @@ export function useAcView() {
       clsFee,
       policy,
       sortStudents,
+      /** Database mode: an accountant cannot set, approve or pay their own salary. */
+      isSelf: (staffId: string) => isSupabaseConfigured() && staffId === session?.user.id,
     };
   }, [session, activeSchool, st]);
 }

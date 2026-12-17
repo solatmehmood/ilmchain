@@ -144,6 +144,18 @@ export async function apiPatchCampus(
   await call("PATCH", "/api/executive/campuses", { campusId: toDbId(campusId), ...patch });
 }
 
+export async function apiFetchCampusBank(campusId: string): Promise<{ name: string; title: string; accountNo: string }> {
+  const res = await fetch("/api/executive/campuses", { credentials: "same-origin" });
+  const j = (await res.json().catch(() => null)) as { ok?: boolean; error?: string; campuses?: Array<Record<string, unknown>> } | null;
+  if (!res.ok || !j?.ok) throw new Error(j?.error ?? "Could not load the bank account.");
+  const c = (j.campuses ?? []).find((x) => x.id === toDbId(campusId));
+  return { name: String(c?.bank_name ?? ""), title: String(c?.bank_account_title ?? ""), accountNo: String(c?.bank_account_no ?? "") };
+}
+
+export async function apiSaveCampusBank(campusId: string, b: { name: string; title: string; accountNo: string }): Promise<void> {
+  await call("PATCH", "/api/executive/campuses", { campusId: toDbId(campusId), bank_name: b.name, bank_account_title: b.title, bank_account_no: b.accountNo });
+}
+
 export interface DbExpenseRow {
   id: string;
   campus_id: string;

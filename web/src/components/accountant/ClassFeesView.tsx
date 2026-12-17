@@ -14,13 +14,14 @@ import { fdate, monthLabel } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
 import { reminderSummary, sendFeeReminder } from "@/lib/services/feeReminder";
 import { AcHead, AdExportBtn, AdStat, DateWrap, Person, Segx, StatClick, fshort, money, pf, runExport, sgCSV, sgPDF, acClassRows } from "@/components/accountant/acKit";
-import { cBal, cTotal, FEE_K, feeSt, pad2, useAcUi, useAcView } from "@/components/accountant/acUi";
+import { cBal, cTotal, FEE_K, feeSt, pad2, useAcUi, useAcView, useSubmit } from "@/components/accountant/acUi";
 import { dlCSV } from "@/components/admin/adKit";
 
 export function ClassFeesView() {
   const router = useRouter();
   const v = useAcView();
   const { ui, setUi, open, guard, log, acLog } = useAcUi();
+  const [genBusy, runGen] = useSubmit();
   const cls = v.classLabels;
   const acCls = cls.includes(ui.acCls) ? ui.acCls : cls[0] ?? "";
   const month = ui.acMonth || v.curMonth;
@@ -185,8 +186,8 @@ export function ClassFeesView() {
     const s = v.stu(sid);
     if (!s) return;
     const c = f.ch[f.kids.findIndex((k) => k.id === sid)];
-    v.markReminded(s.id);
     const status = await sendReminderEmail(s, c);
+    if (status === "sent" || status === "queued") v.markReminded(s.id);
     acLog("remind", `Reminder ${status === "sent" ? "emailed" : status === "queued" ? "queued" : status === "none" ? "not sent (no email)" : "failed"} · ${s.guardianName}`, `${s.name} · ${s.className} · ${monthLabel(month)}`);
     const sum = reminderSummary([status]);
     designToast(sum.text, sum.ok ? "ok" : "warn", `${s.guardianName} · ${s.name}`);
@@ -197,8 +198,8 @@ export function ClassFeesView() {
       .map((s, i) => ({ s, c: f.ch[i] }))
       .filter(({ c }) => c && cBal(c) > 0)
       .slice(0, 25);
-    un.forEach(({ s }) => v.markReminded(s.id));
     const statuses = await Promise.all(un.map(({ s, c }) => sendReminderEmail(s, c)));
+    un.forEach(({ s }, i) => (statuses[i] === "sent" || statuses[i] === "queued") && v.markReminded(s.id));
     const sum = reminderSummary(statuses);
     acLog("remind", `${un.length} payment reminders processed · ${acCls}`, `${monthLabel(month)} vouchers · email delivery`);
     designToast(sum.text, sum.ok ? "ok" : "warn", `${acCls} · ${monthLabel(month)} · ${un.length} unpaid voucher${un.length === 1 ? "" : "s"}`);
@@ -207,9 +208,12 @@ export function ClassFeesView() {
     if (!guard()) return;
     const s = v.stu(sid);
     if (!s || v.challans.some((c) => c.student_id === s.id && c.month === month)) return;
-    // The app store generates vouchers per grade only; vouchers already issued are skipped.
-    v.generateBulkChallans({ month, dueDate: `${month}-10`, grades: [s.className.split("-")[0]!], applyDiscounts: true });
-    designToast("Voucher generated", "ok", `${s.name} · ${monthLabel(month)} · due ${fdate(`${month}-10`)}.`);
+    const tenth = `${month}-10`, dueDate = tenth < v.today ? v.today : tenth;
+    void runGen(async () => {
+      const n = await v.generateBulkChallans({ month, dueDate, grades: [s.className.split("-")[0]!], admissionNos: [s.id], applyDiscounts: true });
+      if (!n) throw new Error(`No voucher was generated for ${s.name}. Refresh the page and check the fee structure.`);
+      designToast("Voucher generated", "ok", `${s.name} · ${monthLabel(month)} · due ${fdate(dueDate)}.`);
+    });
   };
   const clsPDF = () =>
     sgPDF(v, `Class Fee Sheet · ${acCls}`, pf(`${monthLabel(month)} · ${f.kids.length} students`), ["Roll", "Student", "Voucher", "Amount", "Paid", "Balance", "Status"], f.kids.map((s, i) => {
@@ -351,7 +355,7 @@ export function ClassFeesView() {
                       <td className="r">
                         <div className="row-acts">
                           {!c ? (
-                            <button type="button" className="btn btn-sm" onClick={() => genOne(s.id)}>
+                            <button type="button" className="btn btn-sm" disabled={genBusy} onClick={() => genOne(s.id)}>
                               <Icon name="plus" size={13} />
                               Generate
                             </button>

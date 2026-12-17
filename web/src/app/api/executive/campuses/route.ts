@@ -24,7 +24,7 @@ export async function GET() {
 
   const { data, error } = await guard.supabase
     .from("campuses")
-    .select("id, school_id, slug, name, city, head_name, features, created_at")
+    .select("id, school_id, slug, name, city, head_name, features, bank_name, bank_account_title, bank_account_no, created_at")
     .eq("school_id", schoolId)
     .order("created_at", { ascending: true });
 
@@ -115,9 +115,12 @@ interface UpdateCampusPayload {
   name?: unknown;
   city?: unknown;
   head_name?: unknown;
+  bank_name?: unknown;
+  bank_account_title?: unknown;
+  bank_account_no?: unknown;
 }
 
-/** Rename / relocate a campus. Email, phone and "setting up" status have no column in the schema. */
+/** Rename / relocate a campus and set its fee-collection bank account. Email, phone and "setting up" status have no column in the schema. */
 export async function PATCH(request: Request) {
   const guard = await requireApiAuth({
     allowedRoles: ["group"],
@@ -142,6 +145,9 @@ export async function PATCH(request: Request) {
   if (name) patch.name = name.slice(0, 120);
   if (city) patch.city = city.slice(0, 80);
   if (body.head_name !== undefined) patch.head_name = headName.slice(0, 120);
+  for (const k of ["bank_name", "bank_account_title", "bank_account_no"] as const) {
+    if (body[k] !== undefined) patch[k] = asTrimmedString(body[k]).slice(0, 120);
+  }
   if (Object.keys(patch).length === 0) return apiError("Nothing to update.", 400);
 
   const { data, error } = await guard.supabase
@@ -149,7 +155,7 @@ export async function PATCH(request: Request) {
     .update(patch)
     .eq("id", campusId)
     .eq("school_id", schoolId)
-    .select("id, school_id, slug, name, city, head_name, features, created_at")
+    .select("id, school_id, slug, name, city, head_name, features, bank_name, bank_account_title, bank_account_no, created_at")
     .maybeSingle();
 
   if (error) return apiError(error.message, 500);

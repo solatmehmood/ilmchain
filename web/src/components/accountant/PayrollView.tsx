@@ -54,7 +54,7 @@ export function PayrollView() {
           onClick={() => setUi({ prTab: "run" })}
         >
           <Icon name="briefcase" size={14} />
-          Monthly Payroll ({v.payrollSlips.length})
+          Monthly Payroll ({payrollList(v, ui).length})
         </button>
         <button
           type="button"
@@ -180,11 +180,11 @@ export function PayrollView() {
                         <td>
                           <span className="chip">{s.role}</span>
                         </td>
-                        <td className="r num nw">{money(base)}</td>
+                        <td className="r num nw">{cfg ? money(base) : <span className="muted">Not set</span>}</td>
                         <td className="r num nw">{allow ? money(allow) : <span className="muted">—</span>}</td>
                         <td className="r num nw">{ded ? `− ${money(ded)}` : <span className="muted">—</span>}</td>
                         <td className="num nw">{wd}d</td>
-                        <td className="r num strong nw">{money(base + allow)}</td>
+                        <td className="r num strong nw">{cfg ? money(base + allow) : <span className="muted">—</span>}</td>
                         <td>
                           {cfg?.bankName || cfg?.bankAccount ? (
                             <>
@@ -196,14 +196,18 @@ export function PayrollView() {
                           )}
                         </td>
                         <td className="r nw">
-                          <button
-                            type="button"
-                            className="btn btn-sm"
-                            onClick={() => open({ kind: "edit-salary", staffId: s.id })}
-                          >
-                            <Icon name="edit" size={13} />
-                            Edit Salary
-                          </button>
+                          {v.isSelf(s.id) ? (
+                            <span className="muted sm">Your own salary</span>
+                          ) : (
+                            <button
+                              type="button"
+                              className="btn btn-sm"
+                              onClick={() => open({ kind: "edit-salary", staffId: s.id })}
+                            >
+                              <Icon name="edit" size={13} />
+                              Edit Salary
+                            </button>
+                          )}
                         </td>
                       </tr>
                     );
@@ -231,7 +235,7 @@ export function PayrollView() {
   const totPaid = list.filter((p) => p.status === "Paid").reduce((a, p) => a + p.netPayable, 0);
   const totPending = totNet - totPaid;
   const totAttDed = list.reduce((a, p) => a + p.attendanceDeduction, 0);
-  const approvedIds = list.filter((p) => p.status === "Approved").map((p) => p.id);
+  const approvedIds = list.filter((p) => p.status === "Approved" && !v.isSelf(p.staff_id)).map((p) => p.id);
   const hasFilter = !!prMo || ui.prRole !== "all" || ui.prStatus !== "all" || !!ui.prQ.trim();
   const reset = () => setUi({ prMonth: "all", prRole: "all", prStatus: "all", prQ: "" });
 
@@ -341,7 +345,7 @@ export function PayrollView() {
             >
               <Icon name="printer" size={15} />
             </button>
-            {p.status !== "Paid" ? (
+            {p.status !== "Paid" && !v.isSelf(p.staff_id) ? (
               <>
                 <button
                   type="button"
@@ -351,14 +355,16 @@ export function PayrollView() {
                   <Icon name="sliders" size={13} />
                   Edit
                 </button>
-                <button
-                  type="button"
-                  className="btn btn-sm"
-                  onClick={() => open({ kind: "pay-slip", ids: [p.id] })}
-                >
-                  <Icon name="wallet" size={13} />
-                  Pay
-                </button>
+                {p.status === "Approved" ? (
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => open({ kind: "pay-slip", ids: [p.id] })}
+                  >
+                    <Icon name="wallet" size={13} />
+                    Pay
+                  </button>
+                ) : null}
               </>
             ) : null}
           </div>

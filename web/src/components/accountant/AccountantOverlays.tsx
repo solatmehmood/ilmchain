@@ -20,9 +20,10 @@ import { SCHOOL_BANK, VC_INST_BOX, VC_INST_HEAD } from "@/lib/design/acMarkup";
 import { CAMPUS_SEEDS } from "@/lib/services/executiveCampus";
 import { CancelBtn, FI, FSeg, Sel } from "@/components/admin/AdminOverlays";
 import { money, pf } from "@/components/accountant/acKit";
-import { cBal, cTotal, feeSt, gradeNum, gradeOf, issuedOf, pad2, useAcUi, useAcView, type AcOverlay, type AcView } from "@/components/accountant/acUi";
+import { cBal, cTotal, feeSt, gradeNum, gradeOf, issuedOf, pad2, useAcUi, useAcView, useSubmit, type AcOverlay, type AcView } from "@/components/accountant/acUi";
 import { payslipNet } from "@/lib/services/accountantStore";
-import type { FeeChallan, FeeDiscountType, FeePayment, PayrollPaymentMethod, PayrollSlip, Student } from "@/lib/types/domain";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import type { CampusBank, ExtraChargeItem, FeeChallan, FeeDiscountType, FeePayment, PayrollPaymentMethod, PayrollSlip, Student } from "@/lib/types/domain";
 
 type OP = { open: boolean; onClose: () => void };
 /** What the printable receipt / voucher documents need (AcView satisfies it; the parent portal passes its own). */
@@ -31,6 +32,8 @@ export interface FeeDocCtx {
   campusName: string;
   person: string;
   policy: { lateFine: number };
+  /** Campus fee-collection account (database mode). */
+  bank?: CampusBank | null;
   stu: (id: string) => Student | undefined;
   challan: (id: string) => FeeChallan | undefined;
   paymentsFor: (cid: string) => FeePayment[];
@@ -101,7 +104,7 @@ export function AccountantOverlayHost() {
 }
 
 /* ---------- record payment (paymentForm / paySummary) ---------- */
-function PaySummary({ v, c }: { v: AcView; c: FeeChallan }) {
+function PaySummary({ v, c, lateFine }: { v: AcView; c: FeeChallan; lateFine: number }) {
   const s = v.stu(c.student_id);
   return (
     <div className="box span2" id="pay-summary">
@@ -115,16 +118,22 @@ function PaySummary({ v, c }: { v: AcView; c: FeeChallan }) {
         <span>Fee for {monthLabel(c.month)}</span>
         <span>{money(c.tuition + c.activity + c.computer)}</span>
       </div>
+      {(c.extraCharges ?? []).map((x, i) => (
+        <div className="sum-line" key={i}>
+          <span>{x.label}</span>
+          <span>+ {money(x.amount)}</span>
+        </div>
+      ))}
       {c.discountAmount ? (
         <div className="sum-line">
           <span>Discount ({discName(c, s?.discount)})</span>
           <span>− {money(c.discountAmount)}</span>
         </div>
       ) : null}
-      {c.fine ? (
+      {c.fine || lateFine ? (
         <div className="sum-line">
           <span>Late fine</span>
-          <span>+ {money(c.fine)}</span>
+          <span>+ {money(c.fine || lateFine)}</span>
         </div>
       ) : null}
       <div className="sum-line">
@@ -133,7 +142,7 @@ function PaySummary({ v, c }: { v: AcView; c: FeeChallan }) {
       </div>
       <div className="sum-line total">
         <span>Balance due</span>
-        <span>{money(cBal(c))}</span>
+        <span>{money(cBal(c) + lateFine)}</span>
       </div>
     </div>
   );
@@ -147,11 +156,13 @@ function PayForm({ id, open, onClose }: OP & { id?: string }) {
   const [cid, setCid] = useState(first);
   const [mode, setMode] = useState("Full");
   const c = v.challan(cid);
-  const [amount, setAmount] = useState(String(c ? cBal(c) : 0));
+  const [typed, setTyped] = useState("");
   const [date, setDate] = useState(v.today);
   const [method, setMethod] = useState<string>("Cash");
   const [ref, setRef] = useState("");
+  const [waive, setWaive] = useState(false);
   const [err, setErr] = useState("");
+  const [busy, run] = useSubmit(setErr);
   useEffect(() => {
     if (open && !list.length) {
       designToast("All challans are fully paid.", "info");
@@ -160,25 +171,27 @@ function PayForm({ id, open, onClose }: OP & { id?: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   if (!c) return null;
-  const pickChallan = (x: string) => {
-    setCid(x);
-    const nc = v.challan(x);
-    if (nc && mode === "Full") setAmount(String(cBal(nc)));
-  };
+  // The campus late fine joins the balance once the payment date is past the due date, unless waived.
+  const fineDue = !c.fine && cBal(c) > 0 && (date || v.today) > c.dueDate ? v.policy.lateFine : 0;
+  const lateFine = waive ? 0 : fineDue;
+  const bal = cBal(c) + lateFine;
+  const amount = mode === "Full" ? String(bal) : typed;
   const pickMode = (m: string) => {
     setMode(m);
-    if (m === "Full") setAmount(String(cBal(c)));
+    if (m !== "Full") setTyped(String(bal));
   };
   const save = () => {
     if (!guard()) return;
-    const amt = Math.round(+amount), bal = cBal(c);
+    const amt = Math.round(+amount);
     if (!(amt > 0)) return setErr("Enter an amount greater than zero.");
     if (amt > bal) return setErr(`Amount cannot exceed the balance of ${money(bal)}.`);
-    const p = v.recordPayment({ challan_id: c.id, amount: amt, method: method as FeePayment["method"], date: date || v.today });
-    if (!p) return;
-    const left = bal - amt;
-    openO({ kind: "receipt", id: p.id });
-    designToast(`${p.id} issued · ${money(amt)} received. ${left > 0 ? `Balance ${money(left)}.` : "Challan fully paid."}`, "ok");
+    if ((date || v.today) > v.today) return setErr("Payment date cannot be in the future.");
+    void run(async () => {
+      const p = await v.recordPayment({ challan_id: c.id, amount: amt, method: method as FeePayment["method"], date: date || v.today, reference: ref, applyLateFine: !waive });
+      const left = bal - amt;
+      openO({ kind: "receipt", id: p.id });
+      designToast(`${p.id} issued · ${money(amt)} received. ${left > 0 ? `Balance ${money(left)}.` : "Challan fully paid."}`, "ok");
+    });
   };
   return (
     <DesignDrawer
@@ -189,7 +202,7 @@ function PayForm({ id, open, onClose }: OP & { id?: string }) {
       foot={
         <>
           <CancelBtn onClick={onClose} />
-          <button className="btn btn-primary" type="submit" form="pay-form">
+          <button className="btn btn-primary" type="submit" form="pay-form" disabled={busy}>
             <Icon name="wallet" size={15} />
             Save And issue receipt
           </button>
@@ -202,18 +215,23 @@ function PayForm({ id, open, onClose }: OP & { id?: string }) {
             <Sel
               name="cid"
               value={cid}
-              onChange={pickChallan}
+              onChange={setCid}
               opts={list.map((x) => {
                 const s = v.stu(x.student_id);
                 return [x.id, `${s?.name} (${s?.className}) · ${monthLabel(x.month)} · ${x.id} · Bal ${money(cBal(x))}`] as [string, string];
               })}
             />
           </Field>
-          <PaySummary v={v} c={c} />
+          <PaySummary v={v} c={c} lateFine={lateFine} />
+          {fineDue ? (
+            <label className="check span2">
+              <input type="checkbox" name="waive" checked={waive} onChange={(e) => setWaive(e.target.checked)} /> Waive the late fine of {money(fineDue)}
+            </label>
+          ) : null}
           <Field label="Payment type" cls="span2" div>
             <FSeg name="mode" opts={["Full", "Partial"]} labels={{ Full: "Full balance", Partial: "Partial amount" }} cur={mode} onPick={pickMode} />
           </Field>
-          <FI label="Amount received (PKR)" req hint="Switch to Partial to enter a smaller amount." type="number" name="amount" min={1} step={1} value={amount} readOnly={mode === "Full"} onChange={(e) => setAmount(e.target.value)} />
+          <FI label="Amount received (PKR)" req hint="Switch to Partial to enter a smaller amount." type="number" name="amount" min={1} step={1} value={amount} readOnly={mode === "Full"} onChange={(e) => setTyped(e.target.value)} />
           <FI label="Payment date" type="date" name="date" value={date} max={v.today} onChange={(e) => setDate(e.target.value)} />
           <Field label="Method">
             <Sel name="method" value={method} onChange={setMethod} opts={METHODS} />
@@ -263,6 +281,8 @@ export function ReceiptDoc({ v, p }: { v: FeeDocCtx; p: FeePayment }) {
   const ps = v.paymentsFor(c.id), idx = ps.findIndex((x) => x.id === p.id);
   const toDate = ps.slice(0, idx + 1).reduce((a, x) => a + x.amount, 0), bal = Math.max(0, cTotal(c) - toDate);
   const seed = CAMPUS_SEEDS[s.campus_id];
+  // Database receipts name the user who recorded them; only mock data falls back to the viewer.
+  const receivedBy = p.by || (isSupabaseConfigured() ? "" : v.person);
   return (
     <div className="receipt" id="receipt-doc">
         <div className="rc-head">
@@ -270,7 +290,7 @@ export function ReceiptDoc({ v, p }: { v: FeeDocCtx; p: FeePayment }) {
             <div
               className="row"
               style={{ gap: 10 }}
-              dangerouslySetInnerHTML={{ __html: `${schoolLogoHTML(42, activeSchool?.logoUrl)}<div><h4>${esc(v.school)}</h4><div class="sm muted">${esc(`${seed?.area ?? v.campusName} · ${seed?.phone ?? ""}`)}</div></div>` }}
+              dangerouslySetInnerHTML={{ __html: `${schoolLogoHTML(42, activeSchool?.logoUrl)}<div><h4>${esc(v.school)}</h4><div class="sm muted">${esc([seed?.area ?? v.campusName, seed?.phone].filter(Boolean).join(" · "))}</div></div>` }}
             />
           </div>
           <div style={{ textAlign: "right" }}>
@@ -312,6 +332,13 @@ export function ReceiptDoc({ v, p }: { v: FeeDocCtx; p: FeePayment }) {
             <br />
             {p.method}
           </div>
+          {p.reference ? (
+            <div>
+              <span>Reference</span>
+              <br />
+              {p.reference}
+            </div>
+          ) : null}
         </div>
         <div style={{ padding: "10px 0" }}>
           <div className="sum-line">
@@ -328,6 +355,12 @@ export function ReceiptDoc({ v, p }: { v: FeeDocCtx; p: FeePayment }) {
               <span>{money(c.computer)}</span>
             </div>
           ) : null}
+          {(c.extraCharges ?? []).map((x, i) => (
+            <div className="sum-line" key={i}>
+              <span>{x.label}</span>
+              <span>{money(x.amount)}</span>
+            </div>
+          ))}
           {c.discountAmount ? (
             <div className="sum-line">
               <span>Discount ({discName(c, s.discount)})</span>
@@ -358,7 +391,7 @@ export function ReceiptDoc({ v, p }: { v: FeeDocCtx; p: FeePayment }) {
           </div>
         </div>
         <div className="rc-foot">
-          <span>Received by {v.person} · Accounts office</span>
+          <span>{receivedBy ? `Received by ${receivedBy} · Accounts office` : "Received by the Accounts office"}</span>
           <span className={`paid-stamp ${bal > 0 ? "partial" : ""}`}>{bal > 0 ? "PARTIALLY PAID" : "PAID IN FULL"}</span>
         </div>
         <p className="sm muted" style={{ marginTop: 12 }}>
@@ -376,14 +409,28 @@ export function VoucherDoc({ v, c }: { v: FeeDocCtx; c: FeeChallan }) {
   const st = feeSt(c);
   const rows = ([["Tuition fee", c.tuition], ["Activity fee", c.activity], ["Computer lab", c.computer], ...(c.extraCharges ?? []).map((x) => [x.label, x.amount])] as Array<[string, number]>).filter((r) => r[1]);
   const discLabel = c.discountType && c.discountType !== "None" ? `${c.discountType}${c.discountReason ? " · " + c.discountReason : ""}` : discName(c, s.discount);
-  const inst = c.installments && c.installments.length > 1 ? c.installments : null;
+  // Parts follow the current total; money already paid settles the earliest parts first.
+  let paidLeft = c.paid;
+  const plan = c.installments && c.installments.length > 1 ? c.installments : null;
+  const inst = plan?.map((ins, i) => {
+    const part = Math.floor(cTotal(c) / plan.length);
+    const amount = i === plan.length - 1 ? cTotal(c) - part * (plan.length - 1) : part;
+    const settled = Math.min(amount, paidLeft);
+    paidLeft -= settled;
+    return { dueDate: ins.dueDate, amount, settled };
+  });
+  const bank: { bank: string; account: string } = !isSupabaseConfigured()
+    ? { bank: SCHOOL_BANK.bank, account: `A/C ${SCHOOL_BANK.acct} · ${SCHOOL_BANK.title}` }
+    : v.bank?.accountNo
+      ? { bank: v.bank.name, account: `A/C ${v.bank.accountNo}${v.bank.title ? ` · ${v.bank.title}` : ""}` }
+      : { bank: "", account: "Pay at the school office" };
   const copy = (lbl: string) => (
     <div className="vc" key={lbl}>
       <div className="vc-h">
         <span className="vc-logo" dangerouslySetInnerHTML={{ __html: schoolLogoHTML(30, activeSchool?.logoUrl) }} />
         <div>
           <b>{v.school}</b>
-          <span>{SCHOOL_BANK.bank}</span>
+          {bank.bank ? <span>{bank.bank}</span> : null}
         </div>
         <span className="vc-copy">{lbl}</span>
       </div>
@@ -432,7 +479,7 @@ export function VoucherDoc({ v, c }: { v: FeeDocCtx; c: FeeChallan }) {
             <td>Payable by due date</td>
             <td className="r num">{money(cTotal(c))}</td>
           </tr>
-          {!c.fine ? (
+          {!c.fine && (!isSupabaseConfigured() || (v.policy.lateFine > 0 && cBal(c) > 0)) ? (
             <tr className="vc-after">
               <td>After due date</td>
               <td className="r num">{money(cTotal(c) + v.policy.lateFine)}</td>
@@ -446,17 +493,17 @@ export function VoucherDoc({ v, c }: { v: FeeDocCtx; c: FeeChallan }) {
           {inst.map((ins, i) => (
             <div key={i} style={{ display: "flex", justifyContent: "space-between" }}>
               <span>
-                Part {i + 1} (Due {fdate(ins.dueDate)})
+                Part {i + 1} {ins.settled >= ins.amount ? "(Paid)" : `(Due ${fdate(ins.dueDate)})`}
               </span>
               <span className="num" style={{ fontWeight: 600 }}>
-                {money(ins.amount)}
+                {money(ins.settled > 0 && ins.settled < ins.amount ? ins.amount - ins.settled : ins.amount)}
               </span>
             </div>
           ))}
         </div>
       ) : null}
       <div className="vc-bank">
-        A/C {SCHOOL_BANK.acct} · {SCHOOL_BANK.title}
+        {bank.account}
       </div>
       {st === "Paid" ? <span className="vc-stamp">PAID</span> : c.paid ? <span className="vc-stamp part">PAID {money(c.paid)}</span> : null}
       <div className="vc-sign">
@@ -516,18 +563,21 @@ function CustomizeForm({ id, open, onClose }: OP & { id: string }) {
   const s = c ? v.stu(c.student_id) : undefined;
   const sDisc = (s?.discount ?? "None").split(" ")[0]!;
   const cur = c?.discountType || (sDisc !== "None" ? sDisc : "None");
-  const ext = c?.extraCharges?.[0];
   const [f, setF] = useState({
     discType: cur === "Staff" ? "Teacher Child" : cur,
     discAmt: String(c?.discountAmount || 0),
     discNote: c?.discountReason || "",
-    extraLabel: ext?.label ?? "",
-    extraAmt: String(ext?.amount ?? 0),
     instCount: String(c?.installments?.length || 1),
   });
+  // Every charge already on the voucher is kept unless its row is removed or emptied here.
+  const [extras, setExtras] = useState<Array<{ id: string; label: string; amount: string }>>(() =>
+    c?.extraCharges?.length ? c.extraCharges.map((x) => ({ id: x.id, label: x.label, amount: String(x.amount) })) : [{ id: `ext-${id}`, label: "", amount: "0" }]
+  );
   const [err, setErr] = useState("");
+  const [busy, run] = useSubmit(setErr);
   if (!c || !s) return null;
   const up = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }));
+  const upExtra = (i: number, p: Partial<(typeof extras)[number]>) => setExtras((xs) => xs.map((x, k) => (k === i ? { ...x, ...p } : x)));
   const pol = v.policy;
   const pct: Record<string, number> = { None: 0, Sibling: pol.sibling, "Teacher Child": pol.staff, Merit: pol.merit, Reference: pol.reference };
   const pickType = (t: string) => up(t in pct ? { discType: t, discAmt: String(Math.round((c.tuition * pct[t]!) / 100)) } : { discType: t });
@@ -535,16 +585,24 @@ function CustomizeForm({ id, open, onClose }: OP & { id: string }) {
     if (!guard()) return;
     const amt = Math.max(0, Math.round(+f.discAmt || 0)), note = f.discNote.trim();
     if ((f.discType === "Custom" || f.discType === "Reference") && amt > 0 && !note) return setErr("Please enter a Reason or Reference Name for Custom/Reference discounts.");
-    const label = f.extraLabel.trim(), xa = Math.max(0, Math.round(+f.extraAmt || 0));
-    v.customizeChallan(c.id, {
-      discountType: f.discType as FeeDiscountType,
-      discountAmount: amt,
-      discountReason: note,
-      extraCharges: label && xa > 0 ? [{ id: `ext-${c.id}`, label, amount: xa }] : [],
-      installmentCount: (+f.instCount || 1) as 1 | 2 | 3,
+    const extraCharges: ExtraChargeItem[] = [];
+    for (const x of extras) {
+      const label = x.label.trim(), a = Math.max(0, Math.round(+x.amount || 0));
+      if (!label && !a) continue;
+      if (!label || !a) return setErr("Each activity charge needs a name and an amount.");
+      extraCharges.push({ id: x.id, label, amount: a });
+    }
+    void run(async () => {
+      await v.customizeChallan(c.id, {
+        discountType: f.discType as FeeDiscountType,
+        discountAmount: amt,
+        discountReason: note,
+        extraCharges,
+        installmentCount: (+f.instCount || 1) as 1 | 2 | 3,
+      });
+      openO({ kind: "voucher", id: c.id });
+      designToast("Voucher updated with discounts, activity charges & installment plan.", "ok");
     });
-    openO({ kind: "voucher", id: c.id });
-    designToast("Voucher updated with discounts, activity charges & installment plan.", "ok");
   };
   return (
     <DesignModal
@@ -557,7 +615,7 @@ function CustomizeForm({ id, open, onClose }: OP & { id: string }) {
           <button type="button" className="btn" onClick={() => openO({ kind: "voucher", id: c.id })}>
             Back To Voucher
           </button>
-          <button type="button" className="btn btn-primary" onClick={() => (document.getElementById("sg-cust-v-form") as HTMLFormElement | null)?.requestSubmit()}>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => (document.getElementById("sg-cust-v-form") as HTMLFormElement | null)?.requestSubmit()}>
             Save And Preview Voucher
           </button>
         </>
@@ -584,8 +642,20 @@ function CustomizeForm({ id, open, onClose }: OP & { id: string }) {
           <FI label="Discount Amount (PKR)" type="number" name="discAmt" min={0} value={f.discAmt} onChange={(e) => up({ discAmt: e.target.value })} />
           <FI label="Reason / Reference Name" cls="span2" type="text" name="discNote" value={f.discNote} placeholder="Required for Custom or Reference discounts" onChange={(e) => up({ discNote: e.target.value })} />
           <div className="form-section">Monthly Activity Charge</div>
-          <FI label="Activity / Event Name" type="text" name="extraLabel" value={f.extraLabel} placeholder="e.g. Sports Week, Field Trip" onChange={(e) => up({ extraLabel: e.target.value })} />
-          <FI label="Amount (PKR)" type="number" name="extraAmt" min={0} step={100} value={f.extraAmt} onChange={(e) => up({ extraAmt: e.target.value })} />
+          {extras.map((x, i) => (
+            <React.Fragment key={x.id}>
+              <FI label="Activity / Event Name" type="text" name={i ? `extraLabel${i}` : "extraLabel"} value={x.label} placeholder="e.g. Sports Week, Field Trip" onChange={(e) => upExtra(i, { label: e.target.value })} />
+              <FI label="Amount (PKR)" type="number" name={i ? `extraAmt${i}` : "extraAmt"} min={0} step={100} value={x.amount} onChange={(e) => upExtra(i, { amount: e.target.value })} />
+            </React.Fragment>
+          ))}
+          {isSupabaseConfigured() ? (
+            <div className="span2">
+              <button type="button" className="btn btn-sm" onClick={() => setExtras((xs) => [...xs, { id: `ext-${c.id}-${Date.now()}`, label: "", amount: "0" }])}>
+                <Icon name="plus" size={13} />
+                Add another charge
+              </button>
+            </div>
+          ) : null}
           <div className="form-section">Installment Plan</div>
           <Field label="Payment Schedule" cls="span2" hint="Automatically splits due dates 15 days apart on all 3 voucher copies.">
             <Sel
@@ -620,8 +690,12 @@ function BulkForm({ open, onClose }: OP) {
   const [picked, setPicked] = useState<string[]>(grades);
   const [disc, setDisc] = useState(true);
   const [err, setErr] = useState("");
+  const [busy, run] = useSubmit(setErr);
+  const hasFees = (g: string) => v.classFees.some((f) => f.grade === g && f.tuition + f.activity + f.computer > 0);
   const targets = v.students.filter((s) => picked.includes(gradeOf(s.className)));
-  const fresh = targets.filter((s) => !v.challans.some((c) => c.student_id === s.id && c.month === month));
+  const unbilled = targets.filter((s) => !v.challans.some((c) => c.student_id === s.id && c.month === month));
+  const fresh = unbilled.filter((s) => hasFees(gradeOf(s.className)));
+  const noFees = [...new Set(unbilled.filter((s) => !hasFees(gradeOf(s.className))).map((s) => gradeOf(s.className)))];
   const xl = extraLabel.trim(), xa = Math.max(0, +extraAmt || 0);
   const pctOf = (d: string) => (/Sibling/.test(d) ? v.policy.sibling : /Merit/.test(d) ? v.policy.merit : /Teacher|Staff/.test(d) ? v.policy.staff : /Reference/.test(d) ? v.policy.reference : 0);
   const total = fresh.reduce((a, s) => {
@@ -634,11 +708,13 @@ function BulkForm({ open, onClose }: OP) {
     if (!guard()) return;
     if (!picked.length) return setErr("Select at least one class.");
     if (due && due < minDate) return setErr("Due date must be today or later.");
-    if (!fresh.length) return setErr(`Challans for ${monthLabel(month)} already exist for the selected classes.`);
-    const n = v.generateBulkChallans({ month, dueDate: due, grades: picked, applyDiscounts: disc, extraLabel: xl, extraAmount: xa });
-    setUi({ chMonth: month, chStatus: "all", chQ: "" });
-    onClose();
-    designToast(`${n} challans generated for ${monthLabel(month)}${xl && xa ? ` (incl. ${xl})` : ""}, due ${fdate(due)}.`, "ok");
+    if (!fresh.length) return setErr(noFees.length ? `Set the fee structure for ${noFees.join(", ")} first (Fee Structure And Rules).` : `Challans for ${monthLabel(month)} already exist for the selected classes.`);
+    void run(async () => {
+      const n = await v.generateBulkChallans({ month, dueDate: due, grades: picked, applyDiscounts: disc, extraLabel: xl, extraAmount: xa });
+      setUi({ chMonth: month, chStatus: "all", chQ: "" });
+      onClose();
+      designToast(`${n} challans generated for ${monthLabel(month)}${xl && xa ? ` (incl. ${xl})` : ""}, due ${fdate(due)}.`, "ok");
+    });
   };
   return (
     <DesignModal
@@ -649,7 +725,7 @@ function BulkForm({ open, onClose }: OP) {
       foot={
         <>
           <CancelBtn onClick={onClose} />
-          <button className="btn btn-primary" type="submit" form="bulk-form">
+          <button className="btn btn-primary" type="submit" form="bulk-form" disabled={busy}>
             <Icon name="file" size={15} />
             Generate challans
           </button>
@@ -700,6 +776,12 @@ function BulkForm({ open, onClose }: OP) {
               <span>Already issued for {monthLabel(month)}</span>
               <span>{targets.length - fresh.length}</span>
             </div>
+            {noFees.length ? (
+              <div className="sum-line">
+                <span>Skipped, no fee structure set</span>
+                <span>{noFees.join(", ")}</span>
+              </div>
+            ) : null}
             {xl && xa ? (
               <div className="sum-line">
                 <span>Extra activity ({xl})</span>
@@ -724,20 +806,23 @@ function BulkForm({ open, onClose }: OP) {
 function FeeForm({ grade, open, onClose }: OP & { grade: string }) {
   const v = useAcView();
   const { guard, acLog } = useAcUi();
+  const [err, setErr] = useState("");
+  const [busy, run] = useSubmit(setErr);
   const fs = v.classFees.find((x) => x.grade === grade);
   const [f, setF] = useState({ tuition: String(fs?.tuition ?? 0), activity: String(fs?.activity ?? 0), computer: String(fs?.computer ?? 0) });
-  const [err, setErr] = useState("");
   if (!fs) return null;
   const save = () => {
     if (!guard()) return;
     const n = [f.tuition, f.activity, f.computer].map((x) => +x);
     if (n.some((x) => !(x >= 0)) || [f.tuition, f.activity, f.computer].some((x) => x === "")) return setErr("Enter valid amounts (0 or more).");
     const changed = n[0] !== fs.tuition || n[1] !== fs.activity || n[2] !== fs.computer;
-    v.updateClassFee(grade, { tuition: n[0]!, activity: n[1]!, computer: n[2]! });
-    const tot = n[0]! + n[1]! + n[2]!;
-    if (changed) acLog("setup", `${grade} fee structure updated`, `Now ${money(tot)} per month · applies to new vouchers`);
-    onClose();
-    designToast(`${grade} fee structure updated to ${money(tot)} per month.`, "ok");
+    void run(async () => {
+      await v.updateClassFee(grade, { tuition: n[0]!, activity: n[1]!, computer: n[2]! });
+      const tot = n[0]! + n[1]! + n[2]!;
+      if (changed) acLog("setup", `${grade} fee structure updated`, `Now ${money(tot)} per month · applies to new vouchers`);
+      onClose();
+      designToast(`${grade} fee structure updated to ${money(tot)} per month.`, "ok");
+    });
   };
   const num = (label: string, name: keyof typeof f) => <FI label={label} type="number" name={name} min={0} value={f[name]} onChange={(e) => setF((x) => ({ ...x, [name]: e.target.value }))} />;
   return (
@@ -749,7 +834,7 @@ function FeeForm({ grade, open, onClose }: OP & { grade: string }) {
       foot={
         <>
           <CancelBtn onClick={onClose} />
-          <button className="btn btn-primary" type="submit" form="fee-form">
+          <button className="btn btn-primary" type="submit" form="fee-form" disabled={busy}>
             <Icon name="save" size={15} />
             Save
           </button>
@@ -776,13 +861,16 @@ function PolicyForm({ open, onClose }: OP) {
   const p = v.policy;
   const [f, setF] = useState({ sibling: String(p.sibling), staff: String(p.staff), merit: String(p.merit), reference: String(p.reference), customMax: String(p.customMax), lateFine: String(p.lateFine) });
   const [err, setErr] = useState("");
+  const [busy, run] = useSubmit(setErr);
   const save = () => {
     if (!guard()) return;
     const n = Object.fromEntries(Object.entries(f).map(([k, x]) => [k, +x])) as Record<keyof typeof f, number>;
     if ((["sibling", "merit", "staff", "reference", "customMax"] as const).some((k) => !(n[k] >= 0 && n[k] <= 100)) || !(n.lateFine >= 0)) return setErr("Percentages must be 0–100 and the fine 0 or more.");
-    v.updateDiscountRules({ siblingSecondChildPct: n.sibling, teacherChildPct: n.staff, meritDefaultPct: n.merit, referenceDefaultPct: n.reference, customMaxPct: n.customMax }, n.lateFine);
-    onClose();
-    designToast("Discount & concession rules updated.", "ok");
+    void run(async () => {
+      await v.updateDiscountRules({ siblingSecondChildPct: n.sibling, teacherChildPct: n.staff, meritDefaultPct: n.merit, referenceDefaultPct: n.reference, customMaxPct: n.customMax }, n.lateFine);
+      onClose();
+      designToast("Discount & concession rules updated.", "ok");
+    });
   };
   const num = (label: string, name: keyof typeof f, max: number | undefined = 100) => <FI label={label} type="number" name={name} min={0} max={max} value={f[name]} onChange={(e) => setF((x) => ({ ...x, [name]: e.target.value }))} />;
   return (
@@ -794,7 +882,7 @@ function PolicyForm({ open, onClose }: OP) {
       foot={
         <>
           <CancelBtn onClick={onClose} />
-          <button className="btn btn-primary" type="submit" form="policy-form">
+          <button className="btn btn-primary" type="submit" form="policy-form" disabled={busy}>
             <Icon name="save" size={15} />
             Save rules
           </button>
@@ -826,13 +914,16 @@ function ActivityForm({ open, onClose }: OP) {
   const [label, setLabel] = useState("");
   const [amount, setAmount] = useState("1500");
   const [err, setErr] = useState("");
+  const [busy, run] = useSubmit(setErr);
   const save = () => {
     if (!guard()) return;
     const l = label.trim(), a = Math.round(+amount || 0);
     if (!l || !(a > 0)) return setErr("Enter an activity name and valid PKR amount.");
-    const n = v.addMonthlyActivity({ month, className: cls === "all" ? "All" : cls, label: l, amount: a });
-    onClose();
-    designToast(`${l} (${money(a)}) applied to ${cls === "all" ? "all classes" : cls} (${n} existing challans updated + auto-applied to future ${monthLabel(month)} vouchers).`, "ok");
+    void run(async () => {
+      const n = await v.addMonthlyActivity({ month, className: cls === "all" ? "All" : cls, label: l, amount: a });
+      onClose();
+      designToast(`${l} (${money(a)}) applied to ${cls === "all" ? "all classes" : cls} (${n} existing challans updated + auto-applied to future ${monthLabel(month)} vouchers).`, "ok");
+    });
   };
   return (
     <DesignModal
@@ -843,7 +934,7 @@ function ActivityForm({ open, onClose }: OP) {
       foot={
         <>
           <CancelBtn onClick={onClose} />
-          <button type="button" className="btn btn-primary" onClick={() => (document.getElementById("sg-act-form") as HTMLFormElement | null)?.requestSubmit()}>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => (document.getElementById("sg-act-form") as HTMLFormElement | null)?.requestSubmit()}>
             Add To Challans
           </button>
         </>
@@ -880,6 +971,7 @@ function GenClassForm({ open, onClose }: OP) {
   });
   const [disc, setDisc] = useState(true);
   const [err, setErr] = useState("");
+  const [busy, run] = useSubmit(setErr);
   const before = kids.reduce((a, s) => {
     const fs = v.classFees.find((f) => f.grade === gradeOf(s.className));
     return a + (fs ? fs.tuition + fs.activity + fs.computer : 0);
@@ -888,11 +980,12 @@ function GenClassForm({ open, onClose }: OP) {
     if (!guard()) return;
     if (!due) return setErr("Choose a due date.");
     if (due < minDate) return setErr("Due date must be today or later.");
-    // The app store generates by grade (sections of a grade); students already billed for the month are skipped.
-    const n = v.generateBulkChallans({ month: m, dueDate: due, grades: [gradeOf(cls)], applyDiscounts: disc });
-    onClose();
-    setUi({ acSt: "all" });
-    designToast(`${n} vouchers generated`, "ok", `${cls} · ${monthLabel(m)} · due ${fdate(due)}. Print them from Print all vouchers.`);
+    void run(async () => {
+      const n = await v.generateBulkChallans({ month: m, dueDate: due, grades: [gradeOf(cls)], className: cls, applyDiscounts: disc });
+      onClose();
+      setUi({ acSt: "all" });
+      designToast(`${n} voucher${n === 1 ? "" : "s"} generated`, "ok", `${cls} · ${monthLabel(m)} · due ${fdate(due)}. Print them from Print all vouchers.`);
+    });
   };
   return (
     <DesignModal
@@ -904,7 +997,7 @@ function GenClassForm({ open, onClose }: OP) {
       foot={
         <>
           <CancelBtn onClick={onClose} />
-          <button className="btn btn-primary" type="submit" form="acgen-form">
+          <button className="btn btn-primary" type="submit" form="acgen-form" disabled={busy}>
             <Icon name="file" size={15} />
             Generate vouchers
           </button>
@@ -989,7 +1082,7 @@ function PayslipDoc({ v, p }: { v: AcView; p: PayrollSlip }) {
             className="row"
             style={{ gap: 10 }}
             dangerouslySetInnerHTML={{
-              __html: `${schoolLogoHTML(42, activeSchool?.logoUrl)}<div><h4>${esc(v.school)}</h4><div class="sm muted">${esc(`${seed?.area ?? v.campusName} · ${seed?.phone ?? ""}`)}</div></div>`,
+              __html: `${schoolLogoHTML(42, activeSchool?.logoUrl)}<div><h4>${esc(v.school)}</h4><div class="sm muted">${esc([seed?.area ?? v.campusName, seed?.phone].filter(Boolean).join(" · "))}</div></div>`,
             }}
           />
         </div>
@@ -1110,16 +1203,18 @@ function PayslipModal({ id, open, onClose }: OP & { id: string }) {
       foot={
         <>
           <CancelBtn onClick={onClose} label="Close" />
-          {p.status !== "Paid" ? (
+          {p.status !== "Paid" && !v.isSelf(p.staff_id) ? (
             <>
               <button type="button" className="btn" onClick={() => openO({ kind: "edit-payslip", id: p.id })}>
                 <Icon name="sliders" size={15} />
                 Edit Payslip
               </button>
-              <button type="button" className="btn" onClick={() => openO({ kind: "pay-slip", ids: [p.id] })}>
-                <Icon name="wallet" size={15} />
-                Mark Paid
-              </button>
+              {p.status === "Approved" ? (
+                <button type="button" className="btn" onClick={() => openO({ kind: "pay-slip", ids: [p.id] })}>
+                  <Icon name="wallet" size={15} />
+                  Mark Paid
+                </button>
+              ) : null}
             </>
           ) : null}
           <button type="button" className="btn btn-primary" onClick={() => printEl("payslip-doc")}>
@@ -1152,6 +1247,7 @@ function EditPayslipForm({ id, open, onClose }: OP & { id: string }) {
     status: (p?.status === "Approved" ? "Approved" : "Draft") as "Draft" | "Approved",
   });
   const [err, setErr] = useState("");
+  const [busy, run] = useSubmit(setErr);
   if (!p || !s) return null;
 
   const up = (patch: Partial<typeof f>) => setF((x) => ({ ...x, ...patch }));
@@ -1173,7 +1269,8 @@ function EditPayslipForm({ id, open, onClose }: OP & { id: string }) {
     const wd = +f.workingDays;
     if (nums.some((x) => !Number.isFinite(x) || x < 0)) return setErr("All salary, bonus, and deduction amounts must be 0 or more.");
     if (!Number.isFinite(wd) || wd < 1 || wd > 31) return setErr("Working days must be between 1 and 31.");
-    v.customizePayslip(p.id, {
+    void run(async () => {
+      await v.customizePayslip(p.id, {
       baseSalary: nums[0]!,
       allowances: nums[1]!,
       bonus: nums[2]!,
@@ -1183,10 +1280,11 @@ function EditPayslipForm({ id, open, onClose }: OP & { id: string }) {
       otherDeduction: nums[5]!,
       deductionNote: f.deductionNote,
       status: f.status,
+      });
+      acLog("setup", `Payslip ${p.id} updated · ${s.name}`, `Net payable ${money(previewNet)} (${f.status})`);
+      openO({ kind: "payslip", id: p.id });
+      designToast(`Payslip ${p.id} updated (${money(previewNet)} · ${f.status}).`, "ok");
     });
-    acLog("setup", `Payslip ${p.id} updated · ${s.name}`, `Net payable ${money(previewNet)} (${f.status})`);
-    openO({ kind: "payslip", id: p.id });
-    designToast(`Payslip ${p.id} updated (${money(previewNet)} · ${f.status}).`, "ok");
   };
 
   return (
@@ -1198,7 +1296,7 @@ function EditPayslipForm({ id, open, onClose }: OP & { id: string }) {
       foot={
         <>
           <CancelBtn onClick={onClose} />
-          <button type="submit" form="edit-payslip-form" className="btn btn-primary">
+          <button type="submit" form="edit-payslip-form" className="btn btn-primary" disabled={busy}>
             <Icon name="save" size={15} />
             Save Payslip
           </button>
@@ -1278,6 +1376,7 @@ function PaySlipForm({ ids, open, onClose }: OP & { ids: string[] }) {
   const [paidDate, setPaidDate] = useState(v.today);
   const [ref, setRef] = useState("");
   const [err, setErr] = useState("");
+  const [busy, run] = useSubmit(setErr);
   if (!slips.length) return null;
 
   const totalNet = slips.reduce((a, p) => a + p.netPayable, 0);
@@ -1286,16 +1385,17 @@ function PaySlipForm({ ids, open, onClose }: OP & { ids: string[] }) {
   const save = () => {
     if (!guard()) return;
     if (!paidDate) return setErr("Choose a payment date.");
-    const n = v.markPayslipsPaid(
-      slips.map((s) => s.id),
-      { method: method as PayrollPaymentMethod, paidDate, ref }
-    );
-    acLog("setup", `${n} salary payslip${n === 1 ? "" : "s"} paid`, `${money(totalNet)} via ${method}`);
-    onClose();
-    designToast(
-      `${n} payslip${n === 1 ? "" : "s"} marked Paid · ${money(totalNet)} disbursed via ${method}.`,
-      "ok"
-    );
+    if (paidDate > v.today) return setErr("Payment date cannot be in the future.");
+    void run(async () => {
+      const n = await v.markPayslipsPaid(
+        slips.map((s) => s.id),
+        { method: method as PayrollPaymentMethod, paidDate, ref }
+      );
+      const paid = n === slips.length ? ` · ${money(totalNet)} disbursed via ${method}` : ` via ${method}; ${slips.length - n} were already paid`;
+      acLog("setup", `${n} salary payslip${n === 1 ? "" : "s"} paid`, paid.replace(/^ · /, ""));
+      onClose();
+      designToast(`${n} payslip${n === 1 ? "" : "s"} marked Paid${paid}.`, "ok");
+    });
   };
 
   return (
@@ -1307,7 +1407,7 @@ function PaySlipForm({ ids, open, onClose }: OP & { ids: string[] }) {
       foot={
         <>
           <CancelBtn onClick={onClose} />
-          <button type="submit" form="pay-slip-form" className="btn btn-primary">
+          <button type="submit" form="pay-slip-form" className="btn btn-primary" disabled={busy}>
             <Icon name="wallet" size={15} />
             Confirm Disbursement
           </button>
@@ -1347,32 +1447,51 @@ function GenPayrollForm({ open, onClose }: OP) {
   const [roleFilter, setRoleFilter] = useState("all");
   const [useAtt, setUseAtt] = useState(true);
   const [err, setErr] = useState("");
+  const [busy, run] = useSubmit(setErr);
+  // Database mode: the server computes the preview with the same code that creates the payslips.
+  const [server, setServer] = useState<{ eligible: number; newCount: number; totalNet: number; withoutSalary: string[] } | null>(null);
+  const { previewPayroll, payrollSlips } = v;
+  useEffect(() => {
+    let live = true;
+    setServer(null);
+    previewPayroll({ month, roleFilter, useAttendanceDeductions: useAtt })
+      .then((r) => live && setServer(r))
+      .catch((e: unknown) => live && setErr(e instanceof Error ? e.message : "Could not load the payroll preview."));
+    return () => {
+      live = false;
+    };
+  }, [month, roleFilter, useAtt, previewPayroll, payrollSlips]);
 
-  const eligible = v.staff.filter(
+  const localStaff = v.staff.filter(
     (s) => s.status !== "Inactive" && (roleFilter === "all" || s.role === roleFilter)
   );
-  const fresh = eligible.filter(
+  const localNew = localStaff.filter(
     (s) => !v.payrollSlips.some((p) => p.staff_id === s.id && p.month === month)
   );
-  const estTotal = fresh.reduce((acc, s) => {
-    const cfg = v.getStaffSalary(s.id);
-    const base = cfg?.baseSalary ?? 52000;
-    const allow = cfg?.allowances ?? 5000;
-    const ded = cfg?.defaultDeduction ?? 0;
-    const wd = cfg?.workingDaysPerMonth ?? 26;
+  const localFresh = localNew.filter((s) => v.getStaffSalary(s.id));
+  const localTotal = localFresh.reduce((acc, s) => {
+    const cfg = v.getStaffSalary(s.id)!;
     const abs = useAtt ? v.getStaffAttendanceTally(s.id, month).absent : 0;
-    const attDed = useAtt && abs > 0 && wd > 0 ? Math.round((base / wd) * abs) : 0;
-    return acc + payslipNet({ baseSalary: base, allowances: allow, bonus: 0, attendanceDeduction: attDed, otherDeduction: ded });
+    const attDed = useAtt && abs > 0 && cfg.workingDaysPerMonth > 0 ? Math.round((cfg.baseSalary / cfg.workingDaysPerMonth) * abs) : 0;
+    return acc + payslipNet({ baseSalary: cfg.baseSalary, allowances: cfg.allowances, bonus: 0, attendanceDeduction: attDed, otherDeduction: cfg.defaultDeduction });
   }, 0);
+  const db = isSupabaseConfigured();
+  const eligible = db ? server?.eligible ?? 0 : localStaff.length;
+  const freshCount = db ? server?.newCount ?? 0 : localFresh.length;
+  const estTotal = db ? server?.totalNet ?? 0 : localTotal;
+  const withoutSalary = db ? server?.withoutSalary ?? [] : localNew.filter((s) => !v.getStaffSalary(s.id)).map((s) => s.name);
 
   const save = () => {
     if (!guard()) return;
-    if (!fresh.length) return setErr(`Payslips for ${monthLabel(month)} already exist for all matching staff.`);
-    const n = v.generateMonthlyPayroll({ month, roleFilter, useAttendanceDeductions: useAtt });
-    setUi({ prTab: "run", prMonth: month, prRole: roleFilter, prStatus: "all", prQ: "" });
-    acLog("setup", `${n} payroll slip${n === 1 ? "" : "s"} generated for ${monthLabel(month)}`, `Est. total ${money(estTotal)}`);
-    onClose();
-    designToast(`${n} payslip${n === 1 ? "" : "s"} generated for ${monthLabel(month)}.`, "ok");
+    if (db && !server) return setErr("The preview is still loading. Try again in a moment.");
+    if (!freshCount) return setErr(withoutSalary.length ? `Set a salary structure first for: ${withoutSalary.join(", ")}.` : `Payslips for ${monthLabel(month)} already exist for all matching staff.`);
+    void run(async () => {
+      const n = await v.generateMonthlyPayroll({ month, roleFilter, useAttendanceDeductions: useAtt });
+      setUi({ prTab: "run", prMonth: month, prRole: roleFilter, prStatus: "all", prQ: "" });
+      acLog("setup", `${n} payroll slip${n === 1 ? "" : "s"} generated for ${monthLabel(month)}`, `Est. total ${money(estTotal)}`);
+      onClose();
+      designToast(`${n} payslip${n === 1 ? "" : "s"} generated for ${monthLabel(month)}.`, "ok");
+    });
   };
 
   return (
@@ -1384,7 +1503,7 @@ function GenPayrollForm({ open, onClose }: OP) {
       foot={
         <>
           <CancelBtn onClick={onClose} />
-          <button type="submit" form="gen-payroll-form" className="btn btn-primary">
+          <button type="submit" form="gen-payroll-form" className="btn btn-primary" disabled={busy}>
             <Icon name="briefcase" size={15} />
             Generate Payslips
           </button>
@@ -1416,16 +1535,22 @@ function GenPayrollForm({ open, onClose }: OP) {
           <div className="box span2">
             <div className="sum-line">
               <span>Eligible staff</span>
-              <span>{eligible.length}</span>
+              <span>{eligible}</span>
             </div>
             <div className="sum-line">
               <span>Already generated for {monthLabel(month)}</span>
-              <span>{eligible.length - fresh.length}</span>
+              <span>{Math.max(0, eligible - freshCount - withoutSalary.length)}</span>
             </div>
+            {withoutSalary.length ? (
+              <div className="sum-line">
+                <span>Skipped, no salary structure</span>
+                <span>{withoutSalary.join(", ")}</span>
+              </div>
+            ) : null}
             <div className="sum-line total">
               <span>New payslips to generate</span>
               <span>
-                {fresh.length} · {money(estTotal)}
+                {freshCount} · {money(estTotal)}
               </span>
             </div>
           </div>
@@ -1443,19 +1568,21 @@ function EditSalaryForm({ staffId, open, onClose }: OP & { staffId: string }) {
   const s = v.getStaff(staffId);
   const cfg = v.getStaffSalary(staffId);
   const [f, setF] = useState({
-    baseSalary: String(cfg?.baseSalary ?? 52000),
-    allowances: String(cfg?.allowances ?? 5000),
+    baseSalary: cfg ? String(cfg.baseSalary) : "",
+    allowances: String(cfg?.allowances ?? 0),
     defaultDeduction: String(cfg?.defaultDeduction ?? 0),
     workingDaysPerMonth: String(cfg?.workingDaysPerMonth ?? 26),
     bankName: cfg?.bankName ?? "",
     bankAccount: cfg?.bankAccount ?? "",
   });
   const [err, setErr] = useState("");
+  const [busy, run] = useSubmit(setErr);
   if (!s) return null;
 
   const up = (patch: Partial<typeof f>) => setF((x) => ({ ...x, ...patch }));
   const save = () => {
     if (!guard()) return;
+    if (!f.baseSalary.trim()) return setErr("Enter the base salary.");
     const base = +f.baseSalary;
     const allow = +f.allowances;
     const ded = +f.defaultDeduction;
@@ -1466,17 +1593,19 @@ function EditSalaryForm({ staffId, open, onClose }: OP & { staffId: string }) {
     if (!Number.isFinite(wd) || wd < 1 || wd > 31) {
       return setErr("Working days per month must be between 1 and 31.");
     }
-    v.updateStaffSalary(staffId, {
-      baseSalary: Math.round(base),
-      allowances: Math.round(allow),
-      defaultDeduction: Math.round(ded),
-      workingDaysPerMonth: Math.round(wd),
-      bankName: f.bankName.trim(),
-      bankAccount: f.bankAccount.trim(),
+    void run(async () => {
+      await v.updateStaffSalary(staffId, {
+        baseSalary: Math.round(base),
+        allowances: Math.round(allow),
+        defaultDeduction: Math.round(ded),
+        workingDaysPerMonth: Math.round(wd),
+        bankName: f.bankName.trim(),
+        bankAccount: f.bankAccount.trim(),
+      });
+      acLog("setup", `Salary structure updated · ${s.name}`, `Gross ${money(base + allow)} / month`);
+      onClose();
+      designToast(`${s.name} salary structure updated to ${money(base + allow)} per month.`, "ok");
     });
-    acLog("setup", `Salary structure updated · ${s.name}`, `Gross ${money(base + allow)} / month`);
-    onClose();
-    designToast(`${s.name} salary structure updated to ${money(base + allow)} per month.`, "ok");
   };
 
   return (
@@ -1488,7 +1617,7 @@ function EditSalaryForm({ staffId, open, onClose }: OP & { staffId: string }) {
       foot={
         <>
           <CancelBtn onClick={onClose} />
-          <button type="submit" form="edit-salary-form" className="btn btn-primary">
+          <button type="submit" form="edit-salary-form" className="btn btn-primary" disabled={busy}>
             <Icon name="save" size={15} />
             Save Salary
           </button>

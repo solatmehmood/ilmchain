@@ -1,6 +1,10 @@
 import {
   apiError,
   apiOk,
+  fetchAllRows,
+  isUuid,
+  isValidMonth,
+  MAX_FEE_PKR,
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
@@ -18,6 +22,7 @@ const MOCK_ACTIVITIES = [
 export async function GET(request: Request) {
   const guard = await requireApiAuth({
     allowedRoles: ["accountant", "admin", "group"],
+    feature: "fees",
     allowMockRead: true,
   });
   if (!guard.ok) return guard.response;
@@ -68,6 +73,7 @@ interface CreateActivityPayload {
 export async function POST(request: Request) {
   const guard = await requireApiAuth({
     allowedRoles: ["accountant", "admin"],
+    feature: "fees",
     allowMockRead: false,
     requireWritable: true,
   });
@@ -87,13 +93,13 @@ export async function POST(request: Request) {
   const label = body.label?.trim() ?? "";
   const amountPKR = Number(body.amount_pkr ?? 0);
 
-  if (!/^\d{4}-\d{2}$/.test(billingMonth)) {
+  if (!isValidMonth(billingMonth)) {
     return apiError("billing_month must be in YYYY-MM format.", 400);
   }
   if (!label) {
     return apiError("Activity label is required (e.g. Sports Week).", 400);
   }
-  if (!Number.isFinite(amountPKR) || amountPKR <= 0) {
+  if (!Number.isFinite(amountPKR) || Math.round(amountPKR) <= 0 || amountPKR > MAX_FEE_PKR) {
     return apiError("amount_pkr must be a positive number.", 400);
   }
 
@@ -128,34 +134,37 @@ export async function POST(request: Request) {
   }
 
   // Auto-apply to existing unpaid/partial/overdue challans for matching students in this month & campus
-  let stuQuery = guard.supabase
-    .from("students")
-    .select("id")
-    .eq("school_id", schoolId)
-    .eq("campus_id", campusId)
-    .eq("is_active", true);
-
-  if (targetClass !== "All") {
-    stuQuery = stuQuery.eq("class_name", targetClass);
-  }
-
-  const { data: matchingStudents, error: stuErr } = await stuQuery;
+  const { data: matchingStudents, error: stuErr } = await fetchAllRows((from, to) => {
+    let q = guard.supabase
+      .from("students")
+      .select("id")
+      .eq("school_id", schoolId)
+      .eq("campus_id", campusId)
+      .eq("is_active", true);
+    if (targetClass !== "All") q = q.eq("class_name", targetClass);
+    return q.order("id").range(from, to);
+  });
   if (stuErr) {
     return apiError(`Activity saved, but student lookup failed: ${stuErr.message}`, 500);
   }
 
-  const studentIds = (matchingStudents ?? []).map((s) => s.id);
+  const studentIds = new Set(matchingStudents.map((s) => s.id));
   let updatedChallansCount = 0;
 
-  if (studentIds.length > 0) {
-    const { data: existingChallans, error: chErr } = await guard.supabase
-      .from("fee_challans")
-      .select("id, extra_charges")
-      .eq("school_id", schoolId)
-      .eq("campus_id", campusId)
-      .eq("billing_month", billingMonth)
-      .in("student_id", studentIds)
-      .in("status", ["Unpaid", "Partial", "Overdue"]);
+  if (studentIds.size > 0) {
+    // Filter by student here: a long `.in()` list does not fit in one request URL.
+    const { data: monthChallans, error: chErr } = await fetchAllRows((from, to) =>
+      guard.supabase
+        .from("fee_challans")
+        .select("id, student_id, extra_charges")
+        .eq("school_id", schoolId)
+        .eq("campus_id", campusId)
+        .eq("billing_month", billingMonth)
+        .in("status", ["Unpaid", "Partial", "Overdue"])
+        .order("id")
+        .range(from, to)
+    );
+    const existingChallans = monthChallans.filter((c) => studentIds.has(c.student_id));
 
     if (chErr) {
       return apiError(`Activity saved, but challan sync failed: ${chErr.message}`, 500);
@@ -192,6 +201,7 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   const guard = await requireApiAuth({
     allowedRoles: ["accountant", "admin"],
+    feature: "fees",
     allowMockRead: false,
     requireWritable: true,
   });
@@ -203,6 +213,7 @@ export async function DELETE(request: Request) {
 
   const id = new URL(request.url).searchParams.get("id");
   if (!id) return apiError("id is required.", 400);
+  if (!isUuid(id)) return apiError("Activity not found in your campus.", 404);
 
   const { data: activity, error: actErr } = await guard.supabase
     .from("monthly_activities")
@@ -215,16 +226,40 @@ export async function DELETE(request: Request) {
   if (!activity) return apiError("Activity not found in your campus.", 404);
 
   // Paid challans keep the charge they were paid with.
-  const { data: challans, error: chErr } = await guard.supabase
-    .from("fee_challans")
-    .select("id, extra_charges, tuition_pkr, activity_pkr, computer_pkr, fine_pkr, discount_amount_pkr, paid_pkr, status")
-    .eq("school_id", schoolId)
-    .eq("campus_id", campusId)
-    .eq("billing_month", activity.billing_month)
-    .neq("status", "Paid");
+  const { data: challans, error: chErr } = await fetchAllRows((from, to) =>
+    guard.supabase
+      .from("fee_challans")
+      .select("id, challan_no, extra_charges, tuition_pkr, activity_pkr, computer_pkr, fine_pkr, discount_amount_pkr, paid_pkr, status")
+      .eq("school_id", schoolId)
+      .eq("campus_id", campusId)
+      .eq("billing_month", activity.billing_month)
+      .order("id")
+      .range(from, to)
+  );
   if (chErr) return apiError(chErr.message, 500);
 
-  for (const ch of challans ?? []) {
+  // Refuse before changing anything if money was already collected against this charge.
+  const netWithout = (ch: (typeof challans)[number]) => {
+    const extras = Array.isArray(ch.extra_charges) ? (ch.extra_charges as Array<{ id: string; amount: number }>) : [];
+    return Math.max(
+      0,
+      Number(ch.tuition_pkr) + Number(ch.activity_pkr) + Number(ch.computer_pkr) + Number(ch.fine_pkr) +
+        extras.filter((e) => e.id !== activity.id).reduce((a, e) => a + Number(e.amount), 0) - Number(ch.discount_amount_pkr)
+    );
+  };
+  const paidAgainst = challans.filter(
+    (ch) => ch.status !== "Paid" && Array.isArray(ch.extra_charges) && (ch.extra_charges as Array<{ id: string }>).some((e) => e.id === activity.id) && Number(ch.paid_pkr ?? 0) > netWithout(ch)
+  );
+  if (paidAgainst.length) {
+    return apiError(
+      `This charge cannot be removed: ${paidAgainst.length} voucher${paidAgainst.length === 1 ? " has" : "s have"} already been paid more than the total without it (${paidAgainst.slice(0, 3).map((c) => c.challan_no).join(", ")}).`,
+      409
+    );
+  }
+
+  // Paid challans keep the charge they were paid with.
+  for (const ch of challans) {
+    if (ch.status === "Paid") continue;
     const extras = Array.isArray(ch.extra_charges) ? (ch.extra_charges as Array<{ id: string; amount: number }>) : [];
     const next = extras.filter((e) => e.id !== activity.id);
     if (next.length === extras.length) continue;

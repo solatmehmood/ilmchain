@@ -29,7 +29,7 @@ export async function PATCH(request: Request) {
     const phone = body.phone.trim();
     if (phone && !isValidPhone(phone)) {
       const { data: own } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
-      if (own?.role === "superadmin" || own?.role === "group" || own?.role === "admin") return NextResponse.json({ ok: false, error: PHONE_ERROR }, { status: 400 });
+      if (own?.role === "superadmin" || own?.role === "group" || own?.role === "admin" || own?.role === "accountant") return NextResponse.json({ ok: false, error: PHONE_ERROR }, { status: 400 });
     }
     patch.phone = phone.slice(0, 40);
   }

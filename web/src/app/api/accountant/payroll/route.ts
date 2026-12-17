@@ -2,19 +2,17 @@ import { appDate } from "@/lib/config/demoDate";
 import {
   apiError,
   apiOk,
+  fetchAllRows,
+  isUuid,
   isValidIsoDate,
+  isValidMonth,
+  MAX_FEE_PKR,
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
 
 const ALLOWED_STATUSES = new Set(["Draft", "Approved", "Paid"]);
 const ALLOWED_METHODS = new Set(["Bank Transfer", "Cash", "Cheque"]);
-
-const DEFAULT_BASE_BY_ROLE: Record<string, number> = {
-  admin: 95000,
-  accountant: 65000,
-  teacher: 52000,
-};
 
 function isMissingTable(err: { code?: string; message?: string } | null): boolean {
   if (!err) return false;
@@ -37,6 +35,7 @@ function calcNet(
 export async function GET(request: Request) {
   const guard = await requireApiAuth({
     allowedRoles: ["accountant", "admin", "group"],
+    feature: "fees",
     allowMockRead: true,
   });
   if (!guard.ok) return guard.response;
@@ -45,7 +44,8 @@ export async function GET(request: Request) {
   const monthFilter = url.searchParams.get("month");
   const campusFilter = url.searchParams.get("campusId");
 
-  if (monthFilter && !/^\d{4}-\d{2}$/.test(monthFilter)) {
+  if (campusFilter && !isUuid(campusFilter)) return apiError("Invalid id.", 400);
+  if (monthFilter && !isValidMonth(monthFilter)) {
     return apiError("month must be YYYY-MM.", 400);
   }
 
@@ -74,31 +74,27 @@ export async function GET(request: Request) {
     .select("*")
     .eq("school_id", schoolId);
 
-  let slipQ = guard.supabase
-    .from("payroll_slips")
-    .select("*")
-    .eq("school_id", schoolId)
-    .order("payroll_month", { ascending: false })
-    .order("created_at", { ascending: false });
+  const scopeCampus = guard.profile.role === "group" ? campusFilter : guard.profile.campus_id;
+  const slipRows = () =>
+    fetchAllRows((from, to) => {
+      let q = guard.supabase.from("payroll_slips").select("*").eq("school_id", schoolId);
+      if (scopeCampus) q = q.eq("campus_id", scopeCampus);
+      if (monthFilter) q = q.eq("payroll_month", monthFilter);
+      return q.order("payroll_month", { ascending: false }).order("created_at", { ascending: false }).order("id").range(from, to);
+    });
 
   if (guard.profile.role === "group") {
     if (campusFilter) {
       staffQ = staffQ.eq("campus_id", campusFilter);
       salQ = salQ.eq("campus_id", campusFilter);
-      slipQ = slipQ.eq("campus_id", campusFilter);
     }
   } else {
     if (!guard.profile.campus_id) return apiError("Campus scope missing.", 403);
     staffQ = staffQ.eq("campus_id", guard.profile.campus_id);
     salQ = salQ.eq("campus_id", guard.profile.campus_id);
-    slipQ = slipQ.eq("campus_id", guard.profile.campus_id);
   }
 
-  if (monthFilter) {
-    slipQ = slipQ.eq("payroll_month", monthFilter);
-  }
-
-  const [staffRes, salRes, slipRes] = await Promise.all([staffQ, salQ, slipQ]);
+  const [staffRes, salRes, slipRes] = await Promise.all([staffQ, salQ, slipRows()]);
 
   if (staffRes.error) return apiError(staffRes.error.message, 500);
   if (salRes.error && !isMissingTable(salRes.error)) {
@@ -163,11 +159,13 @@ interface GeneratePayrollPayload {
   month?: string;
   role?: string; // "all" | "teacher" | "admin" | "accountant"
   use_attendance_deductions?: boolean;
+  dry_run?: boolean; // compute the preview with the same code, insert nothing
 }
 
 export async function POST(request: Request) {
   const guard = await requireApiAuth({
     allowedRoles: ["accountant", "admin"],
+    feature: "fees",
     allowMockRead: false,
     requireWritable: true,
   });
@@ -181,7 +179,7 @@ export async function POST(request: Request) {
   if (!body) return apiError("Invalid JSON payload.", 400);
 
   const payrollMonth = (body.payroll_month ?? body.month ?? "").trim();
-  if (!/^\d{4}-\d{2}$/.test(payrollMonth)) {
+  if (!isValidMonth(payrollMonth)) {
     return apiError("payroll_month must be in YYYY-MM format.", 400);
   }
   const roleFilter = (body.role ?? "all").trim().toLowerCase();
@@ -201,13 +199,13 @@ export async function POST(request: Request) {
 
   let staffQ = guard.supabase
     .from("profiles")
-    .select("id, role, is_active")
+    .select("id, role, full_name, is_active")
     .eq("school_id", schoolId)
     .eq("campus_id", campusId)
     .eq("is_active", true)
     .in("role", ["admin", "accountant", "teacher"]);
 
-  if (roleFilter !== "all" && ["admin", "accountant", "teacher"].includes(roleFilter)) {
+  if (roleFilter !== "all") {
     staffQ = staffQ.eq("role", roleFilter);
   }
 
@@ -250,14 +248,20 @@ export async function POST(request: Request) {
   }
 
   const toInsert = [];
+  const withoutSalary: string[] = [];
   let seq = 1;
   for (const st of staffRes.data ?? []) {
     if (existingSet.has(st.id)) continue;
     const cfg = salByStaff.get(st.id);
-    const base = Number(cfg?.base_salary_pkr ?? DEFAULT_BASE_BY_ROLE[st.role] ?? 48000);
-    const allowances = Number(cfg?.allowances_pkr ?? 5000);
-    const otherDed = Number(cfg?.default_deduction_pkr ?? 0);
-    const workingDays = Number(cfg?.working_days_per_month ?? 26);
+    // Never pay an invented salary: staff without a salary structure are reported and skipped.
+    if (!cfg) {
+      withoutSalary.push(String(st.full_name ?? ""));
+      continue;
+    }
+    const base = Number(cfg.base_salary_pkr);
+    const allowances = Number(cfg.allowances_pkr);
+    const otherDed = Number(cfg.default_deduction_pkr);
+    const workingDays = Number(cfg.working_days_per_month);
     const absentDays = useAtt ? (absentByStaff.get(st.id) ?? 0) : 0;
     const attDed =
       useAtt && absentDays > 0 && workingDays > 0
@@ -285,8 +289,18 @@ export async function POST(request: Request) {
     });
   }
 
+  if (body.dry_run) {
+    return apiOk({
+      eligible: (staffRes.data ?? []).length,
+      newCount: toInsert.length,
+      totalNet: toInsert.reduce((a, s) => a + s.net_payable_pkr, 0),
+      withoutSalary,
+    });
+  }
+
   if (toInsert.length === 0) {
-    return apiOk({ generatedCount: 0, slips: [] });
+    if (withoutSalary.length) return apiError(`Set a salary structure first for: ${withoutSalary.join(", ")}.`, 400);
+    return apiOk({ generatedCount: 0, slips: [], withoutSalary });
   }
 
   const { data: created, error: insErr } = await guard.supabase
@@ -294,8 +308,11 @@ export async function POST(request: Request) {
     .insert(toInsert)
     .select();
 
-  if (insErr) return apiError(insErr.message, 500);
-  return apiOk({ generatedCount: (created ?? []).length, slips: created ?? [] }, 201);
+  if (insErr) {
+    if (insErr.code === "23505") return apiError("These payslips were just generated in another request. Refresh to see them.", 409);
+    return apiError(insErr.message, 500);
+  }
+  return apiOk({ generatedCount: (created ?? []).length, slips: created ?? [], withoutSalary }, 201);
 }
 
 interface PatchPayrollPayload {
@@ -319,6 +336,7 @@ interface PatchPayrollPayload {
 export async function PATCH(request: Request) {
   const guard = await requireApiAuth({
     allowedRoles: ["accountant", "admin"],
+    feature: "fees",
     allowMockRead: false,
     requireWritable: true,
   });
@@ -339,6 +357,7 @@ export async function PATCH(request: Request) {
       ? [String(body.id)]
       : [];
     if (ids.length === 0) return apiError("At least one payslip id is required.", 400);
+    if (!ids.every(isUuid)) return apiError("Payslip not found in your campus.", 404);
 
     const method = (body.payment_method ?? "Bank Transfer").trim();
     if (!ALLOWED_METHODS.has(method)) {
@@ -348,6 +367,21 @@ export async function PATCH(request: Request) {
       (body.paid_date ?? "").trim() || appDate();
     if (!isValidIsoDate(paidDate)) {
       return apiError("paid_date must be YYYY-MM-DD.", 400);
+    }
+    if (paidDate > appDate()) return apiError("Payment date cannot be in the future.", 400);
+
+    const { data: targets, error: tErr } = await guard.supabase
+      .from("payroll_slips")
+      .select("id, staff_id, status")
+      .in("id", ids)
+      .eq("school_id", schoolId)
+      .eq("campus_id", campusId);
+    if (tErr) return apiError(tErr.message, 500);
+    if (guard.profile.role === "accountant" && (targets ?? []).some((t) => t.staff_id === guard.profile.id)) {
+      return apiError("You cannot pay your own payslip.", 403);
+    }
+    if ((targets ?? []).some((t) => t.status === "Draft")) {
+      return apiError("Only an Approved payslip can be paid. Approve it first (Edit, Approval Status).", 400);
     }
     const ref = body.payment_ref?.trim().slice(0, 120) || null;
 
@@ -364,7 +398,7 @@ export async function PATCH(request: Request) {
       .in("id", ids)
       .eq("school_id", schoolId)
       .eq("campus_id", campusId)
-      .neq("status", "Paid")
+      .eq("status", "Approved")
       .select();
 
     if (upErr) return apiError(upErr.message, 500);
@@ -373,6 +407,7 @@ export async function PATCH(request: Request) {
 
   // Action: Edit single payslip (allowances, bonus, deductions, attendance override, Draft/Approved)
   if (!body.id) return apiError("Payslip id is required.", 400);
+  if (!isUuid(body.id)) return apiError("Payslip not found in your campus.", 404);
 
   const { data: existing, error: fetchErr } = await guard.supabase
     .from("payroll_slips")
@@ -388,6 +423,9 @@ export async function PATCH(request: Request) {
   if (existing.status === "Paid") {
     return apiError("Cannot edit an already Paid payslip.", 400);
   }
+  if (guard.profile.role === "accountant" && existing.staff_id === guard.profile.id) {
+    return apiError("You cannot edit or approve your own payslip.", 403);
+  }
 
   const base = body.base_salary_pkr !== undefined ? Math.round(Number(body.base_salary_pkr)) : Number(existing.base_salary_pkr);
   const allowances = body.allowances_pkr !== undefined ? Math.round(Number(body.allowances_pkr)) : Number(existing.allowances_pkr);
@@ -397,8 +435,8 @@ export async function PATCH(request: Request) {
   const attDed = body.attendance_deduction_pkr !== undefined ? Math.round(Number(body.attendance_deduction_pkr)) : Number(existing.attendance_deduction_pkr);
   const otherDed = body.other_deduction_pkr !== undefined ? Math.round(Number(body.other_deduction_pkr)) : Number(existing.other_deduction_pkr);
 
-  if ([base, allowances, bonus, absentDays, attDed, otherDed].some((n) => !Number.isFinite(n) || n < 0)) {
-    return apiError("Salary, bonus, absent days, and deductions must be non-negative.", 400);
+  if ([base, allowances, bonus, absentDays, attDed, otherDed].some((n) => !Number.isFinite(n) || n < 0 || n > MAX_FEE_PKR)) {
+    return apiError("Salary, bonus, absent days, and deductions must be between 0 and 100,000,000.", 400);
   }
   if (!Number.isFinite(workingDays) || workingDays < 1 || workingDays > 31) {
     return apiError("working_days must be between 1 and 31.", 400);

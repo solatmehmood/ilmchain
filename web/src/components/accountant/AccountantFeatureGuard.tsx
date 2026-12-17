@@ -22,10 +22,29 @@ const LABELS: Record<string, string> = {
 export function AccountantFeatureGuard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { feat } = useAcView();
-  const key = PAGE_FEATURE[(pathname ?? "").replace(/\/$/, "")];
+  const { feat, loadState } = useAcView();
+  const path = (pathname ?? "").replace(/\/$/, "");
+  const key = PAGE_FEATURE[path];
 
-  if (!key || feat(key)) return <>{children}</>;
+  if (!key || feat(key)) {
+    const needsData = path === "/accountant" || (key === "fees");
+    if (!needsData || loadState === "ready") return <>{children}</>;
+    return (
+      <div className="card" data-loading={loadState} role="status">
+        <div className="card-body" style={{ padding: "44px 24px", textAlign: "center" }}>
+          <h3 style={{ marginBottom: 6 }}>{loadState === "loading" ? "Loading Fee Records…" : "Could Not Load Fee Records"}</h3>
+          <p className="sm muted" style={{ maxWidth: 460, margin: "0 auto 18px" }}>
+            {loadState === "loading" ? "Vouchers, payments and payroll will appear in a moment." : "Check your connection and try again."}
+          </p>
+          {loadState === "error" ? (
+            <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
+              Try Again
+            </button>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="card" data-feature-off={key}>

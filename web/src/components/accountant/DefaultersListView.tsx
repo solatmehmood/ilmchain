@@ -19,6 +19,14 @@ export function DefaultersListView() {
   const allGroups = defaulterGroups(v, ui);
   const fAge = ui.defAge;
   const groups = allGroups.filter((g) => fAge === "all" || (fAge === "1-30" ? g.days >= 1 && g.days <= 30 : fAge === "31-60" ? g.days >= 31 && g.days <= 60 : g.days >= 61));
+  const ql = q.trim().toLowerCase();
+  // Design list-q: hides rows whose text does not contain the query.
+  const matchesQ = (g: (typeof groups)[number]) =>
+    !ql ||
+    `${g.s.name} ${g.s.className} · ${g.s.id} ${g.s.guardianName} ${g.s.guardianPhone} ${g.list.map((c) => `${monthLabel(c.month)} · ${cStatus(c)}`).join(" ")} ${fdate(g.oldest.dueDate)} ${money(g.bal)} ${v.remindedIds[g.s.id] || "Not sent"}`
+      .toLowerCase()
+      .includes(ql);
+  const shown = groups.filter(matchesQ);
   const overdue = v.challans.filter((c) => isOverdue(c));
   const bucket = (lo: number, hi: number) =>
     overdue
@@ -34,19 +42,22 @@ export function DefaultersListView() {
     if (!guard()) return;
     const g = allGroups.find((x) => x.s.id === sid);
     if (!g) return;
-    v.markReminded(g.s.id);
     if (!isSupabaseConfigured()) {
+      v.markReminded(g.s.id);
       acLog("remind", `Reminder sent to ${g.s.guardianName}`, `${g.s.name} · ${g.s.className} · WhatsApp and email`);
       designToast(`Reminder sent to ${g.s.guardianName} by WhatsApp and email.`, "ok");
       return;
     }
-    const sum = reminderSummary([await sendTo(g)]);
+    const status = await sendTo(g);
+    if (status === "sent" || status === "queued") v.markReminded(g.s.id);
+    const sum = reminderSummary([status]);
     acLog("remind", `${sum.text} · ${g.s.guardianName}`, `${g.s.name} · ${g.s.className}`);
     designToast(sum.text, sum.ok ? "ok" : "warn", `${g.s.guardianName} · ${g.s.name}`);
   };
   const remindAll = async () => {
     if (!guard()) return;
-    const all = defaulterGroups(v, ui);
+    // Only the rows on screen: class, age and search filters all apply.
+    const all = shown;
     if (!isSupabaseConfigured()) {
       all.forEach((x) => v.markReminded(x.s.id));
       acLog("remind", `${all.length} payment reminders sent to defaulters`, "WhatsApp and email to every overdue guardian");
@@ -54,8 +65,9 @@ export function DefaultersListView() {
       return;
     }
     const batch = all.slice(0, 25);
-    batch.forEach((x) => v.markReminded(x.s.id));
-    const sum = reminderSummary(await Promise.all(batch.map(sendTo)));
+    const statuses = await Promise.all(batch.map(sendTo));
+    batch.forEach((x, i) => (statuses[i] === "sent" || statuses[i] === "queued") && v.markReminded(x.s.id));
+    const sum = reminderSummary(statuses);
     const rest = all.length > batch.length ? `First ${batch.length} of ${all.length} defaulters` : `${all.length} defaulters`;
     acLog("remind", sum.text, `${rest} · email delivery`);
     designToast(sum.text, sum.ok ? "ok" : "warn", rest);
@@ -68,7 +80,6 @@ export function DefaultersListView() {
     );
   const pdf = () =>
     sgPDF(v, "Fee Defaulters Report", `${allGroups.length} students · Total ${money(allGroups.reduce((a, g) => a + g.bal, 0))}`, ["Student", "Class", "Guardian", "Phone", "Oldest Due", "Days Overdue", "Outstanding"], allGroups.map((g) => [g.s.name, g.s.className, g.s.guardianName, g.s.guardianPhone, fdate(g.oldest.dueDate), `${g.days}d`, money(g.bal)]));
-  const ql = q.trim().toLowerCase();
 
   return (
     <>
@@ -87,10 +98,10 @@ export function DefaultersListView() {
               <Icon name="file" size={14} />
               PDF
             </button>
-            {groups.length ? (
+            {shown.length ? (
               <button type="button" className="btn btn-primary" onClick={remindAll}>
                 <Icon name="bell" size={14} />
-                Remind All ({groups.length})
+                Remind All ({shown.length})
               </button>
             ) : null}
           </>
@@ -164,10 +175,8 @@ export function DefaultersListView() {
                   const last = v.payments.filter((p) => p.student_id === g.s.id).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))[0];
                   const chips = g.list.map((c) => `${monthLabel(c.month)} · ${cStatus(c)}`);
                   const rem = v.remindedIds[g.s.id];
-                  // Design list-q: hides rows whose text does not contain the query.
-                  const txt = `${g.s.name} ${g.s.className} · ${g.s.id} ${g.s.guardianName} ${g.s.guardianPhone} ${chips.join(" ")} ${fdate(g.oldest.dueDate)} ${money(g.bal)} ${rem || "Not sent"}`.toLowerCase();
                   return (
-                    <tr key={g.s.id} hidden={!!ql && !txt.includes(ql)}>
+                    <tr key={g.s.id} hidden={!matchesQ(g)}>
                       <td>
                         <div className="cell-title nw">{g.s.name}</div>
                         <div className="cell-sub nw">

@@ -66,7 +66,7 @@ Production build kills any dev server on the same `.next`.
 - Optimistic UI stays after a failed Edit save (error toast shown; the school list re-syncs when the server is reachable).
 
 ## Open after Super Admin QA (2026-12-16)
-- Forced first sign-in fires blocked (403) requests in Accountant, Teacher, Parent (`accountantStore.tsx`, `teacherStore.tsx`, `parentStore.tsx`); fix as in `adminStore.tsx` when each role is taken up.
+- Forced first sign-in fires blocked (403) requests in Teacher, Parent (`teacherStore.tsx`, `parentStore.tsx`; Accountant fixed 2026-12-17); fix as in `adminStore.tsx` when each role is taken up.
 - School Admin Settings: two success toasts on save; clearing the phone says saved but keeps the old number.
 - Teacher Overview shows "undefined · no homeroom duty" (`TeacherOverview.tsx`).
 - Brevo bounce webhook answers 400 to a batched (array) payload (`app/api/webhooks/brevo/route.ts`). Owner tests email flows manually.
@@ -85,7 +85,7 @@ Run 1 findings are fixed locally; details in `docs/progress/qa-executive-run1.md
 - **Trap:** never render `CAMPUS_SEEDS` or other demo rows when `isSupabaseConfigured()`.
 
 ## School Admin QA run 1 (2026-12-16)
-Blockers B1-B3 and majors M1-M16 (incl. M1b) are fixed locally; details in `docs/progress/qa-admin-run1.md` section 11. Minors m1-m15 are fixed locally too (2026-12-17, section 14; m13 was not a bug). Open: guardian phone on admit has no format check; the phone format check on Account Settings does not yet cover Teacher, Accountant and Parent.
+Blockers B1-B3 and majors M1-M16 (incl. M1b) are fixed locally; details in `docs/progress/qa-admin-run1.md` section 11. Minors m1-m15 are fixed locally too (2026-12-17, section 14; m13 was not a bug). Open: guardian phone on admit has no format check; the phone format check on Account Settings does not yet cover Teacher and Parent (Accountant added 2026-12-17).
 - **Release step:** apply `supabase/migrations/202612170001_school_admin_fields.sql` before deploying.
 - **Decided 2026-12-17:** only the Executive Principal renames the school; unlinking a sibling removes the access Sibling Links granted (`parent_students.family_id`; null = own guardian, never revoked).
 - **Trap:** in Supabase mode `adminStore` write actions resolve to `false` on failure. Await them before showing a success toast or closing a drawer.
@@ -93,3 +93,8 @@ Blockers B1-B3 and majors M1-M16 (incl. M1b) are fixed locally; details in `docs
 - **Trap:** academic session term and dates are one row per school, so an edit from any campus changes every campus.
 
 - **APP** (2026-12-16) Session-ended handling (one message + return to login on a 401) is fixed for Executive only. Check the other roles' stores for duplicate `Unauthorized.` toasts on their own QA turn.
+
+## Accountant pre-production QA run 1 (2026-12-17), open
+
+All 7 blockers, 16 majors and 14 minors are fixed locally (branch `fix/accountant-qa-run1`); details in `docs/progress/qa-accountant-run1.md` section 9. Migrations `202612180001`, `202612180002` and `202612180003` must be applied to staging/production, in order, before the code is deployed. The four items left open after the first round were fixed the same day (section 10). Still open:
+- **QA** Mock `smoke.cjs` step `shell: bell Mark All Read + toast` fails for the accountant (also on HEAD before these fixes).

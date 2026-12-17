@@ -14,6 +14,7 @@ import { DesignDrawer, DesignModal, Field, FormError, ModalAsDrawerContext } fro
 import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
 import { designToast } from "@/lib/design/toasts";
+import { apiFetchCampusBank, apiSaveCampusBank } from "@/lib/services/executiveApi";
 import { usd } from "@/lib/design/charts";
 import { getAppToday } from "@/lib/services/authService";
 import { MOCK_PROFILES } from "@/lib/services/mockData";
@@ -285,6 +286,20 @@ export function AddExpenseModal({ open, onClose, defaultCid }: { open: boolean; 
 export function EditCampusModal({ open, onClose, campus }: { open: boolean; onClose: () => void; campus: GpCampus | null }) {
   const { staff, updateCampusInfo } = useExecutive();
   const [v, setV] = useState({ name: "", code: "", area: "", status: "Active", email: "", phone: "", head: "" });
+  // Fee-collection account printed on this campus's vouchers (database mode). null = still loading.
+  const [bank, setBank] = useState<{ name: string; title: string; accountNo: string } | null>(null);
+  const campusId = campus?.id;
+  useEffect(() => {
+    if (!open || !campusId || !isSupabaseConfigured()) return;
+    let live = true;
+    setBank(null);
+    apiFetchCampusBank(campusId)
+      .then((b) => live && setBank(b))
+      .catch((e: unknown) => live && designToast(e instanceof Error ? e.message : "Could not load the bank account.", "error"));
+    return () => {
+      live = false;
+    };
+  }, [open, campusId]);
   useEffect(() => {
     if (!open || !campus) return;
     setV({ name: campus.name, code: campus.code, area: campus.area, status: campus.status, email: campus.email, phone: campus.phone, head: campus.head });
@@ -292,11 +307,19 @@ export function EditCampusModal({ open, onClose, campus }: { open: boolean; onCl
   if (!campus) return null;
   const people = staff.filter((s) => s.campus_id === campus.id);
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setV((o) => ({ ...o, [k]: e.target.value }));
-  const save = () => {
+  const save = async () => {
     const name = v.name.trim(), code = v.code.trim().toUpperCase();
     if (!name || !code) {
       designToast("Campus name and code are required.", "error");
       return;
+    }
+    if (bank) {
+      try {
+        await apiSaveCampusBank(campus.id, bank);
+      } catch (e) {
+        designToast(e instanceof Error ? e.message : "Could not save the bank account.", "error");
+        return;
+      }
     }
     updateCampusInfo(campus.id, {
       name,
@@ -323,7 +346,7 @@ export function EditCampusModal({ open, onClose, campus }: { open: boolean; onCl
             <Icon name="x" size={15} />
             Cancel
           </button>
-          <button type="button" className="btn btn-primary" onClick={save}>
+          <button type="button" className="btn btn-primary" onClick={() => void save()}>
             Save Campus Info
           </button>
         </>
@@ -362,6 +385,24 @@ export function EditCampusModal({ open, onClose, campus }: { open: boolean; onCl
           <input className="sg-input" id="sg-ec-phone" type="tel" value={v.phone} onChange={set("phone")} />
         </div>
       </div>
+      {bank ? (
+        <>
+          <div className="sg-field" style={{ margin: "0 0 14px" }}>
+            <label htmlFor="sg-ec-bank">Fee Voucher Bank And Branch</label>
+            <input className="sg-input" id="sg-ec-bank" type="text" placeholder="e.g. HBL, Gulberg Branch" maxLength={120} value={bank.name} onChange={(e) => setBank({ ...bank, name: e.target.value })} />
+          </div>
+          <div className="sg-grid-2" style={{ marginBottom: 14 }}>
+            <div className="sg-field" style={{ margin: 0 }}>
+              <label htmlFor="sg-ec-bank-title">Account Title</label>
+              <input className="sg-input" id="sg-ec-bank-title" type="text" placeholder="Name on the account" maxLength={120} value={bank.title} onChange={(e) => setBank({ ...bank, title: e.target.value })} />
+            </div>
+            <div className="sg-field" style={{ margin: 0 }}>
+              <label htmlFor="sg-ec-bank-no">Account Number / IBAN</label>
+              <input className="sg-input" id="sg-ec-bank-no" type="text" placeholder="Parents pay fees into this account" maxLength={120} value={bank.accountNo} onChange={(e) => setBank({ ...bank, accountNo: e.target.value })} />
+            </div>
+          </div>
+        </>
+      ) : null}
       <div className="sg-field" style={{ margin: 0 }}>
         <label htmlFor="sg-ec-head">School Admin / Campus Head</label>
         <select className="sg-input" id="sg-ec-head" value={v.head} onChange={set("head")}>

@@ -213,6 +213,16 @@ export interface FeePayment {
   date: string;
   amount: number;
   method: "Bank Transfer" | "Cash" | "Online (1Link)" | "Card" | "Cheque";
+  /** Name of the user who recorded the payment (database rows only). */
+  by?: string;
+  reference?: string;
+}
+
+/** Fee-collection bank account of a campus, printed on fee vouchers. */
+export interface CampusBank {
+  name: string;
+  title: string;
+  accountNo: string;
 }
 
 export type PayrollStatus = "Draft" | "Approved" | "Paid";

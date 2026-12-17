@@ -537,7 +537,7 @@ export async function apiFetchExamMarks(term?: string): Promise<AdminExamMarkRow
   });
 }
 
-export async function apiAdmitStudent(s: Omit<AdminStudent, "id" | "school_id" | "campus_id" | "session_id" | "roll" | "attendancePct" | "dbId">, classId: string | undefined, defaultPct: number): Promise<number | undefined> {
+export async function apiAdmitStudent(s: Omit<AdminStudent, "id" | "school_id" | "campus_id" | "session_id" | "roll" | "attendancePct" | "dbId">, classId: string | undefined, defaultPct: number): Promise<{ roll?: number; challanSkipped?: string }> {
   const type = s.concessionType ?? "None";
   const j = await call("POST", "/api/admin/students", {
     gender: s.gender,
@@ -559,7 +559,7 @@ export async function apiAdmitStudent(s: Omit<AdminStudent, "id" | "school_id" |
     ...(s.admittedOn ? { admitted_on: s.admittedOn } : {}),
   });
   const roll = Number((j.student as Row | undefined)?.roll_no);
-  return Number.isFinite(roll) ? roll : undefined;
+  return { roll: Number.isFinite(roll) ? roll : undefined, challanSkipped: typeof j.challanSkipped === "string" ? j.challanSkipped : undefined };
 }
 
 export async function apiAddExpense(x: Omit<CampusExpense, "id" | "school_id" | "campus_id">): Promise<void> {
@@ -727,6 +727,9 @@ export interface BulkImportRowPayload {
 export interface BulkImportResult {
   imported: number;
   challansCreated: number;
+  /** Classes whose students got no voucher because the class has no fee structure. */
+  skippedGrades?: string[];
+  challanError?: string;
   failed: Array<{ rowNum: number; name: string; error: string }>;
 }
 
@@ -741,6 +744,8 @@ export async function apiImportStudents(
   return {
     imported: Number(j.imported ?? 0),
     challansCreated: Number(j.challansCreated ?? 0),
+    skippedGrades: (j.skippedGrades as string[] | undefined) ?? [],
+    challanError: typeof j.challanError === "string" ? j.challanError : undefined,
     failed: (j.failed as BulkImportResult["failed"]) ?? [],
   };
 }

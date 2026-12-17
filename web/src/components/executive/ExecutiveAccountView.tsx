@@ -122,7 +122,7 @@ export function ExecutiveAccountView({
   const save = () => {
     if (!name.trim()) return designToast("Full Name is required.", "error");
     if (!email.trim() || email.indexOf("@") < 1) return designToast("Enter a valid email address.", "error");
-    if ((session.user.role === "group" || (session.user.role === "admin" && isSupabaseConfigured())) && phone.trim() && !isValidPhone(phone.trim())) return designToast(PHONE_ERROR, "error");
+    if ((session.user.role === "group" || ((session.user.role === "admin" || session.user.role === "accountant") && isSupabaseConfigured())) && phone.trim() && !isValidPhone(phone.trim())) return designToast(PHONE_ERROR, "error");
     // updateProfileSelf shows the one success (or error) toast, after the server answers.
     void updateProfileSelf({ name: name.trim(), phone: phone.trim(), avatarUrl: avatar });
   };
@@ -131,7 +131,7 @@ export function ExecutiveAccountView({
     <>
       {(head ?? ((p) => <GpHead {...p} />))({
         title: "Account Settings",
-        sub: "Update your personal profile details, school branding, and portal accent color.",
+        sub: canBrand || !isSupabaseConfigured() ? "Update your personal profile details, school branding, and portal accent color." : "Update your personal profile details and password.",
         actions: (
           <button type="button" className="btn" onClick={home}>
             Back To Overview

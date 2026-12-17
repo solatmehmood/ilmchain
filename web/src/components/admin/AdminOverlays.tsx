@@ -524,7 +524,8 @@ function StudentForm({ open, onClose }: OP) {
     });
     if (!res.ok) return;
     onClose();
-    designToast("Student admitted", "ok", `${f.name.trim()} joins ${f.cls} (roll ${pad(res.roll ?? localRoll)}).`);
+    if (res.challanSkipped) designToast("Student admitted, no fee challan", "warn", `${res.challanSkipped} has no fee structure. Set it under Fees, then generate the challan.`);
+    else designToast("Student admitted", "ok", `${f.name.trim()} joins ${f.cls} (roll ${pad(res.roll ?? localRoll)}).`);
   });
   return (
     <DesignDrawer

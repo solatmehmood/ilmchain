@@ -10,6 +10,7 @@ import {
   isValidIsoDate,
   parseJsonBody,
   requireApiAuth,
+  fetchAllRows,
 } from "@/lib/supabase/apiGuard";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { sendEmailAndLog } from "@/lib/services/notifyEmail";
@@ -65,25 +66,16 @@ export async function GET(request: Request) {
   const schoolId = guard.profile.school_id;
   if (!schoolId) return apiError("No school scope assigned.", 400);
 
-  let query = guard.supabase
-    .from("students")
-    .select("*")
-    .eq("school_id", schoolId)
-    .eq("is_active", true)
-    .order("created_at", { ascending: false });
+  const isGroup = guard.profile.role === "group";
+  const scopeCampus = isGroup ? campusFilter : guard.profile.campus_id;
+  if (!isGroup && !scopeCampus) return apiError("Campus scope missing.", 403);
 
-  if (guard.profile.role === "group") {
-    if (campusFilter) query = query.eq("campus_id", campusFilter);
-  } else {
-    if (!guard.profile.campus_id) return apiError("Campus scope missing.", 403);
-    query = query.eq("campus_id", guard.profile.campus_id);
-  }
-
-  if (classNameFilter && classNameFilter !== "All") {
-    query = query.eq("class_name", classNameFilter);
-  }
-
-  const { data, error } = await query;
+  const { data, error } = await fetchAllRows((from, to) => {
+    let query = guard.supabase.from("students").select("*").eq("school_id", schoolId).eq("is_active", true);
+    if (scopeCampus) query = query.eq("campus_id", scopeCampus);
+    if (classNameFilter && classNameFilter !== "All") query = query.eq("class_name", classNameFilter);
+    return query.order("created_at", { ascending: false }).order("id").range(from, to);
+  });
   if (error) return apiError(error.message, 500);
 
   const filtered = search
@@ -233,7 +225,10 @@ export async function POST(request: Request) {
         .eq("session_id", session.id)
         .eq("grade", resolvedGrade)
         .maybeSingle();
-      const baseTuition = Number(feeRow?.tuition_pkr ?? 14000);
+      if (!feeRow) {
+        return apiError(`Set the fee structure for ${resolvedGrade} before giving a fixed PKR discount.`, 400);
+      }
+      const baseTuition = Number(feeRow.tuition_pkr);
       const maxPKR = Math.round((baseTuition * maxPct) / 100);
       if (concessionValue > maxPKR) {
         return apiError(
@@ -398,7 +393,7 @@ export async function POST(request: Request) {
   let challanCreated: string | null = null;
   if (body.gen_challan) {
     const month = appDate().slice(0, 7);
-    const { data: fee } = await guard.supabase
+    const { data: fee, error: feeErr } = await guard.supabase
       .from("fee_structures")
       .select("tuition_pkr, activity_pkr, computer_pkr")
       .eq("school_id", schoolId)
@@ -406,9 +401,16 @@ export async function POST(request: Request) {
       .eq("session_id", session.id)
       .eq("grade", resolvedGrade)
       .maybeSingle();
-    const tuition = Number(fee?.tuition_pkr ?? 14000);
-    const activity = Number(fee?.activity_pkr ?? 1000);
-    const computer = Number(fee?.computer_pkr ?? 500);
+    if (feeErr) {
+      return apiError(`Student admitted, but the fee challan could not be created: ${feeErr.message}`, 500);
+    }
+    // No fee structure: never invent a price. The student is admitted and the caller is told.
+    if (!fee) {
+      return apiOk({ student, guardian: guardianProvisioned, challan: null, challanSkipped: resolvedGrade }, 201);
+    }
+    const tuition = Number(fee.tuition_pkr ?? 0);
+    const activity = Number(fee.activity_pkr ?? 0);
+    const computer = Number(fee.computer_pkr ?? 0);
     const base = tuition + activity + computer;
     const discountAmount =
       concessionType === "None"
@@ -423,7 +425,7 @@ export async function POST(request: Request) {
       session_id: session.id,
       student_id: student.id,
       billing_month: month,
-      due_date: `${month}-10`,
+      due_date: `${month}-10` < appDate() ? appDate() : `${month}-10`,
       challan_no: challanNo,
       tuition_pkr: tuition,
       activity_pkr: activity,

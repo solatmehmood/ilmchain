@@ -77,8 +77,8 @@ export function ImportStudentsModal({ open, onClose }: { open: boolean; onClose:
       const failNote = res.failed.length ? ` · ${res.failed.length} skipped by server` : "";
       designToast(
         `${res.imported} student${res.imported === 1 ? "" : "s"} imported.`,
-        res.failed.length ? "warn" : "ok",
-        `Added to ${v.campusName}${challanNote}${failNote}.`
+        res.failed.length || res.skippedGrades?.length || res.challanError ? "warn" : "ok",
+        `Added to ${v.campusName}${challanNote}${failNote}${res.skippedGrades?.length ? ` · no fee challan for ${res.skippedGrades.join(", ")} (no fee structure)` : ""}${res.challanError ? ` · fee challans failed: ${res.challanError}` : ""}.`
       );
       reset();
       onClose();

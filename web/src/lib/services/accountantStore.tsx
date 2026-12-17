@@ -12,6 +12,7 @@ import React, {
   useState,
 } from "react";
 import type {
+  CampusBank,
   DiscountRuleConfig,
   ExtraChargeItem,
   FeeChallan,
@@ -39,11 +40,13 @@ import {
   apiGenerateChallans,
   apiGeneratePayroll,
   apiPayPayslips,
+  apiPreviewPayroll,
   apiRecordPayment,
   apiRemoveActivity,
   apiSaveFeeStructure,
   apiSaveStaffSalary,
   apiUpdatePayslip,
+  type PayrollPreview,
   type StaffAttendanceTally,
 } from "./accountantApi";
 
@@ -391,6 +394,11 @@ function addDaysISO(iso: string, days: number): string {
 
 interface AccountantContextValue {
   students: Student[];
+  formerStudents: Student[];
+  /** Campus fee-collection account; null = not loaded / mock mode. */
+  bank: CampusBank | null;
+  academicSession: { name: string; term: string; startDate: string; endDate: string } | null;
+  loadState: "loading" | "ready" | "error";
   classFees: ClassFeeRule[];
   discountRules: DiscountRuleConfig;
   lateFinePKR: number;
@@ -398,13 +406,14 @@ interface AccountantContextValue {
   challans: FeeChallan[];
   payments: FeePayment[];
   remindedIds: Record<string, string>;
-  updateClassFee: (grade: string, patch: Omit<ClassFeeRule, "grade">) => void;
+  /* Every write resolves only after the server accepted it, and rejects with the server's message. */
+  updateClassFee: (grade: string, patch: Omit<ClassFeeRule, "grade">) => Promise<void>;
   updateDiscountRules: (
     patch: Partial<DiscountRuleConfig>,
     nextLateFine?: number
-  ) => void;
-  addMonthlyActivity: (input: Omit<MonthlyActivityRule, "id">) => number;
-  removeMonthlyActivity: (id: string) => void;
+  ) => Promise<void>;
+  addMonthlyActivity: (input: Omit<MonthlyActivityRule, "id">) => Promise<number>;
+  removeMonthlyActivity: (id: string) => Promise<void>;
   generateBulkChallans: (input: {
     month: string;
     dueDate: string;
@@ -412,7 +421,10 @@ interface AccountantContextValue {
     applyDiscounts: boolean;
     extraLabel?: string;
     extraAmount?: number;
-  }) => number;
+    /** Restrict to one section / to these students. */
+    className?: string;
+    admissionNos?: string[];
+  }) => Promise<number>;
   customizeChallan: (
     challanId: string,
     patch: {
@@ -422,13 +434,15 @@ interface AccountantContextValue {
       extraCharges: ExtraChargeItem[];
       installmentCount: 1 | 2 | 3;
     }
-  ) => void;
+  ) => Promise<void>;
   recordPayment: (input: {
     challan_id: string;
     amount: number;
     method: FeePayment["method"];
     date: string;
-  }) => FeePayment | null;
+    reference?: string;
+    applyLateFine?: boolean;
+  }) => Promise<FeePayment>;
   markReminded: (studentId: string) => void;
   getStudent: (studentId: string) => Student | undefined;
   /* ---- Staff Payroll ---- */
@@ -438,12 +452,14 @@ interface AccountantContextValue {
   getStaff: (staffId: string) => PayrollStaffMember | undefined;
   getStaffSalary: (staffId: string) => StaffSalaryConfig | undefined;
   getStaffAttendanceTally: (staffId: string, month: string) => StaffAttendanceTally;
-  updateStaffSalary: (staffId: string, patch: Omit<StaffSalaryConfig, "staff_id">) => void;
+  updateStaffSalary: (staffId: string, patch: Omit<StaffSalaryConfig, "staff_id">) => Promise<void>;
+  /** Server-side preview of a payroll run; null in mock mode. */
+  previewPayroll: (input: { month: string; roleFilter: string; useAttendanceDeductions: boolean }) => Promise<PayrollPreview | null>;
   generateMonthlyPayroll: (input: {
     month: string;
     roleFilter: string;
     useAttendanceDeductions: boolean;
-  }) => number;
+  }) => Promise<number>;
   customizePayslip: (
     slipId: string,
     patch: {
@@ -457,11 +473,11 @@ interface AccountantContextValue {
       deductionNote: string;
       status: "Draft" | "Approved";
     }
-  ) => void;
+  ) => Promise<void>;
   markPayslipsPaid: (
     slipIds: string[],
     input: { method: PayrollPaymentMethod; paidDate: string; ref?: string }
-  ) => number;
+  ) => Promise<number>;
 }
 
 const AD_RULES_KEY = "ilmchain_ad_discount_rules_v1";
@@ -487,20 +503,23 @@ export function AccountantProvider({
   >([]);
   const [challans, setChallans] = useState<FeeChallan[]>(isSupabaseConfigured() ? [] : INITIAL_CHALLANS);
   const [payments, setPayments] = useState<FeePayment[]>(isSupabaseConfigured() ? [] : INITIAL_PAYMENTS);
-  const [remindedIds, setRemindedIds] = usePersistedState<Record<string, string>>("reminded", NO_REMINDERS, useAuth().session?.user.id);
+  const { session } = useAuth();
+  const [remindedIds, setRemindedIds] = usePersistedState<Record<string, string>>("reminded", NO_REMINDERS, session?.mustChangePassword ? undefined : session?.user.id);
 
   const [students, setStudents] = useState<Student[]>(isSupabaseConfigured() ? [] : DEMO_STUDENTS);
+  const [formerStudents, setFormerStudents] = useState<Student[]>([]);
+  const [bank, setBank] = useState<CampusBank | null>(null);
+  const [academicSession, setAcademicSession] = useState<AccountantContextValue["academicSession"]>(null);
   const [staff, setStaff] = useState<PayrollStaffMember[]>(isSupabaseConfigured() ? [] : INITIAL_PAYROLL_STAFF);
   const [staffSalaries, setStaffSalaries] = useState<StaffSalaryConfig[]>(isSupabaseConfigured() ? [] : INITIAL_STAFF_SALARIES);
   const [payrollSlips, setPayrollSlips] = useState<PayrollSlip[]>(isSupabaseConfigured() ? [] : INITIAL_PAYROLL_SLIPS);
   const [dbStaffAtt, setDbStaffAtt] = useState<Record<string, StaffAttendanceTally>>({});
-  const { session } = useAuth();
   const backend = isSupabaseConfigured();
+  // Database mode: figures are not shown until the first load has finished (they would read PKR 0).
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">(isSupabaseConfigured() ? "loading" : "ready");
   const dbIdsRef = useRef<Record<string, string>>({});
   const payrollDbIdsRef = useRef<Record<string, string>>({});
   const classIdsRef = useRef<Record<string, string>>({});
-  const queueRef = useRef<Promise<unknown>>(Promise.resolve());
-  const pendingRef = useRef(0);
 
   // Supabase mode: the database is the source of truth.
   const syncFromDb = useCallback(async () => {
@@ -512,6 +531,9 @@ export function AccountantProvider({
       if (snap.rules) setDiscountRules(snap.rules);
       setLateFinePKR(snap.lateFinePKR);
       setStudents(snap.students);
+      setFormerStudents(snap.formerStudents);
+      setBank(snap.bank);
+      setAcademicSession(snap.session);
       setClassFees(snap.classFees);
       setMonthlyActivities(snap.activities);
       setChallans(snap.challans);
@@ -520,25 +542,23 @@ export function AccountantProvider({
       setStaffSalaries(snap.staffSalaries);
       setPayrollSlips(snap.payrollSlips);
       setDbStaffAtt(snap.staffAttendanceByStaff);
+      setLoadState("ready");
     } catch (err) {
+      setLoadState((s) => (s === "loading" ? "error" : s));
       designToast(err instanceof Error ? err.message : "Could not load data from the server.", "error");
     }
   }, []);
 
-  // Write-through after the optimistic update. Writes run in order; reload once the queue is empty (swaps temporary ids, rolls back failures).
-  const writeThrough = useCallback(
-    (task: () => Promise<unknown>) => {
-      if (!backend) return;
-      pendingRef.current += 1;
-      queueRef.current = queueRef.current
-        .then(task)
-        .catch((err) => designToast(err instanceof Error ? err.message : "Could not save to the server.", "error"))
-        .then(() => {
-          pendingRef.current -= 1;
-          return pendingRef.current === 0 ? syncFromDb() : undefined;
-        });
+  // Supabase mode: run the request, then reload (also after a failure, so the screen shows what is really stored).
+  const commit = useCallback(
+    async <T,>(task: () => Promise<T>): Promise<T> => {
+      try {
+        return await task();
+      } finally {
+        await syncFromDb();
+      }
     },
-    [backend, syncFromDb]
+    [syncFromDb]
   );
 
   const dbIdOf = (challanId: string) => {
@@ -550,7 +570,8 @@ export function AccountantProvider({
   // Supabase mode loads from the API; mock mode syncs shared Discount Rules with School Admin via localStorage.
   useEffect(() => {
     if (backend) {
-      if (session?.user.role === "accountant") void syncFromDb();
+      // No data calls while a password change is forced (the APIs answer 403).
+      if (session?.user.role === "accountant" && !session.mustChangePassword) void syncFromDb();
       return;
     }
     try {
@@ -559,7 +580,7 @@ export function AccountantProvider({
     } catch {
       // Ignore storage errors
     }
-  }, [backend, session?.user.role, syncFromDb]);
+  }, [backend, session?.user.role, session?.mustChangePassword, syncFromDb]);
 
   const getStudent = useCallback(
     (studentId: string) => students.find((s) => s.id === studentId),
@@ -567,81 +588,68 @@ export function AccountantProvider({
   );
 
   const updateClassFee = useCallback(
-    (grade: string, patch: Omit<ClassFeeRule, "grade">) => {
-      setClassFees((prev) =>
-        prev.map((f) => (f.grade === grade ? { ...f, ...patch } : f))
-      );
-      writeThrough(async () => {
-        const classId = classIdsRef.current[grade];
-        if (!classId) throw new Error(`No class found for ${grade}.`);
-        await apiSaveFeeStructure(classId, patch);
-      });
+    async (grade: string, patch: Omit<ClassFeeRule, "grade">) => {
+      if (backend) {
+        return commit(async () => {
+          const classId = classIdsRef.current[grade];
+          if (!classId) throw new Error(`No class found for ${grade}.`);
+          await apiSaveFeeStructure(classId, patch);
+        });
+      }
+      setClassFees((prev) => prev.map((f) => (f.grade === grade ? { ...f, ...patch } : f)));
     },
-    [writeThrough]
+    [backend, commit]
   );
 
   const updateDiscountRules = useCallback(
-    (patch: Partial<DiscountRuleConfig>, nextLateFine?: number) => {
+    async (patch: Partial<DiscountRuleConfig>, nextLateFine?: number) => {
+      const fine = typeof nextLateFine === "number" && nextLateFine >= 0 ? nextLateFine : undefined;
+      if (backend) return commit(() => apiSaveRules(patch, fine));
       setDiscountRules((prev) => {
         const next = { ...prev, ...patch };
         try {
-          if (!backend) window.localStorage.setItem(AD_RULES_KEY, JSON.stringify(next));
+          window.localStorage.setItem(AD_RULES_KEY, JSON.stringify(next));
         } catch {
           // Ignore quota errors
         }
         return next;
       });
-      if (typeof nextLateFine === "number" && nextLateFine >= 0) {
-        setLateFinePKR(nextLateFine);
-      }
-      writeThrough(() => apiSaveRules(patch, typeof nextLateFine === "number" && nextLateFine >= 0 ? nextLateFine : undefined));
+      if (fine !== undefined) setLateFinePKR(fine);
     },
-    [backend, writeThrough]
+    [backend, commit]
   );
 
   const addMonthlyActivity = useCallback(
-    (input: Omit<MonthlyActivityRule, "id">): number => {
+    async (input: Omit<MonthlyActivityRule, "id">): Promise<number> => {
+      if (backend) return commit(() => apiAddActivity(input));
       const newRule: MonthlyActivityRule = {
         ...input,
         id: `ACT-${Date.now()}`,
       };
-      const updatedCount = challans.filter((c) => {
+      const matches = (c: FeeChallan) => {
         const st = students.find((s) => s.id === c.student_id);
-        const matchCls =
-          input.className === "All" || st?.className === input.className;
-        return c.month === input.month && matchCls && !(backend && c.status === "Paid");
-      }).length;
+        return c.month === input.month && (input.className === "All" || st?.className === input.className);
+      };
+      const updatedCount = challans.filter(matches).length;
       setMonthlyActivities((prev) => [newRule, ...prev]);
       setChallans((prev) =>
         prev.map((c) => {
-          const st = students.find((s) => s.id === c.student_id);
-          const matchCls =
-            input.className === "All" || st?.className === input.className;
-          if (c.month === input.month && matchCls && !(backend && c.status === "Paid")) {
-            const nextCh: FeeChallan = {
-              ...c,
-              extraCharges: [
-                ...(c.extraCharges ?? []),
-                {
-                  id: `${newRule.id}-${c.id}`,
-                  label: input.label,
-                  amount: input.amount,
-                },
-              ],
-            };
-            return { ...nextCh, status: deriveStatus(nextCh) };
-          }
-          return c;
+          if (!matches(c)) return c;
+          const nextCh: FeeChallan = {
+            ...c,
+            extraCharges: [...(c.extraCharges ?? []), { id: `${newRule.id}-${c.id}`, label: input.label, amount: input.amount }],
+          };
+          return { ...nextCh, status: deriveStatus(nextCh) };
         })
       );
-      writeThrough(() => apiAddActivity(input));
       return updatedCount;
     },
-    [backend, challans, students, writeThrough]
+    [backend, challans, commit, students]
   );
 
   const removeMonthlyActivity = useCallback(
-    (id: string) => {
+    async (id: string) => {
+      if (backend) return commit(() => apiRemoveActivity(id));
       const target = monthlyActivities.find((a) => a.id === id);
       setMonthlyActivities((prev) => prev.filter((a) => a.id !== id));
       if (!target) return;
@@ -650,7 +658,7 @@ export function AccountantProvider({
           const st = students.find((s) => s.id === c.student_id);
           const matchCls =
             target.className === "All" || st?.className === target.className;
-          if (c.month === target.month && matchCls && c.extraCharges && !(backend && c.status === "Paid")) {
+          if (c.month === target.month && matchCls && c.extraCharges) {
             const nextCh: FeeChallan = {
               ...c,
               extraCharges: c.extraCharges.filter(
@@ -662,29 +670,34 @@ export function AccountantProvider({
           return c;
         })
       );
-      writeThrough(() => apiRemoveActivity(id));
     },
-    [backend, monthlyActivities, students, writeThrough]
+    [backend, commit, monthlyActivities, students]
   );
 
   const generateBulkChallans = useCallback(
-    (input: {
+    async (input: {
       month: string;
       dueDate: string;
       grades: string[];
       applyDiscounts: boolean;
       extraLabel?: string;
       extraAmount?: number;
-    }): number => {
+      className?: string;
+      admissionNos?: string[];
+    }): Promise<number> => {
+      if (backend) return (await commit(() => apiGenerateChallans(input))).count;
       const created: FeeChallan[] = [];
       students.forEach((s, idx) => {
         const grade = s.className.split("-")[0];
-        if (!input.grades.includes(grade)) return;
+        if (!input.grades.includes(grade!)) return;
+        if (input.className && s.className !== input.className) return;
+        if (input.admissionNos && !input.admissionNos.includes(s.id)) return;
         const exists = challans.some(
           (c) => c.student_id === s.id && c.month === input.month
         );
         if (exists) return;
-        const fee = classFees.find((f) => f.grade === grade) ?? classFees[0];
+        const fee = classFees.find((f) => f.grade === grade);
+        if (!fee) return;
         const autoExtras: ExtraChargeItem[] = monthlyActivities
           .filter(
             (a) =>
@@ -735,17 +748,14 @@ export function AccountantProvider({
         };
         created.push({ ...ch, status: deriveStatus(ch) });
       });
-      if (created.length > 0) {
-        setChallans((prev) => [...created, ...prev]);
-        writeThrough(() => apiGenerateChallans(input));
-      }
+      if (created.length > 0) setChallans((prev) => [...created, ...prev]);
       return created.length;
     },
-    [challans, classFees, discountRules, monthlyActivities, students, writeThrough]
+    [backend, challans, classFees, commit, discountRules, monthlyActivities, students]
   );
 
   const customizeChallan = useCallback(
-    (
+    async (
       challanId: string,
       patch: {
         discountType: FeeDiscountType;
@@ -755,54 +765,48 @@ export function AccountantProvider({
         installmentCount: 1 | 2 | 3;
       }
     ) => {
-      const build = (c: FeeChallan): FeeChallan => {
-          const draft: FeeChallan = {
-            ...c,
-            discountType: patch.discountType,
-            discountAmount: Math.max(0, Math.round(patch.discountAmount)),
-            discountReason: patch.discountReason.trim() || undefined,
-            extraCharges: patch.extraCharges,
-          };
-          const tot = challanTotal(draft);
-          let installments: InstallmentPlanItem[] | undefined = undefined;
-          if (patch.installmentCount > 1) {
-            const part = Math.floor(tot / patch.installmentCount);
-            installments = Array.from(
-              { length: patch.installmentCount },
-              (_, i) => ({
-                id: `inst-${i + 1}`,
-                label: `Installment ${i + 1} of ${patch.installmentCount}`,
-                dueDate: addDaysISO(c.dueDate, i * 15),
-                amount:
-                  i === patch.installmentCount - 1
-                    ? tot - part * (patch.installmentCount - 1)
-                    : part,
-                paid: 0,
-                status: "Unpaid",
-              })
-            );
-          }
-          const finalCh: FeeChallan = { ...draft, installments };
-          return { ...finalCh, status: deriveStatus(finalCh) };
+      const c = challans.find((x) => x.id === challanId);
+      if (!c) throw new Error("This voucher no longer exists. Refresh the page.");
+      const draft: FeeChallan = {
+        ...c,
+        discountType: patch.discountType,
+        discountAmount: Math.max(0, Math.round(patch.discountAmount)),
+        discountReason: patch.discountReason.trim() || undefined,
+        extraCharges: patch.extraCharges,
       };
-      const target = challans.find((c) => c.id === challanId);
-      if (!target) return;
-      const next = build(target);
-      setChallans((prev) => prev.map((c) => (c.id === challanId ? next : c)));
-      writeThrough(() => apiCustomizeChallan(dbIdOf(challanId), next));
+      const tot = challanTotal(draft);
+      let installments: InstallmentPlanItem[] | undefined = undefined;
+      if (patch.installmentCount > 1 && tot >= patch.installmentCount) {
+        const part = Math.floor(tot / patch.installmentCount);
+        installments = Array.from({ length: patch.installmentCount }, (_, i) => ({
+          id: `inst-${i + 1}`,
+          label: `Installment ${i + 1} of ${patch.installmentCount}`,
+          dueDate: addDaysISO(c.dueDate, i * 15),
+          amount: i === patch.installmentCount - 1 ? tot - part * (patch.installmentCount - 1) : part,
+          paid: 0,
+          status: "Unpaid",
+        }));
+      }
+      const finalCh: FeeChallan = { ...draft, installments };
+      const next = { ...finalCh, status: deriveStatus(finalCh) };
+      if (backend) return commit(() => apiCustomizeChallan(dbIdOf(challanId), next));
+      setChallans((prev) => prev.map((x) => (x.id === challanId ? next : x)));
     },
-    [challans, writeThrough]
+    [backend, challans, commit]
   );
 
   const recordPayment = useCallback(
-    (input: {
+    async (input: {
       challan_id: string;
       amount: number;
       method: FeePayment["method"];
       date: string;
-    }): FeePayment | null => {
+      reference?: string;
+      applyLateFine?: boolean;
+    }): Promise<FeePayment> => {
       const target = challans.find((c) => c.id === input.challan_id);
-      if (!target || input.amount <= 0) return null;
+      if (!target || input.amount <= 0) throw new Error("This voucher no longer exists. Refresh the page.");
+      const applyLateFine = input.applyLateFine !== false;
       const receipt: FeePayment = {
         // Supabase: receipt numbers are unique per school and this campus cannot see the others, so use a time-based number.
         id: backend ? `RC-${String(Date.now()).slice(-8)}` : `RC-${10044 + payments.length}`,
@@ -814,22 +818,24 @@ export function AccountantProvider({
         date: input.date,
         amount: Math.round(input.amount),
         method: input.method,
+        reference: input.reference?.trim() || undefined,
       };
+      if (backend) {
+        await commit(() => apiRecordPayment(dbIdOf(target.id), receipt, applyLateFine));
+        return receipt;
+      }
       setPayments((prev) => [receipt, ...prev]);
       setChallans((prev) =>
         prev.map((c) => {
           if (c.id !== target.id) return c;
-          const nextCh: FeeChallan = {
-            ...c,
-            paid: c.paid + receipt.amount,
-          };
+          const fine = applyLateFine && !c.fine && input.date > c.dueDate ? lateFinePKR : c.fine;
+          const nextCh: FeeChallan = { ...c, fine, paid: c.paid + receipt.amount };
           return { ...nextCh, status: deriveStatus(nextCh) };
         })
       );
-      writeThrough(() => apiRecordPayment(dbIdOf(target.id), receipt));
       return receipt;
     },
-    [backend, challans, payments.length, writeThrough]
+    [backend, challans, commit, lateFinePKR, payments.length]
   );
 
   const markReminded = useCallback((studentId: string) => {
@@ -857,41 +863,38 @@ export function AccountantProvider({
   );
 
   const updateStaffSalary = useCallback(
-    (staffId: string, patch: Omit<StaffSalaryConfig, "staff_id">) => {
+    async (staffId: string, patch: Omit<StaffSalaryConfig, "staff_id">) => {
       const nextCfg: StaffSalaryConfig = { staff_id: staffId, ...patch };
-      setStaffSalaries((prev) => {
-        const exists = prev.some((s) => s.staff_id === staffId);
-        return exists
-          ? prev.map((s) => (s.staff_id === staffId ? nextCfg : s))
-          : [...prev, nextCfg];
-      });
-      writeThrough(() => apiSaveStaffSalary(nextCfg));
+      if (backend) return commit(() => apiSaveStaffSalary(nextCfg));
+      setStaffSalaries((prev) =>
+        prev.some((s) => s.staff_id === staffId) ? prev.map((s) => (s.staff_id === staffId ? nextCfg : s)) : [...prev, nextCfg]
+      );
     },
-    [writeThrough]
+    [backend, commit]
+  );
+
+  const previewPayroll = useCallback(
+    async (input: { month: string; roleFilter: string; useAttendanceDeductions: boolean }) =>
+      backend ? apiPreviewPayroll({ month: input.month, role: input.roleFilter, useAttendanceDeductions: input.useAttendanceDeductions }) : null,
+    [backend]
   );
 
   const generateMonthlyPayroll = useCallback(
-    (input: {
+    async (input: {
       month: string;
       roleFilter: string;
       useAttendanceDeductions: boolean;
-    }): number => {
+    }): Promise<number> => {
+      if (backend) return commit(() => apiGeneratePayroll({ month: input.month, role: input.roleFilter, useAttendanceDeductions: input.useAttendanceDeductions }));
       const localAtt = readLocalStaffAbsentCounts(input.month);
       const created: PayrollSlip[] = [];
       staff.forEach((s) => {
         if (s.status === "Inactive") return;
         if (input.roleFilter !== "all" && s.role !== input.roleFilter) return;
         if (payrollSlips.some((p) => p.staff_id === s.id && p.month === input.month)) return;
-        const cfg = staffSalaries.find((x) => x.staff_id === s.id) ?? {
-          staff_id: s.id,
-          baseSalary: s.role === "School Admin" ? 95000 : s.role === "Accountant" ? 65000 : s.role === "Support" ? 32000 : 52000,
-          allowances: 5000,
-          defaultDeduction: 0,
-          workingDaysPerMonth: 26,
-          bankName: "",
-          bankAccount: "",
-        };
-        const tally = (backend ? dbStaffAtt[s.id] : undefined) ?? localAtt[s.id];
+        const cfg = staffSalaries.find((x) => x.staff_id === s.id);
+        if (!cfg) return;
+        const tally = localAtt[s.id];
         const absentDays = input.useAttendanceDeductions ? (tally?.absent ?? 0) : 0;
         const attendanceDeduction =
           input.useAttendanceDeductions && absentDays > 0 && cfg.workingDaysPerMonth > 0
@@ -925,23 +928,14 @@ export function AccountantProvider({
           status: "Draft",
         });
       });
-      if (created.length > 0) {
-        setPayrollSlips((prev) => [...created, ...prev]);
-        writeThrough(() =>
-          apiGeneratePayroll({
-            month: input.month,
-            role: input.roleFilter,
-            useAttendanceDeductions: input.useAttendanceDeductions,
-          })
-        );
-      }
+      if (created.length > 0) setPayrollSlips((prev) => [...created, ...prev]);
       return created.length;
     },
-    [backend, dbStaffAtt, payrollSlips, staff, staffSalaries, writeThrough]
+    [backend, commit, payrollSlips, staff, staffSalaries]
   );
 
   const customizePayslip = useCallback(
-    (
+    async (
       slipId: string,
       patch: {
         baseSalary: number;
@@ -956,7 +950,7 @@ export function AccountantProvider({
       }
     ) => {
       const target = payrollSlips.find((p) => p.id === slipId);
-      if (!target || target.status === "Paid") return;
+      if (!target || target.status === "Paid") throw new Error("This payslip is already paid.");
       const next: PayrollSlip = {
         ...target,
         baseSalary: Math.max(0, Math.round(patch.baseSalary)),
@@ -971,53 +965,54 @@ export function AccountantProvider({
         netPayable: 0,
       };
       next.netPayable = payslipNet(next);
+      if (backend) {
+        return commit(async () => {
+          const dbId = payrollDbIdsRef.current[slipId];
+          if (!dbId) throw new Error("This payslip no longer exists. Refresh the page.");
+          await apiUpdatePayslip(dbId, next);
+        });
+      }
       setPayrollSlips((prev) => prev.map((p) => (p.id === slipId ? next : p)));
-      writeThrough(() => {
-        const dbId = payrollDbIdsRef.current[slipId];
-        if (!dbId) throw new Error("This payslip is still saving. Try again in a moment.");
-        return apiUpdatePayslip(dbId, next);
-      });
     },
-    [payrollSlips, writeThrough]
+    [backend, commit, payrollSlips]
   );
 
   const markPayslipsPaid = useCallback(
-    (
+    async (
       slipIds: string[],
       input: { method: PayrollPaymentMethod; paidDate: string; ref?: string }
-    ): number => {
+    ): Promise<number> => {
       const targets = payrollSlips.filter((p) => slipIds.includes(p.id) && p.status !== "Paid");
-      if (!targets.length) return 0;
+      if (!targets.length) throw new Error("These payslips are already paid.");
+      if (backend) {
+        return commit(async () => {
+          const dbIds = targets.map((t) => payrollDbIdsRef.current[t.id]).filter((x): x is string => Boolean(x));
+          const n = await apiPayPayslips(dbIds, input);
+          if (!n) throw new Error("Nothing was paid: these payslips were already paid or changed by someone else.");
+          return n;
+        });
+      }
       const targetSet = new Set(targets.map((t) => t.id));
       const cleanRef = input.ref?.trim() || undefined;
       setPayrollSlips((prev) =>
         prev.map((p) =>
           targetSet.has(p.id)
-            ? {
-                ...p,
-                status: "Paid",
-                paidDate: input.paidDate,
-                paymentMethod: input.method,
-                paymentRef: cleanRef,
-              }
+            ? { ...p, status: "Paid", paidDate: input.paidDate, paymentMethod: input.method, paymentRef: cleanRef }
             : p
         )
       );
-      writeThrough(() => {
-        const dbIds = targets
-          .map((t) => payrollDbIdsRef.current[t.id])
-          .filter((x): x is string => Boolean(x));
-        if (!dbIds.length) throw new Error("Payslips are still saving. Try again in a moment.");
-        return apiPayPayslips(dbIds, input);
-      });
       return targets.length;
     },
-    [payrollSlips, writeThrough]
+    [backend, commit, payrollSlips]
   );
 
   const value = useMemo<AccountantContextValue>(
     () => ({
       students,
+      formerStudents,
+      bank,
+      academicSession,
+      loadState,
       classFees,
       discountRules,
       lateFinePKR,
@@ -1041,6 +1036,7 @@ export function AccountantProvider({
       getStaffSalary,
       getStaffAttendanceTally,
       updateStaffSalary,
+      previewPayroll,
       generateMonthlyPayroll,
       customizePayslip,
       markPayslipsPaid,
@@ -1048,6 +1044,11 @@ export function AccountantProvider({
     [
       addMonthlyActivity,
       students,
+      formerStudents,
+      bank,
+      academicSession,
+      loadState,
+      previewPayroll,
       challans,
       classFees,
       customizeChallan,
