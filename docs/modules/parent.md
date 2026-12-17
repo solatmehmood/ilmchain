@@ -101,3 +101,5 @@ In Supabase mode the bell lists Executive announcements for this role first (`GE
 
 ## Changes from Teacher QA run 1 (2026-12-18, Supabase mode)
 Diary rows carry the teacher's type and due date; cancelled online classes are not listed; teacher-scheduled meetings match children by admission number. Shared `t-att-tb1` CSS changes in `design-fixes.css` also reach Online Classes and Parent Meetings. Details: `docs/progress/qa-teacher-run1.md` section 6.
+
+Report card grades pass at 40 (`lib/config/passMark.ts`); online class Live/Ended holds across midnight.

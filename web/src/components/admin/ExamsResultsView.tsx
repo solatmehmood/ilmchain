@@ -17,20 +17,14 @@ import { printResultCards, type PrintableResultCard } from "@/lib/utils/resultCa
 import { AdBadge, AdHead, AdStat, Person, Segx } from "@/components/admin/adKit";
 import { useAdminView } from "@/components/admin/adminUi";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { gradeFor, passPct } from "@/lib/config/passMark";
 import { apiFetchExamMarks, type AdminExamMarkRow } from "@/lib/services/adminApi";
 
 const DEFAULT_TERMS = ["First Term", "Mid-Term", "Final Term"];
 const PAGE_SIZE = DEFAULT_PAGE_SIZE;
 const pad = (n: number) => String(n).padStart(2, "0");
 
-function computeGrade(pct: number): string {
-  if (pct >= 90) return "A+";
-  if (pct >= 80) return "A";
-  if (pct >= 70) return "B";
-  if (pct >= 60) return "C";
-  if (pct >= 50) return "D";
-  return "F";
-}
+const computeGrade = gradeFor;
 
 const GRADE_REMARK: Record<string, string> = {
   "A+": "Outstanding performance",
@@ -202,8 +196,8 @@ export function ExamsResultsView() {
           totalObtained += rec.obtained;
           totalMax += rec.total;
           const spct = rec.total > 0 ? (rec.obtained / rec.total) * 100 : 0;
-          if (spct < 50) failedAny = true;
-          const g = rec.grade || computeGrade(spct);
+          if (spct < passPct()) failedAny = true;
+          const g = isSupabaseConfigured() ? computeGrade(spct) : rec.grade || computeGrade(spct);
           return {
             subject: sub,
             obtained: rec.obtained,
@@ -217,7 +211,7 @@ export function ExamsResultsView() {
 
       const pct = totalMax > 0 ? Math.round((totalObtained / totalMax) * 1000) / 10 : null;
       const grade = pct !== null ? computeGrade(pct) : "—";
-      const passed = pct !== null ? pct >= 50 && !failedAny : null;
+      const passed = pct !== null ? pct >= passPct() && !failedAny : null;
 
       return {
         student: stu,
@@ -472,7 +466,7 @@ export function ExamsResultsView() {
         <AdStat
           label="Pass rate"
           value={passRate !== null ? `${passRate}%` : "—"}
-          sub="50% minimum per subject"
+          sub={`${passPct()}% minimum per subject`}
         />
         <AdStat
           label="Tests marked"

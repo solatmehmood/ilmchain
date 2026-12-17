@@ -18,6 +18,8 @@ import { DEFAULT_SESSION } from "@/lib/services/mockData";
 import { getAppToday } from "@/lib/services/authService";
 import { designToast } from "@/lib/design/toasts";
 import { to24, toMin, DEMO_NOW } from "@/components/admin/adDerive";
+import { ocState } from "@/lib/utils/onlineClassState";
+import { gradeFor } from "@/lib/config/passMark";
 import { appTime } from "@/lib/config/demoDate";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { cBal, cStatus, cTotal, isOverdue } from "@/components/accountant/acUi";
@@ -33,7 +35,7 @@ export const OC_ATT_K: Record<string, string> = { Present: "green", "In class": 
 export type AttV = "P" | "A" | "L" | "Lv";
 export const pad = (n: number, w = 2) => String(n).padStart(w, "0");
 export const dow = (iso: string) => new Date(`${iso}T00:00:00`).getDay();
-export const gradeFor = (p: number) => (p >= 90 ? "A+" : p >= 80 ? "A" : p >= 70 ? "B" : p >= 60 ? "C" : p >= 50 ? "D" : "F");
+export { gradeFor };
 export const gradeKind = (g: string) => (g === "A+" || g === "A" ? "green" : g === "B" || g === "C" ? "blue" : g === "D" ? "amber" : "red");
 export const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 export const avgOf = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
@@ -194,11 +196,7 @@ export function usePcView() {
     const online: PcOnline[] = st.data.online.map((o) => ({ id: o.id, cls: o.className, subject: o.subject, teacher: o.teacher, platform: platformOf(o.joinUrl), date: o.date, start: to24(o.time), dur: o.durationMin ?? 40, link: o.joinUrl, cancelled: o.status === "Cancelled" }));
     const ocStatus = (o: PcOnline) => {
       if (o.cancelled) return "Cancelled";
-      if (o.date > today) return "Scheduled";
-      if (o.date < today) return "Ended";
-      const s = toMin(o.start);
-      const n = toMin(isSupabaseConfigured() ? appTime() : DEMO_NOW);
-      return n < s ? "Scheduled" : n < s + o.dur ? "Live" : "Ended";
+      return ocState(o.date, o.start, o.dur, today, isSupabaseConfigured() ? appTime() : DEMO_NOW);
     };
     /** Design ocAtt(): the app has no join logs → past classes of this child read "Absent". */
     const ocAtt = (o: PcOnline) => ({ st: ocStatus(o) === "Live" ? "Not joined" : "Absent", join: null as string | null, leave: null as string | null, mins: 0 });

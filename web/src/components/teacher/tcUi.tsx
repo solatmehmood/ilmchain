@@ -19,6 +19,10 @@ import { getAppToday } from "@/lib/services/authService";
 import { appTime } from "@/lib/config/demoDate";
 import { designToast } from "@/lib/design/toasts";
 import { OC_DUR, to24, toMin, DEMO_NOW } from "@/components/admin/adDerive";
+import { ocState } from "@/lib/utils/onlineClassState";
+import { gradeFor as gradeAt, passPct } from "@/lib/config/passMark";
+
+export { passPct };
 import type { AdPtm } from "@/components/admin/adminUi";
 import type { Student } from "@/lib/types/domain";
 
@@ -45,10 +49,8 @@ export const pad = (n: number, w = 2) => String(n).padStart(w, "0");
 export const dow = (iso: string) => new Date(`${iso}T00:00:00`).getDay();
 /** Clock for "is it live / already past" checks: school time in Supabase mode, the design's frozen 10:20 in mock mode. */
 export const nowHM = () => (isSupabaseConfigured() ? appTime() : DEMO_NOW);
-/** Lowest passing percentage: 40 in Supabase mode (same as Promotion), the design's 50 in mock mode. */
-export const passPct = () => (isSupabaseConfigured() ? 40 : 50);
 /** Design gradeFor / gradeKind. */
-export const gradeFor = (p: number) => (p >= 90 ? "A+" : p >= 80 ? "A" : p >= 70 ? "B" : p >= 60 ? "C" : p >= passPct() ? "D" : "F");
+export const gradeFor = gradeAt;
 export const gradeKind = (g: string) => (g === "A+" || g === "A" ? "green" : g === "B" || g === "C" ? "blue" : g === "D" ? "amber" : "red");
 
 /* ---------- design entity shapes ---------- */
@@ -370,10 +372,7 @@ export function useTcView() {
     /** Design ocStatus(). */
     const ocStatus = (o: TcOnline) => {
       if (o.cancelled) return "Cancelled";
-      if (o.date > today) return "Scheduled";
-      if (o.date < today) return "Ended";
-      const s = toMin(o.start), n = toMin(nowHM());
-      return n < s ? "Scheduled" : n < s + o.dur ? "Live" : "Ended";
+      return ocState(o.date, o.start, o.dur, today, nowHM());
     };
     /** Design ocSum(): app classes carry no join logs → every student is absent / not joined. */
     const ocSum = (o: TcOnline) => {

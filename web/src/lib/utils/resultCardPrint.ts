@@ -1,3 +1,4 @@
+import { passPct } from "@/lib/config/passMark";
 /**
  * Printable Official Student Result Card generator — supports single student
  * and bulk multi-student printing (one A4 result card per page).
@@ -52,7 +53,7 @@ function renderCardHtml(c: PrintableResultCard): string {
   const rowsHtml = c.subjects
     .map((s) => {
       const pct = s.obtained != null && s.total > 0 ? `${Math.round((s.obtained / s.total) * 1000) / 10}%` : "—";
-      const status = s.obtained == null ? "Pending" : s.total > 0 && (s.obtained / s.total) * 100 >= 50 ? "Pass" : "Fail";
+      const status = s.obtained == null ? "Pending" : s.total > 0 && (s.obtained / s.total) * 100 >= passPct() ? "Pass" : "Fail";
       const stCls = status === "Pass" ? "st-pass" : status === "Fail" ? "st-fail" : "st-pend";
       return `
         <tr>
@@ -151,7 +152,7 @@ function renderCardHtml(c: PrintableResultCard): string {
 
         <div class="rc-scale">
           <strong>Grading Scale:</strong>
-          A+ (90–100%) · A (80–89%) · B (70–79%) · C (60–69%) · D (50–59%) · F (Below 50% — Fail)
+          A+ (90–100%) · A (80–89%) · B (70–79%) · C (60–69%) · D (${passPct()}–59%) · F (Below ${passPct()}% — Fail)
         </div>
 
         <footer class="rc-signs">

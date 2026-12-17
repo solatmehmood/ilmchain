@@ -21,7 +21,8 @@ export async function runningSession(db: Db, schoolId: string): Promise<RunningS
  * the class teacher of each one's class. Returns an error message, or null when the write may go ahead.
  */
 export async function studentWriteError(db: Db, profile: VerifiedApiProfile, sessionId: string, studentIds: string[], what: string): Promise<string | null> {
-  const { data: students, error } = await db
+  // Service role: teachers have no direct read on students (migration 202612210002). Scoped by school and campus below.
+  const { data: students, error } = await createSupabaseAdminClient()
     .from("students")
     .select("id, class_name")
     .eq("school_id", profile.school_id!)
@@ -63,3 +64,7 @@ export function earliestRegisterDate(session: RunningSession): string {
   const back = d.toISOString().slice(0, 10);
   return session.start_date && session.start_date < back ? session.start_date : back;
 }
+
+/** The only student columns a teacher may receive. */
+export const TEACHER_STUDENT_COLUMNS =
+  "id, admission_no, school_id, campus_id, session_id, class_id, class_name, roll_no, full_name, photo_url, guardian_name, guardian_phone, family_id, admitted_on, is_active, created_at, gender, guardian_relation, status, left_on";

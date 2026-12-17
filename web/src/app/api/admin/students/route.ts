@@ -1,3 +1,4 @@
+import { TEACHER_STUDENT_COLUMNS } from "@/lib/supabase/teacherScope";
 import { appDate } from "@/lib/config/demoDate";
 import { schoolModuleOn } from "@/lib/supabase/schoolFeatures";
 import { nextRollNumbers, studentDetails } from "@/lib/supabase/studentFields";
@@ -70,8 +71,9 @@ export async function GET(request: Request) {
   const scopeCampus = isGroup ? campusFilter : guard.profile.campus_id;
   if (!isGroup && !scopeCampus) return apiError("Campus scope missing.", 403);
 
-  const { data, error } = await fetchAllRows((from, to) => {
-    let query = guard.supabase.from("students").select("*").eq("school_id", schoolId).eq("is_active", true);
+  const isTeacher = guard.profile.role === "teacher";
+  const { data, error } = await fetchAllRows<any>((from, to) => {
+    let query = (isTeacher ? createSupabaseAdminClient().from("students").select(TEACHER_STUDENT_COLUMNS) : guard.supabase.from("students").select("*")).eq("school_id", schoolId).eq("is_active", true);
     if (scopeCampus) query = query.eq("campus_id", scopeCampus);
     if (classNameFilter && classNameFilter !== "All") query = query.eq("class_name", classNameFilter);
     return query.order("created_at", { ascending: false }).order("id").range(from, to);
@@ -87,10 +89,6 @@ export async function GET(request: Request) {
       )
     : data ?? [];
 
-  if (guard.profile.role === "teacher") {
-    const hidden = ["address", "date_of_birth", "guardian_email", "concession_type", "concession_value", "concession_unit", "concession_note"];
-    return apiOk({ mode: "supabase", students: filtered.map((s) => Object.fromEntries(Object.entries(s).filter(([k]) => !hidden.includes(k)))) });
-  }
   return apiOk({ mode: "supabase", students: filtered });
 }
 

@@ -84,8 +84,8 @@ export function TeacherOverview() {
   const upTests = feat("testsched") ? v.tests.filter((t) => !t.done && focus.includes(t.cls) && teachesIn(t.cls, t.subject) && matchSub(t.subject) && t.date >= TODAY).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)) : [];
   const ptms = feat("ptm") ? v.ptmScope.filter((p) => p.status === "Upcoming" && p.date >= TODAY && (tCls === "all" || p.cls === tCls || p.cls === "All classes")).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)) : [];
   const myOnline: TcOnline[] = feat("online") ? v.online.filter((o) => !o.cancelled && (o.teacher === TEACHER || cts.includes(o.cls)) && focus.includes(o.cls) && matchSub(o.subject)) : [];
-  const upOnline = myOnline.filter((o) => o.date >= TODAY && v.ocStatus(o) !== "Ended").sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
-  const todayOnline = myOnline.filter((o) => o.date === TODAY).sort((a, b) => a.start.localeCompare(b.start));
+  const upOnline = myOnline.filter((o) => v.ocStatus(o) !== "Ended").sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  const todayOnline = myOnline.filter((o) => o.date === TODAY || v.ocStatus(o) === "Live").sort((a, b) => a.start.localeCompare(b.start));
   const pendingMarks = feat("exams") ? T.filter((x) => focus.includes(x.cls)).flatMap((x) => x.subjects.filter((sub) => matchSub(sub) && !v.marks[`Mid-Term|${x.cls}|${sub}`]).map((sub) => `${x.cls} · ${sub}`)) : [];
   const diary = feat("diary") ? v.diary.filter((e) => (e.by === TEACHER || (focus.includes(e.cls) && e.type === "Homework")) && (tCls === "all" || e.cls === tCls || e.cls === "All") && matchSub(e.subject)).slice(0, 6) : [];
   const hwDue = feat("diary") ? v.diary.filter((e) => focus.includes(e.cls) && e.type === "Homework" && matchSub(e.subject) && e.due && e.due >= TODAY) : [];

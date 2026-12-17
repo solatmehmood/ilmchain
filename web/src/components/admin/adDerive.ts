@@ -4,6 +4,7 @@
  */
 
 import { appTime } from "@/lib/config/demoDate";
+import { ocState } from "@/lib/utils/onlineClassState";
 import type { AdminStudent, CampusTest, OnlineClassLog } from "@/lib/services/adminStore";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
@@ -34,10 +35,7 @@ export const to24 = (t: string) => {
 
 /** Design ocStatus(). */
 export function ocStatus(o: OnlineClassLog, today: string): "Scheduled" | "Live" | "Ended" {
-  if (o.date > today) return "Scheduled";
-  if (o.date < today) return "Ended";
-  const s = toMin(to24(o.time)), n = toMin(nowHHMM());
-  return n < s ? "Scheduled" : n < s + OC_DUR ? "Live" : "Ended";
+  return ocState(o.date, to24(o.time), OC_DUR, today, nowHHMM());
 }
 export const liveOnline = (list: OnlineClassLog[], today: string) => list.filter((o) => ocStatus(o, today) === "Live");
 

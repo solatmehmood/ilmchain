@@ -159,3 +159,5 @@ No price is invented. Admission saves the student and shows a warning toast; imp
 
 ## Changes from Teacher QA run 1 (2026-12-18, Supabase mode)
 Online classes a teacher cancels are filtered out of the School Admin snapshot (`adminApi.ts`). Tests created by the office are read-only for teachers (`tests.created_by`). Details: `docs/progress/qa-teacher-run1.md` section 6.
+
+Exams, result cards, printed cards and Test Reports pass at 40 (`lib/config/passMark.ts`); online class Live/Ended holds across midnight.

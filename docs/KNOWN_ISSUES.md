@@ -101,7 +101,4 @@ All 7 blockers, 16 majors and 14 minors are fixed locally (branch `fix/accountan
 
 ## Teacher pre-production QA run 1 (2026-12-17), open
 
-All 30 findings fixed on branch `fix/teacher-qa-run1` (details: `docs/progress/qa-teacher-run1.md` section 6). Migration `202612200001` must be applied before deploying. Still open:
-- School Admin result screens, printed result cards and the Parent report card pass at 50; Teacher Exam Marks and Promotion pass at 40.
-- An online class that runs past midnight shows Ended after midnight.
-- A teacher can still read all columns of their campus's `students` rows with a direct database query (the app API no longer returns the private ones).
+All 30 findings fixed on branch `fix/teacher-qa-run1` (details: `docs/progress/qa-teacher-run1.md` section 6). Deploy order: earlier pending migrations, `202612200001`, deploy the code, then `202612210001` and `202612210002` (see section 7 of the report). The three issues left open by the first pass are closed.

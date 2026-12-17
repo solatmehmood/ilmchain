@@ -202,3 +202,19 @@ Not run: mock-mode design diff scripts (`strict.cjs`) and `qa-specs` snapshots /
 - Existing tests are backfilled to the class teacher, so a subject teacher cannot edit a test they created before the migration.
 - Existing diary entries all become Homework.
 - Existing marks have no stored written/practical split and are shown re-split 70:30.
+
+## 7. Open issues closed (2026-12-18, branch `fix/teacher-open-issues`)
+
+This section supersedes "Known after the fixes" and "Not run" above.
+
+- **Pass mark 40 in every role** (Supabase mode; mock keeps 50): one helper, `web/src/lib/config/passMark.ts`, used by Teacher, School Admin results and test reports, printed result cards, Parent report card, Executive grades and Promotion. Migration `202612210001_pass_mark_40.sql` regrades stored marks.
+- **Private student columns**: migration `202612210002_teacher_students_private.sql` removes the teacher's direct read on `students`. Teacher API reads use the service role with school/campus scope; `TEACHER_STUDENT_COLUMNS` is the only column list a teacher receives. A new teacher read of students must follow the same pattern.
+- **Online class past midnight**: `web/src/lib/utils/onlineClassState.ts` compares whole minutes; used by Teacher, Parent and School Admin.
+- **Verification**: 65/65 API and RLS, 49/49 browser, 28/28 regression sweep, plus targeted checks for the three fixes. `strict.cjs` (Teacher, Parent) output is byte-identical to the pre-fix commit `16daa30`, and `qa-specs` snapshot output (Teacher, Parent) is identical to the same commit, so no re-baseline was needed.
+
+**Deploy order:**
+1. Any earlier migration not yet on that database, in filename order (the code needs columns from `202612170001` and `202612190001`; `202612200001` changes a function from `202612190001`).
+2. `202612200001` (the new code writes its columns).
+3. Deploy the code.
+4. `202612210001` (after the code, or the old code keeps storing 40-49% as F).
+5. `202612210002` (after the code, because the old code reads `students` directly as the teacher).

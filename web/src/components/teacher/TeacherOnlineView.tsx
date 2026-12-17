@@ -15,7 +15,7 @@ export function TeacherOnlineView() {
   const TODAY = v.today;
   const mine = v.myClasses, L = v.online.filter((o) => mine.includes(o.cls));
   const fCls = ui.tOcCls || "all", fPlat = ui.tOcPlat || "all", fQ = (ui.tOcQ || "").trim().toLowerCase();
-  const today = L.filter((o) => o.date === TODAY && !o.cancelled), live = L.filter((o) => v.ocStatus(o) === "Live"), up = L.filter((o) => o.date > TODAY && !o.cancelled);
+  const today = L.filter((o) => (o.date === TODAY || v.ocStatus(o) === "Live") && !o.cancelled), live = L.filter((o) => v.ocStatus(o) === "Live"), up = L.filter((o) => o.date > TODAY && !o.cancelled);
   let j = 0, t = 0;
   L.filter((o) => v.ocStatus(o) === "Ended").forEach((o) =>
     v.ocSum(o).rows.forEach((r) => {
@@ -25,7 +25,7 @@ export function TeacherOnlineView() {
   );
   const view = ui.tOc;
   const scoped = L.filter((o) => (fCls === "all" || o.cls === fCls) && (fPlat === "all" || o.platform === fPlat) && (!fQ || `${o.subject} ${o.cls} ${o.teacher} ${o.platform}`.toLowerCase().includes(fQ)));
-  const list = scoped.filter((o) => (view === "today" ? o.date === TODAY : view === "upcoming" ? o.date > TODAY : true)).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  const list = scoped.filter((o) => (view === "today" ? o.date === TODAY || v.ocStatus(o) === "Live" : view === "upcoming" ? o.date > TODAY : true)).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
   const hasFilter = fCls !== "all" || fPlat !== "all" || !!fQ;
   const upNext = up.slice().sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start))[0];
 

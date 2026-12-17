@@ -115,3 +115,5 @@ Mock mode keeps the locked design. With `NEXT_PUBLIC_BACKEND=supabase`:
 - **Diary**: type and due date are stored (`entry_type`, `due_date`) and shown to parents.
 - **No notification wording**: nothing is sent from these actions, so toasts and subtitles do not say parents were notified.
 - **Promotion**: remark saves on blur once a recommendation exists; locked after the School Admin confirms the campus plan.
+
+Teachers have no direct database read on `students` (`202612210002`): API routes read it with the service role, scoped by school and campus. Pass mark comes from `lib/config/passMark.ts`.

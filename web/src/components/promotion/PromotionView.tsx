@@ -5,6 +5,7 @@
  * confirms the campus plan and starts the new year. The Principal has no part in it.
  */
 
+import { passPct } from "@/lib/config/passMark";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
@@ -32,7 +33,7 @@ type Data = {
 };
 
 /** Owner, 2026-12-17: 40% and above is promoted, below 40% repeats. */
-const PASS_PERCENT = 40;
+const PASS_PERCENT = passPct();
 type Result = "pass" | "fail" | "none";
 const resultOf = (r: Data["results"][string] | undefined): Result => (!r || !r.total ? "none" : (r.obtained * 100) / r.total >= PASS_PERCENT ? "pass" : "fail");
 /** Null means there are no marks, so the School Admin has to choose. */

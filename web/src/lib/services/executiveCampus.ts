@@ -8,6 +8,7 @@
  * attendance, results, tests, expenses, PTMs). Seeds are DATA, not design.
  */
 
+import { passPct } from "@/lib/config/passMark";
 import type { ExecutiveIssue, ExecutiveStaffMember, CampusFinanceSummary } from "@/lib/services/executiveStore";
 import { addDays, tipHTML } from "@/lib/design/charts";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -222,7 +223,7 @@ export const cvRate = (v: CampusView) => (v.fees.billed ? Math.round((v.fees.col
 export const cvOpen = (v: CampusView) => v.complaints.filter((x) => x.status !== "Resolved").length;
 export const cvToday = (v: CampusView) => (v.att.marked ? Math.round((v.att.present / v.att.marked) * 1000) / 10 : null);
 export const cvSpend = (v: CampusView, t: "OpEx" | "CapEx") => v.expenses.filter((x) => x.type === t).reduce((a, x) => a + x.amount, 0);
-export const gpGrade = (p: number) => (p >= 90 ? "A+" : p >= 80 ? "A" : p >= 70 ? "B" : p >= 60 ? "C" : p >= 50 ? "D" : "E");
+export const gpGrade = (p: number) => (p >= 90 ? "A+" : p >= 80 ? "A" : p >= 70 ? "B" : p >= 60 ? "C" : p >= passPct() ? "D" : "E");
 export const CTONE = ["t-blue", "t-amber", "t-navy", "t-green", "t-red"];
 
 /** Design composite performance score (gp-overview perfList / gp-campus enriched). */

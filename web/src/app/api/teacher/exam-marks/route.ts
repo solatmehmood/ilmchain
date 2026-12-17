@@ -1,3 +1,4 @@
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { currentSessionId } from "@/lib/supabase/currentSession";
 import {
   apiError,
@@ -15,7 +16,7 @@ function computeGrade(obtained: number, total: number): string {
   if (pct >= 80) return "A";
   if (pct >= 70) return "B";
   if (pct >= 60) return "C";
-  if (pct >= 50) return "D";
+  if (pct >= 40) return "D";
   return "F";
 }
 
@@ -54,7 +55,9 @@ export async function GET(request: Request) {
   const schoolId = guard.profile.school_id;
   if (!schoolId) return apiError("No school scope assigned.", 400);
 
-  let query = guard.supabase
+  // A teacher has no direct read on students, which the embed needs; school and campus are filtered below.
+  const readDb = guard.profile.role === "teacher" ? createSupabaseAdminClient() : guard.supabase;
+  let query = readDb
     .from("exam_marks")
     .select("*, students(id, admission_no, full_name, class_name)")
     .eq("school_id", schoolId)

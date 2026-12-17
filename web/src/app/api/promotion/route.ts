@@ -1,3 +1,4 @@
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { apiError, apiOk, asTrimmedString, fetchAllRows, isUuid, isValidIsoDate, parseJsonBody, requireApiAuth } from "@/lib/supabase/apiGuard";
 
 /**
@@ -27,7 +28,7 @@ export async function GET() {
 
   const [students, classes, recs, batches, pending] = await Promise.all([
     fetchAllRows((from, to) =>
-      db.from("students").select("id, admission_no, full_name, class_name, roll_no, campus_id").match(scope).eq("is_active", true).order("id").range(from, to)
+      (role === "teacher" ? createSupabaseAdminClient() : db).from("students").select("id, admission_no, full_name, class_name, roll_no, campus_id").match(scope).eq("is_active", true).order("id").range(from, to)
     ),
     db.from("classes_sections").select("grade, section, campus_id, teacher_id").match(scope).eq("session_id", session.id),
     fetchAllRows((from, to) =>
