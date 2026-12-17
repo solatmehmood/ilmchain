@@ -1,6 +1,6 @@
-// One-command, safe, fast QA run: DB snapshot -> production build + server on a private port -> qa:auto (parallel scripted pass + fuzz) -> DB restore + verify -> stop server.
+// One-command, safe, fast QA run: DB snapshot -> production build + server on a private port -> qa:auto (parallel scripted pass + fuzz) -> remove QA-created schools and users + verify -> stop server.
 // Usage (from web/): ROLE=superadmin node scripts/qa-knowledge/qa-run.cjs [--no-build] [--port=3013]
-// The owner's dev servers (:3010/:3011) are never touched. The prod server is started and stopped by this script only (by pid). The real local DB is restored from the snapshot at the end, even on failure.
+// The owner's dev servers (:3010/:3011) are never touched. The prod server is started and stopped by this script only (by pid). At the end, even on failure, only QA-created schools and users are deleted; the local DB is never truncated or reloaded.
 const { spawn, spawnSync } = require('child_process'), fs = require('fs'), path = require('path');
 const WEB = path.resolve(__dirname, '../..'); const PORT = (process.argv.find(a => a.startsWith('--port=')) || '--port=3013').split('=')[1]; const NOBUILD = process.argv.includes('--no-build');
 const env = { ...process.env, QA_ALLOW_SUPABASE: '1', ROLE: process.env.ROLE || 'superadmin', APP_URL: `http://localhost:${PORT}` };

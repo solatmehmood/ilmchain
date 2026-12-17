@@ -94,7 +94,7 @@ is only final after the form-error and focus checks).
 `web/scripts/qa-knowledge/controls-sweep.cjs` (every control/form), `dependency-map.cjs` (impact of a change, output `docs/DEPENDENCY_MAP.md`), test cases in `docs/qa-cases/`. QA agents run these first, read their `COUNTS`, and record new bugs as cases. Safe database for Supabase-mode tests: local Docker (`npm run db:start`, `npm run dev:local`, :3011).
 
 ## One-command role QA (Supabase, local)
-From `web/`: `npm run qa:run` (role defaults to Super Admin; `ROLE=<role>` otherwise). Snapshots the local DB, builds, runs inventory + UX + layout + fuzz on :3013, restores and verifies the DB, about 9 minutes.
+From `web/`: `npm run qa:run` (role defaults to Super Admin; `ROLE=<role>` otherwise). Backs up the local DB, builds, runs inventory + UX + layout + fuzz on :3013, then deletes only the QA-created schools (`qa-` slug or `QA-Test` name) and their users, about 9 minutes. It never truncates or reloads the database: the owner tests on the same one. A script that edits rows outside its own QA schools must put them back itself.
 Re-check one fix: `QA_EXTRA_ONLY=<script>.cjs npm run qa:run` (add `-- --no-build` only if no app code or CSS changed since the last build). Read every child's exit code: a crashed check is not a pass.
 
 ## Pre-production QA rules (owner, 2026-12-16)
