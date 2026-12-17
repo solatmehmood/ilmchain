@@ -89,3 +89,11 @@ Meetings come from `/api/admin/ptms`, filtered to own children. Month picker is 
 
 ## School announcements in the bell (2026-12-16)
 In Supabase mode the bell lists Executive announcements for this role first (`GET /api/notices` via `lib/services/useSchoolNotices.ts`, merged in the role's shell config). Added during Executive QA; verify in this role's own QA turn.
+
+## Bell notification targets (user, 2026-12-17)
+
+Clicking a bell item opens what it is about:
+
+- Fee due: `/parent/fees`, Challans tab, Due filter.
+- Diary or homework: `/parent/diary` with that entry's drawer open.
+- School announcement (Supabase mode): right-side drawer with the full text (`ShellBellItem.body`, rendered by `design/ShellFrame.tsx`).

@@ -588,3 +588,8 @@ body:has(a.nav-item[href="/executive"]) .sg-logout-box > .btn { flex-shrink: 0; 
 /* Executive Campuses Directory (user, 2026-12-17): campus name and the city / School Admin line start on the same left edge. */
 body:has(a.nav-item[href="/executive"]) #content table[data-campus-dir] :is(th, td):first-child,
 body:has(a.nav-item[href="/executive"]) #content table[data-campus-dir] td:first-child * { text-align: left !important; }
+
+/* Bell menu with no notifications: the icon sat alone at the left edge above the text. */
+#bell-menu .empty-row { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 26px 16px 22px; text-align: center; }
+#bell-menu .empty-row .ic { box-sizing: content-box; padding: 11px; border-radius: 50%; background: var(--surface-2, var(--border)); }
+#bell-menu .empty-row .mt-s { margin: 0; }

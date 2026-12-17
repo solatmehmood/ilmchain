@@ -93,3 +93,11 @@ Teacher forms (diary, feedback, PTM, test) use the shared kit `FormError` = desi
 
 ## School announcements in the bell (2026-12-16)
 In Supabase mode the bell lists Executive announcements for this role first (`GET /api/notices` via `lib/services/useSchoolNotices.ts`, merged in the role's shell config). Added during Executive QA; verify in this role's own QA turn.
+
+## Bell notification targets (user, 2026-12-17)
+
+Clicking a bell item opens what it is about:
+
+- Attendance not marked: `/teacher/attendance`.
+- Reply on a feedback item: `/teacher/feedback` with that item's drawer open.
+- School announcement (Supabase mode): right-side drawer with the full text (`ShellBellItem.body`, rendered by `design/ShellFrame.tsx`).

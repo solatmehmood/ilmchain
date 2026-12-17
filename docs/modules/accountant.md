@@ -85,3 +85,11 @@ In Supabase mode the bell lists Executive announcements for this role first (`GE
 - The accountant's own salary and payslip approval/payment belong to the Principal: Staff Directory > accountant row > Salary (`executive/AccountantPayDrawer.tsx`, `/api/executive/accountant-pay`, migration `202612180003`).
 - Database mode shows "Loading Fee Records" on Overview and fee pages until the first sync finishes (`AccountantFeatureGuard`, store `loadState`).
 - RLS rule for new policies on large tables: wrap per-user helpers as `(select public.sg_role())` etc. and do not call `sg_can_access_campus(school_id, campus_id)` in a policy, or every row costs about 1 ms (migration `202612180002`).
+
+## Bell notification targets (user, 2026-12-17)
+
+Clicking a bell item opens what it is about:
+
+- Overdue fees: `/accountant/defaulters`.
+- Partially paid challans: `/accountant/challans`, Partial filter, all months and classes.
+- School announcement (Supabase mode): right-side drawer with the full text (`ShellBellItem.body`, rendered by `design/ShellFrame.tsx`).

@@ -69,14 +69,15 @@ export function useExecutiveShell(): Omit<ShellFrameProps, "children"> {
     C.forEach((c, i) => {
       const v = V[i]!;
       const o = v.complaints.filter((x) => x.status === "Open").length;
-      const go = () => {
-        setUi({ gpCampus: c.id });
-        router.push("/executive/campuses");
+      const ops = { gpOpsCamp: c.id, gpOpsTab: "all", gpOpsQ: "" };
+      const go = (patch: Parameters<typeof setUi>[0]) => () => {
+        setUi(patch);
+        router.push("/executive/ops");
       };
       if (o && sfeat("complaints"))
-        L.push({ icon: "inbox", tone: "t-red", title: `${c.name} · ${o} open complaint${o > 1 ? "s" : ""}`, detail: "Awaiting a first response from the campus", onGo: go });
+        L.push({ icon: "inbox", tone: "t-red", title: `${c.name} · ${o} open complaint${o > 1 ? "s" : ""}`, detail: "Awaiting a first response from the campus", onGo: go({ ...ops, gpOpsView: "issues", gpOpsStat: "open" }) });
       if (v.att.secUn && sfeat("attendance"))
-        L.push({ icon: "check", tone: "t-amber", title: `${c.name} · ${v.att.secUn} section${v.att.secUn > 1 ? "s" : ""} not marked`, detail: `Attendance for ${fdate(getAppToday())}`, onGo: go });
+        L.push({ icon: "check", tone: "t-amber", title: `${c.name} · ${v.att.secUn} section${v.att.secUn > 1 ? "s" : ""} not marked`, detail: `Attendance for ${fdate(getAppToday())}`, onGo: go({ ...ops, gpOpsView: "students", gpOpsStat: "all" }) });
     });
     return L.slice(0, 6).map((n, i) => {
       const id = `group-${i}-${n.title.slice(0, 18)}`;

@@ -170,6 +170,16 @@ export function SchoolsBillingView() {
   };
 
   useEffect(() => {
+    const onOpen = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      setDr({ id, tab: "billing", mode: "view" });
+      setFlashId(id);
+    };
+    window.addEventListener("ilm:sa-open-school", onOpen);
+    return () => window.removeEventListener("ilm:sa-open-school", onOpen);
+  }, []);
+
+  useEffect(() => {
     const p = new URLSearchParams(window.location.search);
     if (p.get("new") === "1") openAdd();
     const openId = p.get("open"), editId = p.get("edit"), hlId = p.get("highlight");

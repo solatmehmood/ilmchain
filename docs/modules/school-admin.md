@@ -131,3 +131,10 @@ Expense types are displayed as "Running costs" (bills, stationery, repairs) and 
 
 ## Admission and import vouchers without a fee structure (2026-12-17, database mode)
 No price is invented. Admission saves the student and shows a warning toast; import reports the classes that got no voucher (`skippedGrades`); a fixed PKR discount for such a class is refused. Voucher due date is the 10th, or today if later.
+
+## Bell notification targets (user, 2026-12-17)
+
+Clicking a bell item opens what it is about:
+
+- Open issue: `/admin/complaints` with that issue's drawer open.
+- Sections not marked today: `/admin/attendance`.

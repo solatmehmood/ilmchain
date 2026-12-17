@@ -38,6 +38,8 @@ Allowed differences only:
 
 10. User-approved (2026-12-17), Supabase mode: only the Executive Principal renames the school (School Name field on Executive Account Settings; read-only in School Admin > Edit Profile).
 
+12. User-approved (2026-12-17), all roles: clicking a bell notification opens what it is about (page, filter or drawer); school announcements open in a drawer; the empty bell menu shows a centred icon and "You’re all caught up." (also Super Admin; `design-fixes.css`). Targets per role: "Bell notification targets" in `docs/modules/<role>.md`.
+
 ## Architecture decision (user-approved 2026-12-10) — shared shell for all roles
 
 - **One shell**: `components/design/DesignShell.tsx` is role-config driven (nav, tenant pill, bell source, profile, bnav, quick-search actions).

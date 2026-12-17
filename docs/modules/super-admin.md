@@ -156,3 +156,9 @@ Button -> behaviour -> file:
 - The delete-campus confirm states that the campus's classes, fee records and other campus records are permanently deleted (DB cascade).
 - Students (approx.) minimum is 0 in both Add School and Edit School.
 - Verify: `QA_EXTRA_ONLY=sa7-verify.cjs npm run qa:run`.
+
+## Bell notification targets (user, 2026-12-17)
+
+Clicking a bell item opens what it is about:
+
+- Renewal due, Grace Period, Lockout: `/super-admin/schools?open=<id>` (school drawer). On the Schools page itself the drawer opens through the `ilm:sa-open-school` event.

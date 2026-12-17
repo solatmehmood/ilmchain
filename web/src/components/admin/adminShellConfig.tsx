@@ -112,7 +112,7 @@ export function useAdminShell(): Omit<ShellFrameProps, "children"> {
         tone: "t-amber",
         title: `${classLabels.length} section${classLabels.length > 1 ? "s" : ""} not marked today`,
         detail: classLabels.join(", "),
-        onGo: () => router.push("/admin"),
+        onGo: () => router.push("/admin/attendance"),
       });
     return L.slice(0, 6).map(({ key, ...n }) => {
       // Keyed by what the item is about, so a new complaint never inherits an older one's read state.

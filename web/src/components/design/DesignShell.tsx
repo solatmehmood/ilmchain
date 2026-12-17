@@ -15,6 +15,7 @@
  * Styling: src/styles/design.css (+ the role's small override file) loaded by the role layout.
  */
 
+import { Icon } from "@/components/design/Icon";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ROLE_NAV_ITEMS, MOBILE_BOTTOM_NAV_IDS, type NavItem } from "@/lib/config/navigation";
@@ -113,7 +114,7 @@ function useSuperAdminShell(): ShellConfig {
           icon: "alert",
           title: `${x.name} — Renews in ${d} day${d === 1 ? "" : "s"}`,
           detail: `${x.plan} plan · ${usd(priceOf(x.plan))} due on ${fdate(x.nextInvoiceDate)}`,
-          targetRoute: "/super-admin",
+          targetRoute: `/super-admin/schools?open=${x.id}`,
         })
       );
     saSchools
@@ -155,7 +156,10 @@ function useSuperAdminShell(): ShellConfig {
     detail: n.detail,
     read: n.read,
     onGo: () => {
-      if (n.targetRoute) router.push(n.targetRoute);
+      // The Schools page reads ?open= only on mount, so on that page it is told directly.
+      const openId = n.targetRoute.split("?open=")[1];
+      if (openId && pathname === "/super-admin/schools") window.dispatchEvent(new CustomEvent("ilm:sa-open-school", { detail: openId }));
+      else router.push(n.targetRoute);
     },
   }));
   const [qsAdd, setQsAdd] = useState(false);
@@ -184,8 +188,9 @@ function useSuperAdminShell(): ShellConfig {
         toast("All billing notifications marked as read.", "ok");
       },
       empty: (
-        <div className="notif">
-          <span>No notifications</span>
+        <div className="empty-row">
+          <Icon name="check-circle" size={18} />
+          <div className="mt-s">You’re all caught up.</div>
         </div>
       ),
     },
