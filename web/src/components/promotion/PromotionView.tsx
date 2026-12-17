@@ -225,6 +225,12 @@ function AdminPanel({ data, head, run, busy }: PanelProps) {
   const [cls, setCls] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [starting, setStarting] = useState(false);
+  /** Pass Out / Left School waiting for the "Move to Alumni?" answer. */
+  const [moving, setMoving] = useState<{ students: Student[]; action: "pass_out" | "left" } | null>(null);
+  const choose = (s: Student, k: Action) => {
+    if (k === "pass_out" || k === "left") return setMoving({ students: [s], action: k });
+    setOwn((o) => ({ ...o, [s.id]: { action: k, to_class: k === "promote" ? toNext(s) : null } }));
+  };
 
   const decide = (s: Student): Decision | null => {
     if (!editable) {
@@ -250,6 +256,7 @@ function AdminPanel({ data, head, run, busy }: PanelProps) {
   };
   const toNext = (s: Student) => (map[s.class_name] === PASS_OUT ? null : map[s.class_name] || null);
   const bulk = (a: Action) => {
+    if (a === "pass_out" || a === "left") return setMoving({ students: selected.map((x) => x.s), action: a });
     setOwn((o) => ({ ...o, ...Object.fromEntries(selected.map(({ s }) => [s.id, { action: a, to_class: a === "promote" ? toNext(s) : null }])) }));
     designToast(`${selected.length} ${selected.length === 1 ? "student" : "students"} set to ${ACTION_LABEL[a]}.`, "ok");
     setPicked(new Set());
@@ -480,7 +487,7 @@ function AdminPanel({ data, head, run, busy }: PanelProps) {
                           <td className="nw">{due ? <Badge kind="red">{`${due} unpaid`}</Badge> : <span className="muted">Clear</span>}</td>
                           <td className="promo-sel">
                             {editable ? (
-                              <SearchSelect compact aria-label={`Decision for ${s.full_name}`} placeholder="Choose" opts={(Object.keys(ACTION_LABEL) as Action[]).map((k) => [k, ACTION_LABEL[k]])} value={d?.action ?? ""} onChange={(k) => setOwn((o) => ({ ...o, [s.id]: { action: k as Action, to_class: k === "promote" ? toNext(s) : null } }))} />
+                              <SearchSelect compact aria-label={`Decision for ${s.full_name}`} placeholder="Choose" opts={(Object.keys(ACTION_LABEL) as Action[]).map((k) => [k, ACTION_LABEL[k]])} value={d?.action ?? ""} onChange={(k) => choose(s, k as Action)} />
                             ) : d ? (
                               <Badge kind={ACTION_KIND[d.action]}>{ACTION_LABEL[d.action]}</Badge>
                             ) : null}
@@ -520,6 +527,21 @@ function AdminPanel({ data, head, run, busy }: PanelProps) {
         onConfirm={async () => {
           setConfirm(false);
           await run({ action: "submit", items: items() }, "Promotion confirmed.");
+        }}
+      />
+      <ConfirmPopup
+        open={!!moving}
+        onClose={() => setMoving(null)}
+        tone="info"
+        title="Move to Alumni"
+        heading={moving ? `Move ${moving.students.length === 1 ? moving.students[0]!.full_name : `${moving.students.length} students`} to Alumni as ${ACTION_LABEL[moving.action]}?` : ""}
+        description={`This happens now. They leave the class list, attendance, marks entry and new fee challans.${moving?.action === "left" ? " Their parents lose access to them." : ""} You can undo it with Move Back on the Alumni page.`}
+        confirmLabel="Yes, Move"
+        onConfirm={async () => {
+          const m = moving!;
+          setMoving(null);
+          const n = m.students.length;
+          if (await run({ action: "move_to_alumni", outcome: m.action, student_ids: m.students.map((s) => s.id) }, `${n === 1 ? m.students[0]!.full_name : `${n} students`} moved to Alumni.`)) setPicked(new Set());
         }}
       />
       <StartYearDrawer open={starting} onClose={() => setStarting(false)} session={data.session} run={run} busy={busy} />

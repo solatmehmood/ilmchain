@@ -171,7 +171,7 @@ Flag `NEXT_PUBLIC_BACKEND=supabase` (+ keys in `web/.env.local` / Vercel env) sw
 Full handoff, commands and rules: `docs/progress/backend.md`. Deploy notes: `docs/DEPLOYMENT.md`.
 
 ## Known open items
-- Promotion / Alumni (2026-12-17, local, branch `feat/student-promotion`): apply migration `202612190001_student_promotion.sql` to staging/prod before deploying. Reads that match rows by class name must be scoped to the current session (`lib/supabase/currentSession.ts`).
+- Promotion / Alumni (2026-12-17, local, branch `feat/student-promotion`): apply migrations `202612190001_student_promotion.sql` and `202612190002_alumni_move.sql` in order to staging/prod before deploying. Reads that match rows by class name must be scoped to the current session (`lib/supabase/currentSession.ts`).
 - "Today" is Pakistan time: use `getAppToday()` / `appDate()` from `lib/config/demoDate.ts`, never `toISOString().slice(0, 10)` (UTC, yesterday until 05:00 PKT).
 - School Admin QA run 1 fixes (2026-12-16/17, committed on `fix/school-admin-qa-run1`): apply migration `202612170001_school_admin_fields.sql` to staging/prod before deploying. Minors m1-m15 fixed 2026-12-17. Details: `docs/progress/qa-admin-run1.md` sections 11-14.
 - Executive QA run 1 fixes (2026-12-16, local, uncommitted): apply migration `202612160001_profile_reactivation_guard.sql` to staging/prod before deploying. One-campus principal sees every page regardless of Multi-Campus Oversight (user decision). Details: `docs/progress/qa-executive-run1.md`.

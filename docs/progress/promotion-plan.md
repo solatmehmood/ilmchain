@@ -37,3 +37,7 @@ Branch `feat/student-promotion`. State before this work (Tests And Exams UI chan
 ## Step 2 built 2026-12-17
 
 Class screen with Final %, teacher remarks, 40% auto decision and bulk actions. Verified in the browser (14/14 checks). Awaiting owner review.
+
+## Immediate move to Alumni, 2026-12-17
+
+Branch `feat/alumni-immediate-move`, migration `202612190002` (after `202612190001`). Verified in the browser (15/15 checks).

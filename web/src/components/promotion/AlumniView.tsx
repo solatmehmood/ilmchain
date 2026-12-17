@@ -6,11 +6,13 @@ import React, { useEffect, useState } from "react";
 import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
 import { Badge, PageHead } from "@/components/design/kit";
+import { ConfirmPopup } from "@/components/design/ConfirmPopup";
+import { designToast } from "@/lib/design/toasts";
 import { fdate } from "@/lib/design/charts";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { useAuth } from "@/components/auth/AuthProvider";
 
-type Alumnus = { id: string; admission_no: string; full_name: string; class_name: string; status: "passed_out" | "left"; left_on: string | null; guardian_name: string; guardian_phone: string; campus: string; session: string };
+type Alumnus = { id: string; admission_no: string; full_name: string; class_name: string; status: "passed_out" | "left"; left_on: string | null; guardian_name: string; guardian_phone: string; campus: string; session: string; can_move_back: boolean };
 
 export function AlumniView({ role }: { role: "admin" | "group" }) {
   const { activeSchool } = useAuth();
@@ -20,6 +22,15 @@ export function AlumniView({ role }: { role: "admin" | "group" }) {
   const [tab, setTab] = useState<"passed_out" | "left">("passed_out");
   const [q, setQ] = useState("");
   const [session, setSession] = useState("all");
+  const [back, setBack] = useState<Alumnus | null>(null);
+  const moveBack = async (a: Alumnus) => {
+    setBack(null);
+    const res = await fetch("/api/promotion", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "move_back", student_id: a.id }) }).catch(() => null);
+    const json = await res?.json().catch(() => null);
+    if (!res?.ok) return designToast(json?.error || "Could not move the student back. Try again.", "err");
+    setRows((r) => (r ?? []).filter((x) => x.id !== a.id));
+    designToast(`${a.full_name} is back in ${a.class_name}.`, "ok");
+  };
 
   useEffect(() => {
     if (!live) return;
@@ -73,6 +84,7 @@ export function AlumniView({ role }: { role: "admin" | "group" }) {
                       <th>Guardian</th>
                       <th>Date</th>
                       <th>Status</th>
+                      {role === "admin" ? <th>Actions</th> : null}
                     </tr>
                   </thead>
                   <tbody>
@@ -93,6 +105,20 @@ export function AlumniView({ role }: { role: "admin" | "group" }) {
                         <td className="nw">
                           <Badge kind={a.status === "passed_out" ? "blue" : "gray"}>{a.status === "passed_out" ? "Passed Out" : "Left School"}</Badge>
                         </td>
+                        {role === "admin" ? (
+                          <td className="nw">
+                            {a.can_move_back ? (
+                              <div className="promo-acts">
+                                <button type="button" className="btn btn-sm" onClick={() => setBack(a)}>
+                                  <Icon name="undo" size={13} />
+                                  Move Back
+                                </button>
+                              </div>
+                            ) : (
+                              <span className="muted">—</span>
+                            )}
+                          </td>
+                        ) : null}
                       </tr>
                     ))}
                   </tbody>
@@ -104,6 +130,16 @@ export function AlumniView({ role }: { role: "admin" | "group" }) {
           </>
         )}
       </div>
+      <ConfirmPopup
+        open={!!back}
+        onClose={() => setBack(null)}
+        tone="info"
+        title="Move back"
+        heading={back ? `Move ${back.full_name} back to ${back.class_name}?` : ""}
+        description="The student becomes active again. If the promotion was already confirmed, it has to be confirmed again."
+        confirmLabel="Yes, Move Back"
+        onConfirm={() => void moveBack(back!)}
+      />
     </>
   );
 }

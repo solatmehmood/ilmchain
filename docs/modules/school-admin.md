@@ -150,3 +150,9 @@ No price is invented. Admission saves the student and shows a warning toast; imp
 - Default decision: 40% and above is Promote (Pass Out if the class is set to Pass Out), below 40% is Repeat, no marks is left for the School Admin and blocks Confirm Promotion. `PASS_PERCENT` in `components/promotion/PromotionView.tsx`.
 - Filters All / Pass / Fail / No Marks, search, and checkboxes with bulk Promote, Repeat, Pass Out, Left School.
 - Teacher remarks are the recommendation and remark the class teacher saves on `/teacher/promotion`; they are shown only and do not change the default decision.
+
+### Move to Alumni (owner, 2026-12-17)
+
+- Choosing Pass Out or Left School for a student (row dropdown or bulk button) asks "Move to Alumni?" and, on Yes, moves the student immediately (`sg_alumni_move`, migration `202612190002`): inactive, `students.status` set, removed from the draft plan. Refused while the campus plan is confirmed.
+- A class set to "Pass Out (last class)" still moves its students at Start New Year.
+- `/admin/alumni` has Move Back for students who left in the current session (`sg_alumni_restore`); it returns a confirmed plan of that campus to draft. Alumni of earlier sessions cannot be moved back.

@@ -123,6 +123,17 @@ export async function POST(request: Request) {
     case "reopen":
       call = ["sg_promotion_reopen", {}];
       break;
+    case "move_to_alumni": {
+      const ids = body.student_ids;
+      if (!Array.isArray(ids) || !ids.length || ids.some((id) => !isUuid(id))) return apiError("Choose at least one student.", 400);
+      call = ["sg_alumni_move", { p_students: ids, p_action: asTrimmedString(body.outcome) }];
+      break;
+    }
+    case "move_back": {
+      if (!isUuid(body.student_id)) return apiError("student_id is required.", 400);
+      call = ["sg_alumni_restore", { p_student: body.student_id }];
+      break;
+    }
     case "start_year": {
       const start = asTrimmedString(body.start_date);
       const end = asTrimmedString(body.end_date);
