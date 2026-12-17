@@ -226,7 +226,7 @@ export async function apiFetchAccountant(payrollMonth?: string): Promise<Account
   return {
     rules,
     lateFinePKR: rr ? num(rr.late_fine_pkr) : 500,
-    students: mapStudentRows(s.students as Row[]),
+    students: mapStudentRows(s.students as Row[]).map((x) => ({ ...x, attendancePct: x.attendancePct ?? 100 })),
     classFees,
     classIds,
     activities,

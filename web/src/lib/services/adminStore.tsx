@@ -42,6 +42,11 @@ import {
   apiSavePtms,
   apiSaveRules,
   apiSaveSubjects,
+  apiSaveSession,
+  apiLinkFamily,
+  apiAssignFamilies,
+  type AcademicSessionData,
+  type FamilyGrant,
   apiUpdateIssue,
   type BulkImportResult,
   type CampusProfileData,
@@ -119,6 +124,10 @@ export interface CampusTest {
   avgScore?: number;
   passPct?: number;
   status: "Scheduled" | "Completed";
+  testType?: string;
+  startTime?: string;
+  durationMin?: number;
+  topics?: string;
 }
 
 export interface CampusExpense {
@@ -131,6 +140,10 @@ export interface CampusExpense {
   title: string;
   amountPKR: number;
   status: "Paid" | "Pending";
+  /** Supabase mode. */
+  vendor?: string;
+  paymentMethod?: string;
+  invoiceNo?: string;
 }
 
 export interface CampusAsset {
@@ -142,6 +155,13 @@ export interface CampusAsset {
   qty: number;
   valuePKR: number;
   condition: "Good" | "Needs Repair";
+  /** Purchase date (Supabase mode). */
+  date?: string;
+  vendor?: string;
+  paymentMethod?: string;
+  invoiceNo?: string;
+  location?: string;
+  usefulLifeYears?: number;
 }
 
 export interface CampusIssue {
@@ -243,7 +263,7 @@ const INITIAL_ISSUES: CampusIssue[] = [
 ];
 
 /** `dbId` (uuid) is set only in Supabase mode; `id` stays the admission number (ST-2601). */
-export type AdminStudent = Student & { admittedMonth: string; admittedOn?: string; dbId?: string; genChallan?: boolean };
+export type AdminStudent = Omit<Student, "attendancePct"> & { attendancePct: number | null; admittedMonth: string; admittedOn?: string; dbId?: string; genChallan?: boolean; gender?: string; dob?: string; relation?: string; address?: string };
 
 interface AdminContextValue {
   discountRules: DiscountRuleConfig;
@@ -259,42 +279,54 @@ interface AdminContextValue {
   assets: CampusAsset[];
   issues: CampusIssue[];
   campusProfile: CampusProfileData;
-  saveCampusProfile: (profile: CampusProfileData) => void;
+  saveCampusProfile: (profile: CampusProfileData) => Promise<boolean>;
+  /** Supabase mode: the school's academic session row. */
+  academicSession: AcademicSessionData | null;
+  saveSession: (s: { term: string; startDate: string; endDate: string }) => Promise<boolean>;
+  linkFamily: (input: { studentIds: string[]; familyId?: string; portal: boolean; parent: { name: string; phone: string; email: string } }) => Promise<boolean>;
+  /** Resolves to the parent access the change removed (for Undo), or false when it failed. */
+  assignFamilies: (assign: Record<string, string | null>, opts?: { keep?: string[]; restore?: FamilyGrant[] }) => Promise<FamilyGrant[] | false>;
+  /** Supabase mode: Undo for deleteStaffMember within the undo window. */
+  restoreStaffMember: (member: CampusStaffMember) => Promise<boolean>;
+  /** Reload everything from the database (no-op in mock mode). */
+  reload: () => Promise<void>;
   subjects: string[];
-  addSubject: (name: string) => { ok: boolean; error?: string };
-  deleteSubject: (name: string) => { ok: boolean; error?: string };
-  updateDiscountRules: (patch: Partial<DiscountRuleConfig>, nextLateFine?: number) => void;
-  updateClassFee: (classId: string, monthlyFeePKR: number) => void;
-  updateClassFeeParts: (classId: string, parts: { tuition: number; activity: number; computer: number }) => void;
-  addClass: (input: { grade: string; section: string; room: string; capacity: number; teacher?: string; teacherId?: string | null; monthlyFeePKR?: number }) => void;
-  updateClass: (classId: string, patch: { room?: string; capacity?: number; teacher?: string; teacherId?: string | null }) => void;
-  deleteClass: (classId: string) => { ok: boolean; error?: string };
+  addSubject: (name: string) => Promise<{ ok: boolean; error?: string }>;
+  deleteSubject: (name: string) => Promise<{ ok: boolean; error?: string }>;
+  updateDiscountRules: (patch: Partial<DiscountRuleConfig>, nextLateFine?: number) => Promise<boolean>;
+  updateClassFee: (classId: string, monthlyFeePKR: number) => Promise<boolean>;
+  updateClassFeeParts: (classId: string, parts: { tuition: number; activity: number; computer: number }) => Promise<boolean>;
+  addClass: (input: { grade: string; section: string; room: string; capacity: number; teacher?: string; teacherId?: string | null; monthlyFeePKR?: number }) => Promise<boolean>;
+  updateClass: (classId: string, patch: { room?: string; capacity?: number; teacher?: string; teacherId?: string | null }) => Promise<boolean>;
+  deleteClass: (classId: string) => Promise<{ ok: boolean; error?: string }>;
   /** Credentials of the staff member just created (shown once, then cleared). */
-  lastStaffOnboarding: (StaffOnboarding & { staffName: string }) | null;
+  lastStaffOnboarding: (StaffOnboarding & { staffName: string; parent?: boolean }) | null;
   clearStaffOnboarding: () => void;
-  addStaffMember: (member: Omit<CampusStaffMember, "id" | "school_id" | "campus_id">, notify?: boolean) => void;
-  updateStaffMember: (staffId: string, patch: Partial<Pick<CampusStaffMember, "name" | "phone" | "assignment">>) => void;
-  deleteStaffMember: (staffId: string, currentUserEmail?: string) => { ok: boolean; error?: string };
-  updateStaffRole: (staffId: string, nextRole: CampusStaffMember["role"], currentUserEmail: string) => { ok: boolean; error?: string };
-  toggleStaffStatus: (staffId: string, currentUserEmail: string) => { ok: boolean; error?: string };
-  addStudent: (student: Omit<AdminStudent, "id" | "school_id" | "campus_id" | "session_id" | "roll" | "attendancePct">) => void;
+  addStaffMember: (member: Omit<CampusStaffMember, "id" | "school_id" | "campus_id">, notify?: boolean) => Promise<boolean>;
+  updateStaffMember: (staffId: string, patch: Partial<Pick<CampusStaffMember, "name" | "phone" | "assignment">>) => Promise<boolean>;
+  deleteStaffMember: (staffId: string, currentUserEmail?: string) => Promise<{ ok: boolean; error?: string }>;
+  updateStaffRole: (staffId: string, nextRole: CampusStaffMember["role"], currentUserEmail: string) => Promise<{ ok: boolean; error?: string }>;
+  toggleStaffStatus: (staffId: string, currentUserEmail: string) => Promise<{ ok: boolean; error?: string }>;
+  addStudent: (student: Omit<AdminStudent, "id" | "school_id" | "campus_id" | "session_id" | "roll" | "attendancePct">) => Promise<{ ok: boolean; roll?: number }>;
   importStudents: (rows: Array<{ rowNum: number; data: BulkStudentRowInput }>, genChallan?: boolean) => Promise<BulkImportResult>;
-  addTest: (test: Omit<CampusTest, "id" | "school_id" | "campus_id" | "status">) => void;
-  deleteTest: (id: string) => void;
-  updateTest: (id: string, patch: { className?: string; subject?: string; title?: string; date?: string; totalMarks?: number }) => void;
+  addTest: (test: Omit<CampusTest, "id" | "school_id" | "campus_id" | "status">) => Promise<boolean>;
+  deleteTest: (id: string) => Promise<boolean>;
+  updateTest: (id: string, patch: { className?: string; subject?: string; title?: string; date?: string; totalMarks?: number; testType?: string; startTime?: string; durationMin?: number; topics?: string }) => Promise<boolean>;
   ptms: CampusPtm[];
-  savePtm: (ptm: CampusPtm) => void;
-  addExpense: (exp: Omit<CampusExpense, "id" | "school_id" | "campus_id">) => void;
-  deleteExpense: (id: string) => void;
-  addAsset: (asset: Omit<CampusAsset, "id" | "school_id" | "campus_id">) => void;
-  deleteAsset: (id: string) => void;
+  savePtm: (ptm: CampusPtm) => Promise<boolean>;
+  addExpense: (exp: Omit<CampusExpense, "id" | "school_id" | "campus_id">) => Promise<boolean>;
+  deleteExpense: (id: string) => Promise<boolean>;
+  addAsset: (asset: Omit<CampusAsset, "id" | "school_id" | "campus_id">) => Promise<boolean>;
+  deleteAsset: (id: string) => Promise<boolean>;
   updateIssue: (
     id: string,
     patch: { status: CampusIssue["status"]; response: string; notify?: boolean }
-  ) => Promise<EmailDelivery | null>;
+  ) => Promise<EmailDelivery | null | false>;
   getDefaultDiscountPct: (type: FeeDiscountType) => number;
 }
 
+/** How long a deleted staff account stays restorable (same as the Executive portal). */
+const STAFF_UNDO_WINDOW_MS = 10_000;
 const AD_RULES_KEY = "ilmchain_ad_discount_rules_v1";
 const AD_STUDENTS_KEY = "ilmchain_ad_students_v1";
 const AD_STAFF_KEY = "ilmchain_ad_staff_v1";
@@ -309,7 +341,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [classes, setClasses] = useState<CampusClassSection[]>(isSupabaseConfigured() ? [] : INITIAL_CLASSES);
   const [staff, setStaff] = useState<CampusStaffMember[]>(isSupabaseConfigured() ? [] : INITIAL_STAFF);
   const [staffOnboarding, setStaffOnboarding] =
-    useState<(StaffOnboarding & { staffName: string }) | null>(null);
+    useState<(StaffOnboarding & { staffName: string; parent?: boolean }) | null>(null);
   const [students, setStudents] = useState<AdminStudent[]>(isSupabaseConfigured() ? [] : INITIAL_STUDENTS);
   const [onlineClasses, setOnlineClasses] = useState<OnlineClassLog[]>(isSupabaseConfigured() ? [] : INITIAL_ONLINE);
   const [challans, setChallans] = useState<FeeChallan[]>(isSupabaseConfigured() ? [] : DEMO_CHALLANS);
@@ -322,6 +354,10 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [campusProfile, setCampusProfile] = useState<CampusProfileData>({});
   const [subjects, setSubjects] = useState<string[]>(INITIAL_SUBJECTS);
 
+  const [academicSession, setAcademicSession] = useState<AcademicSessionData | null>(null);
+  /** Staff whose delete is waiting out the Undo window: access is already off, the row is removed when the timer fires. */
+  const pendingDeletes = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+
   const { session } = useAuth();
   const backend = isSupabaseConfigured();
   const feePartsRef = useRef<FeeParts>({});
@@ -330,7 +366,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   classesRef.current = classes;
 
   // Supabase mode: the database is the source of truth (also used to roll back / replace temporary ids after a write).
-  const syncFromDb = useCallback(async () => {
+  const syncFromDb = useCallback(async (silent = false) => {
     try {
       const snap = await apiFetchAdmin();
       feePartsRef.current = snap.feeParts;
@@ -339,7 +375,8 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       setLateFinePKR(snap.lateFinePKR);
       setClasses(snap.classes);
       setStudents(snap.students);
-      setStaff(snap.staff);
+      setStaff(snap.staff.filter((m) => !pendingDeletes.current.has(m.id)));
+      setAcademicSession(snap.academicSession);
       setOnlineClasses(snap.onlineClasses);
       setChallans(snap.challans);
       setTests(snap.tests);
@@ -350,20 +387,26 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       setCampusProfile(snap.campusProfile);
       if (snap.subjects.length > 0) setSubjects(snap.subjects);
     } catch (err) {
-      designToast(err instanceof Error ? err.message : "Could not load data from the server.", "error");
+      if (!silent) designToast(err instanceof Error ? err.message : "Could not load data from the server.", "error");
     }
   }, []);
 
-  // Write-through: API call after the optimistic local update; on failure show the real error and reload the truth.
+  // Write-through: resolves true once the server has accepted the change (always true in mock mode).
+  // On failure it shows the real error and reloads the truth; callers show their success toast only on true.
   const writeThrough = useCallback(
-    (task: () => Promise<unknown>, resync = false) => {
-      if (!backend) return;
-      void task()
-        .then(() => (resync ? syncFromDb() : undefined))
-        .catch((err) => {
-          designToast(err instanceof Error ? err.message : "Could not save to the server.", "error");
-          void syncFromDb();
-        });
+    async (task: () => Promise<unknown>, resync = false): Promise<boolean> => {
+      if (!backend) return true;
+      try {
+        await task();
+      } catch (err) {
+        const offline = err instanceof TypeError;
+        designToast(offline ? "Could not reach the server. Check your connection and try again." : err instanceof Error ? err.message : "Could not save to the server.", "error");
+        void syncFromDb(true);
+        return false;
+      }
+      // Not awaited: the caller only needs to know the write was accepted.
+      if (resync) void syncFromDb();
+      return true;
     },
     [backend, syncFromDb]
   );
@@ -424,13 +467,14 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       if (typeof nextLateFine === "number" && nextLateFine >= 0) {
         setLateFinePKR(nextLateFine);
       }
-      writeThrough(() => apiSaveRules(patch, typeof nextLateFine === "number" && nextLateFine >= 0 ? nextLateFine : undefined));
+      return writeThrough(() => apiSaveRules(patch, typeof nextLateFine === "number" && nextLateFine >= 0 ? nextLateFine : undefined));
     },
     [writeThrough]
   );
 
   const addClass = useCallback(
     (input: { grade: string; section: string; room: string; capacity: number; teacher?: string; teacherId?: string | null; monthlyFeePKR?: number }) => {
+      if (backend) return writeThrough(() => apiCreateClass(input), true);
       setClasses((prev) => [
         ...prev,
         {
@@ -446,9 +490,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           monthlyFeePKR: input.monthlyFeePKR ?? prev.find((c) => c.grade === input.grade)?.monthlyFeePKR ?? 0,
         },
       ]);
-      writeThrough(() => apiCreateClass(input), true);
+      return Promise.resolve(true);
     },
-    [writeThrough]
+    [backend, writeThrough]
   );
 
   const updateClass = useCallback(
@@ -466,7 +510,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             : c
         )
       );
-      writeThrough(
+      return writeThrough(
         () =>
           apiPatchClass(classId, {
             room: patch.room,
@@ -480,12 +524,11 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   );
 
   const deleteClass = useCallback(
-    (classId: string): { ok: boolean; error?: string } => {
+    async (classId: string): Promise<{ ok: boolean; error?: string }> => {
       const target = classes.find((c) => c.id === classId);
       if (!target) return { ok: false, error: "Class section not found." };
       setClasses((prev) => prev.filter((c) => c.id !== classId));
-      writeThrough(() => apiDeleteClass(classId), true);
-      return { ok: true };
+      return { ok: await writeThrough(() => apiDeleteClass(classId), true) };
     },
     [classes, writeThrough]
   );
@@ -494,7 +537,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     setClasses((prev) =>
       prev.map((c) => (c.id === classId ? { ...c, monthlyFeePKR } : c))
     );
-    writeThrough(() => apiSaveClassFee(classId, monthlyFeePKR, feePartsRef.current[classId] ?? { activity: 0, computer: 0 }));
+    return writeThrough(() => apiSaveClassFee(classId, monthlyFeePKR, feePartsRef.current[classId] ?? { activity: 0, computer: 0 }));
   }, [writeThrough]);
 
   const updateClassFeeParts = useCallback(
@@ -506,7 +549,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       };
       setFeeParts(feePartsRef.current);
       setClasses((prev) => prev.map((c) => (c.id === classId ? { ...c, monthlyFeePKR: total } : c)));
-      writeThrough(
+      return writeThrough(
         () =>
           apiSaveClassFeeParts(classId, {
             tuition_pkr: parts.tuition,
@@ -521,6 +564,11 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
   const addStaffMember = useCallback(
     (member: Omit<CampusStaffMember, "id" | "school_id" | "campus_id">, notify = true) => {
+      if (backend)
+        return writeThrough(async () => {
+          const onboarding = await apiCreateStaffMember(member, notify);
+          if (onboarding) setStaffOnboarding({ ...onboarding, staffName: member.name });
+        }, true);
       setStaff((prev) => {
         const next: CampusStaffMember[] = [
           { ...member, id: `st-${Date.now()}`, school_id: "sch-1", campus_id: "cmp-1" },
@@ -535,10 +583,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         }
         return next;
       });
-      writeThrough(async () => {
-        const onboarding = await apiCreateStaffMember(member, notify);
-        if (onboarding) setStaffOnboarding({ ...onboarding, staffName: member.name });
-      }, true);
+      return Promise.resolve(true);
     },
     [backend, writeThrough]
   );
@@ -556,13 +601,41 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         }
         return next;
       });
-      writeThrough(() => apiPatchStaffMember(staffId, patch), true);
+      return writeThrough(() => apiPatchStaffMember(staffId, patch), true);
+    },
+    [backend, writeThrough]
+  );
+
+  // Leaving or reloading the page ends the Undo window: finish the pending deletes now.
+  useEffect(() => {
+    const flush = () => {
+      pendingDeletes.current.forEach((timer, id) => {
+        clearTimeout(timer);
+        void fetch(`/api/executive/staff?id=${encodeURIComponent(id)}`, { method: "DELETE", keepalive: true });
+      });
+      pendingDeletes.current.clear();
+    };
+    window.addEventListener("pagehide", flush);
+    return () => window.removeEventListener("pagehide", flush);
+  }, []);
+
+  const restoreStaffMember = useCallback(
+    async (member: CampusStaffMember): Promise<boolean> => {
+      if (!backend) return true;
+      const timer = pendingDeletes.current.get(member.id);
+      if (timer === undefined) {
+        designToast("This account was already removed.", "error", "Add the staff member again to give them a new login.");
+        return false;
+      }
+      clearTimeout(timer);
+      pendingDeletes.current.delete(member.id);
+      return writeThrough(() => (member.status === "Active" ? apiPatchStaffMember(member.id, { status: "Active" }) : Promise.resolve()), true);
     },
     [backend, writeThrough]
   );
 
   const deleteStaffMember = useCallback(
-    (staffId: string, currentUserEmail?: string): { ok: boolean; error?: string } => {
+    async (staffId: string, currentUserEmail?: string): Promise<{ ok: boolean; error?: string }> => {
       const target = staff.find((s) => s.id === staffId);
       if (!target) return { ok: false, error: "Staff member not found." };
       if (currentUserEmail && target.email.toLowerCase() === currentUserEmail.toLowerCase()) {
@@ -572,20 +645,32 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       if (target.role === "School Admin" && target.status === "Active" && activeAdmins.length <= 1) {
         return { ok: false, error: "Last-active-admin lock: campus must keep at least one active School Admin." };
       }
+      if (!backend) {
+        setStaff((prev) => prev.filter((s) => s.id !== staffId));
+        return { ok: true };
+      }
+      // Access ends now; the row is removed after the Undo window, so Undo gives back the same account.
+      if (!(await writeThrough(() => apiPatchStaffMember(staffId, { status: "Inactive" })))) return { ok: false };
+      pendingDeletes.current.set(
+        staffId,
+        setTimeout(() => {
+          pendingDeletes.current.delete(staffId);
+          void writeThrough(() => apiDeleteStaffMember(staffId), true);
+        }, STAFF_UNDO_WINDOW_MS)
+      );
       setStaff((prev) => prev.filter((s) => s.id !== staffId));
-      writeThrough(() => apiDeleteStaffMember(staffId), true);
       return { ok: true };
     },
-    [staff, writeThrough]
+    [backend, staff, writeThrough]
   );
 
   // Enforces Self-Role Immutability & Last-Active-Admin Lock
   const updateStaffRole = useCallback(
-    (
+    async (
       staffId: string,
       nextRole: CampusStaffMember["role"],
       currentUserEmail: string
-    ): { ok: boolean; error?: string } => {
+    ): Promise<{ ok: boolean; error?: string }> => {
       const target = staff.find((s) => s.id === staffId);
       if (!target) return { ok: false, error: "Staff member not found." };
       if (target.email.toLowerCase() === currentUserEmail.toLowerCase()) {
@@ -620,17 +705,16 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         }
         return next;
       });
-      writeThrough(() => apiPatchStaffMember(staffId, { role: nextRole }), true);
-      return { ok: true };
+      return { ok: await writeThrough(() => apiPatchStaffMember(staffId, { role: nextRole }), true) };
     },
     [backend, staff, writeThrough]
   );
 
   const toggleStaffStatus = useCallback(
-    (
+    async (
       staffId: string,
       currentUserEmail: string
-    ): { ok: boolean; error?: string } => {
+    ): Promise<{ ok: boolean; error?: string }> => {
       const target = staff.find((s) => s.id === staffId);
       if (!target) return { ok: false, error: "Staff member not found." };
       if (target.email.toLowerCase() === currentUserEmail.toLowerCase()) {
@@ -656,19 +740,26 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       setStaff((prev) =>
         prev.map((s) => (s.id === staffId ? { ...s, status: nextStatus } : s))
       );
-      writeThrough(() => apiPatchStaffMember(staffId, { status: nextStatus }), true);
-      return { ok: true };
+      return { ok: await writeThrough(() => apiPatchStaffMember(staffId, { status: nextStatus }), true) };
     },
     [backend, staff, writeThrough]
   );
 
   const addStudent = useCallback(
-    (
+    async (
       input: Omit<
         AdminStudent,
         "id" | "school_id" | "campus_id" | "session_id" | "roll" | "attendancePct"
       >
-    ) => {
+    ): Promise<{ ok: boolean; roll?: number }> => {
+      if (backend) {
+        const cls = classesRef.current.find((c) => `${c.grade}-${c.section}` === input.className);
+        let roll: number | undefined;
+        const ok = await writeThrough(async () => {
+          roll = await apiAdmitStudent(input, cls?.id, defaultPctRef.current(input.concessionType ?? "None"));
+        }, true);
+        return { ok, roll };
+      }
       setStudents((prev) => {
         const roll = prev.filter((s) => s.className === input.className).length + 1;
         const created: AdminStudent = {
@@ -690,8 +781,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         }
         return next;
       });
-      const cls = classesRef.current.find((c) => `${c.grade}-${c.section}` === input.className);
-      writeThrough(() => apiAdmitStudent(input, cls?.id, defaultPctRef.current(input.concessionType ?? "None")), true);
+      return { ok: true };
     },
     [backend, writeThrough]
   );
@@ -715,6 +805,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             concession_value: data.concession_value,
             concession_unit: data.concession_unit,
             concession_note: data.concession_note,
+            gender: data.gender || undefined,
           })),
           genChallan
         );
@@ -780,6 +871,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
   const addTest = useCallback(
     (test: Omit<CampusTest, "id" | "school_id" | "campus_id" | "status">) => {
+      if (backend) return writeThrough(() => apiCreateTest(test), true);
       setTests((prev) => [
         {
           ...test,
@@ -790,84 +882,78 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         },
         ...prev,
       ]);
-      writeThrough(
-        () =>
-          apiCreateTest({
-            className: test.className,
-            subject: test.subject,
-            title: test.title,
-            date: test.date,
-            totalMarks: test.totalMarks,
-          }),
-        true
-      );
+      return Promise.resolve(true);
     },
-    [writeThrough]
+    [backend, writeThrough]
   );
 
   const deleteTest = useCallback(
     (id: string) => {
       setTests((prev) => prev.filter((t) => t.id !== id));
-      writeThrough(() => apiDeleteTest(id), true);
+      return writeThrough(() => apiDeleteTest(id), true);
     },
     [writeThrough]
   );
 
   const updateTest = useCallback(
-    (id: string, patch: { className?: string; subject?: string; title?: string; date?: string; totalMarks?: number }) => {
+    (id: string, patch: { className?: string; subject?: string; title?: string; date?: string; totalMarks?: number; testType?: string; startTime?: string; durationMin?: number; topics?: string }) => {
       setTests((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
-      writeThrough(() => apiPatchTest(id, patch), true);
+      return writeThrough(() => apiPatchTest(id, patch), true);
     },
     [writeThrough]
   );
 
+  const ptmsRef = useRef<CampusPtm[]>(ptms);
+  ptmsRef.current = ptms;
   const savePtm = useCallback(
     (ptm: CampusPtm) => {
-      setPtms((prev) => {
-        const next = prev.some((p) => p.id === ptm.id)
-          ? prev.map((p) => (p.id === ptm.id ? { ...p, ...ptm } : p))
-          : [...prev, ptm];
-        writeThrough(() => apiSavePtms(next), true);
-        return next;
-      });
+      const prev = ptmsRef.current;
+      const next = prev.some((p) => p.id === ptm.id)
+        ? prev.map((p) => (p.id === ptm.id ? { ...p, ...ptm } : p))
+        : [...prev, ptm];
+      ptmsRef.current = next;
+      setPtms(next);
+      return writeThrough(() => apiSavePtms(next), true);
     },
     [writeThrough]
   );
 
   const addExpense = useCallback(
     (exp: Omit<CampusExpense, "id" | "school_id" | "campus_id">) => {
+      if (backend) return writeThrough(() => apiAddExpense(exp), true);
       setExpenses((prev) => [
         { ...exp, id: `exp-${Date.now()}`, school_id: "sch-1", campus_id: "cmp-1" },
         ...prev,
       ]);
-      writeThrough(() => apiAddExpense(exp), true);
+      return Promise.resolve(true);
     },
-    [writeThrough]
+    [backend, writeThrough]
   );
 
   const deleteExpense = useCallback(
     (id: string) => {
       setExpenses((prev) => prev.filter((e) => e.id !== id));
-      writeThrough(() => apiDeleteExpenseOrAsset("expense", id), true);
+      return writeThrough(() => apiDeleteExpenseOrAsset("expense", id), true);
     },
     [writeThrough]
   );
 
   const addAsset = useCallback(
     (asset: Omit<CampusAsset, "id" | "school_id" | "campus_id">) => {
+      if (backend) return writeThrough(() => apiAddAsset(asset), true);
       setAssets((prev) => [
         { ...asset, id: `ast-${Date.now()}`, school_id: "sch-1", campus_id: "cmp-1" },
         ...prev,
       ]);
-      writeThrough(() => apiAddAsset(asset), true);
+      return Promise.resolve(true);
     },
-    [writeThrough]
+    [backend, writeThrough]
   );
 
   const deleteAsset = useCallback(
     (id: string) => {
       setAssets((prev) => prev.filter((a) => a.id !== id));
-      writeThrough(() => apiDeleteExpenseOrAsset("asset", id), true);
+      return writeThrough(() => apiDeleteExpenseOrAsset("asset", id), true);
     },
     [writeThrough]
   );
@@ -876,7 +962,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     async (
       id: string,
       patch: { status: CampusIssue["status"]; response: string; notify?: boolean }
-    ): Promise<EmailDelivery | null> => {
+    ): Promise<EmailDelivery | null | false> => {
       setIssues((prev) => prev.map((i) => (i.id === id ? { ...i, ...patch } : i)));
       if (!backend) return null;
       try {
@@ -886,7 +972,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       } catch (err) {
         designToast(err instanceof Error ? err.message : "Could not save the response.", "error");
         await syncFromDb();
-        return null;
+        return false;
       }
     },
     [backend, syncFromDb]
@@ -895,13 +981,40 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const saveCampusProfile = useCallback(
     (patch: CampusProfileData) => {
       setCampusProfile((prev) => ({ ...prev, ...patch }));
-      writeThrough(() => apiSaveCampusProfile(patch));
+      return writeThrough(() => apiSaveCampusProfile(patch));
+    },
+    [writeThrough]
+  );
+
+  const saveSession = useCallback(
+    (s: { term: string; startDate: string; endDate: string }) => writeThrough(() => apiSaveSession(s), true),
+    [writeThrough]
+  );
+
+  const linkFamily = useCallback(
+    (input: { studentIds: string[]; familyId?: string; portal: boolean; parent: { name: string; phone: string; email: string } }) =>
+      writeThrough(async () => {
+        const res = await apiLinkFamily(input);
+        if (res.login?.created && res.login.tempPassword) {
+          setStaffOnboarding({ email: res.login.email, tempPassword: res.login.tempPassword, mustChangePassword: true, emailStatus: res.login.emailStatus ?? null, staffName: input.parent.name, parent: true });
+        }
+      }, true),
+    [writeThrough]
+  );
+
+  const assignFamilies = useCallback(
+    async (assign: Record<string, string | null>, opts?: { keep?: string[]; restore?: FamilyGrant[] }) => {
+      let revoked: FamilyGrant[] = [];
+      const ok = await writeThrough(async () => {
+        revoked = await apiAssignFamilies(assign, opts);
+      }, true);
+      return ok ? revoked : false;
     },
     [writeThrough]
   );
 
   const addSubject = useCallback(
-    (rawName: string): { ok: boolean; error?: string } => {
+    async (rawName: string): Promise<{ ok: boolean; error?: string }> => {
       const clean = rawName.trim().slice(0, 60);
       if (!clean) return { ok: false, error: "Enter a subject name." };
       if (subjects.some((s) => s.toLowerCase() === clean.toLowerCase())) {
@@ -916,14 +1029,13 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           // Ignore quota errors
         }
       }
-      writeThrough(() => apiSaveSubjects(next), true);
-      return { ok: true };
+      return { ok: await writeThrough(() => apiSaveSubjects(next), true) };
     },
     [backend, subjects, writeThrough]
   );
 
   const deleteSubject = useCallback(
-    (name: string): { ok: boolean; error?: string } => {
+    async (name: string): Promise<{ ok: boolean; error?: string }> => {
       if (subjects.length <= 1) {
         return { ok: false, error: "Campus must keep at least one subject." };
       }
@@ -937,8 +1049,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           // Ignore quota errors
         }
       }
-      writeThrough(() => apiSaveSubjects(next), true);
-      return { ok: true };
+      return { ok: await writeThrough(() => apiSaveSubjects(next), true) };
     },
     [backend, subjects, writeThrough]
   );
@@ -979,6 +1090,12 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       issues,
       campusProfile,
       saveCampusProfile,
+      academicSession,
+      saveSession,
+      linkFamily,
+      assignFamilies,
+      restoreStaffMember,
+      reload: backend ? () => syncFromDb() : () => Promise.resolve(),
       subjects,
       addSubject,
       deleteSubject,
@@ -1010,6 +1127,13 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       getDefaultDiscountPct,
     }),
     [
+      academicSession,
+      saveSession,
+      linkFamily,
+      assignFamilies,
+      restoreStaffMember,
+      backend,
+      syncFromDb,
       addAsset,
       deleteAsset,
       addClass,

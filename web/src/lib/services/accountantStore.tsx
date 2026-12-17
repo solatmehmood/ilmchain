@@ -383,9 +383,9 @@ function deriveStatus(c: FeeChallan): FeeChallan["status"] {
 }
 
 function addDaysISO(iso: string, days: number): string {
-  const d = new Date(`${iso.slice(0, 10)}T00:00:00`);
+  const d = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return iso;
-  d.setDate(d.getDate() + days);
+  d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
 

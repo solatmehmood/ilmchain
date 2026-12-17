@@ -2,6 +2,8 @@
 
 /** School Admin · Master Test Schedule — exact port of design P['ad-tests'] + tsWeekGrid() + tsListRows(). */
 
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { shortRef } from "@/lib/utils/shortRef";
 import React from "react";
 import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
@@ -34,9 +36,9 @@ export function useTests(): TsView[] {
   const { tests, classes, classLabel } = useAdminView();
   return tests.map((t) => ({
     ...t,
-    kind: /quiz/i.test(t.title) ? "Quiz" : /practical/i.test(t.title) ? "Practical" : "Unit Test",
-    time: "09:00",
-    dur: 20,
+    kind: t.testType ?? (/quiz/i.test(t.title) ? "Quiz" : /practical/i.test(t.title) ? "Practical" : "Unit Test"),
+    time: t.startTime ?? "09:00",
+    dur: t.durationMin ?? 20,
     teacher: classes.find((c) => classLabel(c) === t.className)?.teacher ?? "—",
     done: t.status === "Completed",
     avg: t.avgScore != null ? (t.avgScore / t.totalMarks) * 100 : 0,
@@ -83,18 +85,18 @@ export function TestScheduleView() {
   const scrollAlerts = () => document.querySelector(".ts-alerts")?.scrollIntoView({ behavior: "smooth" });
   const openT = (t: TsView) => open({ kind: "test", id: t.id });
 
-  const csvRows = () => T.filter((t) => tsFilter(t) && listFilter(t)).map((t) => [t.id, t.date, t12(t.time), t.dur, t.className, t.subject, t.kind, t.title, t.teacher, t.totalMarks, t.done ? "Completed" : "Upcoming"]);
+  const csvRows = () => T.filter((t) => tsFilter(t) && listFilter(t)).map((t) => [t.id, t.date, t12(t.time), t.dur, t.className, t.subject, t.kind, t.title, t.teacher, t.totalMarks, t.done ? "Completed" : "Upcoming", ...(isSupabaseConfigured() ? [t.topics ?? ""] : [])]);
   const exportCSV = () => {
     const rows = csvRows();
-    downloadCSV(`ilmchain-test-schedule-${ui.tsDate || today}.csv`, [["Test ID", "Date", "Time", "Duration (min)", "Class", "Subject", "Type", "Title", "Teacher", "Marks", "Status"], ...rows]);
+    downloadCSV(`ilmchain-test-schedule-${ui.tsDate || today}.csv`, [["Test ID", "Date", "Time", "Duration (min)", "Class", "Subject", "Type", "Title", "Teacher", "Marks", "Status", ...(isSupabaseConfigured() ? ["Topics"] : [])], ...rows]);
     designToast(`Test schedule exported (${rows.length} tests).`, "ok");
   };
   const exportPDF = () =>
-    exportPrintPDF("Master Test Schedule", `${csvRows().length} tests`, ["Test ID", "Date", "Time", "Class", "Subject", "Type", "Title", "Teacher", "Marks", "Status"], csvRows().map((r) => [r[0]!, fdate(String(r[1])), r[2]!, r[4]!, r[5]!, r[6]!, r[7]!, r[8]!, r[9]!, r[10]!]));
+    exportPrintPDF("Master Test Schedule", `${csvRows().length} tests`, ["Test ID", "Date", "Time", "Class", "Subject", "Type", "Title", "Teacher", "Marks", "Status"], csvRows().map((r) => [shortRef(String(r[0])), fdate(String(r[1])), r[2]!, r[4]!, r[5]!, r[6]!, r[7]!, r[8]!, r[9]!, r[10]!]));
   const exportAll = () =>
     dlCSV("test-schedule.csv", [
       ["ID", "Date", "Time", "Class", "Subject", "Type", "Title", "Topics", "Teacher", "Marks", "Status", "Class average %"],
-      ...T.map((t) => [t.id, t.date, t.time, t.className, t.subject, t.kind, t.title, "", t.teacher, t.totalMarks, t.done ? "Completed" : "Upcoming", t.done ? Math.round(t.avg) : ""]),
+      ...T.map((t) => [t.id, t.date, t.time, t.className, t.subject, t.kind, t.title, t.topics ?? "", t.teacher, t.totalMarks, t.done ? "Completed" : "Upcoming", t.done ? Math.round(t.avg) : ""]),
     ]);
 
   const days = [0, 1, 2, 3, 4].map((i) => addDays(ui.tsWeek, i));
@@ -112,7 +114,7 @@ export function TestScheduleView() {
         sub="Every upcoming and completed test across classes, subjects, and teachers — with automatic clash detection."
         actions={
           <>
-            <AdExportBtn onClick={exportAll} />
+            {isSupabaseConfigured() ? null : <AdExportBtn onClick={exportAll} />}
             <button type="button" className="btn" onClick={exportCSV}>
               <Icon name="download" size={14} />
               CSV

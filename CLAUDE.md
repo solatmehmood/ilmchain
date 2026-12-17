@@ -27,12 +27,16 @@ Allowed differences only:
 3. **No SMS** wording anywhere (email + WhatsApp only).
 4. App-only needs, each approved by the user (e.g. SA Change Password card for `forcePasswordChange`).
 5. **All modals open as the right-side drawer** in every role (user, 2026-12-11) — `kit.tsx` `ModalAsDrawerContext` default `true`; `DesignModal` renders `DesignDrawer`. Port design modals with `DesignModal`; never hand-build a centre modal.
-6. **Visual fixes over the design** live only in `web/src/styles/design-fixes.css` (imported last by every portal layout): school/person columns left-aligned (supersedes the earlier centre alignment, BUG-024), plan badge spacing, feature tile icon alignment, Peak High/Low pill, school tables fitted to laptop widths; tab bars that do not fit wrap, and tables that would scroll on laptops tighten (`lib/design/fit.ts`, run by `ShellFrame`, sets `data-wrap` / `data-tight`). Also app-only: forced first sign-in shows `design/ChangePasswordCard.tsx` on the settings page; Revenue graph covers 6 months.
+6. **Visual fixes over the design** live only in `web/src/styles/design-fixes.css` (imported last by every portal layout): school/person columns left-aligned (supersedes the earlier centre alignment, BUG-024), plan badge spacing, feature tile icon alignment, Peak High/Low pill, school tables fitted to laptop widths; tab bars that do not fit wrap, and tables that would scroll on laptops tighten (`lib/design/fit.ts`, run by `ShellFrame`, sets `data-wrap` / `data-tight`). Also app-only: forced first sign-in shows `design/ChangePasswordCard.tsx` on the settings page; Revenue graph covers 6 months. School Admin at 901-1320px (QA 2026-12-17): tables that still overflow tighten further (smaller text, no avatars, button icons or pill dots) and the test week grid narrows without its class-code chip.
 
 7. User-approved (2026-12-16): at 641-900px the sidebar is a closed overlay drawer (all roles); SA Schools rows are cards at 901-1300px; SA campus drawer has no email, phone or status fields.
 
 8. User-approved (2026-12-16), Executive declutter: no stat cards on Campus Selector, no School Admins strip on Staff Directory, tabs on Fees And Expenses and Attendance And Issues, no defaulters sample; OpEx/CapEx displayed as "Running costs" / "One-time purchases" (Executive + School Admin); Executive Add Staff has no Status field (Edit keeps it) and campus "Manage Staff" opens Staff Directory filtered to that campus. See `docs/modules/executive-principal.md`.
+
+9. School Admin in Supabase mode only (QA run 1 fixes, 2026-12-16; mock mode keeps the design): no "absence alerts sent to parents" clause on Attendance; Online Classes shows the stored attendee count only (no per-student log, log export, host join status or "auto-attendance" wording) and opens on the All tab; list pages show CSV + PDF without the design Export button; database ids display as short references; no "asset tag will be assigned" line. A failed live sign-in shows its error inside the shared login card (all roles). See `docs/modules/school-admin.md`.
 9. User-approved (2026-12-17): the profile menu's Logout subtitle reads "Sign out of <school name>" for every school role ("Ilmchain" for Super Admin), in the shared `design/ShellFrame.tsx`.
+
+10. User-approved (2026-12-17), Supabase mode: only the Executive Principal renames the school (School Name field on Executive Account Settings; read-only in School Admin > Edit Profile).
 
 ## Architecture decision (user-approved 2026-12-10) — shared shell for all roles
 
@@ -163,9 +167,11 @@ Flag `NEXT_PUBLIC_BACKEND=supabase` (+ keys in `web/.env.local` / Vercel env) sw
 Full handoff, commands and rules: `docs/progress/backend.md`. Deploy notes: `docs/DEPLOYMENT.md`.
 
 ## Known open items
+- "Today" is Pakistan time: use `getAppToday()` / `appDate()` from `lib/config/demoDate.ts`, never `toISOString().slice(0, 10)` (UTC, yesterday until 05:00 PKT).
+- School Admin QA run 1 fixes (2026-12-16/17, committed on `fix/school-admin-qa-run1`): apply migration `202612170001_school_admin_fields.sql` to staging/prod before deploying. Minors m1-m15 fixed 2026-12-17. Details: `docs/progress/qa-admin-run1.md` sections 11-14.
 - Executive QA run 1 fixes (2026-12-16, local, uncommitted): apply migration `202612160001_profile_reactivation_guard.sql` to staging/prod before deploying. One-campus principal sees every page regardless of Multi-Campus Oversight (user decision). Details: `docs/progress/qa-executive-run1.md`.
 - `favicon.ico` added (`web/src/app/favicon.ico`) — the console 404 on every page is resolved (2026-12-12).
 - SA `smoke.cjs` step "cmdk quick search" times out after the 375px mobile step; manual check at 1440 + 375 works (opens `?open=sch-2` drawer) — harness timing, not app.
 - App `students` module shows "Students & Admissions" where the design shows "Parent Portal" (awaiting user decision).
-- CSV exports are zipped (`downloadCSV` compression policy); design downloads plain CSV.
+- CSV exports are zipped (`downloadCSV` compression policy); design downloads plain CSV. Exception (user, 2026-12-17): the student import sample downloads as plain CSV.
 - Default mode stays mock unless `NEXT_PUBLIC_BACKEND=supabase` is set; `feat/supabase-backend` is **Conditional GO for Soft Launch / Pilot** once merged to `main` with Vercel env vars + clean Production Supabase DB + verified custom-domain `EMAIL_FROM`. Remaining DB gaps: see "Remaining gaps" above.

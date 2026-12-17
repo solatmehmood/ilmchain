@@ -1,3 +1,4 @@
+import { appDate } from "@/lib/config/demoDate";
 import {
   apiError,
   apiOk,
@@ -286,7 +287,7 @@ export async function POST(request: Request) {
 
   const trialEndsAt =
     status === "Trial"
-      ? new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+      ? appDate(new Date(Date.now() + 15 * 24 * 60 * 60 * 1000))
       : null;
 
   const { data: school, error: createErr } = await guard.supabase

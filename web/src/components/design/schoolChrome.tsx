@@ -6,6 +6,7 @@
  * Same DOM for all roles.
  */
 
+import { appDate } from "@/lib/config/demoDate";
 import React from "react";
 import { SCHOOL_TICKER_EVENTS } from "@/lib/config/navigation";
 import { Icon } from "@/components/design/Icon";
@@ -92,9 +93,9 @@ export function schoolBanner(school: School | null | undefined, defaultGraceDays
     );
   if (st === "Grace") {
     const live = isSupabaseConfigured();
-    const refDate = live ? new Date().toISOString().slice(0, 10) : DEMO_TODAY;
+    const refDate = live ? appDate() : DEMO_TODAY;
     const monthLabel = live
-      ? new Date().toLocaleString("en-US", { month: "long" })
+      ? new Date().toLocaleString("en-US", { month: "long", timeZone: "Asia/Karachi" })
       : "December";
     return (
       <div className="banner grace">

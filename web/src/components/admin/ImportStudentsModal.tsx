@@ -58,7 +58,8 @@ export function ImportStudentsModal({ open, onClose }: { open: boolean; onClose:
 
   const downloadTemplate = () => {
     const rows = buildStudentCsvTemplate(v.classLabels, defaultMonth);
-    downloadCSV("ilmchain-students-sample.csv", rows);
+    // Plain CSV, not zipped: this file is edited and uploaded straight back into the import picker.
+    downloadCSV("ilmchain-students-sample.csv", rows, false);
     designToast("Sample CSV downloaded.", "ok", "Follow this column pattern to add your students and upload it here.");
   };
 

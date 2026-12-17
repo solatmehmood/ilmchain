@@ -1,3 +1,4 @@
+import { appDate } from "@/lib/config/demoDate";
 import {
   apiError,
   apiOk,
@@ -140,7 +141,7 @@ export async function POST(request: Request) {
   if (!campus) return apiError("Selected campus does not belong to your school.", 403);
 
   const admin = createSupabaseAdminClient();
-  const expenseDate = date || new Date().toISOString().slice(0, 10);
+  const expenseDate = date || appDate();
 
   if (type === "CapEx") {
     const { data, error } = await admin

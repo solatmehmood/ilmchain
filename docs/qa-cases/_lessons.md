@@ -118,3 +118,11 @@ Causes: one agent walking pages serially (~98 min/pass), dev server under load, 
 22. **Guards are one-directional until tested both ways.** The profile trigger blocked self-deactivation but not self-reactivation. Rule: for every state guard, try the reverse transition with the user's own token over Supabase REST.
 23. **Dry-run email is off under `next start`.** Blank the provider keys on any production-mode QA server.
 | 2026-12-16 | executive run 1 | n/a | n/a | n/a | sweep NO-EFFECT on selected tabs | 3 blocker, 10 major, 13 minor | see report |
+
+## 2026-12-16, School Admin run 1
+- An isolation PASS needs a positive control: send the same request against the caller's own row first. A wrong body shape also leaves the foreign row untouched.
+- A read-back proves nothing when the typed value equals the value already stored or derivable (session dates equal to the DB, a test title containing the test type). Use values that differ.
+- A toast observer alone misses `.form-error`; validation looks silent without it. Capture both.
+- Open every state of a drawer (Scheduled and Ended). The invented per-student attendance only appeared on an Ended class.
+- Short-lived messages (login error, ~3s) must be sampled from the moment of submit.
+- Metrics: 3 blockers, 17 majors (incl. M1b), 15 minors, 3 owner questions; layout-audit 98 screens / 6 findings.

@@ -1,3 +1,4 @@
+import { appDate } from "@/lib/config/demoDate";
 import { isDryRunRecipient } from "@/lib/supabase/emailDryRun";
 
 export type NotificationChannel = "email" | "whatsapp";
@@ -200,7 +201,7 @@ export function renderNotificationTemplate(
     }
     case "absence_alert": {
       const student = str(payload, "studentName", "Student");
-      const attDate = str(payload, "date", new Date().toISOString().slice(0, 10));
+      const attDate = str(payload, "date", appDate());
       subject = `Attendance Alert: ${student} Marked Absent (${attDate})`;
       text = `${safeSchool}: Your child ${student} was marked Absent on ${attDate}. Please contact the campus office if this is unexpected.`;
       break;

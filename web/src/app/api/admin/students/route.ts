@@ -1,5 +1,9 @@
+import { appDate } from "@/lib/config/demoDate";
+import { schoolModuleOn } from "@/lib/supabase/schoolFeatures";
+import { nextRollNumbers, studentDetails } from "@/lib/supabase/studentFields";
 import {
   apiError,
+  asTrimmedString,
   apiOk,
   generateTempPassword,
   isValidEmail,
@@ -108,6 +112,10 @@ interface AdmitStudentPayload {
   concession_unit?: "pct" | "pkr";
   concession_note?: string;
   admitted_on?: string;
+  gender?: string;
+  date_of_birth?: string;
+  guardian_relation?: string;
+  address?: string;
 }
 
 export async function POST(request: Request) {
@@ -122,19 +130,23 @@ export async function POST(request: Request) {
   const campusId = guard.profile.campus_id;
   if (!schoolId || !campusId) return apiError("Campus scope missing.", 403);
 
+  if (!(await schoolModuleOn(guard.supabase, schoolId, "students"))) return apiError("Students And Admissions is turned off for this school.", 403);
+
   const body = await parseJsonBody<AdmitStudentPayload>(request);
   if (!body) return apiError("Invalid JSON payload.", 400);
+  const details = studentDetails(body);
+  if (typeof details === "string") return apiError(details, 400);
 
-  const fullName = body.full_name?.trim() ?? "";
-  const className = body.class_name?.trim() ?? "";
-  const guardianName = body.guardian_name?.trim() ?? "";
-  const guardianEmail = body.guardian_email?.trim().toLowerCase() ?? "";
-  const guardianPhone = body.guardian_phone?.trim() ?? "";
+  const fullName = asTrimmedString(body.full_name);
+  const className = asTrimmedString(body.class_name);
+  const guardianName = asTrimmedString(body.guardian_name);
+  const guardianEmail = asTrimmedString(body.guardian_email).toLowerCase();
+  const guardianPhone = asTrimmedString(body.guardian_phone);
   const concessionType = body.concession_type ?? "None";
   const concessionUnit = body.concession_unit === "pkr" ? "pkr" : "pct";
   const concessionValue = concessionType === "None" ? 0 : Number(body.concession_value ?? 0);
-  const concessionNote = body.concession_note?.trim() ?? "";
-  const photoUrl = body.photo_url?.trim() || null;
+  const concessionNote = asTrimmedString(body.concession_note);
+  const photoUrl = asTrimmedString(body.photo_url) || null;
 
   if (!fullName || !className || !guardianName) {
     return apiError("full_name, class_name, and guardian_name are required.", 400);
@@ -232,6 +244,9 @@ export async function POST(request: Request) {
     }
   }
 
+  const rolls = await nextRollNumbers(guard.supabase, campusId, [className]);
+  if (!rolls) return apiError("Could not assign a roll number. Please try again.", 500);
+
   const rand = String(Math.floor(10 + Math.random() * 90));
   const admissionNo = `STU-${Date.now().toString().slice(-6)}${rand}`;
   const { data: student, error: stuErr } = await guard.supabase
@@ -243,6 +258,8 @@ export async function POST(request: Request) {
       session_id: session.id,
       class_id: verifiedClassId,
       class_name: className,
+      roll_no: rolls(className),
+      ...details,
       full_name: fullName.slice(0, 120),
       photo_url: photoUrl,
       guardian_name: guardianName.slice(0, 120),
@@ -380,7 +397,7 @@ export async function POST(request: Request) {
   // Optional first fee challan (the admit form's "Generate ... challan" checkbox).
   let challanCreated: string | null = null;
   if (body.gen_challan) {
-    const month = new Date().toISOString().slice(0, 7);
+    const month = appDate().slice(0, 7);
     const { data: fee } = await guard.supabase
       .from("fee_structures")
       .select("tuition_pkr, activity_pkr, computer_pkr")

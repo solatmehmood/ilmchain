@@ -2,6 +2,8 @@
 
 /** School Admin Overview — exact port of design P['ad-overview'] (school-admin-locked.html). */
 
+import { apiFetchStudentAttendance } from "@/lib/services/adminApi";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/design/Icon";
@@ -84,9 +86,31 @@ export function AdminOverview() {
   const { sess, today, students: S, staff, classes, feat } = v;
   const go = (p: string) => router.push(p);
 
+  // Today's register (Supabase mode): admission no. -> present or late.
+  const [marks, setMarks] = React.useState<Record<string, boolean>>({});
+  React.useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    let alive = true;
+    apiFetchStudentAttendance(today)
+      .then((rows) => {
+        if (alive) setMarks(Object.fromEntries(rows.map((r) => [r.admissionNo, r.status !== "Absent"])));
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [today]);
+  const section = (label: string) => {
+    const m = S.filter((s) => s.className === label && s.id in marks);
+    return { marked: m.length, pct: m.length ? Math.round((m.filter((s) => marks[s.id]).length / m.length) * 100) : null };
+  };
+  const todays = S.filter((s) => s.id in marks);
+  const todayPct = todays.length ? `${Math.round((todays.filter((s) => marks[s.id]).length / todays.length) * 100)}%` : "—";
+
   const wk = Math.floor(daysBetween(sess.startDate, today) / 7) + 1;
   const totWk = Math.ceil(daysBetween(sess.startDate, sess.endDate) / 7);
-  const teachers = staff.filter((s) => s.role === "Teacher").length;
+  const activeStaff = isSupabaseConfigured() ? staff.filter((s) => s.status !== "Inactive") : staff;
+  const teachers = activeStaff.filter((s) => s.role === "Teacher").length;
   const seats = classes.reduce((a, c) => a + (c.capacity || 0), 0);
   const cls = v.classLabels;
 
@@ -95,14 +119,13 @@ export function AdminOverview() {
       <AdStat label="Students enrolled" value={<Tween k="ad-stu" val={S.length} />} sub={`${cls.length} sections · ${Math.round((S.length / Math.max(1, seats)) * 100)}% of ${seats} seats`} />
     </StatClick>,
     <StatClick key="staff" title="Open School Setup & Staff" onClick={() => go("/admin/setup")}>
-      <AdStat label="Staff" value={<Tween k="ad-staff" val={staff.length} />} sub={`${teachers} teachers · ${staff.length - teachers} admin & accounts`} />
+      <AdStat label="Staff" value={<Tween k="ad-staff" val={activeStaff.length} />} sub={`${teachers} teachers · ${activeStaff.length - teachers} admin & accounts`} />
     </StatClick>,
   ];
   if (feat("attendance"))
-    // The app keeps no per-day register, so no section is marked today (design "—" branch).
     stats.push(
       <StatClick key="att" title="Open Attendance & School Reports" onClick={() => go("/admin/reports")}>
-        <AdStat label="Attendance today" value="—" sub={`0/${cls.length} sections marked`} />
+        <AdStat label="Attendance today" value={todayPct} sub={`${v.classLabels.filter((c) => section(c).marked > 0).length}/${cls.length} sections marked`} />
       </StatClick>
     );
   if (feat("fees")) {
@@ -233,8 +256,9 @@ export function AdminOverview() {
                 { name: "One-time purchases", color: SER.b, data: cx },
               ],
               stacked: true,
+              // With no expenses the value axis would round to 0, 0, 1, 1, 1.
+              ...(op.some(Boolean) || cx.some(Boolean) ? { tickFmt: kTick } : { int: true, tickFmt: (n: number) => String(n) }),
               fmt: usd,
-              tickFmt: kTick,
               tips: (i) => tipAttr(monthLabel(months[i]!), [[SER.a, "Running costs", usd(op[i]!)], [SER.b, "One-time purchases", usd(cx[i]!)], ["", "Total", usd(op[i]! + cx[i]!)]]),
               aria: "Expenses by month, operating and capital stacked",
             })}
@@ -251,10 +275,10 @@ export function AdminOverview() {
             <div className="ins-row" key={c}>
               <span className="ins-l">{c}</span>
               <span className="bar">
-                <span style={{ width: 0 }} />
+                <span style={{ width: section(c).pct === null ? 0 : `${section(c).pct}%` }} />
               </span>
               <span className="ins-v">
-                <span className="badge b-amber">Not marked</span>
+                {section(c).pct === null ? <span className="badge b-amber">Not marked</span> : `${section(c).pct}%`}
               </span>
             </div>
           ))}

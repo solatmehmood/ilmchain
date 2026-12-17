@@ -1,5 +1,8 @@
+import { appDate } from "@/lib/config/demoDate";
+import { UUID_RE } from "@/lib/supabase/schoolExtras";
 import {
   apiError,
+  asTrimmedString,
   apiOk,
   isValidIsoDate,
   parseJsonBody,
@@ -17,7 +20,7 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const month = url.searchParams.get("month");
-  const date = url.searchParams.get("date") || new Date().toISOString().slice(0, 10);
+  const date = url.searchParams.get("date") || appDate();
   const campusId = url.searchParams.get("campusId");
 
   if (month) {
@@ -98,13 +101,13 @@ export async function POST(request: Request) {
   const rows: Array<Record<string, unknown>> = [];
 
   for (const e of body.entries) {
-    const staffId = e.staff_id?.trim();
-    const status = e.status?.trim();
+    const staffId = asTrimmedString(e.staff_id);
+    const status = asTrimmedString(e.status);
     if (!staffId || !status || !ALLOWED_STATUSES.has(status)) continue;
     const campusId =
       guard.profile.role === "admin"
         ? guard.profile.campus_id
-        : e.campus_id?.trim() || null;
+        : asTrimmedString(e.campus_id) || null;
     if (guard.profile.role === "admin" && !campusId) {
       return apiError("Campus scope missing.", 403);
     }
@@ -124,13 +127,22 @@ export async function POST(request: Request) {
     return apiError("No valid attendance entries provided.", 400);
   }
 
+  // Every staff id must belong to the caller's school (and, for a School Admin, their campus).
+  const ids = [...new Set(rows.map((r) => String(r.staff_id)))];
+  if (!ids.every((id) => UUID_RE.test(id))) return apiError("staff_id is not valid.", 400);
+  let scope = guard.supabase.from("profiles").select("id").eq("school_id", schoolId).in("id", ids);
+  if (guard.profile.role === "admin") scope = scope.eq("campus_id", guard.profile.campus_id ?? "");
+  const { data: known, error: scopeErr } = await scope;
+  if (scopeErr) return apiError("Could not check the staff list.", 500);
+  if ((known ?? []).length !== ids.length) return apiError("Staff member not found on your campus.", 404);
+
   const { data, error } = await guard.supabase
     .from("staff_attendance")
     .upsert(rows, { onConflict: "school_id,staff_id,attendance_date" })
     .select("id, staff_id, campus_id, attendance_date, status, note");
 
   if (error) {
-    if (error.code === "42P01" || /staff_attendance/i.test(error.message)) {
+    if (error.code === "42P01" || error.code === "PGRST205") {
       return apiOk({ saved: rows.length, pendingMigration: true });
     }
     return apiError(error.message, 500);

@@ -3,11 +3,24 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 /** Frozen demo "today" for mock/preview mode so design QA baselines stay deterministic. */
 export const DEMO_TODAY = "2026-12-08";
 
+/** Schools run on Pakistan time. Server (UTC) and browser must agree on what day and hour it is. */
+export const APP_TIME_ZONE = "Asia/Karachi";
+
+/** Calendar date (YYYY-MM-DD) of an instant in the school time zone. Never use `toISOString()` for this: that is the UTC date. */
+export function appDate(at: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
+}
+
+/** Wall-clock time (HH:MM, 24h) of an instant in the school time zone. */
+export function appTime(at: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-GB", { timeZone: APP_TIME_ZONE, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(at);
+}
+
 /**
- * Returns the live UTC calendar date (YYYY-MM-DD) when running against Supabase,
- * and falls back to DEMO_TODAY in mock/demo mode so QA baselines stay deterministic.
+ * Today (YYYY-MM-DD, school time zone) when running against Supabase,
+ * and DEMO_TODAY in mock/demo mode so QA baselines stay deterministic.
  */
 export function getAppToday(): string {
   if (!isSupabaseConfigured()) return DEMO_TODAY;
-  return new Date().toISOString().slice(0, 10);
+  return appDate();
 }

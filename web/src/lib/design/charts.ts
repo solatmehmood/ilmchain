@@ -1,3 +1,4 @@
+import { appDate } from "@/lib/config/demoDate";
 // Verbatim port of the design-preview chart helpers (colChart, lineChart, axisY,
 // barPath, niceMax, shortNum, tipAttr) from super-admin-locked.html.
 // Returns inner SVG markup; render inside <div className="chart">.
@@ -219,9 +220,8 @@ export const addDays = (iso: string, n: number) => {
 };
 export const daysBetween = (a: string, b: string) =>
   Math.round((new Date(b + "T00:00:00Z").getTime() - new Date(a + "T00:00:00Z").getTime()) / 86400000);
-/** Today's local YYYY-MM-DD, never earlier than fallbackToday — used as `min` for future/current date pickers. */
+/** Today's YYYY-MM-DD in the school time zone, never earlier than fallbackToday — used as `min` for future/current date pickers. */
 export const minTodayIso = (fallbackToday: string) => {
-  const n = new Date();
-  const local = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+  const local = appDate();
   return local > fallbackToday ? local : fallbackToday;
 };

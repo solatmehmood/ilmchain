@@ -54,6 +54,14 @@ export interface AdminSnapshot {
   issues: CampusIssue[];
   campusProfile: CampusProfileData;
   subjects: string[];
+  academicSession: AcademicSessionData | null;
+}
+
+export interface AcademicSessionData {
+  name: string;
+  term: string;
+  startDate: string;
+  endDate: string;
 }
 
 const GRADE_ORDER = ["Playgroup", "Nursery", "Prep", "KG", "Class One", "Class Two", "Class Three", "Class Four", "Class Five", "Class Six", "Class Seven", "Class Eight", "Class Nine", "Class Ten"];
@@ -67,10 +75,17 @@ function discountLabel(type: string, value: number, unit: string): string {
   return unit === "pkr" ? `${type} PKR ${value}` : `${type} ${value}%`;
 }
 
-export function mapStudentRows(rows: Row[]): AdminStudent[] {
-  // roll = position inside the class by admission time (the API stores no roll on admit)
+export function mapStudentRows(rows: Row[], attendance: Record<string, number> = {}): AdminStudent[] {
+  // roll = stored roll_no; older rows all hold the column default, so a class with repeated numbers falls back to admission order.
   const stuRows = rows.slice().sort((a, b) => str(a.created_at).localeCompare(str(b.created_at)));
   const rollCount: Record<string, number> = {};
+  const stored: Record<string, Set<number>> = {};
+  const clash = new Set<string>();
+  for (const x of stuRows) {
+    const seen = (stored[str(x.class_name)] ??= new Set());
+    if (seen.has(num(x.roll_no))) clash.add(str(x.class_name));
+    seen.add(num(x.roll_no));
+  }
   return stuRows.map((x) => {
     const cn = str(x.class_name);
     rollCount[cn] = (rollCount[cn] ?? 0) + 1;
@@ -82,7 +97,11 @@ export function mapStudentRows(rows: Row[]): AdminStudent[] {
       school_id: fromDbId(str(x.school_id)) as string,
       campus_id: fromDbId(str(x.campus_id)) as string,
       session_id: str(x.session_id) || "ses-2026-27",
-      roll: rollCount[cn],
+      roll: clash.has(cn) ? rollCount[cn] : num(x.roll_no),
+      gender: x.gender ? str(x.gender) : undefined,
+      dob: x.date_of_birth ? str(x.date_of_birth) : undefined,
+      relation: x.guardian_relation ? str(x.guardian_relation) : undefined,
+      address: x.address ? str(x.address) : undefined,
       name: str(x.full_name),
       photoUrl: x.photo_url ? str(x.photo_url) : undefined,
       className: cn,
@@ -95,7 +114,7 @@ export function mapStudentRows(rows: Row[]): AdminStudent[] {
       concessionValue: num(x.concession_value),
       concessionUnit: unit,
       concessionNote: x.concession_note ? str(x.concession_note) : undefined,
-      attendancePct: 100, // no attendance column on students; wired with the Teacher attendance module
+      attendancePct: attendance[str(x.id)] ?? null,
       admittedMonth: (str(x.admitted_on) || str(x.created_at)).slice(0, 7),
       admittedOn: (() => {
         const raw = str(x.admitted_on).slice(0, 10);
@@ -108,7 +127,7 @@ export function mapStudentRows(rows: Row[]): AdminStudent[] {
 }
 
 export async function apiFetchAdmin(): Promise<AdminSnapshot> {
-  const [r, c, s, e, i, st, tt, pm, oc, ch, br, sub] = await Promise.all([
+  const [r, c, s, e, i, st, tt, pm, oc, ch, br, sub, se, att] = await Promise.all([
     call("GET", "/api/admin/discount-rules"),
     call("GET", "/api/admin/classes"),
     call("GET", "/api/admin/students"),
@@ -121,7 +140,13 @@ export async function apiFetchAdmin(): Promise<AdminSnapshot> {
     call("GET", "/api/accountant/challans").catch(() => ({ ok: true as const, challans: [] })),
     call("GET", "/api/admin/branding").catch(() => ({ ok: true as const, profile: {} })),
     call("GET", "/api/admin/subjects").catch(() => ({ ok: true as const, subjects: [] })),
+    call("GET", "/api/admin/session").catch(() => ({ ok: true as const, session: null })),
+    call("GET", "/api/admin/attendance-summary").catch(() => ({ ok: true as const, byStudent: {} })),
   ]);
+  const ses = se.session as Row | null;
+  const academicSession: AcademicSessionData | null = ses
+    ? { name: str(ses.name), term: str(ses.term), startDate: str(ses.start_date), endDate: str(ses.end_date) }
+    : null;
 
   const rr = r.rules as Row | null;
   const rules: DiscountRuleConfig | null = rr
@@ -159,7 +184,7 @@ export async function apiFetchAdmin(): Promise<AdminSnapshot> {
     };
   });
 
-  const students = mapStudentRows(s.students as Row[]);
+  const students = mapStudentRows(s.students as Row[], att.byStudent as Record<string, number>);
 
   const expenses: CampusExpense[] = (e.expenses as Row[]).map((x) => ({
     id: str(x.id),
@@ -171,6 +196,9 @@ export async function apiFetchAdmin(): Promise<AdminSnapshot> {
     title: str(x.title),
     amountPKR: num(x.amount_pkr),
     status: str(x.status) as CampusExpense["status"],
+    vendor: str(x.vendor) || undefined,
+    paymentMethod: str(x.payment_method) || undefined,
+    invoiceNo: str(x.invoice_no) || undefined,
   }));
 
   const assets: CampusAsset[] = (e.assets as Row[]).map((x) => ({
@@ -182,6 +210,12 @@ export async function apiFetchAdmin(): Promise<AdminSnapshot> {
     qty: num(x.qty),
     valuePKR: num(x.value_pkr),
     condition: str(x.condition) as CampusAsset["condition"],
+    date: str(x.created_at).slice(0, 10) || undefined,
+    vendor: str(x.vendor) || undefined,
+    paymentMethod: str(x.payment_method) || undefined,
+    invoiceNo: str(x.invoice_no) || undefined,
+    location: str(x.location) || undefined,
+    usefulLifeYears: num(x.useful_life_years) || undefined,
   }));
 
   const issues: CampusIssue[] = (i.issues as Row[]).map((x) => ({
@@ -224,6 +258,10 @@ export async function apiFetchAdmin(): Promise<AdminSnapshot> {
     avgScore: x.avg_score == null ? undefined : num(x.avg_score),
     passPct: x.pass_pct == null ? undefined : num(x.pass_pct),
     status: str(x.status) === "Completed" ? "Completed" : "Scheduled",
+    testType: x.test_type ? str(x.test_type) : undefined,
+    startTime: x.start_time ? str(x.start_time) : undefined,
+    durationMin: x.duration_min == null ? undefined : num(x.duration_min),
+    topics: x.topics ? str(x.topics) : undefined,
   }));
 
   const ptms: CampusPtm[] = Array.isArray(pm.ptms) ? (pm.ptms as CampusPtm[]) : [];
@@ -279,7 +317,48 @@ export async function apiFetchAdmin(): Promise<AdminSnapshot> {
     ? (sub.subjects as unknown[]).map((x) => str(x).trim()).filter(Boolean)
     : [];
 
-  return { rules, lateFinePKR: rr ? num(rr.late_fine_pkr) : 500, classes, feeParts, students, staff, onlineClasses, challans, tests, ptms, expenses, assets, issues, campusProfile, subjects };
+  return { rules, lateFinePKR: rr ? num(rr.late_fine_pkr) : 500, classes, feeParts, students, staff, onlineClasses, challans, tests, ptms, expenses, assets, issues, campusProfile, subjects, academicSession };
+}
+
+export async function apiSaveSession(s: { term: string; startDate: string; endDate: string }): Promise<void> {
+  await call("PATCH", "/api/admin/session", { term: s.term, start_date: s.startDate, end_date: s.endDate });
+}
+
+export interface FamilyLogin {
+  email: string;
+  created: boolean;
+  tempPassword?: string;
+  emailStatus?: EmailDelivery | null;
+}
+
+export async function apiLinkFamily(input: {
+  studentIds: string[];
+  familyId?: string;
+  portal: boolean;
+  parent: { name: string; phone: string; email: string };
+}): Promise<{ familyId: string; login: FamilyLogin | null }> {
+  const j = await call("POST", "/api/admin/families", {
+    student_ids: input.studentIds,
+    family_id: input.familyId,
+    portal: input.portal,
+    parent: input.parent,
+  });
+  return { familyId: str(j.family_id), login: (j.login as FamilyLogin | null) ?? null };
+}
+
+/** Parent access that a family granted to one child; returned by an unlink and sent back by Undo. */
+export interface FamilyGrant {
+  parent_id: string;
+  student_id: string;
+  family_id: string;
+}
+
+export async function apiAssignFamilies(
+  assign: Record<string, string | null>,
+  opts: { keep?: string[]; restore?: FamilyGrant[] } = {}
+): Promise<FamilyGrant[]> {
+  const j = await call("POST", "/api/admin/families", { assign, ...opts });
+  return (j.revoked as FamilyGrant[] | undefined) ?? [];
 }
 
 export async function apiSaveCampusProfile(profile: CampusProfileData): Promise<void> {
@@ -458,9 +537,13 @@ export async function apiFetchExamMarks(term?: string): Promise<AdminExamMarkRow
   });
 }
 
-export async function apiAdmitStudent(s: Omit<AdminStudent, "id" | "school_id" | "campus_id" | "session_id" | "roll" | "attendancePct" | "dbId">, classId: string | undefined, defaultPct: number): Promise<void> {
+export async function apiAdmitStudent(s: Omit<AdminStudent, "id" | "school_id" | "campus_id" | "session_id" | "roll" | "attendancePct" | "dbId">, classId: string | undefined, defaultPct: number): Promise<number | undefined> {
   const type = s.concessionType ?? "None";
-  await call("POST", "/api/admin/students", {
+  const j = await call("POST", "/api/admin/students", {
+    gender: s.gender,
+    date_of_birth: s.dob || undefined,
+    guardian_relation: s.relation,
+    address: s.address || undefined,
     full_name: s.name,
     photo_url: s.photoUrl ?? null,
     class_id: classId ?? null,
@@ -475,6 +558,8 @@ export async function apiAdmitStudent(s: Omit<AdminStudent, "id" | "school_id" |
     concession_note: s.concessionNote ?? "",
     ...(s.admittedOn ? { admitted_on: s.admittedOn } : {}),
   });
+  const roll = Number((j.student as Row | undefined)?.roll_no);
+  return Number.isFinite(roll) ? roll : undefined;
 }
 
 export async function apiAddExpense(x: Omit<CampusExpense, "id" | "school_id" | "campus_id">): Promise<void> {
@@ -486,6 +571,9 @@ export async function apiAddExpense(x: Omit<CampusExpense, "id" | "school_id" | 
     title: x.title,
     amount_pkr: x.amountPKR,
     status: x.status,
+    vendor: x.vendor,
+    payment_method: x.paymentMethod,
+    invoice_no: x.invoiceNo,
   });
 }
 
@@ -497,6 +585,12 @@ export async function apiAddAsset(x: Omit<CampusAsset, "id" | "school_id" | "cam
     qty: x.qty,
     value_pkr: x.valuePKR,
     condition: x.condition,
+    vendor: x.vendor,
+    payment_method: x.paymentMethod,
+    invoice_no: x.invoiceNo,
+    location: x.location,
+    useful_life_years: x.usefulLifeYears,
+    ...(x.date ? { purchase_date: x.date } : {}),
   });
 }
 
@@ -565,14 +659,28 @@ export async function apiDeleteStaffMember(id: string): Promise<void> {
   await call("DELETE", `/api/executive/staff?id=${encodeURIComponent(id)}`);
 }
 
+function testDetails(t: { testType?: string; startTime?: string; durationMin?: number; topics?: string }) {
+  return {
+    ...(t.testType ? { test_type: t.testType } : {}),
+    ...(t.startTime ? { start_time: t.startTime } : {}),
+    ...(t.durationMin ? { duration_min: t.durationMin } : {}),
+    ...(t.topics !== undefined ? { topics: t.topics } : {}),
+  };
+}
+
 export async function apiCreateTest(input: {
   className: string;
   subject: string;
   title: string;
   date: string;
   totalMarks: number;
+  testType?: string;
+  startTime?: string;
+  durationMin?: number;
+  topics?: string;
 }): Promise<void> {
   await call("POST", "/api/admin/tests", {
+    ...testDetails(input),
     class_name: input.className,
     subject: input.subject,
     title: input.title,
@@ -583,9 +691,9 @@ export async function apiCreateTest(input: {
 
 export async function apiPatchTest(
   id: string,
-  patch: { className?: string; subject?: string; title?: string; date?: string; totalMarks?: number }
+  patch: { className?: string; subject?: string; title?: string; date?: string; totalMarks?: number; testType?: string; startTime?: string; durationMin?: number; topics?: string }
 ): Promise<void> {
-  const body: Record<string, unknown> = { id };
+  const body: Record<string, unknown> = { id, ...testDetails(patch) };
   if (patch.className !== undefined) body.class_name = patch.className;
   if (patch.subject !== undefined) body.subject = patch.subject;
   if (patch.title !== undefined) body.title = patch.title;
@@ -613,6 +721,7 @@ export interface BulkImportRowPayload {
   concession_value: number;
   concession_unit: "pct" | "pkr";
   concession_note?: string;
+  gender?: string;
 }
 
 export interface BulkImportResult {

@@ -2,6 +2,7 @@
 
 /** School Admin · Online Classes & History — exact port of design P['ad-online'] + ocRows() (view only). */
 
+import { shortRef } from "@/lib/utils/shortRef";
 import React from "react";
 import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
@@ -12,7 +13,8 @@ import { designToast } from "@/lib/design/toasts";
 import { downloadCSV } from "@/lib/utils/format";
 import { AdExportBtn, AdHead, AdStat, DateWrap, Person, Segx, StatClick, dlCSV, fshort } from "@/components/admin/adKit";
 import { useAdminUi, useAdminView } from "@/components/admin/adminUi";
-import { DEMO_NOW, OC_DUR, ocHost, ocStatus, ocSum, t12, toMin, to24 } from "@/components/admin/adDerive";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { nowHHMM, OC_DUR, ocHost, ocStatus, ocSum, t12, toMin, to24 } from "@/components/admin/adDerive";
 import type { OnlineClassLog } from "@/lib/services/adminStore";
 
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -42,7 +44,7 @@ export function OnlineClassesView() {
   const { open, ui: U, setUi } = useAdminUi();
   const v = useAdminView();
   const { onlineClasses: OC, today, students } = v;
-  const ui = { ocView: U.ocView || "today", ocCls: U.ocCls || "all", ocPlat: U.ocPlat || "all", ocTeacher: U.ocTeacher || "all", ocDate: U.ocDate || "", ocQ: U.ocQ || "" };
+  const ui = { ocView: U.ocView || (isSupabaseConfigured() ? "all" : "today"), ocCls: U.ocCls || "all", ocPlat: U.ocPlat || "all", ocTeacher: U.ocTeacher || "all", ocDate: U.ocDate || "", ocQ: U.ocQ || "" };
   const size = (cls: string) => students.filter((s) => s.className === cls).length;
   const st = (o: OnlineClassLog) => ocStatus(o, today);
   const start = (o: OnlineClassLog) => to24(o.time);
@@ -67,7 +69,7 @@ export function OnlineClassesView() {
     if (ui.ocPlat !== "all" && o.platform !== ui.ocPlat) return false;
     if (ui.ocTeacher !== "all" && o.teacher !== ui.ocTeacher) return false;
     if (ui.ocDate && o.date !== ui.ocDate) return false;
-    return !q || `${o.id} ${o.className} ${o.subject} ${o.teacher} ${o.date}`.toLowerCase().includes(q);
+    return !q || `${o.id} ${shortRef(o.id)} ${o.className} ${o.subject} ${o.teacher} ${o.date}`.toLowerCase().includes(q);
   }).sort((a, b) => {
     if (ui.ocView === "all" || ui.ocView === "today") {
       const dr = rank(a) - rank(b);
@@ -93,7 +95,7 @@ export function OnlineClassesView() {
     designToast(`Online classes history exported (${list.length} sessions).`, "ok");
   };
   const exportPDF = () =>
-    exportPrintPDF("Online Classes Report", `${list.length} sessions`, ["ID", "Date", "Time", "Class", "Subject", "Host Teacher", "Platform", "Status", "Attendance"], rows().map((r) => [r[0]!, fdate(String(r[1])), r[2]!, r[3]!, r[4]!, r[5]!, r[6]!, r[7]!, r[9]!]));
+    exportPrintPDF("Online Classes Report", `${list.length} sessions`, ["ID", "Date", "Time", "Class", "Subject", "Host Teacher", "Platform", "Status", "Attendance"], rows().map((r) => [shortRef(String(r[0])), fdate(String(r[1])), r[2]!, r[3]!, r[4]!, r[5]!, r[6]!, r[7]!, r[9]!]));
   const exportAll = () =>
     dlCSV("online-classes-today.csv", [
       ["ID", "Date", "Start", "Minutes", "Class", "Subject", "Host", "Platform", "Status", "Host status", "Joined / marked present", "Students"],
@@ -109,7 +111,7 @@ export function OnlineClassesView() {
         sub="Monitor live, scheduled, and past online classes — filter by date, teacher, class, or platform."
         actions={
           <>
-            <AdExportBtn onClick={exportAll} />
+            {isSupabaseConfigured() ? null : <AdExportBtn onClick={exportAll} />}
             <button type="button" className="btn btn-sm" onClick={exportCSV}>
               <Icon name="download" size={14} />
               CSV
@@ -136,7 +138,7 @@ export function OnlineClassesView() {
           <AdStat label="Class history" value={<Tween k="oc-past" val={pastCount} />} sub={`${todayL.length} session${todayL.length === 1 ? "" : "s"} today · full archive`} />
         </StatClick>
         <StatClick title="Show completed classes" onClick={() => cardFilter("past")}>
-          <AdStat label="Auto-attendance (7d)" value={tot ? `${Math.round((att / tot) * 100)}%` : "—"} sub={`${att} of ${tot} seats marked present`} />
+          <AdStat label={isSupabaseConfigured() ? "Attendance (7d)" : "Auto-attendance (7d)"} value={tot ? `${Math.round((att / tot) * 100)}%` : "—"} sub={`${att} of ${tot} seats ${isSupabaseConfigured() ? "counted" : "marked present"}`} />
         </StatClick>
       </div>
       {live.length ? (
@@ -154,7 +156,7 @@ export function OnlineClassesView() {
           </div>
           <div className="grid-2 mb">
             {live.map((o) => {
-              const S = ocSum(o, today, size(o.className)), h = ocHost(o, today), el = Math.max(1, toMin(DEMO_NOW) - toMin(start(o))), pct = Math.min(100, Math.round((el / OC_DUR) * 100));
+              const S = ocSum(o, today, size(o.className)), h = ocHost(o, today), el = Math.max(1, toMin(nowHHMM()) - toMin(start(o))), pct = Math.min(100, Math.round((el / OC_DUR) * 100));
               const accent = "var(--emerald)";
               return (
                 <div className="card" key={o.id} style={{ borderLeft: `4px solid ${accent}`, padding: "16px 18px", display: "flex", flexDirection: "column", gap: 12 }}>
@@ -287,7 +289,7 @@ export function OnlineClassesView() {
                           <div>
                             <div className="strong">{t12(start(o))}</div>
                             <div className="cell-sub">
-                              {OC_DUR} min · {o.id}
+                              {OC_DUR} min · {shortRef(o.id)}
                             </div>
                           </div>
                         </div>
@@ -323,7 +325,7 @@ export function OnlineClassesView() {
                                 <span style={{ width: `${S.pct}%` }} />
                               </span>
                             </div>
-                            <div className="cell-sub">{S.st === "Ended" ? "auto-marked present" : "joined so far"}</div>
+                            <div className="cell-sub">{S.st === "Ended" ? (isSupabaseConfigured() ? "counted" : "auto-marked present") : "joined so far"}</div>
                           </>
                         )}
                       </td>
@@ -355,7 +357,7 @@ export function OnlineClassesView() {
         </div>
         <div className="oc-note">
           <Icon name="info" size={14} />
-          Attendance is recorded automatically from Zoom / Meet join logs when a student attends at least 50% of the class.
+          {isSupabaseConfigured() ? "Attendance counts are the totals stored for each class. Per-student join times are not recorded." : "Attendance is recorded automatically from Zoom / Meet join logs when a student attends at least 50% of the class."}
         </div>
       </div>
     </>

@@ -1,3 +1,4 @@
+import { appDate } from "@/lib/config/demoDate";
 import {
   apiError,
   apiOk,
@@ -98,7 +99,7 @@ export async function POST(request: Request) {
   const method = body.method?.trim() ?? "Cash";
   const paidDate =
     (body.paid_date ?? body.paid_on ?? "").trim() ||
-    new Date().toISOString().slice(0, 10);
+    appDate();
 
   if (!Number.isFinite(amountPKR) || amountPKR <= 0) {
     return apiError("amount_pkr must be a positive number.", 400);

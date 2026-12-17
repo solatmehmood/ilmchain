@@ -63,8 +63,14 @@ export function TestReportsView() {
     body = (
       <div className="card">
         <div className="empty-row">
-          No marked tests for {ui.trCls}
-          {ui.trSub !== "all" ? ` in ${ui.trSub}` : ""} yet.
+          {ui.trCls ? (
+            <>
+              No marked tests for {ui.trCls}
+              {ui.trSub !== "all" ? ` in ${ui.trSub}` : ""} yet.
+            </>
+          ) : (
+            "No classes yet. Add a class in School Setup, then marked tests will show here."
+          )}
         </div>
       </div>
     );

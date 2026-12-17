@@ -1,5 +1,11 @@
+import { UUID_RE } from "@/lib/supabase/schoolExtras";
+import { appDate } from "@/lib/config/demoDate";
+import { schoolModuleOn } from "@/lib/supabase/schoolFeatures";
 import {
   apiError,
+  parseBoundedInt,
+  MAX_COUNT,
+  asTrimmedString,
   apiOk,
   isValidIsoDate,
   parseJsonBody,
@@ -111,7 +117,25 @@ interface CreateExpenseOrAssetPayload {
   name?: string;
   qty?: number;
   value_pkr?: number;
+  purchase_date?: string;
   condition?: "Good" | "Needs Repair";
+  location?: string;
+  useful_life_years?: number;
+  // Both kinds
+  vendor?: string;
+  payment_method?: string;
+  invoice_no?: string;
+}
+
+/** int4 columns. Amounts are whole rupees. */
+const MAX_AMOUNT_PKR = 2_000_000_000;
+
+function paymentFields(body: CreateExpenseOrAssetPayload) {
+  return {
+    vendor: asTrimmedString(body.vendor).slice(0, 140) || null,
+    payment_method: asTrimmedString(body.payment_method).slice(0, 40) || null,
+    invoice_no: asTrimmedString(body.invoice_no).slice(0, 80) || null,
+  };
 }
 
 export async function POST(request: Request) {
@@ -126,6 +150,8 @@ export async function POST(request: Request) {
   const campusId = guard.profile.campus_id;
   if (!schoolId || !campusId) return apiError("Campus scope missing.", 403);
 
+  if (!(await schoolModuleOn(guard.supabase, schoolId, "expenses"))) return apiError("Expenses is turned off for this school.", 403);
+
   const body = await parseJsonBody<CreateExpenseOrAssetPayload>(request);
   if (!body || (body.kind !== "expense" && body.kind !== "asset")) {
     return apiError("kind must be 'expense' or 'asset'.", 400);
@@ -135,18 +161,22 @@ export async function POST(request: Request) {
     if (guard.profile.role !== "admin") {
       return apiError("Only School Admin can create campus assets.", 403);
     }
-    const name = body.name?.trim() ?? "";
-    const category = body.category?.trim() ?? "";
+    const name = asTrimmedString(body.name);
+    const category = asTrimmedString(body.category);
     const qty = Number(body.qty ?? 1);
     const valuePKR = Number(body.value_pkr ?? 0);
     const condition = body.condition ?? "Good";
 
     if (!name || !category) return apiError("Asset name and category are required.", 400);
-    if (!Number.isInteger(qty) || qty < 1) return apiError("qty must be an integer >= 1.", 400);
-    if (!Number.isFinite(valuePKR) || valuePKR < 0) return apiError("value_pkr cannot be negative.", 400);
+    if (!Number.isInteger(qty) || qty < 1 || qty > MAX_COUNT) return apiError("Quantity must be a whole number, 1 or more.", 400);
+    if (!Number.isInteger(valuePKR) || valuePKR < 0 || valuePKR > MAX_AMOUNT_PKR) return apiError("Value must be a whole number of rupees, up to 2,000,000,000.", 400);
+    const life = body.useful_life_years == null ? null : parseBoundedInt(body.useful_life_years, 1, 200);
+    if (body.useful_life_years != null && life === null) return apiError("Useful life must be a whole number of years, 1 to 200.", 400);
     if (!ALLOWED_ASSET_CONDITIONS.has(condition)) {
       return apiError("Invalid asset condition.", 400);
     }
+    const purchased = asTrimmedString(body.purchase_date);
+    if (purchased && !isValidIsoDate(purchased)) return apiError("purchase_date must be YYYY-MM-DD.", 400);
 
     const { data, error } = await guard.supabase
       .from("assets")
@@ -156,8 +186,13 @@ export async function POST(request: Request) {
         name: name.slice(0, 120),
         category: category.slice(0, 60),
         qty,
-        value_pkr: Math.round(valuePKR),
+        value_pkr: valuePKR,
         condition,
+        ...paymentFields(body),
+        location: asTrimmedString(body.location).slice(0, 140) || null,
+        useful_life_years: life,
+        // assets has no purchase-date column: created_at is the purchase date everywhere it is read.
+        ...(purchased ? { created_at: `${purchased}T12:00:00Z` } : {}),
       })
       .select()
       .single();
@@ -167,17 +202,17 @@ export async function POST(request: Request) {
   }
 
   // Expense creation
-  const title = body.title?.trim() ?? "";
-  const category = body.category?.trim() ?? "";
+  const title = asTrimmedString(body.title);
+  const category = asTrimmedString(body.category);
   const amountPKR = Number(body.amount_pkr ?? 0);
   const status = body.status ?? "Paid";
-  const expenseDate = body.expense_date?.trim() || new Date().toISOString().slice(0, 10);
+  const expenseDate = asTrimmedString(body.expense_date) || appDate();
   const expenseMonth =
-    body.expense_month?.trim() || body.month?.trim() || expenseDate.slice(0, 7);
+    asTrimmedString(body.expense_month) || asTrimmedString(body.month) || expenseDate.slice(0, 7);
 
   if (!title || !category) return apiError("Expense title and category are required.", 400);
-  if (!Number.isFinite(amountPKR) || amountPKR <= 0) {
-    return apiError("amount_pkr must be a positive number.", 400);
+  if (!Number.isInteger(amountPKR) || amountPKR <= 0 || amountPKR > MAX_AMOUNT_PKR) {
+    return apiError("Amount must be a whole number of rupees, from 1 to 2,000,000,000.", 400);
   }
   if (!ALLOWED_EXPENSE_STATUSES.has(status)) return apiError("Invalid expense status.", 400);
   if (!isValidIsoDate(expenseDate)) return apiError("expense_date must be YYYY-MM-DD.", 400);
@@ -205,8 +240,9 @@ export async function POST(request: Request) {
       expense_date: expenseDate,
       category: category.slice(0, 60),
       title: title.slice(0, 140),
-      amount_pkr: Math.round(amountPKR),
+      amount_pkr: amountPKR,
       status,
+      ...paymentFields(body),
     })
     .select()
     .single();
@@ -227,6 +263,8 @@ export async function DELETE(request: Request) {
   const campusId = guard.profile.campus_id;
   if (!schoolId || !campusId) return apiError("Campus scope missing.", 403);
 
+  if (!(await schoolModuleOn(guard.supabase, schoolId, "expenses"))) return apiError("Expenses is turned off for this school.", 403);
+
   const url = new URL(request.url);
   const kind = url.searchParams.get("kind");
   const id = url.searchParams.get("id");
@@ -235,18 +273,23 @@ export async function DELETE(request: Request) {
     return apiError("Query params kind ('expense'|'asset') and id are required.", 400);
   }
 
+  if (!UUID_RE.test(id)) return apiError("Record not found for your campus.", 404);
+
   if (kind === "asset" && guard.profile.role !== "admin") {
     return apiError("Only School Admin can delete campus assets.", 403);
   }
 
   const table = kind === "asset" ? "assets" : "expenses";
-  const { error } = await guard.supabase
+  const { data: deleted, error } = await guard.supabase
     .from(table)
     .delete()
     .eq("id", id)
     .eq("school_id", schoolId)
-    .eq("campus_id", campusId);
+    .eq("campus_id", campusId)
+    .select("id")
+    .maybeSingle();
 
   if (error) return apiError(error.message, 500);
+  if (!deleted) return apiError("Record not found for your campus.", 404);
   return apiOk({ deleted: true, kind, id });
 }

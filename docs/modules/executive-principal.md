@@ -147,3 +147,6 @@ Month labels and filters follow `getAppToday()` (`lib/config/months.ts`). Campus
 - A 401 from any Executive API call shows one "Your session ended" message and signs the user out to their own login page (`SessionEndedError` in `executiveApi.ts`, `failed()` in `executiveStore.tsx`).
 - Campus page "Manage Staff" opens `/executive/staff` filtered to that campus (design opens the campus staff sub-page; owner changed the flow). The "Campus staff" stat card still opens the sub-page.
 - Trap: `qa-db.cjs restore` on the local DB signs out anyone testing on :3011 and erases what they created since the snapshot.
+
+## 2026-12-17: School Name field (owner decision)
+Account Settings > School Logo card has a School Name field with its own Save button (Supabase mode, role `group` only; `ExecutiveAccountView.tsx`, `PATCH /api/admin/branding`). School Admins cannot rename the school.

@@ -2,6 +2,7 @@
 
 /** School Admin · Sibling Links — exact port of design P['ad-siblings'] + famCard(). Families = app students grouped by familyId. */
 
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/design/Icon";
@@ -62,6 +63,19 @@ export function SiblingLinksView() {
     const fam = F.find((f) => f.id === fid);
     const gone = fam ? fam.kids.length <= 2 : false;
     const ids = gone && fam ? fam.kids.map((x) => x.id) : [k.id];
+    if (isSupabaseConfigured()) {
+      const members = students.filter((s) => ids.includes(s.id) && s.dbId);
+      const to = (f: string | null) => Object.fromEntries(members.map((s) => [s.dbId!, f]));
+      // When only two were linked both leave the family, but only the clicked child leaves the parent's login.
+      void v.assignFamilies(to(null), { keep: members.filter((s) => s.id !== k.id).map((s) => s.dbId!) }).then((revoked) => {
+        if (!revoked) return;
+        designToast(gone ? "Family unlinked" : "Child unlinked", "warn", gone ? `${fid} had only one child left, so the link was removed. ${k.name} no longer appears in the family's parent login.` : `${k.name} is no longer in this family and no longer appears in the family's parent login.`, {
+          label: "Undo",
+          onClick: () => void v.assignFamilies(to(fid), { restore: revoked }),
+        });
+      });
+      return;
+    }
     setExt((x) => ({ ...x, fam: { ...x.fam, ...Object.fromEntries(ids.map((i) => [i, null])) } }));
     designToast(gone ? "Family unlinked" : "Child unlinked", "warn", gone ? `${fid} had only one child left, so the link was removed.` : `${k.name} now has a separate parent account.`, {
       label: "Undo",
@@ -200,7 +214,7 @@ export function SiblingLinksView() {
               </div>
               <div className={`fam-login ${f.portal ? "" : "off"}`}>
                 <Icon name="shield" size={13} />
-                {f.portal ? `One portal login · sees all ${f.kids.length} children` : "Portal login not sent yet"}
+                {isSupabaseConfigured() ? `${f.kids.length} children linked as one family` : f.portal ? `One portal login · sees all ${f.kids.length} children` : "Portal login not sent yet"}
               </div>
               <div className="fam-kids">
                 {f.kids.map((k, i) => (

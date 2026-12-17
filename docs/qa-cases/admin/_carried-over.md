@@ -9,3 +9,13 @@ Also check on this role (shared-file changes from the Super Admin fixes, 2026-12
 - Tablet 641-900px: shared shell sidebar overlays content (same in locked design).
 - 2026-12-16 (seen during Super Admin run 5, prod build): School Admin > Settings > Save Changes shows two success toasts ("Account Settings Saved" + "Profile Updated"). Clearing the phone and saving shows both toasts ("Your name, phone and picture are saved.") but the old number stays in the field and the DB (`AuthProvider.updateProfileSelf` keeps the stored phone for non-superadmin). Toast text predates round 4. Check the same on executive, accountant, teacher, parent.
 - 2026-12-16 (seen while verifying the expense wording change, mock mode, `GROUPS=expenses` run of `smoke.cjs` which ran all groups): 85/96. All expense steps pass. Failing, not yet investigated or compared with an older commit: shell bell Mark All Read, setup Delete staff confirm, students class segments, students gender select + search, online filters + Reset, tests filters, test-reports class select, ptm search + class filter, reports Export All (CSV) toast, complaints selects + search, profile Account Settings. Several look like stale `select` selectors (pages now use `SearchSelect`).
+
+## Status after School Admin run 1 (2026-12-16)
+- Two toasts on profile save: not reproduced.
+- Clearing phone keeps old number: not reproduced.
+- 13 x 403 on forced sign-in: not reproduced.
+- Bell unread after reload: still open (m7).
+- Deep-link `next` restore: passes.
+- New findings: `docs/progress/qa-admin-run1.md`.
+- Run 1 blockers and majors fixed locally 2026-12-16. Regression: `web/scripts/qa-knowledge/ad-fixes.cjs` (90 checks). Re-check them on staging after the migration `202612170001` is applied.
+- The 10 failing mock-mode `smoke.cjs` steps fail identically on an untouched build of `68aeb2a`.

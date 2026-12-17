@@ -2,6 +2,8 @@
 
 /** School Admin · Complaints & Feedback — exact port of design P['ad-complaints'] (final definition). */
 
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { shortRef } from "@/lib/utils/shortRef";
 import React from "react";
 import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
@@ -27,7 +29,7 @@ export function AdminComplaintsView() {
       (fStat === "all" || c.status === fStat) &&
       (fSrc === "all" || c.reporterRole === fSrc) &&
       (fType === "all" || c.type === fType) &&
-      (!fQ || `${c.id} ${c.reporterName} ${c.subject} ${c.detail} ${c.type} ${c.reporterRole}`.toLowerCase().includes(fQ))
+      (!fQ || `${c.id} ${shortRef(c.id)} ${c.reporterName} ${c.subject} ${c.detail} ${c.type} ${c.reporterRole}`.toLowerCase().includes(fQ))
   ).sort((a, b) => b.date.localeCompare(a.date));
   const res = n("Resolved"), rate = C.length ? Math.round((res / C.length) * 100) : 0;
   const hasF = fStat !== "all" || fSrc !== "all" || fType !== "all" || !!fQ;
@@ -43,7 +45,7 @@ export function AdminComplaintsView() {
       "Complaints & Feedback Report",
       `${v.campusName} · ${C.length} total items`,
       ["ID", "Date", "Reported By", "Role", "Category", "Subject", "Status"],
-      C.map((c) => [c.id, fdate(c.date), c.reporterName, c.reporterRole, c.type || "Feedback", c.subject, c.status])
+      C.map((c) => [shortRef(c.id), fdate(c.date), c.reporterName, c.reporterRole, c.type || "Feedback", c.subject, c.status])
     );
   const exportAll = () =>
     dlCSV("complaints-feedback.csv", [
@@ -60,7 +62,7 @@ export function AdminComplaintsView() {
         sub="Clean, centralized desk for parent and teacher complaints, suggestions, and feedback."
         actions={
           <>
-            <AdExportBtn onClick={exportAll} />
+            {isSupabaseConfigured() ? null : <AdExportBtn onClick={exportAll} />}
             <button type="button" className="btn" onClick={exportCSV}>
               <Icon name="download" size={14} />
               CSV
@@ -161,7 +163,7 @@ export function AdminComplaintsView() {
                   return (
                     <tr className="click" key={c.id} onClick={() => view(c.id)}>
                       <td className="nw">
-                        <div className="mono strong">{c.id}</div>
+                        <div className="mono strong">{shortRef(c.id)}</div>
                         <div className="sm muted">{fdate(c.date)}</div>
                       </td>
                       <td>

@@ -2,6 +2,7 @@
 
 /** School Admin · School Setup — exact port of design P['ad-setup'] (school-admin-locked.html). */
 
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React, { useState } from "react";
 import { Icon } from "@/components/design/Icon";
 import { ConfirmPopup } from "@/components/design/ConfirmPopup";
@@ -26,24 +27,24 @@ export function SchoolSetupView() {
   const { classes, staff, students, sess, profile, discountRules: pol, lateFinePKR, feat, subjects } = v;
   const [newSub, setNewSub] = useState("");
   const [delSubAsk, setDelSubAsk] = useState<string | null>(null);
-  const handleAddSubject = (e: React.FormEvent) => {
+  const handleAddSubject = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!guard()) return;
-    const res = v.addSubject(newSub);
+    const res = await v.addSubject(newSub);
     if (!res.ok) {
-      designToast(res.error ?? "Could not add subject.", "error");
+      if (res.error) designToast(res.error, "error");
       return;
     }
     designToast("Subject added", "ok", `${newSub.trim()} is now available across classes, teachers, and tests.`);
     setNewSub("");
   };
-  const confirmDeleteSubject = () => {
+  const confirmDeleteSubject = async () => {
     if (!delSubAsk || !guard()) return;
     const name = delSubAsk;
-    const res = v.deleteSubject(name);
+    const res = await v.deleteSubject(name);
     setDelSubAsk(null);
     if (!res.ok) {
-      designToast(res.error ?? "Could not delete subject.", "error");
+      if (res.error) designToast(res.error, "error");
       return;
     }
     designToast("Subject deleted", "ok", `${name} removed from ${v.campusName}.`);
@@ -406,7 +407,7 @@ export function SchoolSetupView() {
             {(
               [
                 ["Sibling", `${pol.siblingSecondChildPct}%`, "var(--text)"],
-                ["Teacher Child", `${pol.teacherChildPct}%`, "var(--emerald)"],
+                ["Teacher Child", `${pol.teacherChildPct}%`, isSupabaseConfigured() ? "var(--green-tx)" : "var(--emerald)"],
                 ["Merit", `${pol.meritDefaultPct}%`, "var(--text)"],
                 ["Reference", `${pol.referenceDefaultPct ?? 10}%`, "var(--text)"],
                 ["Custom Cap", `${pol.customMaxPct ?? 30}%`, "var(--text)"],

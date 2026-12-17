@@ -88,12 +88,13 @@ export function useAdminShell(): Omit<ShellFrameProps, "children"> {
   // Design notifications() admin branch (max 6). The app keeps no per-day attendance register,
   // so every section counts as not marked today (same rule as the Overview stat).
   const bellItems: ShellBellItem[] = useMemo(() => {
-    const L: Array<Omit<ShellBellItem, "id" | "read">> = [];
+    const L: Array<Omit<ShellBellItem, "id" | "read"> & { key: string }> = [];
     if (feat("complaints"))
       issues
         .filter((c) => c.status === "Open")
         .forEach((c) =>
           L.push({
+            key: `issue-${c.id}`,
             icon: "inbox",
             tone: "t-red",
             title: c.subject,
@@ -106,17 +107,19 @@ export function useAdminShell(): Omit<ShellFrameProps, "children"> {
         );
     if (feat("attendance") && classLabels.length)
       L.push({
+        key: `attendance-${v.today}`,
         icon: "check",
         tone: "t-amber",
         title: `${classLabels.length} section${classLabels.length > 1 ? "s" : ""} not marked today`,
         detail: classLabels.join(", "),
         onGo: () => router.push("/admin"),
       });
-    return L.slice(0, 6).map((n, i) => {
-      const id = `admin-${i}-${n.title.slice(0, 18)}`;
+    return L.slice(0, 6).map(({ key, ...n }) => {
+      // Keyed by what the item is about, so a new complaint never inherits an older one's read state.
+      const id = `admin-${key}`;
       return { ...n, id, read: !!readNotifs[id] };
     });
-  }, [feat, issues, classLabels, readNotifs, router, open]);
+  }, [feat, issues, classLabels, readNotifs, router, open, v.today]);
 
   // Design cmdkAll() for role admin (Switch role entries are preview-only and not ported).
   const qs: QuickSearchItem[] = useMemo(() => {

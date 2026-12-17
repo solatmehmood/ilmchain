@@ -2,6 +2,7 @@
 
 /** School Admin · Students & Admissions — exact port of design P['ad-students'] + filterBar(), classSummary(), studentBodyHTML(). */
 
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React, { useEffect, useState } from "react";
 import { Upload } from "lucide-react";
 import { Icon } from "@/components/design/Icon";
@@ -241,7 +242,7 @@ export function StudentsAdmissionsView() {
         sub="Every enrolled student, monthly admissions, class-wise breakdown, attendance, fee standing, and exportable reports."
         actions={
           <>
-            <AdExportBtn onClick={exportModal} />
+            {isSupabaseConfigured() ? null : <AdExportBtn onClick={exportModal} />}
             <button type="button" className="btn" onClick={exportCSV}>
               <Icon name="download" size={14} />
               CSV

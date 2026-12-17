@@ -1,3 +1,5 @@
+import { UUID_RE } from "@/lib/supabase/schoolExtras";
+import { schoolModuleOn } from "@/lib/supabase/schoolFeatures";
 import {
   apiError,
   apiOk,
@@ -7,7 +9,33 @@ import {
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
 
-/** School Admin test schedule. Columns the schema has: class_name, subject, title, test_date, total_marks, status. */
+/** School Admin test schedule. type / start time / duration / topics need migration 202612170001. */
+
+const OFF = "Test Schedule is turned off for this school.";
+const TEST_TYPES = new Set(["Quiz", "Unit Test", "Practical"]);
+const COLS = "id, school_id, campus_id, class_name, subject, title, test_date, total_marks, avg_score, pass_pct, status, test_type, start_time, duration_min, topics";
+
+/** Optional schedule details, validated. Returns a column patch or an error message. */
+function detailPatch(body: Record<string, unknown> | null): Record<string, unknown> | string {
+  const out: Record<string, unknown> = {};
+  if (body?.test_type !== undefined) {
+    const v = asTrimmedString(body.test_type);
+    if (!TEST_TYPES.has(v)) return "test_type must be Quiz, Unit Test or Practical.";
+    out.test_type = v;
+  }
+  if (body?.start_time !== undefined) {
+    const v = asTrimmedString(body.start_time);
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) return "start_time must be HH:MM.";
+    out.start_time = v;
+  }
+  if (body?.duration_min !== undefined) {
+    const n = Number(body.duration_min);
+    if (!Number.isInteger(n) || n < 1 || n > 600) return "duration_min must be a whole number of minutes between 1 and 600.";
+    out.duration_min = n;
+  }
+  if (body?.topics !== undefined) out.topics = asTrimmedString(body.topics).slice(0, 2000) || null;
+  return out;
+}
 
 export async function GET(request: Request) {
   const guard = await requireApiAuth({ allowedRoles: ["admin", "group"], allowMockRead: true });
@@ -23,7 +51,7 @@ export async function GET(request: Request) {
 
   let query = guard.supabase
     .from("tests")
-    .select("id, school_id, campus_id, class_name, subject, title, test_date, total_marks, avg_score, pass_pct, status")
+    .select(COLS)
     .eq("school_id", schoolId)
     .order("test_date", { ascending: true });
 
@@ -59,8 +87,12 @@ export async function POST(request: Request) {
   const campusId = guard.profile.campus_id;
   if (!schoolId || !campusId) return apiError("Campus scope missing.", 403);
 
+  if (!(await schoolModuleOn(guard.supabase, schoolId, "testsched"))) return apiError(OFF, 403);
+
   const body = await parseJsonBody<CreateTestPayload>(request);
   if (!body) return apiError("Invalid JSON payload.", 400);
+  const details = detailPatch(body as Record<string, unknown>);
+  if (typeof details === "string") return apiError(details, 400);
 
   const className = asTrimmedString(body.class_name);
   const subject = asTrimmedString(body.subject);
@@ -96,8 +128,9 @@ export async function POST(request: Request) {
       test_date: date,
       total_marks: marks,
       status: "Scheduled",
+      ...details,
     })
-    .select("id, school_id, campus_id, class_name, subject, title, test_date, total_marks, status")
+    .select(COLS)
     .single();
 
   if (error) return apiError(error.message, 500);
@@ -125,11 +158,16 @@ export async function PATCH(request: Request) {
   const campusId = guard.profile.campus_id;
   if (!schoolId || !campusId) return apiError("Campus scope missing.", 403);
 
+  if (!(await schoolModuleOn(guard.supabase, schoolId, "testsched"))) return apiError(OFF, 403);
+
   const body = await parseJsonBody<UpdateTestPayload>(request);
   const id = asTrimmedString(body?.id);
   if (!id) return apiError("Test id is required.", 400);
+  if (!UUID_RE.test(id)) return apiError("Test not found for your campus.", 404);
 
-  const patch: Record<string, unknown> = {};
+  const details = detailPatch(body as Record<string, unknown> | null);
+  if (typeof details === "string") return apiError(details, 400);
+  const patch: Record<string, unknown> = { ...details };
   const className = asTrimmedString(body?.class_name);
   const subject = asTrimmedString(body?.subject);
   const title = asTrimmedString(body?.title);
@@ -156,7 +194,7 @@ export async function PATCH(request: Request) {
     .eq("id", id)
     .eq("school_id", schoolId)
     .eq("campus_id", campusId)
-    .select("id, school_id, campus_id, class_name, subject, title, test_date, total_marks, status")
+    .select(COLS)
     .maybeSingle();
 
   if (error) return apiError(error.message, 500);
@@ -176,8 +214,11 @@ export async function DELETE(request: Request) {
   const campusId = guard.profile.campus_id;
   if (!schoolId || !campusId) return apiError("Campus scope missing.", 403);
 
+  if (!(await schoolModuleOn(guard.supabase, schoolId, "testsched"))) return apiError(OFF, 403);
+
   const id = new URL(request.url).searchParams.get("id");
   if (!id) return apiError("Test id is required.", 400);
+  if (!UUID_RE.test(id)) return apiError("Test not found for your campus.", 404);
 
   const { data, error } = await guard.supabase
     .from("tests")

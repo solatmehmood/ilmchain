@@ -54,6 +54,7 @@ export function LoginCard({
   );
   const [showPassword, setShowPassword] = useState(false);
   const [keepSignedIn, setKeepSignedIn] = useState(true);
+  const [signInError, setSignInError] = useState("");
   const [forgotMode, setForgotMode] = useState(false);
   const [resetEmail, setResetEmail] = useState(initialEmail);
   const [resetSending, setResetSending] = useState(false);
@@ -122,6 +123,7 @@ export function LoginCard({
 
   const handleSignIn = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
+    setSignInError("");
 
     const res = isSupabaseConfigured()
       ? await authenticateWithSupabase({
@@ -147,7 +149,9 @@ export function LoginCard({
         : { ok: false as const, error: "School portal not found." };
 
     if (!res.ok) {
-      toast(res.error, "error");
+      // Live sign-in keeps the reason on screen; a toast is gone before it can be read.
+      if (isSupabaseConfigured()) setSignInError(res.error);
+      else toast(res.error, "error");
       return;
     }
 
@@ -325,6 +329,16 @@ export function LoginCard({
               : "Enter your school credentials to open your dashboard."}
           </p>
 
+          {signInError ? (
+            <div
+              role="alert"
+              className="mb-4 flex items-start gap-2.5 rounded-xl border border-[var(--red-bd)] bg-[var(--red-bg)] px-3.5 py-2.5 text-[12.5px] text-[var(--red-tx)]"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--rose)]" />
+              <div>{signInError}</div>
+            </div>
+          ) : null}
+
           {trialExpired || forceLocked ? (
             <div
               role="alert"
@@ -353,7 +367,10 @@ export function LoginCard({
               id="sg-login-email"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setSignInError("");
+              }}
               placeholder={
                 mode === "superadmin"
                   ? "owner@ilmchain.com"
@@ -390,7 +407,10 @@ export function LoginCard({
                 id="sg-login-pass"
                 type={showPassword ? "text" : "password"}
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setSignInError("");
+                }}
                 placeholder="Enter your password"
                 autoComplete="current-password"
                 required

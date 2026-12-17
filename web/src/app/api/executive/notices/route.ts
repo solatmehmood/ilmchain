@@ -1,3 +1,4 @@
+import { appDate } from "@/lib/config/demoDate";
 import {
   apiError,
   apiOk,
@@ -91,7 +92,7 @@ export async function POST(request: Request) {
   const audience = asTrimmedString(payload.audience) || "Parents & Staff";
   const kind = payload.kind === "PTM" || payload.is_ptm ? "PTM" : "Notice";
   const eventDate =
-    asTrimmedString(payload.event_date) || new Date().toISOString().slice(0, 10);
+    asTrimmedString(payload.event_date) || appDate();
 
   if (!title || !summaryText) {
     return apiError("Notice title and summary are required.", 400);

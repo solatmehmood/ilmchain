@@ -1,5 +1,7 @@
+import { UUID_RE } from "@/lib/supabase/schoolExtras";
 import {
   apiError,
+  asTrimmedString,
   apiOk,
   parseJsonBody,
   requireApiAuth,
@@ -117,9 +119,9 @@ export async function POST(request: Request) {
   const body = await parseJsonBody<CreateClassPayload>(request);
   if (!body) return apiError("Invalid JSON payload.", 400);
 
-  const grade = body.grade?.trim() ?? "";
-  const section = body.section?.trim().toUpperCase() ?? "";
-  const room = body.room?.trim() ?? "";
+  const grade = asTrimmedString(body.grade);
+  const section = asTrimmedString(body.section).toUpperCase();
+  const room = asTrimmedString(body.room);
   const capacity = Number(body.capacity ?? 32);
   const hasExplicitFee =
     body.tuition_pkr !== undefined ||
@@ -392,6 +394,7 @@ export async function DELETE(request: Request) {
 
   const id = new URL(request.url).searchParams.get("id");
   if (!id) return apiError("class_id (id) is required.", 400);
+  if (!UUID_RE.test(id)) return apiError("Class section not found in your campus.", 404);
 
   const { data: target, error: fetchErr } = await guard.supabase
     .from("classes_sections")

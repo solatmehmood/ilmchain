@@ -1,3 +1,4 @@
+import { appDate } from "@/lib/config/demoDate";
 import {
   apiError,
   apiOk,
@@ -344,7 +345,7 @@ export async function PATCH(request: Request) {
       return apiError("Invalid payment_method. Use Bank Transfer, Cash, or Cheque.", 400);
     }
     const paidDate =
-      (body.paid_date ?? "").trim() || new Date().toISOString().slice(0, 10);
+      (body.paid_date ?? "").trim() || appDate();
     if (!isValidIsoDate(paidDate)) {
       return apiError("paid_date must be YYYY-MM-DD.", 400);
     }

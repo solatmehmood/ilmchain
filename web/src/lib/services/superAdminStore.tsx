@@ -1,5 +1,6 @@
 "use client";
 
+import { appDate } from "@/lib/config/demoDate";
 import React, {
   createContext,
   useCallback,
@@ -460,7 +461,7 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
           complaints: true,
           guides: true,
         },
-        createdAt: new Date().toISOString().slice(0, 10),
+        createdAt: appDate(),
         nextInvoiceDate: input.startTrial ? "2026-12-23" : "2027-01-08",
         trialEndsAt: input.startTrial ? "2026-12-23" : undefined,
         campuses: [

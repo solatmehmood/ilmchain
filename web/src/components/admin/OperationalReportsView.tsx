@@ -141,9 +141,11 @@ export function OperationalReportsView() {
       });
 
     const markedClasses = rows.filter((x) => x.pct !== null);
+    // Weighted by marks, so a small class does not count as much as a large one.
+    const allMarks = markedClasses.reduce((a, x) => a + x.present + x.late + x.leave + x.absent, 0);
     const overallPct =
-      markedClasses.length > 0
-        ? Math.round((markedClasses.reduce((a, x) => a + (x.pct ?? 0), 0) / markedClasses.length) * 10) / 10
+      allMarks > 0
+        ? Math.round((markedClasses.reduce((a, x) => a + x.present + x.late, 0) / allMarks) * 1000) / 10
         : null;
     const totalAbsent = rows.reduce((a, x) => a + x.absent, 0);
     const totalLate = rows.reduce((a, x) => a + x.late, 0);

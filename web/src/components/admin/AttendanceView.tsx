@@ -80,6 +80,13 @@ export function AttendanceView() {
   const dirty = !!draft[key];
   const isSaved = !!saved[key];
   const kids = v.students.filter((s) => s.className === cls).sort((a, b) => a.roll - b.roll);
+  const kidIds = kids.map((s) => s.id).join("|");
+
+  // Classes load after the first render in Supabase mode.
+  const firstClass = v.classLabels[0] ?? "";
+  useEffect(() => {
+    if (!cls && firstClass) setCls(firstClass);
+  }, [cls, firstClass]);
 
   useEffect(() => {
     if (!backend || !date || !cls) return;
@@ -97,7 +104,7 @@ export function AttendanceView() {
                   ? "Lv"
                   : "A"
                 : "P";
-          map[r.admissionNo] = mk;
+          if (kidIds.split("|").includes(r.admissionNo)) map[r.admissionNo] = mk;
         }
         if (Object.keys(map).length > 0) {
           setSaved((prev) => ({ ...prev, [`${cls}|${date}`]: map }));
@@ -107,7 +114,7 @@ export function AttendanceView() {
     return () => {
       alive = false;
     };
-  }, [backend, cls, date]);
+  }, [backend, cls, date, kidIds]);
 
   // Monthly student attendance state
   const [stuMonthCls, setStuMonthCls] = useState("all");
@@ -210,6 +217,7 @@ export function AttendanceView() {
         return;
       }
       setSavingStu(false);
+      void v.reload();
     }
     setSaved((x) => ({ ...x, [key]: d }));
     setDraft((x) => {
@@ -233,13 +241,15 @@ export function AttendanceView() {
   const [staffDraft, setStaffDraft] = useState<Record<string, Record<string, StaffAttEntry>>>({});
   const curStaffMarks: Record<string, StaffAttEntry> = staffDraft[date] ?? savedStaffMarks;
   const staffDirty = !!staffDraft[date];
+  // Deactivated staff leave the register, except on days they already have a mark.
+  const regStaff = backend ? v.staff.filter((s) => s.status !== "Inactive" || curStaffMarks[s.id]) : v.staff;
   const staffSummary = summarizeStaffAtt(
-    v.staff.map((s) => s.id),
+    regStaff.map((s) => s.id),
     curStaffMarks
   );
 
   const sq = staffQ.trim().toLowerCase();
-  const staffList = v.staff.filter((s) => {
+  const staffList = regStaff.filter((s) => {
     const mk = curStaffMarks[s.id]?.status;
     return (
       (staffRole === "all" || s.role === staffRole) &&
@@ -420,6 +430,8 @@ export function AttendanceView() {
     const mq = staffMonthQ.trim().toLowerCase();
     const rows = v.staff
       .filter((s) => {
+        // Someone deactivated mid-month still needs their payable days.
+        if (backend && s.status === "Inactive" && !byStaff.has(s.id)) return false;
         if (staffMonthRole !== "all" && s.role !== staffMonthRole) return false;
         if (mq && !`${s.name} ${s.email} ${s.role} ${s.assignment}`.toLowerCase().includes(mq)) return false;
         return true;
@@ -547,7 +559,7 @@ export function AttendanceView() {
               onPick={(x) => setTab(x as "students" | "staff")}
               opts={[
                 ["students", "Students", v.students.length],
-                ["staff", "Staff", v.staff.length],
+                ["staff", "Staff", regStaff.length],
               ]}
             />
             <Segx
@@ -700,7 +712,7 @@ export function AttendanceView() {
             {isSaved && !dirty ? (
               <span className="saved-note">
                 <Icon name="tick" size={16} /> Attendance saved for {cls} · {fdate(date)}
-                {cnt.A ? ` · ${cnt.A} absence alert${cnt.A > 1 ? "s" : ""} sent to parents` : ""}
+                {cnt.A && !backend ? ` · ${cnt.A} absence alert${cnt.A > 1 ? "s" : ""} sent to parents` : ""}
               </span>
             ) : dirty ? (
               <span className="dirty-note">

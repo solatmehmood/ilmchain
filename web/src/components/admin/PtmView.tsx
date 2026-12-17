@@ -42,10 +42,10 @@ export function PtmView() {
       : a.status === "Upcoming" ? (a.date + a.start).localeCompare(b.date + b.start) : (b.date + b.start).localeCompare(a.date + a.start)
   );
   const famCount = (fid: string | undefined, ks: ReturnType<typeof kidsOf>) => (fid ? ks.filter((x) => x.familyId === fid).length : 0);
-  const setStatus = (id: string, st: AdPtm["status"]) => {
+  const setStatus = async (id: string, st: AdPtm["status"]) => {
     if (!guard()) return;
     const row = S.find((p) => p.id === id);
-    if (row) v.savePtm({ ...row, status: st });
+    if (row && !(await v.savePtm({ ...row, status: st }))) return;
   };
   const exportAll = () =>
     dlCSV("parent-meetings.csv", [

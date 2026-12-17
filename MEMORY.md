@@ -225,3 +225,5 @@ Linked to `skills/qa-and-regression.md` for mandatory regression lock rules.
 
 ## 2026-12-16 Executive Principal pre-production QA
 Closed locally and deployed to staging (`7df68e3`, migration `202612160001`). Production on hold by owner. Next role: School Admin, when the owner says start.
+
+- 2026-12-16 School Admin QA run 1: blockers B1-B3 and majors M1-M16 fixed locally (uncommitted). Migration `202612170001_school_admin_fields.sql` needed before deploy. See `docs/progress/qa-admin-run1.md`.

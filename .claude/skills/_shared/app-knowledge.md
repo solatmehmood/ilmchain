@@ -30,7 +30,7 @@ Session in localStorage `ilmchain_auth_session_v1`. Auto sign-out on expired tri
 Every role also has a `[...slug]` catch-all (placeholder/redirect). Settings = Account Settings.
 - **Super Admin** `/super-admin`: (overview), `revenue`, `schools`, `plans`, `features`, `billing`, `deleted`, `guides`, `settings`
 - **Executive** `/executive`: (overview), `campuses`, `staff`, `finance`, `ops`, `complaints` (app-only), `notices`, `guides`, `settings`
-- **Admin** `/admin`: (overview), `setup`, `students`, `siblings`, `attendance` (app-only), `online`, `test-schedule`, `test-reports`, `ptm`, `reports`, `expenses`, `complaints`, `guides`, `settings`
+- **Admin** `/admin`: (overview), `setup`, `students`, `siblings`, `attendance` (app-only), `online`, `test-schedule`, `test-reports`, `exams` (app-only), `ptm`, `reports`, `expenses`, `complaints`, `guides`, `settings`
 - **Accountant** `/accountant`: (overview), `class-fees`, `challans`, `collections`, `defaulters`, `payroll` (app-only), `guides`, `settings`
 - **Teacher** `/teacher`: (overview), `attendance`, `diary`, `online`, `tests`, `exams` (design "marks"), `students` (app-only), `feedback`, `ptm`, `guides`, `settings`
 - **Parent** `/parent`: (overview), `fees`, `diary`, `online`, `tests`, `report-card`, `complaints`, `ptm`, `guides`, `settings`. Legacy `/parent/exams` -> `/parent/tests`, `/parent/feedback` -> `/parent/complaints`, `/parent/attendance` -> `/parent`.

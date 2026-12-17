@@ -1,5 +1,9 @@
+import { appDate } from "@/lib/config/demoDate";
+import { schoolModuleOn } from "@/lib/supabase/schoolFeatures";
+import { nextRollNumbers, studentDetails } from "@/lib/supabase/studentFields";
 import {
   apiError,
+  asTrimmedString,
   apiOk,
   isValidEmail,
   parseJsonBody,
@@ -46,6 +50,7 @@ export async function POST(request: Request) {
   const schoolId = guard.profile.school_id;
   const campusId = guard.profile.campus_id;
   if (!schoolId || !campusId) return apiError("Campus scope missing.", 403);
+  if (!(await schoolModuleOn(guard.supabase, schoolId, "students"))) return apiError("Students And Admissions is turned off for this school.", 403);
 
   const body = await parseJsonBody<BulkImportPayload>(request);
   if (!body || !Array.isArray(body.rows) || body.rows.length === 0) {
@@ -117,15 +122,15 @@ export async function POST(request: Request) {
 
   body.rows.forEach((raw, idx) => {
     const rowNum = Number(raw.rowNum ?? idx + 2);
-    const fullName = raw.full_name?.trim() ?? "";
-    const rawClass = raw.class_name?.trim() ?? "";
-    const guardianName = raw.guardian_name?.trim() ?? "";
-    const guardianEmail = raw.guardian_email?.trim().toLowerCase() ?? "";
-    const guardianPhone = raw.guardian_phone?.trim() ?? "";
-    const concessionType = raw.concession_type?.trim() || "None";
+    const fullName = asTrimmedString(raw.full_name);
+    const rawClass = asTrimmedString(raw.class_name);
+    const guardianName = asTrimmedString(raw.guardian_name);
+    const guardianEmail = asTrimmedString(raw.guardian_email).toLowerCase();
+    const guardianPhone = asTrimmedString(raw.guardian_phone);
+    const concessionType = asTrimmedString(raw.concession_type) || "None";
     const concessionUnit: "pct" | "pkr" = raw.concession_unit === "pkr" ? "pkr" : "pct";
     const concessionValue = concessionType === "None" ? 0 : Number(raw.concession_value ?? 0);
-    const concessionNote = raw.concession_note?.trim() ?? "";
+    const concessionNote = asTrimmedString(raw.concession_note);
 
     if (!fullName || !rawClass || !guardianName) {
       failed.push({ rowNum, name: fullName || "(unnamed)", error: "Name, class, and guardian are required." });
@@ -175,6 +180,11 @@ export async function POST(request: Request) {
       }
     }
 
+    const rowDetails = studentDetails(raw as Record<string, unknown>);
+    if (typeof rowDetails === "string") {
+      failed.push({ rowNum, name: fullName, error: rowDetails });
+      return;
+    }
     const admissionNo = `STU-${batchTag}${String(idx + 1).padStart(3, "0")}`;
     toInsert.push({
       rowNum,
@@ -185,6 +195,7 @@ export async function POST(request: Request) {
       concessionUnit,
       concessionNote,
       insert: {
+        ...rowDetails,
         admission_no: admissionNo,
         school_id: schoolId,
         campus_id: campusId,
@@ -203,6 +214,10 @@ export async function POST(request: Request) {
     });
   });
 
+  const rolls = await nextRollNumbers(guard.supabase, campusId, [...new Set(toInsert.map((x) => String(x.insert.class_name)))]);
+  if (!rolls) return apiError("Could not assign roll numbers. Please try again.", 500);
+  for (const x of toInsert) x.insert.roll_no = rolls(String(x.insert.class_name));
+
   if (toInsert.length === 0) {
     return apiError(failed[0]?.error ?? "No valid student rows to import.", 400);
   }
@@ -220,7 +235,7 @@ export async function POST(request: Request) {
   let challansCreated = 0;
   let challanError: string | null = null;
   if (body.gen_challan && inserted.length > 0) {
-    const month = new Date().toISOString().slice(0, 7);
+    const month = appDate().slice(0, 7);
     const metaByAdm = new Map(toInsert.map((x) => [x.admissionNo, x]));
     const challanRows = inserted.map((stu) => {
       const m = metaByAdm.get(stu.admission_no);

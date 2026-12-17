@@ -19,6 +19,7 @@ import { ACCENT_PRESETS, DEFAULT_ACCENT, avatarTone, crestSVG, initials } from "
 import { compressImageFile } from "@/lib/utils/imageCompression";
 import { GpHead } from "@/components/executive/gpKit";
 import { PHONE_ERROR, isValidPhone } from "@/lib/utils/phone";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 /**
  * Shared by every school role (design: group + admin canBrand; accountant without). `homeHref` = role overview;
@@ -38,6 +39,10 @@ export function ExecutiveAccountView({
   const [email, setEmail] = useState("");
   const [avatar, setAvatar] = useState<string | undefined>();
   const [forcePw, setForcePw] = useState(false);
+  const [schoolName, setSchoolName] = useState("");
+  const [savingSchool, setSavingSchool] = useState(false);
+  const savedSchoolName = activeSchool?.name ?? "";
+  useEffect(() => setSchoolName(savedSchoolName), [savedSchoolName]);
   useEffect(() => {
     setForcePw(new URLSearchParams(window.location.search).get("forcePasswordChange") === "1");
   }, []);
@@ -90,10 +95,34 @@ export function ExecutiveAccountView({
     updateSchoolState(activeSchool.id, { logoUrl: "" });
     designToast("School logo reset.", "info", `Using clean monogram crest fallback (${initials(activeSchool.name)}).`);
   };
+  const saveSchoolName = async () => {
+    const next = schoolName.trim();
+    if (!activeSchool || savingSchool || next === activeSchool.name) return;
+    if (!next) return designToast("Enter the school name.", "error");
+    setSavingSchool(true);
+    try {
+      const res = await fetch("/api/admin/branding", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ name: next }),
+      });
+      if (!res.ok) {
+        const j = (await res.json().catch(() => null)) as { error?: string } | null;
+        return designToast(j?.error ?? "Could not save the school name.", "error");
+      }
+      updateSchoolState(activeSchool.id, { name: next });
+      designToast("School name saved.", "ok", next);
+    } catch {
+      designToast("Could not reach the server. Check your connection and try again.", "error");
+    } finally {
+      setSavingSchool(false);
+    }
+  };
   const save = () => {
     if (!name.trim()) return designToast("Full Name is required.", "error");
     if (!email.trim() || email.indexOf("@") < 1) return designToast("Enter a valid email address.", "error");
-    if (session.user.role === "group" && phone.trim() && !isValidPhone(phone.trim())) return designToast(PHONE_ERROR, "error");
+    if ((session.user.role === "group" || (session.user.role === "admin" && isSupabaseConfigured())) && phone.trim() && !isValidPhone(phone.trim())) return designToast(PHONE_ERROR, "error");
     // updateProfileSelf shows the one success (or error) toast, after the server answers.
     void updateProfileSelf({ name: name.trim(), phone: phone.trim(), avatarUrl: avatar });
   };
@@ -214,6 +243,17 @@ export function ExecutiveAccountView({
                 </div>
               </div>
             </div>
+            {session.user.role === "group" && isSupabaseConfigured() ? (
+              <div className="sg-field" style={{ marginBottom: 14 }}>
+                <label htmlFor="sg-school-name">School Name</label>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <input className="sg-input" id="sg-school-name" type="text" maxLength={120} value={schoolName} style={{ flex: 1, minWidth: 180 }} onChange={(e) => setSchoolName(e.target.value)} />
+                  <button type="button" className="btn btn-primary" disabled={savingSchool} onClick={saveSchoolName}>
+                    Save School Name
+                  </button>
+                </div>
+              </div>
+            ) : null}
             <div className="sg-field" style={{ marginBottom: 14 }}>
               <label>Header &amp; Sign-In Button Color (4 Presets + Custom Picker)</label>
               <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginTop: 6 }}>

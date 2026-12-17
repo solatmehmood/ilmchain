@@ -5,6 +5,8 @@
  * App expenses carry no type / vendor: every record is an operating expense (OpEx), vendor "—".
  */
 
+import { shortRef } from "@/lib/utils/shortRef";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React from "react";
 import { Icon } from "@/components/design/Icon";
 import { Chart } from "@/components/design/kit";
@@ -31,6 +33,9 @@ interface LedgerRow {
   title: string;
   amountPKR: number;
   subInfo?: string;
+  vendor?: string;
+  paymentMethod?: string;
+  invoiceNo?: string;
 }
 
 /** App expense / asset → design shape. */
@@ -47,27 +52,34 @@ export function ExpensesAssetsView() {
     category: x.category,
     title: x.title,
     amountPKR: x.amountPKR,
+    vendor: x.vendor,
+    paymentMethod: x.paymentMethod,
+    invoiceNo: x.invoiceNo,
   }));
   const capexRows: LedgerRow[] = v.assets.map((a: CampusAsset) => ({
     id: a.id,
     kind: "CapEx",
-    date: v.today,
+    date: a.date ?? v.today,
     category: a.category,
     title: a.qty > 1 ? `${a.name} (×${a.qty})` : a.name,
     amountPKR: a.valuePKR,
     subInfo: a.condition,
+    vendor: a.vendor,
+    paymentMethod: a.paymentMethod,
+    invoiceNo: a.invoiceNo,
   }));
   const all: LedgerRow[] = [...opexRows, ...capexRows];
   const sum = (a: LedgerRow[]) => a.reduce((s, x) => s + x.amountPKR, 0);
-  const months = [...new Set(opexRows.map((x) => x.date.slice(0, 7)))].sort();
+  const months = [...new Set((isSupabaseConfigured() ? all : opexRows).map((x) => x.date.slice(0, 7)))].sort();
   const expType_ = U.expType || "all", expQ = U.expQ || "";
   const M = U.expMonth && (U.expMonth === "all" || months.includes(U.expMonth)) ? U.expMonth : "all";
-  const inM = (x: LedgerRow) => M === "all" || x.kind === "CapEx" || x.date.startsWith(M);
+  // Mock assets carry no date and count in every month; stored assets count in their purchase month.
+  const inM = (x: LedgerRow) => M === "all" || (x.kind === "CapEx" && !isSupabaseConfigured()) || x.date.startsWith(M);
   const mLbl = M === "all" ? "session to date" : monthLabel(M);
   const monthAll = all.filter(inM), opexM = monthAll.filter((x) => expType(x) === "OpEx"), capexM = monthAll.filter((x) => expType(x) === "CapEx");
   const opexAll = opexRows;
   const q = expQ.trim().toLowerCase();
-  const list = all.filter((x) => (expType_ === "all" || expType(x) === expType_) && inM(x) && (!q || `${x.title} ${x.category} ${x.id} ${x.subInfo ?? ""}`.toLowerCase().includes(q)));
+  const list = all.filter((x) => (expType_ === "all" || expType(x) === expType_) && inM(x) && (!q || `${x.title} ${x.category} ${x.id} ${shortRef(x.id)} ${x.vendor ?? ""} ${x.invoiceNo ?? ""} ${x.subInfo ?? ""}`.toLowerCase().includes(q)));
   const scope = monthAll.filter((x) => expType_ === "all" || expType(x) === expType_);
   const byCat: Record<string, number> = {};
   scope.forEach((x) => (byCat[x.category] = (byCat[x.category] || 0) + x.amountPKR));
@@ -88,20 +100,20 @@ export function ExpensesAssetsView() {
   const customMo = M !== "all" ? M : "";
   const fList = all.filter((x) => inM(x) && (expType_ === "all" || expType(x) === expType_));
   const exportCSV = () => {
-    downloadCSV(`ilmchain-expenses-${M}.csv`, [["Date", "Type", "Category", "Description", "Vendor", "Amount (PKR)"], ...fList.map((x) => [x.date, expType(x), x.category, x.title, "", x.amountPKR])]);
+    downloadCSV(`ilmchain-expenses-${M}.csv`, [["Date", "Type", "Category", "Description", "Vendor", "Amount (PKR)", ...(isSupabaseConfigured() ? ["Payment Method", "Invoice No."] : [])], ...fList.map((x) => [x.date, expType(x), x.category, x.title, x.vendor ?? "", x.amountPKR, ...(isSupabaseConfigured() ? [x.paymentMethod ?? "", x.invoiceNo ?? ""] : [])])]);
     designToast(`Expenses report exported (${fList.length} records).`, "ok");
   };
   const exportPDF = () =>
     exportPrintPDF(
       "Expenses & Assets Report",
       `${M === "all" ? "Full Session" : monthLabel(M)} · ${expType_ === "all" ? "All expenses" : expType_ === "OpEx" ? "Running costs" : "One-time purchases"}`,
-      ["Date", "Type", "Category", "Description", "Vendor", "Amount (PKR)"],
-      fList.map((x) => [fdate(x.date), expType(x), x.category, x.title, "", money(x.amountPKR)])
+      ["Date", "Type", "Category", "Description", "Vendor", "Amount (PKR)", ...(isSupabaseConfigured() ? ["Payment Method", "Invoice No."] : [])],
+      fList.map((x) => [fdate(x.date), expType(x), x.category, x.title, x.vendor ?? "", money(x.amountPKR), ...(isSupabaseConfigured() ? [x.paymentMethod ?? "", x.invoiceNo ?? ""] : [])])
     );
   const exportAll = () =>
     dlCSV(`expenses-${M}-${expType_}.csv`, [
       ["ID", "Date", "Type", "Category", "Description", "Vendor", "Amount", "Method", "Invoice", "Asset tag"],
-      ...list.map((x) => [x.id, x.date, expType(x), x.category, x.title, "", x.amountPKR, "", "", ""]),
+      ...list.map((x) => [x.id, x.date, expType(x), x.category, x.title, x.vendor ?? "", x.amountPKR, x.paymentMethod ?? "", x.invoiceNo ?? "", ""]),
     ]);
   const typeLbl = expType_ === "all" ? "All records" : expType_ === "OpEx" ? "Running costs" : "One-time purchases";
   const pickMonth = (m: string) => setUi({ expMonth: m || "all" });
@@ -115,7 +127,7 @@ export function ExpensesAssetsView() {
         sub="Running costs (bills, stationery, repairs) and one-time purchases (furniture, computers), recorded separately."
         actions={
           <>
-            <AdExportBtn onClick={exportAll} />
+            {isSupabaseConfigured() ? null : <AdExportBtn onClick={exportAll} />}
             <button type="button" className="btn" onClick={exportCSV}>
               <Icon name="download" size={14} />
               CSV
@@ -284,7 +296,7 @@ export function ExpensesAssetsView() {
                     <tr className="clickable" key={x.id} onClick={() => open({ kind: "expense", id: x.id })}>
                       <td className="nw">
                         {fdate(x.date)}
-                        <div className="cell-sub mono">{x.id}</div>
+                        <div className="cell-sub mono">{shortRef(x.id)}</div>
                       </td>
                       <td>
                         <div className="cat-cell">
@@ -297,7 +309,7 @@ export function ExpensesAssetsView() {
                       <td>
                         <div>{x.title}</div>
                       </td>
-                      <td className="sec">—</td>
+                      <td className="sec">{x.vendor || "—"}</td>
                       <td>
                         {cx ? (
                           <span className="tag capex">

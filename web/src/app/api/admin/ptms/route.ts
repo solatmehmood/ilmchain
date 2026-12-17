@@ -1,3 +1,4 @@
+import { schoolModuleOn } from "@/lib/supabase/schoolFeatures";
 import { apiError, apiOk, isValidIsoDate, parseJsonBody, requireApiAuth } from "@/lib/supabase/apiGuard";
 import { fromDbId } from "@/lib/supabase/idMap";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -80,6 +81,7 @@ export async function PUT(request: Request) {
   const schoolId = guard.profile.school_id;
   const campusId = guard.profile.campus_id;
   if (!schoolId || !campusId) return apiError("Campus scope missing.", 403);
+  if (!(await schoolModuleOn(guard.supabase, schoolId, "ptm"))) return apiError("Parent Meetings is turned off for this school.", 403);
 
   const body = await parseJsonBody<{ ptms?: unknown }>(request);
   if (!Array.isArray(body?.ptms)) return apiError("A ptms array is required.", 400);

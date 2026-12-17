@@ -7,7 +7,7 @@
  */
 
 import { usePersistedState } from "@/lib/services/usePersistedState";
-import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useMemo, useState, useEffect } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useAdmin, type CampusPtm } from "@/lib/services/adminStore";
 import { DEFAULT_SESSION } from "@/lib/services/mockData";
@@ -15,6 +15,7 @@ import { DEMO_TODAY, getAppToday } from "@/lib/services/authService";
 import { SCHOOL_TICKER_EVENTS } from "@/lib/config/navigation";
 import { designToast } from "@/lib/design/toasts";
 import { CAMPUS_SEEDS } from "@/lib/services/executiveCampus";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 /** Overlays opened from anywhere (pages, quick search). */
 export type AdOverlay =
@@ -117,7 +118,31 @@ export function AdminUiProvider({ children }: { children: React.ReactNode }) {
   );
   const close = useCallback(() => setOverlay(null), []);
   const setUi = useCallback((patch: Record<string, string>) => setUiState((u) => ({ ...u, ...patch })), []);
-  const markNotifsRead = useCallback((ids: string[]) => setRead((r) => ({ ...r, ...Object.fromEntries(ids.map((i) => [i, true])) })), []);
+  // Supabase mode: read ids survive a reload, per signed-in user (same approach as the Super Admin bell).
+  const readKey = isSupabaseConfigured() && session ? `ilm:admin-bell-read:${session.user.id}` : null;
+  useEffect(() => {
+    if (!readKey) return;
+    try {
+      const raw = window.localStorage.getItem(readKey);
+      if (raw) setRead((r) => ({ ...Object.fromEntries((JSON.parse(raw) as string[]).map((i) => [i, true])), ...r }));
+    } catch {
+      /* storage unavailable: read state stays in memory */
+    }
+  }, [readKey]);
+  const markNotifsRead = useCallback(
+    (ids: string[]) =>
+      setRead((r) => {
+        const next = { ...r, ...Object.fromEntries(ids.map((i) => [i, true])) };
+        if (readKey)
+          try {
+            window.localStorage.setItem(readKey, JSON.stringify(Object.keys(next).slice(-300)));
+          } catch {
+            /* storage unavailable */
+          }
+        return next;
+      }),
+    [readKey]
+  );
   const value = useMemo(
     () => ({ overlay, open, close, ui, setUi, readNotifs, markNotifsRead, tkPaused, setTkPaused, guard, locked, ext, setExt }),
     [overlay, open, close, ui, setUi, readNotifs, markNotifsRead, tkPaused, guard, locked, ext, setExt]
@@ -179,10 +204,17 @@ export function useAdminView() {
       ...admin.campusProfile,
       ...ext.profile,
     };
-    const sess = { ...DEFAULT_SESSION, days: "Monday – Friday", ...ext.session };
+    const backend = isSupabaseConfigured();
+    const today = getAppToday();
+    // With a database the school's academic_sessions row is the session; only working days stay in ui-state.
+    const sess = backend
+      ? { ...DEFAULT_SESSION, name: "—", term: "—", startDate: today, endDate: today, ...admin.academicSession, days: ext.session.days ?? "Monday – Friday" }
+      : { ...DEFAULT_SESSION, days: "Monday – Friday", ...ext.session };
     const staff = admin.staff.filter((s) => !ext.delStaff.includes(s.id));
-    const events = [...AD_EVENTS, ...ext.events].filter((e) => !ext.delEvents.includes(e.id));
-    const students = admin.students.map((s) => (s.id in ext.fam ? { ...s, familyId: ext.fam[s.id] ?? undefined } : s));
+    // Same rule as the ticker: demo calendar events never appear for a real school.
+    const demoEvents = backend && activeSchool?.slug !== "beacons" ? [] : AD_EVENTS;
+    const events = [...demoEvents, ...ext.events].filter((e) => !ext.delEvents.includes(e.id));
+    const students = backend ? admin.students : admin.students.map((s) => (s.id in ext.fam ? { ...s, familyId: ext.fam[s.id] ?? undefined } : s));
     return {
       ...admin,
       students,
@@ -202,7 +234,7 @@ export function useAdminView() {
       classLabels,
       challans,
       events,
-      today: getAppToday(),
+      today,
     };
   }, [session, activeSchool, admin, ext]);
 }

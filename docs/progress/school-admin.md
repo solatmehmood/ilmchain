@@ -1,4 +1,5 @@
 # School Admin port — progress / handoff
+**Pre-production QA run 1 (2026-12-16): FAIL, 3 blockers, report only. Fixes wait for owner confirmation: `docs/progress/qa-admin-run1.md`.** 
 
 Any session or agent resuming: read this file, then CLAUDE.md, then `.claude/agents/senior-*.md`, then `docs/modules/executive-principal.md` (latest reference port).
 Agents MUST update this file at every checkpoint.
@@ -86,3 +87,6 @@ ad-overview `/admin` · ad-setup `/admin/setup` · ad-students `/admin/students`
 
 ## Next action
 Dev: AdminOverlays.tsx:871 name="lab" → "computer". QA: `CASES=ad-edit-fee` overlaydiff → PASS.
+
+## 2026-12-16: QA run 1 fixes
+Blockers and majors from `docs/progress/qa-admin-run1.md` fixed locally (uncommitted). Next: owner tests local; migration `202612170001_school_admin_fields.sql` must reach staging before a staging deploy; minors and owner questions 1, 3, 4 are open.

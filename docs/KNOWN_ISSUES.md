@@ -84,4 +84,12 @@ Run 1 findings are fixed locally; details in `docs/progress/qa-executive-run1.md
 - **Trap:** staff delete removes the row 10s after suspending it (Undo window), or at once on `pagehide`.
 - **Trap:** never render `CAMPUS_SEEDS` or other demo rows when `isSupabaseConfigured()`.
 
+## School Admin QA run 1 (2026-12-16)
+Blockers B1-B3 and majors M1-M16 (incl. M1b) are fixed locally; details in `docs/progress/qa-admin-run1.md` section 11. Minors m1-m15 are fixed locally too (2026-12-17, section 14; m13 was not a bug). Open: guardian phone on admit has no format check; the phone format check on Account Settings does not yet cover Teacher, Accountant and Parent.
+- **Release step:** apply `supabase/migrations/202612170001_school_admin_fields.sql` before deploying.
+- **Decided 2026-12-17:** only the Executive Principal renames the school; unlinking a sibling removes the access Sibling Links granted (`parent_students.family_id`; null = own guardian, never revoked).
+- **Trap:** in Supabase mode `adminStore` write actions resolve to `false` on failure. Await them before showing a success toast or closing a drawer.
+- **Trap:** "today" is the date in `Asia/Karachi`. Use `getAppToday()` / `appDate()` / `appTime()` from `lib/config/demoDate.ts`; `new Date().toISOString().slice(0, 10)` is the UTC date, which is yesterday from 00:00 to 05:00 PKT (fixed 2026-12-17, all roles).
+- **Trap:** academic session term and dates are one row per school, so an edit from any campus changes every campus.
+
 - **APP** (2026-12-16) Session-ended handling (one message + return to login on a 401) is fixed for Executive only. Check the other roles' stores for duplicate `Unauthorized.` toasts on their own QA turn.

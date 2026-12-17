@@ -1,3 +1,4 @@
+import { appDate } from "@/lib/config/demoDate";
 import {
   apiError,
   apiOk,
@@ -91,7 +92,7 @@ export async function POST(request: Request) {
   const subject = body.subject?.trim() ?? "";
   const title = body.title?.trim() ?? "";
   const instructions = body.instructions?.trim() ?? "";
-  const entryDate = body.entry_date?.trim() || new Date().toISOString().slice(0, 10);
+  const entryDate = body.entry_date?.trim() || appDate();
 
   // subject is empty for Notice posts.
   if (!className || !title || !instructions) {

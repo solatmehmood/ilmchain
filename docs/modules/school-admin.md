@@ -78,7 +78,7 @@ QA layout-only PASS: 12 pages + account settings strict data-only; 26 overlay ca
 A1/A2 verified with `formcheck.cjs` (ROLE=admin): expense, admit, family, test, class add/edit (capacity, duplicate), profile, session, policy, staff (duplicate email), fee, siblings. Error text verbatim vs school-admin-locked, `.show` replay, `.invalid` marks, invalid input not saved. Known DATA: session term options fall back to hardcoded "Term 1/2/3" (design seed: First Term / Mid-Term / Final Term).
 
 ## Backend (Supabase mode, 2026-12-12)
-With `NEXT_PUBLIC_BACKEND=supabase` `adminStore.tsx` loads rules, classes, students, expenses, assets and complaints from the API (`lib/services/adminApi.ts`) and writes through (rules, class fee, admit student, expense, asset, complaint reply). Staff, tests, online classes and the `adminUi` session-only extras stay local. Troubleshooting: failed write → red toast with the API error + store reloads from DB. Check: `scripts/qa-knowledge/supabase-admin-check.cjs`; seed: `scripts/supabase/seed-demo-data.mjs`. See `docs/progress/backend.md`.
+With `NEXT_PUBLIC_BACKEND=supabase` `adminStore.tsx` loads rules, classes, students, expenses, assets and complaints from the API (`lib/services/adminApi.ts`) and writes through (rules, class fee, admit student, expense, asset, complaint reply). Staff and tests are also loaded from and written to the API; online classes are loaded from `/api/teacher/online-classes` (view only). Some `adminUi` extras persist per campus through `/api/ui-state` (events, session), family links (`fam`) are not persisted; open defects: `docs/progress/qa-admin-run1.md`. Troubleshooting: failed write → red toast with the API error + store reloads from DB. Check: `scripts/qa-knowledge/supabase-admin-check.cjs`; seed: `scripts/supabase/seed-demo-data.mjs`. See `docs/progress/backend.md`.
 
 ## Major Enhancements & Cross-Role Standards (2026-12-14)
 - **Live APIs & Security**:
@@ -107,3 +107,24 @@ With `NEXT_PUBLIC_BACKEND=supabase` `adminStore.tsx` loads rules, classes, stude
 
 ## 2026-12-16: expense wording (owner-approved)
 Expense types are displayed as "Running costs" (bills, stationery, repairs) and "One-time purchases" (furniture, computers, vehicles) on Overview, Expenses And Assets, the expense drawers and Operational Reports. Stored values stay `OpEx` / `CapEx`.
+
+## 2026-12-16: QA run 1 fixes (Supabase mode)
+- Store writes (`adminStore.tsx` `writeThrough`) resolve to `true`/`false`. Overlays await them; on failure the drawer stays open and only the error toast shows.
+- Students: `gender`, `date_of_birth`, `guardian_relation`, `address`, `roll_no` are stored (migration `202612170001`; roll assignment in `lib/supabase/studentFields.ts`). Attendance percent comes from `GET /api/admin/attendance-summary` (SQL function `campus_attendance_summary`, access checked once per call); no marks shows as empty.
+- Tests: type, start time, duration and syllabus are stored on `tests`.
+- Academic session: `GET/PATCH /api/admin/session`, school-wide. Working days stay in campus ui-state.
+- Sibling links: `POST /api/admin/families` (link + shared parent login, or `assign` for unlink / Undo). Unlink removes the access that family granted to the child (`parent_students.family_id`); Undo restores it; a child's own guardian link is never touched.
+- School name is read-only here; only the Executive Principal (or Super Admin) renames the school. The import sample downloads as a plain `.csv`.
+- Staff delete: suspend, 10s Undo window, then delete (also flushed on `pagehide`). Login email is read-only on edit.
+- Online classes: stored attendee count only; no per-student log, export or host join status; live status uses the browser clock.
+- Attendance: no "alerts sent" claim. Calendar: demo events only in mock mode and for the `beacons` slug.
+- Regression checks: `web/scripts/qa-knowledge/ad-fixes.cjs`.
+
+## 2026-12-17 · QA run 1 minors (Supabase mode)
+- Page actions on Students, Online Classes, Test Schedule, Expenses, Complaints: `CSV` + `PDF` only (`AdExportBtn` hidden when `isSupabaseConfigured()`).
+- Database ids are displayed through `shortRef()` (`lib/utils/shortRef.ts`); CSV exports keep full ids.
+- Expenses and assets store vendor, payment method, invoice no.; assets also location and useful life. Amounts are whole rupees. `DELETE /api/admin/expenses-assets` answers 404 for a row outside the campus.
+- Inactive staff: not counted on Overview, not in the daily staff register unless marked that day, kept in the monthly track when they have marks.
+- Bell read state: localStorage `ilm:admin-bell-read:<userId>`, ids keyed by complaint id and date.
+- Narrow laptops (901-1320px): admin-scoped table and week-grid fit rules in `styles/design-fixes.css`.
+- Regression: `scripts/qa-knowledge/ad-fixes.cjs` (steps `m*`), `scripts/qa-knowledge/ad-visual.cjs`.

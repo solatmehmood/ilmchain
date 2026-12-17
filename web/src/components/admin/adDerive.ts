@@ -3,10 +3,17 @@
  * the app's admin store data. No data is created here — only computed views.
  */
 
+import { appTime } from "@/lib/config/demoDate";
 import type { AdminStudent, CampusTest, OnlineClassLog } from "@/lib/services/adminStore";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 /** Design DEMO_NOW (clock used by the online-class live status). */
 export const DEMO_NOW = "10:20";
+/** Clock for live / ended status: the design's fixed time in mock mode, the real time in the school time zone with a database. */
+export function nowHHMM(): string {
+  if (!isSupabaseConfigured()) return DEMO_NOW;
+  return appTime();
+}
 /** App online classes carry no duration; the design default class length is used. */
 export const OC_DUR = 40;
 
@@ -29,7 +36,7 @@ export const to24 = (t: string) => {
 export function ocStatus(o: OnlineClassLog, today: string): "Scheduled" | "Live" | "Ended" {
   if (o.date > today) return "Scheduled";
   if (o.date < today) return "Ended";
-  const s = toMin(to24(o.time)), n = toMin(DEMO_NOW);
+  const s = toMin(to24(o.time)), n = toMin(nowHHMM());
   return n < s ? "Scheduled" : n < s + OC_DUR ? "Live" : "Ended";
 }
 export const liveOnline = (list: OnlineClassLog[], today: string) => list.filter((o) => ocStatus(o, today) === "Live");
@@ -65,6 +72,8 @@ export function famSuggestions(students: AdminStudent[]) {
 export function ocHost(o: OnlineClassLog, today: string): { t: string; k: string; d: string } {
   const st = ocStatus(o, today), start = to24(o.time);
   if (st === "Scheduled") return { t: "Not started", k: "gray", d: `Starts ${t12(start)}` };
+  // With a database there is no host join log, so no on-time claim is made.
+  if (isSupabaseConfigured()) return { t: "Not tracked", k: "gray", d: "" };
   return { t: "On time", k: "green", d: `Joined ${t12(start)}` };
 }
 /** Design ocSum(): joined / marked derived from the app attendee count, capped by class size. */
