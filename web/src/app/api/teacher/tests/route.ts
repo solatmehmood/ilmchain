@@ -8,6 +8,31 @@ import {
 
 const ALLOWED_STATUSES = new Set(["Scheduled", "Completed"]);
 
+/** Optional schedule details (columns from migration 202612170001). Returns a column patch or an error message. */
+function detailPatch(body: object): Record<string, unknown> | string {
+  const b = body as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+  if (b.test_type !== undefined) {
+    const v = typeof b.test_type === "string" ? b.test_type.trim() : "";
+    if (!v || v.length > 40) return "test_type must be 1 to 40 characters.";
+    out.test_type = v;
+  }
+  if (b.start_time !== undefined) {
+    if (typeof b.start_time !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(b.start_time)) return "start_time must be HH:MM.";
+    out.start_time = b.start_time;
+  }
+  if (b.duration_min !== undefined) {
+    const n = b.duration_min;
+    if (typeof n !== "number" || !Number.isInteger(n) || n < 1 || n > 600) return "duration_min must be a whole number of minutes between 1 and 600.";
+    out.duration_min = n;
+  }
+  if (b.topics !== undefined) {
+    if (typeof b.topics !== "string") return "topics must be text.";
+    out.topics = b.topics.trim().slice(0, 2000) || null;
+  }
+  return out;
+}
+
 export async function GET(request: Request) {
   const guard = await requireApiAuth({
     allowedRoles: ["teacher", "admin", "group"],
@@ -98,6 +123,8 @@ export async function POST(request: Request) {
     return apiError("class_name, subject, and title are required.", 400);
   }
   if (!isValidIsoDate(testDate)) return apiError("test_date must be YYYY-MM-DD.", 400);
+  const details = detailPatch(body);
+  if (typeof details === "string") return apiError(details, 400);
   if (!Number.isInteger(totalMarks) || totalMarks <= 0 || totalMarks > 1000) {
     return apiError("total_marks must be an integer between 1 and 1000.", 400);
   }
@@ -124,6 +151,7 @@ export async function POST(request: Request) {
       title: title.slice(0, 160),
       total_marks: totalMarks,
       status: "Scheduled",
+      ...details,
     })
     .select()
     .single();
@@ -159,7 +187,9 @@ export async function PATCH(request: Request) {
   const body = await parseJsonBody<UpdateTestPayload>(request);
   if (!body?.id) return apiError("id is required.", 400);
 
-  const patch: Record<string, unknown> = {};
+  const details = detailPatch(body);
+  if (typeof details === "string") return apiError(details, 400);
+  const patch: Record<string, unknown> = { ...details };
   if (body.class_name !== undefined) {
     const cls = typeof body.class_name === "string" ? body.class_name.trim() : "";
     if (!cls) return apiError("class_name cannot be empty.", 400);

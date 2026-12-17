@@ -33,19 +33,19 @@ export function TeacherTestsView() {
   const csv = () => {
     const rows: Array<Array<string | number>> = [["Date", "Class", "Subject", "Type", "Title", "Time", "Marks", "Status"]];
     exportList().forEach((t) => rows.push([t.date, t.cls, t.subject, t.kind, t.title, t12(t.time), t.marks, t.done ? `Completed (${Math.round(t.avg)}%)` : "Scheduled"]));
-    tcCSV(`teacher-tests-${v.today}.csv`, rows, "Test Schedule CSV downloaded.");
+    tcCSV(`teacher-tests-${v.today}.csv`, rows, "Tests And Exams CSV downloaded.");
   };
   const pdf = () => {
     const l = exportList(), fSub = ui.tTsSub || "all";
-    tcPDF(v, "Teacher Test Schedule", `${l.length} tests · ${fCls === "all" ? "All Classes" : fCls}${fSub !== "all" ? " · " + fSub : ""}`, ["Date", "Class", "Subject", "Type", "Title", "Time", "Marks", "Status"], l.map((t) => [fdate(t.date), t.cls, t.subject, t.kind, t.title, t12(t.time), t.marks, t.done ? `Avg ${Math.round(t.avg)}%` : "Scheduled"]));
+    tcPDF(v, "Teacher Tests And Exams", `${l.length} tests · ${fCls === "all" ? "All Classes" : fCls}${fSub !== "all" ? " · " + fSub : ""}`, ["Date", "Class", "Subject", "Type", "Title", "Time", "Marks", "Status"], l.map((t) => [fdate(t.date), t.cls, t.subject, t.kind, t.title, t12(t.time), t.marks, t.done ? `Avg ${Math.round(t.avg)}%` : "Scheduled"]));
   };
 
   return (
     <>
       <TcHead
         v={v}
-        title="Test Schedule"
-        sub={`Tests and quizzes for ${mine.join(" and ")}. Clashes with other tests are flagged when you save.`}
+        title="Tests And Exams"
+        sub={`Quizzes, tests and exams for ${mine.join(" and ")}. Clashes with other tests are flagged when you save.`}
         actions={
           <>
             <button type="button" className="btn" onClick={csv}>
@@ -58,7 +58,7 @@ export function TeacherTestsView() {
             </button>
             <button type="button" className="btn btn-primary" onClick={() => open({ kind: "add-test" })}>
               <Icon name="plus" size={14} />
-              Schedule Test
+              Schedule Test / Exam
             </button>
           </>
         }

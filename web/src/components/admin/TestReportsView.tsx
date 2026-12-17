@@ -18,7 +18,7 @@ import { useAdminUi, useAdminView } from "@/components/admin/adminUi";
 import { useTests, type TsView } from "@/components/admin/TestScheduleView";
 
 const dow = (iso: string) => new Date(`${iso}T00:00:00`).getDay();
-const kindCls = (k: string) => (k === "Quiz" ? "k-quiz" : k === "Unit Test" ? "k-unit" : "k-prac");
+const kindCls = (k: string) => (/exam/i.test(k) ? "k-exam" : k === "Quiz" ? "k-quiz" : k === "Practical" ? "k-prac" : "k-unit");
 const trGrade = (p: number) => (p >= 90 ? "A+" : p >= 80 ? "A" : p >= 70 ? "B" : p >= 60 ? "C" : p >= 50 ? "D" : "F");
 const r1 = (v: number | null) => (v == null ? "—" : `${Math.round(v * 10) / 10}%`);
 const mean = (a: Array<number | null>) => {

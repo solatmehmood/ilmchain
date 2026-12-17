@@ -14,7 +14,7 @@ import { designToast } from "@/lib/design/toasts";
 import { addDays, fdate, minTodayIso } from "@/lib/design/charts";
 import { TC_HEX } from "@/lib/design/tcMarkup";
 import { CancelBtn, FI, FSeg, Sel } from "@/components/admin/AdminOverlays";
-import { TEST_KINDS } from "@/components/admin/TestScheduleView";
+import { OTHER_KIND, TEST_KINDS } from "@/components/admin/TestScheduleView";
 import { Av } from "@/components/admin/SiblingLinksView";
 import { useTcUi, useTcView, dow, pad, OC_SUBJ, SUBJECTS, type TcOverlay, type TcPtm, type TcTest } from "@/components/teacher/tcUi";
 import { DEMO_NOW, OcBadge, PlatIc, TcBadge, WEEKDAY, dlCSV, exportDef, t12, toMin } from "@/components/teacher/tcKit";
@@ -671,6 +671,7 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
     topics: t?.topics ?? "",
   });
   const [err, setErr] = useState("");
+  const [other, setOther] = useState(!TEST_KINDS.includes(f.kind));
   const up = (x: Partial<typeof f>) => setF((y) => ({ ...y, ...x }));
   const remove = () => {
     if (!guard() || !t) return;
@@ -687,16 +688,18 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
   };
   const save = () => {
     if (!guard()) return;
+    if (!f.kind.trim()) return setErr("Enter the test or exam type.");
     if (!f.title.trim() || !f.topics.trim() || !f.date || !f.time || !(+f.marks > 0)) return setErr("Add a title, syllabus topics, date, time and total marks.");
     if (f.date < minDate) return setErr("Tests can only be scheduled from today onwards.");
     if ([0, 6].includes(dow(f.date))) return setErr(`${fdate(f.date)} is a ${WEEKDAY[dow(f.date)]} — pick a school day.`);
-    const vals: Partial<TcTest> = { cls: f.cls, subject: f.subject, kind: f.kind, title: f.title.trim(), topics: f.topics.trim(), date: f.date, time: f.time, dur: +f.dur || 20, marks: +f.marks, teacher: v.TEACHER };
+    const kind = f.kind.trim(), details = { testType: kind, startTime: f.time, durationMin: +f.dur > 0 ? Math.round(+f.dur) : 20, topics: f.topics.trim() };
+    const vals: Partial<TcTest> = { cls: f.cls, subject: f.subject, kind, title: f.title.trim(), topics: f.topics.trim(), date: f.date, time: f.time, dur: +f.dur || 20, marks: +f.marks, teacher: v.TEACHER };
     if (t) {
-      v.store.updateTest(t.id, { className: f.cls, subject: f.subject, date: f.date, title: vals.title!, totalMarks: +f.marks });
+      v.store.updateTest(t.id, { className: f.cls, subject: f.subject, date: f.date, title: vals.title!, totalMarks: +f.marks, ...details });
       setExt((e) => ({ ...e, testMeta: { ...e.testMeta, [t.id]: { ...(e.testMeta[t.id] ?? {}), ...vals } } }));
     } else {
-      v.store.addTest({ date: f.date, className: f.cls, subject: f.subject, title: vals.title!, totalMarks: +f.marks });
-      setExt((e) => ({ ...e, testMeta: { ...e.testMeta, [`${f.date}|${f.cls}|${f.subject}|${vals.title}`]: { kind: f.kind, time: f.time, dur: vals.dur, topics: vals.topics } } }));
+      v.store.addTest({ date: f.date, className: f.cls, subject: f.subject, title: vals.title!, totalMarks: +f.marks, ...details });
+      setExt((e) => ({ ...e, testMeta: { ...e.testMeta, [`${f.date}|${f.cls}|${f.subject}|${vals.title}`]: { kind, time: f.time, dur: vals.dur, topics: vals.topics } } }));
     }
     const clash = v.tests.filter((x) => !x.done && x.id !== t?.id && x.cls === f.cls && x.date === f.date);
     onClose();
@@ -707,8 +710,8 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
     <DesignDrawer
       open={open}
       onClose={onClose}
-      title={t ? "Edit Test" : "Schedule Test"}
-      sub={t ? `${t.id} · ${t.cls} · ${fdate(t.date)}` : "Add a test or quiz to the class schedule."}
+      title={t ? "Edit Test / Exam" : "Schedule Test / Exam"}
+      sub={t ? `${t.id} · ${t.cls} · ${fdate(t.date)}` : "Add a quiz, test or exam to the class schedule."}
       foot={
         <>
           {t ? (
@@ -720,7 +723,7 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
           <CancelBtn onClick={onClose} />
           <button className="btn btn-primary" type="submit" form="ts-form">
             <Icon name="save" size={15} />
-            {t ? "Save Changes" : "Schedule Test"}
+            {t ? "Save Changes" : "Schedule Test / Exam"}
           </button>
         </>
       }
@@ -735,8 +738,9 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
             <Sel name="subject" opts={v.subjects} value={f.subject} onChange={(x) => up({ subject: x })} />
           </Field>
           <Field label="Type">
-            <Sel name="kind" opts={TEST_KINDS} value={f.kind} onChange={(x) => up({ kind: x })} />
+            <Sel name="kind" opts={[...TEST_KINDS, OTHER_KIND]} value={other ? OTHER_KIND : f.kind} onChange={(x) => (setOther(x === OTHER_KIND), up({ kind: x === OTHER_KIND ? "" : x }))} />
           </Field>
+          {other ? <FI label="Type Name" req type="text" name="kindName" maxLength={40} value={f.kind} placeholder="e.g. Pre-Board Exam" onChange={(e) => up({ kind: e.target.value })} /> : null}
           <FI label="Total Marks" req type="number" name="marks" min={5} max={100} value={f.marks} onChange={(e) => up({ marks: e.target.value })} />
           <FI label="Date" req type="date" name="date" value={f.date} min={minDate} onChange={(e) => up({ date: e.target.value })} />
           <FI label="Start Time" req type="time" name="time" value={f.time} onChange={(e) => up({ time: e.target.value })} />

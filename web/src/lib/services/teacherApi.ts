@@ -35,13 +35,15 @@ export interface TeacherSnapshot {
   diary: DiaryEntry[];
   onlineClasses: TeacherOnlineClass[];
   tests: TeacherTest[];
+  /** Classes whose `classes_sections.teacher_id` is this teacher ("Class Nine-A"). */
+  classTeacherOf: string[];
   markSheets: MarkSheets;
   examMarks: Record<string, number>;
   feedback: TeacherFeedbackItem[];
 }
 
 export async function apiFetchTeacher(userId: string): Promise<TeacherSnapshot> {
-  const [s, att, d, oc, t, m, fb] = await Promise.all([
+  const [s, att, d, oc, t, m, fb, cl] = await Promise.all([
     call("GET", "/api/admin/students"),
     call("GET", "/api/teacher/attendance"),
     call("GET", "/api/teacher/diary"),
@@ -49,6 +51,7 @@ export async function apiFetchTeacher(userId: string): Promise<TeacherSnapshot> 
     call("GET", "/api/teacher/tests"),
     call("GET", "/api/teacher/exam-marks"),
     call("GET", "/api/parent/feedback"),
+    call("GET", "/api/admin/classes"),
   ]);
 
   const dbIds: Record<string, string> = {};
@@ -106,6 +109,8 @@ export async function apiFetchTeacher(userId: string): Promise<TeacherSnapshot> 
   const tests: TeacherTest[] = rows(t.tests).map((x) => ({
     ...scope(x), date: str(x.test_date), title: str(x.title), totalMarks: num(x.total_marks),
     avgScore: x.avg_score == null ? undefined : num(x.avg_score), status: str(x.status) as TeacherTest["status"],
+    testType: x.test_type ? str(x.test_type) : undefined, startTime: x.start_time ? str(x.start_time) : undefined,
+    durationMin: x.duration_min == null ? undefined : num(x.duration_min), topics: x.topics ? str(x.topics) : undefined,
   }));
 
   const markSheets: MarkSheets = {};
@@ -134,7 +139,11 @@ export async function apiFetchTeacher(userId: string): Promise<TeacherSnapshot> 
     response: x.official_response ? str(x.official_response) : undefined,
   }));
 
-  return { students, dbIds, attendance, attendanceByDate, diary, onlineClasses, tests, markSheets, examMarks, feedback };
+  const classTeacherOf = rows(cl.classes)
+    .filter((x) => x.teacher_id === userId)
+    .map((x) => `${str(x.grade)}-${str(x.section)}`);
+
+  return { classTeacherOf, students, dbIds, attendance, attendanceByDate, diary, onlineClasses, tests, markSheets, examMarks, feedback };
 }
 
 export async function apiSaveAttendance(
@@ -157,15 +166,24 @@ export async function apiAddOnline(o: Omit<TeacherOnlineClass, "id" | "school_id
   await call("POST", "/api/teacher/online-classes", { class_name: o.className, subject: o.subject, class_date: o.date, class_time: o.time, platform: o.platform, meeting_url: o.meetingUrl });
 }
 
+function testDetails(t: Partial<Pick<TeacherTest, "testType" | "startTime" | "durationMin" | "topics">>) {
+  return {
+    ...(t.testType ? { test_type: t.testType } : {}),
+    ...(t.startTime ? { start_time: t.startTime } : {}),
+    ...(t.durationMin ? { duration_min: t.durationMin } : {}),
+    ...(t.topics !== undefined ? { topics: t.topics } : {}),
+  };
+}
+
 export async function apiAddTest(t: Omit<TeacherTest, "id" | "school_id" | "campus_id" | "status">): Promise<void> {
-  await call("POST", "/api/teacher/tests", { class_name: t.className, subject: t.subject, test_date: t.date, title: t.title, total_marks: t.totalMarks });
+  await call("POST", "/api/teacher/tests", { class_name: t.className, subject: t.subject, test_date: t.date, title: t.title, total_marks: t.totalMarks, ...testDetails(t) });
 }
 
 export async function apiUpdateTest(
   id: string,
-  patch: Partial<Pick<TeacherTest, "className" | "subject" | "date" | "title" | "totalMarks" | "status">>
+  patch: Partial<Pick<TeacherTest, "className" | "subject" | "date" | "title" | "totalMarks" | "status" | "testType" | "startTime" | "durationMin" | "topics">>
 ): Promise<void> {
-  const body: Record<string, unknown> = { id };
+  const body: Record<string, unknown> = { id, ...testDetails(patch) };
   if (patch.className !== undefined) body.class_name = patch.className;
   if (patch.subject !== undefined) body.subject = patch.subject;
   if (patch.date !== undefined) body.test_date = patch.date;

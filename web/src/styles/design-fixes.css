@@ -588,3 +588,16 @@ body:has(a.nav-item[href="/executive"]) .sg-logout-box > .btn { flex-shrink: 0; 
 /* Executive Campuses Directory (user, 2026-12-17): campus name and the city / School Admin line start on the same left edge. */
 body:has(a.nav-item[href="/executive"]) #content table[data-campus-dir] :is(th, td):first-child,
 body:has(a.nav-item[href="/executive"]) #content table[data-campus-dir] td:first-child * { text-align: left !important; }
+
+/* Teacher Overview: empty-state icon sat on the card's left edge, apart from its centred text (owner, 2026-12-17). */
+.t-ov-row > .card > .empty-row{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px}
+.t-ov-row > .card > .empty-row .mt-s{margin-top:8px}
+.t-ov-row > .card > .att-list .att-it{display:flex;flex-wrap:nowrap;gap:12px;padding:13px 16px;border-radius:0}
+.t-ov-row > .card > .att-list .att-it:last-child{border-bottom:0}
+.t-ov-row > .card > .att-list .att-it > .h-ic{flex:none}
+.t-ov-row > .card > .att-list .att-t{flex:1 1 auto;min-width:0}
+.t-ov-row > .card > .att-list .att-it > .btn{flex:none;margin-left:0}
+
+/* Exam types in the tests schedule (owner, 2026-12-17). */
+.kind.k-exam,.ts-legend i.k-exam{background:#FBE9E7;color:#8C2F24}
+.ts-chip.k-exam{background:#FDF1EF;border-color:#B4483A}

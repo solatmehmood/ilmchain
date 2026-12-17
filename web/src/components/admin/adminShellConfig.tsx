@@ -48,7 +48,7 @@ const MODULE_NAME: Record<string, string> = {
   siblings: "Sibling Linking",
   attendance: "Attendance",
   online: "Online Classes & Auto-Attendance",
-  testsched: "Test Schedule",
+  testsched: "Tests And Exams",
   testreports: "Test Reports",
   ptm: "Parent-Teacher Meetings",
   expenses: "Expenses & Assets",

@@ -23,7 +23,7 @@ import type { FeeChallan, FeePayment, Student } from "@/lib/types/domain";
 /* ---------- design constants ---------- */
 export const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const REMARK: Record<string, string> = { "A+": "Outstanding work", A: "Excellent understanding", B: "Good progress", C: "Satisfactory — more practice needed", D: "Needs improvement", F: "Requires additional support" };
-export const EXAM_TERMS = ["First Term", "Mid-Term"];
+export const EXAM_TERMS = ["First Term", "Mid-Term", "Final Term"];
 export const att2label: Record<string, string> = { P: "Present", A: "Absent", L: "Late", Lv: "Leave" };
 export const PTM_K: Record<string, string> = { Upcoming: "blue", Completed: "green", Cancelled: "gray" };
 export const OC_ATT_K: Record<string, string> = { Present: "green", "In class": "green", Late: "amber", "Late · in class": "amber", "Left early": "amber", Absent: "red", "Not joined": "gray", "Waiting room": "blue" };
@@ -203,10 +203,10 @@ export function usePcView() {
     const tests: PcTest[] = st.data.tests.map((t) => {
       const m = (t.marks ?? "").match(/^(\d+)\s*\/\s*(\d+)$/);
       const kid = kids.find((k) => k.className === t.className);
-      const total = m ? +m[2]! : 25;
+      const total = m ? +m[2]! : t.totalMarks ?? 25;
       const done = t.status === "Graded";
       return {
-        id: t.id, cls: t.className, subject: t.subject, kind: kindOf(t.title), title: t.title, topics: t.title, date: t.date, time: "09:00", dur: 20, marks: total, teacher: teacherOf(t.className),
+        id: t.id, cls: t.className, subject: t.subject, kind: t.testType ?? kindOf(t.title), title: t.title, topics: t.topics ?? t.title, date: t.date, time: t.startTime ?? "09:00", dur: t.durationMin ?? 20, marks: total, teacher: teacherOf(t.className),
         scores: done && kid && m ? { [kid.id]: +m[1]! } : done ? {} : undefined,
         avg: m ? (+m[1]! / total) * 100 : 0,
       };

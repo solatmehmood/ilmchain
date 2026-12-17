@@ -11,8 +11,7 @@ import {
 
 /** School Admin test schedule. type / start time / duration / topics need migration 202612170001. */
 
-const OFF = "Test Schedule is turned off for this school.";
-const TEST_TYPES = new Set(["Quiz", "Unit Test", "Practical"]);
+const OFF = "Tests And Exams is turned off for this school.";
 const COLS = "id, school_id, campus_id, class_name, subject, title, test_date, total_marks, avg_score, pass_pct, status, test_type, start_time, duration_min, topics";
 
 /** Optional schedule details, validated. Returns a column patch or an error message. */
@@ -20,7 +19,7 @@ function detailPatch(body: Record<string, unknown> | null): Record<string, unkno
   const out: Record<string, unknown> = {};
   if (body?.test_type !== undefined) {
     const v = asTrimmedString(body.test_type);
-    if (!TEST_TYPES.has(v)) return "test_type must be Quiz, Unit Test or Practical.";
+    if (!v || v.length > 40) return "test_type must be 1 to 40 characters.";
     out.test_type = v;
   }
   if (body?.start_time !== undefined) {

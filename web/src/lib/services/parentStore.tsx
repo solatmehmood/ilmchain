@@ -44,6 +44,11 @@ export interface ParentOnlineSession {
 }
 
 export interface ParentTestItem {
+  testType?: string;
+  startTime?: string;
+  durationMin?: number;
+  topics?: string;
+  totalMarks?: number;
   id: string;
   className: string;
   date: string;

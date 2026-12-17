@@ -93,3 +93,8 @@ Teacher forms (diary, feedback, PTM, test) use the shared kit `FormError` = desi
 
 ## School announcements in the bell (2026-12-16)
 In Supabase mode the bell lists Executive announcements for this role first (`GET /api/notices` via `lib/services/useSchoolNotices.ts`, merged in the role's shell config). Added during Executive QA; verify in this role's own QA turn.
+
+## Tests And Exams, class teacher (2026-12-17, owner UI changes)
+- Page and nav label "Tests And Exams" (route, ids and feature key `testsched` unchanged). Type options: `TEST_KINDS` + `Other` (free text, max 40). Type, start time, duration and topics persist through `/api/teacher/tests` (columns from migration `202612170001`).
+- Exam Marks terms: First Term, Mid-Term, Final Term.
+- Class teacher in Supabase mode = `classes_sections.teacher_id` (`classTeacherOf` in `teacherApi.ts`); the profile-title match is the mock fallback. Today's Attendance card shows "No classes assigned yet" without classes.

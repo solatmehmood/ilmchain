@@ -25,7 +25,7 @@ import { cTotal } from "@/components/admin/AdminOverview";
 import { cBal, cStatus } from "@/components/admin/StudentsAdmissionsView";
 import { ImportStudentsModal } from "@/components/admin/ImportStudentsModal";
 import { CAT_IC, CAPEX_CATS } from "@/components/admin/ExpensesAssetsView";
-import { TEST_KINDS, useTests } from "@/components/admin/TestScheduleView";
+import { OTHER_KIND, TEST_KINDS, useTests } from "@/components/admin/TestScheduleView";
 import { OcBadge, PlatIc } from "@/components/admin/OnlineClassesView";
 import { Av } from "@/components/admin/SiblingLinksView";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -1965,9 +1965,11 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
     topics: t?.topics ?? "",
   });
   const [err, setErr] = useState("");
+  const [other, setOther] = useState(!TEST_KINDS.includes(f.kind));
   const up = (x: Partial<typeof f>) => setF((y) => ({ ...y, ...x }));
   const save = useOnce(async () => {
     if (!guard()) return;
+    if (!f.kind.trim()) return setErr("Enter the test or exam type.");
     if (!f.title.trim() || (!t && !f.topics.trim()) || !f.date || !f.time || !(+f.marks > 0)) return setErr("Add a title, date, time and total marks.");
     if (f.date < minDate) return setErr("Tests can only be scheduled from today onwards.");
     if (t) {
@@ -1996,8 +1998,8 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
     <DesignDrawer
       open={open}
       onClose={onClose}
-      title={t ? "Edit test" : "Schedule test"}
-      sub={t ? `${t.id} · ${t.className} · ${fdate(t.date)}` : "Add a test or quiz to the master schedule"}
+      title={t ? "Edit test / exam" : "Schedule test / exam"}
+      sub={t ? `${t.id} · ${t.className} · ${fdate(t.date)}` : "Add a quiz, test or exam to the master schedule"}
       foot={
         <>
           {t ? (
@@ -2024,8 +2026,9 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
             <Sel name="subject" opts={v.subjects} value={f.subject} onChange={(x) => up({ subject: x })} />
           </Field>
           <Field label="Type">
-            <Sel name="kind" opts={TEST_KINDS} value={f.kind} onChange={(x) => up({ kind: x })} />
+            <Sel name="kind" opts={[...TEST_KINDS, OTHER_KIND]} value={other ? OTHER_KIND : f.kind} onChange={(x) => (setOther(x === OTHER_KIND), up({ kind: x === OTHER_KIND ? "" : x }))} />
           </Field>
+          {other ? <FI label="Type name" req type="text" name="kindName" maxLength={40} value={f.kind} placeholder="e.g. Pre-Board Exam" onChange={(e) => up({ kind: e.target.value })} /> : null}
           <FI label="Total marks" req type="number" name="marks" min={5} max={100} value={f.marks} onChange={(e) => up({ marks: e.target.value })} />
           <FI label="Date" req type="date" name="date" value={f.date} min={minDate} onChange={(e) => up({ date: e.target.value })} />
           <FI label="Start time" req type="time" name="time" value={f.time} onChange={(e) => up({ time: e.target.value })} />

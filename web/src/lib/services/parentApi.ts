@@ -89,7 +89,7 @@ export async function apiFetchParent(): Promise<ParentData> {
     );
     rows(res.tests).forEach((t) =>
       once(out.tests, {
-        id: str(t.id), className: str(t.class_name), date: str(t.test_date), subject: str(t.subject), title: str(t.title),
+        id: str(t.id), totalMarks: Number(t.total_marks) || undefined, testType: t.test_type ? str(t.test_type) : undefined, startTime: t.start_time ? str(t.start_time) : undefined, durationMin: t.duration_min == null ? undefined : Number(t.duration_min), topics: t.topics ? str(t.topics) : undefined, className: str(t.class_name), date: str(t.test_date), subject: str(t.subject), title: str(t.title),
         status: str(t.status) === "Completed" ? "Graded" : "Upcoming",
       })
     );

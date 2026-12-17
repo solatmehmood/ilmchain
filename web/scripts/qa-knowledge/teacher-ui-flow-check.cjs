@@ -18,7 +18,7 @@ const TEACHER_ROUTES = [
   { path: '/teacher/attendance', name: 'Daily Attendance', hasExports: true, primaryBtn: 'Mark All Present' },
   { path: '/teacher/diary', name: 'Daily Diary', hasExports: true, primaryBtn: 'Post Diary / Notice' },
   { path: '/teacher/online', name: 'Online Classes', hasExports: true, primaryBtn: 'Schedule Online Class' },
-  { path: '/teacher/tests', name: 'Test Schedule', hasExports: true, primaryBtn: 'Schedule Test' },
+  { path: '/teacher/tests', name: 'Tests And Exams', hasExports: true, primaryBtn: 'Schedule Test / Exam' },
   { path: '/teacher/exams', name: 'Exam Marks', hasExports: true },
   { path: '/teacher/feedback', name: 'Feedback', hasExports: true, primaryBtn: 'Submit Feedback' },
   { path: '/teacher/ptm', name: 'Parent Meetings', hasExports: true, primaryBtn: 'Schedule PTM' },

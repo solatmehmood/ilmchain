@@ -89,3 +89,6 @@ Meetings come from `/api/admin/ptms`, filtered to own children. Month picker is 
 
 ## School announcements in the bell (2026-12-16)
 In Supabase mode the bell lists Executive announcements for this role first (`GET /api/notices` via `lib/services/useSchoolNotices.ts`, merged in the role's shell config). Added during Executive QA; verify in this role's own QA turn.
+
+## Tests And Exams (2026-12-17, owner UI changes)
+- Nav "Tests And Exams", page "Tests, Exams And Results". Type, time, duration and topics come from the `tests` row (title-derived kind is the fallback). Report Card has a "Final Term" tab.

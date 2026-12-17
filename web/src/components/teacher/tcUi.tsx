@@ -22,7 +22,7 @@ import type { Student } from "@/lib/types/domain";
 
 /* ---------- design constants ---------- */
 export const SUBJECTS = ["English", "Mathematics", "Science", "Urdu", "Social Studies", "Computer Science"];
-export const EXAM_TERMS = ["First Term", "Mid-Term"];
+export const EXAM_TERMS = ["First Term", "Mid-Term", "Final Term"];
 export const TEST_SUBJ: Record<string, string[]> = { "Nursery-A": ["English", "Mathematics", "Urdu"], "Prep-A": ["English", "Mathematics", "Urdu", "Science"], "Class One-A": SUBJECTS };
 export const OC_SUBJ: Record<string, string[]> = {
   "Nursery-A": ["Story Time", "Phonics", "Art & Music"],
@@ -260,7 +260,7 @@ export function useTcView() {
     const myTeach = clsList
       .map((cls) => ({
         cls,
-        ct: cls === ctName,
+        ct: cls === ctName || st.classTeacherOf.includes(cls),
         subjects: [...new Set([...st.diary.filter((e) => e.className === cls).map((e) => e.subject), ...st.tests.filter((t) => t.className === cls).map((t) => t.subject)].filter(Boolean))],
       }))
       .sort((a, b) => +b.ct - +a.ct || gradeNum(b.cls) - gradeNum(a.cls));
@@ -322,7 +322,7 @@ export function useTcView() {
       .map((t) => {
         const m = { ...(ext.testMeta[`${t.date}|${t.className}|${t.subject}|${t.title}`] ?? {}), ...(ext.testMeta[t.id] ?? {}) };
         const base: TcTest = {
-          id: t.id, cls: t.className, subject: t.subject, kind: kindOf(t.title), title: t.title, topics: "", date: t.date, time: "09:00", dur: 20, marks: t.totalMarks,
+          id: t.id, cls: t.className, subject: t.subject, kind: t.testType ?? kindOf(t.title), title: t.title, topics: t.topics ?? "", date: t.date, time: t.startTime ?? "09:00", dur: t.durationMin ?? 20, marks: t.totalMarks,
           teacher: TEACHER, done: t.status === "Completed", avg: t.avgScore != null && t.totalMarks ? (t.avgScore / t.totalMarks) * 100 : 0,
         };
         return { ...base, ...m };

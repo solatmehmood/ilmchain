@@ -107,7 +107,7 @@ export const FEATURE_CATALOG: FeatureMeta[] = [
   { key: "complaints", name: "Complaints & Feedback", desc: "Complaints and feedback from parents and teachers, with responses.", minPlan: "Starter" },
   { key: "siblings", name: "Sibling Linking", desc: "Link brothers and sisters under one parent account with a single portal login.", minPlan: "Starter" },
   { key: "online", name: "Online Classes & Auto-Attendance", desc: "Zoom / Google Meet classes with host monitoring and attendance taken from join logs.", minPlan: "Growth" },
-  { key: "testsched", name: "Test Schedule", desc: "Master schedule of tests and quizzes with clash and heavy-week warnings.", minPlan: "Growth" },
+  { key: "testsched", name: "Tests And Exams", desc: "Master schedule of tests and quizzes with clash and heavy-week warnings.", minPlan: "Growth" },
   { key: "testreports", name: "Test Reports", desc: "Test-by-test, subject-wise and student-trend score reports.", minPlan: "Growth" },
   { key: "ptm", name: "Parent-Teacher Meetings", desc: "Schedule PTMs for classes, students or siblings and track their outcome.", minPlan: "Growth" },
   { key: "guides", name: "How to Use Guides", desc: "Role-specific video walkthroughs on a How to Use page in every panel.", minPlan: "Starter" },

@@ -28,7 +28,7 @@ export const MOD_AFF: Record<FeatureKey, string> = {
   complaints: "Campus Admin: Inbox · Teacher: Teacher Feedback · Parent: Complaints & Feedback",
   siblings: "Campus Admin: Sibling Links · student profiles",
   online: "Campus Admin: Online Classes · Teacher: Online Classes · Parent: Online Classes",
-  testsched: "Campus Admin: Master Test Schedule · Teacher: Test Schedule · Parent: Tests And Results",
+  testsched: "Campus Admin, Teacher and Parent: Tests And Exams",
   testreports: "Campus Admin: Test Reports",
   ptm: "Campus Admin: PTMs · Teacher: PTM Schedule · Parent: PTM Schedule",
   guides: "All school roles: How to Use",

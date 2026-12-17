@@ -21,7 +21,7 @@ const LABELS: Record<string, string> = {
   fees: "Fees And Receipts",
   diary: "Daily Diary And Notices",
   online: "Online Classes",
-  testsched: "Tests And Results",
+  testsched: "Tests And Exams",
   exams: "Report Card",
   complaints: "Complaints And Feedback",
   ptm: "Parent Meetings",

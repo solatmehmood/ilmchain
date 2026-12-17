@@ -22,7 +22,7 @@ export function ParentTestsView() {
 
   return (
     <>
-      <PcHead v={v} title="Tests And Results" sub={`${k.name} · ${k.className}`} />
+      <PcHead v={v} title="Tests, Exams And Results" sub={`${k.name} · ${k.className}`} />
       <ChildBar v={v} page="p-tests" />
       <div className="stats mb">
         <StatClick onClick={() => setUi({ pTsTab: "upcoming" })}>

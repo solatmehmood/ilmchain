@@ -22,7 +22,7 @@ const LABELS: Record<string, string> = {
   students: "Students And Admissions",
   siblings: "Sibling Links",
   online: "Online Classes",
-  testsched: "Test Schedule",
+  testsched: "Tests And Exams",
   testreports: "Test Reports",
   ptm: "Parent Meetings",
   expenses: "Expenses And Assets",

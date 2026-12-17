@@ -131,3 +131,6 @@ Expense types are displayed as "Running costs" (bills, stationery, repairs) and 
 
 ## Admission and import vouchers without a fee structure (2026-12-17, database mode)
 No price is invented. Admission saves the student and shows a warning toast; import reports the classes that got no voucher (`skippedGrades`); a fixed PKR discount for such a class is refused. Voucher due date is the 10th, or today if later.
+
+## Tests And Exams (2026-12-17, owner UI changes)
+- "Test Schedule" is labelled "Tests And Exams". Types come from `TEST_KINDS` plus `Other` (free text, max 40); `/api/admin/tests` accepts any 1-40 character `test_type`. Types matching /exam/i use the `k-exam` colour.

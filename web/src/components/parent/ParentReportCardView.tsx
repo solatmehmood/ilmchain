@@ -67,7 +67,7 @@ export function ParentReportCardView() {
       </div>
       <div className="card" id="report-doc">
         <div className="t-att-tb2">
-          <Seg opts={[["First Term", "First Term"], ["Mid-Term", "Mid-Term"]]} cur={term} onPick={(x) => setUi({ reportTerm: x })} />
+          <Seg opts={[["First Term", "First Term"], ["Mid-Term", "Mid-Term"], ["Final Term", "Final Term"]]} cur={term} onPick={(x) => setUi({ reportTerm: x })} />
           {done.length < nSub ? <PcBadge t="In Progress" kind="amber" /> : <PcBadge t="Final" kind="green" />}
         </div>
         <div className="table-wrap">

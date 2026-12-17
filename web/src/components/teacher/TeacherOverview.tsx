@@ -117,13 +117,13 @@ export function TeacherOverview() {
   if (replied.length) todo.push(["t-feedback", "message", "t-blue", `${replied.length} repl${replied.length > 1 ? "ies" : "y"} from school admin`, replied.map((c) => c.subject).join(" · ")]);
 
   const totCt = ctState.reduce((a, x) => a + x.n, 0), presCt = ctState.reduce((a, x) => a + x.p, 0);
-  const attVal = !ctState.length ? "Subject only" : unmarked.length ? "Pending" : `${presCt}/${totCt}`;
-  const attSub = !ctState.length ? `${focus[0]} · no homeroom duty` : unmarked.length ? `${unmarked.map((x) => x.c).join(", ")} · due before 9:00 am` : `${totCt > 0 ? Math.round((presCt / totCt) * 100) : 0}% present · ${ctState.map((x) => x.c).join(", ")}`;
+  const attVal = v.store.loading ? "…" : !focus.length ? "—" : !ctState.length ? "Subject only" : unmarked.length ? "Pending" : `${presCt}/${totCt}`;
+  const attSub = v.store.loading ? "Loading your classes" : !focus.length ? "No classes assigned yet" : !ctState.length ? `${focus.join(", ")} · attendance is marked by the class teacher` : unmarked.length ? `${unmarked.map((x) => x.c).join(", ")} · due before 9:00 am` : `${totCt > 0 ? Math.round((presCt / totCt) * 100) : 0}% present · ${ctState.map((x) => x.c).join(", ")}`;
   const t14 = upTests.filter((t) => t.date <= addDays(TODAY, 14)).length;
   const ss = v.sess, wk = Math.floor(daysBetween(ss.startDate, TODAY) / 7) + 1, totWk = Math.ceil(daysBetween(ss.startDate, ss.endDate) / 7);
 
   const tabs: Array<{ id: string; label: string; count: number; pg: string; link: string }> = [];
-  if (feat("testsched")) tabs.push({ id: "tests", label: "Upcoming Tests", count: upTests.length, pg: "t-tests", link: "All Tests" });
+  if (feat("testsched")) tabs.push({ id: "tests", label: "Upcoming Tests And Exams", count: upTests.length, pg: "t-tests", link: "All Tests And Exams" });
   if (feat("online")) tabs.push({ id: "online", label: "Online Classes", count: upOnline.length, pg: "t-online", link: "All Online" });
   if (feat("ptm")) tabs.push({ id: "ptm", label: "Parent Meetings", count: ptms.length, pg: "t-ptm", link: "All PTMs" });
   if (feat("diary")) tabs.push({ id: "diary", label: "Diary & Homework", count: diary.length, pg: "t-diary", link: "Open Diary" });
@@ -137,7 +137,7 @@ export function TeacherOverview() {
     tabBody = upTests.length ? (
       <div className="tl-list">
         {upTests.slice(0, 6).map((t) => (
-          <div key={t.id} className="tl-it t-click-row" title="Open Test Schedule" onClick={() => nav("t-tests")}>
+          <div key={t.id} className="tl-it t-click-row" title="Open Tests And Exams" onClick={() => nav("t-tests")}>
             <DT d={t.date} today={TODAY} />
             <div className="tl-b">
               <b>
@@ -271,7 +271,7 @@ export function TeacherOverview() {
           <TcStat label="My Classes" value={`${focus.length} ${focus.length === 1 ? "Class" : "Classes"}`} sub={`${availSubs.length} subject${availSubs.length === 1 ? "" : "s"} · ${focusKids.length} students`} />
         </StatClick>
         {feat("testsched") ? (
-          <StatClick title="Open Test Schedule" onClick={() => nav("t-tests")}>
+          <StatClick title="Open Tests And Exams" onClick={() => nav("t-tests")}>
             <TcStat label="Upcoming Tests" value={<Tween k="t-up" val={t14} />} sub={upTests[0] ? `Next: ${upTests[0].cls} ${upTests[0].subject} · ${fshort(upTests[0].date)}` : "None in next 14 days"} />
           </StatClick>
         ) : null}
@@ -312,7 +312,7 @@ export function TeacherOverview() {
         </span>
       </div>
 
-      <div className="t-eq-row">
+      <div className="t-eq-row t-ov-row">
         <div className="card">
           <div className="card-head">
             <div>
@@ -395,7 +395,7 @@ export function TeacherOverview() {
       </div>
 
       {att ? (
-        <div className="t-eq-row">
+        <div className="t-eq-row t-ov-row">
           <div className="card">
             <div className="card-head">
               <div>

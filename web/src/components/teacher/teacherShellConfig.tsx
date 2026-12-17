@@ -37,7 +37,7 @@ const TC_NAV: Array<{ id: string; f?: string }> = [
   { id: "t-guides", f: "guides" },
 ];
 const MODULE_NAME: Record<string, string> = {
-  attendance: "Attendance", diary: "Daily Diary & Notices", online: "Online Classes & Auto-Attendance", testsched: "Test Schedule",
+  attendance: "Attendance", diary: "Daily Diary & Notices", online: "Online Classes & Auto-Attendance", testsched: "Tests And Exams",
   exams: "Examinations", complaints: "Complaints & Feedback", ptm: "Parent-Teacher Meetings", guides: "How to Use Guides",
 };
 /** Design BNAV.teacher. */

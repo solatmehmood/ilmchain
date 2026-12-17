@@ -90,7 +90,7 @@ const ONLY = process.env.GROUPS ? process.env.GROUPS.split(',') : null; // e.g. 
 
   // ---- ad-tests
   grp = 'tests';
-  await step('tests: Export menu → CSV toast', async()=>{ await exportMenu('ad-tests', /Test Schedule Exported|Report Exported/);});
+  await step('tests: Export menu → CSV toast', async()=>{ await exportMenu('ad-tests', /Test Schedule Exported|Tests And Exams Exported|Report Exported/);});
   await step('tests: Schedule Test drawer', async()=>{ await go('ad-tests'); await click('.page-actions button:has-text("Schedule Test")'); await ov('Schedule Test'); });
   await step('tests: Week / List toggle + week nav', async()=>{ await go('ad-tests'); await click('#content button:has-text("Week") >> nth=0'); await click('#content :is([title="Next week"],[aria-label="Next week"])'); await click('#content :is([title="Previous week"],[aria-label="Previous week"])'); await click('#content button:has-text("List") >> nth=0'); });
   await step('tests: test → detail drawer', async()=>{ await go('ad-tests'); await click('#content button:has-text("Week") >> nth=0'); if (await p.$('#content .ts-chip')) await click('#content .ts-chip >> nth=0'); else { await click('#content button:has-text("List") >> nth=0'); await p.waitForTimeout(400); await click('#content tbody tr >> nth=0'); } await p.waitForSelector(OV); });

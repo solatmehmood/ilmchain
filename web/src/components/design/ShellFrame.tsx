@@ -27,7 +27,7 @@ import type { Role } from "@/lib/types/domain";
 /** Design SHORT labels used by the mobile bottom nav (with the " & " → " And " variants). */
 const SHORT_BASE: Record<string, string> = {
   "Schools & Billing": "Schools", "Staff Directory": "Staff", "All Campuses": "Campuses", "Campus Selector": "Campus",
-  "Online Classes": "Online", "Test Schedule": "Tests", "Tests And Results": "Tests", "Overview & Subscriptions": "Schools",
+  "Online Classes": "Online", "Test Schedule": "Tests", "Tests And Exams": "Tests", "Tests And Results": "Tests", "Overview & Subscriptions": "Schools",
   "Feature Toggles": "Features", "Billing & Lockout Rules": "Billing", "Overview & Session": "Overview",
   "Students & Admissions": "Students", "Complaints & Feedback": "Inbox", "Fees & Challans": "Challans", "Class Fees": "Classes",
   "Collections & Receipts": "Payments", "Defaulters List": "Defaulters", "Daily Attendance": "Attendance",

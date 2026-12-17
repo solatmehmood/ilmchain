@@ -54,6 +54,10 @@ export interface TeacherTest {
   totalMarks: number;
   avgScore?: number;
   status: "Scheduled" | "Completed";
+  testType?: string;
+  startTime?: string;
+  durationMin?: number;
+  topics?: string;
 }
 
 export interface TeacherFeedbackItem {
@@ -177,6 +181,7 @@ const INITIAL_FEEDBACK: TeacherFeedbackItem[] = [
 
 interface TeacherContextValue {
   loading: boolean;
+  classTeacherOf: string[];
   students: Student[];
   attendance: Record<string, AttendanceStatus>;
   attendanceByDate: Record<string, Record<string, AttendanceStatus>>;
@@ -196,7 +201,7 @@ interface TeacherContextValue {
   ) => void;
   updateTest: (
     id: string,
-    patch: Partial<Pick<TeacherTest, "className" | "subject" | "date" | "title" | "totalMarks" | "status">>
+    patch: Partial<Pick<TeacherTest, "className" | "subject" | "date" | "title" | "totalMarks" | "status" | "testType" | "startTime" | "durationMin" | "topics">>
   ) => void;
   setExamMark: (studentId: string, score: number) => void;
   /** Returns the new row id (design toast "<id> submitted. Status: Open."). */
@@ -222,6 +227,7 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
   const seed = <T,>(mock: T, empty: T) => (backend ? empty : mock);
   const [loading, setLoading] = useState<boolean>(backend);
   const [students, setStudents] = useState<Student[]>(seed(TEACHER_STUDENTS, []));
+  const [classTeacherOf, setClassTeacherOf] = useState<string[]>([]);
   const [markSheets, setMarkSheets] = useState<MarkSheets | null>(seed(null, {}));
   const dbIds = useRef<Record<string, string>>({});
   const attQueue = useRef<Record<string, Record<string, AttendanceStatus>>>({});
@@ -265,6 +271,7 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
       dbIds.current = next.dbIds;
       fbCount.current = next.feedback.length;
       setStudents(next.students);
+      setClassTeacherOf(next.classTeacherOf);
       setAttendance(next.attendance);
       setAttendanceByDate(next.attendanceByDate);
       setDiary(next.diary);
@@ -429,7 +436,7 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
   const updateTest = useCallback(
     (
       id: string,
-      patch: Partial<Pick<TeacherTest, "className" | "subject" | "date" | "title" | "totalMarks" | "status">>
+      patch: Partial<Pick<TeacherTest, "className" | "subject" | "date" | "title" | "totalMarks" | "status" | "testType" | "startTime" | "durationMin" | "topics">>
     ) => {
       setTests((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
       writeThrough(() => apiUpdateTest(id, patch));
@@ -468,6 +475,7 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<TeacherContextValue>(
     () => ({
       loading,
+      classTeacherOf,
       students,
       markSheets,
       saveMarks,
@@ -498,6 +506,7 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
       examMarks,
       feedback,
       loading,
+      classTeacherOf,
       markAllPresent,
       markSheets,
       saveMarks,

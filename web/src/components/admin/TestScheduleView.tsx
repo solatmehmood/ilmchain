@@ -18,10 +18,12 @@ import { t12 } from "@/components/admin/adDerive";
 import type { CampusTest } from "@/lib/services/adminStore";
 
 const CLASS_CODE: Record<string, string> = { Nursery: "N", Prep: "P", "Class One": "1", "Class Two": "2", "Class Three": "3", "Class Four": "4", "Class Five": "5" };
-export const TEST_KINDS = ["Quiz", "Unit Test", "Practical"];
+export const TEST_KINDS = ["Quiz", "Class Test", "Unit Test", "Monthly Test", "Practical", "Mid-Term Exam", "Final Exam"];
+/** Select option that reveals a free-text type ("Send-Up Exam", "Pre-Board", …). */
+export const OTHER_KIND = "Other";
 const dow = (iso: string) => new Date(`${iso}T00:00:00`).getDay();
 export const wkStart = (d: string) => addDays(d, -((dow(d) + 6) % 7));
-const kindCls = (k: string) => (k === "Quiz" ? "k-quiz" : k === "Unit Test" ? "k-unit" : "k-prac");
+const kindCls = (k: string) => (/exam/i.test(k) ? "k-exam" : k === "Quiz" ? "k-quiz" : k === "Practical" ? "k-prac" : "k-unit");
 
 /** App tests carry no type / time / duration / teacher: type from the title, design form defaults otherwise. */
 export interface TsView extends CampusTest {
@@ -92,7 +94,7 @@ export function TestScheduleView() {
     designToast(`Test schedule exported (${rows.length} tests).`, "ok");
   };
   const exportPDF = () =>
-    exportPrintPDF("Master Test Schedule", `${csvRows().length} tests`, ["Test ID", "Date", "Time", "Class", "Subject", "Type", "Title", "Teacher", "Marks", "Status"], csvRows().map((r) => [shortRef(String(r[0])), fdate(String(r[1])), r[2]!, r[4]!, r[5]!, r[6]!, r[7]!, r[8]!, r[9]!, r[10]!]));
+    exportPrintPDF("Tests And Exams Schedule", `${csvRows().length} tests`, ["Test ID", "Date", "Time", "Class", "Subject", "Type", "Title", "Teacher", "Marks", "Status"], csvRows().map((r) => [shortRef(String(r[0])), fdate(String(r[1])), r[2]!, r[4]!, r[5]!, r[6]!, r[7]!, r[8]!, r[9]!, r[10]!]));
   const exportAll = () =>
     dlCSV("test-schedule.csv", [
       ["ID", "Date", "Time", "Class", "Subject", "Type", "Title", "Topics", "Teacher", "Marks", "Status", "Class average %"],
@@ -110,7 +112,7 @@ export function TestScheduleView() {
       <AdHead
         school={v.school}
         campus={v.campusName}
-        title="Master Test Schedule"
+        title="Tests And Exams"
         sub="Every upcoming and completed test across classes, subjects, and teachers — with automatic clash detection."
         actions={
           <>
@@ -125,7 +127,7 @@ export function TestScheduleView() {
             </button>
             <button type="button" className="btn btn-primary" onClick={() => open({ kind: "add-test" })}>
               <Icon name="plus" size={15} />
-              Schedule test
+              Schedule test / exam
             </button>
           </>
         }
@@ -229,10 +231,12 @@ export function TestScheduleView() {
           )}
           <span className="grow" />
           <span className="ts-legend">
+            <i className="k-exam" />
+            Exam
             <i className="k-quiz" />
             Quiz
             <i className="k-unit" />
-            Unit test
+            Class / unit test
             <i className="k-prac" />
             Practical
           </span>
@@ -256,7 +260,7 @@ export function TestScheduleView() {
           />
           <SearchSelect
             compact
-            opts={[["all", "All types"], ...TEST_KINDS]}
+            opts={[["all", "All types"], ...new Set([...TEST_KINDS, ...T.map((x) => x.kind)])]}
             value={ui.tsKind}
             onChange={(val) => setUi({ tsKind: val })}
             aria-label="Filter by test type"

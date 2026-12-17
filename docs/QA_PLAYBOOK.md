@@ -63,7 +63,7 @@ Every non-zero diff line is **DATA** (allowed) or **GAP** (must fix). Never say 
 
 ## 6. Design bugs the app must NOT copy
 - Teacher CSV buttons (`t-att-csv`, `t-diary-csv`, `t-oc-csv`, `t-ts-csv`, `t-marks-csv`, `t-fb-csv`, `t-ptm-csv`) call undefined `downloadCSV()` → pageerror in the design (design smoke "passes" on that).
-  App downloads (zip) and toasts "<Attendance|Daily Diary|Online Classes|Test Schedule|Exam Marks|Feedback|Parent Meetings> CSV downloaded." (ok tone).
+  App downloads (zip) and toasts "<Attendance|Daily Diary|Online Classes|Tests And Exams|Exam Marks|Feedback|Parent Meetings> CSV downloaded." (ok tone).
 - Admin Edit fee button's `onclick` stopPropagation blocks the delegated handler in the design.
 - Design p-overview "Next month" button times out in inventory (disabled at last month).
 - Design Parent voucher "Record payment" opens the accountant payment form listing the whole school's challans (leak).

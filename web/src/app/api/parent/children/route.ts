@@ -157,7 +157,7 @@ export async function GET(request: Request) {
       .limit(24),
     guard.supabase
       .from("tests")
-      .select("id, class_name, subject, test_date, title, total_marks, status")
+      .select("id, class_name, subject, test_date, title, total_marks, status, test_type, start_time, duration_min, topics")
       .eq("school_id", schoolId)
       .eq("campus_id", activeChild.campus_id)
       .eq("class_name", activeChild.class_name)

@@ -51,7 +51,7 @@ export function IcBtn({ ic, size = 14, cls = "btn btn-sm", onClick, children, ti
   );
 }
 
-export const kindCls = (k: string) => (k === "Quiz" ? "k-quiz" : k === "Unit Test" ? "k-unit" : "k-prac");
+export const kindCls = (k: string) => (/exam/i.test(k) ? "k-exam" : k === "Quiz" ? "k-quiz" : k === "Practical" ? "k-prac" : "k-unit");
 /** Design rowCalc(m). */
 export function rowCalc(m?: MarkCell) {
   if (!m || m.w == null || m.p == null || m.w === "" || m.p === "") return null;

@@ -38,6 +38,8 @@ Allowed differences only:
 
 10. User-approved (2026-12-17), Supabase mode: only the Executive Principal renames the school (School Name field on Executive Account Settings; read-only in School Admin > Edit Profile).
 
+11. User-approved (2026-12-17): "Test Schedule" is named "Tests And Exams" (Teacher, School Admin, Parent, feature name); test Type offers exam types plus "Other" (free text, saved in `tests.test_type`); Exam Marks and Report Card have a "Final Term"; Teacher Overview empty-state and To Do rows restyled in `design-fixes.css`.
+
 ## Architecture decision (user-approved 2026-12-10) — shared shell for all roles
 
 - **One shell**: `components/design/DesignShell.tsx` is role-config driven (nav, tenant pill, bell source, profile, bnav, quick-search actions).

@@ -558,7 +558,7 @@ async function cleanup() {
   // Test Schedule: no auto-open dropdown, past dates disabled, CRUD + DB persistence
   await p.goto(APP + '/admin/test-schedule', { waitUntil: 'networkidle', timeout: 45000 });
   await sleep(1000);
-  await p.click('button:has-text("Schedule test")');
+  await p.click('button:has-text("Schedule test / exam")');
   await p.waitForSelector('#ts-form', { timeout: 8000 });
   await sleep(300);
   rec('UI', 'Opening Schedule Test form does NOT auto-open Class dropdown', (await p.locator('.ss-menu').count()) === 0);
