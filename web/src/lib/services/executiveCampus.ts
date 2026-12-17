@@ -184,7 +184,7 @@ export function campusView(
   const m = seedFor(c.id);
   if (!m || !stats) {
     return {
-      empty: true, students: stats?.studentsCount ?? 0, sections: 0, staff: ppl.length, teachers,
+      empty: true, students: stats?.studentsCount ?? 0, sections: stats?.classesCount ?? 0, staff: ppl.length, teachers,
       att: { present: stats?.todayPresent ?? 0, marked: stats?.todayMarked ?? 0, secUn: 0, term: stats?.attendanceMarked === 0 ? null : (stats?.attendancePct ?? null), weeks: stats?.weeks ?? [] },
       fees: { months: (stats?.months ?? []).filter((x) => x.billed || x.collected), billed: stats?.billedPKR ?? 0, collected: stats?.collectedPKR ?? 0, overdue: 0 },
       results: [], tests: [], upcoming: 0, expenses: extra, ptms: [], complaints,
@@ -227,30 +227,42 @@ export const CTONE = ["t-blue", "t-amber", "t-navy", "t-green", "t-red"];
 
 /** Design composite performance score (gp-overview perfList / gp-campus enriched). */
 export function campusScore(v: CampusView) {
-  const att = v.att.term != null ? v.att.term : 80;
-  const fee = v.fees.billed ? cvRate(v) : 80;
+  // A live campus is scored only on what it has recorded; the demo keeps the design's 80% placeholders.
+  const live = isSupabaseConfigured();
+  const hasAtt = !live || v.att.term != null, hasFee = !live || v.fees.billed > 0;
+  const att = v.att.term != null ? v.att.term : live ? 0 : 80;
+  const fee = v.fees.billed ? cvRate(v) : live ? 0 : 80;
   // No marks yet: the academic share is left out instead of being invented.
   const acad = v.results.length ? Math.round(avgOf(v.results.map((r) => r.avg))) : null;
   const open = cvOpen(v);
-  const base = acad === null ? att * 0.5 + fee * 0.5 : att * 0.35 + fee * 0.35 + acad * 0.3;
+  const parts: Array<[number, number]> = [];
+  if (hasAtt) parts.push([att, 0.35]);
+  if (hasFee) parts.push([fee, 0.35]);
+  if (acad !== null) parts.push([acad, 0.3]);
+  const weight = parts.reduce((a, [, w]) => a + w, 0);
+  if (!weight) return { att, fee, acad, open, hasAtt, hasFee, noData: true, score: 0, standing: "none", standingLbl: "No data yet", standingCls: "", barColor: "var(--fill)" };
+  const base = parts.reduce((a, [x, w]) => a + x * w, 0) / weight;
   const score = Math.max(0, Math.min(100, Math.round(base - open * 2)));
   const standing = score >= 82 ? "well" : score >= 70 ? "steady" : "attention";
   const standingLbl = score >= 82 ? "Performing Well" : score >= 70 ? "Steady" : "Needs Attention";
   const standingCls = score >= 82 ? "st-Active" : score >= 70 ? "st-Grace" : "st-Locked";
   const barColor = score >= 82 ? "var(--emerald)" : score >= 70 ? "var(--amber)" : "var(--rose)";
-  return { att, fee, acad, open, score, standing, standingLbl, standingCls, barColor };
+  return { att, fee, acad, open, hasAtt, hasFee, noData: false, score, standing, standingLbl, standingCls, barColor };
 }
 
 /** Hover tooltip markup explaining how a campus's 0–100 performance score is calculated. */
 export function campusScoreTip(campusName: string, s: ReturnType<typeof campusScore>): string {
-  const w = s.acad === null ? 0.5 : 0.35;
+  if (s.noData) return tipHTML(`${campusName} · No data yet`, [["", "Score", "Appears once attendance or fees are recorded"]]);
+  const total = (s.hasAtt ? 0.35 : 0) + (s.hasFee ? 0.35 : 0) + (s.acad === null ? 0 : 0.3);
+  const w = 0.35 / total, aw = 0.3 / total;
+  const pct = Math.round(w * 100);
   const attPts = Math.round(s.att * w * 10) / 10;
   const feePts = Math.round(s.fee * w * 10) / 10;
   const penPts = s.open * 2;
   return tipHTML(`${campusName} · Score ${s.score}/100`, [
-    ["var(--blue)", `Attendance (${w * 100}%)`, `${s.att}% (+${attPts})`],
-    ["var(--emerald)", `Fee Collection (${w * 100}%)`, `${s.fee}% (+${feePts})`],
-    ["var(--navy)", s.acad === null ? "Academic Avg" : "Academic Avg (30%)", s.acad === null ? "No results yet" : `${s.acad}% (+${Math.round(s.acad * 0.3 * 10) / 10})`],
+    ["var(--blue)", s.hasAtt ? `Attendance (${pct}%)` : "Attendance", s.hasAtt ? `${s.att}% (+${attPts})` : "Not recorded yet"],
+    ["var(--emerald)", s.hasFee ? `Fee Collection (${pct}%)` : "Fee Collection", s.hasFee ? `${s.fee}% (+${feePts})` : "No fees billed"],
+    ["var(--navy)", s.acad === null ? "Academic Avg" : `Academic Avg (${Math.round(aw * 100)}%)`, s.acad === null ? "No results yet" : `${s.acad}% (+${Math.round(s.acad * aw * 10) / 10})`],
     ["var(--rose)", "Open Issues (−2 ea)", s.open ? `${s.open} (−${penPts})` : "0 (0)"],
     ["", "Standing", `${s.standingLbl} (82+ Well · 70+ Steady)`],
   ]);

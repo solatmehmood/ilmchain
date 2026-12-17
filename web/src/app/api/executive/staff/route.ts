@@ -123,6 +123,9 @@ export async function POST(request: Request) {
   if (!ASSIGNABLE_STAFF_ROLES.has(role)) {
     return apiError("Role must be admin, accountant, or teacher.", 400);
   }
+  if (guard.profile.role === "group" && role !== "admin") {
+    return apiError("The Principal can only add a School Admin. Teachers and accountants are added by the School Admin.", 403);
+  }
   if (!campusId) {
     return apiError("campus_id is required for campus staff.", 400);
   }
@@ -284,6 +287,17 @@ export async function PATCH(request: Request) {
     return apiError("No valid fields provided to update.", 400);
   }
 
+  // The Principal manages School Admins only (including promoting someone to replace one).
+  if (guard.profile.role === "group" && patch.role !== "admin") {
+    const { data: current } = await createSupabaseAdminClient()
+      .from("profiles")
+      .select("role")
+      .eq("id", body.id)
+      .eq("school_id", schoolId)
+      .maybeSingle();
+    if (current?.role !== "admin") return apiError("Teachers and accountants are managed by the School Admin.", 403);
+  }
+
   // Enforce Last-Active-Admin Lock server-side when demoting or deactivating an active School Admin
   if ((patch.role !== undefined && patch.role !== "admin") || patch.is_active === false) {
     const adminCheck = createSupabaseAdminClient();
@@ -360,6 +374,9 @@ export async function DELETE(request: Request) {
   if (!target) return apiError("Staff member not found or cannot be removed.", 404);
   if (guard.profile.role === "admin" && target.campus_id !== guard.profile.campus_id) {
     return apiError("School Admin can only remove staff on their own campus.", 403);
+  }
+  if (guard.profile.role === "group" && target.role !== "admin") {
+    return apiError("Teachers and accountants are managed by the School Admin.", 403);
   }
   if (target.role === "admin" && target.is_active && target.campus_id) {
     const { count } = await adminClient

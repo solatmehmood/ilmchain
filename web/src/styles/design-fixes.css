@@ -585,3 +585,6 @@ body:has(a.nav-item[href="/accountant"]) #content .card:has(> form.card-body inp
 /* Accountant QA 2026-12-17: on Principal Settings the sign-out URL shrank the Logout button below its label (375 and 1024). */
 body:has(a.nav-item[href="/executive"]) .sg-logout-box > div { min-width: 0; overflow-wrap: anywhere; }
 body:has(a.nav-item[href="/executive"]) .sg-logout-box > .btn { flex-shrink: 0; }
+/* Executive Campuses Directory (user, 2026-12-17): campus name and the city / School Admin line start on the same left edge. */
+body:has(a.nav-item[href="/executive"]) #content table[data-campus-dir] :is(th, td):first-child,
+body:has(a.nav-item[href="/executive"]) #content table[data-campus-dir] td:first-child * { text-align: left !important; }

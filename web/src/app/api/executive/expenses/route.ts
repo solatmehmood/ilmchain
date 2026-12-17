@@ -110,6 +110,7 @@ export async function POST(request: Request) {
     requireWritable: true,
   });
   if (!guard.ok) return guard.response;
+  if (guard.profile.role === "group") return apiError("Expenses are entered by the School Admin.", 403);
 
   const schoolId = guard.profile.school_id;
   if (!schoolId) return apiError("No school scope assigned.", 400);

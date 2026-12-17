@@ -73,10 +73,12 @@ export function StaffDirectoryView() {
                 Assign School Admin
               </button>
             )}
-            <button type="button" className="btn btn-sm" data-write="" onClick={() => add(c.id)}>
-              <Icon name="user-plus" size={14} />
-              Add Staff
-            </button>
+            {isSupabaseConfigured() ? null : (
+              <button type="button" className="btn btn-sm" data-write="" onClick={() => add(c.id)}>
+                <Icon name="user-plus" size={14} />
+                Add Staff
+              </button>
+            )}
           </div>
         </div>
         <div className="table-wrap">
@@ -105,10 +107,14 @@ export function StaffDirectoryView() {
                         <GpBadge t={s.status} kind={s.status === "Active" ? "green" : "amber"} />
                       </td>
                       <td className="r nw">
-                        <button type="button" className="btn btn-sm" data-write="" onClick={() => edit(c.id, s.id)}>
-                          <Icon name="edit" size={13} />
-                          Edit
-                        </button>{" "}
+                        {isSupabaseConfigured() && s.role !== "School Admin" ? (s.role === "Teacher" ? <span className="sm muted">View only</span> : null) : (
+                          <>
+                            <button type="button" className="btn btn-sm" data-write="" onClick={() => edit(c.id, s.id)}>
+                              <Icon name="edit" size={13} />
+                              Edit
+                            </button>{" "}
+                          </>
+                        )}
                         {s.id === adminOf(c.id)?.id ? (
                           <>
                             <button type="button" className="btn btn-sm" data-write="" onClick={() => repCheck(c.id) && setRepCid(c.id)}>
@@ -125,10 +131,12 @@ export function StaffDirectoryView() {
                             </button>{" "}
                           </>
                         ) : null}
-                        <button type="button" className="btn btn-sm btn-ghost gs-del" data-write="" aria-label={`Delete ${s.name}`} onClick={() => delCheck(s) && setDelId(s.id)}>
-                          <Icon name="trash" size={13} />
-                          Delete
-                        </button>
+                        {isSupabaseConfigured() && s.role !== "School Admin" ? null : (
+                          <button type="button" className="btn btn-sm btn-ghost gs-del" data-write="" aria-label={`Delete ${s.name}`} onClick={() => delCheck(s) && setDelId(s.id)}>
+                            <Icon name="trash" size={13} />
+                            Delete
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))
@@ -144,14 +152,16 @@ export function StaffDirectoryView() {
     <>
       <GpHead
         title="Staff Directory"
-        sub="Every School Admin, Accountant and Teacher across all campuses — add, update or remove anyone."
+        sub={isSupabaseConfigured() ? "Every School Admin, Accountant and Teacher across all campuses. You manage School Admins; each School Admin manages their campus team." : "Every School Admin, Accountant and Teacher across all campuses — add, update or remove anyone."}
         actions={
           <>
             <ExportBtn onClick={exportStaff} />
-            <button type="button" className="btn btn-primary" data-write="" onClick={() => add(ui.gsCampus !== "all" ? ui.gsCampus : C[0]?.id ?? "")}>
-              <Icon name="user-plus" size={15} />
-              Add Staff Member
-            </button>
+            {isSupabaseConfigured() ? null : (
+              <button type="button" className="btn btn-primary" data-write="" onClick={() => add(ui.gsCampus !== "all" ? ui.gsCampus : C[0]?.id ?? "")}>
+                <Icon name="user-plus" size={15} />
+                Add Staff Member
+              </button>
+            )}
           </>
         }
       />

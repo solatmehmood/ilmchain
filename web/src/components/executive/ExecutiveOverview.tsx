@@ -81,15 +81,16 @@ export function ExecutiveOverview() {
     const v = V[idx]!;
     const s = campusScore(v);
     const gaps: string[] = [], strengths: string[] = [];
-    if (s.att < 90) gaps.push(`Attendance ${s.att}%`);
-    if (s.fee < 80) gaps.push(`Fee collection ${s.fee}%`);
+    if (s.hasAtt && s.att < 90) gaps.push(`Attendance ${s.att}%`);
+    if (s.hasFee && s.fee < 80) gaps.push(`Fee collection ${s.fee}%`);
     if (s.acad !== null && s.acad < 75) gaps.push(`Academic avg ${s.acad}%`);
     if (s.open >= 2) gaps.push(`${s.open} open issues`);
     if (s.att >= 92) strengths.push(`Attendance ${s.att}%`);
     if (s.fee >= 85) strengths.push(`Collection ${s.fee}%`);
     if (s.acad !== null && s.acad >= 78) strengths.push(`Academics ${s.acad}%`);
     return { c, idx, ...s, gaps, strengths };
-  }).sort((a, b) => b.score - a.score);
+  }).sort((a, b) => Number(a.noData) - Number(b.noData) || b.score - a.score);
+  const scored = perfList.filter((p) => !p.noData);
 
   const ss = DEFAULT_SESSION;
   const wk = Math.floor(daysBetween(ss.startDate, today) / 7) + 1, totWk = Math.ceil(daysBetween(ss.startDate, ss.endDate) / 7);
@@ -340,14 +341,14 @@ export function ExecutiveOverview() {
             <p>Composite score based on attendance, fee collection, academics, and open issues</p>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            {perfList[0] ? (
+            {scored[0] ? (
               <span className="pill st-Active" style={{ height: 24, fontSize: "11.5px" }}>
-                Top: {perfList[0].c.name} ({perfList[0].score}/100)
+                Top: {scored[0].c.name} ({scored[0].score}/100)
               </span>
             ) : null}
-            {perfList.length > 1 ? (
-              <span className={`pill ${perfList[perfList.length - 1]!.standingCls}`} style={{ height: 24, fontSize: "11.5px" }}>
-                Lagging: {perfList[perfList.length - 1]!.c.name} ({perfList[perfList.length - 1]!.score}/100)
+            {scored.length > 1 ? (
+              <span className={`pill ${scored[scored.length - 1]!.standingCls}`} style={{ height: 24, fontSize: "11.5px" }}>
+                Lagging: {scored[scored.length - 1]!.c.name} ({scored[scored.length - 1]!.score}/100)
               </span>
             ) : null}
           </div>
@@ -387,11 +388,13 @@ export function ExecutiveOverview() {
                       <div style={{ flex: 1, height: 8, borderRadius: 999, background: "var(--fill)", overflow: "hidden" }}>
                         <div style={{ height: "100%", width: `${p.score}%`, background: p.barColor, borderRadius: 999 }} />
                       </div>
-                      <span className="strong num">{p.score}/100</span>
+                      <span className="strong num">{p.noData ? "—" : `${p.score}/100`}</span>
                     </div>
                   </td>
                   <td>
-                    {p.gaps.length ? (
+                    {p.noData ? (
+                      <span className="sm muted">No data yet</span>
+                    ) : p.gaps.length ? (
                       <span style={{ color: "var(--red-tx)", fontSize: "12.5px" }}>Lacks: {p.gaps.join(" · ")}</span>
                     ) : (
                       <span style={{ color: "var(--green-tx)", fontSize: "12.5px" }}>Strong: {p.strengths.join(" · ") || "All metrics on target"}</span>

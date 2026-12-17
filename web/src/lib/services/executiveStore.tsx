@@ -71,6 +71,7 @@ export interface CampusFinanceSummary {
   testsCompleted: number;
   /** Supabase mode only. */
   attendanceMarked?: number;
+  classesCount?: number;
   todayMarked?: number;
   todayPresent?: number;
   weeks?: Array<{ w: string; pct: number | null }>;

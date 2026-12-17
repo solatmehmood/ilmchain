@@ -153,3 +153,11 @@ Account Settings > School Logo card has a School Name field with its own Save bu
 
 ## Accountant salary and payslips (2026-12-17, database mode only)
 Staff Directory shows a **Salary** button on accountant rows. It opens `AccountantPayDrawer`: set that accountant's salary, Approve a Draft payslip, Mark Paid an Approved one (confirmation first). API `/api/executive/accountant-pay`, database functions from migration `202612180003`. Not rendered in mock mode.
+
+## Principal is a monitoring role (user, 2026-12-17; Supabase mode, mock mode keeps the design)
+
+- View only: teachers and accountants, staff attendance registers, expenses. No Add Staff, Add Expense or attendance marking in the Principal portal.
+- Principal still: adds a campus (**Add Campus** on Campuses Directory, `executive/AddCampusDrawer.tsx`), edits campuses, adds / edits / replaces / deletes School Admins, handles the accountant's salary and payslip, replies to complaints, sends announcements, edits settings.
+- API: `executive/staff` POST/PATCH/DELETE limit role `group` to School Admins; `executive/expenses` POST and `admin/staff-attendance` POST refuse `group`.
+- Campus overview cards open the matching sidebar page with that campus preselected in its filter: staff, fees, expenses, attendance, issues (Students stays in the campus view).
+- Campus figures (Supabase mode): class count comes from `classes_sections` (`classesCount` in `/api/executive/overview`). `campusScore` scores only recorded components; a campus with no attendance, fees or results shows "No data yet" and ranks last.

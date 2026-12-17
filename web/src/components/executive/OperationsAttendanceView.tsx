@@ -290,6 +290,7 @@ export function OperationsAttendanceView() {
                       </td>
                       <td className="sm">{s.assignment || "—"}</td>
                       <td>
+                        {isSupabaseConfigured() ? (st ? <GpBadge t={STAFF_ATT_LABEL[st]} kind={STAFF_ATT_KIND[st]} /> : <span className="sm muted">Not marked</span>) : (
                         <div className="att-btns" role="radiogroup" aria-label={`Staff attendance for ${s.name}`}>
                           {(["P", "A", "L", "Lv"] as StaffAttStatus[]).map((mk) => (
                             <button
@@ -303,6 +304,7 @@ export function OperationsAttendanceView() {
                             </button>
                           ))}
                         </div>
+                        )}
                       </td>
                       <td className="sm muted">
                         {entry?.note ? (

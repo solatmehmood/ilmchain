@@ -62,7 +62,7 @@ export function FinanceSummaryView() {
         sub={`Fee revenue and expenses for ${monLbl} across campuses.`}
         actions={
           <>
-            {expensesOn ? (
+            {expensesOn && !isSupabaseConfigured() ? (
               <button type="button" className="btn btn-primary" onClick={() => setExpOpen(true)}>
                 <Icon name="plus" size={14} />
                 Add Expense

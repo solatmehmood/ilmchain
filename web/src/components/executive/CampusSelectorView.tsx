@@ -9,6 +9,7 @@
  */
 
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { AddCampusDrawer } from "@/components/executive/AddCampusDrawer";
 import { curMon, curMonth, curMonYear, thisMonth } from "@/lib/config/months";
 import React, { useEffect, useRef, useState } from "react";
 import { toDbId } from "@/lib/supabase/idMap";
@@ -52,6 +53,7 @@ export function CampusSelectorView() {
   const [editCampus, setEditCampus] = useState<GpCampus | null>(null);
   const [staffForm, setStaffForm] = useState<{ cid: string; id?: string } | null>(null);
   const [delId, setDelId] = useState<string | null>(null);
+  const [addCampus, setAddCampus] = useState(false);
 
   // Design countUpStats(): stat values count up only when the page view opens, not on level changes.
   const levelKey = `${ui.gpCampusOpen}|${ui.gpCampusSub}`;
@@ -79,6 +81,7 @@ export function CampusSelectorView() {
       <EditCampusModal open={editCampus !== null} onClose={() => setEditCampus(null)} campus={editCampus} />
       <StaffFormDrawer open={staffForm !== null} onClose={() => setStaffForm(null)} cid={staffForm?.cid ?? ""} id={staffForm?.id} />
       <StaffDeleteModal open={delId !== null} onClose={() => setDelId(null)} staffId={delId} />
+      {isSupabaseConfigured() ? <AddCampusDrawer open={addCampus} onClose={() => setAddCampus(false)} /> : null}
     </>
   );
 
@@ -99,6 +102,12 @@ export function CampusSelectorView() {
           actions={
             <>
               <ExportBtn onClick={() => setExportOpen(true)} />
+              {isSupabaseConfigured() ? (
+                <button type="button" className="btn btn-primary" data-write="" onClick={() => guard() && setAddCampus(true)}>
+                  <Icon name="plus" size={15} />
+                  Add Campus
+                </button>
+              ) : null}
             </>
           }
         />
@@ -173,7 +182,7 @@ export function CampusSelectorView() {
                         <div className="strong" style={{ color: "var(--green-tx)" }}>
                           {usd(it.v.fees.collected)}
                         </div>
-                        <div className="sm muted">{it.fee}% collected</div>
+                        <div className="sm muted">{it.hasFee ? `${it.fee}% collected` : "No fees billed"}</div>
                       </td>
                       <td style={{ minWidth: 130 }}>
                         <div
@@ -183,7 +192,7 @@ export function CampusSelectorView() {
                           <div style={{ flex: 1, height: 7, borderRadius: 999, background: "var(--fill)", overflow: "hidden" }}>
                             <div style={{ height: "100%", width: `${it.score}%`, background: it.barColor, borderRadius: 999 }} />
                           </div>
-                          <span className="strong num sm">{it.score}%</span>
+                          <span className="strong num sm">{it.noData ? "—" : `${it.score}%`}</span>
                         </div>
                       </td>
                       <td>
@@ -232,6 +241,21 @@ export function CampusSelectorView() {
   const decExp = decOp + decCap;
   const acadAvg = v.results.length ? Math.round(avgOf(v.results.map((r) => r.avg))) : null;
   const addStaff = () => guard() && setStaffForm({ cid: c.id });
+  // Database mode: a campus card opens its sidebar page with this campus already selected in the filter.
+  const openCard = (k: Sub) => {
+    if (!isSupabaseConfigured() || k === "students") return openSub(k);
+    const fin = { gpFinMon: thisMonth(), gpFinCamp: c.id, gpFinType: "all" };
+    const ops = { gpOpsCamp: c.id, gpOpsStat: "all", gpOpsTab: "all", gpOpsQ: "" };
+    const to = {
+      staff: ["/executive/staff", { gsCampus: c.id, gsQ: "", gsRole: "all" }],
+      fees: ["/executive/finance", { ...fin, gpFinView: "fees" }],
+      expenses: ["/executive/finance", { ...fin, gpFinView: "expenses" }],
+      attendance: ["/executive/ops", { ...ops, gpOpsView: "students" }],
+      results: ["/executive/ops", { ...ops, gpOpsView: "issues" }],
+    } as const;
+    setUi(to[k][1]);
+    router.push(to[k][0]);
+  };
 
   /* ---------------- LEVEL 3 ---------------- */
   if (sub) {
@@ -261,7 +285,7 @@ export function CampusSelectorView() {
                 </span>
                 {c.name} Staff ({rows.length} of {list.length})
               </h3>
-              <p>Strictly scoped to {c.code} — add, edit, or remove any staff member</p>
+              <p>{isSupabaseConfigured() ? `Staff of ${c.code}. Teachers and accountants are managed by the School Admin.` : `Strictly scoped to ${c.code} — add, edit, or remove any staff member`}</p>
             </div>
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
               <input type="search" className="input" style={{ width: 170, height: 32 }} placeholder="Search staff" value={ui.gpStQ} onChange={(e) => setUi({ gpStQ: e.target.value })} aria-label="Search campus staff" />
@@ -271,10 +295,12 @@ export function CampusSelectorView() {
                 <option value="Accountant">Accountant</option>
                 <option value="Teacher">Teacher</option>
               </select>
-              <button type="button" className="btn btn-sm btn-primary" data-write="" onClick={addStaff}>
-                <Icon name="plus" size={14} />
-                Add Staff
-              </button>
+              {isSupabaseConfigured() ? null : (
+                <button type="button" className="btn btn-sm btn-primary" data-write="" onClick={addStaff}>
+                  <Icon name="plus" size={14} />
+                  Add Staff
+                </button>
+              )}
             </div>
           </div>
           <div className="table-wrap">
@@ -297,7 +323,7 @@ export function CampusSelectorView() {
                           <Person name={s.name} sub={s.email} />
                         </td>
                         <td>
-                          <select
+                          {isSupabaseConfigured() ? <GpBadge t={s.role} kind="gray" /> : <select
                             className="input"
                             style={{ width: "auto", height: 30, fontSize: 12, padding: "0 8px", fontWeight: 600 }}
                             value={s.role}
@@ -307,7 +333,7 @@ export function CampusSelectorView() {
                             <option value="School Admin">School Admin</option>
                             <option value="Accountant">Accountant</option>
                             <option value="Teacher">Teacher</option>
-                          </select>
+                          </select>}
                         </td>
                         <td>{s.assignment || "—"}</td>
                         <td className="sm muted">{s.phone || s.email || "—"}</td>
@@ -315,6 +341,7 @@ export function CampusSelectorView() {
                           <GpBadge t={s.status} kind={s.status === "Active" ? "green" : "amber"} />
                         </td>
                         <td className="r nw">
+                          {isSupabaseConfigured() && s.role !== "School Admin" ? <span className="sm muted">View only</span> : <>
                           <button type="button" className="btn btn-sm" data-write="" onClick={() => guard() && setStaffForm({ cid: c.id, id: s.id })}>
                             <Icon name="edit" size={13} />
                             Edit
@@ -329,6 +356,7 @@ export function CampusSelectorView() {
                             <Icon name="trash" size={13} />
                             Delete
                           </button>
+                          </>}
                         </td>
                       </tr>
                     ))
@@ -378,10 +406,12 @@ export function CampusSelectorView() {
               <div className="strong sm" style={{ color: "var(--navy)" }}>
                 {c.name} Expenses
               </div>
-              <button type="button" className="btn btn-sm btn-primary" onClick={() => setExpenseFor(c.id)}>
-                <Icon name="plus" size={14} />
-                Add Expense
-              </button>
+              {isSupabaseConfigured() ? null : (
+                <button type="button" className="btn btn-sm btn-primary" onClick={() => setExpenseFor(c.id)}>
+                  <Icon name="plus" size={14} />
+                  Add Expense
+                </button>
+              )}
             </div>
           </div>
           <ExpensesBody v={v} cur={ui.gpExp} onPick={(x) => setUi({ gpExp: x })} noCount={noCount} />
@@ -494,7 +524,7 @@ export function CampusSelectorView() {
             data-tip={campusScoreTip(c.name, item)}
             style={{ height: 24, fontSize: "11.5px", cursor: "help" }}
           >
-            {item.standingLbl} · {item.score}/100
+            {item.noData ? item.standingLbl : `${item.standingLbl} · ${item.score}/100`}
           </span>
         </div>
       </div>
@@ -539,10 +569,12 @@ export function CampusSelectorView() {
             <Icon name="edit" size={14} />
             Edit Campus Info
           </button>
-          <button type="button" className="btn btn-sm" onClick={addStaff}>
-            <Icon name="plus" size={14} />
-            Add Staff
-          </button>
+          {isSupabaseConfigured() ? null : (
+            <button type="button" className="btn btn-sm" onClick={addStaff}>
+              <Icon name="plus" size={14} />
+              Add Staff
+            </button>
+          )}
           <button type="button" className="btn btn-sm btn-primary" onClick={() => { setUi({ gsCampus: c.id, gsQ: "", gsRole: "all" }); router.push("/executive/staff"); }}>
             <Icon name="users" size={14} />
             Manage Staff
@@ -550,22 +582,22 @@ export function CampusSelectorView() {
         </div>
       </div>
       <div className="sg-grid-3 mb">
-        <button type="button" className="sg-stat-click" onClick={() => openSub("students")} title="Open Students & Classes page">
+        <button type="button" className="sg-stat-click" onClick={() => openCard("students")} title="Open Students & Classes page">
           <GpStat noCount={noCount} label="Students & classes" value={v.students} sub={pf(`${v.sections} active classes · click to view progress`)} />
         </button>
-        <button type="button" className="sg-stat-click" onClick={() => openSub("staff")} title={`Open Campus Staff CRUD page for ${c.name}`}>
+        <button type="button" className="sg-stat-click" onClick={() => openCard("staff")} title={`Open Campus Staff CRUD page for ${c.name}`}>
           <GpStat noCount={noCount} label="Campus staff" value={cStaff} sub="School Admin, Accountants & Teachers · CRUD" />
         </button>
-        <button type="button" className="sg-stat-click" onClick={() => openSub("fees")} title="Open Campus Fee Revenue page">
+        <button type="button" className="sg-stat-click" onClick={() => openCard("fees")} title="Open Campus Fee Revenue page">
           <GpStat noCount={noCount} label={`${curMonYear()} fee revenue`} value={usd(v.fees.collected)} sub={`${cvRate(v)}% of ${usd(v.fees.billed)} billed · open fees`} />
         </button>
-        <button type="button" className="sg-stat-click" onClick={() => openSub("expenses")} title="Open Campus Expenses page">
+        <button type="button" className="sg-stat-click" onClick={() => openCard("expenses")} title="Open Campus Expenses page">
           <GpStat noCount={noCount} label={`${curMonYear()} expenses`} value={usd(decExp)} sub={`Running ${usd(decOp)} · One-time ${usd(decCap)}`} />
         </button>
-        <button type="button" className="sg-stat-click" onClick={() => openSub("attendance")} title="Open Attendance, Diary & Online Classes">
+        <button type="button" className="sg-stat-click" onClick={() => openCard("attendance")} title="Open Attendance, Diary & Online Classes">
           <GpStat noCount={noCount} label="Attendance & online" value={v.att.term != null ? v.att.term + "%" : "—"} sub="Term avg · daily diary & Zoom/Meet logs" />
         </button>
-        <button type="button" className="sg-stat-click" onClick={() => openSub("results")} title="Open Results, PTMs & Complaints">
+        <button type="button" className="sg-stat-click" onClick={() => openCard("results")} title="Open Results, PTMs & Complaints">
           <GpStat noCount={noCount} label="Results & open issues" value={acadAvg === null ? "—" : acadAvg + "%"} sub={`${cvOpen(v)} open issue${cvOpen(v) === 1 ? "" : "s"} · test reports & PTMs`} />
         </button>
       </div>
@@ -618,7 +650,7 @@ export function CampusSelectorView() {
                 </span>
                 {c.name} — Attendance And Performance
               </h3>
-              <p>Weekly attendance trend vs. 90% target · Score: {item.score}/100</p>
+              <p>Weekly attendance trend vs. 90% target · {item.noData ? "No data yet" : `Score: ${item.score}/100`}</p>
             </div>
           </div>
           <div className="card-body">
@@ -1374,6 +1406,7 @@ function AttendanceBody({ c, v, noCount }: { c: GpCampus; v: CampusView; noCount
                         </td>
                         <td className="sm">{s.assignment || "—"}</td>
                         <td>
+                          {isSupabaseConfigured() ? (st ? <GpBadge t={STAFF_ATT_LABEL[st]} kind={STAFF_ATT_KIND[st]} /> : <span className="sm muted">Not marked</span>) : (
                           <div className="att-btns" role="radiogroup" aria-label={`Attendance for ${s.name}`}>
                             {(["P", "A", "L", "Lv"] as StaffAttStatus[]).map((mk) => (
                               <button
@@ -1392,6 +1425,7 @@ function AttendanceBody({ c, v, noCount }: { c: GpCampus; v: CampusView; noCount
                               </button>
                             ))}
                           </div>
+                          )}
                         </td>
                         <td className="sm muted">
                           {entry?.note ? entry.note : st ? <GpBadge t={STAFF_ATT_LABEL[st]} kind={STAFF_ATT_KIND[st]} /> : "Unmarked"}

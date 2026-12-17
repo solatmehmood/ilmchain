@@ -21,6 +21,7 @@ import type { ShellBellItem, ShellFrameProps } from "@/components/design/ShellFr
 import { schoolLogoHTML, initials } from "@/lib/design/markup";
 import { fdate } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { StaffCredentialsDrawer, StaffFormDrawer, useGuard } from "@/components/executive/ExecutiveOverlays";
 
 /**
@@ -96,7 +97,7 @@ export function useExecutiveShell(): Omit<ShellFrameProps, "children"> {
     pages.forEach((p) => it.push({ g: "Pages", ic: p.icon, tone: "t-blue", t: p.label, d: "Go to page", run: () => router.push(p.href) }));
     (
       [
-        ["Add a staff member", "user-plus", () => guard() && setStaffForm(true)],
+        ...(isSupabaseConfigured() ? [] : ([["Add a staff member", "user-plus", () => guard() && setStaffForm(true)]] as const)),
         ["Open staff directory", "users", () => router.push("/executive/staff")],
         ["Inspect a campus", "building", () => router.push("/executive/campuses")],
         ["Compare all campuses", "layers", () => router.push("/executive")],

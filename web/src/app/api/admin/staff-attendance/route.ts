@@ -83,7 +83,7 @@ interface SaveStaffAttPayload {
 
 export async function POST(request: Request) {
   const guard = await requireApiAuth({
-    allowedRoles: ["admin", "group"],
+    allowedRoles: ["admin"],
     allowMockRead: false,
     requireWritable: true,
   });

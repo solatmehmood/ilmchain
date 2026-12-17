@@ -147,7 +147,8 @@ export async function GET() {
     (campusesRes.data ?? []).map(async (campus) => {
       const rows = (money ?? []).filter((c) => c.campus_id === campus.id);
       const month = rows.filter((c) => c.billing_month === today.slice(0, 7));
-      const [marked, attended, onlineClasses, tests, markedToday, presentToday, weeks] = await Promise.all([
+      const [classesCount, marked, attended, onlineClasses, tests, markedToday, presentToday, weeks] = await Promise.all([
+        count("classes_sections", campus.id),
         count("attendance", campus.id),
         count("attendance", campus.id, ATTENDED),
         count("online_classes", campus.id),
@@ -173,6 +174,7 @@ export async function GET() {
         collectedPKR: month.reduce((a, c) => a + Number(c.paid_pkr ?? 0), 0),
         overduePKR: rows.filter((c) => c.due_date < today).reduce((a, c) => a + Math.max(0, due(c) - Number(c.paid_pkr ?? 0)), 0),
         attendancePct: marked ? Math.round((attended / marked) * 1000) / 10 : 0,
+        classesCount,
         onlineClassesCount: onlineClasses,
         testsCompleted: tests,
         attendanceMarked: marked,

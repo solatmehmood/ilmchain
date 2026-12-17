@@ -459,7 +459,7 @@ export function StaffFormDrawer({
     setV(
       s
         ? { name: s.name, campus: s.campus_id, role: s.role, assign: s.assignment, email: s.email, phone: s.phone, status: s.status }
-        : { name: "", campus: c.id, role: presetRole || (hasAdmin ? "Teacher" : "School Admin"), assign: "", email: "", phone: "", status: "Active" }
+        : { name: "", campus: c.id, role: presetRole || (hasAdmin && !isSupabaseConfigured() ? "Teacher" : "School Admin"), assign: "", email: "", phone: "", status: "Active" }
     );
     setErr("");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -507,7 +507,7 @@ export function StaffFormDrawer({
       open={open}
       onClose={onClose}
       title={s ? "Edit Staff Member" : "Add Staff Member"}
-      sub={s ? `${s.name} · ${c.name}` : "Add a School Admin, Accountant, or Teacher to any campus"}
+      sub={s ? `${s.name} · ${c.name}` : isSupabaseConfigured() ? "Add the School Admin who will run this campus" : "Add a School Admin, Accountant, or Teacher to any campus"}
       foot={
         <>
           <button className="btn" onClick={onClose}>
@@ -538,7 +538,7 @@ export function StaffFormDrawer({
             </select>
           </Field>
           <Field label="Role" req hint="Select staff role from dropdown.">
-            <select name="role" value={v.role} onChange={set("role")}>
+            <select name="role" value={v.role} disabled={isSupabaseConfigured()} onChange={set("role")}>
               {ROLE_OPTS.map(([val, l]) => (
                 <option key={val} value={val}>
                   {l}
