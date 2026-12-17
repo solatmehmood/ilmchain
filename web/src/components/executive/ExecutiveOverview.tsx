@@ -56,7 +56,9 @@ export function ExecutiveOverview() {
     };
   }, [sessOpen]);
 
-  const curSession = SESSIONS.find((x) => x.id === sessionName) ?? SESSIONS[0]!;
+  // With a database the running session may not be one of the design's three: list it as the active one.
+  const sessions = SESSIONS.some((x) => x.id === sessionName) ? SESSIONS : [{ id: sessionName, tag: "Active", tone: "b-green", desc: "Current academic year" }];
+  const curSession = sessions.find((x) => x.id === sessionName) ?? sessions[0]!;
 
   const sum = (f: (v: (typeof V)[number]) => number) => V.reduce((a, v) => a + f(v), 0);
   const stu = sum((v) => v.students), secs = sum((v) => v.sections), staffTotal = sum((v) => v.staff);
@@ -133,7 +135,7 @@ export function ExecutiveOverview() {
             </button>
             <div className={`menu${sessOpen ? " open" : ""}`} role="menu" style={{ minWidth: 240 }}>
               <div className="menu-label">Academic Session</div>
-              {SESSIONS.map((item) => {
+              {sessions.map((item) => {
                 const on = item.id === curSession.id;
                 return (
                   <button

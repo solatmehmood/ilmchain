@@ -1,3 +1,4 @@
+import { currentSessionId } from "@/lib/supabase/currentSession";
 import { UUID_RE } from "@/lib/supabase/schoolExtras";
 import {
   apiError,
@@ -68,6 +69,9 @@ export async function GET(request: Request) {
     clsQuery = clsQuery.eq("campus_id", guard.profile.campus_id);
     feeQuery = feeQuery.eq("campus_id", guard.profile.campus_id);
   }
+
+  const sessionId = await currentSessionId(guard.supabase, schoolId);
+  if (sessionId) clsQuery = clsQuery.eq("session_id", sessionId);
 
   const [clsRes, feeRes] = await Promise.all([clsQuery, feeQuery]);
   if (clsRes.error) return apiError(clsRes.error.message, 500);

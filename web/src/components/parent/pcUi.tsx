@@ -8,6 +8,7 @@
  * docs/progress/parent.md ("Derivations"); PTMs do not exist in the app (empty state).
  */
 
+import { useLiveSessionName } from "@/lib/supabase/useLiveSessionName";
 import { useSharedPtms } from "@/lib/services/useSharedPtms";
 import type { AdPtm } from "@/components/admin/adminUi";
 import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
@@ -145,6 +146,7 @@ const platformOf = (url: string) => (/zoom/i.test(url) ? "Zoom" : "Google Meet")
 /** Parent view model: the design getters (child, attSummary, challans, diary, online, tests, report, complaints) over the app store. */
 export function usePcView() {
   const { session, activeSchool } = useAuth();
+  const liveSession = useLiveSessionName();
   const [sharedPtms] = useSharedPtms<AdPtm>(session?.user.id);
   const st = useParent();
   return useMemo(() => {
@@ -250,7 +252,7 @@ export function usePcView() {
       school: activeSchool?.name ?? "",
       campusName: campus?.name ?? "",
       slug: activeSchool?.slug ?? "",
-      sess: DEFAULT_SESSION,
+      sess: liveSession ? { ...DEFAULT_SESSION, name: liveSession } : DEFAULT_SESSION,
       today,
       feat,
       kids,
@@ -285,6 +287,6 @@ export function usePcView() {
       ptmForKid,
       remarkOf: () => "Keep up the consistent effort.",
     };
-  }, [session, activeSchool, st, sharedPtms]);
+  }, [session, activeSchool, st, sharedPtms, liveSession]);
 }
 export type PcView = ReturnType<typeof usePcView>;

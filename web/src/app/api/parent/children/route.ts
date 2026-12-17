@@ -91,11 +91,12 @@ export async function GET(request: Request) {
   const { data: children, error: stuErr } = await guard.supabase
     .from("students")
     .select(
-      "id, admission_no, school_id, campus_id, class_name, roll_no, full_name, photo_url, family_id, guardian_name, guardian_phone, concession_type, concession_value, concession_unit"
+      "id, admission_no, school_id, campus_id, session_id, status, class_name, roll_no, full_name, photo_url, family_id, guardian_name, guardian_phone, concession_type, concession_value, concession_unit"
     )
     .eq("school_id", schoolId)
     .in("id", linkedIds)
-    .eq("is_active", true);
+    // Parents keep access after their child passes out.
+    .or("is_active.eq.true,status.eq.passed_out");
 
   if (stuErr) return apiError(stuErr.message, 500);
 
@@ -122,6 +123,7 @@ export async function GET(request: Request) {
       .select("id, att_date, status, note")
       .eq("school_id", schoolId)
       .eq("student_id", activeChild.id)
+      .eq("session_id", activeChild.session_id)
       .order("att_date", { ascending: false })
       .limit(90),
     guard.supabase
@@ -130,6 +132,7 @@ export async function GET(request: Request) {
       .eq("school_id", schoolId)
       .eq("campus_id", activeChild.campus_id)
       .eq("class_name", activeChild.class_name)
+      .eq("session_id", activeChild.session_id)
       .order("entry_date", { ascending: false })
       .limit(30),
     guard.supabase
@@ -138,6 +141,7 @@ export async function GET(request: Request) {
       .eq("school_id", schoolId)
       .eq("campus_id", activeChild.campus_id)
       .eq("class_name", activeChild.class_name)
+      .eq("session_id", activeChild.session_id)
       .order("class_date", { ascending: false })
       .limit(20),
     guard.supabase
@@ -145,6 +149,7 @@ export async function GET(request: Request) {
       .select("id, term, subject, obtained_marks, total_marks, grade, remark")
       .eq("school_id", schoolId)
       .eq("student_id", activeChild.id)
+      .eq("session_id", activeChild.session_id)
       .order("term", { ascending: true }),
     guard.supabase
       .from("fee_challans")
@@ -161,6 +166,7 @@ export async function GET(request: Request) {
       .eq("school_id", schoolId)
       .eq("campus_id", activeChild.campus_id)
       .eq("class_name", activeChild.class_name)
+      .eq("session_id", activeChild.session_id)
       .order("test_date", { ascending: false })
       .limit(30),
     guard.supabase

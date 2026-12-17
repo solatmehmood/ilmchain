@@ -1,3 +1,4 @@
+import { currentSessionId } from "@/lib/supabase/currentSession";
 import { UUID_RE } from "@/lib/supabase/schoolExtras";
 import { schoolModuleOn } from "@/lib/supabase/schoolFeatures";
 import {
@@ -60,6 +61,8 @@ export async function GET(request: Request) {
     if (!guard.profile.campus_id) return apiError("Campus scope missing.", 403);
     query = query.eq("campus_id", guard.profile.campus_id);
   }
+  const sessionId = await currentSessionId(guard.supabase, schoolId);
+  if (sessionId) query = query.eq("session_id", sessionId);
 
   const { data, error } = await query;
   if (error) return apiError(error.message, 500);

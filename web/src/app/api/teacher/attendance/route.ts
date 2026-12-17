@@ -1,3 +1,4 @@
+import { currentSessionId } from "@/lib/supabase/currentSession";
 import {
   apiError,
   apiOk,
@@ -70,6 +71,9 @@ export async function GET(request: Request) {
     query = query.eq("att_date", attDate);
   }
   if (studentId) query = query.eq("student_id", studentId);
+
+  const sessionId = await currentSessionId(guard.supabase, schoolId);
+  if (sessionId) query = query.eq("session_id", sessionId);
 
   const { data, error } = await query.limit(month ? 5000 : 500);
   if (error) return apiError(error.message, 500);

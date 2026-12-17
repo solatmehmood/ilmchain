@@ -98,3 +98,8 @@ In Supabase mode the bell lists Executive announcements for this role first (`GE
 - Page and nav label "Tests And Exams" (route, ids and feature key `testsched` unchanged). Type options: `TEST_KINDS` + `Other` (free text, max 40). Type, start time, duration and topics persist through `/api/teacher/tests` (columns from migration `202612170001`).
 - Exam Marks terms: First Term, Mid-Term, Final Term.
 - Class teacher in Supabase mode = `classes_sections.teacher_id` (`classTeacherOf` in `teacherApi.ts`); the profile-title match is the mock fallback. Today's Attendance card shows "No classes assigned yet" without classes.
+
+## Promotion (app-only, Supabase mode, 2026-12-17)
+
+- `/teacher/promotion`: students of the classes where this teacher is the class teacher, with Promote / Repeat. It is a recommendation only (`sg_promotion_recommend`); the School Admin decides.
+- After a new year is started, tests, diary, online classes, attendance and marks show the new session only.

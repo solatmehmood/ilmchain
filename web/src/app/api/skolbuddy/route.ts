@@ -1,3 +1,4 @@
+import { currentSessionId } from "@/lib/supabase/currentSession";
 import {
   apiError,
   apiOk,
@@ -211,7 +212,8 @@ export async function POST(request: Request) {
         .from("classes_sections")
         .select("id")
         .eq("school_id", schoolId)
-        .eq("campus_id", campusId),
+        .eq("campus_id", campusId)
+        .eq("session_id", (await currentSessionId(guard.supabase, schoolId)) ?? "00000000-0000-0000-0000-000000000000"),
       guard.supabase
         .from("issues")
         .select("id, status")
@@ -241,12 +243,14 @@ export async function POST(request: Request) {
     ).length;
   } else if (role === "teacher") {
     if (!schoolId || !campusId) return apiError("Campus scope missing.", 403);
+    const sessionId = (await currentSessionId(guard.supabase, schoolId)) ?? "00000000-0000-0000-0000-000000000000";
     const [testsRes, diaryRes] = await Promise.all([
       guard.supabase
         .from("tests")
         .select("id, title, subject, test_date, status")
         .eq("school_id", schoolId)
         .eq("campus_id", campusId)
+        .eq("session_id", sessionId)
         .eq("status", "Scheduled")
         .limit(10),
       guard.supabase
@@ -254,6 +258,7 @@ export async function POST(request: Request) {
         .select("id, class_name, subject, title, entry_date")
         .eq("school_id", schoolId)
         .eq("campus_id", campusId)
+        .eq("session_id", sessionId)
         .order("entry_date", { ascending: false })
         .limit(10),
     ]);

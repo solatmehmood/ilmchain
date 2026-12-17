@@ -601,3 +601,15 @@ body:has(a.nav-item[href="/executive"]) #content table[data-campus-dir] td:first
 /* Exam types in the tests schedule (owner, 2026-12-17). */
 .kind.k-exam,.ts-legend i.k-exam{background:#FBE9E7;color:#8C2F24}
 .ts-chip.k-exam{background:#FDF1EF;border-color:#B4483A}
+
+/* Promotion and Alumni pages (app-only, owner 2026-12-17). */
+.promo-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.promo-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px}
+.promo-acts{display:flex;gap:6px;justify-content:center}
+.promo-sel{min-width:170px}
+.promo-check{display:flex;gap:10px;align-items:flex-start;font-size:13px;cursor:pointer}
+.promo-check input{width:16px;height:16px;margin-top:1px;flex:none}
+.promo-cb{width:16px;height:16px;cursor:pointer}
+.promo-bulk{background:var(--surface-2,transparent);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.promo-note{min-width:150px;max-width:240px}
+.promo-in{width:100%;min-width:200px;height:34px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:transparent;font:inherit;font-size:13px}

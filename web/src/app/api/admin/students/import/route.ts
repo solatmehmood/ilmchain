@@ -72,7 +72,7 @@ export async function POST(request: Request) {
         .single(),
       guard.supabase
         .from("classes_sections")
-        .select("id, grade, section")
+        .select("id, grade, section, session_id")
         .eq("school_id", schoolId)
         .eq("campus_id", campusId),
       guard.supabase
@@ -93,7 +93,7 @@ export async function POST(request: Request) {
   }
 
   const classMap = new Map<string, { id: string; grade: string; label: string }>();
-  for (const c of classRows ?? []) {
+  for (const c of (classRows ?? []).filter((r) => r.session_id === session.id)) {
     const label = `${c.grade}-${c.section}`;
     classMap.set(label.toLowerCase(), { id: c.id, grade: c.grade, label });
   }

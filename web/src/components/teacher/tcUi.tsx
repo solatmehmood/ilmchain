@@ -7,6 +7,7 @@
  * Design writes without an app store action live in session-only `ext` (never persisted).
  */
 
+import { useLiveSessionName } from "@/lib/supabase/useLiveSessionName";
 import { useSharedPtms } from "@/lib/services/useSharedPtms";
 import { usePersistedState } from "@/lib/services/usePersistedState";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
@@ -234,6 +235,7 @@ const kindOf = (title: string) => (/quiz/i.test(title) ? "Quiz" : /practical/i.t
 /** Teacher view model: the design getters (myTeach, studentsIn, attSummary, …) over the app store + session ext. */
 export function useTcView() {
   const { session, activeSchool } = useAuth();
+  const liveSession = useLiveSessionName();
   const st = useTeacher();
   const { ext, subjects } = useTcUi();
   return useMemo(() => {
@@ -379,7 +381,7 @@ export function useTcView() {
       school: activeSchool?.name ?? "",
       campusName: campus?.name ?? "",
       slug: activeSchool?.slug ?? "",
-      sess: DEFAULT_SESSION,
+      sess: liveSession ? { ...DEFAULT_SESSION, name: liveSession } : DEFAULT_SESSION,
       feat,
       today,
       students,
@@ -404,7 +406,7 @@ export function useTcView() {
       store: st,
       toStoreAtt: TO_STORE,
     };
-  }, [session, activeSchool, st, ext, subjects]);
+  }, [session, activeSchool, st, ext, subjects, liveSession]);
 }
 export type TcView = ReturnType<typeof useTcView>;
 export type TcStudent = TcView["students"][number];

@@ -1,0 +1,589 @@
+"use client";
+
+/**
+ * App-only page (owner, 2026-12-17): year-end promotion. The class teacher recommends; the School Admin
+ * confirms the campus plan and starts the new year. The Principal has no part in it.
+ */
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Icon } from "@/components/design/Icon";
+import { SearchSelect } from "@/components/design/SearchSelect";
+import { ConfirmPopup } from "@/components/design/ConfirmPopup";
+import { Badge, DesignDrawer, Field, FormError, PageHead, Stat } from "@/components/design/kit";
+import { designToast } from "@/lib/design/toasts";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { useAuth } from "@/components/auth/AuthProvider";
+
+type Action = "promote" | "repeat" | "pass_out" | "left";
+type Decision = { action: Action; to_class?: string | null };
+type Student = { id: string; admission_no: string; full_name: string; class_name: string; roll_no: number; campus_id: string };
+type Batch = { id: string; campus_id: string; status: "draft" | "submitted" | "approved" | "rejected" | "applied"; reject_reason: string | null };
+type Data = {
+  session: { id: string; name: string; start_date: string; end_date: string };
+  pendingCampuses: string[];
+  classes: Array<{ name: string; campus_id: string }>;
+  students: Student[];
+  recommendations: Array<{ student_id: string; action: "promote" | "repeat"; note: string | null }>;
+  batches: Batch[];
+  items: Array<{ batch_id: string; student_id: string; from_class: string; action: Action; to_class: string | null }>;
+  unpaid: Record<string, number>;
+  /** Final Term marks of the running session, summed over the subjects entered so far. */
+  results: Record<string, { obtained: number; total: number; subjects: number }>;
+};
+
+/** Owner, 2026-12-17: 40% and above is promoted, below 40% repeats. */
+const PASS_PERCENT = 40;
+type Result = "pass" | "fail" | "none";
+const resultOf = (r: Data["results"][string] | undefined): Result => (!r || !r.total ? "none" : (r.obtained * 100) / r.total >= PASS_PERCENT ? "pass" : "fail");
+/** Null means there are no marks, so the School Admin has to choose. */
+function autoDecision(data: Data, s: Student, map: Record<string, string>): Decision | null {
+  const res = resultOf(data.results[s.id]);
+  if (res === "none") return null;
+  if (res === "fail") return { action: "repeat" };
+  return map[s.class_name] === PASS_OUT ? { action: "pass_out" } : { action: "promote", to_class: map[s.class_name] || null };
+}
+
+const ROLE_LABEL = { admin: "School Admin", teacher: "Teacher" };
+const ACTION_LABEL: Record<Action, string> = { promote: "Promote", repeat: "Repeat", pass_out: "Pass Out", left: "Left School" };
+const ACTION_KIND: Record<Action, string> = { promote: "green", repeat: "amber", pass_out: "blue", left: "gray" };
+const STATUS: Record<Batch["status"], [string, string]> = {
+  draft: ["Draft", "gray"],
+  submitted: ["Waiting For Approval", "amber"],
+  approved: ["Confirmed", "green"],
+  rejected: ["Sent Back", "red"],
+  applied: ["Applied", "green"],
+};
+const PASS_OUT = "__pass_out";
+const GRADES = ["playgroup", "nursery", "prep", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const gradeIndex = (cls: string) => {
+  const g = cls.replace(/-[^-]*$/, "").toLowerCase();
+  const n = g.match(/\d+/);
+  if (n) return GRADES.indexOf("one") + Number(n[0]) - 1;
+  return GRADES.findIndex((w) => new RegExp(`\\b${w}\\b`).test(g));
+};
+/** Suggested "goes to" for a class: the same section one grade up when it exists. Blank means the admin has to choose. */
+function suggestNext(cls: string, all: string[]) {
+  const i = gradeIndex(cls);
+  if (i < 0) return "";
+  const up = all.filter((c) => gradeIndex(c) === i + 1);
+  const sec = cls.match(/-([^-]*)$/)?.[1];
+  return up.find((c) => c.endsWith(`-${sec}`)) ?? up[0] ?? "";
+}
+
+async function post(body: Record<string, unknown>) {
+  const res = await fetch("/api/promotion", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const json = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(json?.error || "Could not save. Try again.");
+  return json;
+}
+
+export function PromotionView({ role }: { role: "admin" | "teacher" }) {
+  const { activeSchool } = useAuth();
+  const live = isSupabaseConfigured();
+  const [data, setData] = useState<Data | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const lock = useRef(false);
+
+  const load = useCallback(async () => {
+    const res = await fetch("/api/promotion", { cache: "no-store" });
+    const json = await res.json().catch(() => null);
+    if (!res.ok) return setError(json?.error || "Could not load the promotion data.");
+    setError("");
+    setData(json as Data);
+  }, []);
+  useEffect(() => {
+    if (live) void load();
+  }, [live, load]);
+
+  const run = useCallback(
+    async (body: Record<string, unknown>, done: string) => {
+      if (lock.current) return false;
+      lock.current = true;
+      setBusy(true);
+      try {
+        await post(body);
+        await load();
+        designToast(done, "ok");
+        return true;
+      } catch (e) {
+        designToast((e as Error).message, "err");
+        return false;
+      } finally {
+        lock.current = false;
+        setBusy(false);
+      }
+    },
+    [load]
+  );
+
+  const head = (sub: string, actions?: React.ReactNode) => (
+    <PageHead crumb={activeSchool?.name ?? "School"} role={ROLE_LABEL[role]} title="Promotion" sub={sub} actions={actions} />
+  );
+  if (!live) return <>{head("Move students to their next class at the end of the year.")}<div className="card"><div className="empty-row">Promotion works with the live database.</div></div></>;
+  if (error) return <>{head("Move students to their next class at the end of the year.")}<div className="card"><div className="empty-row">{error}</div></div></>;
+  if (!data) return <>{head("Move students to their next class at the end of the year.")}<div className="card"><div className="empty-row">Loading…</div></div></>;
+
+  if (role === "teacher") return <TeacherPanel data={data} head={head} run={run} busy={busy} />;
+  return <AdminPanel data={data} head={head} run={run} busy={busy} />;
+}
+
+type PanelProps = {
+  data: Data;
+  head: (sub: string, actions?: React.ReactNode) => React.ReactNode;
+  run: (body: Record<string, unknown>, done: string) => Promise<boolean>;
+  busy: boolean;
+};
+
+function TeacherPanel({ data, head, run, busy }: PanelProps) {
+  const rec = new Map(data.recommendations.map((r) => [r.student_id, r.action]));
+  const [notes, setNotes] = useState<Record<string, string>>(() => Object.fromEntries(data.recommendations.map((r) => [r.student_id, r.note ?? ""])));
+  const students = data.students.slice().sort((a, b) => a.class_name.localeCompare(b.class_name) || a.roll_no - b.roll_no);
+  return (
+    <>
+      {head(`Recommend who should move up after session ${data.session.name}. The School Admin makes the final plan.`)}
+      <div className="card">
+        {students.length ? (
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Class</th>
+                  <th>Your recommendation</th>
+                  <th>Remark</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {students.map((s) => {
+                  const cur = rec.get(s.id);
+                  return (
+                    <tr key={s.id}>
+                      <td>
+                        <div className="cell-title">{s.full_name}</div>
+                        <div className="cell-sub">{s.admission_no}</div>
+                      </td>
+                      <td className="nw">{s.class_name}</td>
+                      <td className="nw">{cur ? <Badge kind={ACTION_KIND[cur]}>{ACTION_LABEL[cur]}</Badge> : <span className="muted">Not given yet</span>}</td>
+                      <td>
+                        <input className="promo-in" type="text" maxLength={300} placeholder="Remark for the School Admin" aria-label={`Remark for ${s.full_name}`} value={notes[s.id] ?? ""} onChange={(e) => setNotes((n) => ({ ...n, [s.id]: e.target.value }))} />
+                      </td>
+                      <td className="nw">
+                        <div className="promo-acts">
+                          {(["promote", "repeat"] as const).map((a) => (
+                            <button key={a} type="button" className={`btn btn-sm ${cur === a ? "btn-primary" : ""}`} disabled={busy} aria-pressed={cur === a} onClick={() => run({ action: "recommend", student_id: s.id, recommendation: a, note: notes[s.id] ?? "" }, `${ACTION_LABEL[a]} recommended for ${s.full_name}.`)}>
+                              {ACTION_LABEL[a]}
+                            </button>
+                          ))}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="empty-row">You are not the class teacher of any class with students.</div>
+        )}
+      </div>
+    </>
+  );
+}
+
+function AdminPanel({ data, head, run, busy }: PanelProps) {
+  const batch = data.batches[0];
+  const editable = !batch || batch.status === "draft" || batch.status === "rejected";
+  const classNames = useMemo(() => [...new Set(data.classes.map((c) => c.name))].sort((a, b) => gradeIndex(a) - gradeIndex(b) || a.localeCompare(b)), [data.classes]);
+  const fromClasses = useMemo(() => [...new Set(data.students.map((s) => s.class_name))].sort((a, b) => gradeIndex(a) - gradeIndex(b) || a.localeCompare(b)), [data.students]);
+  const rec = useMemo(() => new Map(data.recommendations.map((r) => [r.student_id, r])), [data.recommendations]);
+  const saved = useMemo(() => new Map(data.items.map((i) => [i.student_id, i])), [data.items]);
+
+  const [map, setMap] = useState<Record<string, string>>(() => {
+    const m: Record<string, string> = {};
+    for (const c of fromClasses) m[c] = data.items.find((i) => i.from_class === c && i.action === "promote")?.to_class ?? suggestNext(c, classNames);
+    return m;
+  });
+  /** Only the students the admin changed by hand; everyone else follows the class map. */
+  const [own, setOwn] = useState<Record<string, Decision>>(() => {
+    const byId = new Map(data.students.map((s) => [s.id, s]));
+    return Object.fromEntries(
+      data.items
+        .filter((i) => {
+          const s = byId.get(i.student_id);
+          const auto = s ? autoDecision(data, s, map) : null;
+          return !auto || auto.action !== i.action || (i.action === "promote" && auto.to_class !== i.to_class);
+        })
+        .map((i) => [i.student_id, { action: i.action, to_class: i.to_class }])
+    );
+  });
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<"all" | Result>("all");
+  /** Class opened from the class list; null shows the list. */
+  const [cls, setCls] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState(false);
+  const [starting, setStarting] = useState(false);
+
+  const decide = (s: Student): Decision | null => {
+    if (!editable) {
+      const i = saved.get(s.id);
+      if (i) return { action: i.action, to_class: i.to_class };
+    }
+    return own[s.id] ?? autoDecision(data, s, map);
+  };
+  const all = data.students.map((s) => ({ s, d: decide(s) }));
+  const count = (a: Action) => all.filter((x) => x.d?.action === a).length;
+  const open = all.filter((x) => x.d?.action === "promote" && !x.d.to_class).length;
+  const undecided = all.filter((x) => !x.d).length;
+  const items = () => all.flatMap(({ s, d }) => (d ? [{ student_id: s.id, action: d.action, to_class: d.action === "promote" ? d.to_class : null }] : []));
+  const inClass = all.filter((x) => x.s.class_name === cls).sort((a, b) => a.s.roll_no - b.s.roll_no);
+  const needle = query.trim().toLowerCase();
+  const shown = inClass.filter(({ s }) => (filter === "all" || resultOf(data.results[s.id]) === filter) && (!needle || `${s.full_name} ${s.admission_no}`.toLowerCase().includes(needle)));
+  const selected = shown.filter((x) => picked.has(x.s.id));
+  const openClass = (c: string | null) => {
+    setCls(c);
+    setPicked(new Set());
+    setQuery("");
+    setFilter("all");
+  };
+  const toNext = (s: Student) => (map[s.class_name] === PASS_OUT ? null : map[s.class_name] || null);
+  const bulk = (a: Action) => {
+    setOwn((o) => ({ ...o, ...Object.fromEntries(selected.map(({ s }) => [s.id, { action: a, to_class: a === "promote" ? toNext(s) : null }])) }));
+    designToast(`${selected.length} ${selected.length === 1 ? "student" : "students"} set to ${ACTION_LABEL[a]}.`, "ok");
+    setPicked(new Set());
+  };
+  const classStatus = (rows: typeof all): [string, string] => {
+    if (batch && !editable) return STATUS[batch.status];
+    if (rows.some((x) => x.d?.action === "promote" && !x.d.to_class)) return ["Choose Next Class", "amber"];
+    const left = rows.filter((x) => !x.d).length;
+    if (left) return [`${left} To Decide`, "amber"];
+    if (batch?.status === "rejected") return STATUS.rejected;
+    const same = rows.every(({ s, d }) => {
+      const i = saved.get(s.id);
+      return d && i && i.from_class === s.class_name && i.action === d.action && (d.action !== "promote" || i.to_class === d.to_class);
+    });
+    return same ? ["Saved", "green"] : ["Not Started", "gray"];
+  };
+  const submit = () => {
+    if (undecided) return designToast(`${undecided} student${undecided === 1 ? " has" : "s have"} no Final Term marks. Choose a decision for them first.`, "err");
+    if (open) return designToast(`Choose the next class for ${open} student${open === 1 ? "" : "s"}.`, "err");
+    setConfirm(true);
+  };
+
+  const actions = editable ? (
+    <>
+      <button type="button" className="btn" disabled={busy || !all.length} onClick={() => run({ action: "save", items: items().filter((i) => i.action !== "promote" || i.to_class) }, "Draft saved.")}>
+        <Icon name="save" size={14} />
+        Save Draft
+      </button>
+      <button type="button" className="btn btn-primary" disabled={busy || !all.length} onClick={submit}>
+        <Icon name="send" size={14} />
+        Confirm Promotion
+      </button>
+    </>
+  ) : batch?.status === "approved" ? (
+    <>
+      <button type="button" className="btn" disabled={busy} onClick={() => run({ action: "reopen" }, "Plan is open for changes.")}>
+        <Icon name="edit" size={14} />
+        Edit Plan
+      </button>
+      <button type="button" className="btn btn-primary" disabled={busy || data.pendingCampuses.length > 0} onClick={() => setStarting(true)}>
+        <Icon name="calendar" size={14} />
+        Start New Year
+      </button>
+    </>
+  ) : null;
+
+  return (
+    <>
+      {head(`Decide where every student goes after session ${data.session.name}. Nothing changes until the new year is started.`, actions)}
+      {batch ? (
+        <div className="info-box mb">
+          <Icon name="info" size={18} />
+          <div>
+            <b>Plan status: {STATUS[batch.status][0]}</b>
+            <p className="sm muted mt-s" style={{ marginBottom: 0 }}>
+              {batch.status === "approved" ? (data.pendingCampuses.length ? `Waiting for these campuses to confirm: ${data.pendingCampuses.join(", ")}. The new year can start after that.` : "You can start the new year.") : "Not confirmed yet."}
+            </p>
+          </div>
+        </div>
+      ) : null}
+      {!all.length ? (
+        <div className="card">
+          <div className="empty-row">This campus has no active students.</div>
+        </div>
+      ) : (
+        <>
+          {cls === null ? (
+            <div className="card">
+              <div className="table-wrap">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>Class</th>
+                      <th>Students</th>
+                      <th>Goes to</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {fromClasses.map((c) => {
+                      const rows = all.filter((x) => x.s.class_name === c);
+                      const [label, kind] = classStatus(rows);
+                      const to = map[c];
+                      return (
+                        <tr key={c} data-class={c}>
+                          <td className="nw">
+                            <div className="cell-title">{c}</div>
+                          </td>
+                          <td>{rows.length}</td>
+                          <td className="promo-sel">
+                            {editable ? (
+                              <SearchSelect compact aria-label={`Next class for ${c}`} placeholder="Choose next class" opts={[...classNames.filter((x) => x !== c), [PASS_OUT, "Pass Out (last class)"]]} value={to ?? ""} onChange={(x) => setMap((m) => ({ ...m, [c]: x }))} />
+                            ) : (
+                              [...new Set(rows.map((x) => (x.d?.action === "promote" ? x.d.to_class : null)).filter(Boolean))].join(", ") || (rows.some((x) => x.d?.action === "pass_out") ? "Pass Out" : "—")
+                            )}
+                          </td>
+                          <td className="nw">
+                            <Badge kind={kind}>{label}</Badge>
+                          </td>
+                          <td className="nw">
+                            <div className="promo-acts">
+                              <button type="button" className="btn btn-sm" onClick={() => openClass(c)}>
+                                <Icon name="eye" size={13} />
+                                Open
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : (
+          <div className="card">
+            <div className="t-att-tb1 promo-bar">
+              <button type="button" className="btn btn-sm" onClick={() => openClass(null)}>
+                <Icon name="undo" size={13} />
+                All Classes
+              </button>
+              <b>{cls}</b>
+              <span className="grow" />
+              <span className="sm muted">
+                {(Object.keys(ACTION_LABEL) as Action[])
+                  .map((k) => [k, inClass.filter((x) => x.d?.action === k).length] as const)
+                  .filter(([, k]) => k)
+                  .map(([k, k2]) => `${k2} ${ACTION_LABEL[k]}`)
+                  .concat(inClass.some((x) => !x.d) ? [`${inClass.filter((x) => !x.d).length} to decide`] : [])
+                  .join(" · ")}
+              </span>
+            </div>
+            <div className="t-att-tb1 promo-bar">
+              <div className="search">
+                <Icon name="search" size={15} />
+                <input type="search" placeholder="Search student…" aria-label="Search student" value={query} onChange={(e) => setQuery(e.target.value)} />
+              </div>
+              <div className="promo-acts">
+                {([["all", "All"], ["pass", "Pass"], ["fail", "Fail"], ["none", "No Marks"]] as const).map(([k, label]) => (
+                  <button key={k} type="button" className={`btn btn-sm ${filter === k ? "btn-primary" : ""}`} aria-pressed={filter === k} onClick={() => setFilter(k)}>
+                    {label} ({k === "all" ? inClass.length : inClass.filter((x) => resultOf(data.results[x.s.id]) === k).length})
+                  </button>
+                ))}
+              </div>
+              <span className="grow" />
+              <span className="sm muted">Passing: {PASS_PERCENT}% in Final Term</span>
+            </div>
+            {editable && selected.length ? (
+              <div className="t-att-tb1 promo-bar promo-bulk">
+                <b>{selected.length} selected</b>
+                {(Object.keys(ACTION_LABEL) as Action[]).map((k) => (
+                  <button key={k} type="button" className="btn btn-sm" onClick={() => bulk(k)}>
+                    {ACTION_LABEL[k]}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            {shown.length ? (
+              <div className="table-wrap">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      {editable ? (
+                        <th>
+                          <input type="checkbox" className="promo-cb" aria-label="Select all students" checked={selected.length === shown.length} onChange={(e) => setPicked(e.target.checked ? new Set(shown.map((x) => x.s.id)) : new Set())} />
+                        </th>
+                      ) : null}
+                      <th>Student</th>
+                      <th>Final %</th>
+                      <th>Result</th>
+                      <th>Teacher remarks</th>
+                      <th>Fees</th>
+                      <th>Decision</th>
+                      <th>Next class</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {shown.map(({ s, d }) => {
+                      const r = rec.get(s.id), due = data.unpaid[s.id] ?? 0, m = data.results[s.id], res = resultOf(m);
+                      return (
+                        <tr key={s.id} data-student={s.admission_no}>
+                          {editable ? (
+                            <td>
+                              <input
+                                type="checkbox"
+                                className="promo-cb"
+                                aria-label={`Select ${s.full_name}`}
+                                checked={picked.has(s.id)}
+                                onChange={(e) =>
+                                  setPicked((p) => {
+                                    const next = new Set(p);
+                                    if (e.target.checked) next.add(s.id);
+                                    else next.delete(s.id);
+                                    return next;
+                                  })
+                                }
+                              />
+                            </td>
+                          ) : null}
+                          <td>
+                            <div className="cell-title">{s.full_name}</div>
+                            <div className="cell-sub">{s.admission_no}</div>
+                          </td>
+                          <td className="nw">
+                            {res === "none" ? (
+                              <span className="muted">—</span>
+                            ) : (
+                              <>
+                                <div className="cell-title">{Math.floor((m!.obtained * 1000) / m!.total) / 10}%</div>
+                                <div className="cell-sub">
+                                  {m!.obtained}/{m!.total} · {m!.subjects} {m!.subjects === 1 ? "subject" : "subjects"}
+                                </div>
+                              </>
+                            )}
+                          </td>
+                          <td className="nw">{res === "pass" ? <Badge kind="green">Pass</Badge> : res === "fail" ? <Badge kind="red">Fail</Badge> : <Badge kind="gray">No Marks</Badge>}</td>
+                          <td className="promo-note">
+                            {r ? (
+                              <>
+                                <Badge kind={ACTION_KIND[r.action]}>{ACTION_LABEL[r.action]}</Badge>
+                                {r.note ? <div className="cell-sub">{r.note}</div> : null}
+                              </>
+                            ) : (
+                              <span className="muted">—</span>
+                            )}
+                          </td>
+                          <td className="nw">{due ? <Badge kind="red">{`${due} unpaid`}</Badge> : <span className="muted">Clear</span>}</td>
+                          <td className="promo-sel">
+                            {editable ? (
+                              <SearchSelect compact aria-label={`Decision for ${s.full_name}`} placeholder="Choose" opts={(Object.keys(ACTION_LABEL) as Action[]).map((k) => [k, ACTION_LABEL[k]])} value={d?.action ?? ""} onChange={(k) => setOwn((o) => ({ ...o, [s.id]: { action: k as Action, to_class: k === "promote" ? toNext(s) : null } }))} />
+                            ) : d ? (
+                              <Badge kind={ACTION_KIND[d.action]}>{ACTION_LABEL[d.action]}</Badge>
+                            ) : null}
+                          </td>
+                          <td className="promo-sel">
+                            {!d ? (
+                              <span className="muted">—</span>
+                            ) : d.action !== "promote" ? (
+                              <span className="muted">{d.action === "repeat" ? s.class_name : "Alumni"}</span>
+                            ) : editable ? (
+                              <SearchSelect compact aria-label={`Next class for ${s.full_name}`} placeholder="Choose class" opts={classNames.filter((x) => x !== s.class_name)} value={d.to_class ?? ""} onChange={(x) => setOwn((o) => ({ ...o, [s.id]: { action: "promote", to_class: x } }))} />
+                            ) : (
+                              d.to_class
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="empty-row">No students match.</div>
+            )}
+          </div>
+          )}
+        </>
+      )}
+      <ConfirmPopup
+        open={confirm}
+        onClose={() => setConfirm(false)}
+        tone="info"
+        title="Confirm promotion"
+        heading={`${count("promote")} promoted, ${count("repeat")} repeating, ${count("pass_out")} passing out, ${count("left")} leaving`}
+        description="Students do not move yet. They move when the new year is started, and you can edit the plan until then."
+        confirmLabel="Yes, Confirm"
+        onConfirm={async () => {
+          setConfirm(false);
+          await run({ action: "submit", items: items() }, "Promotion confirmed.");
+        }}
+      />
+      <StartYearDrawer open={starting} onClose={() => setStarting(false)} session={data.session} run={run} busy={busy} />
+    </>
+  );
+}
+
+function StartYearDrawer({ open, onClose, session, run, busy }: { open: boolean; onClose: () => void; session: Data["session"]; run: PanelProps["run"]; busy: boolean }) {
+  const plusYear = (d: string) => `${Number(d.slice(0, 4)) + 1}${d.slice(4).replace("-02-29", "-02-28")}`;
+  const y = Number(session.start_date.slice(0, 4)) + 1;
+  const [f, setF] = useState({ name: `${y}–${String((y + 1) % 100).padStart(2, "0")}`, start: plusYear(session.start_date), end: plusYear(session.end_date) });
+  const [sure, setSure] = useState(false);
+  const [err, setErr] = useState("");
+  const save = async () => {
+    if (!f.name.trim() || !f.start || !f.end) return setErr("Enter the session name, start date and end date.");
+    if (f.end <= f.start) return setErr("The end date must be after the start date.");
+    if (!sure) return setErr("Tick the box to confirm. This cannot be undone.");
+    setErr("");
+    if (await run({ action: "start_year", name: f.name.trim(), start_date: f.start, end_date: f.end }, `Session ${f.name.trim()} has started.`)) onClose();
+  };
+  return (
+    <DesignDrawer
+      open={open}
+      onClose={onClose}
+      title="Start New Year"
+      sub={`Closes session ${session.name} and applies the confirmed plan of every campus.`}
+      foot={
+        <>
+          <button type="button" className="btn" onClick={onClose}>
+            <Icon name="x" size={15} />
+            Cancel
+          </button>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={save}>
+            <Icon name="check" size={15} />
+            Start New Year
+          </button>
+        </>
+      }
+    >
+      <div className="danger-box">
+        <Icon name="alert" size={18} />
+        <div>
+          <b>This cannot be undone.</b>
+          <p className="sm muted mt-s" style={{ marginBottom: 0 }}>
+            Students move to their new classes on every campus, pass-outs move to Alumni, and classes and fee amounts are copied into the new session. Fee challans and receipts stay visible. Last year’s marks and attendance stay on record but leave the everyday screens, so print any result cards you need first.
+          </p>
+        </div>
+      </div>
+      <div className="form-grid mt">
+        <Field label="Session name" req cls="span2">
+          <input type="text" maxLength={40} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+        </Field>
+        <Field label="Starts" req>
+          <input type="date" value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} />
+        </Field>
+        <Field label="Ends" req>
+          <input type="date" value={f.end} onChange={(e) => setF({ ...f, end: e.target.value })} />
+        </Field>
+      </div>
+      <label className="promo-check mt">
+        <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} />
+        <span>I have checked the plans and want to start the new year.</span>
+      </label>
+      <FormError msg={err} cls="mt-s" />
+    </DesignDrawer>
+  );
+}

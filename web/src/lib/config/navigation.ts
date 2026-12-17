@@ -3,6 +3,7 @@ import type { FeatureKey, Role } from "@/lib/types/domain";
 // Icon names follow the design-preview sidebar glyph set (design-preview/*-locked.html NAV[role].icon).
 export type NavIconName =
   | "home"
+  | "trend"
   | "chart"
   | "grid"
   | "box"
@@ -73,6 +74,7 @@ export const ROLE_NAV_ITEMS: Record<Role, NavItem[]> = {
     { id: "gp-finance", label: "Fees And Expenses", shortLabel: "Finance", href: "/executive/finance", icon: "wallet", featureKey: "fees", group: "Executive Principal" },
     { id: "gp-ops", label: "Attendance And Issues", shortLabel: "Issues", href: "/executive/ops", icon: "alert", featureKey: "attendance", group: "Executive Principal" },
     { id: "gp-complaints", label: "Complaints And Feedback", shortLabel: "Feedback", href: "/executive/complaints", icon: "message", featureKey: "complaints", group: "Executive Principal" },
+    { id: "gp-alumni", label: "Alumni", shortLabel: "Alumni", href: "/executive/alumni", icon: "award", featureKey: "campuses", group: "Executive Principal" },
     { id: "gp-notices", label: "Announcements", shortLabel: "Notices", href: "/executive/notices", icon: "mail", featureKey: "ptm", group: "Executive Principal" },
     { id: "gp-guides", label: "How To Use", shortLabel: "Guides", href: "/executive/guides", icon: "help", featureKey: "guides", group: "Executive Principal" },
     { id: "gp-settings", label: "Account Settings", shortLabel: "Settings", href: "/executive/settings", icon: "settings", group: "Executive Principal" },
@@ -81,6 +83,8 @@ export const ROLE_NAV_ITEMS: Record<Role, NavItem[]> = {
     { id: "ad-overview", label: "Overview And Session", shortLabel: "Overview", href: "/admin", icon: "home", group: "School" },
     { id: "ad-setup", label: "School Setup", shortLabel: "Setup", href: "/admin/setup", icon: "building", group: "School" },
     { id: "ad-students", label: "Students And Admissions", shortLabel: "Students", href: "/admin/students", icon: "users", featureKey: "students", group: "School" },
+    { id: "ad-promotion", label: "Promotion", shortLabel: "Promotion", href: "/admin/promotion", icon: "trend", featureKey: "students", group: "School" },
+    { id: "ad-alumni", label: "Alumni", shortLabel: "Alumni", href: "/admin/alumni", icon: "award", featureKey: "students", group: "School" },
     { id: "ad-siblings", label: "Sibling Links", shortLabel: "Siblings", href: "/admin/siblings", icon: "link", featureKey: "siblings", group: "School" },
     { id: "ad-attendance", label: "Attendance", shortLabel: "Attendance", href: "/admin/attendance", icon: "check", featureKey: "attendance", group: "School" },
     { id: "ad-online", label: "Online Classes", shortLabel: "Online", href: "/admin/online", icon: "video", featureKey: "online", group: "Academics", badge: { text: "2 live", tone: "red" } },
@@ -111,6 +115,7 @@ export const ROLE_NAV_ITEMS: Record<Role, NavItem[]> = {
     { id: "t-online", label: "Online Classes", shortLabel: "Online", href: "/teacher/online", icon: "video", featureKey: "online", group: "Teacher" },
     { id: "t-tests", label: "Tests And Exams", shortLabel: "Tests", href: "/teacher/tests", icon: "clip", featureKey: "testsched", group: "Teacher" },
     { id: "t-exams", label: "Exam Marks", shortLabel: "Exams", href: "/teacher/exams", icon: "award", featureKey: "exams", group: "Teacher" },
+    { id: "t-promotion", label: "Promotion", shortLabel: "Promotion", href: "/teacher/promotion", icon: "trend", featureKey: "students", group: "Teacher" },
     { id: "t-students", label: "My Students", shortLabel: "Students", href: "/teacher/students", icon: "graduation", featureKey: "students", group: "Teacher" },
     { id: "t-feedback", label: "Feedback To School", shortLabel: "Feedback", href: "/teacher/feedback", icon: "message", featureKey: "complaints", group: "Teacher" },
     { id: "t-ptm", label: "Parent Meetings", shortLabel: "Meetings", href: "/teacher/ptm", icon: "calendar", featureKey: "ptm", group: "Teacher" },

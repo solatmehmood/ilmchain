@@ -32,6 +32,8 @@ const ADMIN_NAV: Array<{ id: string; f?: string }> = [
   { id: "ad-setup" },
   { id: "ad-students", f: "students" },
   { id: "ad-siblings", f: "siblings" },
+  { id: "ad-promotion", f: "students" },
+  { id: "ad-alumni", f: "students" },
   { id: "ad-attendance", f: "attendance" },
   { id: "ad-online", f: "online" },
   { id: "ad-tests", f: "testsched" },
@@ -159,7 +161,7 @@ export function useAdminShell(): Omit<ShellFrameProps, "children"> {
     navGroups: true,
     // Design NAV.admin guides label "How To Use" has no SHORT key → bnav falls back to "More".
     shortLabels: { "How To Use": "" },
-    appOnlyNavIds: ["ad-attendance"],
+    appOnlyNavIds: ["ad-attendance", "ad-promotion", "ad-alumni"],
     isActive,
     navCount,
     bnavIds: ADMIN_BNAV,

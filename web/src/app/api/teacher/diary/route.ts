@@ -1,3 +1,4 @@
+import { currentSessionId } from "@/lib/supabase/currentSession";
 import { appDate } from "@/lib/config/demoDate";
 import {
   apiError,
@@ -59,6 +60,9 @@ export async function GET(request: Request) {
     if (!isValidIsoDate(entryDate)) return apiError("date must be YYYY-MM-DD.", 400);
     query = query.eq("entry_date", entryDate);
   }
+
+  const sessionId = await currentSessionId(guard.supabase, schoolId);
+  if (sessionId) query = query.eq("session_id", sessionId);
 
   const { data, error } = await query.limit(100);
   if (error) return apiError(error.message, 500);

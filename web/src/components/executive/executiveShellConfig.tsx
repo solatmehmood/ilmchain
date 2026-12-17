@@ -35,6 +35,7 @@ const GROUP_NAV: Array<{ id: string; f: string }> = [
   { id: "gp-finance", f: "campuses" },
   { id: "gp-ops", f: "campuses" },
   { id: "gp-complaints", f: "complaints" },
+  { id: "gp-alumni", f: "campuses" },
   { id: "gp-notices", f: "campuses" },
   { id: "gp-guides", f: "guides" },
 ];
@@ -126,7 +127,7 @@ export function useExecutiveShell(): Omit<ShellFrameProps, "children"> {
     roleLabel: "Executive Principal",
     initialsOf: initials,
     pages,
-    appOnlyNavIds: ["gp-complaints"],
+    appOnlyNavIds: ["gp-complaints", "gp-alumni"],
     isActive,
     onNav: (p) => {
       // Design A.nav: opening Campus Selector from the menu resets it to the directory.

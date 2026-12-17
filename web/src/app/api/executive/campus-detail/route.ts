@@ -1,3 +1,4 @@
+import { currentSessionId } from "@/lib/supabase/currentSession";
 import { apiError, apiOk, requireApiAuth } from "@/lib/supabase/apiGuard";
 import { getAppToday } from "@/lib/config/demoDate";
 import { UUID_RE } from "@/lib/supabase/schoolExtras";
@@ -17,6 +18,8 @@ export async function GET(request: Request) {
   const { data: campus } = await db.from("campuses").select("id").eq("id", campusId).eq("school_id", schoolId).maybeSingle();
   if (!campus) return apiError("Campus not found for your school.", 404);
 
+  const sessionId = (await currentSessionId(db, schoolId)) ?? "00000000-0000-0000-0000-000000000000";
+
   const [students, diary, online] = await Promise.all([
     db.from("students")
       .select("id, admission_no, full_name, class_name, guardian_name")
@@ -24,11 +27,11 @@ export async function GET(request: Request) {
       .order("class_name").order("roll_no").limit(1000),
     db.from("diary_entries")
       .select("id, class_name, subject, title, created_at, posted_by")
-      .eq("school_id", schoolId).eq("campus_id", campusId).eq("entry_date", getAppToday())
+      .eq("school_id", schoolId).eq("campus_id", campusId).eq("session_id", sessionId).eq("entry_date", getAppToday())
       .order("created_at", { ascending: false }).limit(200),
     db.from("online_classes")
       .select("id, class_name, subject, class_date, class_time, platform, attendees_count, status")
-      .eq("school_id", schoolId).eq("campus_id", campusId)
+      .eq("school_id", schoolId).eq("campus_id", campusId).eq("session_id", sessionId)
       .order("class_date", { ascending: false }).limit(50),
   ]);
   const err = students.error || diary.error || online.error;

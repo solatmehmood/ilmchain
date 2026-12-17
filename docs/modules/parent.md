@@ -92,3 +92,9 @@ In Supabase mode the bell lists Executive announcements for this role first (`GE
 
 ## Tests And Exams (2026-12-17, owner UI changes)
 - Nav "Tests And Exams", page "Tests, Exams And Results". Type, time, duration and topics come from the `tests` row (title-derived kind is the fallback). Report Card has a "Final Term" tab.
+
+## After promotion (Supabase mode, 2026-12-17)
+
+- `/api/parent/children` returns active children and children with `students.status = 'passed_out'`; children who left the school are not returned.
+- Diary, online classes, tests, marks and attendance are read for the child's own `session_id`: a promoted child shows the new year, a passed-out child keeps the final year. Challans and receipts are not session-scoped.
+- There is no session picker: a promoted child's previous report card is stored but not shown (owner decision pending).

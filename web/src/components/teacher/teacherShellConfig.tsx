@@ -32,6 +32,7 @@ const TC_NAV: Array<{ id: string; f?: string }> = [
   { id: "t-online", f: "online" },
   { id: "t-tests", f: "testsched" },
   { id: "t-exams", f: "exams" },
+  { id: "t-promotion", f: "students" },
   { id: "t-feedback", f: "complaints" },
   { id: "t-ptm", f: "ptm" },
   { id: "t-guides", f: "guides" },
@@ -107,6 +108,7 @@ export function useTeacherShell(): Omit<ShellFrameProps, "children"> {
     pages,
     // Design NAV.teacher guides label "How To Use" has no SHORT key → bnav falls back to "More".
     shortLabels: { "How To Use": "" },
+    appOnlyNavIds: ["t-promotion"],
     isActive,
     navCount,
     bnavIds: TC_BNAV,

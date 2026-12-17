@@ -171,7 +171,8 @@ export async function POST(request: Request) {
       .from("classes_sections")
       .select("id, grade")
       .eq("school_id", schoolId)
-      .eq("campus_id", campusId),
+      .eq("campus_id", campusId)
+      .eq("session_id", session.id),
     guard.supabase
       .from("fee_structures")
       .select("grade, tuition_pkr, activity_pkr, computer_pkr")

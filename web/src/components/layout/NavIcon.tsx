@@ -1,5 +1,6 @@
 import React from "react";
 import {
+  TrendingUp,
   AlertCircle,
   Award,
   BarChart2,
@@ -35,6 +36,7 @@ import type { NavIconName, TickerIcon } from "@/lib/config/navigation";
 
 // Glyphs match the design-preview sidebar set (feather-style, 1.75 stroke).
 const ICONS: Record<NavIconName | TickerIcon, LucideIcon> = {
+  trend: TrendingUp,
   home: Home,
   chart: BarChart2,
   grid: LayoutGrid,

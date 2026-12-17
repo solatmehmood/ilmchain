@@ -8,6 +8,8 @@ import { Icon } from "@/components/design/Icon";
 const PAGE_FEATURE: Record<string, string> = {
   "/admin/students": "students",
   "/admin/siblings": "siblings",
+  "/admin/promotion": "students",
+  "/admin/alumni": "students",
   "/admin/online": "online",
   "/admin/test-schedule": "testsched",
   "/admin/test-reports": "testreports",

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLiveSessionName } from "@/lib/supabase/useLiveSessionName";
 import { usePersistedState } from "@/lib/services/usePersistedState";
 import { thisMonth } from "@/lib/config/months";
 import React, {
@@ -445,7 +446,9 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
   // No saved-state call while a password change is forced (the API answers 403).
   const userId = authSession?.mustChangePassword ? undefined : authSession?.user.id;
   const [campusOverrides, setCampusOverrides] = usePersistedState<Record<string, Partial<GpCampus>>>("campusInfo", NO_OVERRIDES, userId);
-  const [sessionName, setSessionName] = usePersistedState<string>("sessionName", "2026–27", userId);
+  const [pickedSession, setSessionName] = usePersistedState<string>("sessionName", "2026–27", userId);
+  const liveSession = useLiveSessionName(userId);
+  const sessionName = liveSession ?? pickedSession;
   const [ui, setUiState] = useState<ExecutiveUi>(INITIAL_UI);
   const [readNotifs, setReadNotifs] = usePersistedState<Record<string, boolean>>("readNotifs", NO_READS, userId);
 

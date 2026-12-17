@@ -10,6 +10,7 @@ const PAGE_FEATURE: Record<string, string> = {
   "/teacher/diary": "diary",
   "/teacher/online": "online",
   "/teacher/tests": "testsched",
+  "/teacher/promotion": "students",
   "/teacher/exams": "exams",
   "/teacher/feedback": "complaints",
   "/teacher/ptm": "ptm",

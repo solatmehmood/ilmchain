@@ -134,3 +134,19 @@ No price is invented. Admission saves the student and shows a warning toast; imp
 
 ## Tests And Exams (2026-12-17, owner UI changes)
 - "Test Schedule" is labelled "Tests And Exams". Types come from `TEST_KINDS` plus `Other` (free text, max 40); `/api/admin/tests` accepts any 1-40 character `test_type`. Types matching /exam/i use the `k-exam` colour.
+
+## Promotion and Alumni (app-only, Supabase mode, 2026-12-17)
+
+- `/admin/promotion` (`components/promotion/PromotionView.tsx`, `GET|POST /api/promotion`): set the next class per class, override single students (Promote, Repeat, Pass Out, Left School), Save Draft, Confirm Promotion. Teacher recommendations and unpaid challan counts are shown; unpaid fees never block. A confirmed plan is read-only; Edit Plan reopens it until the new year starts.
+- Start New Year is on the same page, enabled once every campus with students has confirmed. The Principal has no part in promotion.
+- `/admin/alumni` (`AlumniView.tsx`, `GET /api/alumni`): own campus, Passed Out / Left School, session filter, search.
+- Rules live in the database functions of migration `202612190001` (no write policies on the promotion tables).
+- Start New Year, one transaction for the whole school: new default session, sections and fee amounts copied, students moved, roll numbers renumbered, pass-outs and leavers set inactive with `students.status`, history in `student_enrollments`. Not reversible.
+- Classes, tests, diary, online classes, attendance and marks APIs read the current session only. Challans and receipts are not session-scoped.
+
+### Promotion class screen (owner, 2026-12-17)
+
+- `Open` on a class shows Final % (Final Term marks of the current session, summed over the subjects entered), Result, Teacher remarks, Fees, Decision and Next class.
+- Default decision: 40% and above is Promote (Pass Out if the class is set to Pass Out), below 40% is Repeat, no marks is left for the School Admin and blocks Confirm Promotion. `PASS_PERCENT` in `components/promotion/PromotionView.tsx`.
+- Filters All / Pass / Fail / No Marks, search, and checkboxes with bulk Promote, Repeat, Pass Out, Left School.
+- Teacher remarks are the recommendation and remark the class teacher saves on `/teacher/promotion`; they are shown only and do not change the default decision.

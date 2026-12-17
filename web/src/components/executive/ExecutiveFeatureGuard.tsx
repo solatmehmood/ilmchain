@@ -13,6 +13,7 @@ const PAGE_FEATURE: Record<string, string> = {
   "/executive/ops": "campuses",
   "/executive/complaints": "complaints",
   "/executive/notices": "campuses",
+  "/executive/alumni": "campuses",
   "/executive/guides": "guides",
 };
 

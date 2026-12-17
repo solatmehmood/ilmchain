@@ -162,3 +162,9 @@ Staff Directory shows a **Salary** button on accountant rows. It opens `Accounta
 - Campus overview cards open the matching sidebar page with that campus preselected in its filter: staff, fees, expenses, attendance, issues (Students stays in the campus view).
 - Campus figures (Supabase mode): class count comes from `classes_sections` (`classesCount` in `/api/executive/overview`). `campusScore` scores only recorded components; a campus with no attendance, fees or results shows "No data yet" and ranks last.
 - After a refresh, pages wait for `activeSchool` (`ExecutiveFeatureGuard` shows "Loading…", no "pages hidden" side note) so feature switches are not read as off while loading.
+
+## Alumni (app-only, Supabase mode, 2026-12-17)
+
+- The Principal has no promotion page or approval step (owner, 2026-12-17); promotion belongs to the School Admin.
+- `/executive/alumni`: passed-out and left students across all campuses.
+- The session label comes from the school's default `academic_sessions` row (`useLiveSessionName`); the Overview session menu lists only that session once it differs from the design's three.
