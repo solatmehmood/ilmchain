@@ -30,6 +30,8 @@ const PC_NAV: Array<{ id: string; f?: string }> = [
   { id: "p-overview" },
   { id: "p-fees", f: "fees" },
   { id: "p-diary", f: "diary" },
+  { id: "p-timetable", f: "timetable" },
+  { id: "p-syllabus", f: "syllabus" },
   { id: "p-online", f: "online" },
   { id: "p-tests", f: "testsched" },
   { id: "p-report", f: "exams" },
@@ -39,6 +41,7 @@ const PC_NAV: Array<{ id: string; f?: string }> = [
 ];
 const MODULE_NAME: Record<string, string> = {
   fees: "Fees & Challans", diary: "Daily Diary & Notices", online: "Online Classes & Auto-Attendance", testsched: "Tests And Exams",
+  timetable: "Timetable", syllabus: "Syllabus Tracking",
   exams: "Examinations", complaints: "Complaints & Feedback", ptm: "Parent-Teacher Meetings", guides: "How to Use Guides",
 };
 /** Design BNAV.parent. */

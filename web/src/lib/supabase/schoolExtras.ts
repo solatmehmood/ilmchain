@@ -16,6 +16,7 @@ export const RESERVED_SLUGS = new Set(["admin", "www", "app", "api", "mail", "he
 const FEATURE_KEY_MAP: Record<FeatureKey, true> = {
   campuses: true, students: true, siblings: true, attendance: true, online: true, diary: true, testsched: true,
   testreports: true, exams: true, fees: true, expenses: true, ptm: true, complaints: true, guides: true,
+  syllabus: true, timetable: true,
 };
 export const FEATURE_KEYS = new Set<string>(Object.keys(FEATURE_KEY_MAP));
 export const ROLE_KEYS = new Set(["group", "admin", "accountant", "teacher", "parent"]);

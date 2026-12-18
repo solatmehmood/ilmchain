@@ -32,7 +32,9 @@ export type FeatureKey =
   | "expenses"
   | "ptm"
   | "complaints"
-  | "guides";
+  | "guides"
+  | "syllabus"
+  | "timetable";
 
 export interface EnabledRoles {
   admin: true; // Required
@@ -302,3 +304,45 @@ export const SCHOOL_ACCENT_PRESETS: BackgroundPreset[] = [
   { id: "oxford-crimson", name: "Oxford Crimson", hex: "#7F1D1D" },
   { id: "deep-indigo", name: "Deep Indigo", hex: "#312E81" },
 ];
+
+// ---- Syllabus + timetable (migration 202612240001) ----
+export interface ClassSubject {
+  id: string;
+  classId: string;
+  subject: string;
+  teacherId: string | null;
+  teacherName?: string;
+}
+
+export interface TimetablePeriod {
+  id: string;
+  position: number;
+  label: string;
+  start: string; // HH:MM
+  end: string; // HH:MM
+  isBreak: boolean;
+}
+
+export interface TimetableSlot {
+  id: string;
+  classId: string;
+  day: number; // 1 = Mon … 6 = Sat
+  periodId: string;
+  classSubjectId: string;
+}
+
+export interface SyllabusTopic {
+  id: string;
+  classSubjectId: string;
+  term: string;
+  unit: string;
+  title: string;
+  position: number;
+}
+
+export interface TopicProgress {
+  topicId: string;
+  coveredOn: string; // YYYY-MM-DD
+  coveredBy: string | null;
+  note?: string;
+}

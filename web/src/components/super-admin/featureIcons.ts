@@ -33,4 +33,6 @@ export const FEATURE_ICON: Record<FeatureKey, LucideIcon> = {
   testreports: BarChart2,
   ptm: Calendar,
   guides: HelpCircle,
+  syllabus: BookOpen,
+  timetable: Calendar,
 };

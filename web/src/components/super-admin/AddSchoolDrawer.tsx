@@ -308,7 +308,7 @@ export function AddSchoolDrawer({
     const base = {
       fees: true, attendance: true, diary: true, exams: af.allmods, expenses: af.allmods, complaints: true,
       siblings: true, online: true, testsched: true, testreports: true, ptm: true, guides: true,
-      campuses: true, students: af.roles.parent,
+      campuses: true, students: af.roles.parent, syllabus: true, timetable: true,
     } as School["features"];
     PLAN_LOCK[af.plan].forEach((k) => (base[k] = false));
     const created = addSchool({

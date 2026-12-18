@@ -46,7 +46,7 @@ type Scope = "school" | string;
 
 /** Design planTiers key order (`students` stands in for the design's `portal`). */
 const TIER_KEYS: Record<PlanTier, FeatureKey[]> = {
-  Starter: ["fees", "attendance", "diary", "exams", "students", "siblings", "complaints", "guides"],
+  Starter: ["fees", "attendance", "diary", "exams", "students", "siblings", "complaints", "guides", "syllabus", "timetable"],
   Growth: ["expenses", "online", "testsched", "testreports", "ptm"],
   Enterprise: ["campuses"],
 };

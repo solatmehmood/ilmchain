@@ -147,6 +147,8 @@ const DEFAULT_FEATURES: Record<string, boolean> = {
   ptm: true,
   complaints: true,
   guides: true,
+  syllabus: true,
+  timetable: true,
 };
 
 export async function POST(request: Request) {

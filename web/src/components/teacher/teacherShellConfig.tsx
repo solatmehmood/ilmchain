@@ -30,6 +30,8 @@ const TC_NAV: Array<{ id: string; f?: string }> = [
   { id: "t-overview" },
   { id: "t-attendance", f: "attendance" },
   { id: "t-diary", f: "diary" },
+  { id: "t-timetable", f: "timetable" },
+  { id: "t-syllabus", f: "syllabus" },
   { id: "t-online", f: "online" },
   { id: "t-tests", f: "testsched" },
   { id: "t-exams", f: "exams" },
@@ -40,6 +42,7 @@ const TC_NAV: Array<{ id: string; f?: string }> = [
 ];
 const MODULE_NAME: Record<string, string> = {
   attendance: "Attendance", diary: "Daily Diary & Notices", online: "Online Classes & Auto-Attendance", testsched: "Tests And Exams",
+  timetable: "Timetable", syllabus: "Syllabus Tracking",
   exams: "Examinations", complaints: "Complaints & Feedback", ptm: "Parent-Teacher Meetings", guides: "How to Use Guides",
 };
 /** Design BNAV.teacher. */

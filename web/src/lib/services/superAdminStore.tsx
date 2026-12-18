@@ -112,6 +112,8 @@ export const FEATURE_CATALOG: FeatureMeta[] = [
   { key: "ptm", name: "Parent-Teacher Meetings", desc: "Schedule PTMs for classes, students or siblings and track their outcome.", minPlan: "Growth" },
   { key: "guides", name: "How to Use Guides", desc: "Role-specific video walkthroughs on a How to Use page in every panel.", minPlan: "Starter" },
   { key: "campuses", name: "Multi-Campus Oversight", desc: "All Campuses overview, side-by-side comparison and a Campus Selector for the group leadership.", minPlan: "Enterprise" },
+  { key: "syllabus", name: "Syllabus Tracking", desc: "Units and topics per class subject; teachers tick topics covered and admins see completion.", minPlan: "Starter" },
+  { key: "timetable", name: "Timetable", desc: "Weekly class timetable with teacher clash detection, a teacher day view and a parent week view.", minPlan: "Starter" },
   { key: "students", name: "Students & Admissions", desc: "Student directory, class enrollments, and admission records.", minPlan: "Starter" },
 ];
 
@@ -460,6 +462,8 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
           ptm: input.plan !== "Starter",
           complaints: true,
           guides: true,
+          syllabus: true,
+          timetable: true,
         },
         createdAt: appDate(),
         nextInvoiceDate: input.startTrial ? "2026-12-23" : "2027-01-08",

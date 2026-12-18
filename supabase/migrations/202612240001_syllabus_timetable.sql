@@ -335,3 +335,14 @@ grant select, insert, update, delete on public.class_subjects, public.timetable_
   public.timetable_slots, public.syllabus_topics, public.topic_progress to authenticated;
 grant all on public.class_subjects, public.timetable_periods,
   public.timetable_slots, public.syllabus_topics, public.topic_progress to service_role;
+
+-- ---------------------------------------------------------------------
+-- 5. FEATURE FLAGS: existing schools get the two new modules switched on
+-- (keys already present keep their value; new schools get them via the column default)
+-- ---------------------------------------------------------------------
+update public.schools
+  set features = jsonb_build_object('syllabus', true, 'timetable', true) || features
+  where not (features ? 'syllabus' and features ? 'timetable');
+
+alter table public.schools alter column features set default
+  '{"campuses":false,"students":true,"siblings":true,"attendance":true,"online":true,"diary":true,"testsched":true,"testreports":true,"exams":true,"fees":true,"expenses":true,"ptm":true,"complaints":true,"guides":true,"syllabus":true,"timetable":true}'::jsonb;
