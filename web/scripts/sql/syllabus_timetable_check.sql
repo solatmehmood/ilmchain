@@ -71,10 +71,6 @@ begin
     get stacked diagnostics msg = message_text;
     if msg not like 'teacher_clash%' then raise exception 'FAIL g: got %', msg; end if;
   end;
-  -- (h) restrict: cannot delete a period or class subject that has slots
-  begin delete from public.timetable_periods where id = p1; raise exception 'FAIL h1';
-  exception when foreign_key_violation then null; end;
-
   insert into public.syllabus_topics(id, school_id, campus_id, session_id, class_subject_id, title) values (tp1, sch, cam, ses, cs3, 'Topic');
 
   -- (e) teacher t1 cannot tick t2's topic; t2 can
@@ -105,6 +101,22 @@ begin
   select count(*) into n from public.topic_progress;
   if n <> 1 then raise exception 'FAIL f: parent2 should see 1 progress row, got %', n; end if;
   reset role;
+
+  -- (i) deleting a class cascades subjects, slots, topics and progress (the existing Delete class feature must keep working)
+  perform set_config('request.jwt.claims', '', true);
+  delete from public.classes_sections where id = c2;
+  select count(*) into n from public.class_subjects where class_id = c2;
+  if n <> 0 then raise exception 'FAIL i: class_subjects left after class delete'; end if;
+  select count(*) into n from public.syllabus_topics where id = tp1;
+  if n <> 0 then raise exception 'FAIL i: topics left after class delete'; end if;
+  select count(*) into n from public.topic_progress where topic_id = tp1;
+  if n <> 0 then raise exception 'FAIL i: progress left after class delete'; end if;
+  select count(*) into n from public.timetable_slots where class_id = c2;
+  if n <> 0 then raise exception 'FAIL i: slots left after class delete'; end if;
+  -- (j) deleting a period removes its slots
+  delete from public.timetable_periods where id = p1;
+  select count(*) into n from public.timetable_slots where period_id = p1;
+  if n <> 0 then raise exception 'FAIL j: slots left after period delete'; end if;
 
   raise notice 'syllabus_timetable_check OK';
 end $$;

@@ -56,6 +56,10 @@ export async function DELETE(request: Request) {
   const kind = url.searchParams.get("kind");
   const id = url.searchParams.get("id");
   if (!isUuid(id) || (kind !== "period" && kind !== "slot")) return apiError("kind and id are required.", 400);
+  if (kind === "period") {
+    const { count: used } = await guard.supabase.from("timetable_slots").select("id", { count: "exact", head: true }).eq("period_id", id as string);
+    if ((used ?? 0) > 0) return apiError("This period still has classes in it. Clear them first.", 409);
+  }
   const { error, count } = await guard.supabase.from(kind === "period" ? "timetable_periods" : "timetable_slots").delete({ count: "exact" }).eq("id", id as string);
   if (error) return scheduleDbError(error.message);
   if (!count) return apiError("Not found.", 404);

@@ -57,6 +57,30 @@ const get = (c, url) => c.req.get(app + url).then(j);
     const dcs = await del(admin, `/api/admin/class-subjects?id=${csA.body.id}`);
     check('deleting a subject that has a slot is blocked (409)', dcs.status === 409, JSON.stringify(dcs));
 
+    // edge cases and concurrency
+    const e1 = await post(admin, '/api/admin/timetable', { kind: 'slot', classId: A.id, day: 7, periodId: p1.body.id, classSubjectId: csA.body.id });
+    check('day 7 is rejected (400)', e1.status === 400, JSON.stringify(e1));
+    const e2 = await post(admin, '/api/admin/timetable', { kind: 'period', position: 21, label: 'x', start: '08:00', end: '09:00', isBreak: false });
+    check('period position 21 is rejected (400)', e2.status === 400, JSON.stringify(e2));
+    const e3 = await post(admin, '/api/admin/syllabus', { classSubjectId: csA.body.id, title: 'x'.repeat(201), term: 'Term 2', unit: '', position: 1 });
+    check('201-character topic title is rejected (400)', e3.status === 400, JSON.stringify(e3));
+    const e4 = await post(admin, '/api/admin/syllabus', { classSubjectId: csA.body.id, title: '   ', term: 'Term 2', unit: '', position: 1 });
+    check('whitespace-only topic title is rejected (400)', e4.status === 400, JSON.stringify(e4));
+    const html = '<img src=x onerror=alert(1)> اردو'; const e5 = await post(admin, '/api/admin/syllabus', { classSubjectId: csA.body.id, title: html, term: 'Term 2', unit: '', position: 9 }); created.topics.push(e5.body.id);
+    const back = (await get(admin, '/api/schedule')).body.topics.find(t => t.id === e5.body.id);
+    check('HTML/Urdu title is stored verbatim (rendered as text by React)', e5.status === 200 && back?.title === html, JSON.stringify(back));
+    let doubleBooked = 0;
+    for (let day = 1; day <= 5; day++) {
+      const [r1, r2] = await Promise.all([
+        post(admin, '/api/admin/timetable', { kind: 'slot', classId: A.id, day, periodId: p1.body.id, classSubjectId: csA.body.id }),
+        post(admin, '/api/admin/timetable', { kind: 'slot', classId: B.id, day, periodId: p1.body.id, classSubjectId: csB.body.id }),
+      ]);
+      const won = [r1, r2].filter(r => r.status === 200); if (won.length > 1) doubleBooked++;
+      for (const r of won) created.slots.push(r.body.id);
+      if (won.length) await Promise.all(won.map(r => del(admin, `/api/admin/timetable?kind=slot&id=${r.body.id}`)));
+      created.slots = created.slots.filter(id => !won.some(r => r.body.id === id));
+    }
+    check('concurrent requests never double-book a teacher (5 rounds)', doubleBooked === 0, `${doubleBooked} rounds double-booked`);
     // teacher scope
     const tp = await post(t1, '/api/admin/syllabus', { classSubjectId: csA.body.id, title: 'QA topic', term: 'Term 2', unit: 'QA', position: 1 }); created.topics.push(tp.body.id);
     check('teacher adds a topic to their own subject', tp.status === 200, JSON.stringify(tp));

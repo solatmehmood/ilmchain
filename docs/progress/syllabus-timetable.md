@@ -21,3 +21,19 @@ Branch `feat/syllabus-timetable`. Spec `docs/superpowers/specs/2026-12-18-syllab
 - Syllabus terms are fixed "Term 1/2/3" (default Term 2). Working days Mon–Sat. No substitutions, rooms or date-sheets (spec non-goals).
 - Plan "included features" switches are still saved but not applied (existing issue); the two new keys follow the same behaviour.
 - Next requested feature, separate branch: parent payment-screenshot upload on a challan; accountant verifies by hand (see memory `fee-payment-manual`).
+
+## Test cases and run results (2026-12-18)
+Cases: `docs/qa-cases/{admin,teacher,parent,group,cross-role}/` (`timetable-syllabus.md`, `syllabus-rollup.md`, `schedule-flow.md`). Two stay manual: ADM-SCHED-009 (feature switch), PAR-SYLL-002 (upcoming-test badge).
+
+| Layer | Command | Result |
+|---|---|---|
+| Pure logic | `node --test web/src/lib/services/schedule.test.ts` | 15/15 |
+| DB rules + RLS | `docker exec -i supabase_db_ilmchain psql -U postgres -v ON_ERROR_STOP=1 < web/scripts/sql/syllabus_timetable_check.sql` | OK |
+| DB race | `bash web/scripts/sql/schedule_race_check.sh` | PASS |
+| API + RLS (local DB, :3011) | `APP_URL=http://localhost:3011 QA_ALLOW_SUPABASE=1 node web/scripts/qa-knowledge/schedule-live-check.cjs` | all passed (30 checks) |
+| UI, mock (:3010) | `APP_URL=http://127.0.0.1:3010 node web/scripts/qa-knowledge/schedule-ui-check.cjs` | 25/25 (3 clean reruns; one earlier one-off failure did not repeat) |
+
+Bugs the tests found and fixed:
+1. **Deleting a class failed** once it had subjects/slots/topics (`on delete restrict`). Now `on delete cascade`; the API still refuses to delete a subject or period that is in use (409), so a cascade never happens by accident from the UI. Covered by SQL check (i)/(j).
+2. **Double-booking race**: two overlapping transactions both passed the teacher-clash trigger and both committed. Trigger now takes `pg_advisory_xact_lock` per teacher. Covered by `schedule_race_check.sh`.
+Migration `202612240001` was edited in place; it is still local-only, so no staging/prod DB has the older version.

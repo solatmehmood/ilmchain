@@ -1,5 +1,7 @@
 -- Syllabus + timetable: class subjects, periods, weekly slots, syllabus topics, topic progress.
 -- Additive only. Apply before the app code that reads these tables.
+-- Child rows cascade (deleting a class, campus or school must not be blocked); the API refuses to delete a subject or period that is still
+-- in use (409) so a cascade never happens by accident from the UI.
 
 -- ---------------------------------------------------------------------
 -- 1. TABLES
@@ -40,8 +42,8 @@ create table if not exists public.timetable_slots (
   session_id uuid not null references public.academic_sessions(id) on delete cascade,
   class_id uuid not null references public.classes_sections(id) on delete cascade,
   day smallint not null check (day between 1 and 6),
-  period_id uuid not null references public.timetable_periods(id) on delete restrict,
-  class_subject_id uuid not null references public.class_subjects(id) on delete restrict,
+  period_id uuid not null references public.timetable_periods(id) on delete cascade,
+  class_subject_id uuid not null references public.class_subjects(id) on delete cascade,
   created_at timestamptz not null default now(),
   unique (class_id, day, period_id)
 );
@@ -53,7 +55,7 @@ create table if not exists public.syllabus_topics (
   school_id uuid not null references public.schools(id) on delete cascade,
   campus_id uuid not null references public.campuses(id) on delete cascade,
   session_id uuid not null references public.academic_sessions(id) on delete cascade,
-  class_subject_id uuid not null references public.class_subjects(id) on delete restrict,
+  class_subject_id uuid not null references public.class_subjects(id) on delete cascade,
   term text not null default 'Term 1',
   unit text not null default '',
   title text not null check (length(btrim(title)) > 0),
@@ -145,6 +147,11 @@ begin
     raise exception 'break_period: cannot place a class in a break period' using errcode = 'P0001';
   end if;
 
+  -- Serialise scheduling writes per teacher: without the lock two concurrent transactions each pass the clash check and both commit.
+  if v_subject.teacher_id is not null then
+    perform pg_advisory_xact_lock(hashtextextended('timetable:' || v_subject.teacher_id::text, 0));
+  end if;
+
   if v_subject.teacher_id is not null and exists (
     select 1
     from public.timetable_slots ts
@@ -176,6 +183,9 @@ security definer
 set search_path = public
 as $$
 begin
+  if new.teacher_id is not null and new.teacher_id is distinct from old.teacher_id then
+    perform pg_advisory_xact_lock(hashtextextended('timetable:' || new.teacher_id::text, 0));
+  end if;
   if new.teacher_id is not null and new.teacher_id is distinct from old.teacher_id and exists (
     select 1
     from public.timetable_slots mine

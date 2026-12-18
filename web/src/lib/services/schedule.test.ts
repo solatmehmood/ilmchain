@@ -70,3 +70,32 @@ test("teacherDay returns only that teacher's slots in period order", () => {
   const out = teacherDay(slots, subjects, periods, "t1", 1);
   assert.deepEqual(out.map((s) => s.periodId), ["p1", "p3"]);
 });
+
+test("re-saving the same subject in the same cell is not a duplicate (editing a cell)", () => {
+  const c: Slot = { classId: "c1", day: 1, periodId: "p1", classSubjectId: "cs1" };
+  assert.equal(findSlotError(existing, c, subjects, periods), null);
+});
+test("unknown period or subject is a class_mismatch, never a crash", () => {
+  assert.equal(findSlotError(existing, { classId: "c1", day: 1, periodId: "nope", classSubjectId: "cs1" }, subjects, periods), "class_mismatch");
+  assert.equal(findSlotError(existing, { classId: "c1", day: 1, periodId: "p1", classSubjectId: "nope" }, subjects, periods), "class_mismatch");
+});
+test("same teacher on another day or another period is fine", () => {
+  assert.equal(findSlotError(existing, { classId: "c2", day: 2, periodId: "p1", classSubjectId: "cs2" }, subjects, periods), null);
+  assert.equal(findSlotError(existing, { classId: "c2", day: 1, periodId: "p3", classSubjectId: "cs2" }, subjects, periods), null);
+});
+test("completionPct rounds half up and handles full and zero coverage", () => {
+  assert.equal(completionPct(8, 1), 13);
+  assert.equal(completionPct(5, 0), 0);
+  assert.equal(completionPct(1, 1), 100);
+});
+test("rollup rounds and ignores nulls but keeps zeros", () => {
+  assert.equal(rollup([0, 100, null]), 50);
+  assert.equal(rollup([33, 34]), 34);
+});
+test("teacherDay on a day with no classes is empty and does not mutate input", () => {
+  const slots: Slot[] = [{ classId: "c1", day: 2, periodId: "p3", classSubjectId: "cs1" }, { classId: "c1", day: 2, periodId: "p1", classSubjectId: "cs1" }];
+  const copy = JSON.stringify(slots);
+  assert.deepEqual(teacherDay(slots, subjects, periods, "t1", 3), []);
+  teacherDay(slots, subjects, periods, "t1", 2);
+  assert.equal(JSON.stringify(slots), copy);
+});

@@ -39,6 +39,11 @@ export async function DELETE(request: Request) {
   if (!guard.ok) return guard.response;
   const id = new URL(request.url).searchParams.get("id");
   if (!isUuid(id)) return apiError("id is required.", 400);
+  const [slots, topics] = await Promise.all([
+    guard.supabase.from("timetable_slots").select("id", { count: "exact", head: true }).eq("class_subject_id", id as string),
+    guard.supabase.from("syllabus_topics").select("id", { count: "exact", head: true }).eq("class_subject_id", id as string),
+  ]);
+  if ((slots.count ?? 0) > 0 || (topics.count ?? 0) > 0) return apiError("This subject still has timetable slots or syllabus topics. Remove those first.", 409);
   const { error, count } = await guard.supabase.from("class_subjects").delete({ count: "exact" }).eq("id", id as string);
   if (error) return scheduleDbError(error.message);
   if (!count) return apiError("Not found.", 404);
