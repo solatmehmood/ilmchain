@@ -129,3 +129,6 @@ Clicking a bell item opens what it is about:
 
 ## Timetable and Syllabus (added 2026-12-18)
 `/parent/timetable` (week grid of the selected child) and `/parent/syllabus` (read-only covered/pending, "In upcoming test" badge from the child's upcoming tests' topics). Class matched by child's `className`. Live mode: server returns only classes of the parent's children.
+
+### Class-wise times (added 2026-12-18)
+Timetable shows the child's own class times (week grid, plus a Day list toggle). RLS: parents read campus-wide timing rows and rows for their children's classes only.

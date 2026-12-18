@@ -4,7 +4,7 @@ import { apiError } from "@/lib/supabase/apiGuard";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { currentSessionId } from "@/lib/supabase/currentSession";
 import type { VerifiedApiProfile } from "@/lib/supabase/apiGuard";
-import { SLOT_ERROR_TEXT, type SlotError } from "@/lib/services/schedule";
+import { SLOT_ERROR_TEXT, TIMES_ERROR_TEXT, type PeriodTime, type SlotError, type TimesError } from "@/lib/services/schedule";
 
 export interface ScheduleClass { id: string; label: string; campusId: string }
 export interface ScheduleTeacher { id: string; name: string }
@@ -13,6 +13,7 @@ export interface ScheduleSnapshot {
   teachers: ScheduleTeacher[];
   classSubjects: ClassSubject[];
   periods: TimetablePeriod[];
+  periodTimes: PeriodTime[];
   slots: TimetableSlot[];
   topics: SyllabusTopic[];
   progress: TopicProgress[];
@@ -23,8 +24,9 @@ const hhmm = (t: unknown) => String(t ?? "").slice(0, 5);
 
 /** Maps a Postgres error from the slot/teacher guard triggers to a 409 with a readable message. */
 export function scheduleDbError(message: string) {
-  const code = message.split(":")[0] as SlotError;
-  if (code in SLOT_ERROR_TEXT) return apiError(SLOT_ERROR_TEXT[code], 409);
+  const code = message.split(":")[0];
+  if (code in SLOT_ERROR_TEXT) return apiError(SLOT_ERROR_TEXT[code as SlotError], 409);
+  if (code in TIMES_ERROR_TEXT) return apiError(TIMES_ERROR_TEXT[code as TimesError], 409);
   if (/foreign key|violates foreign key/i.test(message)) return apiError("This item is still in use (timetable slots or syllabus topics reference it). Remove those first.", 409);
   if (/duplicate key|unique/i.test(message)) return apiError("That entry already exists.", 409);
   return apiError(message, 500);
@@ -46,13 +48,14 @@ export async function loadScheduleSnapshot(supabase: SupabaseClient, profile: Ve
     return r;
   };
 
-  const [cs, per, slt, top] = await Promise.all([
+  const [cs, per, slt, top, pt] = await Promise.all([
     scope(supabase.from("class_subjects").select("id, class_id, subject, teacher_id, campus_id")),
     scope(supabase.from("timetable_periods").select("id, position, label, start_time, end_time, is_break, campus_id").order("position")),
     scope(supabase.from("timetable_slots").select("id, class_id, day, period_id, class_subject_id")),
     scope(supabase.from("syllabus_topics").select("id, class_subject_id, term, unit, title, position").order("position")),
+    scope(supabase.from("timetable_period_times").select("id, period_id, class_id, day, start_time, end_time, skip")),
   ]);
-  for (const r of [cs, per, slt, top]) if (r.error) return { error: r.error.message };
+  for (const r of [cs, per, slt, top, pt]) if (r.error) return { error: r.error.message };
 
   const topicIds = (top.data ?? []).map((t: Row) => t.id as string);
   const prog = topicIds.length
@@ -97,6 +100,7 @@ export async function loadScheduleSnapshot(supabase: SupabaseClient, profile: Ve
     teachers,
     classSubjects: (cs.data ?? []).map((r: Row) => ({ id: r.id as string, classId: r.class_id as string, subject: r.subject as string, teacherId: (r.teacher_id as string) ?? null, teacherName: nameOf.get(r.teacher_id as string) })),
     periods: (per.data ?? []).map((r: Row) => ({ id: r.id as string, position: r.position as number, label: r.label as string, start: hhmm(r.start_time), end: hhmm(r.end_time), isBreak: !!r.is_break })),
+    periodTimes: (pt.data ?? []).map((r: Row) => ({ id: r.id as string, periodId: r.period_id as string, classId: (r.class_id as string) ?? null, day: (r.day as number) ?? null, start: hhmm(r.start_time), end: hhmm(r.end_time), skip: !!r.skip })),
     slots: (slt.data ?? []).map((r: Row) => ({ id: r.id as string, classId: r.class_id as string, day: r.day as number, periodId: r.period_id as string, classSubjectId: r.class_subject_id as string })),
     topics: (top.data ?? []).map((r: Row) => ({ id: r.id as string, classSubjectId: r.class_subject_id as string, term: r.term as string, unit: r.unit as string, title: r.title as string, position: r.position as number })),
     progress: (prog.data ?? []).map((r: Row) => ({ topicId: r.topic_id as string, coveredOn: r.covered_on as string, coveredBy: (r.covered_by as string) ?? null, note: (r.note as string) ?? undefined })),

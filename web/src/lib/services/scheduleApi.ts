@@ -28,3 +28,4 @@ export const apiSaveTopic = (b: { id?: string; classSubjectId?: string; term: st
 export const apiDeleteTopic = (id: string) => call("DELETE", `/api/admin/syllabus?id=${id}`);
 export const apiMarkTopic = (b: { topicId: string; coveredOn: string; note?: string }) => call("POST", "/api/teacher/syllabus-progress", b);
 export const apiUnmarkTopic = (topicId: string) => call("DELETE", `/api/teacher/syllabus-progress?topicId=${topicId}`);
+export const apiSavePeriodTimes = (b: { classId: string | null; day: number | null; rows: { periodId: string; start: string; end: string; skip: boolean }[]; copyToClassIds?: string[] }) => call("POST", "/api/admin/timetable", { kind: "times", ...b });

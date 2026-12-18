@@ -6,7 +6,7 @@ Automation: `web/scripts/qa-knowledge/schedule-ui-check.cjs` (mock, :3010) and `
 - severity: major  - status: verified  - found: 2026-12-18  - verified: 2026-12-18
 - preconditions: admin.c1@beacons.edu, mock mode
 - steps: 1. Open Timetable.
-- expected: weekly grid Mon-Sat, 6 teaching rows + 1 Break row, subject and teacher in filled cells, "N of 36 teaching cells filled", no console error.
+- expected: weekly grid Mon-Sat, 6 teaching rows + 1 Break row, subject and teacher in filled cells, "N of 30 teaching cells filled" (Nursery-A has no P6; denominator skips "no period" cells), no console error.
 - automation: schedule-ui-check ADM-SCHED-001
 
 ### ADM-SCHED-002 · Fill an empty cell

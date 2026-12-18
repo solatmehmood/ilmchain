@@ -128,3 +128,6 @@ Clicking a bell item opens what it is about:
 
 ## Timetable and Syllabus (added 2026-12-18)
 `/teacher/timetable` (`TeacherTimetableView`): My day (day picker, Attendance/Diary links per period) and My week across all classes. `/teacher/syllabus` (`TeacherSyllabusView`): class + term pickers, tick topics (date drawer, note), add/edit/delete topics of own subjects only (RLS + API 403 otherwise). The Schedule Test form has a topic picker. Mock teacher id is `usr-tc`.
+
+### Class-wise times (added 2026-12-18)
+"My day" and "My week" show each class's real period time (Friday, early dismissal, staggered breaks); My day is ordered by start time.

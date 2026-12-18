@@ -246,7 +246,7 @@ drop policy if exists "timetable_period_times_select" on public.timetable_period
 create policy "timetable_period_times_select" on public.timetable_period_times
   for select using (
     (public.sg_can_access_campus(school_id, campus_id) and public.sg_role() in ('group', 'admin', 'teacher'))
-    or (public.sg_role() = 'parent' and public.sg_parent_in_campus(campus_id))
+    or (public.sg_role() = 'parent' and public.sg_parent_in_campus(campus_id) and (class_id is null or public.sg_parent_in_class(class_id)))
   );
 drop policy if exists "timetable_period_times_write" on public.timetable_period_times;
 create policy "timetable_period_times_write" on public.timetable_period_times
@@ -257,3 +257,49 @@ create policy "timetable_period_times_write" on public.timetable_period_times
     public.sg_can_access_campus(school_id, campus_id) and public.sg_role() = 'admin'
     and public.sg_is_school_writable(school_id)
   );
+
+-- ---------------------------------------------------------------------
+-- Atomic save of one scope (class + weekday) of overrides, optionally copied to other classes.
+-- p_rows = [{"period_id": uuid, "start": "HH:MM", "end": "HH:MM", "skip": bool}, ...]; periods not listed fall back to the default.
+-- Runs as the caller (RLS applies); the overlap/clash check runs once at the end of the transaction.
+-- ---------------------------------------------------------------------
+create or replace function public.sg_save_period_times(p_class uuid, p_day integer, p_rows jsonb, p_copy_classes uuid[] default '{}')
+returns void
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare
+  v_campus uuid; v_session uuid; v_school uuid;
+  v_targets uuid[];
+  v_target uuid;
+  v_has_target boolean;
+begin
+  if jsonb_typeof(p_rows) <> 'array' then raise exception 'p_rows must be an array' using errcode = '22023'; end if;
+  select campus_id, session_id, school_id into v_campus, v_session, v_school
+  from public.timetable_periods
+  where id = (select (r->>'period_id')::uuid from jsonb_array_elements(p_rows) r limit 1);
+  if v_campus is null then
+    -- nothing to write: only clear the scope. Find the campus from the class or the caller's profile.
+    select campus_id, school_id into v_campus, v_school from public.profiles where id = auth.uid();
+    select id into v_session from public.academic_sessions where school_id = v_school order by start_date desc limit 1;
+  end if;
+  if v_campus is null then raise exception 'Campus scope missing' using errcode = '42501'; end if;
+
+  set constraints trg_period_times_guard deferred;
+  perform pg_advisory_xact_lock(hashtextextended('timetable:' || v_campus::text, 0));
+
+  v_targets := case when p_class is null then array[null::uuid] else array[p_class] || coalesce(p_copy_classes, '{}') end;
+  foreach v_target in array v_targets loop
+    delete from public.timetable_period_times
+    where campus_id = v_campus and session_id = v_session
+      and class_id is not distinct from v_target and day is not distinct from p_day::smallint;
+    insert into public.timetable_period_times (school_id, campus_id, session_id, period_id, class_id, day, start_time, end_time, skip)
+    select v_school, v_campus, v_session, (r->>'period_id')::uuid, v_target, p_day::smallint,
+           coalesce((r->>'start')::time, '00:00'), coalesce((r->>'end')::time, '00:01'), coalesce((r->>'skip')::boolean, false)
+    from jsonb_array_elements(p_rows) r;
+  end loop;
+end;
+$$;
+revoke all on function public.sg_save_period_times(uuid, integer, jsonb, uuid[]) from public, anon;
+grant execute on function public.sg_save_period_times(uuid, integer, jsonb, uuid[]) to authenticated, service_role;

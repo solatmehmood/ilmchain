@@ -5,6 +5,7 @@ import { scheduleDbError } from "@/lib/supabase/scheduleServer";
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 interface PeriodBody { kind: "period"; id?: string; position?: number; label?: string; start?: string; end?: string; isBreak?: boolean }
+interface TimesBody { kind: "times"; classId?: string | null; day?: number | null; rows?: { periodId?: string; start?: string; end?: string; skip?: boolean }[]; copyToClassIds?: string[] }
 interface SlotBody { kind: "slot"; classId?: string; day?: number; periodId?: string; classSubjectId?: string }
 
 /** Periods (bell schedule) and weekly slots. Slot clashes are rejected by a database trigger and returned as 409. */
@@ -13,7 +14,7 @@ export async function POST(request: Request) {
   if (!guard.ok) return guard.response;
   const { school_id: schoolId, campus_id: campusId } = guard.profile;
   if (!schoolId || !campusId) return apiError("Campus scope missing.", 403);
-  const body = await parseJsonBody<PeriodBody | SlotBody>(request);
+  const body = await parseJsonBody<PeriodBody | SlotBody | TimesBody>(request);
   if (!body) return apiError("Invalid JSON payload.", 400);
   const sessionId = await currentSessionId(guard.supabase, schoolId);
   if (!sessionId) return apiError("No active academic session.", 409);
@@ -46,7 +47,27 @@ export async function POST(request: Request) {
     }
     return apiOk({ id: data.id });
   }
-  return apiError("kind must be period or slot.", 400);
+  if (body.kind === "times") {
+    // Replaces the overrides of one scope (class + weekday; null = every class / every day), optionally copying them to other classes.
+    const classId = body.classId ?? null;
+    const day = body.day == null ? null : parseBoundedInt(body.day, 1, 6);
+    if ((classId !== null && !isUuid(classId)) || (body.day != null && day === null)) return apiError("classId must be a class id or null, day 1-6 or null.", 400);
+    const rows = Array.isArray(body.rows) ? body.rows : null;
+    if (!rows || rows.length > 30) return apiError("rows must be a list of at most 30 period times.", 400);
+    const copy = Array.isArray(body.copyToClassIds) ? [...new Set(body.copyToClassIds)] : [];
+    if (copy.length > 80 || copy.some((c) => !isUuid(c)) || (classId === null && copy.length)) return apiError("copyToClassIds must be class ids (only with a class).", 400);
+    const seen = new Set<string>();
+    for (const r of rows) {
+      if (!isUuid(r.periodId) || seen.has(r.periodId as string)) return apiError("Each row needs its own valid periodId.", 400);
+      seen.add(r.periodId as string);
+      if (!r.skip && (!TIME_RE.test(r.start ?? "") || !TIME_RE.test(r.end ?? "") || (r.end as string) <= (r.start as string))) return apiError("Start and end time (HH:MM, end after start) are required for every period that is kept.", 400);
+    }
+    const payload = rows.map((r) => ({ period_id: r.periodId, start: r.skip ? null : r.start, end: r.skip ? null : r.end, skip: !!r.skip }));
+    const { error } = await guard.supabase.rpc("sg_save_period_times", { p_class: classId, p_day: day, p_rows: payload, p_copy_classes: copy });
+    if (error) return scheduleDbError(error.message);
+    return apiOk({ saved: rows.length });
+  }
+  return apiError("kind must be period, slot or times.", 400);
 }
 
 export async function DELETE(request: Request) {

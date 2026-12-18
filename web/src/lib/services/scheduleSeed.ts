@@ -1,6 +1,7 @@
 import { DEMO_SECTIONS } from "@/lib/services/demoRoster";
 import type { ClassSubject, SyllabusTopic, TimetablePeriod, TimetableSlot, TopicProgress } from "@/lib/types/domain";
 import type { ScheduleClass, ScheduleTeacher } from "@/lib/supabase/scheduleServer";
+import type { PeriodTime } from "@/lib/services/schedule";
 
 /** Mock-mode data for the timetable and syllabus (layout-only demo data for Beaconwood Academy). Classes reuse the roster's cls-N ids. */
 
@@ -30,6 +31,23 @@ export const SEED_PERIODS: TimetablePeriod[] = [
   ["P4", "10:30", "11:10", false], ["P5", "11:10", "11:50", false], ["P6", "11:50", "12:30", false],
 ].map(([label, start, end, isBreak], i) => ({ id: `per-${i + 1}`, position: i + 1, label: label as string, start: start as string, end: end as string, isBreak: isBreak as boolean }));
 
+/** Class-wise timings (see docs/superpowers/specs/2026-12-18-class-timetable-times-design.md).
+ *  Friday is shorter for every class (30 minute periods, as in the Punjab Friday notices); Nursery-A has 30 minute periods on
+ *  other days too and no sixth period (early dismissal). Nursery times sit inside the default periods, so no teacher can overlap. */
+const FRIDAY: Array<[string, string, string]> = [["per-1", "08:00", "08:30"], ["per-2", "08:30", "09:00"], ["per-3", "09:00", "09:30"], ["per-4", "09:30", "09:50"], ["per-5", "09:50", "10:20"], ["per-6", "10:20", "10:50"], ["per-7", "10:50", "11:20"]];
+const NURSERY_ENDS: Record<string, string> = { "per-1": "08:30", "per-2": "09:10", "per-3": "09:50", "per-5": "11:00", "per-6": "11:40" };
+const NURSERY = "cls-1";
+export const SEED_PERIOD_TIMES: PeriodTime[] = [
+  ...FRIDAY.map(([periodId, start, end]) => ({ id: `pt-fri-${periodId}`, periodId, classId: null, day: 5, start, end, skip: false })),
+  ...SEED_PERIODS.filter((p) => !p.isBreak).map((p) => {
+    const end = NURSERY_ENDS[p.id];
+    return p.id === "per-7"
+      ? { id: `pt-n-${p.id}`, periodId: p.id, classId: NURSERY, day: null, start: p.start, end: p.end, skip: true }
+      : { id: `pt-n-${p.id}`, periodId: p.id, classId: NURSERY, day: null, start: p.start, end: end ?? p.end, skip: false };
+  }),
+  ...FRIDAY.filter(([id]) => id !== "per-7").map(([periodId, start, end]) => ({ id: `pt-nf-${periodId}`, periodId, classId: NURSERY, day: 5, start, end, skip: false })),
+];
+
 export const SEED_CLASS_SUBJECTS: ClassSubject[] = SEED_CLASSES.slice(0, SEEDED_CLASSES).flatMap((c, ci) =>
   SUBJECT_TEACHERS.map(([subject, teacher], si) => {
     // Prep-A and Class One-A are Ms. Sarah Ahmed's classes: she teaches them English.
@@ -45,6 +63,7 @@ export const SEED_SLOTS: TimetableSlot[] = (() => {
   for (let ci = 0; ci < SEEDED_CLASSES; ci++) {
     for (let day = 1; day <= 5; day++) {
       teaching.forEach((p, k) => {
+        if (SEED_PERIOD_TIMES.some((t) => t.skip && t.periodId === p.id && t.classId === SEED_CLASSES[ci].id)) return; // switched off for this class
         const si = (ci + day + k) % SUBJECT_TEACHERS.length;
         out.push({ id: `slot-${ci + 1}-${day}-${p.id}`, classId: SEED_CLASSES[ci].id, day, periodId: p.id, classSubjectId: `cs-${ci + 1}-${si + 1}` });
       });

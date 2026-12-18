@@ -118,6 +118,41 @@ begin
   insert into public.timetable_period_times(school_id, campus_id, session_id, period_id, day, start_time, end_time) values (sch, cam, ses, p3, 3, '09:20', '09:50');
   reset role;
 
+  -- (k) atomic save RPC: replaces one scope, checks at the end, rolls back as a whole on a bad set
+  perform set_config('request.jwt.claims', json_build_object('sub', adm, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  perform public.sg_save_period_times(c1, 4, json_build_array(
+    json_build_object('period_id', p1, 'start', '08:00', 'end', '08:30', 'skip', false),
+    json_build_object('period_id', p2, 'start', '08:30', 'end', '09:00', 'skip', false))::jsonb, '{}');
+  set constraints trg_period_times_guard immediate;
+  set constraints trg_period_times_guard deferred;
+  select count(*) into n from public.timetable_period_times where class_id = c1 and day = 4;
+  if n <> 2 then raise exception 'FAIL k1: expected 2 rows, got %', n; end if;
+  perform public.sg_save_period_times(c1, 4, json_build_array(json_build_object('period_id', p1, 'start', '08:00', 'end', '08:20', 'skip', false))::jsonb, '{}');
+  select count(*) into n from public.timetable_period_times where class_id = c1 and day = 4;
+  if n <> 1 then raise exception 'FAIL k2: replace must drop periods not listed, got % rows', n; end if;
+  set constraints trg_period_times_guard immediate;
+  set constraints trg_period_times_guard deferred;
+  begin
+    perform public.sg_save_period_times(c1, 4, json_build_array(
+      json_build_object('period_id', p1, 'start', '08:00', 'end', '08:50', 'skip', false),
+      json_build_object('period_id', p2, 'start', '08:30', 'end', '09:00', 'skip', false))::jsonb, '{}');
+    set constraints trg_period_times_guard immediate;
+    reset role; raise exception 'FAIL k3: overlapping set accepted';
+  exception when others then
+    reset role;
+    get stacked diagnostics msg = message_text;
+    if msg not like 'period_overlap%' then raise exception 'FAIL k3: got %', msg; end if;
+  end;
+  -- copy to another class
+  perform set_config('request.jwt.claims', json_build_object('sub', adm, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  perform public.sg_save_period_times(c1, 3, json_build_array(json_build_object('period_id', p1, 'start', '08:00', 'end', '08:30', 'skip', false))::jsonb, array[c2]);
+  set constraints trg_period_times_guard immediate;
+  reset role;
+  select count(*) into n from public.timetable_period_times where class_id in (c1, c2) and day = 3 and period_id = p1;
+  if n <> 2 then raise exception 'FAIL k4: copy to second class missing (% rows)', n; end if;
+
   -- (j) deleting a class removes its overrides
   perform set_config('request.jwt.claims', '', true);
   delete from public.classes_sections where id = c2;

@@ -255,3 +255,12 @@ Tables `class_subjects`, `timetable_periods`, `timetable_slots`, `syllabus_topic
 
 ## Payment proof (2026-12-18)
 `fee_payments.proof_path` (migration `202612240002`), private `receipts` bucket, `app/api/accountant/payments/proof/route.ts` (POST attach, GET signed URL, DELETE; keyed by `receipt_no`), validator `lib/services/paymentProof.ts`, UI `components/accountant/PaymentProof.tsx`. Accountant/admin attach, group views. Details: `docs/progress/payment-proof.md`.
+
+## Performance notes (2026-12-18)
+- `requireApiAuth` (`web/src/lib/supabase/apiGuard.ts`): `getClaims()` (local JWT check) instead of `getUser()`; profile + school in one embedded query; per-user result cached 8 s (skipped for writes and for users with `must_change_password`). Role, lockout or deactivation changes apply within 8 s on reads.
+- `fetchAllRows`: after a full first page it fetches 5 pages at once (was one round trip per 1000 rows).
+- Middleware: signed cookie `ilm_mw_v` TTL 5 min (was 45 s); `getClaims()` replaces `getUser()`.
+- Still open: `apiFetchAdmin` loads every student and challan on mount (client-side pagination only). Next step for very large schools: server-side pagination + month-scoped challans.
+
+## Class-wise timetable timings (2026-12-18)
+Table `timetable_period_times` (migration `202612240004`): per-class and/or per-weekday overrides of `timetable_periods` times, optional `skip` ("no period"). Precedence class+day > class > day > default (`sg_effective_time` in SQL, `effectiveTime` in `schedule.ts`). Slot and subject-teacher triggers judge teacher clashes by overlapping real times under a per-campus advisory lock; a deferrable constraint trigger guards overrides (period overlap, lesson in a "no period" cell, teacher clash). Writes go through RPC `sg_save_period_times` (atomic, with copy to other classes) via `POST /api/admin/timetable {kind:"times"}`. Mock store key `ilmchain_schedule_v2`.

@@ -171,3 +171,6 @@ Clicking a bell item opens what it is about:
 
 ## Timetable, Syllabus, Subjects (added 2026-12-18)
 Pages `/admin/timetable` (`TimetableView`: class picker, weekly grid via `TimetableGrid`, cell drawer with clash check, Periods drawer), `/admin/syllabus` (`SyllabusView` + `SyllabusPanel`: term tabs, topics add/edit/delete, tick), and the "Subjects and teachers" card in School Setup (`ClassSubjectsCard`). All state in `useSchedule()` (`lib/services/scheduleStore.tsx`). Clash/break/mismatch are rejected locally by `findSlotError` and by the DB trigger (409). No locked design exists for these pages. See `docs/progress/syllabus-timetable.md`.
+
+### Class timings (added 2026-12-18)
+"Class timings" button on `/admin/timetable` opens a drawer: pick class (or all classes) and day (or every day), edit start/end per period, tick "No period", copy to other classes, or reset to the campus schedule. Week grid / Day list toggle. Cells show their own time when it differs from the campus default. Clash rules use real times; saves/resets that would overlap or clash a teacher are refused. See `docs/progress/class-timetable-times.md`, cases `docs/qa-cases/admin/class-timings.md`.

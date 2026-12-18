@@ -23,7 +23,10 @@ export function TeacherTimetableView() {
   const [day, setDay] = useState(schoolDayOf(v.today));
   const refs = S.classSubjects.map((s) => ({ id: s.id, classId: s.classId, subject: s.subject, teacherId: s.teacherId }));
   const periodOf = (id: string) => S.periods.find((p) => p.id === id);
-  const mineToday = teacherDay(S.slots, refs, S.periods, me, day);
+  const mineToday = teacherDay(S.slots, refs, S.periods, me, day).sort((a, b) => {
+    const ta = S.timeOf(periodOf(a.periodId)!, a.classId, day).start, tb = S.timeOf(periodOf(b.periodId)!, b.classId, day).start;
+    return ta.localeCompare(tb);
+  });
   const mineAll = S.slots.filter((s) => refs.find((r) => r.id === s.classSubjectId)?.teacherId === me);
   const teaching = S.periods.filter((p) => !p.isBreak);
 
@@ -44,10 +47,11 @@ export function TeacherTimetableView() {
             <tbody>
               {mineToday.length ? mineToday.map((s) => {
                 const p = periodOf(s.periodId);
+                const t = p ? S.timeOf(p, s.classId, s.day) : undefined;
                 const cs = S.classSubjects.find((x) => x.id === s.classSubjectId);
                 return (
                   <tr key={s.classId + s.periodId}>
-                    <td><div className="cell-title">{p?.label}</div><div className="cell-sub num">{p?.start}–{p?.end}</div></td>
+                    <td><div className="cell-title">{p?.label}</div><div className="cell-sub num">{t?.start}–{t?.end}</div></td>
                     <td>{S.className(s.classId)}</td>
                     <td>{cs?.subject}</td>
                     <td style={{ textAlign: "right" }}>
@@ -73,7 +77,7 @@ export function TeacherTimetableView() {
                   {p.isBreak ? <td colSpan={DAYS.length} className="muted" style={{ textAlign: "center" }}>Break</td> : DAYS.map((d) => {
                     const s = mineAll.find((x) => x.day === d.n && x.periodId === p.id);
                     const cs = s ? S.classSubjects.find((x) => x.id === s.classSubjectId) : undefined;
-                    return <td key={d.n} style={d.n === schoolDayOf(v.today) ? { background: "var(--fill)" } : undefined}>{s && cs ? <><div className="cell-title">{S.className(s.classId)}</div><div className="cell-sub">{cs.subject}</div></> : <span className="muted sm">—</span>}</td>;
+                    return <td key={d.n} style={d.n === schoolDayOf(v.today) ? { background: "var(--fill)" } : undefined}>{s && cs ? <><div className="cell-title">{S.className(s.classId)}</div>{(() => { const t = S.timeOf(p, s.classId, s.day); return t.start !== p.start || t.end !== p.end ? <div className="cell-sub num">{t.start}–{t.end}</div> : null; })()}<div className="cell-sub">{cs.subject}</div></> : <span className="muted sm">—</span>}</td>;
                   })}
                 </tr>
               ))}

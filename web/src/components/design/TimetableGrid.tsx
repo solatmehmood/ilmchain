@@ -16,6 +16,7 @@ export function TimetableGrid({
   teacherName,
   highlightTeacherId,
   todayDay,
+  timeOf,
 }: {
   periods: TimetablePeriod[];
   slots: TimetableSlot[];
@@ -29,6 +30,8 @@ export function TimetableGrid({
   highlightTeacherId?: string;
   /** 1–6 when today is a school day, to mark that column. */
   todayDay?: number;
+  /** Class-wise times: when given, each cell shows its own time if it differs from the row's campus default, and switched-off periods read "No period". */
+  timeOf?: (period: TimetablePeriod, classId: string, day: number) => { start: string; end: string; skip: boolean };
 }) {
   const subjectOf = (id: string) => subjects.find((s) => s.id === id);
   const cell = (day: number, p: TimetablePeriod) => slots.find((s) => s.classId === classId && s.day === day && s.periodId === p.id);
@@ -53,16 +56,33 @@ export function TimetableGrid({
                 <div className="cell-sub num">{p.start}–{p.end}</div>
               </td>
               {p.isBreak ? (
-                <td colSpan={days.length} className="muted" style={{ textAlign: "center" }}>Break</td>
+                timeOf && days.some((d) => { const e = timeOf(p, classId, d); return e.skip || e.start !== p.start || e.end !== p.end; }) ? (
+                  days.map((d) => {
+                    const e = timeOf(p, classId, d);
+                    return <td key={d} className="muted" style={{ textAlign: "center" }}>{e.skip ? "—" : <>Break<div className="cell-sub num">{e.start}–{e.end}</div></>}</td>;
+                  })
+                ) : (
+                  <td colSpan={days.length} className="muted" style={{ textAlign: "center" }}>Break</td>
+                )
               ) : (
                 days.map((d) => {
                   const slot = cell(d, p);
                   const cs = slot ? subjectOf(slot.classSubjectId) : undefined;
                   const mine = !!highlightTeacherId && cs?.teacherId === highlightTeacherId;
+                  const eff = timeOf?.(p, classId, d);
+                  const differs = !!eff && (eff.start !== p.start || eff.end !== p.end);
+                  if (eff?.skip) {
+                    return (
+                      <td key={d} className="muted sm" style={n_isToday(d, todayDay) ? { background: "var(--fill)", textAlign: "center" } : { textAlign: "center" }} aria-label={`${DAYS.find((x) => x.n === d)?.long} ${p.label || `P${p.position}`}: no period`}>
+                        No period
+                      </td>
+                    );
+                  }
                   const inner = cs ? (
                     <>
                       <div className="cell-title" style={mine ? { color: "var(--emerald)" } : undefined}>{cs.subject}</div>
                       <div className="cell-sub">{cs.teacherName ?? teacherName?.(cs.teacherId) ?? ""}</div>
+                      {differs ? <div className="cell-sub num tt-time">{eff!.start}–{eff!.end}</div> : null}
                     </>
                   ) : (
                     <span className="muted sm">{onCell ? "+ Add" : "—"}</span>
