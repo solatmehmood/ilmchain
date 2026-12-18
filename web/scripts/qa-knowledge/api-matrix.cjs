@@ -24,7 +24,7 @@ const ONLY = process.env.ROUTES ? process.env.ROUTES.split(',') : null;
 const ROLES = ['superadmin', 'group', 'admin', 'accountant', 'teacher', 'parent'];
 const OWNER = { 'super-admin': 'superadmin', executive: 'group', admin: 'admin', accountant: 'accountant', teacher: 'teacher', parent: 'parent' };
 const PUBLIC = [/^public\//, /^auth\/forgot-password$/, /^auth\/me$/, /^auth\/signout$/]; // auth/me returns {user:null} anonymously; signout is idempotent // reachable without a session by design
-const SIDE_EFFECT = [/^auth\/password$/, /^auth\/signout$/, /^auth\/forgot-password$/, /^notify$/, /^super-admin\/onboarding-email$/, /^super-admin\/billing-status-email$/, /^storage\/upload$/, /^skolbuddy$/];
+const SIDE_EFFECT = [/^auth\/password$/, /^auth\/signout$/, /^auth\/forgot-password$/, /^notify$/, /^super-admin\/onboarding-email$/, /^super-admin\/billing-status-email$/, /^storage\/upload$/, /^mushir$/];
 const UUID = '99999999-9999-9999-9999-999999999999';
 const SECRET = /service_role|SUPABASE_SERVICE|password_hash|"password"\s*:|\beyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}/;
 

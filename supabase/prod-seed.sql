@@ -6,5 +6,5 @@ values
   ('Growth', 28000, 800, 2, 'Growing schools needing Online Classes, Expenses & Test Reports.',
     '["Up to 800 active students","Up to 2 campuses · Sibling Discounts & Expenses","Dedicated Accountant & Online Classes"]'::jsonb),
   ('Enterprise', 48000, null, null, 'Multi-campus school networks with Executive Principal oversight.',
-    '["Unlimited students & unlimited campuses","Executive Principal 3-level Campus Selector","Custom branded login URLs & SkolBuddy customization"]'::jsonb)
+    '["Unlimited students & unlimited campuses","Executive Principal 3-level Campus Selector","Custom branded login URLs & Mushir customization"]'::jsonb)
 on conflict (tier) do nothing;

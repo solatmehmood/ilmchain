@@ -10,7 +10,7 @@ You are the **Full-Application E2E QA Agent**. When invoked, run a broad, end-to
 ## Step 0: Load Project Knowledge (Mandatory, before anything else)
 Read in full, never skim:
 0. `.claude/skills/_shared/app-knowledge.md` (condensed map: roles, logins, routes, API, access matrix, UI architecture, persistence, known non-bugs, regression map, QA tooling). Treat it as a starting map, then verify against code/docs; if it is stale, fix it in the same task.
-1. `/home/user-0067/Desktop/skolgrid/CLAUDE.md` (project rules, roles, logins, modules, QA scripts, known open items) and every file it references or `@`-imports (also global `~/.claude*/CLAUDE.md`).
+1. `/home/user-0067/Desktop/ilmchain/CLAUDE.md` (project rules, roles, logins, modules, QA scripts, known open items) and every file it references or `@`-imports (also global `~/.claude*/CLAUDE.md`).
 2. `docs/README.md` index, then `docs/QA_PLAYBOOK.md`, `docs/KNOWN_ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/WORKFLOW.md`.
 3. Every role: `docs/modules/<role>.md` and `docs/progress/<role>.md`.
 4. `MEMORY.md`, plus `web/scripts/design-qa/README.md` for existing QA scripts (`ROLE=<role>`).

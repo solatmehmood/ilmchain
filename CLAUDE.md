@@ -1,7 +1,7 @@
 # Ilmchain — Project Instructions
 
 Multi-campus school SaaS. App lives in `web/` (Next.js 15 App Router, React 19, TypeScript, Tailwind for non-ported roles).
-Backend: Supabase (`supabase/migrations`), API routes in `web/src/app/api/*`. Product spec: `SKOLGRID_BIBLE.md`. Running log: `MEMORY.md`. Module workflows: `docs/modules/*.md`.
+Backend: Supabase (`supabase/migrations`), API routes in `web/src/app/api/*`. Product spec: `ILMCHAIN_BIBLE.md`. Running log: `MEMORY.md`. Module workflows: `docs/modules/*.md`.
 
 ## Knowledge base (read before working — user wants full app knowledge, no minor detail missed)
 

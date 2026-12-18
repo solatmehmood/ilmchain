@@ -1,4 +1,4 @@
-// Local-DB cleanup for QA runs. QA shares the owner's local database (app on :3011), so nothing here may truncate or reload it. LOCAL DOCKER DB ONLY (container supabase_db_skolgrid).
+// Local-DB cleanup for QA runs. QA shares the owner's local database (app on :3011), so nothing here may truncate or reload it. LOCAL DOCKER DB ONLY (container supabase_db_ilmchain).
 // Usage (from web/): node scripts/qa-knowledge/qa-db.cjs snapshot|restore|verify|status [--dir=/tmp/qa-db]
 // snapshot: records the start time of the run (<dir>/snap.json) and writes a backup dump of public+auth (<dir>/snap.sql, never loaded automatically).
 // restore : deletes ONLY what QA created after the snapshot: schools with a qa- slug or QA-Test name, their users, and qa-test-*@ilmchain.test users without a school. Everything else stays. Then verifies.
@@ -6,7 +6,7 @@
 // Rows a QA script edits outside its own schools (e.g. platform_settings) are not reverted here; the script must put them back itself.
 const { execFileSync } = require('child_process'), fs = require('fs'), path = require('path');
 const { guard } = require('./_guard.cjs'); guard('qa-db');
-const C = process.env.QA_DB_CONTAINER || 'supabase_db_skolgrid';
+const C = process.env.QA_DB_CONTAINER || 'supabase_db_ilmchain';
 const dirArg = (process.argv.find(a => a.startsWith('--dir=')) || '').split('=')[1]; const DIR = dirArg || process.env.QA_DB_DIR || '/tmp/qa-db'; fs.mkdirSync(DIR, { recursive: true });
 const SNAP = path.join(DIR, 'snap.sql'), META = path.join(DIR, 'snap.json');
 const psql = sql => execFileSync('docker', ['exec', '-i', C, 'psql', '-U', 'supabase_admin', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-At', '-q'], { input: sql, maxBuffer: 1 << 30, encoding: 'utf8' });

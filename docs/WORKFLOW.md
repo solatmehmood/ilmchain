@@ -37,7 +37,7 @@ Status lines to watch: `READY FOR QA`, `VERDICT: PASS|FAIL`, `GAP-<id>`.
 `npm run typecheck` · `npm run lint:tokens` · `NODE_ENV=production npx next build` (lead runs it; **stop every dev server first**, the build overwrites `.next` and kills dev servers — QA lost runs to this).
 Every non-zero diff line = DATA (allowed) or GAP (fix). Zero GAPs = done. Never write "match" without the diff output.
 When a shared file changes (kit, ShellFrame, DesignDrawer, AccountantOverlays…), QA re-runs strict + overlays + smoke for **other roles** and compares against baselines
-(`/tmp/skolgrid-qa/baseline-*`, `baseline-r5-*`, `baseline-p1-*`; `/tmp` can be wiped — regenerate).
+(`/tmp/ilmchain-qa/baseline-*`, `baseline-r5-*`, `baseline-p1-*`; `/tmp` can be wiped — regenerate).
 
 ## 5. Decision rules recorded from the user
 - Exact copy, "close enough" is a failure; never re-interpret the design in Tailwind. (2026-12-10)
@@ -66,8 +66,8 @@ When a shared file changes (kit, ShellFrame, DesignDrawer, AccountantOverlays…
 - Parent "Record payment" is deliberately not ported (cross-family data leak). Anyone touching parent vouchers must keep it that way unless the user decides.
 - Production build and dev server fight over `.next`. Never run both at once.
 - `design-preview` html files are huge; don't Read whole — grep/slice.
-- Folder naming: repo dir is `/home/user-0067/Desktop/skolgrid`; some old notes said `/home/user-0067/Desktop/ilmchain` (does not exist; user may rename later). Agent files and QA README now say "repo root" / use `git rev-parse --show-toplevel`. Scratch dirs named `/tmp/ilmchain-qa` or `/tmp/skolgrid-qa` are both used.
+- Folder naming: repo dir is `/home/user-0067/Desktop/ilmchain` (renamed from `skolgrid` on 2026-12-18); older notes may still say `/home/user-0067/Desktop/skolgrid`. Agent files and QA README say "repo root" / use `git rev-parse --show-toplevel`. Scratch dirs named `/tmp/ilmchain-qa` or `/tmp/skolgrid-qa` may both exist.
 
 ## 7. Status board (2026-12-12)
 All six roles ported and QA PASS with zero GAP: Super Admin, Executive Principal, School Admin, Accountant, Teacher (round 5c), Parent (round 5). Production build OK.
-Backend wiring (Supabase auth/data, notifications, SkolBuddy) is the next phase and not started in the UI.
+Backend wiring (Supabase auth/data, notifications, Mushir) is the next phase and not started in the UI.

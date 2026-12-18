@@ -1,22 +1,22 @@
-# CampusGrid — Project Handoff (For An LLM Assistant)
+# Ilmchain — Project Handoff (For An LLM Assistant)
 
-> **Purpose of this file:** give a new AI assistant everything it needs to understand and keep developing the CampusGrid prototype without re-asking the owner. Read it fully before changing the code.
+> **Purpose of this file:** give a new AI assistant everything it needs to understand and keep developing the Ilmchain prototype without re-asking the owner. Read it fully before changing the code.
 
 ---
 
-## 1. What CampusGrid Is
+## 1. What Ilmchain Is
 
-- **CampusGrid** is the owner's **multi-tenant, cloud SaaS school-management platform**.
+- **Ilmchain** is the owner's **multi-tenant, cloud SaaS school-management platform**.
 - Schools subscribe monthly. Each school (tenant) can be **single-campus** or a **multi-campus network** (e.g. 3, 5 or 15 campuses).
-- The deliverable so far is **one self-contained, interactive HTML prototype**: `campusgrid-mockup.html` (~8,400 lines, ~860 KB, vanilla HTML/CSS/JS, no build step, no framework, no backend).
+- The deliverable so far is **one self-contained, interactive HTML prototype**: `ilmchain-claude-mockup.html` (~8,400 lines, ~860 KB, vanilla HTML/CSS/JS, no build step, no framework, no backend).
 - All data lives **in memory**. **Reset Demo** rebuilds the sample data from scratch.
 - Demo school: **Beaconwood Academy**, Session **2026–27**, portal address **`campusgrid.app/beaconwood`**. Demo "today" is **Friday 04 Dec 2026, 10:20 am** (`TODAY = '2026-12-04'`, `DEMO_NOW = '10:20'`).
-- Currencies: school fees in **PKR**; CampusGrid subscriptions in **USD**.
+- Currencies: school fees in **PKR**; Ilmchain subscriptions in **USD**.
 
 ### Owner's standing preferences (follow these)
 
 1. **Always reply in English**, even when the owner writes in Hindi or Urdu.
-2. **Maintain one file only:** `campusgrid-mockup.html`, with every role in it and a role dropdown in the header. Do not create separate per-role mockups.
+2. **Maintain one file only:** `ilmchain-claude-mockup.html`, with every role in it and a role dropdown in the header. Do not create separate per-role mockups.
 3. **Design quality:** elegant, minimalist, highly professional SaaS look that reads as built by a senior designer and developer. No clutter, no "AI-slop" decoration.
 4. **Title Case** on every heading, sub-heading, card title, drawer and modal title, sidebar item, tab, button, filter label, status badge and table column header. Descriptions and helper sentences use normal sentence case (decided in the latest round).
 5. **Sample data:** 3–5 records per module, list or table, with consistent cross-references.
@@ -27,7 +27,7 @@
 ## 2. Role Hierarchy
 
 ```
-CampusGrid Platform ── Super Admin (Hamza Raza)                         [platform level]
+Ilmchain Platform ── Super Admin (Hamza Raza)                         [platform level]
    └── School / Tenant: Beaconwood Academy (campusgrid.app/beaconwood)
          └── CEO / Group Principal (Prof. Saima Rehman)                  [all campuses]
                ├── DHA Campus     — Campus Admin: Dr. Nadia Karim        [live demo campus]
@@ -64,7 +64,7 @@ Each page is a renderer `P['page-id'] = () => htmlString`. Navigation is defined
 | `sa-guides` **How To Use** | Video guides for every role (managed by Super Admin), role dropdown, page-style thumbnails, **Guide Engagement By Role** table (sample numbers). |
 | School drawer | Tabs: Billing And Subscription · Modules · **Campuses** (add/edit campuses). Status changes need confirmation. Edit mode includes the subdomain field and portal login preview. |
 | Add School drawer | Name, **subdomain** (auto-suggested, live availability check), city, country, admin email, plan, students, payment method, initial status, **Campus Setup** (Single Campus / Multi-Campus Network with 2–30 campuses), portal login preview. |
-| Header workspace switcher | Defaults to "CampusGrid Platform · campusgrid.app"; choosing a school shows `campusgrid.app/<slug>`. |
+| Header workspace switcher | Defaults to "Ilmchain Platform · campusgrid.app"; choosing a school shows `campusgrid.app/<slug>`. |
 
 ### CEO / Group Principal (`gp-*`)
 | Page | What it does |
@@ -201,7 +201,7 @@ Records are capped at 3–5 per module.
 
 ## 11. Rules For Making Changes
 
-1. Edit `campusgrid-mockup.html` in place, keep all roles working, and keep Reset Demo restoring everything (put new state in `seed()` and new view state in `initUI()`).
+1. Edit `ilmchain-claude-mockup.html` in place, keep all roles working, and keep Reset Demo restoring everything (put new state in `seed()` and new view state in `initUI()`).
 2. Use the existing helpers and patterns (`P`, `A`, `CH`, `IN`, `SUB`, `openDrawer`, `openModal`, `toast` with Undo, `guard()` for every write).
 3. Respect `feat()` / `cfeat()` / `PLAN_LOCK` for anything module-dependent.
 4. Keep Title Case on labels and sentence case on descriptions; keep 3–5 sample records; use tabular numbers.

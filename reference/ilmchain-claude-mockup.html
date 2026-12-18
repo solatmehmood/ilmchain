@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CampusGrid · Beaconwood Academy</title>
+<title>Ilmchain · Beaconwood Academy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* =========================================================
-   CampusGrid design tokens
+   Ilmchain design tokens
    ========================================================= */
 :root{
   --navy:#162B4D; --navy-2:#1C365E; --navy-3:#24446F; --navy-soft:#E8EDF5;
@@ -2583,7 +2583,7 @@ h1,h2,h3,h4{font-family:var(--display);color:var(--text)}
     <button class="icon-btn menu-toggle" data-action="toggle-sidebar" aria-label="Open menu" aria-controls="sidebar" title="Menu"><span class="tg-desk"><span data-icon="sidebar"></span></span><span class="tg-mob"><span data-icon="menu"></span><span class="tg-l">Menu</span></span></button>
     <div class="brand">
       <span class="brand-mark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="5" height="5" rx="1" fill="#FBBF24"/><rect x="8" y="1" width="5" height="5" rx="1" fill="#fff" opacity=".55"/><rect x="1" y="8" width="5" height="5" rx="1" fill="#fff" opacity=".55"/><rect x="8" y="8" width="5" height="5" rx="1" fill="#fff"/></svg></span>
-      <span class="brand-name">CampusGrid</span>
+      <span class="brand-name">Ilmchain</span>
     </div>
     <span class="divider-v"></span>
     <div class="menu-wrap" id="tenant-wrap"></div>
@@ -2604,7 +2604,7 @@ h1,h2,h3,h4{font-family:var(--display);color:var(--text)}
 <main class="main"><div class="ticker" id="ticker" hidden></div><div class="content" id="content"></div></main>
 
 <footer class="footer">
-  <span class="f-left"><span class="f-dot"></span>CampusGrid · Tenant: Beaconwood Academy · Session 2026–27</span>
+  <span class="f-left"><span class="f-dot"></span>Ilmchain · Tenant: Beaconwood Academy · Session 2026–27</span>
   <span class="f-right">Interactive SaaS Prototype · Tabular Numeric Alignment</span>
 </footer>
 <nav class="bnav" id="bnav" aria-label="Quick navigation"></nav>
@@ -2657,7 +2657,7 @@ const CAPEX_CATS = ['Furniture','Computers & IT','Lab Equipment','Sports Equipme
 const TEACHER = 'Ms. Sarah Ahmed';
 const PARENT = 'Imran Malik';
 const ROLES = {
-  superadmin:{label:'Super Admin',person:'Hamza Raza',title:'CampusGrid platform owner'},
+  superadmin:{label:'Super Admin',person:'Hamza Raza',title:'Ilmchain platform owner'},
   group:{label:'CEO / Group Principal',person:'Prof. Saima Rehman',title:'Group Principal · All Campuses'},
   admin:{label:'Campus Admin',person:'Dr. Nadia Karim',title:'Campus Principal · DHA Campus'},
   accountant:{label:'Accountant',person:'Bilal Ahmed',title:'Cashier · DHA Campus'},
@@ -3172,7 +3172,7 @@ function badgeKind(t){
     Due:'gray',Diary:'gray',Notice:'gray'})[t] || 'gray';
 }
 const badge = (t, kind) => `<span class="badge b-${kind||badgeKind(t)}">${esc(t)}</span>`;
-const head = (t, sub, actions='') => { const crumb = state.role==='superadmin' ? 'CampusGrid Platform' : state.role==='group' ? 'Beaconwood Academy<span>/</span>All Campuses' : `Beaconwood Academy<span>/</span>${esc(activeCampus().name)}`;
+const head = (t, sub, actions='') => { const crumb = state.role==='superadmin' ? 'Ilmchain Platform' : state.role==='group' ? 'Beaconwood Academy<span>/</span>All Campuses' : `Beaconwood Academy<span>/</span>${esc(activeCampus().name)}`;
   return `<div class="page-head"><div><div class="crumbs">${crumb}<span>/</span>${ROLES[state.role].label}</div><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div><div class="page-actions">${actions}</div></div>`; };
 const STAT_META = {
   'Monthly recurring revenue':['wallet','green'],'Active':['tick','green'],'Grace period':['clock','amber'],'Read-only lockout':['lock','red'],'Active schools':['building','green'],'Total spend':['wallet','navy'],'Change vs previous month':['trend','blue'],'New admissions':['user-plus','green'],'Average attendance':['check','blue'],'Overdue fees':['alert','red'],'On scholarship':['award','amber'],'Deleted schools':['trash','red'],'Purging within 7 days':['clock','amber'],'Recoverable MRR':['undo','green'],'Grace accounts':['clock','amber'],'Locked accounts':['lock','red'],
@@ -3349,10 +3349,10 @@ function renderWorkspace(){
   if(state.role === 'superadmin'){
     const x = ui.wsSchool ? state.schools.find(s => s.id === ui.wsSchool) : null, tick = `<span class="tick">${icon('tick',16)}</span>`;
     const inner = x ? `${x.id===1 ? schoolLogo(20) : `<span class="crest ws-crest">${initials(x.name)}</span>`}<span class="ws-name">${esc(x.name)}</span><span class="sub-dom" id="hdr-dom">${icon('globe',12)}campusgrid.app/<b>${esc(x.slug)}</b></span>`
-      : `<span class="crest ws-crest plat">CG</span><span class="ws-name">CampusGrid Platform</span><span class="sub-dom" id="hdr-dom">${icon('globe',12)}<b>campusgrid.app</b></span>`;
+      : `<span class="crest ws-crest plat">CG</span><span class="ws-name">Ilmchain Platform</span><span class="sub-dom" id="hdr-dom">${icon('globe',12)}<b>campusgrid.app</b></span>`;
     w.innerHTML = `<button class="tenant-badge ws-btn" data-action="menu" data-menu="ws-menu" aria-haspopup="true" title="Switch workspace">${inner}${icon('chevron',13)}</button>
       <div class="menu wide" id="ws-menu" role="menu"><div class="menu-label">Workspace</div>
-        <button class="menu-item ${!x?'on':''}" data-action="ws-pick" data-id="0" role="menuitem"><span class="crest ws-crest plat">CG</span><span><span class="mi-t">CampusGrid Platform</span><br><span class="mi-s mono">campusgrid.app · ${state.schools.length} schools</span></span>${!x ? tick : ''}</button>
+        <button class="menu-item ${!x?'on':''}" data-action="ws-pick" data-id="0" role="menuitem"><span class="crest ws-crest plat">CG</span><span><span class="mi-t">Ilmchain Platform</span><br><span class="mi-s mono">campusgrid.app · ${state.schools.length} schools</span></span>${!x ? tick : ''}</button>
         <div class="menu-label">Schools</div>
         ${state.schools.map(s => `<button class="menu-item ${x && s.id===x.id?'on':''}" data-action="ws-pick" data-id="${s.id}" role="menuitem"><span class="crest ws-crest">${initials(s.name)}</span><span><span class="mi-t">${esc(s.name)}</span><br><span class="mi-s mono">campusgrid.app/${esc(s.slug)} · ${s.campuses.length} campus${s.campuses.length===1?'':'es'}</span></span>${x && s.id===x.id ? tick : ''}</button>`).join('')}</div>`;
     return;
@@ -3396,7 +3396,7 @@ function renderSidebar(pages, page){
   const off = state.role==='superadmin' ? [] : NAV[state.role].filter(n => n.f && !feat(n.f));
   const portalOff = state.role==='parent' && !feat('portal');
   const top = state.role==='superadmin'
-    ? `<div class="side-tenant"><span class="crest-school platform">CG</span><div class="st-txt"><b>CampusGrid Platform</b><span>${state.schools.length} tenant schools</span></div></div>`
+    ? `<div class="side-tenant"><span class="crest-school platform">CG</span><div class="st-txt"><b>Ilmchain Platform</b><span>${state.schools.length} tenant schools</span></div></div>`
     : `<div class="side-tenant"><span class="crest-logo">${schoolLogo(34)}</span><div class="st-txt"><b>${esc(state.profile.name)}</b><span>${state.role==='group' ? `${tenant().campuses.length} Campuses` : esc(activeCampus().name)} · Session ${state.session.name}</span><span class="side-dom">${icon('globe',11)}campusgrid.app/${esc(tenant().slug)}</span></div></div>`;
   $('#sidebar').innerHTML = `
     <div class="side-scroll">
@@ -4346,7 +4346,7 @@ P['ad-setup'] = () => {
             <td class="r"><button class="icon-btn" data-action="edit-class" data-k="${k}" data-write title="Edit section" aria-label="Edit ${k}">${icon('edit',16)}</button></td></tr>`; }).join('')}</tbody></table></div>
     </div>
     <div class="card mt" id="su-staff">
-      <div class="card-head"><div><h3><span class="h-ic t-amber">${icon('users',15)}</span>Staff & role assignments</h3><p>Role controls which CampusGrid pages each person sees</p></div>
+      <div class="card-head"><div><h3><span class="h-ic t-amber">${icon('users',15)}</span>Staff & role assignments</h3><p>Role controls which Ilmchain pages each person sees</p></div>
         <div class="row">${segx('staff-role-f', [['all',`${icon('layers',13)}All`,state.staff.length],['Campus Admin',`${icon('shield',13)}Admin`],['Accountant',`${icon('wallet',13)}Accounts`],['Teacher',`${icon('book',13)}Teachers`]], ui.staffRole)}${btnW('add-staff',`${icon('user-plus',14)}Add staff`,'btn btn-sm')}</div></div>
       <div class="table-wrap"><table class="table"><thead><tr><th>Name</th><th>Role</th><th>Assignment</th><th>Status</th><th></th></tr></thead><tbody id="staff-body">${staffRowsHTML()}</tbody></table></div>
     </div>        </div>
@@ -4595,7 +4595,7 @@ function teachEditor(name, role){
 function staffForm(s){
   const v = s || {name:'', email:'', role:'Teacher', assign:'', status:'Active'};
   openDrawer({title:`<span class="row" style="gap:10px;flex-wrap:nowrap">${icon(s?'edit':'user-plus',18)}${s?'Edit staff member':'Add staff member'}</span>`,
-    sub: s ? `${esc(s.name)} · changes are applied only when you save` : 'Creates a CampusGrid login with the selected role.', body:`
+    sub: s ? `${esc(s.name)} · changes are applied only when you save` : 'Creates a Ilmchain login with the selected role.', body:`
     <form id="staff-form" data-submit="save-staff" ${s?'data-track="1"':''} novalidate><input type="hidden" name="id" value="${s?s.id:''}"><input type="hidden" name="role" value="${v.role}"><div class="form-grid">
       ${field('Full name', `<input type="text" name="name" value="${esc(v.name)}" placeholder="e.g. Ms. Hira Saeed">`, {req:1,cls:'span2'})}
       ${field('Login email', `<input type="email" name="email" value="${esc(v.email)}" placeholder="name@beaconwood.edu.pk">`, {req:1,cls:'span2'})}
@@ -4786,7 +4786,7 @@ function inboxPaneHTML(c){
         <form id="reply-form" data-submit="post-reply" class="composer" novalidate><input type="hidden" name="id" value="${c.id}">
           <div class="cp-box">
             <div class="cp-top"><span class="cp-to">${icon('send',12)}Reply to <b>${esc(c.from)}</b></span><span class="grow"></span>${TPLS.map((t,i) => `<button type="button" class="cp-tpl" data-action="cmp-tpl" data-i="${i}">${icon(t[1],12)}${t[0]}</button>`).join('')}</div>
-            <textarea name="text" placeholder="Write your reply… it appears in their CampusGrid account."></textarea>
+            <textarea name="text" placeholder="Write your reply… it appears in their Ilmchain account."></textarea>
             <div class="composer-foot"><label class="cp-check"><input type="checkbox" name="resolve"><span class="cp-sw"></span>Resolve after sending</label><span class="grow" style="flex:1"></span>
               ${btnW('cmp-submit',`${icon('send',15)}Send reply`,'btn btn-primary','type="submit" form="reply-form"').replace('type="button" ','')}</div>
           </div>
@@ -5060,7 +5060,7 @@ function receiptHTML(pid){
       <div class="sum-line total"><span>Balance remaining</span><span>${money(bal)}</span></div>
     </div>
     <div class="rc-foot"><span>Received by ${esc(p.by)} · Accounts office</span><span class="paid-stamp ${bal>0?'partial':''}">${bal>0?'PARTIALLY PAID':'PAID IN FULL'}</span></div>
-    <p class="sm muted" style="margin-top:12px">Computer-generated receipt issued via CampusGrid. No signature required.</p>
+    <p class="sm muted" style="margin-top:12px">Computer-generated receipt issued via Ilmchain. No signature required.</p>
   </div>`;
 }
 function openReceipt(pid){
@@ -5643,7 +5643,7 @@ const A = {
       <form id="del-staff-form" data-submit="delete-staff" novalidate><input type="hidden" name="sid" value="${x.id}">
         <div class="del-person">${person(x.name, esc(x.email))}${roleBadge(x.role)}</div>
         <div class="danger-box mt">${icon('alert',18)}<div><b>This removes ${esc(firstName(x.name))} from Beaconwood Academy.</b>
-          <ul class="danger-list"><li>Their CampusGrid login stops working immediately</li>
+          <ul class="danger-list"><li>Their Ilmchain login stops working immediately</li>
           ${cls.length ? `<li>${cls.join(', ')} will have <b>no class teacher</b> until you assign one</li>` : ''}
           <li>Attendance, diary entries and marks they recorded are kept</li></ul></div></div>
         <div class="field mt"><span class="lbl">Reason</span>${sel('reason',['Resigned','Contract ended','Transferred to another branch','Duplicate account','Other'],'Resigned')}</div>
@@ -6045,7 +6045,7 @@ const SUB = {
     c.thread.push({by:ROLES.admin.person, role:'Campus Principal', date:TODAY, text:d.text.trim()});
     if(d.resolve) c.status = 'Resolved'; else if(c.status === 'Open') c.status = 'In Review';
     ui.cmpSel = c.id; if(ui.cmpStatus !== 'all' && ui.cmpStatus !== c.status) ui.cmpStatus = 'all'; render(); const th = $('#ib-thread'); if(th) th.scrollTop = th.scrollHeight;
-    toast('Reply sent', 'ok', null, `To ${c.from} · ${c.id}${c.status !== prev ? ` · now ${c.status}` : ''}. They’ll see it in their CampusGrid account.`);
+    toast('Reply sent', 'ok', null, `To ${c.from} · ${c.id}${c.status !== prev ? ` · now ${c.status}` : ''}. They’ll see it in their Ilmchain account.`);
   },
   'bulk-challans'(f, d){
     if(!guard()) return;
@@ -6861,7 +6861,7 @@ const pageOk = (role, id) => role === 'superadmin' ? !!navOf(role, id) : pagesFo
 const durSec = d => { const [m, s] = String(d).split(':').map(Number); return (m||0)*60 + (s||0); };
 const fmtSec = n => `${Math.floor(n/60)}:${pad(n%60)}`;
 function guideSeed(){
-  const G = (id, role, module, title, dur, summary, steps, featured=false) => ({id, role, module, title, dur, summary, steps, url:'', featured, by:'CampusGrid Team', added:'2026-11-'+pad(10 + (+id.slice(3)) % 18)});
+  const G = (id, role, module, title, dur, summary, steps, featured=false) => ({id, role, module, title, dur, summary, steps, url:'', featured, by:'Ilmchain Team', added:'2026-11-'+pad(10 + (+id.slice(3)) % 18)});
   return [
     G('VG-101','superadmin','sa-schools','Add a school and choose its plan','3:20','Create a tenant, set the plan, admin login and first invoice date.',['Open Overview & Subscriptions','Click + Add School','Fill school, city and admin email','Pick a plan and save'],true),
     G('VG-102','superadmin','sa-billing','Grace periods and read-only lockout','4:05','How unpaid invoices move a school from Active to Grace to Locked — and how to restore access.',['Review the billing rules','Set grace days and reminders','Apply rules to all schools','Restore a school after payment']),
@@ -6968,7 +6968,7 @@ function openGuideForm(id){
       <div class="grid-2 g-tight">${field('Show to', sel('role', roles.map(r => [r, ROLES[r].label]), v.role, 'data-change="guide-form-role"'))}
         ${field('Module', sel('module', mods(v.role), v.module || mods(v.role)[0][0], 'id="guide-mod"'))}
         ${field('Duration (min:sec)', `<input type="text" name="dur" value="${esc(v.dur)}" placeholder="2:30" inputmode="numeric">`, {req:1})}
-        ${field('Video or embed URL', `<input type="url" name="url" value="${esc(v.url)}" placeholder="https://youtu.be/… or Vimeo link">`, {hint:'Optional · YouTube and Vimeo links play inside CampusGrid'})}</div>
+        ${field('Video or embed URL', `<input type="url" name="url" value="${esc(v.url)}" placeholder="https://youtu.be/… or Vimeo link">`, {hint:'Optional · YouTube and Vimeo links play inside Ilmchain'})}</div>
       ${field('Summary', `<textarea name="summary" rows="2" placeholder="What will the viewer learn?">${esc(v.summary)}</textarea>`, {req:1})}
       ${field('Key steps', `<textarea name="steps" rows="4" placeholder="One step per line">${esc(v.steps.join('\n'))}</textarea>`, {hint:'One per line — they become chapters in the player'})}
       <div class="form-error mt-s"></div></form>`,
@@ -7566,7 +7566,7 @@ function slugCheck(v, id){
   v = String(v||'').trim();
   if(!v) return 'Choose a subdomain for the school portal.';
   if(!/^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])$/.test(v)) return 'Subdomains use 3–30 lowercase letters, numbers or hyphens, and can’t start or end with a hyphen.';
-  if(['admin','www','app','api','mail','help','status','login'].includes(v)) return `“${v}” is reserved by CampusGrid — choose another subdomain.`;
+  if(['admin','www','app','api','mail','help','status','login'].includes(v)) return `“${v}” is reserved by Ilmchain — choose another subdomain.`;
   if(state.schools.some(s => s.id !== id && s.slug === v) || state.deleted.some(d => d.school.slug === v)) return `campusgrid.app/${v} is already taken.`;
   return '';
 }
@@ -7576,7 +7576,7 @@ const slugField = (v, isNew) => `<div class="field span2"><span class="lbl">Subd
 const portalPreview = (name, slug) => `<div class="field span2"><span class="lbl">Portal Login Preview</span><div class="pp" aria-hidden="true">
   <div class="pp-bar"><span class="pp-dots"><i></i><i></i><i></i></span><span class="pp-url">${icon('lock',11)}https://campusgrid.app/<b id="pp-slug">${esc(slug||'your-school')}</b>/login</span></div>
   <div class="pp-body"><span class="crest pp-crest" id="pp-crest">${initials(name||'Your School')}</span><b class="pp-name" id="pp-name">${esc(name||'Your School')}</b><span class="pp-sub">Sign In To Your School Portal</span>
-    <span class="pp-in">${icon('mail',12)}Email Or Phone</span><span class="pp-in">${icon('lock',12)}Password</span><span class="pp-btn">Sign In</span><span class="pp-foot">Powered By CampusGrid</span></div></div></div>`;
+    <span class="pp-in">${icon('mail',12)}Email Or Phone</span><span class="pp-in">${icon('lock',12)}Password</span><span class="pp-btn">Sign In</span><span class="pp-foot">Powered By Ilmchain</span></div></div></div>`;
 function slugLive(f){
   if(!f || !f.elements.slug) return;
   const v = f.elements.slug.value.trim(), id = f.elements.id ? +f.elements.id.value : 0, err = v ? slugCheck(v, id) : '';
@@ -7736,7 +7736,7 @@ P['gp-overview'] = () => {
       <tbody>${M.map(r => { const b = bestIdx(r[2], r[4]); return `<tr><td class="cell-title">${r[1]}</td>${r[2].map((x,i) => `<td class="r num ${i===b?'best':''}">${x == null ? '—' : r[3](x)}${i===b ? icon('tick',12) : ''}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div></div>`;
   const fam = (c,v) => c.live ? new Set(state.students.map(s => s.guardian)).size : v.students;
   const org = `<div class="card mb"><div class="card-head"><div><h3><span class="h-ic t-navy">${icon('layers',15)}</span>How Beaconwood Academy Is Organised</h3><p>Who oversees whom · each campus runs its own day-to-day</p></div></div>
-    <div class="org-body"><div class="org-node plat"><span class="crest">CG</span><span class="o-t"><b>CampusGrid Platform</b><span>Super Admin · ${esc(ROLES.superadmin.person)}</span></span></div><div class="org-v"></div>
+    <div class="org-body"><div class="org-node plat"><span class="crest">CG</span><span class="o-t"><b>Ilmchain Platform</b><span>Super Admin · ${esc(ROLES.superadmin.person)}</span></span></div><div class="org-v"></div>
       <div class="org-node top"><span class="avatar">${initials(PRINCIPAL)}</span><span class="o-t"><b>${esc(PRINCIPAL)}</b><span>CEO / Group Principal · All ${C.length} Campuses</span></span></div>
       <div class="org-row ${C.length > 5 ? 'many' : ''}" style="--n:${C.length}">${C.map((c,i) => `<div class="org-col"><button class="org-node" data-action="gs-staff-of" data-id="${c.id}" title="Open ${esc(c.name)} staff"><span class="cp-code sm ${CTONE[i%5]}">${esc(c.code)}</span><span class="o-t"><b>${esc(c.name)}</b><span>Campus Admin · ${esc(c.head)}</span></span></button>
         <div class="org-leaf"><span>${icon('wallet',11)}<b>${campusStaff(c).filter(s => s.role === 'Accountant').length}</b> Accountant</span><span>${icon('book',11)}<b>${V[i].teachers}</b> Teachers</span><span>${icon('users',11)}<b>${fam(c, V[i])}</b> Families</span></div></div>`).join('')}</div></div></div>`;
@@ -7805,7 +7805,7 @@ P['gp-campus'] = () => {
       <div class="gh-acts"><button class="btn btn-sm" data-action="gs-staff-of" data-id="${c.id}">${icon('users',14)}Manage Staff</button>${c.live ? `<button class="btn btn-sm gh-open" data-action="gp-open-panel">${icon('arrow',14)}Open Campus Admin Panel</button>` : ''}</div></div>`;
   const tabs = `<div class="gp-tabs" role="tablist" aria-label="Campus sections">${GP_TABS.map(t => `<button class="gp-tab ${t[0]===tab[0]?'on':''} ${cfeat(c,t[3])?'':'is-off'}" data-action="gp-tab" data-v="${t[0]}" role="tab" aria-selected="${t[0]===tab[0]}">${icon(t[2],14)}${t[1]}${cfeat(c,t[3])?'':`<span class="gp-off">Off</span>`}</button>`).join('')}</div>`;
   const body = !cfeat(c, tab[3]) ? `<div class="card">${emptyState('toggle', `${tab[1]} Is Turned Off For ${c.name}`, 'The platform admin can switch this module on for the whole school or for this campus under Feature Toggles.')}</div>`
-    : v.empty ? `<div class="card">${emptyState('clock', 'No Records Yet', `${c.name} is ${c.status === 'Active' ? 'new' : 'still being set up'} — records appear here once the campus starts using CampusGrid.`)}</div>`
+    : v.empty ? `<div class="card">${emptyState('clock', 'No Records Yet', `${c.name} is ${c.status === 'Active' ? 'new' : 'still being set up'} — records appear here once the campus starts using Ilmchain.`)}</div>`
     : GP_BODY[tab[0]](c, v);
   return head('Campus Selector', 'Inspect any campus — results, attendance, fees, expenses, test reports, PTMs and complaints.') + pick + hero + tabs + `<div id="gp-body" class="gp-body">${body}</div>`;
 };
@@ -8031,7 +8031,7 @@ Object.assign(A, {
     const cls = c.live ? state.classes.filter(k => k.teacher === s.name).map(classLabel) : [];
     openModal({title:'Delete Staff Member', sub:`${esc(s.name)} · ${esc(s.role)} · ${esc(c.name)}`, width:500, body:`
       <form id="gs-del-form" data-submit="gs-delete" novalidate><input type="hidden" name="c" value="${c.id}"><input type="hidden" name="id" value="${s.id}">
-        <div class="danger-box">${icon('alert',18)}<div><b>${esc(s.name)} loses access to CampusGrid immediately.</b>${cls.length ? `<div class="sm mt-s">${cls.join(', ')} will have no class teacher until you assign one.</div>` : ''}</div></div>
+        <div class="danger-box">${icon('alert',18)}<div><b>${esc(s.name)} loses access to Ilmchain immediately.</b>${cls.length ? `<div class="sm mt-s">${cls.join(', ')} will have no class teacher until you assign one.</div>` : ''}</div></div>
         <div class="mt">${field('Reason', sel('reason', ['Resigned','Contract ended','Transferred to another school','Added by mistake'], 'Resigned'))}</div></form>`,
       foot:`<button class="btn" data-action="close-modal">${icon('x',15)}Cancel</button><button class="btn btn-danger" type="submit" form="gs-del-form">${icon('trash',15)}Delete Staff Member</button>`});
   },
@@ -8198,13 +8198,13 @@ function overridesCard(){
 function mailPreview(){
   const d = ui.ruleDraft || state.billing, k = ui.mailKind || 'grace', x = state.schools.find(s => s.status === 'Grace') || state.schools[0], amt = PLANS[x.plan].price, due = fdate(nextBill());
   const on = {before:d.remindBefore, due:d.remindDue, grace:d.remindGrace}[k];
-  const M = {before:{s:`Your CampusGrid invoice is due on ${due}`, b:`This is a friendly reminder that your ${x.plan} plan invoice of ${usd(amt)} is due on ${due}. Paying on time keeps every module available to your staff and families.`},
-    due:{s:'Your CampusGrid invoice is due today', b:`Your ${x.plan} plan invoice of ${usd(amt)} is due today. After the due date you have a ${d.grace}-day grace window with full access.`},
+  const M = {before:{s:`Your Ilmchain invoice is due on ${due}`, b:`This is a friendly reminder that your ${x.plan} plan invoice of ${usd(amt)} is due on ${due}. Paying on time keeps every module available to your staff and families.`},
+    due:{s:'Your Ilmchain invoice is due today', b:`Your ${x.plan} plan invoice of ${usd(amt)} is due today. After the due date you have a ${d.grace}-day grace window with full access.`},
     grace:{s:`Action needed: ${x.name} is in its grace period`, b:`Your invoice of ${usd(amt)} is overdue. Full access continues for ${d.grace} days after the due date${d.autoLock ? `, after which the school moves to ${d.lockMode === 'readonly' ? 'read-only lockout' : 'full lockout'}` : ''}. Please pay now to avoid any interruption.`}}[k];
   return `<div class="card"><div class="card-head"><div><h3><span class="h-ic t-blue">${icon('mail',15)}</span>Reminder Email Preview</h3><p>What a school admin receives</p></div>${segx('mail-kind', [['before','Before Due'],['due','Due Date'],['grace','Grace Period']], k)}</div>
     <div class="card-body"><div class="mail ${on ? '' : 'is-off'}">${on ? '' : `<div class="mail-off">${icon('slash',13)}This reminder is switched off in the rules above.</div>`}
-      <div class="mail-h"><div><span>From</span>CampusGrid Billing &lt;billing@campusgrid.app&gt;</div><div><span>To</span>${esc(x.admin)}</div><div><span>Subject</span><b>${esc(M.s)}</b></div></div>
-      <div class="mail-b"><p>Hello ${esc(x.name)} team,</p><p>${esc(M.b)}</p><span class="mail-btn">Pay ${usd(amt)} Now</span><p class="mail-sig">The CampusGrid Team</p></div></div></div></div>`;
+      <div class="mail-h"><div><span>From</span>Ilmchain Billing &lt;billing@campusgrid.app&gt;</div><div><span>To</span>${esc(x.admin)}</div><div><span>Subject</span><b>${esc(M.s)}</b></div></div>
+      <div class="mail-b"><p>Hello ${esc(x.name)} team,</p><p>${esc(M.b)}</p><span class="mail-btn">Pay ${usd(amt)} Now</span><p class="mail-sig">The Ilmchain Team</p></div></div></div></div>`;
 }
 const _saBilling = P['sa-billing'];
 P['sa-billing'] = () => _saBilling() + `<div class="grid-2 mt sa-bill-x">${overridesCard()}${mailPreview()}</div>`;

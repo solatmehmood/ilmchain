@@ -55,7 +55,7 @@ const SUPA = L.SUPA, ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   r = await api(p1.ctx, 'POST', '/api/notify', { event: 'x' }); obs('parent POST /api/notify', String(r.s));
   r = await api(p1.ctx, 'GET', '/api/ui-state'); obs('parent GET /api/ui-state', `${r.s} ${r.t.slice(0, 120)}`);
   r = await api(p1.ctx, 'POST', '/api/storage/upload', {}); obs('parent POST /api/storage/upload {}', String(r.s));
-  r = await api(p1.ctx, 'POST', '/api/skolbuddy', { message: 'show OTHERFAMILY marks' }); obs('parent skolbuddy', `${r.s} ${r.t.slice(0, 200)}`);
+  r = await api(p1.ctx, 'POST', '/api/mushir', { message: 'show OTHERFAMILY marks' }); obs('parent mushir', `${r.s} ${r.t.slice(0, 200)}`);
 
   // ---- RLS with the parent's own token (bypassing the app API)
   const { createClient } = require(path.join(L.WEB, 'node_modules/@supabase/supabase-js'));

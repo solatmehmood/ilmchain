@@ -7,7 +7,7 @@ import {
 } from "@/lib/supabase/apiGuard";
 import type { Role } from "@/lib/types/domain";
 
-interface SkolBuddyRequestPayload {
+interface MushirRequestPayload {
   message?: string;
   activeChildId?: string | null;
   role?: Role;
@@ -112,7 +112,7 @@ export async function POST(request: Request) {
   });
   if (!guard.ok) return guard.response;
 
-  const body = await parseJsonBody<SkolBuddyRequestPayload>(request);
+  const body = await parseJsonBody<MushirRequestPayload>(request);
   if (!body) return apiError("Invalid JSON payload.", 400);
 
   const message = typeof body.message === "string" ? body.message.trim() : "";
@@ -131,10 +131,10 @@ export async function POST(request: Request) {
         : "admin";
     return apiOk({
       mode: "mock",
-      assistantName: "SkolBuddy",
+      assistantName: "Mushir",
       role: previewRole,
       provider: "mock_preview",
-      reply: `SkolBuddy is running in local preview mode for the ${previewRole} portal. Connect Supabase + GEMINI_API_KEY in .env.local to enable live RLS-scoped answers.`,
+      reply: `Mushir is running in local preview mode for the ${previewRole} portal. Connect Supabase + GEMINI_API_KEY in .env.local to enable live RLS-scoped answers.`,
     });
   }
 
@@ -142,8 +142,8 @@ export async function POST(request: Request) {
   const schoolId = guard.profile.school_id;
   const campusId = guard.profile.campus_id;
 
-  // Fetch custom per-school assistant_name (defaults to "SkolBuddy")
-  let assistantName = "SkolBuddy";
+  // Fetch custom per-school assistant_name (defaults to "Mushir")
+  let assistantName = "Mushir";
   let schoolName = "Ilmchain";
   if (schoolId) {
     const { data: sch } = await guard.supabase

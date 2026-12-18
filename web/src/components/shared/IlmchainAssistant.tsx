@@ -24,7 +24,7 @@ interface ChatMessage {
   reply?: AssistantReply;
 }
 
-function SkolBuddyMascot({ size = 30 }: { size?: number }) {
+function MushirMascot({ size = 30 }: { size?: number }) {
   return (
     <svg
       width={size}
@@ -82,8 +82,8 @@ export function IlmchainAssistant() {
   const role = session?.user.role;
   const botName =
     role === "superadmin"
-      ? "SkolBuddy"
-      : activeSchool?.assistantName?.trim() || "SkolBuddy";
+      ? "Mushir"
+      : activeSchool?.assistantName?.trim() || "Mushir";
 
   useEffect(() => {
     if (!role) return;
@@ -169,7 +169,7 @@ export function IlmchainAssistant() {
               aria-hidden="true"
               className="sg-bot-pulse pointer-events-none absolute inset-0 rounded-[20px] rounded-br-[6px] border-2 border-brand/60"
             />
-            <SkolBuddyMascot size={34} />
+            <MushirMascot size={34} />
             <span
               aria-hidden="true"
               className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-emerald-500"
@@ -190,7 +190,7 @@ export function IlmchainAssistant() {
           <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-navy to-navy-2 px-4 py-3 text-white">
             <div className="flex min-w-0 items-center gap-2.5">
               <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl rounded-br-[4px] bg-white/10 ring-1 ring-white/20">
-                <SkolBuddyMascot size={28} />
+                <MushirMascot size={28} />
                 <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-navy bg-emerald-400" />
               </span>
               <div className="min-w-0">

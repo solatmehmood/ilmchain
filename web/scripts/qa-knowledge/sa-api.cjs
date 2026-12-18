@@ -34,7 +34,7 @@ async function login(browser, path_, email, pw) {
   const grid = []; let n500 = 0;
   for (const r of routes.filter(r => r.m.includes('GET'))) {
     const url = '/api/' + r.rel.replace(/\[[^\]]+\]/g, A);
-    if (/^(notify|skolbuddy|auth\/signout)/.test(r.rel)) continue;
+    if (/^(notify|mushir|auth\/signout)/.test(r.rel)) continue;
     const row = { route: r.rel };
     for (const k of Object.keys(C)) { const x = await J('GET', url, undefined, C[k]); row[k] = x.s; if (x.s >= 500) { n500++; bad('api/matrix', `GET ${url} as ${k} -> ${x.s} ${x.t.slice(0, 120)}`); } if (x.t && SEC.test(x.t)) bad('api/secrets', `GET ${url} as ${k} body matches secret pattern`); }
     grid.push(row);

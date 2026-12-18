@@ -176,7 +176,7 @@ export async function POST(request: Request) {
   const principalName = asTrimmedString(body.principalName) || `${name} Principal`;
   const principalEmail = asTrimmedString(body.principalEmail).toLowerCase();
   const campusCount = Number(body.campusCount ?? 1);
-  const assistantName = asTrimmedString(body.assistantName) || "SkolBuddy";
+  const assistantName = asTrimmedString(body.assistantName) || "Mushir";
 
   // Roles chosen in the Add School drawer must be persisted; admin/teacher are mandatory and the
   // provisioned principal signs in as `group`, so that role is always enabled for the account to work.

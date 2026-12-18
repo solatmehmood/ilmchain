@@ -1,7 +1,7 @@
-# SkolGrid Bible (`SKOLGRID_BIBLE.md`)
+# Ilmchain Bible (`ILMCHAIN_BIBLE.md`)
 
 > **Canonical Product, Architecture, Security & UI Specification**  
-> **Brand & Domain:** SkolGrid (`skolgrid.com`) — Multi-year, multi-session school management SaaS platform supporting ongoing academic sessions (defaulting to `2026–27` for initial setup/demo data, with support for switching or adding future sessions).
+> **Brand & Domain:** Ilmchain (`skolgrid.com`) — Multi-year, multi-session school management SaaS platform supporting ongoing academic sessions (defaulting to `2026–27` for initial setup/demo data, with support for switching or adding future sessions).
 
 ---
 
@@ -20,7 +20,7 @@
 2. **Branded School & Campus Routes:**
    - `skolgrid.com/[schoolSlug]/login` (Single-Campus School)
    - `skolgrid.com/[schoolSlug]/[campusSlug]/login` (Multi-Campus School Group, e.g., `skolgrid.com/beacons/campus-1`, `campus-2`, `campus-3`)
-   - **Branded Login Requirements:** Matches `reference/skolgrid-claude-mockup.html`'s restrained SaaS craftsmanship; keeps the SkolGrid backdrop, displays the school's logo (or crest fallback), school name, and active session (`2026–27`), and applies the school's chosen accent color (set inside the Principal portal after login) strictly to the login card header and `Sign In` button. **No campus dropdown or theme picker appears on the login page** — every user's email is strictly unique (duplicate emails blocked on registration) and automatically routes them to their registered campus and role dashboard.
+   - **Branded Login Requirements:** Matches `reference/ilmchain-claude-mockup.html`'s restrained SaaS craftsmanship; keeps the Ilmchain backdrop, displays the school's logo (or crest fallback), school name, and active session (`2026–27`), and applies the school's chosen accent color (set inside the Principal portal after login) strictly to the login card header and `Sign In` button. **No campus dropdown or theme picker appears on the login page** — every user's email is strictly unique (duplicate emails blocked on registration) and automatically routes them to their registered campus and role dashboard.
 3. **Self-Service Profile & Post-Logout Routing (All Roles):**
    - Every role (`Super Admin`, `Executive Principal`, `School Admin`, `Accountant`, `Teacher`, `Parent / Student`) has access to a **My Profile** panel to update personal fields (full name, phone/contact, avatar/photo) while strictly keeping `role`, `school_id`, and `campus_id` read-only and immutable.
    - Every user's **Profile** panel contains a clear **Logout** button that clears the session and routes cleanly back to `skolgrid.com/login` (`Super Admin`) or `skolgrid.com/[schoolSlug]/login` / `skolgrid.com/[schoolSlug]/[campusSlug]/login` (school/campus users).
@@ -92,7 +92,7 @@
   - `Teacher` (All 9 Surfaces + 5 Drawers: Overview with Class/Subject Filter & Clickable Cards, Daily Attendance with Progress Bar, Minimalist Daily Diary & Notices, Online Classes, Test Schedule, Exam Marks with CSV/PDF Export, Minimalist Feedback to School, Minimalist 5-Column Parent Meetings, How to Use, Live 3-Viewport Responsiveness Verified) — **🔒 LOCKED** (`design-preview/teacher-locked.html`). Do not alter without explicit user approval.
   - `Parent / Student` (All 9 Surfaces + Drawers/Modals: Non-Technical Ultra-Minimalist My Children, 2-Tab Fees & Receipts, Daily Diary & Notices, Online Classes, 2-Tab Tests & Results, Report Card, Complaints & Feedback, Parent Meetings, How to Use, Clickable KPIs & Rows, Live 3-Viewport Responsiveness Verified) — **🔒 LOCKED** (`design-preview/parent-locked.html`). Do not alter without explicit user approval.
 - **Registered Project Skills:**
-- `skills/ui-design-standards.md` — Locked visual reference (`reference/skolgrid-claude-mockup.html`), typography, background-only theming, branded login, and Profile/Logout standards.
+- `skills/ui-design-standards.md` — Locked visual reference (`reference/ilmchain-claude-mockup.html`), typography, background-only theming, branded login, and Profile/Logout standards.
 - `skills/domain-workflows.md` — Role navigation, routes/slugs, workflows, and campus/billing/feature guards.
 - `skills/qa-and-regression.md` — Mandatory test scenarios, module QA matrices, and `BUG-xxx` regression lock rules.
 - `skills/qa-module.md` — Reusable module-by-module QA audit skill (asks which module first → zero-omission UI & micro-check audit → appends tagged QA/regression matrix to `skills/qa-and-regression.md` → updates `MEMORY.md` with exact counts and `BUG-xxx` entries).

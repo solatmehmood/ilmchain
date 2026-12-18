@@ -2,7 +2,7 @@
 
 > **Reusable International SaaS Design Audit Workflow for Ilmchain (`ilmchain.com`)**  
 > **Default Academic Session:** `2026–27` (multi-year, multi-session SaaS)  
-> **Canonical Visual Reference:** `reference/SKOLGRID_BIBLE.md`  
+> **Canonical Visual Reference:** `reference/ILMCHAIN_BIBLE.md`  
 > **Scope Guardrail:** Strictly UI design, visual polish, and architecture specs only. Do **NOT** build backend code, API routes, or database schemas/migrations during UI/architecture phases.
 
 ---
@@ -17,9 +17,9 @@ Whenever the user invokes the **Design Auditor** without explicitly naming a tar
 ---
 
 ## Step 2: Zero-Omission Micro-Detail & International Readiness Audit
-Inspect the target module in `design-preview/` against `reference/SKOLGRID_BIBLE.md`, `SKOLGRID_BIBLE.md`, `skills/ui-design-standards.md`, `skills/domain-workflows.md`, and `skills/qa-and-regression.md`. **Never summarize, group away, or skip small micro-details.** Audit every applicable item across all 5 pillars below:
+Inspect the target module in `design-preview/` against `reference/ILMCHAIN_BIBLE.md`, `ILMCHAIN_BIBLE.md`, `skills/ui-design-standards.md`, `skills/domain-workflows.md`, and `skills/qa-and-regression.md`. **Never summarize, group away, or skip small micro-details.** Audit every applicable item across all 5 pillars below:
 
-### Pillar 1 — Reference Parity (`reference/SKOLGRID_BIBLE.md`)
+### Pillar 1 — Reference Parity (`reference/ILMCHAIN_BIBLE.md`)
 - **Tokens & Surfaces:** Verify `--navy (#162B4D)`, `--blue (#2563EB)`, `--emerald (#059669)`, `--amber (#D97706)`, `--rose (#DC2626)`, `--bg (#F4F6F9)`, `--surface (#FFFFFF)`, `--border (#E2E8F0)`, and `--border-2 (#CBD5E1)`.
 - **Spacing, Padding & Radii:** Audit outer container padding, card padding, toolbar/form gaps, button heights (`36px` / `42px` drawer inputs), border radii (`--radius: 10px`, `--r-sm: 8px`, `12px–14px` cards, `999px` pills), and table cell symmetry (global center alignment unless explicitly scoped like `.t-marks-tbl`).
 - **Elevation & Shadows:** Check `--shadow-xs`, `--shadow-sm`, `--shadow-md`, `--shadow-lg` consistency across cards, menus, modals, and drawers (zero harsh drop shadows or muddy borders).

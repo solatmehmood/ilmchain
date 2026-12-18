@@ -34,7 +34,7 @@
 ---
 
 ## 3. Module QA Matrix — Super Admin Login Page (`ilmchain.com/login`)
-- **Audited Against:** `reference/SKOLGRID_BIBLE.md`, `SKOLGRID_BIBLE.md`, `design-preview/index.html`
+- **Audited Against:** `reference/ILMCHAIN_BIBLE.md`, `ILMCHAIN_BIBLE.md`, `design-preview/index.html`
 - **UI Elements Audited:** `18` (zero omissions)
 - **Total QA Cases:** `25` (`17` `[Checkable Now in UI Preview]` · `8` `[Check Later on Full Backend/RLS/Server Guards]`)
 
@@ -83,7 +83,7 @@
 ---
 
 ## 4. Module QA Matrix — Super Admin Module (All 10 Surfaces)
-- **Audited Against:** `reference/SKOLGRID_BIBLE.md`, `SKOLGRID_BIBLE.md`, `skills/ui-design-standards.md`, `skills/domain-workflows.md`, `design-preview/index.html`
+- **Audited Against:** `reference/ILMCHAIN_BIBLE.md`, `ILMCHAIN_BIBLE.md`, `skills/ui-design-standards.md`, `skills/domain-workflows.md`, `design-preview/index.html`
 - **UI Elements Audited:** `131` Dashboard & Sub-Views + `18` Login = **`149` Total UI Elements** across **14** enumerated Super Admin pages/sub-views/modals/drawers (zero omissions):
   1. Super Admin Login (`18`) · 2. Topbar/Sidebar/Billing Bell (`14`) · 3. Platform Overview (`15`) · 4. Revenue & Growth (`14`) · 5. Schools & Billing (`10`) · 6. Add School Drawer (`12`) · 7. School Detail/Status/Delete Modals (`10`) · 8. Plans & Pricing (`11`) · 9. Feature Toggles (`11`) · 10. Billing & Lockout Rules + Grace Exception (`15`) · 11. Deleted Schools (`6`) · 12. How to Use + Video Drawer/Player (`10`) · 13. Account Settings (`9`) · 14. Profile Dropdown + Logout (`4`).
 - **Total QA Cases:** `49` Dashboard & Sub-Views (`36` `[Checkable Now in UI Preview]` · `13` `[Check Later on Full Backend/RLS/Server Guards]`) + `25` Login (`17` UI · `8` Backend/RLS) = **`74` Total Super Admin QA Cases** (`53` UI · `21` Backend/RLS).
@@ -185,7 +185,7 @@
 ---
 
 ## 5. Module QA Matrix — Branded School & Campus Login Pages (`/[schoolSlug]/login` & `/[schoolSlug]/[campusSlug]/login`)
-- **Audited Against:** `reference/SKOLGRID_BIBLE.md`, `SKOLGRID_BIBLE.md`, `skills/ui-design-standards.md`, `design-preview/index.html`
+- **Audited Against:** `reference/ILMCHAIN_BIBLE.md`, `ILMCHAIN_BIBLE.md`, `skills/ui-design-standards.md`, `design-preview/index.html`
 - **UI Elements Audited:** `25` (zero omissions) — Branded Login Card (`18`: backdrop, `420px` card, navy header, school logo/monogram crest `BA`, school name `Beaconwood Academy`, `Session 2026–27`, campus badge, heading, subtitle, Email label + input, Password label + input, inline `Show`/`Hide` button, `Keep me signed in` checkbox + label, `Sign In` button, `Powered by Ilmchain` footer, `#toasts` z-index 150) + Live Preview Switcher & Executive Principal Sync Controls (`7`: campus slug selector, 4 curated background presets, custom background color picker, School Logo Upload, Reset To Crest, Account Settings background presets/picker, Logout button inside Profile).
 - **Total QA Cases:** `26` (`16` `[Checkable Now in UI Preview]` · `10` `[Check Later on Full Backend/RLS/Server Guards]`)
 
@@ -228,7 +228,7 @@
 ---
 
 ## 6. Module QA Matrix — Executive Principal Module (All 8 Surfaces)
-- **Audited Against:** `reference/SKOLGRID_BIBLE.md`, `SKOLGRID_BIBLE.md`, `skills/ui-design-standards.md`, `skills/domain-workflows.md`, `design-preview/index.html`
+- **Audited Against:** `reference/ILMCHAIN_BIBLE.md`, `ILMCHAIN_BIBLE.md`, `skills/ui-design-standards.md`, `skills/domain-workflows.md`, `design-preview/index.html`
 - **UI Elements Audited:** `122` across Topbar/Sidebar (`12`), Executive Overview (`19`), 3-Level Campus Selector (`34`), Staff Directory (`8`), Fees & Expenses (`14`), Attendance & Issues + Issue Details Drawer (`15`), Announcements (`8`), and How to Use + Account Settings/School Branding (`12`) — zero omissions.
 - **Total QA Cases:** `34` (`24` `[Checkable Now in UI Preview]` · `10` `[Check Later on Full Backend/RLS/Server Guards]`)
 
@@ -279,7 +279,7 @@
 ---
 
 ## 7. Module QA Matrix — School Admin Module (All 12 Surfaces + Modals/Drawers)
-- **Audited Against:** `reference/SKOLGRID_BIBLE.md`, `SKOLGRID_BIBLE.md`, `skills/ui-design-standards.md`, `skills/domain-workflows.md`, `design-preview/index.html`
+- **Audited Against:** `reference/ILMCHAIN_BIBLE.md`, `ILMCHAIN_BIBLE.md`, `skills/ui-design-standards.md`, `skills/domain-workflows.md`, `design-preview/index.html`
 - **UI Elements Audited:** `192` across Topbar/Sidebar/Mobile Nav/Profile (`14`), Overview & Session (`16`), School Setup (`22`), Students & Admissions (`20`), Sibling Links (`12`), Online Classes & History (`18`), Master Test Schedule (`18`), Test Reports (`16`), Parent-Teacher Meetings (`12`), Operational Reports (`12`), Expenses & Assets (`14`), Complaints & Feedback + Issue Details Drawer (`12`), and How to Use (`6`) — zero omissions.
 - **Total QA Cases:** `38` (`28` `[Checkable Now in UI Preview]` · `10` `[Check Later on Full Backend/RLS/Server Guards]`)
 
@@ -334,7 +334,7 @@
 ---
 
 ## 8. Module QA Matrix — Accountant Module (All 6 Surfaces + Modals)
-- **Audited Against:** `reference/SKOLGRID_BIBLE.md`, `SKOLGRID_BIBLE.md`, `skills/ui-design-standards.md`, `skills/domain-workflows.md`, `design-preview/index.html`
+- **Audited Against:** `reference/ILMCHAIN_BIBLE.md`, `ILMCHAIN_BIBLE.md`, `skills/ui-design-standards.md`, `skills/domain-workflows.md`, `design-preview/index.html`
 - **UI Elements Audited:** `114` across Topbar/Sidebar/Bell/Profile (`12`), Accounts Overview (`16`), Class Fees 2-Level Drill-Down (`26`), Fees & Challans 2-Tab + Modals (`24`), Collections & Receipts + Payment/Receipt Modals (`16`), Defaulters List (`14`), and How to Use (`6`) — zero omissions.
 - **Total QA Cases:** `28` (`20` `[Checkable Now in UI Preview]` · `8` `[Check Later on Full Backend/RLS/Server Guards]`)
 

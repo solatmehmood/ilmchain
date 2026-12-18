@@ -2,7 +2,7 @@
 
 > **Reusable Frontend Engineering & Coding Standards for Ilmchain (`ilmchain.com`)**  
 > **Stack:** Next.js (App Router, React, TypeScript Strict Mode) + Tailwind CSS  
-> **App Root:** `web/` (keeps `design-preview/`, `reference/`, `skills/`, `SKOLGRID_BIBLE.md`, and `MEMORY.md` cleanly separated and untouched)  
+> **App Root:** `web/` (keeps `design-preview/`, `reference/`, `skills/`, `ILMCHAIN_BIBLE.md`, and `MEMORY.md` cleanly separated and untouched)  
 > **Default Academic Session:** `2026–27` (multi-year, multi-session SaaS)  
 > **Scope Guardrail (Frontend Phase):** Build frontend UI, typed domain models, client/mock service adapters, and client-side routing/guards ONLY. Do **NOT** create backend API routes, database migrations, or raw SQL schemas until the user explicitly enters the Backend / Supabase phase.
 
@@ -10,8 +10,8 @@
 
 ## 1. Visual & Functional Source of Truth (Zero Drift)
 Every screen, component, modal, and drawer built in `web/` **must** match our 6 🔒 locked snapshots and canonical docs:
-- **Design Tokens & Reference:** `reference/SKOLGRID_BIBLE.md` & `skills/ui-design-standards.md`
-- **Role Workflows & Guards:** `SKOLGRID_BIBLE.md` & `skills/domain-workflows.md`
+- **Design Tokens & Reference:** `reference/ILMCHAIN_BIBLE.md` & `skills/ui-design-standards.md`
+- **Role Workflows & Guards:** `ILMCHAIN_BIBLE.md` & `skills/domain-workflows.md`
 - **Locked Role Blueprints:**
   - `design-preview/super-admin-locked.html` (M3)
   - `design-preview/executive-principal-locked.html` (M1, M4)

@@ -78,7 +78,7 @@ export interface School {
   lockoutMode: LockoutMode;
   accentColor: string;
   logoUrl?: string;
-  assistantName?: string; // Custom per-school AI chatbot name (defaults to "SkolBuddy")
+  assistantName?: string; // Custom per-school AI chatbot name (defaults to "Mushir")
   enabledRoles: EnabledRoles;
   features: Record<FeatureKey, boolean>;
   campuses: Campus[];

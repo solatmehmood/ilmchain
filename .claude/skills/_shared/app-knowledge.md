@@ -37,7 +37,7 @@ Every role also has a `[...slug]` catch-all (placeholder/redirect). Settings = A
 Other pages: `/design-system`, `/reset-password`, `/` .
 
 ## 4. API routes (`web/src/app/api/*`, guarded by `lib/supabase/apiGuard.ts` `requireApiAuth`)
-`auth/{me,password,signout,forgot-password}`, `super-admin/{plans,schools,schools/[id],schools/[id]/campuses (POST/PATCH/DELETE),billing-rules,guides,onboarding-email,billing-status-email}`, `executive/{campuses,issues,notices,overview,staff,expenses}`, `admin/{classes,discount-rules,expenses-assets,students,tests,ptms,whatsapp-config}`, `accountant/{activities,challans,payments,payroll,payroll/salaries}`, `teacher/{attendance,diary,exam-marks,online-classes,tests}`, `parent/{children,feedback}`, `notify`, `skolbuddy`, `storage/upload`.
+`auth/{me,password,signout,forgot-password}`, `super-admin/{plans,schools,schools/[id],schools/[id]/campuses (POST/PATCH/DELETE),billing-rules,guides,onboarding-email,billing-status-email}`, `executive/{campuses,issues,notices,overview,staff,expenses}`, `admin/{classes,discount-rules,expenses-assets,students,tests,ptms,whatsapp-config}`, `accountant/{activities,challans,payments,payroll,payroll/salaries}`, `teacher/{attendance,diary,exam-marks,online-classes,tests}`, `parent/{children,feedback}`, `notify`, `mushir`, `storage/upload`.
 Expected guard codes: unauthenticated 401; inactive/role not allowed/`must_change_password`/deleted/expired trial/force-signout 403; Supabase not configured -> mock reads allowed if `allowMockRead`, else 503; `Locked` school blocks writes when `requireWritable`. In mock mode the frontend does not call these (Supabase mode does), so mock-mode API contract checks = direct calls (role matrix, 401/403/validation 400), not UI traffic.
 
 ## 5. Access matrix expectations (what QA must verify)
@@ -88,16 +88,16 @@ Stores: `superAdminStore` (all portal routes), `shellStore` (root), `adminStore`
 - `notificationService.ts`: no SMS channel, email (`Arial, Helvetica, sans-serif`) + WhatsApp only (onboarding, billing status, password reset).
 
 ## 10. Existing QA tooling (`web/scripts/design-qa/`, details in its README + `docs/QA_PLAYBOOK.md`)
-Run from a scratch dir, e.g. `/tmp/skolgrid-qa/<role>`, with `ROLE=<superadmin|group|admin|accountant|teacher|parent>`. Chrome `/usr/bin/google-chrome` + `playwright-core`.
+Run from a scratch dir, e.g. `/tmp/ilmchain-qa/<role>`, with `ROLE=<superadmin|group|admin|accountant|teacher|parent>`. Chrome `/usr/bin/google-chrome` + `playwright-core`.
 `scripts/qa-knowledge/layout-audit.cjs` (clipping, alignment, overlap at 6 widths; rules in `.claude/skills/_shared/visual-and-truth-checks.md`), `scripts/qa-knowledge/supabase-teacher-security-check.cjs` (Teacher API contract, validation, RBAC, ownership, campus isolation, lockout), `scripts/qa-knowledge/teacher-ui-flow-check.cjs` (Teacher routes, UI, `Export CSV`/`Export PDF` button naming & alignment, flows), `scripts/qa-knowledge/supabase-parent-security-check.cjs` (Parent API contract, RBAC, child/family & reporter isolation, lockout), `scripts/qa-knowledge/parent-ui-flow-check.cjs` (Parent routes, legacy redirects, UI, alignment, flows), `capture.cjs` (design reference), `inventory.cjs` (design behaviour inventory), `strict.cjs` (page tag/class/text/icon diff), `overlaydiff2.cjs` (drawers/modals), `anim.cjs`, `smoke.cjs` -> `smoke-<role>.cjs` (click-through + console errors; counts SA 30, group ~70, admin ~104, accountant 95, teacher 107, parent 78), `formcheck.cjs` (form-error parity), `roles.cjs` (role config).
 Also: `npm run typecheck`, `npm run lint:tokens`, `NODE_ENV=production npx next build` (stop dev server first, restart after; build kills dev server on same `.next`).
 Diff classification: every non-zero diff line is DATA (allowed) or GAP (fix). Never say "match" without diff output. Only stop processes you started. Design side: `design-preview/<role>-locked.html?autologin=1`.
-Evidence goes under `/tmp/skolgrid-qa/<role>/` (diffs, logs, screenshots).
+Evidence goes under `/tmp/ilmchain-qa/<role>/` (diffs, logs, screenshots).
 
 ## 11. Where to read more (by question)
 - How does X work: `docs/ARCHITECTURE.md`. How is work done: `docs/WORKFLOW.md`. How to verify: `docs/QA_PLAYBOOK.md`. Open items/traps: `docs/KNOWN_ISSUES.md`.
 - Per page buttons -> behaviour -> file/store function, toasts, gaps: `docs/modules/<super-admin|executive-principal|school-admin|accountant|teacher|parent>.md`. History: `docs/progress/<role>.md`.
-- Product/security spec: `SKOLGRID_BIBLE.md`. Locked UI spec: `design-preview/<role>-locked.html`. DB: `supabase/migrations/*.sql`.
+- Product/security spec: `ILMCHAIN_BIBLE.md`. Locked UI spec: `design-preview/<role>-locked.html`. DB: `supabase/migrations/*.sql`.
 - Old BUG matrices (historical, not current method): `skills/qa-and-regression.md`.
 
 ## Changes from Executive QA (2026-12-16)

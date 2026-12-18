@@ -12,7 +12,7 @@
 | `progress/<role>.md` | per-role handoff log (plan, decisions, status log newest first, next action) |
 | `progress/backend.md` | Supabase wiring plan: phases, per-role API/store map, seed-users script |
 | `../web/scripts/design-qa/README.md` | exact QA commands per role |
-| `../SKOLGRID_BIBLE.md` | original product/security spec (SkolGrid = Ilmchain) |
+| `../ILMCHAIN_BIBLE.md` | original product/security spec (SkolGrid = Ilmchain) |
 | `../MEMORY.md` | older running log |
 
 Debugging rule: read the role's `modules/<role>.md` first, then `KNOWN_ISSUES.md`.

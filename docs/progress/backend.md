@@ -46,7 +46,7 @@ Missing API routes (UI has the feature, no route yet): PTM, online-class links f
 
 ## Phase 4 — Deploy
 Add the 3 Supabase env vars + `NEXT_PUBLIC_APP_URL` in Vercel (Production + Preview), redeploy. Optional: Supabase integration from the Vercel Marketplace injects them.
-Also: email provider key (`RESEND_API_KEY` or `BREVO_API_KEY`), `GEMINI_API_KEY` for SkolBuddy, WhatsApp config (`/api/admin/whatsapp-config`).
+Also: email provider key (`RESEND_API_KEY` or `BREVO_API_KEY`), `GEMINI_API_KEY` for Mushir, WhatsApp config (`/api/admin/whatsapp-config`).
 
 ## Status log (newest first)
 - 2026-12-15: **Production deployed** `https://ilmchain-app.vercel.app` (Vercel project `ilmchain-app`, region dub1) with a new Supabase project `ilmchain-prod` (eu-west-1): migrations + `supabase/prod-seed.sql` only, no demo data; first Super Admin via `web/scripts/supabase/create-superadmin.mjs`. Production strips demo logins and demo records, invents no invoices, and `next.config.ts` refuses a mock production build. Deployed by CLI from `web/` (`vercel deploy --prod`), not from git; changes uncommitted. New check: `scripts/qa-knowledge/supabase-newschool-check.cjs` (brand-new school, all roles, no demo text). Not saved yet in production: executive campus stats, plan features, invoices, fee reminders, PTMs and the per-module lists in `docs/modules/*.md`.

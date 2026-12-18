@@ -124,30 +124,30 @@ Static imports only. A change to a file requires re-testing every page listed fo
 | `academic_sessions` | /api/accountant/activities, /api/accountant/challans, /api/accountant/payroll, /api/admin/classes, /api/admin/expenses-assets, /api/admin/students/import, /api/admin/students, /api/admin/tests, /api/executive/expenses, /api/super-admin/schools, /api/teacher/attendance, /api/teacher/diary, /api/teacher/exam-marks, /api/teacher/online-classes, /api/teacher/tests |
 | `assets` | /api/admin/expenses-assets, /api/executive/expenses |
 | `attendance` | /api/parent/children, /api/teacher/attendance |
-| `campuses` | /api/executive/campuses, /api/executive/expenses, /api/executive/notices, /api/executive/overview, /api/executive/staff, /api/skolbuddy, /api/super-admin/schools/[id]/campuses, /api/super-admin/schools |
-| `classes_sections` | /api/accountant/challans, /api/admin/classes, /api/admin/students/import, /api/admin/students, /api/skolbuddy |
-| `diary_entries` | /api/parent/children, /api/skolbuddy, /api/teacher/diary |
+| `campuses` | /api/executive/campuses, /api/executive/expenses, /api/executive/notices, /api/executive/overview, /api/executive/staff, /api/mushir, /api/super-admin/schools/[id]/campuses, /api/super-admin/schools |
+| `classes_sections` | /api/accountant/challans, /api/admin/classes, /api/admin/students/import, /api/admin/students, /api/mushir |
+| `diary_entries` | /api/parent/children, /api/mushir, /api/teacher/diary |
 | `discount_rules` | /api/accountant/challans, /api/admin/discount-rules, /api/admin/students/import, /api/admin/students, /api/executive/campuses, /api/super-admin/schools |
-| `exam_marks` | /api/parent/children, /api/skolbuddy, /api/teacher/exam-marks |
+| `exam_marks` | /api/parent/children, /api/mushir, /api/teacher/exam-marks |
 | `expenses` | /api/admin/expenses-assets, /api/executive/expenses |
-| `fee_challans` | /api/accountant/activities, /api/accountant/challans, /api/accountant/payments, /api/admin/students/import, /api/admin/students, /api/executive/overview, /api/parent/children, /api/skolbuddy |
+| `fee_challans` | /api/accountant/activities, /api/accountant/challans, /api/accountant/payments, /api/admin/students/import, /api/admin/students, /api/executive/overview, /api/parent/children, /api/mushir |
 | `fee_payments` | /api/accountant/payments, /api/parent/children |
 | `fee_structures` | /api/accountant/challans, /api/admin/classes, /api/admin/students/import, /api/admin/students |
-| `issues` | /api/executive/issues, /api/executive/overview, /api/parent/feedback, /api/skolbuddy |
+| `issues` | /api/executive/issues, /api/executive/overview, /api/parent/feedback, /api/mushir |
 | `monthly_activities` | /api/accountant/activities, /api/accountant/challans |
 | `notices` | /api/executive/notices |
 | `notification_logs` | /api/notify, (src/lib/services/notifyEmail.ts) |
 | `online_classes` | /api/parent/children, /api/teacher/online-classes |
-| `parent_students` | /api/admin/ptms, /api/admin/students, /api/parent/children, /api/skolbuddy |
+| `parent_students` | /api/admin/ptms, /api/admin/students, /api/parent/children, /api/mushir |
 | `payroll_slips` | /api/accountant/payroll |
 | `plan_configs` | /api/super-admin/plans, /api/super-admin/schools/[id], /api/super-admin/schools |
 | `platform_settings` | /api/admin/branding, /api/admin/ptms, /api/admin/subjects, /api/super-admin/billing-rules, /api/super-admin/guides, /api/super-admin/schools/[id], /api/ui-state, (src/lib/supabase/schoolExtras.ts) |
 | `profiles` | /api/accountant/payroll, /api/accountant/payroll/salaries, /api/admin/classes, /api/admin/students, /api/auth/me, /api/auth/password, /api/executive/issues, /api/executive/notices, /api/executive/overview, /api/executive/staff, /api/parent/children, /api/super-admin/schools/[id], /api/super-admin/schools, (src/lib/services/supabaseAuth.ts), (src/lib/supabase/apiGuard.ts), middleware |
-| `schools` | /api/admin/branding, /api/admin/students, /api/admin/whatsapp-config, /api/auth/me, /api/executive/issues, /api/executive/notices, /api/executive/overview, /api/executive/staff, /api/notify, /api/public/school, /api/skolbuddy, /api/super-admin/schools/[id]/campuses, /api/super-admin/schools/[id], /api/super-admin/schools, (src/lib/supabase/apiGuard.ts), middleware |
+| `schools` | /api/admin/branding, /api/admin/students, /api/admin/whatsapp-config, /api/auth/me, /api/executive/issues, /api/executive/notices, /api/executive/overview, /api/executive/staff, /api/notify, /api/public/school, /api/mushir, /api/super-admin/schools/[id]/campuses, /api/super-admin/schools/[id], /api/super-admin/schools, (src/lib/supabase/apiGuard.ts), middleware |
 | `staff_attendance` | /api/accountant/payroll, /api/admin/staff-attendance |
 | `staff_salaries` | /api/accountant/payroll, /api/accountant/payroll/salaries |
-| `students` | /api/accountant/activities, /api/accountant/challans, /api/admin/ptms, /api/admin/students/import, /api/admin/students, /api/executive/notices, /api/executive/overview, /api/parent/children, /api/skolbuddy, /api/teacher/attendance, /api/teacher/exam-marks |
-| `tests` | /api/admin/tests, /api/parent/children, /api/skolbuddy, /api/teacher/tests |
+| `students` | /api/accountant/activities, /api/accountant/challans, /api/admin/ptms, /api/admin/students/import, /api/admin/students, /api/executive/notices, /api/executive/overview, /api/parent/children, /api/mushir, /api/teacher/attendance, /api/teacher/exam-marks |
+| `tests` | /api/admin/tests, /api/parent/children, /api/mushir, /api/teacher/tests |
 
 ## 4. API route -> tables
 | Route | Tables |
@@ -180,7 +180,7 @@ Static imports only. A change to a file requires re-testing every page listed fo
 | `/api/parent/children` | attendance, diary_entries, exam_marks, fee_challans, fee_payments, online_classes, parent_students, profiles, students, tests |
 | `/api/parent/feedback` | issues |
 | `/api/public/school` | schools |
-| `/api/skolbuddy` | campuses, classes_sections, diary_entries, exam_marks, fee_challans, issues, parent_students, schools, students, tests |
+| `/api/mushir` | campuses, classes_sections, diary_entries, exam_marks, fee_challans, issues, parent_students, schools, students, tests |
 | `/api/super-admin/billing-rules` | platform_settings |
 | `/api/super-admin/guides` | platform_settings |
 | `/api/super-admin/plans` | plan_configs |

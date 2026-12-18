@@ -1,6 +1,6 @@
 # UI Design Standards (`skills/ui-design-standards.md`)
 
-> **Locked Visual Reference:** `reference/SKOLGRID_BIBLE.md` is the canonical, locked visual baseline. All layout structure, spacing, cards, sidebar, topbar, and refined SaaS aesthetic must be preserved faithfully.
+> **Locked Visual Reference:** `reference/ILMCHAIN_BIBLE.md` is the canonical, locked visual baseline. All layout structure, spacing, cards, sidebar, topbar, and refined SaaS aesthetic must be preserved faithfully.
 
 ## 1. Core Aesthetic
 - **Senior SaaS Restraint:** Clean, high-trust, structured layout. No generic AI gradients, neon clutter, glassmorphism gimmicks, or decorative noise.
@@ -48,9 +48,9 @@
 - **Sample Record Cap:**
   - Maximum **3–5 sample records** per module table or list.
 - **Super Admin Visual Alignment Verification (All 14 Pages & Sub-Views — 🔒 LOCKED):**
-  - Verified against `reference/SKOLGRID_BIBLE.md` in `design-preview/super-admin-locked.html`: unified Ilmchain Navy (`#162B4D`) / Blue (`#2563EB`) / Gold (`#FBBF24`) / Emerald (`#059669`) palette, PKR tabular numerals (`tabular-nums`), compact `k` Y-axis chart ticks, `180ms–240ms` staggered animations (reduced-motion safe), plan-specific badges (`Starter`, `Growth`, `Enterprise`), zero role-switcher/demo clutter, and full desktop/tablet/mobile responsiveness.
+  - Verified against `reference/ILMCHAIN_BIBLE.md` in `design-preview/super-admin-locked.html`: unified Ilmchain Navy (`#162B4D`) / Blue (`#2563EB`) / Gold (`#FBBF24`) / Emerald (`#059669`) palette, PKR tabular numerals (`tabular-nums`), compact `k` Y-axis chart ticks, `180ms–240ms` staggered animations (reduced-motion safe), plan-specific badges (`Starter`, `Growth`, `Enterprise`), zero role-switcher/demo clutter, and full desktop/tablet/mobile responsiveness.
 - **Branded School Login & Executive Principal Visual Alignment Verification (All 8 Surfaces — 🔒 LOCKED):**
-  - Verified against `reference/SKOLGRID_BIBLE.md` in `design-preview/executive-principal-locked.html`: full responsiveness across desktop (`1280px+`), tablet (`768px–960px`), and mobile (`360px–640px`) with `min-width: 0` grid guards, viewport-clamped dropdowns, clean Issue Details Drawer, 3-level Campus Selector, and synced School Accent Color strictly scoped to login header + `Sign In` button.
+  - Verified against `reference/ILMCHAIN_BIBLE.md` in `design-preview/executive-principal-locked.html`: full responsiveness across desktop (`1280px+`), tablet (`768px–960px`), and mobile (`360px–640px`) with `min-width: 0` grid guards, viewport-clamped dropdowns, clean Issue Details Drawer, 3-level Campus Selector, and synced School Accent Color strictly scoped to login header + `Sign In` button.
 
 ---
 

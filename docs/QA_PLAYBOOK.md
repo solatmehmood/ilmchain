@@ -8,7 +8,7 @@ Read `docs/ARCHITECTURE.md` first for how the app works. Goal: prove the app is 
   results look old, run your own dev server on another port from a copy (past rounds used :3011/:3012 with a copy under the session scratchpad).
 - Never run `next build` while a dev server uses the same `web/.next` (build overwrites it → MODULE_NOT_FOUND 500s / ERR_CONNECTION_REFUSED mid-run). Lead builds after QA stops.
 - Only stop processes you started. Browser: Chrome at `/usr/bin/google-chrome`, `playwright-core` (override `PLAYWRIGHT_CORE`).
-- Run scripts from a scratch dir (e.g. `/tmp/skolgrid-qa/<role>`); they write diff files into the cwd. Env: `ROLE=<key>` (or `--role=`), default `superadmin`.
+- Run scripts from a scratch dir (e.g. `/tmp/ilmchain-qa/<role>`); they write diff files into the cwd. Env: `ROLE=<key>` (or `--role=`), default `superadmin`.
 - Design side URL: `design-preview/<role>-locked.html?autologin=1` (file URL); render a page with `ui.page.<role>='<id>'; render()`.
 
 ## 2. Logins (verified in code 2026-12-12)
@@ -85,7 +85,7 @@ Also check: no SMS wording anywhere (`grep -ri sms`; a code comment in `NoticesP
 - `navigation.ts` / `PortalShell.tsx` → sidebar/bnav regions on all roles.
 
 ## 9. Evidence conventions
-Save logs/diffs under `/tmp/skolgrid-qa/<role>/` (`st-*.diff`, `ov-*.diff`, `ov.log`, `smoke.log`, `anim.log`, screenshots `app-<page>-d/-m.png` vs `ref/*.png`).
+Save logs/diffs under `/tmp/ilmchain-qa/<role>/` (`st-*.diff`, `ov-*.diff`, `ov.log`, `smoke.log`, `anim.log`, screenshots `app-<page>-d/-m.png` vs `ref/*.png`).
 Write the verdict line at the TOP of `docs/progress/<role>.md` status log, format in `senior-qa.md`. A verdict can be corrected later (Teacher PASS was reversed by GAP-T4 — a PASS
 is only final after the form-error and focus checks).
 

@@ -27,13 +27,13 @@ baselines. Treat as **DATA**, but a human should eyeball them once.
 
 ## Harness (see QA_PLAYBOOK §5)
 SA smoke "cmdk quick search" after the 375px step; "Account Settings" / "logout" waitForURL timeouts on first compile; parallel QA runs time out; `GROUPS=` not always honoured;
-`/tmp/skolgrid-qa` baselines get wiped (regenerate with `strict.cjs` per role: `baseline-r5-*`, `baseline-p1-*`); `invalid.cjs`/`fe.cjs` scratch scripts were lost and replaced by `formcheck.cjs`.
+`/tmp/ilmchain-qa` baselines get wiped (regenerate with `strict.cjs` per role: `baseline-r5-*`, `baseline-p1-*`); `invalid.cjs`/`fe.cjs` scratch scripts were lost and replaced by `formcheck.cjs`.
 Production build kills any dev server on the same `.next`.
 
 ## Docs / naming
-- **DOC** Brand is Ilmchain; many older notes (`SKOLGRID_BIBLE.md`, `MEMORY.md`, `skills/*.md`, SQL comments, `sg-*` ids) say SkolGrid. Same product.
+- **DOC** Brand is Ilmchain; many older notes (`ILMCHAIN_BIBLE.md`, `MEMORY.md`, `skills/*.md`, SQL comments, `sg-*` ids) say SkolGrid. Same product.
 - **DOC** `MEMORY.md` (repo root) is an older running log with SkolGrid-era phase text ("no backend yet"); the true current status is in `CLAUDE.md` + `docs/WORKFLOW.md §7`.
-- **DOC** Some old notes use the path `/home/user-0067/Desktop/ilmchain`; the folder on disk is `/home/user-0067/Desktop/skolgrid`.
+- **DOC** Some old notes use the path `/home/user-0067/Desktop/skolgrid`; the folder was renamed to `/home/user-0067/Desktop/ilmchain`.
 - **DOC** `docs/modules/executive-principal.md` still says Account Settings "not ported yet" in one table row (ported later; `ExecutiveAccountView.tsx` exists). Trust the code.
 - **DOC** `skills/qa-and-regression.md` holds old BUG-xxx matrices (SA-LOG-xx, EP-MOD-xx …) from the pre-port locked HTML designs — historical reference, not the current verification method.
 

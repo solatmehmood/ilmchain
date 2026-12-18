@@ -9,11 +9,11 @@
 
 Multi-tenant, multi-campus, multi-session school management SaaS. Six roles: Super Admin (platform owner),
 Executive Principal (`group`), School Admin (`admin`), Accountant, Teacher, Parent/Student.
-Spec: `SKOLGRID_BIBLE.md` (product/security spec, older, uses SkolGrid name). Running log: `MEMORY.md` (repo root, 55 KB, older phases).
+Spec: `ILMCHAIN_BIBLE.md` (product/security spec, older, uses SkolGrid name). Running log: `MEMORY.md` (repo root, 55 KB, older phases).
 
-**Naming trap:** the product was SkolGrid and is now publicly **Ilmchain**. Repo dir is still `skolgrid/`, `package.json` name is
+**Naming trap:** the product was SkolGrid and is now publicly **Ilmchain**. Repo dir is `ilmchain/` (renamed from `skolgrid/`), `package.json` name is
 `ilmchain-web`, UI brand text/`BRAND_NAME` = "Ilmchain", emails/storage keys use `ilmchain`. Old docs, DB comments, some identifiers
-(`sg-*` DOM ids, `shadow-sg-lg`, `SkolBuddy`) still say SkolGrid/sg. Both are the same product. Never rename `sg-*` ids casually:
+(`sg-*` DOM ids, `shadow-sg-lg`, `Mushir`) still say SkolGrid/sg. Both are the same product. Never rename `sg-*` ids casually:
 QA scripts and the locked design use them.
 
 Demo tenant: school "Beaconwood Academy", slug `beacons`, campuses Campus 1 — DHA / Campus 2 — Clifton / … (mock). Active session 2026–27.
@@ -31,9 +31,9 @@ Scripts: `typecheck` (`tsc --noEmit`), `lint:tokens` (`scripts/check-tokens.mjs`
 
 ```
 CLAUDE.md                  binding project rules (read by agents)
-SKOLGRID_BIBLE.md  MEMORY.md   spec + older running log
+ILMCHAIN_BIBLE.md  MEMORY.md   spec + older running log
 design-preview/*-locked.html   THE SPEC for UI (one per role, ~1 MB each). index.html = overview. Never edit.
-reference/skolgrid-claude-mockup.html   original mockup (login visual)
+reference/ilmchain-claude-mockup.html   original mockup (login visual)
 skills/*.md                older per-skill notes (ui standards, domain workflows, qa-and-regression 90 KB with BUG-xxx matrices)
 docs/modules/<role>.md     per-role knowledge base (buttons → behaviour → file/store function, toasts, gaps)
 docs/progress/<role>.md    per-role handoff logs (status log newest first)
@@ -207,8 +207,8 @@ School ticker (calendar strip under topbar): `SCHOOL_TICKER_EVENTS` in navigatio
   `renderNotificationTemplate`, `normalizeWhatsAppPhone`, `buildWaMeFallbackUrl` (wa.me fallback), `redactPayloadForLog`,
   `sendEmailNotification`, `sendWhatsAppNotification` (Meta Cloud API), logs to `notification_logs`. Planned matrix: onboarding creds, fee voucher/receipt/overdue,
   online-class/PTM links, notices/events, absence alerts. `/api/notify` is the entry.
-- `assistantEngine.ts` + `shared/IlmchainAssistant.tsx`: role-scoped AI assistant "SkolBuddy" (name customizable per school via `School.assistantName`), quick prompts per role,
-  `resolveAssistantQuery`. Planned backend `/api/skolbuddy` (Gemini). Scoped to role+school+campus+session; respects lockout + feature toggle.
+- `assistantEngine.ts` + `shared/IlmchainAssistant.tsx`: role-scoped AI assistant "Mushir" (name customizable per school via `School.assistantName`), quick prompts per role,
+  `resolveAssistantQuery`. Planned backend `/api/mushir` (Gemini). Scoped to role+school+campus+session; respects lockout + feature toggle.
 - `lib/utils/format.ts`: `formatPKR`, `formatDate`, `formatMonth`, `getGreeting`, `getInitials`, `downloadCSV(filename, rows, compressed=true)` — **zips by default
   (user decision; design downloads plain CSV)**, neutralises formula injection (`=+-@` prefix → `'`), falls back to plain CSV; `exportPrintPDF(title, subtitle, headers, rows, metaLine)`
   opens a print view (default meta "Beaconwood Academy · Session 2026–27").
@@ -232,7 +232,7 @@ Zero cross-campus leakage is a requirement: every CRUD validates school_id + cam
 Routes: `auth/{me,password,signout}`, `super-admin/{plans,schools,schools/[id]}`, `executive/{campuses,issues,notices,overview,staff}`,
 `admin/{classes,discount-rules,expenses-assets,students,whatsapp-config}`, `accountant/{activities,challans,payments}`,
 (Accountant, 2026-12-12: activities also has `DELETE ?id=`; challans POST takes `grades[]`, `apply_discounts`, `extra_label`, `extra_amount_pkr`; payments POST accepts `receipt_no`; discount-rules PATCH also allows `accountant`.)
-`teacher/{attendance,diary,exam-marks,online-classes,tests}`, `parent/{children,feedback}`, `notify`, `skolbuddy`, `storage/upload`.
+`teacher/{attendance,diary,exam-marks,online-classes,tests}`, `parent/{children,feedback}`, `notify`, `mushir`, `storage/upload`.
 All use `lib/supabase/apiGuard.ts` `requireApiAuth({allowedRoles, allowMockRead?, requireWritable?, allowPendingPasswordChange?})`:
 Supabase not configured → mock mode for reads (`allowMockRead: true`) else 503; unauthenticated 401; inactive 403; role not allowed 403;
 `must_change_password` → 403 (unless exempt); non-superadmin needs `school_id`; deleted / expired trial / force-signout → 403 on reads AND writes;
@@ -240,7 +240,7 @@ Supabase not configured → mock mode for reads (`allowMockRead: true`) else 503
 `isValidIsoDate`, `generateTempPassword` (`Sg@xxxxxxxx9`), `checkRateLimit` (in-memory sliding window). Frontend is NOT wired to these yet.
 
 ## 11. Open product decisions / next phase
-Backend wiring (B2+: credential emails, WhatsApp, SkolBuddy), real auth instead of mock, replacing session-only stores. See `docs/KNOWN_ISSUES.md`.
+Backend wiring (B2+: credential emails, WhatsApp, Mushir), real auth instead of mock, replacing session-only stores. See `docs/KNOWN_ISSUES.md`.
 
 ## Layout fit pass
 `ShellFrame` runs `lib/design/fit.ts`: it marks overflowing `.segx` (`data-wrap`) and `.table-wrap > table` (`data-tight` 1 or 2, above 900px only); styling is in `styles/design-fixes.css`. Data attributes, so React re-renders do not remove them.

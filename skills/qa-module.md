@@ -16,7 +16,7 @@ Whenever the user invokes the `qa-module` skill:
 ---
 
 ## Step 2: Zero-Omission UI & Micro-Check Audit
-Once the user names the target module, inspect `design-preview/` against `reference/SKOLGRID_BIBLE.md` and `SKOLGRID_BIBLE.md` with **zero skipped or summarized items**. Verify every single applicable item in the checklist below:
+Once the user names the target module, inspect `design-preview/` against `reference/ILMCHAIN_BIBLE.md` and `ILMCHAIN_BIBLE.md` with **zero skipped or summarized items**. Verify every single applicable item in the checklist below:
 
 1. **Visible UI Elements & Micro-Checks:**
    - Every heading (word-by-word capitalized), subtitle, label, badge, KPI card (`tabular-nums`), table column, empty state, banner, modal, drawer, and toast.
@@ -47,7 +47,7 @@ Once the user names the target module, inspect `design-preview/` against `refere
      - No `.card`, `.stats`, `.page-head`, `.toolbar`, modal, or drawer overflows the viewport width
      - Clean grid stacking (`.sg-grid-3`, `.sg-grid-2`, `.ad-kpi-grid`, KPI grids), readable charts/axes, touch-scrollable tables (`.table-wrap`), mobile sidebar drawer + bottom nav, and properly aligned 1-col modals/drawers on mobile
      - Report exact live pass/fail results per viewport (`Desktop-1280`, `Tablet-768`, `Mobile-375`) in the QA summary, and log any overflow as a `BUG-xxx`.
-   - Visual fidelity check against `reference/SKOLGRID_BIBLE.md` (locked visual baseline).
+   - Visual fidelity check against `reference/ILMCHAIN_BIBLE.md` (locked visual baseline).
 
 ---
 
