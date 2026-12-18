@@ -9,6 +9,7 @@ import "@/styles/design-fixes.css";
 import { AdminProvider } from "@/lib/services/adminStore";
 import { AdminUiProvider } from "@/components/admin/adminUi";
 import { AdminFeatureGuard } from "@/components/admin/AdminFeatureGuard";
+import { ScheduleProvider } from "@/lib/services/scheduleStore";
 import { DesignShell } from "@/components/design/DesignShell";
 
 export const metadata: Metadata = { title: "Ilmchain · School Admin" };
@@ -20,11 +21,13 @@ export default function AdminLayout({
 }) {
   return (
     <AdminProvider>
+      <ScheduleProvider>
       <AdminUiProvider>
         <DesignShell role="admin">
           <AdminFeatureGuard>{children}</AdminFeatureGuard>
         </DesignShell>
       </AdminUiProvider>
+    </ScheduleProvider>
     </AdminProvider>
   );
 }

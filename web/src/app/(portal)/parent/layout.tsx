@@ -9,6 +9,7 @@ import "@/styles/design-fixes.css";
 import { ParentProvider } from "@/lib/services/parentStore";
 import { ParentUiProvider } from "@/components/parent/pcUi";
 import { ParentFeatureGuard } from "@/components/parent/ParentFeatureGuard";
+import { ScheduleProvider } from "@/lib/services/scheduleStore";
 import { DesignShell } from "@/components/design/DesignShell";
 
 export const metadata: Metadata = { title: "Ilmchain · Parent" };
@@ -20,11 +21,13 @@ export default function ParentLayout({
 }) {
   return (
     <ParentProvider>
+      <ScheduleProvider>
       <ParentUiProvider>
         <DesignShell role="parent">
           <ParentFeatureGuard>{children}</ParentFeatureGuard>
         </DesignShell>
       </ParentUiProvider>
+    </ScheduleProvider>
     </ParentProvider>
   );
 }

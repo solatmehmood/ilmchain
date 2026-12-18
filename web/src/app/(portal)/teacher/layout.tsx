@@ -9,6 +9,7 @@ import "@/styles/design-fixes.css";
 import { TeacherProvider } from "@/lib/services/teacherStore";
 import { TeacherUiProvider } from "@/components/teacher/tcUi";
 import { TeacherFeatureGuard } from "@/components/teacher/TeacherFeatureGuard";
+import { ScheduleProvider } from "@/lib/services/scheduleStore";
 import { DesignShell } from "@/components/design/DesignShell";
 
 export const metadata: Metadata = { title: "Ilmchain · Teacher" };
@@ -20,11 +21,13 @@ export default function TeacherLayout({
 }) {
   return (
     <TeacherProvider>
+      <ScheduleProvider>
       <TeacherUiProvider>
         <DesignShell role="teacher">
           <TeacherFeatureGuard>{children}</TeacherFeatureGuard>
         </DesignShell>
       </TeacherUiProvider>
+    </ScheduleProvider>
     </TeacherProvider>
   );
 }
