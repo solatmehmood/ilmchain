@@ -8,6 +8,7 @@
  * Writes use the admin store where an action exists; otherwise session-only `ext` (never persisted).
  */
 
+import { TopicPicker } from "@/components/schedule/TopicPicker";
 import { shortRef } from "@/lib/utils/shortRef";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { DesignDrawer, DesignModal, Field, FormError, ModalAsDrawerContext } from "@/components/design/kit";
@@ -2041,6 +2042,7 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
         <Field label="Syllabus topics" req>
           <textarea name="topics" rows={3} placeholder="Chapters, pages or skills covered" value={f.topics} onChange={(e) => up({ topics: e.target.value })} />
         </Field>
+        <TopicPicker className={f.cls} subject={f.subject} value={f.topics} onChange={(x) => up({ topics: x })} />
         <FormError msg={err} cls="mt-s" />
       </form>
     </DesignDrawer>

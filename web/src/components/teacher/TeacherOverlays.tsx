@@ -7,6 +7,7 @@
  * where an action exists; everything else is session-only `ext` (never persisted, never seeded).
  */
 
+import { TopicPicker } from "@/components/schedule/TopicPicker";
 import React, { useEffect, useState } from "react";
 import { DesignDrawer, DesignModal, Field, FormError } from "@/components/design/kit";
 import { Icon } from "@/components/design/Icon";
@@ -825,6 +826,7 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
         <Field label="Syllabus Topics" req cls="mt">
           <textarea name="topics" rows={3} placeholder="Chapters, pages or skills covered" value={f.topics} onChange={(e) => up({ topics: e.target.value })} />
         </Field>
+        <TopicPicker className={f.cls} subject={f.subject} value={f.topics} onChange={(x) => up({ topics: x })} />
         <FormErr msg={err} cls="mt-s" />
       </form>
     </DesignDrawer>
