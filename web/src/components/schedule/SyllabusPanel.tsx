@@ -13,13 +13,15 @@ import { getAppToday } from "@/lib/config/demoDate";
 import { useSchedule } from "@/lib/services/scheduleStore";
 import type { ClassSubject, SyllabusTopic } from "@/lib/types/domain";
 
-export function SyllabusPanel({ subjects, term, canEdit, canTick }: {
+export function SyllabusPanel({ subjects, term, canEdit, canTick, upcomingTopics }: {
   subjects: ClassSubject[];
   term: string;
   /** May add/edit/delete topics of this subject. */
   canEdit: (s: ClassSubject) => boolean;
   /** May tick topics of this subject as covered. */
   canTick: (s: ClassSubject) => boolean;
+  /** Parent view: text of upcoming tests' topics; matching topic titles get an "In upcoming test" badge. */
+  upcomingTopics?: string[];
 }) {
   const S = useSchedule();
   const [topic, setTopic] = useState<{ cs: ClassSubject; t?: SyllabusTopic } | null>(null);
@@ -91,6 +93,7 @@ export function SyllabusPanel({ subjects, term, canEdit, canTick }: {
                     <div key={t.id} className="row" style={{ gap: 10, padding: "6px 0", alignItems: "center" }}>
                       <input type="checkbox" checked={!!p} disabled={!canTick(cs)} aria-label={`${t.title} covered`} onChange={() => (p ? void untick(t) : (setErr(""), setTick({ t, date: today, note: "" })))} />
                       <span style={{ flex: 1, textDecoration: p ? "line-through" : undefined, color: p ? "var(--muted)" : undefined }}>{t.title}</span>
+                      {!p && upcomingTopics?.some((x) => x.toLowerCase().includes(t.title.toLowerCase())) ? <span className="chip">In upcoming test</span> : null}
                       {p ? <span className="sm muted num">{p.coveredOn}</span> : null}
                       {canEdit(cs) ? (
                         <>
