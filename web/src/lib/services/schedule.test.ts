@@ -8,6 +8,11 @@ import {
   type Slot,
   type ClassSubjectRef,
   type Period,
+  type PeriodTime,
+  effectiveTime,
+  timesOverlap,
+  classDay,
+  findTimesError,
 } from "./schedule.ts";
 
 const periods: Period[] = [
@@ -98,4 +103,66 @@ test("teacherDay on a day with no classes is empty and does not mutate input", (
   assert.deepEqual(teacherDay(slots, subjects, periods, "t1", 3), []);
   teacherDay(slots, subjects, periods, "t1", 2);
   assert.equal(JSON.stringify(slots), copy);
+});
+
+/* ---------- class-wise timings ---------- */
+const T = (o: Partial<PeriodTime> & { periodId: string }): PeriodTime => ({ classId: null, day: null, start: "08:00", end: "08:40", skip: false, ...o });
+
+test("effectiveTime: default, then day, then class, then class+day (most specific wins)", () => {
+  const p = periods[0];
+  assert.deepEqual(effectiveTime(p, [], "c1", 1), { start: "08:00", end: "08:40", skip: false, source: "default" });
+  const fri = T({ periodId: "p1", day: 5, start: "08:00", end: "08:30" });
+  assert.equal(effectiveTime(p, [fri], "c1", 5).end, "08:30");
+  assert.equal(effectiveTime(p, [fri], "c1", 4).end, "08:40", "other weekdays keep the default");
+  const cls = T({ periodId: "p1", classId: "c1", start: "08:10", end: "08:45" });
+  assert.equal(effectiveTime(p, [fri, cls], "c1", 5).source, "class", "a class override beats a day override");
+  const both = T({ periodId: "p1", classId: "c1", day: 5, start: "08:15", end: "08:35" });
+  assert.deepEqual(effectiveTime(p, [fri, cls, both], "c1", 5), { start: "08:15", end: "08:35", skip: false, source: "class-day" });
+  assert.equal(effectiveTime(p, [fri, cls, both], "c2", 5).source, "day", "another class is unaffected by c1's overrides");
+});
+
+test("timesOverlap treats touching ranges as not overlapping", () => {
+  assert.equal(timesOverlap({ start: "08:00", end: "08:40" }, { start: "08:40", end: "09:20" }), false);
+  assert.equal(timesOverlap({ start: "08:00", end: "08:40" }, { start: "08:39", end: "09:20" }), true);
+});
+
+test("same teacher in two classes at different real times is fine, overlapping real times clash", () => {
+  const c: Slot = { classId: "c2", day: 1, periodId: "p1", classSubjectId: "cs2" };
+  const later = [T({ periodId: "p1", classId: "c2", start: "08:40", end: "09:20" })];
+  assert.equal(findSlotError(existing, c, subjects, periods, later), null);
+  const overlapping = [T({ periodId: "p1", classId: "c2", start: "08:30", end: "09:10" })];
+  assert.equal(findSlotError(existing, c, subjects, periods, overlapping), "teacher_clash");
+});
+
+test("a different period number can still clash when the real times overlap", () => {
+  // c2's period 3 is moved to 08:10-08:50, which overlaps c1's period 1 (08:00-08:40) taught by the same teacher.
+  const c: Slot = { classId: "c2", day: 1, periodId: "p3", classSubjectId: "cs2" };
+  assert.equal(findSlotError(existing, c, subjects, periods, [T({ periodId: "p3", classId: "c2", start: "08:10", end: "08:50" })]), "teacher_clash");
+});
+
+test("a period switched off for a class/day cannot take a lesson and does not count as a clash", () => {
+  const off = [T({ periodId: "p1", classId: "c2", day: 1, skip: true })];
+  const c: Slot = { classId: "c2", day: 1, periodId: "p1", classSubjectId: "cs2" };
+  assert.equal(findSlotError(existing, c, subjects, periods, off), "period_off");
+  const ex: Slot[] = [{ classId: "c1", day: 1, periodId: "p1", classSubjectId: "cs1" }];
+  const c1off = [T({ periodId: "p1", classId: "c1", day: 1, skip: true })];
+  assert.equal(findSlotError(ex, { classId: "c2", day: 1, periodId: "p1", classSubjectId: "cs2" }, subjects, periods, c1off), null);
+});
+
+test("classDay lists the class's periods in order with their own times and source", () => {
+  const rows = classDay(periods, [T({ periodId: "p3", classId: "c1", day: 5, start: "09:00", end: "09:30" })], "c1", 5);
+  assert.deepEqual(rows.map((r) => [r.period.id, r.start, r.end, r.source]), [["p1", "08:00", "08:40", "default"], ["pb", "08:40", "09:00", "default"], ["p3", "09:00", "09:30", "class-day"]]);
+});
+
+test("findTimesError: overlapping periods of one class, clashes and orphaned lessons are all caught", () => {
+  const cs = ["c1", "c2"];
+  assert.equal(findTimesError(periods, [], cs, existing, subjects), null);
+  // p3 of c1 starts before p1 ends
+  assert.equal(findTimesError(periods, [T({ periodId: "p3", classId: "c1", start: "08:30", end: "09:10" })], cs, [], subjects), "period_overlap");
+  // moving c2's p1 over c1's p1 while the same teacher teaches both
+  const both: Slot[] = [...existing, { classId: "c2", day: 1, periodId: "p1", classSubjectId: "cs2" }];
+  assert.equal(findTimesError(periods, [T({ periodId: "p1", classId: "c2", start: "08:00", end: "08:40" })], cs, existing, subjects), null);
+  assert.equal(findTimesError(periods, [T({ periodId: "p1", classId: "c2", start: "08:00", end: "08:40" }), T({ periodId: "p1", classId: "c1", start: "08:00", end: "08:40" })], cs, both, subjects), "teacher_clash");
+  // switching off a period that still holds a lesson
+  assert.equal(findTimesError(periods, [T({ periodId: "p1", classId: "c1", day: 1, skip: true })], cs, existing, subjects), "period_off");
 });
