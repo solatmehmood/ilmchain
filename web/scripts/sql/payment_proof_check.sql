@@ -40,6 +40,13 @@ begin
   get diagnostics n = row_count;
   reset role;
   if n <> 0 then raise exception 'FAIL f: client could write proof_path (% rows)', n; end if;
+  -- (g) the same file cannot be on two payments
+  insert into public.fee_payments(receipt_no, school_id, campus_id, session_id, challan_id, student_id, amount_pkr, method) values ('RC-2', sch, cam, ses, ch, st1, 100, 'Cash');
+  update public.fee_payments set proof_path = sch::text || '/' || cam::text || '/dup.webp' where receipt_no = 'RC-1';
+  begin
+    update public.fee_payments set proof_path = sch::text || '/' || cam::text || '/dup.webp' where receipt_no = 'RC-2';
+    raise exception 'FAIL g: same path accepted on two payments';
+  exception when unique_violation then null; end;
   raise notice 'payment_proof_check OK';
 end $$;
 rollback;

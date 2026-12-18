@@ -52,12 +52,12 @@ const PNG2 = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1
       psql(`insert into fee_payments(receipt_no, school_id, campus_id, session_id, challan_id, student_id, amount_pkr, method) values ('${receipt}','${school}','${campus}','${session}','${row[0]}','${row[1]}',1,'Cash')`);
     };
     const wipe = () => {
-      psql(`delete from fee_payments where receipt_no in ('RC-QA0001','RC-QA0002') and school_id='${school}'`);
+      psql(`delete from fee_payments where receipt_no in ('RC-QA0001','RC-QA0002','RC-QA0003') and school_id='${school}'`);
       psql(`delete from fee_challans where id='aaaaaaaa-0000-4000-8000-0000000000a3'`);
       psql(`delete from students where id='aaaaaaaa-0000-4000-8000-0000000000a2'`);
       psql(`delete from classes_sections where id='aaaaaaaa-0000-4000-8000-0000000000a1'`);
     };
-    wipe(); seed('RC-QA0001', accCampus); seed('RC-QA0002', otherCampus);
+    wipe(); seed('RC-QA0001', accCampus); seed('RC-QA0002', otherCampus); seed('RC-QA0003', accCampus);
 
     const anon = await browser.newContext();
     check('anonymous POST is 401', (await anon.request.post(app + '/api/accountant/payments/proof', { data: {} }).then(r => r.status())) === 401);
@@ -89,6 +89,10 @@ const PNG2 = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1
     check('malformed receipt number is 400', badNo.status === 400);
     const ok1 = await post(acc, '/api/accountant/payments/proof', { receipt_no: 'RC-QA0001', path: u1.body.path });
     check('attach own file to own payment', ok1.status === 200, JSON.stringify(ok1));
+    const dup = await post(acc, '/api/accountant/payments/proof', { receipt_no: 'RC-QA0003', path: u1.body.path });
+    check('same file cannot be attached to a second payment (409)', dup.status === 409, JSON.stringify(dup));
+    check('second payment stays without proof', psql(`select coalesce(proof_path,'') from fee_payments where receipt_no='RC-QA0003' and school_id='${school}'`) === '');
+    check('database refuses the same path on two rows', (() => { try { psql(`update fee_payments set proof_path='${u1.body.path}' where receipt_no='RC-QA0003' and school_id='${school}'`); return false; } catch (e) { return /unique|duplicate/i.test(String(e.stderr || e.message)); } })());
     check('proof_path stored in the database', psql(`select proof_path from fee_payments where receipt_no='RC-QA0001' and school_id='${school}'`) === u1.body.path);
 
     // view
@@ -119,7 +123,7 @@ const PNG2 = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1
     check('remove twice is harmless', (await del(acc, '/api/accountant/payments/proof?receiptNo=RC-QA0001')).body.removed === false);
   } catch (e) { fails++; console.log('ERROR  ' + e.message); }
   finally {
-    try { psql(`delete from fee_payments where receipt_no in ('RC-QA0001','RC-QA0002') and school_id='${school}'`); psql(`delete from fee_challans where id='aaaaaaaa-0000-4000-8000-0000000000a3'`); psql(`delete from students where id='aaaaaaaa-0000-4000-8000-0000000000a2'`); psql(`delete from classes_sections where id='aaaaaaaa-0000-4000-8000-0000000000a1'`); } catch (e) { console.log('CLEANUP ERROR ' + e.message.split('\n')[0]); }
+    try { psql(`delete from fee_payments where receipt_no in ('RC-QA0001','RC-QA0002','RC-QA0003') and school_id='${school}'`); psql(`delete from fee_challans where id='aaaaaaaa-0000-4000-8000-0000000000a3'`); psql(`delete from students where id='aaaaaaaa-0000-4000-8000-0000000000a2'`); psql(`delete from classes_sections where id='aaaaaaaa-0000-4000-8000-0000000000a1'`); } catch (e) { console.log('CLEANUP ERROR ' + e.message.split('\n')[0]); }
     const orphans = uploaded.filter(Boolean).map(p => { try { return +psql(`select count(*) from storage.objects where bucket_id='receipts' and name='${p}'`); } catch { return 0; } }).reduce((x, y) => x + y, 0);
     check('no uploaded test file is left in storage', orphans === 0, orphans + ' left (delete through the Storage API)');
     const left = psql(`select count(*) from fee_payments where receipt_no like 'RC-QA%' and school_id='${school}'`);

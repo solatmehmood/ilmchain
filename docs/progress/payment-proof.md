@@ -28,3 +28,14 @@ Live check seeds QA payments `RC-QA0001/2` (and a throw-away class, student and 
 - Seen once on a first run after a code change: the mock login landed on the Executive dashboard instead of the accountant (same thing hit a syllabus script once). 20/20 clean logins and 4 clean reruns afterwards; looks dev-server related (compile or hot reload), not reproduced. Re-check if it comes back.
 - Not run: ACC-PROOF-011 (real 3-4 MB phone screenshot in Supabase mode), `qa:api` matrix, controls sweep.
 - Parent upload / reject-with-reason: deferred, not requested.
+
+## Final review (fresh agent, code reading only) and what was done
+- **Important, fixed:** one storage file could be attached to two payments, so removing one proof deleted the other's file. Now a unique partial index on `fee_payments.proof_path` (migration `202612240002`, still local-only so edited in place) plus a 409 in the route. Tests: live check ("same file cannot be attached to a second payment", RED then GREEN) and `payment_proof_check.sql` (g).
+- **Deferred minors (not fixed):**
+  1. `storage.remove` results are ignored on replace/remove (an orphan file, never a dangling pointer).
+  2. If the attach POST fails after a successful upload, the uploaded file is orphaned (private bucket; space only).
+  3. Mock mode "Open PDF" uses a `data:` URL that Chrome blocks in a new tab (Supabase mode uses https signed URLs and works).
+  4. The pay form's warning toast drops the real error text.
+  5. Two simultaneous attaches to one receipt could orphan one file (make the update conditional on the old `proof_path`).
+  6. The existence check uses fuzzy `list({search})`; harmless with server-generated names.
+  7. No test for "POST fails after a successful upload".

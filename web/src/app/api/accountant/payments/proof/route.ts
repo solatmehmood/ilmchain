@@ -40,7 +40,12 @@ export async function POST(request: Request) {
   const { data: found } = await db.storage.from(BUCKET).list(path.slice(0, slash), { search: path.slice(slash + 1), limit: 5 });
   if (!found?.some((f) => f.name === path.slice(slash + 1))) return apiError("Uploaded file not found. Upload it again.", 400);
 
+  // A file belongs to one payment only: sharing it would let removing one proof delete the other's file.
+  const { data: owner } = await db.from("fee_payments").select("id").eq("school_id", schoolId).eq("proof_path", path).neq("id", pay.id).limit(1).maybeSingle();
+  if (owner) return apiError("That file is already attached to another payment. Upload it again.", 409);
+
   const { error } = await db.from("fee_payments").update({ proof_path: path }).eq("id", pay.id).eq("school_id", schoolId).eq("campus_id", campusId);
+  if (error?.code === "23505") return apiError("That file is already attached to another payment. Upload it again.", 409);
   if (error) return apiError("Could not attach the proof. Please try again.", 500);
   if (pay.proof_path && pay.proof_path !== path) await db.storage.from(BUCKET).remove([pay.proof_path]);
   return apiOk({ receipt_no: receiptNo, attached: true });
