@@ -188,6 +188,7 @@ export async function apiFetchAccountant(payrollMonth?: string): Promise<Account
   const payments: FeePayment[] = (p.payments as Row[]).map((x) => ({
     by: str((x.recorder as Row | null)?.full_name) || undefined,
     reference: x.reference ? str(x.reference) : undefined,
+    proofPath: x.proof_path ? str(x.proof_path) : undefined,
     id: str(x.receipt_no),
     school_id: fromDbId(str(x.school_id)) as string,
     campus_id: fromDbId(str(x.campus_id)) as string,

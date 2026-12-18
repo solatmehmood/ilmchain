@@ -218,6 +218,8 @@ export interface FeePayment {
   /** Name of the user who recorded the payment (database rows only). */
   by?: string;
   reference?: string;
+  /** Optional payment screenshot: storage path (database) or data URL (mock). */
+  proofPath?: string;
 }
 
 /** Fee-collection bank account of a campus, printed on fee vouchers. */
