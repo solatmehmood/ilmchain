@@ -20,6 +20,7 @@ import { SCHOOL_BANK, VC_INST_BOX, VC_INST_HEAD } from "@/lib/design/acMarkup";
 import { CAMPUS_SEEDS } from "@/lib/services/executiveCampus";
 import { CancelBtn, FI, FSeg, Sel } from "@/components/admin/AdminOverlays";
 import { money, pf } from "@/components/accountant/acKit";
+import { ProofPanel, ProofPicker } from "@/components/accountant/PaymentProof";
 import { cBal, cTotal, feeSt, gradeNum, gradeOf, issuedOf, pad2, useAcUi, useAcView, useSubmit, type AcOverlay, type AcView } from "@/components/accountant/acUi";
 import { payslipNet } from "@/lib/services/accountantStore";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -161,6 +162,7 @@ function PayForm({ id, open, onClose }: OP & { id?: string }) {
   const [method, setMethod] = useState<string>("Cash");
   const [ref, setRef] = useState("");
   const [waive, setWaive] = useState(false);
+  const [proof, setProof] = useState<File | null>(null);
   const [err, setErr] = useState("");
   const [busy, run] = useSubmit(setErr);
   useEffect(() => {
@@ -189,8 +191,18 @@ function PayForm({ id, open, onClose }: OP & { id?: string }) {
     void run(async () => {
       const p = await v.recordPayment({ challan_id: c.id, amount: amt, method: method as FeePayment["method"], date: date || v.today, reference: ref, applyLateFine: !waive });
       const left = bal - amt;
+      // The payment is already saved; a failed proof upload must never undo or hide it.
+      let proofFailed = false;
+      if (proof) {
+        try {
+          await v.attachProof(p.id, proof);
+        } catch {
+          proofFailed = true;
+        }
+      }
       openO({ kind: "receipt", id: p.id });
       designToast(`${p.id} issued · ${money(amt)} received. ${left > 0 ? `Balance ${money(left)}.` : "Challan fully paid."}`, "ok");
+      if (proofFailed) designToast("Payment saved, but the proof could not be uploaded. Add it from the receipt.", "warn");
     });
   };
   return (
@@ -237,6 +249,9 @@ function PayForm({ id, open, onClose }: OP & { id?: string }) {
             <Sel name="method" value={method} onChange={setMethod} opts={METHODS} />
           </Field>
           <FI label="Reference" type="text" name="ref" placeholder="Bank / transaction ref. (optional)" value={ref} onChange={(e) => setRef(e.target.value)} />
+          <Field label="Payment proof" cls="span2" div hint="Optional screenshot of the transfer. It does not change the challan status.">
+            <ProofPicker file={proof} onPick={setProof} onError={setErr} />
+          </Field>
           <FormError msg={err} cls="span2" />
         </div>
       </form>
@@ -268,6 +283,7 @@ function ReceiptModal({ id, open, onClose }: OP & { id: string }) {
       }
     >
       <ReceiptDoc v={v} p={p} />
+      <ProofPanel receiptId={p.id} />
     </DesignModal>
   );
 }
