@@ -2,6 +2,7 @@
 
 /** School Admin · School Setup — exact port of design P['ad-setup'] (school-admin-locked.html). */
 
+import { ClassSubjectsCard } from "@/components/admin/ClassSubjectsCard";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React, { useState } from "react";
 import { Icon } from "@/components/design/Icon";
@@ -537,6 +538,7 @@ export function SchoolSetupView() {
           </table>
         </div>
       </div>
+      <ClassSubjectsCard />
     </>
   );
 }
