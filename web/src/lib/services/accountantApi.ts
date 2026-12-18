@@ -14,6 +14,7 @@ import type {
   Student,
 } from "@/lib/types/domain";
 import { fromDbId } from "@/lib/supabase/idMap";
+import { compressImageFile } from "@/lib/utils/imageCompression";
 import { mapStudentRows } from "./adminApi";
 import type { ClassFeeRule, MonthlyActivityRule } from "./accountantStore";
 
@@ -309,6 +310,44 @@ export async function apiCustomizeChallan(dbId: string, c: FeeChallan): Promise<
 
 export async function apiRecordPayment(dbId: string, p: FeePayment, applyLateFine: boolean): Promise<void> {
   await call("POST", "/api/accountant/payments", { challan_id: dbId, amount_pkr: p.amount, method: p.method, paid_date: p.date, receipt_no: p.id, reference: p.reference ?? null, apply_late_fine: applyLateFine });
+}
+
+/** Max stored size of a payment proof (the receipts bucket limit). */
+export const PROOF_MAX_BYTES = 500 * 1024;
+
+/** Turns the picked file into something the receipts bucket accepts: images become compact WebP/JPG, PDFs must already be small. */
+export async function prepareProofFile(file: File): Promise<{ blob: Blob; mime: string; ext: string }> {
+  if (file.type === "application/pdf") {
+    if (file.size > PROOF_MAX_BYTES) throw new Error("PDF is too large (max 500 KB). Use a screenshot instead.");
+    return { blob: file, mime: file.type, ext: "pdf" };
+  }
+  if (!file.type.startsWith("image/")) throw new Error("Choose a screenshot (PNG, JPG, WebP) or a small PDF.");
+  const out = await compressImageFile(file, "voucher-receipt");
+  const blob = await (await fetch(out.dataUrl)).blob();
+  if (blob.size > PROOF_MAX_BYTES) throw new Error("Image is still too large after compression (max 500 KB).");
+  return { blob, mime: out.mimeType, ext: out.mimeType === "image/webp" ? "webp" : "jpg" };
+}
+
+/** Uploads the proof to the receipts bucket and attaches it to the payment. Returns the stored path. */
+export async function apiAttachProof(receiptNo: string, file: File): Promise<string> {
+  const { blob, mime, ext } = await prepareProofFile(file);
+  const form = new FormData();
+  form.set("bucket", "receipts");
+  form.set("file", new File([blob], `proof.${ext}`, { type: mime }));
+  const up = await fetch("/api/storage/upload", { method: "POST", body: form, credentials: "same-origin" });
+  const upJson = (await up.json().catch(() => null)) as { ok?: boolean; error?: string; path?: string } | null;
+  if (!up.ok || !upJson?.ok || !upJson.path) throw new Error(upJson?.error ?? `Upload failed (${up.status}).`);
+  await call("POST", "/api/accountant/payments/proof", { receipt_no: receiptNo, path: upJson.path });
+  return upJson.path;
+}
+
+export async function apiProofUrl(receiptNo: string): Promise<string | null> {
+  const r = await call("GET", `/api/accountant/payments/proof?receiptNo=${encodeURIComponent(receiptNo)}`);
+  return r.url ? str(r.url) : null;
+}
+
+export async function apiRemoveProof(receiptNo: string): Promise<void> {
+  await call("DELETE", `/api/accountant/payments/proof?receiptNo=${encodeURIComponent(receiptNo)}`);
 }
 
 export async function apiSaveStaffSalary(cfg: StaffSalaryConfig): Promise<void> {

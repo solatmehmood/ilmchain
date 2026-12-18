@@ -42,6 +42,10 @@ import {
   apiPayPayslips,
   apiPreviewPayroll,
   apiRecordPayment,
+  apiAttachProof,
+  apiProofUrl,
+  apiRemoveProof,
+  prepareProofFile,
   apiRemoveActivity,
   apiSaveFeeStructure,
   apiSaveStaffSalary,
@@ -443,6 +447,11 @@ interface AccountantContextValue {
     reference?: string;
     applyLateFine?: boolean;
   }) => Promise<FeePayment>;
+  /** Attach or replace the payment screenshot (optional, never changes the challan status). */
+  attachProof: (receiptId: string, file: File) => Promise<void>;
+  removeProof: (receiptId: string) => Promise<void>;
+  /** Short-lived link (database) or data URL (mock) to the proof, or null when there is none. */
+  proofUrl: (receiptId: string) => Promise<string | null>;
   markReminded: (studentId: string) => void;
   getStudent: (studentId: string) => Student | undefined;
   /* ---- Staff Payroll ---- */
@@ -838,6 +847,42 @@ export function AccountantProvider({
     [backend, challans, commit, lateFinePKR, payments.length]
   );
 
+  const attachProof = useCallback(
+    async (receiptId: string, file: File) => {
+      if (backend) {
+        const path = await apiAttachProof(receiptId, file);
+        setPayments((prev) => prev.map((p) => (p.id === receiptId ? { ...p, proofPath: path } : p)));
+        return;
+      }
+      const { blob } = await prepareProofFile(file);
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result));
+        r.onerror = () => reject(new Error("Could not read the file."));
+        r.readAsDataURL(blob);
+      });
+      setPayments((prev) => prev.map((p) => (p.id === receiptId ? { ...p, proofPath: dataUrl } : p)));
+    },
+    [backend]
+  );
+
+  const removeProof = useCallback(
+    async (receiptId: string) => {
+      if (backend) await apiRemoveProof(receiptId);
+      setPayments((prev) => prev.map((p) => (p.id === receiptId ? { ...p, proofPath: undefined } : p)));
+    },
+    [backend]
+  );
+
+  const proofUrl = useCallback(
+    async (receiptId: string) => {
+      const p = payments.find((x) => x.id === receiptId);
+      if (!p?.proofPath) return null;
+      return backend ? apiProofUrl(receiptId) : p.proofPath;
+    },
+    [backend, payments]
+  );
+
   const markReminded = useCallback((studentId: string) => {
     setRemindedIds((prev) => ({ ...prev, [studentId]: dateChipDay(getAppToday()) }));
   }, []);
@@ -1027,6 +1072,9 @@ export function AccountantProvider({
       generateBulkChallans,
       customizeChallan,
       recordPayment,
+      attachProof,
+      removeProof,
+      proofUrl,
       markReminded,
       getStudent,
       staff,
@@ -1067,6 +1115,9 @@ export function AccountantProvider({
       payments,
       payrollSlips,
       recordPayment,
+      attachProof,
+      removeProof,
+      proofUrl,
       remindedIds,
       removeMonthlyActivity,
       staff,
