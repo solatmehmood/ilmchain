@@ -8,7 +8,7 @@
  * docs/progress/parent.md ("Derivations"); PTMs do not exist in the app (empty state).
  */
 
-import { useLiveSessionName } from "@/lib/supabase/useLiveSessionName";
+import { useLiveSession } from "@/lib/supabase/useLiveSessionName";
 import { useSharedPtms } from "@/lib/services/useSharedPtms";
 import type { AdPtm } from "@/components/admin/adminUi";
 import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
@@ -43,7 +43,7 @@ export const avgOf = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) /
 /* ---------- design entity shapes ---------- */
 export interface PcDiary { id: string; date: string; type: "Homework" | "Diary" | "Notice"; cls: string; subject: string; title: string; body: string; due: string; by: string }
 export interface PcOnline { id: string; cls: string; subject: string; teacher: string; platform: string; date: string; start: string; dur: number; link: string; cancelled: boolean }
-export interface PcTest { id: string; cls: string; subject: string; kind: string; title: string; topics: string; date: string; time: string; dur: number; marks: number; teacher: string; scores?: Record<string, number | null>; avg: number }
+export interface PcTest { id: string; cls: string; subject: string; kind: string; title: string; topics: string; date: string; time: string; dur: number; marks: number; teacher: string; scores?: Record<string, number | null>; avg: number | null }
 export interface PcMsg { by: string; role: string; date: string; text: string }
 export interface PcCf { id: string; type: string; category: string; subject: string; body: string; date: string; status: string; thread: PcMsg[]; rel: string }
 export interface PcPtm { id: string; date: string; start: string; end: string; cls: string; sids: string[]; teacher: string; agenda: string; mode: "Online" | "In-person"; venue: string; link: string; status: "Upcoming" | "Completed" | "Cancelled"; notes: string }
@@ -150,8 +150,9 @@ const platformOf = (url: string) => (/zoom/i.test(url) ? "Zoom" : "Google Meet")
 /** Parent view model: the design getters (child, attSummary, challans, diary, online, tests, report, complaints) over the app store. */
 export function usePcView() {
   const { session, activeSchool } = useAuth();
-  const liveSession = useLiveSessionName();
-  const [sharedPtms] = useSharedPtms<AdPtm>(session?.user.id);
+  const forced = !!session?.mustChangePassword;
+  const liveSession = useLiveSession(undefined, !forced);
+  const [sharedPtms] = useSharedPtms<AdPtm>(forced ? undefined : session?.user.id);
   const st = useParent();
   return useMemo(() => {
     const PARENT = session?.user.name ?? "";
@@ -189,7 +190,10 @@ export function usePcView() {
     const paymentsFor = (cid: string) => st.data.payments.filter((p) => p.challan_id === cid).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 
     /* diary (type Homework, no due date, posted by the class teacher — app diary cards carry neither) */
-    const teacherOf = (cls: string) => st.data.online.find((o) => o.className === cls)?.teacher ?? "Class Teacher";
+    const teacherOf = (cls: string) => {
+      const kid = kids.find((k) => k.className === cls);
+      return (kid && st.data.classTeacher?.[kid.id]) || st.data.online.find((o) => o.className === cls)?.teacher || "Class Teacher";
+    };
     const diary: PcDiary[] = st.data.diary.map((d) => ({ id: d.id, date: d.date, type: d.type ?? "Homework", cls: d.className, subject: d.subject, title: d.title, body: d.details, due: d.due ?? "", by: teacherOf(d.className) }));
 
     /* online classes (40 min; platform from the link) */
@@ -199,7 +203,7 @@ export function usePcView() {
       return ocState(o.date, o.start, o.dur, today, isSupabaseConfigured() ? appTime() : DEMO_NOW);
     };
     /** Design ocAtt(): the app has no join logs → past classes of this child read "Absent". */
-    const ocAtt = (o: PcOnline) => ({ st: ocStatus(o) === "Live" ? "Not joined" : "Absent", join: null as string | null, leave: null as string | null, mins: 0 });
+    const ocAtt = (o: PcOnline) => ({ st: ocStatus(o) === "Live" ? "Not joined" : isSupabaseConfigured() ? "Not recorded" : "Absent", join: null as string | null, leave: null as string | null, mins: 0 });
 
     /* tests (kind from title, 09:00, 20 min; class average = the child's own % — the app has no class average) */
     const tests: PcTest[] = st.data.tests.map((t) => {
@@ -210,7 +214,7 @@ export function usePcView() {
       return {
         id: t.id, cls: t.className, subject: t.subject, kind: t.testType ?? kindOf(t.title), title: t.title, topics: t.topics ?? t.title, date: t.date, time: t.startTime ?? "09:00", dur: t.durationMin ?? 20, marks: total, teacher: teacherOf(t.className),
         scores: done && kid && m ? { [kid.id]: +m[1]! } : done ? {} : undefined,
-        avg: m ? (+m[1]! / total) * 100 : 0,
+        avg: isSupabaseConfigured() ? (t.avgScore != null && total ? (t.avgScore / total) * 100 : null) : m ? (+m[1]! / total) * 100 : 0,
       };
     });
     const tsDone = (t: PcTest) => !!t.scores;
@@ -218,15 +222,23 @@ export function usePcView() {
 
     /* report card: rows without a term are "First Term" (design default); a term with no marks lists the First Term subjects blank */
     const termRows = (s: Student, term: string) => (st.data.reportCards[s.id] ?? []).filter((r) => (r.term ?? "First Term") === term);
-    const reportRows = (s: Student, term: string) =>
+    const live = isSupabaseConfigured();
+    /** One row per subject. `o` obtained, `max` out of; the mock card has no totals (out of 100, with the design's 70/30 split). Database mode shows only what was recorded. */
+    type RRow = { sub: string; m: { w: number; p: number } | undefined; r: { t: number; g: string; o: number; max: number; pct: number; remark: string } | null };
+    const reportRows = (s: Student, term: string): RRow[] =>
       termRows(s, term).length || term === "First Term"
         ? termRows(s, term).map((r) => {
+            if (live) {
+              const max = r.total || 100, pct = (r.obtained / max) * 100;
+              return { sub: r.subject, m: undefined, r: { t: r.obtained, g: gradeFor(pct), o: r.obtained, max, pct, remark: r.remark } };
+            }
             const w = Math.round(r.obtained * 0.7), p = r.obtained - w;
-            return { sub: r.subject, m: { w, p }, r: { t: r.obtained, g: gradeFor(r.obtained) } };
+            return { sub: r.subject, m: { w, p }, r: { t: r.obtained, g: gradeFor(r.obtained), o: r.obtained, max: 100, pct: r.obtained, remark: "" } };
           })
-        : termRows(s, "First Term").map((r) => ({ sub: r.subject, m: undefined as { w: number; p: number } | undefined, r: null as { t: number; g: string } | null }));
+        : termRows(s, "First Term").map((r) => ({ sub: r.subject, m: undefined, r: null }));
     const subjectCount = (s: Student) => termRows(s, "First Term").length;
     const posOf = (s: Student, term: string) => {
+      if (live) return st.data.classRanks?.[s.id]?.[term] ?? { pos: 0, of: 0 };
       const peers = kids.filter((k) => k.className === s.className);
       const tot = (k: Student) => reportRows(k, term).reduce((a, x) => a + (x.r ? x.r.t : 0), 0);
       const sorted = peers.map((p) => ({ id: p.id, t: tot(p) })).sort((a, b) => b.t - a.t);
@@ -252,7 +264,7 @@ export function usePcView() {
       school: activeSchool?.name ?? "",
       campusName: campus?.name ?? "",
       slug: activeSchool?.slug ?? "",
-      sess: liveSession ? { ...DEFAULT_SESSION, name: liveSession } : DEFAULT_SESSION,
+      sess: liveSession?.name ? { ...DEFAULT_SESSION, name: liveSession.name, ...(liveSession.term ? { term: liveSession.term } : {}), ...(liveSession.startDate ? { startDate: liveSession.startDate } : {}), ...(liveSession.endDate ? { endDate: liveSession.endDate } : {}) } : DEFAULT_SESSION,
       today,
       feat,
       kids,
@@ -285,7 +297,8 @@ export function usePcView() {
       complaints,
       ptms,
       ptmForKid,
-      remarkOf: () => "Keep up the consistent effort.",
+      remarkOf: () => (live ? "" : "Keep up the consistent effort."),
+      live,
     };
   }, [session, activeSchool, st, sharedPtms, liveSession]);
 }

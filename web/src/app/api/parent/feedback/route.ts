@@ -33,10 +33,14 @@ export async function GET() {
   const schoolId = guard.profile.school_id;
   if (!schoolId) return apiError("No school scope assigned.", 400);
 
+  // Module switched off by the Super Admin: nothing to list.
+  const { data: sch } = await guard.supabase.from("schools").select("features").eq("id", schoolId).maybeSingle();
+  if ((sch?.features as Record<string, unknown> | null)?.complaints === false) return apiOk({ mode: "supabase", issues: [] });
+
   // Strictly return ONLY issues reported by auth.uid()
   const { data, error } = await guard.supabase
     .from("issues")
-    .select("id, type, subject, detail, status, official_response, created_at, updated_at")
+    .select("id, type, subject, detail, category, about_student_id, status, official_response, created_at, updated_at")
     .eq("school_id", schoolId)
     .eq("reporter_id", guard.profile.id)
     .order("created_at", { ascending: false })
@@ -50,7 +54,12 @@ interface SubmitFeedbackPayload {
   type?: "Complaint" | "Suggestion" | "Feedback";
   subject?: string;
   detail?: string;
+  category?: string;
+  aboutStudentId?: string | null;
 }
+
+const FEEDBACK_SUBJECT_MAX = 160;
+const FEEDBACK_DETAIL_MAX = 2000;
 
 export async function POST(request: Request) {
   const guard = await requireApiAuth({
@@ -69,8 +78,11 @@ export async function POST(request: Request) {
   if (!body) return apiError("Invalid JSON payload.", 400);
 
   const type = body.type ?? "Feedback";
-  const subject = body.subject?.trim() ?? "";
-  const detail = body.detail?.trim() ?? "";
+  if (typeof body.subject !== "string" || typeof body.detail !== "string") {
+    return apiError("subject and detail are required.", 400);
+  }
+  const subject = body.subject.trim();
+  const detail = body.detail.trim();
 
   if (!ALLOWED_ISSUE_TYPES.has(type)) {
     return apiError("type must be Complaint, Suggestion, or Feedback.", 400);
@@ -79,21 +91,36 @@ export async function POST(request: Request) {
     return apiError("subject and detail are required.", 400);
   }
 
+  if (subject.length > FEEDBACK_SUBJECT_MAX) return apiError(`Subject can be at most ${FEEDBACK_SUBJECT_MAX} characters.`, 400);
+  if (detail.length > FEEDBACK_DETAIL_MAX) return apiError(`Details can be at most ${FEEDBACK_DETAIL_MAX} characters.`, 400);
+  const category = typeof body.category === "string" ? body.category.trim().slice(0, 60) : "";
+
+  // "About" child must be one of this parent's own linked children.
+  let aboutStudentId: string | null = null;
+  if (body.aboutStudentId) {
+    if (guard.profile.role !== "parent") return apiError("Only a parent can pick a child.", 400);
+    const { data: link } = await guard.supabase.from("parent_students").select("student_id").eq("parent_id", guard.profile.id).eq("school_id", schoolId).eq("student_id", String(body.aboutStudentId)).maybeSingle();
+    if (!link) return apiError("Forbidden: student is not linked to your parent account.", 403);
+    aboutStudentId = link.student_id;
+  }
+
   const { data, error } = await guard.supabase
     .from("issues")
     .insert({
       school_id: schoolId,
       campus_id: campusId,
       type,
-      subject: subject.slice(0, 160),
-      detail: detail.slice(0, 2000),
+      subject,
+      detail,
+      category: category || null,
+      about_student_id: aboutStudentId,
       reporter_id: guard.profile.id,
       reporter_name: guard.profile.full_name,
       reporter_role: guard.profile.role,
       status: "Open",
       official_response: "",
     })
-    .select("id, type, subject, detail, status, official_response, created_at")
+    .select("id, type, subject, detail, category, about_student_id, status, official_response, created_at")
     .single();
 
   if (error) return apiError(error.message, 500);

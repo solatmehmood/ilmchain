@@ -59,6 +59,9 @@ export interface ParentTestItem {
   title: string;
   marks?: string;
   status: "Upcoming" | "Graded";
+  /** Database mode: class average and pass rate the teacher entered for the test. */
+  avgScore?: number;
+  passPct?: number;
 }
 
 export interface ReportCardRow {
@@ -255,6 +258,9 @@ export interface ParentData {
   payments: FeePayment[];
   messages: ParentMessage[];
   /** Database mode: what each campus prints on its vouchers. */
+  /** Database mode: class teacher name and the child\u2019s class rank per term, by child id. */
+  classTeacher?: Record<string, string | null>;
+  classRanks?: Record<string, Record<string, { pos: number; of: number }>>;
   campusFees?: Record<string, { bank: import("@/lib/types/domain").CampusBank | null; lateFine: number }>;
 }
 
@@ -289,6 +295,8 @@ interface ParentContextValue {
   sendMessage: (
     input: Omit<ParentMessage, "id" | "date" | "status">
   ) => string;
+  /** Database mode: resolves with the new id only after the server saved it; rejects with the server's message. */
+  sendMessageLive: (input: Omit<ParentMessage, "id" | "date" | "status">) => Promise<string>;
 }
 
 const ParentContext = createContext<ParentContextValue | null>(null);
@@ -308,22 +316,16 @@ export function ParentProvider({ children }: { children: React.ReactNode }) {
     try {
       const next = await apiFetchParent();
       seq.current = 1000 + next.messages.length;
-      // category / child have no DB column: keep what this session entered.
-      setData((prev) => ({
-        ...next,
-        messages: next.messages.map((m) => {
-          const old = prev.messages.find((o) => o.id === m.id);
-          return old ? { ...m, category: old.category, childId: old.childId } : m;
-        }),
-      }));
+      setData(next);
     } catch (e) {
       designToast("Could not load your data", "alert", e instanceof Error ? e.message : undefined);
     }
   }, []);
 
   useEffect(() => {
-    if (backend && role === "parent") void syncFromDb();
-  }, [backend, role, syncFromDb]);
+    // The server refuses every call until a forced password change is done: do not fire them (403s) on that page.
+    if (backend && role === "parent" && !session?.mustChangePassword) void syncFromDb();
+  }, [backend, role, session?.mustChangePassword, syncFromDb]);
 
   const activeChild = useMemo(
     () =>
@@ -338,14 +340,18 @@ export function ParentProvider({ children }: { children: React.ReactNode }) {
         ...prev,
         messages: [{ ...input, id, date: "2026-12-08", status: "Open" }, ...prev.messages],
       }));
-      if (backend) {
-        apiSendFeedback(input)
-          .catch((e) => designToast("Submission not saved", "alert", e instanceof Error ? e.message : undefined))
-          .then(syncFromDb);
-      }
       return id;
     },
-    [backend, syncFromDb]
+    []
+  );
+
+  const sendMessageLive = useCallback(
+    async (input: Omit<ParentMessage, "id" | "date" | "status">) => {
+      await apiSendFeedback(input, input.childId);
+      await syncFromDb();
+      return `CF-${seq.current}`;
+    },
+    [syncFromDb]
   );
 
   const value = useMemo<ParentContextValue>(
@@ -362,8 +368,9 @@ export function ParentProvider({ children }: { children: React.ReactNode }) {
       reportRows: data.reportCards[activeChild.id] ?? [],
       messages: data.messages,
       sendMessage,
+      sendMessageLive,
     }),
-    [data, activeChild, sendMessage]
+    [data, activeChild, sendMessage, sendMessageLive]
   );
 
   return (

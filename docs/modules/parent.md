@@ -103,3 +103,18 @@ In Supabase mode the bell lists Executive announcements for this role first (`GE
 Diary rows carry the teacher's type and due date; cancelled online classes are not listed; teacher-scheduled meetings match children by admission number. Shared `t-att-tb1` CSS changes in `design-fixes.css` also reach Online Classes and Parent Meetings. Details: `docs/progress/qa-teacher-run1.md` section 6.
 
 Report card grades pass at 40 (`lib/config/passMark.ts`); online class Live/Ended holds across midnight.
+
+## Changes from Parent QA run 1 (2026-12-18, Supabase mode; mock keeps the design)
+Report: `docs/progress/qa-parent-run1.md`. Migration `202612220001_issue_category_child.sql` adds `issues.category` and `issues.about_student_id` (apply before the code on staging/production).
+- **Report Card** (`ParentReportCardView.tsx`, `pcUi.tsx` `reportRows`): percentage is obtained / total marks per subject, grade from that. Columns are Marks / Out of / Percentage (no invented Written 70 / Practical 30 split). Remarks column shows the teacher's stored remark ("—" if none); the hard-coded Teacher's Remarks footer is not shown. Class Position comes from the API (`classRanks`, per term, by percentage among active classmates; "—" when the child has no marks that term).
+- **Class Teacher** comes from `classes_sections.teacher_id` (API `classTeacher`), then the online-class teacher.
+- **Tests And Exams**: a graded test with no score for the child reads "Not recorded" (never "Absent"); Class Avg comes from the test's `avg_score` / total marks, "—" when empty.
+- **Online Classes**: no join logs exist, so the Attended/Missed counters are replaced by "Past Classes"; ended classes show a "Not recorded" attendance badge.
+- **Complaints**: the submit drawer waits for the server (`parentStore.sendMessageLive`); "Submitted" only after a 201, a refusal (lockout, module off) shows inside the drawer. Category and "About" child are stored and survive reload. Subject max 160, details max 2000 (inputs have `maxLength`, API answers 400 above that, 400 for non-string values). Date uses `appDate()` (PKT).
+- **Fees**: the banner shows the campus bank from the database ("Pay at <bank>, account title…") or "Pay at the school office."; the hard-coded 1Link / Meezan text is mock-only.
+- **Overview**: week and term come from the school's own session (`/api/academic-session` now returns term and dates; hook `useLiveSession`).
+- **API** `GET /api/parent/children`: returns no challans/payments (fees), marks (exams), diary, online classes, tests (testsched) when the module is off, and nothing at all when the Parent Portal is off. `GET /api/parent/feedback` returns an empty list when complaints is off.
+- **Forced first sign-in**: the settings page fires no API calls (no 403s): `usePcView` and `ParentProvider` skip them while `mustChangePassword`.
+- **Settings** (shared `ExecutiveAccountView`, also used by Admin, Accountant, Teacher): phone is validated for Parent too; without a brand card the Change Password card sits beside the profile card (page fills its width).
+- **CSS** (`design-fixes.css`): weekend calendar days are readable; long unbroken words in table cells wrap.
+- Not changed on purpose: the Parent Meeting stat counters were correct (the QA reading was a count-up animation).

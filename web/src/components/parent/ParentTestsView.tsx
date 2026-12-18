@@ -100,7 +100,7 @@ export function ParentTestsView() {
               <tbody>
                 {done.length
                   ? done.map((t) => {
-                      const sc = t.scores![k.id], p = sc == null ? null : Math.round((sc / t.marks) * 100), a = Math.round(v.tsAvg(t));
+                      const sc = t.scores![k.id], p = sc == null ? null : Math.round((sc / t.marks) * 100), avgRaw = v.tsAvg(t), a = avgRaw == null ? null : Math.round(avgRaw), none = v.live ? "Not recorded" : "Absent";
                       return (
                         <tr key={t.id} className="click" title="Click for details" onClick={() => open({ kind: "ts-view", id: t.id })}>
                           <td className="nw">{fshort(t.date)}</td>
@@ -110,9 +110,9 @@ export function ParentTestsView() {
                             </div>
                             <div className="cell-sub">{t.title}</div>
                           </td>
-                          <td className="num strong">{sc == null ? "Absent" : `${sc}/${t.marks} (${p}%)`}</td>
-                          <td className="num">{a}%</td>
-                          <td>{p == null ? <PcBadge t="Absent" kind="gray" /> : p >= a ? <PcBadge t="Above Average" kind="green" /> : <PcBadge t="Below Average" kind="amber" />}</td>
+                          <td className="num strong">{sc == null ? none : `${sc}/${t.marks} (${p}%)`}</td>
+                          <td className="num">{a == null ? "—" : `${a}%`}</td>
+                          <td>{p == null ? <PcBadge t={none} kind="gray" /> : a == null ? <PcBadge t="Graded" kind="blue" /> : p >= a ? <PcBadge t="Above Average" kind="green" /> : <PcBadge t="Below Average" kind="amber" />}</td>
                         </tr>
                       );
                     })

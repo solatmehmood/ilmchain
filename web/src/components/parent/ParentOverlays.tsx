@@ -16,6 +16,7 @@ import { PC_HEX } from "@/lib/design/pcMarkup";
 import { CancelBtn, FI, FSeg, Sel } from "@/components/admin/AdminOverlays";
 import { Av } from "@/components/admin/SiblingLinksView";
 import { ReceiptDoc, VoucherDoc, type FeeDocCtx } from "@/components/accountant/AccountantOverlays";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { MOCK_PROFILES } from "@/lib/services/mockData";
 import { OC_ATT_K, PTM_K, dow, usePcUi, usePcView, type PcOverlay } from "@/components/parent/pcUi";
 import { OcBadge, PcBadge, PlatIc, WEEKDAY, dlCSV, exportDef, feeSt, printEl, t12 } from "@/components/parent/pcKit";
@@ -239,11 +240,30 @@ function FeedbackForm({ open, onClose }: OP) {
   const { guard } = usePcUi();
   const [f, setF] = useState({ child: v.child.id, type: "Complaint", category: CF_CATS[0]!, contact: "In-app reply only", subject: "", body: "" });
   const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
   const up = (x: Partial<typeof f>) => setF((y) => ({ ...y, ...x }));
   const save = () => {
     if (!guard()) return;
     if (!f.subject.trim() || !f.body.trim()) return setErr("Add a subject and details.");
-    const id = v.store.sendMessage({ type: f.type as "Complaint" | "Feedback", subject: f.subject.trim(), message: f.body.trim(), category: f.category, childId: f.child === "school" ? undefined : f.child });
+    const input = { type: f.type as "Complaint" | "Feedback", subject: f.subject.trim(), message: f.body.trim(), category: f.category, childId: f.child === "school" ? undefined : f.child };
+    if (isSupabaseConfigured()) {
+      // Database mode: say "submitted" only after the server saved it; a refusal stays inside the drawer.
+      if (busy) return;
+      setBusy(true);
+      setErr("");
+      v.store.sendMessageLive(input).then(
+        (id) => {
+          onClose();
+          designToast(`${id} submitted. Status: Open.`);
+        },
+        (e) => {
+          setBusy(false);
+          setErr(e instanceof Error ? e.message : "Could not submit. Try again.");
+        }
+      );
+      return;
+    }
+    const id = v.store.sendMessage(input);
     onClose();
     designToast(`${id} submitted. Status: Open.`);
   };
@@ -278,9 +298,9 @@ function FeedbackForm({ open, onClose }: OP) {
           <Field label="Preferred contact">
             <Sel name="contact" opts={["Phone call", "Email", "In-app reply only"]} value={f.contact} onChange={(x) => up({ contact: x })} />
           </Field>
-          <FI label="Subject" req cls="span2" type="text" name="subject" placeholder="Short summary" value={f.subject} onChange={(e) => up({ subject: e.target.value })} />
+          <FI label="Subject" req cls="span2" type="text" name="subject" maxLength={160} placeholder="Short summary" value={f.subject} onChange={(e) => up({ subject: e.target.value })} />
           <Field label="Details" req cls="span2">
-            <textarea name="body" placeholder="Describe the issue or feedback" value={f.body} onChange={(e) => up({ body: e.target.value })} />
+            <textarea name="body" maxLength={2000} placeholder="Describe the issue or feedback" value={f.body} onChange={(e) => up({ body: e.target.value })} />
           </Field>
           <FormError msg={err} cls="span2" />
         </div>
@@ -434,7 +454,7 @@ function TestView({ id, open, onClose }: OP & { id: string }) {
   const t = v.tests.find((x) => x.id === id);
   if (!t) return null;
   const k = v.child, done = v.tsDone(t), s = done ? (t.scores![k.id] ?? null) : null;
-  const pct = s != null ? Math.round((s / t.marks) * 100) : null, avg = done ? Math.round(v.tsAvg(t)) : null;
+  const pct = s != null ? Math.round((s / t.marks) * 100) : null, avgRaw = done ? v.tsAvg(t) : null, avg = avgRaw == null ? null : Math.round(avgRaw);
   return (
     <DesignDrawer
       open={open}
@@ -471,7 +491,7 @@ function TestView({ id, open, onClose }: OP & { id: string }) {
       {done ? (
         <div className="oc-kpis">
           <div>
-            <b>{s == null ? "Absent" : `${s}/${t.marks}`}</b>
+            <b>{s == null ? (v.live ? "Not recorded" : "Absent") : `${s}/${t.marks}`}</b>
             <span>{k.name.split(" ")[0]}’s Score</span>
           </div>
           <div>
@@ -479,11 +499,11 @@ function TestView({ id, open, onClose }: OP & { id: string }) {
             <span>Percentage</span>
           </div>
           <div>
-            <b>{avg}%</b>
+            <b>{avg == null ? "—" : `${avg}%`}</b>
             <span>Class Average</span>
           </div>
           <div>
-            <b>{pct == null ? "—" : pct >= avg! ? "Above Avg" : "Below Avg"}</b>
+            <b>{pct == null || avg == null ? "—" : pct >= avg ? "Above Avg" : "Below Avg"}</b>
             <span>Standing</span>
           </div>
         </div>

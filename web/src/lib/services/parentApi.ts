@@ -1,5 +1,6 @@
 import type { FeeChallan, FeePayment, Student } from "@/lib/types/domain";
 import { fromDbId } from "@/lib/supabase/idMap";
+import { appDate } from "@/lib/config/demoDate";
 import type { ParentData, ParentMessage } from "./parentStore";
 
 /** Thin client for /api/parent/*. Used by parentStore only when the Supabase backend flag is on. */
@@ -20,6 +21,8 @@ async function call(method: string, url: string, body?: unknown): Promise<Row> {
   return json;
 }
 
+/** admission no -> database id of the linked children (filled by apiFetchParent). */
+const admToDb = new Map<string, string>();
 const rows = (v: unknown) => (v ?? []) as Row[];
 /** "10:00:00" / "10:00" -> "10:00 AM"; already-formatted values pass through. */
 const to12 = (t: string) => {
@@ -34,7 +37,10 @@ export async function apiFetchParent(): Promise<ParentData> {
   const all = rows(first.children).slice().sort((a, b) => str(a.admission_no).localeCompare(str(b.admission_no)));
   const perChild = await Promise.all(all.map((k) => call("GET", `/api/parent/children?studentId=${encodeURIComponent(str(k.id))}`)));
 
-  const out: ParentData = { children: [], attendance: {}, diary: [], online: [], tests: [], reportCards: {}, challans: [], payments: [], messages: [] };
+  const out: ParentData = { children: [], attendance: {}, diary: [], online: [], tests: [], reportCards: {}, challans: [], payments: [], messages: [], classTeacher: {}, classRanks: {} };
+  const idToAdm = new Map(all.map((k) => [str(k.id), str(k.admission_no)]));
+  admToDb.clear();
+  all.forEach((k) => admToDb.set(str(k.admission_no), str(k.id)));
   const seen = new Set<string>(); // class-level rows repeat for siblings in one class
   const once = <T extends { id: string }>(list: T[], item: T) => {
     if (!seen.has(item.id)) {
@@ -65,6 +71,8 @@ export async function apiFetchParent(): Promise<ParentData> {
     out.children.push(child);
     (out.campusFees ??= {})[child.campus_id] = { bank: (res.bank as { name: string; title: string; accountNo: string } | null) ?? null, lateFine: num(res.lateFinePKR) };
 
+    out.classTeacher![id] = res.classTeacher ? str(res.classTeacher) : null;
+    out.classRanks![id] = (res.classRanks ?? {}) as Record<string, { pos: number; of: number }>;
     out.attendance[id] = rows(res.attendance).map((a) => ({
       date: str(a.att_date),
       status: str(a.status) as "Present" | "Late" | "Absent",
@@ -137,17 +145,19 @@ export async function apiFetchParent(): Promise<ParentData> {
   const issues = rows(fb.issues);
   out.messages = issues.map((x, i): ParentMessage => ({
     id: `CF-${1000 + issues.length - i}`,
-    date: str(x.created_at).slice(0, 10),
+    date: x.created_at ? appDate(new Date(str(x.created_at))) : "",
     type: str(x.type) as ParentMessage["type"],
     subject: str(x.subject),
     message: str(x.detail),
     status: str(x.status) as ParentMessage["status"],
     reply: x.official_response ? str(x.official_response) : undefined,
+    category: x.category ? str(x.category) : undefined,
+    childId: x.about_student_id ? idToAdm.get(str(x.about_student_id)) : undefined,
   }));
 
   return out;
 }
 
-export async function apiSendFeedback(m: Pick<ParentMessage, "type" | "subject" | "message">): Promise<void> {
-  await call("POST", "/api/parent/feedback", { type: m.type, subject: m.subject, detail: m.message });
+export async function apiSendFeedback(m: Pick<ParentMessage, "type" | "subject" | "message" | "category">, aboutChildId?: string): Promise<void> {
+  await call("POST", "/api/parent/feedback", { type: m.type, subject: m.subject, detail: m.message, category: m.category, aboutStudentId: (aboutChildId && admToDb.get(aboutChildId)) || null });
 }

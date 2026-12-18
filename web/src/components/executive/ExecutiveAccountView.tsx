@@ -122,7 +122,7 @@ export function ExecutiveAccountView({
   const save = () => {
     if (!name.trim()) return designToast("Full Name is required.", "error");
     if (!email.trim() || email.indexOf("@") < 1) return designToast("Enter a valid email address.", "error");
-    if ((session.user.role === "group" || ((session.user.role === "admin" || session.user.role === "accountant" || session.user.role === "teacher") && isSupabaseConfigured())) && phone.trim() && !isValidPhone(phone.trim())) return designToast(PHONE_ERROR, "error");
+    if ((session.user.role === "group" || ((session.user.role === "admin" || session.user.role === "accountant" || session.user.role === "teacher" || session.user.role === "parent") && isSupabaseConfigured())) && phone.trim() && !isValidPhone(phone.trim())) return designToast(PHONE_ERROR, "error");
     // updateProfileSelf shows the one success (or error) toast, after the server answers.
     void updateProfileSelf({ name: name.trim(), phone: phone.trim(), avatarUrl: avatar });
   };
@@ -138,10 +138,10 @@ export function ExecutiveAccountView({
           </button>
         ),
       })}
-      <div className={canBrand ? "grid-2" : ""}>
+      <div className={canBrand || !forcePw ? "grid-2" : ""} style={!canBrand && !forcePw ? { alignItems: "start" } : undefined}>
         {/* First sign-in: the password form comes first, it is the one thing the user must do. */}
         {forcePw ? <ChangePasswordCard forced homeHref={homeHref} /> : null}
-        <div className="card" style={canBrand ? {} : { maxWidth: 640 }}>
+        <div className="card" style={canBrand || !forcePw ? {} : { maxWidth: 640 }}>
           <div className="card-head">
             <div>
               <h3>
@@ -291,9 +291,11 @@ export function ExecutiveAccountView({
           </div>
         </div>
         ) : null}
+        {/* Without a brand card the password card sits beside the profile card, so the page fills its width. */}
+        {!canBrand && !forcePw ? <ChangePasswordCard forced={false} homeHref={homeHref} maxWidth={9999} /> : null}
       </div>
-      {!forcePw ? (
-        <div className={canBrand ? "grid-2" : undefined} style={{ marginTop: 16, maxWidth: canBrand ? undefined : 640 }}>
+      {canBrand && !forcePw ? (
+        <div className="grid-2" style={{ marginTop: 16 }}>
           <ChangePasswordCard forced={false} homeHref={homeHref} />
         </div>
       ) : null}

@@ -46,12 +46,20 @@ export function ParentOnlineView() {
         </div>
       ) : null}
       <div className="stats mb">
-        <StatClick onClick={() => setUi({ pOcSt: "ended" })}>
-          <PcStat label="Attended" value={`${ok}/${past.length}`} sub="Past classes" />
-        </StatClick>
-        <StatClick onClick={() => setUi({ pOcSt: "missed" })}>
-          <PcStat label="Missed" value={past.length - ok} sub={past.length - ok ? "Click to view" : "None missed"} />
-        </StatClick>
+        {v.live ? (
+          <StatClick onClick={() => setUi({ pOcSt: "ended" })}>
+            <PcStat label="Past Classes" value={past.length} sub="Attendance is not recorded" />
+          </StatClick>
+        ) : (
+          <>
+            <StatClick onClick={() => setUi({ pOcSt: "ended" })}>
+              <PcStat label="Attended" value={`${ok}/${past.length}`} sub="Past classes" />
+            </StatClick>
+            <StatClick onClick={() => setUi({ pOcSt: "missed" })}>
+              <PcStat label="Missed" value={past.length - ok} sub={past.length - ok ? "Click to view" : "None missed"} />
+            </StatClick>
+          </>
+        )}
         <StatClick onClick={() => setUi({ pOcSt: "upcoming" })}>
           <PcStat label="Upcoming" value={upCnt} sub="Scheduled classes" />
         </StatClick>

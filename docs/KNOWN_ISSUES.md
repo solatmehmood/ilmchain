@@ -66,7 +66,7 @@ Production build kills any dev server on the same `.next`.
 - Optimistic UI stays after a failed Edit save (error toast shown; the school list re-syncs when the server is reachable).
 
 ## Open after Super Admin QA (2026-12-16)
-- Forced first sign-in fires blocked (403) requests in Teacher, Parent (`teacherStore.tsx`, `parentStore.tsx`; Accountant fixed 2026-12-17); fix as in `adminStore.tsx` when each role is taken up.
+- Forced first sign-in fires blocked (403) requests in Teacher (`teacherStore.tsx`; Accountant fixed 2026-12-17, Parent fixed 2026-12-18); fix as in `adminStore.tsx` when each role is taken up.
 - School Admin Settings: two success toasts on save; clearing the phone says saved but keeps the old number.
 - **FIXED 2026-12-17** Teacher Overview "undefined · no homeroom duty": class teacher is read from `classes_sections.teacher_id`; no-class and loading states have their own text.
 - Brevo bounce webhook answers 400 to a batched (array) payload (`app/api/webhooks/brevo/route.ts`). Owner tests email flows manually.

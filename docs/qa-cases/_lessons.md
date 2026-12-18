@@ -143,3 +143,9 @@ Report: `docs/progress/qa-teacher-run1.md` (FAIL: 4 blockers, 11 majors, 15 mino
 - Always include a same-campus colleague with no assignment in the fixture. Cross-school tests all passed; the blockers were all "right campus, wrong teacher".
 - For every write that another role should see, open that role's page. Cancel class, remove test, diary type and teacher meetings all looked saved on the teacher's own screen.
 - For every "X was notified" message, count `notification_logs` rows.
+
+## Parent run 1 (2026-12-18)
+- `roles.cjs` swaps in the live-DB logins from `.env.qa.local` whenever `APP_URL` is not :3010. A mock run on another port must set `QA_EMAIL` and `QA_PASSWORD` or login times out.
+- `qa-db.cjs restore` leaves `platform_settings` keys `ptms:<qa school>:<campus>`; delete them by hand.
+- Wrap `layout-audit.cjs` with a `Module.prototype.require` patch (`pa-audit.cjs`) to sign in as a fixture user: the audit clears the roles cache per role.
+- Metrics: 22 findings (7 major), 72 API/RLS checks, 60 layout screens, 0 console errors.

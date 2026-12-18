@@ -7,7 +7,7 @@ import { Icon } from "@/components/design/Icon";
 import { designToast } from "@/lib/design/toasts";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
-export function ChangePasswordCard({ forced, homeHref, standalone }: { forced: boolean; homeHref: string; standalone?: boolean }) {
+export function ChangePasswordCard({ forced, homeHref, standalone, maxWidth = 480 }: { forced: boolean; homeHref: string; standalone?: boolean; maxWidth?: number }) {
   const [cur, setCur] = useState("");
   const [next, setNext] = useState("");
   const [conf, setConf] = useState("");
@@ -63,7 +63,7 @@ export function ChangePasswordCard({ forced, homeHref, standalone }: { forced: b
   };
 
   return (
-    <div className={standalone ? "card mt" : "card"} style={{ maxWidth: 480 }}>
+    <div className={standalone ? "card mt" : "card"} style={{ maxWidth }}>
       <div className="card-head">
         <div>
           <h3>

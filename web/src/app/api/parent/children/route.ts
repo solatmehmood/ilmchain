@@ -58,6 +58,12 @@ export async function GET(request: Request) {
   const schoolId = guard.profile.school_id;
   if (!schoolId) return apiError("No school scope assigned.", 400);
 
+  // Parent Portal switched off by the Super Admin: no child data at all.
+  const { data: portalRow } = await createSupabaseAdminClient().from("schools").select("features").eq("id", schoolId).maybeSingle();
+  if ((portalRow?.features as Record<string, unknown> | null)?.portal === false) {
+    return apiOk({ mode: "supabase", children: [], activeChild: null, attendance: [], diary: [], onlineClasses: [], examMarks: [], challans: [] });
+  }
+
   // Strict parent_students isolation: ONLY linked children for auth.uid()
   const { data: links, error: linkErr } = await guard.supabase
     .from("parent_students")
@@ -162,7 +168,7 @@ export async function GET(request: Request) {
       .limit(24),
     guard.supabase
       .from("tests")
-      .select("id, class_name, subject, test_date, title, total_marks, status, test_type, start_time, duration_min, topics")
+      .select("id, class_name, subject, test_date, title, total_marks, avg_score, pass_pct, status, test_type, start_time, duration_min, topics")
       .eq("school_id", schoolId)
       .eq("campus_id", activeChild.campus_id)
       .eq("class_name", activeChild.class_name)
@@ -211,18 +217,61 @@ export async function GET(request: Request) {
   ]);
   const recorderNames = new Map((recorderRes.data ?? []).map((r) => [r.id, r.full_name]));
 
+  // Modules the Super Admin switched off return no data (the pages are hidden, the API must not leak them either).
+  const { data: schoolRow } = await svc.from("schools").select("features").eq("id", schoolId).maybeSingle();
+  const flags = (schoolRow?.features ?? {}) as Record<string, unknown>;
+  const on = (k: string) => flags[k] !== false;
+
+  // Class teacher (the parent cannot read staff or class rows) and the child's rank among classmates per term.
+  const [grade, ...rest] = String(activeChild.class_name).split("-");
+  const section = rest.join("-");
+  let classTeacher: string | null = null;
+  if (grade && section) {
+    const { data: cls } = await svc.from("classes_sections").select("teacher_id").eq("school_id", schoolId).eq("campus_id", activeChild.campus_id).eq("session_id", activeChild.session_id).eq("grade", grade).eq("section", section).maybeSingle();
+    if (cls?.teacher_id) {
+      const { data: t } = await svc.from("profiles").select("full_name").eq("id", cls.teacher_id).eq("school_id", schoolId).maybeSingle();
+      classTeacher = t?.full_name ?? null;
+    }
+  }
+  const classRanks: Record<string, { pos: number; of: number }> = {};
+  if (on("exams")) {
+    const { data: mates } = await svc.from("students").select("id").eq("school_id", schoolId).eq("campus_id", activeChild.campus_id).eq("session_id", activeChild.session_id).eq("class_name", activeChild.class_name).eq("is_active", true);
+    const ids = (mates ?? []).map((m) => m.id);
+    if (ids.length) {
+      const { data: allMarks } = await svc.from("exam_marks").select("student_id, term, obtained_marks, total_marks").eq("school_id", schoolId).eq("session_id", activeChild.session_id).in("student_id", ids);
+      const byTerm = new Map<string, Map<string, { o: number; t: number }>>();
+      for (const m of allMarks ?? []) {
+        const term = m.term || "First Term";
+        const per = byTerm.get(term) ?? new Map<string, { o: number; t: number }>();
+        const cur = per.get(m.student_id) ?? { o: 0, t: 0 };
+        cur.o += Number(m.obtained_marks); cur.t += Number(m.total_marks);
+        per.set(m.student_id, cur);
+        byTerm.set(term, per);
+      }
+      for (const [term, per] of byTerm) {
+        const mine = per.get(activeChild.id);
+        if (!mine || !mine.t) continue;
+        const pct = (x: { o: number; t: number }) => (x.t ? x.o / x.t : 0);
+        const better = [...per.values()].filter((x) => pct(x) > pct(mine)).length;
+        classRanks[term] = { pos: better + 1, of: per.size };
+      }
+    }
+  }
+
   return apiOk({
     mode: "supabase",
+    classTeacher,
+    classRanks,
     bank: campusRes.data ? { name: campusRes.data.bank_name, title: campusRes.data.bank_account_title, accountNo: campusRes.data.bank_account_no } : null,
     lateFinePKR: Number(rulesRes.data?.late_fine_pkr ?? 0),
     children: children ?? [],
     activeChild,
     attendance: attRes.data ?? [],
-    diary: diaryRes.data ?? [],
-    onlineClasses: (onlineRes.data ?? []).map((o) => ({ ...o, teacher_name: teacherNames.get(o.teacher_id ?? "") ?? null })),
-    examMarks: marksRes.data ?? [],
-    challans: challansRes.data ?? [],
-    tests: testsRes.data ?? [],
-    payments: (payRes.data ?? []).map(({ recorded_by, ...p }) => ({ ...p, recorded_by_name: recorderNames.get(recorded_by ?? "") ?? null })),
+    diary: on("diary") ? diaryRes.data ?? [] : [],
+    onlineClasses: !on("online") ? [] : (onlineRes.data ?? []).map((o) => ({ ...o, teacher_name: teacherNames.get(o.teacher_id ?? "") ?? null })),
+    examMarks: on("exams") ? marksRes.data ?? [] : [],
+    challans: on("fees") ? challansRes.data ?? [] : [],
+    tests: on("testsched") ? testsRes.data ?? [] : [],
+    payments: !on("fees") ? [] : (payRes.data ?? []).map(({ recorded_by, ...p }) => ({ ...p, recorded_by_name: recorderNames.get(recorded_by ?? "") ?? null })),
   });
 }

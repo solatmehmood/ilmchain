@@ -53,7 +53,13 @@ export function ParentFeesView() {
         <div className="banner grace" style={{ marginBottom: 16 }}>
           <Icon name="info" size={18} />
           <div className="b-txt">
-            <b>{money(bal)} due.</b> Pay via 1Link, Meezan Bank, or at the school office (Mon–Fri, 8:00 am – 2:00 pm).
+            <b>{money(bal)} due.</b>{" "}
+            {v.live
+              ? (() => {
+                  const bank = v.store.data.campusFees?.[s.campus_id]?.bank;
+                  return bank?.name ? `Pay at ${bank.name}${bank.title ? `, account title ${bank.title}` : ""}${bank.accountNo ? `, account ${bank.accountNo}` : ""}, or at the school office.` : "Pay at the school office.";
+                })()
+              : "Pay via 1Link, Meezan Bank, or at the school office (Mon–Fri, 8:00 am – 2:00 pm)."}
           </div>
         </div>
       ) : null}

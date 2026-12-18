@@ -629,3 +629,6 @@ body:has(a.nav-item[href="/executive"]) #content table[data-campus-dir] td:first
   .t-att-tb1 ~ .table-wrap .table th, .t-att-tb1 ~ .table-wrap .table td { padding-left: 7px; padding-right: 7px; letter-spacing: 0.02em; }
   .t-att-tb1 ~ .table-wrap .table.t-ptm-tbl th, .t-att-tb1 ~ .table-wrap .table.t-ptm-tbl td { padding-left: 4px !important; padding-right: 4px !important; white-space: normal !important; min-width: 0 !important; }
 }
+/* Parent QA run 1: weekend / future calendar days are readable (was 2:1), and long unbroken words in table cells wrap instead of widening the table. */
+.cal-d.we { color: var(--ic-muted); }
+.table td .strong { overflow-wrap: anywhere; }
