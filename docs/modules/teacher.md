@@ -125,3 +125,6 @@ Clicking a bell item opens what it is about:
 - Attendance not marked: `/teacher/attendance`.
 - Reply on a feedback item: `/teacher/feedback` with that item's drawer open.
 - School announcement (Supabase mode): right-side drawer with the full text (`ShellBellItem.body`, rendered by `design/ShellFrame.tsx`).
+
+## Timetable and Syllabus (added 2026-12-18)
+`/teacher/timetable` (`TeacherTimetableView`): My day (day picker, Attendance/Diary links per period) and My week across all classes. `/teacher/syllabus` (`TeacherSyllabusView`): class + term pickers, tick topics (date drawer, note), add/edit/delete topics of own subjects only (RLS + API 403 otherwise). The Schedule Test form has a topic picker. Mock teacher id is `usr-tc`.

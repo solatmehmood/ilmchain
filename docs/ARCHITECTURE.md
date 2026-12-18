@@ -249,3 +249,6 @@ Backend wiring (B2+: credential emails, WhatsApp, Mushir), real auth instead of 
 - `staff_attendance` (migration `202612160001`) is the store for staff marks in Supabase mode; no localStorage fallback. `profiles.on_leave` is separate from `is_active`.
 - `/api/executive/campus-detail` serves a campus's students, diary and online classes to the principal; `/api/notices` serves audience-filtered announcements to teacher, accountant and parent.
 - `middleware.ts` keeps the last school slug in cookie `ilm_school` to pick the branded login page after a lost session.
+
+## Syllabus + timetable (2026-12-18)
+Tables `class_subjects`, `timetable_periods`, `timetable_slots`, `syllabus_topics`, `topic_progress` (migration `202612240001`). One shared client store `lib/services/scheduleStore.tsx` (`ScheduleProvider` in the admin/teacher/parent/executive layouts); pure rules in `lib/services/schedule.ts`; server helper `lib/supabase/scheduleServer.ts`. Read: `GET /api/schedule` (RLS-scoped per role). Write: `/api/admin/{class-subjects,timetable,syllabus}`, `/api/teacher/syllabus-progress`. Feature keys `syllabus`, `timetable`. Details: `docs/progress/syllabus-timetable.md`.

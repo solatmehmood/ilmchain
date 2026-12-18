@@ -1,0 +1,100 @@
+// Live-DB check of the syllabus/timetable API + RLS (local Docker DB only). Creates QA-prefixed rows and removes them at the end.
+// Usage: APP_URL=http://localhost:3011 QA_ALLOW_SUPABASE=1 node web/scripts/qa-knowledge/schedule-live-check.cjs
+// Logins come from web/.env.qa.local (git-ignored): QA_ADMIN_*, QA_TEACHER_*, QA_TEACHER2_*, QA_PARENT_*. Nothing is printed except PASS/FAIL lines.
+const fs = require('fs'), path = require('path');
+const { guard } = require('./_guard.cjs');
+process.env.NEXT_PUBLIC_BACKEND = process.env.NEXT_PUBLIC_BACKEND || 'supabase';
+const { app } = guard('schedule-live-check');
+const PW = process.env.PLAYWRIGHT_CORE || (process.env.HOME + '/.nvm/versions/node/v26.15.0/lib/node_modules/@playwright/cli/node_modules/playwright-core');
+const { chromium } = require(PW);
+try { fs.readFileSync(path.resolve(__dirname, '../../.env.qa.local'), 'utf8').split('\n').forEach(l => { const m = l.match(/^(QA_[A-Z0-9_]+)=(.*)$/); if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].trim(); }); } catch {}
+const SLUG = process.env.QA_SCHOOL_SLUG || 'apex-public-school';
+let fails = 0;
+const check = (name, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : '  ' + extra}`); };
+
+async function login(browser, key) {
+  const email = process.env[`QA_${key}_EMAIL`], pw = process.env[`QA_${key}_PASSWORD`];
+  if (!email || !pw) throw new Error(`QA_${key}_EMAIL/PASSWORD missing in web/.env.qa.local`);
+  const ctx = await browser.newContext(); const page = await ctx.newPage();
+  await page.goto(`${app}/${SLUG}/login`, { waitUntil: 'networkidle', timeout: 90000 }).catch(() => {});
+  await page.locator('input[type=email]').fill(email); await page.locator('input[type=password]').fill(pw);
+  await page.locator('button:has-text("Sign In")').click(); await page.waitForURL(u => !/login/.test(u.pathname), { timeout: 60000 });
+  const me = await ctx.request.get(`${app}/api/auth/me`).then(r => r.json());
+  return { ctx, req: ctx.request, id: me.user?.id };
+}
+const j = async (r) => ({ status: r.status(), body: await r.json().catch(() => ({})) });
+const post = (c, url, data) => c.req.post(app + url, { data }).then(j);
+const del = (c, url) => c.req.delete(app + url).then(j);
+const get = (c, url) => c.req.get(app + url).then(j);
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', headless: true });
+  const anon = await browser.newContext(); check('anonymous GET /api/schedule is 401', (await anon.request.get(app + '/api/schedule').then(r => r.status())) === 401);
+  const admin = await login(browser, 'ADMIN'), t1 = await login(browser, 'TEACHER'), t2 = await login(browser, 'TEACHER2'), par = await login(browser, 'PARENT');
+  const created = { cs: [], slots: [], periods: [], topics: [] };
+  try {
+    const snap = (await get(admin, '/api/schedule')).body;
+    check('admin snapshot has classes and teachers', snap.classes?.length >= 2 && snap.teachers?.length >= 2, JSON.stringify({ c: snap.classes?.length, t: snap.teachers?.length }));
+    const [A, B] = snap.classes;
+    const csA = await post(admin, '/api/admin/class-subjects', { classId: A.id, subject: 'QA Maths', teacherId: t1.id }); created.cs.push(csA.body.id);
+    const csB = await post(admin, '/api/admin/class-subjects', { classId: B.id, subject: 'QA Maths', teacherId: t1.id }); created.cs.push(csB.body.id);
+    check('admin assigns subjects with a teacher', csA.status === 200 && csB.status === 200, JSON.stringify([csA, csB]));
+    const bad = await post(admin, '/api/admin/class-subjects', { classId: A.id, subject: '   ', teacherId: null });
+    check('blank subject is rejected (400)', bad.status === 400);
+    const p1 = await post(admin, '/api/admin/timetable', { kind: 'period', position: 18, label: 'QA P', start: '08:00', end: '08:40', isBreak: false }); created.periods.push(p1.body.id);
+    const p2 = await post(admin, '/api/admin/timetable', { kind: 'period', position: 19, label: 'QA Break', start: '08:40', end: '09:00', isBreak: true }); created.periods.push(p2.body.id);
+    check('admin creates a period and a break', p1.status === 200 && p2.status === 200, JSON.stringify([p1, p2]));
+    const badP = await post(admin, '/api/admin/timetable', { kind: 'period', position: 20, label: 'x', start: '09:00', end: '08:00', isBreak: false });
+    check('period ending before it starts is rejected (400)', badP.status === 400);
+    const s1 = await post(admin, '/api/admin/timetable', { kind: 'slot', classId: A.id, day: 6, periodId: p1.body.id, classSubjectId: csA.body.id }); created.slots.push(s1.body.id);
+    check('admin places a slot', s1.status === 200, JSON.stringify(s1));
+    const s2 = await post(admin, '/api/admin/timetable', { kind: 'slot', classId: B.id, day: 6, periodId: p1.body.id, classSubjectId: csB.body.id });
+    check('same teacher, same period, other class -> 409 clash', s2.status === 409 && /already has a class/i.test(s2.body.error || ''), JSON.stringify(s2));
+    const s3 = await post(admin, '/api/admin/timetable', { kind: 'slot', classId: A.id, day: 6, periodId: p2.body.id, classSubjectId: csA.body.id });
+    check('slot in a break period -> 409', s3.status === 409 && /break/i.test(s3.body.error || ''), JSON.stringify(s3));
+    const s4 = await post(admin, '/api/admin/timetable', { kind: 'slot', classId: B.id, day: 6, periodId: p1.body.id, classSubjectId: csA.body.id });
+    check('subject of another class -> 409', s4.status === 409, JSON.stringify(s4));
+    const dcs = await del(admin, `/api/admin/class-subjects?id=${csA.body.id}`);
+    check('deleting a subject that has a slot is blocked (409)', dcs.status === 409, JSON.stringify(dcs));
+
+    // teacher scope
+    const tp = await post(t1, '/api/admin/syllabus', { classSubjectId: csA.body.id, title: 'QA topic', term: 'Term 2', unit: 'QA', position: 1 }); created.topics.push(tp.body.id);
+    check('teacher adds a topic to their own subject', tp.status === 200, JSON.stringify(tp));
+    const tp2 = await post(t2, '/api/admin/syllabus', { classSubjectId: csA.body.id, title: 'QA intruder', term: 'Term 2', unit: '', position: 2 });
+    check("other teacher cannot add a topic to someone else's subject (403)", tp2.status === 403, JSON.stringify(tp2));
+    const tk2 = await post(t2, '/api/teacher/syllabus-progress', { topicId: tp.body.id });
+    check("other teacher cannot tick someone else's topic (403)", tk2.status === 403, JSON.stringify(tk2));
+    const fut = await post(t1, '/api/teacher/syllabus-progress', { topicId: tp.body.id, coveredOn: '2999-01-01' });
+    check('future covered date is rejected (400)', fut.status === 400, JSON.stringify(fut));
+    const tk1 = await post(t1, '/api/teacher/syllabus-progress', { topicId: tp.body.id });
+    check('owner teacher ticks the topic', tk1.status === 200, JSON.stringify(tk1));
+    const un2 = await del(t2, `/api/teacher/syllabus-progress?topicId=${tp.body.id}`);
+    check("other teacher cannot untick someone else's topic (403)", un2.status === 403, JSON.stringify(un2));
+    const ts = (await get(t1, '/api/schedule')).body;
+    check('teacher snapshot shows the ticked topic', ts.progress?.some(p => p.topicId === tp.body.id) && ts.classSubjects?.some(c => c.id === csA.body.id));
+    const unOwn = await del(t1, `/api/teacher/syllabus-progress?topicId=${tp.body.id}`);
+    check('owner teacher can untick their own topic', unOwn.status === 200, JSON.stringify(unOwn));
+    const noEmpty = await del(t1, `/api/teacher/syllabus-progress?topicId=${tp.body.id}`);
+    check('unticking an untouched topic is a 403/404-style no-op, not a crash', noEmpty.status >= 400 && noEmpty.status < 500, JSON.stringify(noEmpty));
+    const wr = await post(t1, '/api/admin/timetable', { kind: 'period', position: 17, label: 'x', start: '07:00', end: '07:30', isBreak: false });
+    check('teacher cannot edit periods (403)', wr.status === 403, JSON.stringify(wr));
+    const wc = await post(t1, '/api/admin/class-subjects', { classId: A.id, subject: 'QA x', teacherId: null });
+    check('teacher cannot assign subjects (403)', wc.status === 403, JSON.stringify(wc));
+
+    // parent scope
+    const ps = (await get(par, '/api/schedule')).body, ids = new Set((ps.classes || []).map(c => c.id));
+    check('parent sees fewer classes than the campus', ps.classes?.length >= 1 && ps.classes.length < snap.classes.length, JSON.stringify({ p: ps.classes?.length, all: snap.classes.length }));
+    check('parent snapshot only contains their children\'s classes', (ps.slots || []).every(s => ids.has(s.classId)) && (ps.classSubjects || []).every(s => ids.has(s.classId)), 'foreign class rows visible');
+    const pw = await post(par, '/api/admin/class-subjects', { classId: A.id, subject: 'QA p', teacherId: null });
+    check('parent cannot write (403)', pw.status === 403, JSON.stringify(pw));
+  } finally {
+    for (const id of created.topics) await del(admin, `/api/admin/syllabus?id=${id}`);
+    for (const id of created.slots) await del(admin, `/api/admin/timetable?kind=slot&id=${id}`);
+    for (const id of created.cs) await del(admin, `/api/admin/class-subjects?id=${id}`);
+    for (const id of created.periods) await del(admin, `/api/admin/timetable?kind=period&id=${id}`);
+    const after = (await get(admin, '/api/schedule')).body;
+    check('cleanup left no QA rows', !(after.classSubjects || []).some(c => /^QA /.test(c.subject)) && !(after.periods || []).some(p => /^QA/.test(p.label)));
+    await browser.close();
+  }
+  console.log(fails ? `\nSUMMARY: ${fails} FAILED` : '\nSUMMARY: all passed'); process.exit(fails ? 1 : 0);
+})().catch(e => { console.error('ERROR', e.message); process.exit(2); });

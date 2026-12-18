@@ -47,7 +47,7 @@ const ROLES = {
     regions: ['#content', '#sidebar', '.topbar', '#bnav', '#ticker'],
     refDir: 'admin/ref',
     // app-only pages (no design page): smoke only
-    appOnly: { 'ad-attendance': '/admin/attendance' },
+    appOnly: { 'ad-attendance': '/admin/attendance', 'ad-timetable': '/admin/timetable', 'ad-syllabus': '/admin/syllabus' },
     subviews: [
       ['account-settings', 'ad-overview', 'sgOpenAccountSettings()', [], '/admin/settings'],
     ],
@@ -80,7 +80,7 @@ const ROLES = {
     regions: ['#content', '#sidebar', '.topbar', '#bnav', '#ticker'],
     refDir: 'teacher/ref',
     // app-only pages (no design page): smoke only
-    appOnly: { 't-students': '/teacher/students' },
+    appOnly: { 't-students': '/teacher/students', 't-timetable': '/teacher/timetable', 't-syllabus': '/teacher/syllabus' },
     subviews: [
       // QA: overview activity tabs (default tab 'tests' is covered by the page diff)
       ...[['online', 'Online Classes'], ['ptm', 'Parent Meetings'], ['diary', 'Diary']]
@@ -97,6 +97,7 @@ const ROLES = {
     pages: { 'p-overview': '', 'p-fees': '/fees', 'p-diary': '/diary', 'p-online': '/online', 'p-tests': '/tests', 'p-report': '/report-card', 'p-complaints': '/complaints', 'p-ptm': '/ptm', 'p-guides': '/guides' },
     labels: { 'p-overview': 'My Children', 'p-fees': 'Fees And Receipts', 'p-diary': 'Daily Diary And Notices', 'p-online': 'Online Classes', 'p-tests': 'Tests And Results', 'p-report': 'Report Card', 'p-complaints': 'Complaints And Feedback', 'p-ptm': 'Parent Meetings', 'p-guides': 'How To Use' },
     regions: ['#content', '#sidebar', '.topbar', '#bnav', '#ticker'],
+    appOnly: { 'p-timetable': '/parent/timetable', 'p-syllabus': '/parent/syllabus' },
     refDir: 'parent/ref',
     subviews: [
       ['account-settings', 'p-overview', 'sgOpenAccountSettings()', [], '/parent/settings'],

@@ -175,3 +175,6 @@ Clicking a bell item opens what it is about:
 
 - Open complaints: `/executive/ops`, Issues tab, that campus, open only.
 - Sections not marked: `/executive/ops`, Students tab, that campus.
+
+## Syllabus progress (added 2026-12-18)
+Overview card `SyllabusProgressCard`: per-campus completion (unweighted mean of class %), Term 2, gated by `sfeat("syllabus")`. Read-only; no nav item.

@@ -168,3 +168,6 @@ Clicking a bell item opens what it is about:
 
 - Open issue: `/admin/complaints` with that issue's drawer open.
 - Sections not marked today: `/admin/attendance`.
+
+## Timetable, Syllabus, Subjects (added 2026-12-18)
+Pages `/admin/timetable` (`TimetableView`: class picker, weekly grid via `TimetableGrid`, cell drawer with clash check, Periods drawer), `/admin/syllabus` (`SyllabusView` + `SyllabusPanel`: term tabs, topics add/edit/delete, tick), and the "Subjects and teachers" card in School Setup (`ClassSubjectsCard`). All state in `useSchedule()` (`lib/services/scheduleStore.tsx`). Clash/break/mismatch are rejected locally by `findSlotError` and by the DB trigger (409). No locked design exists for these pages. See `docs/progress/syllabus-timetable.md`.

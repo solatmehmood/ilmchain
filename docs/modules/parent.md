@@ -126,3 +126,6 @@ Clicking a bell item opens what it is about:
 - Fee due: `/parent/fees`, Challans tab, Due filter.
 - Diary or homework: `/parent/diary` with that entry's drawer open.
 - School announcement (Supabase mode): right-side drawer with the full text (`ShellBellItem.body`, rendered by `design/ShellFrame.tsx`).
+
+## Timetable and Syllabus (added 2026-12-18)
+`/parent/timetable` (week grid of the selected child) and `/parent/syllabus` (read-only covered/pending, "In upcoming test" badge from the child's upcoming tests' topics). Class matched by child's `className`. Live mode: server returns only classes of the parent's children.

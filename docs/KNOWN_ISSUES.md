@@ -102,3 +102,10 @@ All 7 blockers, 16 majors and 14 minors are fixed locally (branch `fix/accountan
 ## Teacher pre-production QA run 1 (2026-12-17), open
 
 All 30 findings fixed on branch `fix/teacher-qa-run1` (details: `docs/progress/qa-teacher-run1.md` section 6). Deploy order: earlier pending migrations, `202612200001`, deploy the code, then `202612210001` and `202612210002` (see section 7 of the report). The three issues left open by the first pass are closed.
+
+## Syllabus + timetable (2026-12-18)
+- **APP** Migration `202612240001_syllabus_timetable.sql` must be applied on staging/prod before the code (additive; also backfills the feature flags).
+- **APP** No locked design exists for timetable/syllabus pages: built from the shared kit; no design-diff baselines. QA baselines still to add.
+- **APP** Syllabus terms are fixed Term 1/2/3 (default Term 2); working days Mon-Sat; no substitutions/rooms.
+- **APP** Teacher overview has no "today's periods" card.
+- **QA** `web/scripts/qa-knowledge/schedule-live-check.cjs` is the live API+RLS check for these tables (local Docker DB only).
