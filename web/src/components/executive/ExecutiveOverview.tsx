@@ -18,6 +18,7 @@ import { avatarTone, initials } from "@/lib/design/markup";
 import { designToast } from "@/lib/design/toasts";
 import { CTONE, campusScore, campusScoreTip, cvRate, cvSpend, cvToday } from "@/lib/services/executiveCampus";
 import { ExportBtn, GpStat, WEEKDAY, greet, kTick } from "@/components/executive/gpKit";
+import { SyllabusProgressCard } from "@/components/executive/SyllabusProgressCard";
 import { ExportCampusesModal } from "@/components/executive/ExecutiveOverlays";
 
 /** Short campus label for charts (design c.name.replace(/ Campus$/, '')). */
@@ -477,6 +478,8 @@ export function ExecutiveOverview() {
           </div>
         </div>
       </div>
+
+      {sfeat("syllabus") ? <SyllabusProgressCard campuses={C.map((c) => ({ id: c.id, name: c.name }))} /> : null}
 
       <ExportCampusesModal open={exportOpen} onClose={() => setExportOpen(false)} />
     </>
