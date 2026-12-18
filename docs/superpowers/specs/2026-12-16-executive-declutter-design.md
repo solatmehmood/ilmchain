@@ -1,4 +1,4 @@
-# Executive Principal declutter (approved by the owner, 2026-12-16)
+# School Owner declutter (approved by the owner, 2026-12-16)
 
 **Intent.** The owner finds Executive pages repetitive and crowded. Each page should show one kind of thing at a time, without repeated cards or buttons. School Admin QA starts after this.
 

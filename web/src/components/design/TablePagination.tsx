@@ -4,7 +4,7 @@
  * Global Table Pagination — single source of truth for page size across ALL roles.
  *
  * Change `DEFAULT_PAGE_SIZE` here to update every paginated table across
- * Super Admin, Executive Principal, School Admin, Accountant, Teacher, and Parent.
+ * Super Admin, School Owner, School Admin, Accountant, Teacher, and Parent.
  */
 
 export const DEFAULT_PAGE_SIZE = 20;

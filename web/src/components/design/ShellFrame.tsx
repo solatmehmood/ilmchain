@@ -3,7 +3,7 @@
 /**
  * Role-agnostic design shell — exact DOM port of the design-preview shell
  * (header.topbar, aside.sidebar, .scrim, main.main > [#ticker] .content, nav.bnav).
- * Role wrappers (DesignShell = Super Admin, ExecutiveShell = Executive Principal)
+ * Role wrappers (DesignShell = Super Admin, ExecutiveShell = School Owner)
  * pass the role-specific pieces (nav, bell list, tenant pill, ticker, banner, overlays).
  * Styling comes only from the role's verbatim design CSS (src/styles/design*.css).
  */

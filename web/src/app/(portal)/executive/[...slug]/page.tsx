@@ -13,7 +13,7 @@ export default async function ExecutiveSectionPlaceholder({
   return (
     <UpcomingModuleView
       role="group"
-      sectionTitle={nav?.label ?? "Executive Principal Module"}
+      sectionTitle={nav?.label ?? "School Owner Module"}
     />
   );
 }

@@ -2,7 +2,7 @@
 
 /**
  * Design renderTicker(): the school calendar strip (#ticker) shared by every school role
- * (Executive Principal, School Admin, ...), and design banner() (Grace / Locked tenant status).
+ * (School Owner, School Admin, ...), and design banner() (Grace / Locked tenant status).
  * Same DOM for all roles.
  */
 

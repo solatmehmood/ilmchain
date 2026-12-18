@@ -11,7 +11,7 @@ import { ExecutiveFeatureGuard } from "@/components/executive/ExecutiveFeatureGu
 import { ScheduleProvider } from "@/lib/services/scheduleStore";
 import { DesignShell } from "@/components/design/DesignShell";
 
-export const metadata: Metadata = { title: "Ilmchain · Executive Principal" };
+export const metadata: Metadata = { title: "Ilmchain · School Owner" };
 
 export default function ExecutiveLayout({
   children,

@@ -13,7 +13,7 @@ regions, sub-views) lives in `roles.cjs`.
 | ROLE | Design | App login | Pages → routes |
 |---|---|---|---|
 | `superadmin` (default) | `super-admin-locked.html` | `/login` · `owner@ilmchain.com` / `Ilmchain@2026` | `sa-*` → `/super-admin/*` |
-| `group` (Executive Principal) | `executive-principal-locked.html` | `/beacons/login` · `principal@beacons.edu` / `Beacons@2026` | `gp-overview` `/executive` · `gp-campus` `/executive/campuses` · `gp-staff` `/executive/staff` · `gp-finance` `/executive/finance` · `gp-ops` `/executive/ops` · `gp-notices` `/executive/notices` · `gp-guides` `/executive/guides` |
+| `group` (School Owner) | `executive-principal-locked.html` | `/beacons/login` · `principal@beacons.edu` / `Beacons@2026` | `gp-overview` `/executive` · `gp-campus` `/executive/campuses` · `gp-staff` `/executive/staff` · `gp-finance` `/executive/finance` · `gp-ops` `/executive/ops` · `gp-notices` `/executive/notices` · `gp-guides` `/executive/guides` |
 | `admin` (School Admin) | `school-admin-locked.html` | `/beacons/login` · `admin.c1@beacons.edu` / `Beacons@2026` | `ad-overview` `/admin` · `ad-setup` `/admin/setup` · `ad-students` `/admin/students` · `ad-siblings` `/admin/siblings` · `ad-online` `/admin/online` · `ad-tests` `/admin/test-schedule` · `ad-test-reports` `/admin/test-reports` · `ad-ptm` `/admin/ptm` · `ad-reports` `/admin/reports` · `ad-expenses` `/admin/expenses` · `ad-complaints` `/admin/complaints` · `ad-guides` `/admin/guides` (+ sub-view account-settings `/admin/settings`; app-only `/admin/attendance` smoke only) |
 | `accountant` | `accountant-locked.html` | `/beacons/login` · `accounts.c1@beacons.edu` / `Beacons@2026` | `ac-overview` `/accountant` · `ac-classes` `/accountant/class-fees` · `ac-challans` `/accountant/challans` · `ac-collections` `/accountant/collections` · `ac-defaulters` `/accountant/defaulters` · `ac-guides` `/accountant/guides` (+ sub-views class-sheet, challans-structure, account-settings `/accountant/settings`; overlaydiff2 10 `ac-*` cases; smoke `smoke-accountant.cjs`; app-only `/accountant/[...slug]` smoke only) |
 | `teacher` | `teacher-locked.html` | `/beacons/login` · `sarah.ahmed@beacons.edu` / `Beacons@2026` | `t-overview` `/teacher` · `t-attendance` `/teacher/attendance` · `t-diary` `/teacher/diary` · `t-online` `/teacher/online` · `t-tests` `/teacher/tests` · `t-marks` `/teacher/exams` · `t-feedback` `/teacher/feedback` · `t-ptm` `/teacher/ptm` · `t-guides` `/teacher/guides` (+ sub-views ov-tab-online/ptm/diary, account-settings `/teacher/settings`; overlaydiff2 `t-*` cases; smoke `smoke-teacher.cjs`; app-only `/teacher/students` smoke only) |
@@ -33,7 +33,7 @@ node $S/anim.cjs           # running animations per page (design vs app)
 node $S/smoke.cjs          # 28 click-through interactions + console/page errors
 ```
 
-## Executive Principal (`ROLE=group`)
+## School Owner (`ROLE=group`)
 
 ```bash
 mkdir -p /tmp/ilmchain-qa/group && cd /tmp/ilmchain-qa/group
@@ -159,7 +159,7 @@ node $S/smoke.cjs                                   # -> smoke-parent.cjs (75 st
 
 - (qa-knowledge, SA 2026-12-16) `sa7-verify.cjs` (campus form fields, campus delete copy, Add School length limits, students minimum 0). Run only via `QA_EXTRA_ONLY=sa7-verify.cjs npm run qa:run`.
 
-## Executive Principal Supabase QA (`web/scripts/qa-knowledge/`, 2026-12-16)
+## School Owner Supabase QA (`web/scripts/qa-knowledge/`, 2026-12-16)
 `ex-setup.cjs` (two QA-Test tenants with known figures, writes `$SA_OUT/ex.json`), `ex-walk.cjs` (read-only walk of every page and tab), `ex-flows.cjs` (UI write flows with DB read-back), `ex-sec.cjs` (role grid, tenant isolation, feature and lockout guards, password, logout). Local DB only; wrap in `qa-db.cjs snapshot` / `restore`. Blank `BREVO_API_KEY` and `RESEND_API_KEY` on the server under test: `next start` ignores the email dry-run.
 
 Also: `ex-fixes.cjs` (regression checks for every QA run 1 fix) and `ex-more.cjs` (uploads, CSV contents, offline, session expiry, deep link, other-role smoke). Both take `STEPS=<regex>` and need a fresh `ex-setup.cjs` fixture.

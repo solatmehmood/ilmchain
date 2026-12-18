@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/Button";
 
 const ROLE_MILESTONE: Record<Role, string> = {
   superadmin: "M3 · Super Admin Portal",
-  group: "M4 · Executive Principal Portal",
+  group: "M4 · School Owner Portal",
   admin: "M5 · School Admin Portal",
   accountant: "M6 · Accountant Portal",
   teacher: "M7 · Teacher Portal",

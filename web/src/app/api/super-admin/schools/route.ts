@@ -399,7 +399,7 @@ export async function POST(request: Request) {
     role: "group",
     full_name: principalName.slice(0, 120),
     email: principalEmail,
-    title: "Executive Principal",
+    title: "School Owner",
     must_change_password: true,
     is_active: true,
   });

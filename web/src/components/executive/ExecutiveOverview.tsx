@@ -105,7 +105,7 @@ export function ExecutiveOverview() {
         <div>
           <div className="crumbs">
             {school}
-            <span>/</span>All Campuses<span>/</span>Executive Principal
+            <span>/</span>All Campuses<span>/</span>School Owner
           </div>
           <h1>
             {greet()}, {principal}
@@ -439,7 +439,7 @@ export function ExecutiveOverview() {
             </span>
             <span className="o-t">
               <b>{principal}</b>
-              <span>Executive Principal · All {C.length} Campuses</span>
+              <span>School Owner · All {C.length} Campuses</span>
             </span>
           </div>
           <div className={`org-row ${C.length > 5 ? "many" : ""}`} style={{ ["--n" as string]: C.length }}>

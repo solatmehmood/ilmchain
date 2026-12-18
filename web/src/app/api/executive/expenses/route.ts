@@ -14,7 +14,7 @@ import { fromDbId } from "@/lib/supabase/idMap";
 import { schoolModuleOn } from "@/lib/supabase/schoolFeatures";
 
 /**
- * Executive Principal finance rows. Reads use the caller's client (RLS: group may select expenses/assets);
+ * School Owner finance rows. Reads use the caller's client (RLS: group may select expenses/assets);
  * writes use the service-role client because RLS limits expense/asset inserts to admin/accountant, while the
  * design lets the principal record a campus expense. Role + tenant + campus are validated here first.
  */

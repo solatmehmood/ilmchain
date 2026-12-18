@@ -8,7 +8,7 @@
 ## 1. What the product is
 
 Multi-tenant, multi-campus, multi-session school management SaaS. Six roles: Super Admin (platform owner),
-Executive Principal (`group`), School Admin (`admin`), Accountant, Teacher, Parent/Student.
+School Owner (`group`), School Admin (`admin`), Accountant, Teacher, Parent/Student.
 Spec: `ILMCHAIN_BIBLE.md` (product/security spec, older, uses SkolGrid name). Running log: `MEMORY.md` (repo root, 55 KB, older phases).
 
 **Naming trap:** the product was SkolGrid and is now publicly **Ilmchain**. Repo dir is `ilmchain/` (renamed from `skolgrid/`), `package.json` name is
@@ -189,7 +189,7 @@ Charts: `charts.ts` `SER` (#162B4D/#2563EB/#C9D8F5) are recoloured by attribute-
 | Role | Home | Pages (route) | Design ids | App-only |
 |---|---|---|---|---|
 | Super Admin | `/super-admin` | revenue, schools, plans, features, billing, deleted, guides, settings | `sa-*` | settings |
-| Executive Principal | `/executive` | campuses (selector + drill-down), staff, finance, ops, complaints, notices, guides, settings | `gp-*` | `complaints` (sidebar after Attendance And Issues), settings |
+| School Owner | `/executive` | campuses (selector + drill-down), staff, finance, ops, complaints, notices, guides, settings | `gp-*` | `complaints` (sidebar after Attendance And Issues), settings |
 | School Admin | `/admin` | setup, students, siblings, attendance, online, test-schedule, test-reports, ptm, reports, expenses, complaints, guides, settings | `ad-*` | `attendance`, settings |
 | Accountant | `/accountant` | class-fees, challans, collections, defaulters, guides, settings | `ac-*` (`ac-classes` = class-fees) | `[...slug]` placeholder, settings |
 | Teacher | `/teacher` | attendance, diary, online, tests, exams (design t-marks), students, feedback, ptm, guides, settings | `t-*` | `students`; `ptm` newly created |

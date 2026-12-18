@@ -156,10 +156,10 @@ const INITIAL_PLANS: PlanConfig[] = [
     monthlyFeePKR: 60000,
     studentLimit: null,
     campusLimit: null,
-    tagline: "Multi-campus school networks with Executive Principal oversight.",
+    tagline: "Multi-campus school networks with School Owner oversight.",
     highlights: [
       "Unlimited students & unlimited campuses",
-      "Executive Principal 3-level Campus Selector",
+      "School Owner 3-level Campus Selector",
       "Custom branded login URLs & priority SLA",
     ],
   },

@@ -96,7 +96,7 @@ With `NEXT_PUBLIC_BACKEND=supabase` `adminStore.tsx` loads rules, classes, stude
 - **Shared Cross-Role UI Standards**:
   - `TablePagination.tsx` (`DEFAULT_PAGE_SIZE = 20`) mounted in `ShellFrame.tsx`: every table across all 6 roles with >20 rows auto-paginates from one constant.
   - `SearchSelect.tsx`: single inline type-and-search combobox (no inner search box, no auto-open on bare `onFocus`).
-  - `ConfirmPopup.tsx`: centered `No / Yes, Delete` confirmation popup across Super Admin, School Admin, and Executive Principal.
+  - `ConfirmPopup.tsx`: centered `No / Yes, Delete` confirmation popup across Super Admin, School Admin, and School Owner.
   - `CalendarFilter.tsx`: portaled to `document.body` (`z-index: 9999`, viewport-clamped, upward flip).
   - `minTodayIso()` (`lib/design/charts.ts`): disables past dates on all future/current-date forms (Tests, PTMs, Events, Online Classes, Homework Due Dates, Challan Due Dates) across all roles.
   - Add Staff displays a hardcoded email-credentials info notice (no checkbox) and Teacher Class + Subject dropdowns with `Add Class & Subject`.
@@ -114,7 +114,7 @@ Expense types are displayed as "Running costs" (bills, stationery, repairs) and 
 - Tests: type, start time, duration and syllabus are stored on `tests`.
 - Academic session: `GET/PATCH /api/admin/session`, school-wide. Working days stay in campus ui-state.
 - Sibling links: `POST /api/admin/families` (link + shared parent login, or `assign` for unlink / Undo). Unlink removes the access that family granted to the child (`parent_students.family_id`); Undo restores it; a child's own guardian link is never touched.
-- School name is read-only here; only the Executive Principal (or Super Admin) renames the school. The import sample downloads as a plain `.csv`.
+- School name is read-only here; only the School Owner (or Super Admin) renames the school. The import sample downloads as a plain `.csv`.
 - Staff delete: suspend, 10s Undo window, then delete (also flushed on `pagehide`). Login email is read-only on edit.
 - Online classes: stored attendee count only; no per-student log, export or host join status; live status uses the browser clock.
 - Attendance: no "alerts sent" claim. Calendar: demo events only in mock mode and for the `beacons` slug.

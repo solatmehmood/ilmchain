@@ -327,7 +327,7 @@ const EX_EXPENSES_KEY = "ilmchain_ex_expenses_v1";
 export type AddedExpense = CampusExpenseRow & { id: string; campus_id: string; by: string };
 
 /**
- * Design `ui` state for the Executive Principal portal (gp-campus levels, filters, bell reads).
+ * Design `ui` state for the School Owner portal (gp-campus levels, filters, bell reads).
  * Lives in the provider so it survives page changes exactly like the design's global `ui`.
  */
 export interface ExecutiveUi {

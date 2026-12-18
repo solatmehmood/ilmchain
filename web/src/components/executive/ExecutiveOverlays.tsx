@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Executive Principal overlays — exact DOM ports of the design's
+ * School Owner overlays — exact DOM ports of the design's
  * sgOpenAddNotice, sgOpenAddExpense, sgEditCampusInfo, gsForm (add/edit staff),
  * A['gs-del'] (delete staff + Undo) and openExport('campuses')
  * (design-preview/executive-principal-locked.html). Shared by gp-overview, gp-campus
@@ -990,7 +990,7 @@ export function useReplaceCheck() {
   };
 }
 
-/* ---------- Issue detail + Executive reply (sgOpenIssueDetail / sgSaveIssueReply) ---------- */
+/* ---------- Issue detail + School Owner reply (sgOpenIssueDetail / sgSaveIssueReply) ---------- */
 export function IssueDetailDrawer({ open, onClose, issueId, toExec }: { open: boolean; onClose: () => void; issueId: string | null; toExec?: boolean }) {
   const { issues, updateIssue } = useExecutive();
   const execName = useAuth().session?.user.name ?? "";
@@ -1052,7 +1052,7 @@ export function IssueDetailDrawer({ open, onClose, issueId, toExec }: { open: bo
         </span>
         {toExec ? (
           <span className="pill st-Locked" style={{ height: 22, fontSize: 11 }}>
-            Reported To Executive Principal
+            Reported To School Owner
           </span>
         ) : null}
       </div>
@@ -1085,7 +1085,7 @@ export function IssueDetailDrawer({ open, onClose, issueId, toExec }: { open: bo
       {k.response ? (
         <div style={{ padding: "12px 14px", borderRadius: 10, background: "var(--blue-soft)", borderLeft: "3px solid var(--blue)", marginBottom: 16 }}>
           <div className="sm strong" style={{ color: "var(--navy)", marginBottom: 4 }}>
-            Previous Executive Response{execName ? ` (${execName})` : ""}
+            Previous School Owner Response{execName ? ` (${execName})` : ""}
           </div>
           <div style={{ fontSize: 13, color: "var(--text)" }}>{k.response}</div>
         </div>
@@ -1099,7 +1099,7 @@ export function IssueDetailDrawer({ open, onClose, issueId, toExec }: { open: bo
         </select>
       </div>
       <div className="sg-field">
-        <label htmlFor="sg-ir-text">Executive Principal Response</label>
+        <label htmlFor="sg-ir-text">School Owner Response</label>
         <textarea
           className="sg-input"
           id="sg-ir-text"

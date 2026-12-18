@@ -1,4 +1,4 @@
-// Executive Principal QA fixture: two QA-Test tenants with users and known figures, LOCAL DB ONLY, direct service-client inserts (no mail).
+// School Owner QA fixture: two QA-Test tenants with users and known figures, LOCAL DB ONLY, direct service-client inserts (no mail).
 // Take a snapshot first (qa-db.cjs snapshot) and restore it after. Usage: SA_OUT=<scratch dir> node scripts/qa-knowledge/ex-setup.cjs  -> writes <SA_OUT>/ex.json
 const fs = require('fs'), path = require('path');
 const L = require('./sa-lib.cjs'); const { sb } = L;

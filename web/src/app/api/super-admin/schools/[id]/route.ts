@@ -149,7 +149,7 @@ export async function PATCH(
   if (body.enabled_roles !== undefined) {
     const flags = parseFlagMap(body.enabled_roles, ROLE_KEYS, "enabled_roles");
     if (typeof flags === "string") return apiError(flags, 400);
-    // Admin and Teacher can never be switched off (the school would be locked out); the Executive Principal may be.
+    // Admin and Teacher can never be switched off (the school would be locked out); the School Owner may be.
     patch.enabled_roles = { ...(current?.enabled_roles as Record<string, boolean>), ...flags, admin: true, teacher: true };
   }
 

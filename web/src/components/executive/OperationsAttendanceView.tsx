@@ -3,7 +3,7 @@
 /**
  * Exact port of design P['gp-ops'] (executive-principal-locked.html): attendance + issue
  * and issues, split into Students / Staff / Issues tabs (owner-approved 2026-12-16). The Issues tab holds
- * the chart and the Issues Center with tabs, filters and the Executive reply drawer (sgOpenIssueDetail).
+ * the chart and the Issues Center with tabs, filters and the School Owner reply drawer (sgOpenIssueDetail).
  */
 
 import React, { useState } from "react";
@@ -388,7 +388,7 @@ export function OperationsAttendanceView() {
               </span>
               Issues Center — Students, Parents And Staff
             </h3>
-            <p>Review and respond directly to campus issues and Executive escalations</p>
+            <p>Review and respond directly to campus issues and School Owner escalations</p>
           </div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {TABS.map(([k, lbl]) => (
@@ -428,7 +428,7 @@ export function OperationsAttendanceView() {
                 <th>ID And Date</th>
                 <th>Campus</th>
                 <th>Reported By</th>
-                <th>Issue Details And Executive Reply</th>
+                <th>Issue Details And School Owner Reply</th>
                 <th>Status</th>
                 <th className="r">Action</th>
               </tr>
@@ -461,7 +461,7 @@ export function OperationsAttendanceView() {
                       </div>
                       {k.reply ? (
                         <div style={{ marginTop: 6, padding: "7px 10px", borderRadius: 8, background: "var(--blue-soft)", borderLeft: "3px solid var(--blue)", fontSize: "12.5px", color: "var(--navy)" }}>
-                          <strong>Executive Reply:</strong> {k.reply}
+                          <strong>School Owner Reply:</strong> {k.reply}
                         </div>
                       ) : null}
                     </td>

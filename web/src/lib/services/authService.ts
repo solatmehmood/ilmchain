@@ -13,7 +13,7 @@ export { DEMO_TODAY, getAppToday };
 
 export const ROLE_LABELS: Record<Role, string> = {
   superadmin: "Super Admin",
-  group: "Executive Principal",
+  group: "School Owner",
   admin: "School Admin",
   accountant: "Accountant",
   teacher: "Teacher",

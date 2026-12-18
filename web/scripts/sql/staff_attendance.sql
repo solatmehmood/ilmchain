@@ -1,4 +1,4 @@
--- Staff daily attendance register (School Admin & Executive Principal)
+-- Staff daily attendance register (School Admin & School Owner)
 CREATE TABLE IF NOT EXISTS public.staff_attendance (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   school_id uuid NOT NULL REFERENCES public.schools(id) ON DELETE CASCADE,

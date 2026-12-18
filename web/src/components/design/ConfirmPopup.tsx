@@ -24,7 +24,7 @@ export interface ConfirmPopupProps {
 
 /**
  * Shared centered Yes / No confirmation popup used consistently across all roles
- * (Super Admin, Executive Principal, School Admin, Accountant, Teacher, Parent).
+ * (Super Admin, School Owner, School Admin, Accountant, Teacher, Parent).
  */
 export function ConfirmPopup({
   open,

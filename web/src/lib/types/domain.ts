@@ -39,7 +39,7 @@ export type FeatureKey =
 export interface EnabledRoles {
   admin: true; // Required
   teacher: true; // Required
-  group: boolean; // Executive Principal (auto-enabled on Multi-Campus)
+  group: boolean; // School Owner (auto-enabled on Multi-Campus)
   accountant: boolean; // When false, Class Fee Setup unlocks in School Admin
   parent: boolean; // Parent / Student portal
 }

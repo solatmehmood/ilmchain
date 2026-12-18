@@ -52,7 +52,7 @@ export function AlumniView({ role }: { role: "admin" | "group" }) {
 
   return (
     <>
-      <PageHead crumb={activeSchool?.name ?? "School"} role={role === "group" ? "Executive Principal" : "School Admin"} title="Alumni" sub={role === "group" ? "Students who passed out or left, across all campuses." : "Students who passed out or left this campus."} />
+      <PageHead crumb={activeSchool?.name ?? "School"} role={role === "group" ? "School Owner" : "School Admin"} title="Alumni" sub={role === "group" ? "Students who passed out or left, across all campuses." : "Students who passed out or left this campus."} />
       <div className="card">
         {message ? (
           <div className="empty-row">{message}</div>

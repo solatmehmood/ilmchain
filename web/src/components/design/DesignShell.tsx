@@ -6,7 +6,7 @@
  * ShellFrame; each role contributes only a config hook in ROLE_SHELL (nav items, tenant pill,
  * bell items, profile label, settings route, bnav ids, ticker/banner, quick-search + overlays).
  *   <DesignShell>                → Super Admin (default, design super-admin-locked.html)
- *   <DesignShell role="group">   → Executive Principal (design executive-principal-locked.html)
+ *   <DesignShell role="group">   → School Owner (design executive-principal-locked.html)
  *   <DesignShell role="admin">   → School Admin (design school-admin-locked.html)
  *   <DesignShell role="accountant"> → Accountant (design accountant-locked.html)
  *   <DesignShell role="teacher">  → Teacher (design teacher-locked.html)

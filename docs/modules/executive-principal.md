@@ -1,4 +1,4 @@
-# Executive Principal Module — Knowledge Base
+# School Owner Module — Knowledge Base
 
 Status: **ALL PAGES PORTED**; pre-production QA run 1 (2026-12-16) findings fixed locally, see `docs/progress/qa-executive-run1.md`. Data is dummy app data by user decision (layout-only parity; 08 Dec date and seeds kept). Handoff: `docs/progress/executive-principal.md`.
 Design: `design-preview/executive-principal-locked.html` (role `group`, `ui.page.group`). Final `P['…']` definitions are the spec.
@@ -178,3 +178,6 @@ Clicking a bell item opens what it is about:
 
 ## Syllabus progress (added 2026-12-18)
 Overview card `SyllabusProgressCard`: per-campus completion (unweighted mean of class %), Term 2, gated by `sfeat("syllabus")`. Read-only; no nav item.
+
+## Renamed to School Owner (2026-12-18)
+The role is shown as **School Owner** everywhere (login role chip, breadcrumbs, sidebar group, drawers, plans, How To Use, assistant text, marketing page). Only the label changed: db role `group`, `/executive/*` routes and the `Executive*` code names are unchanged. See `docs/KNOWN_ISSUES.md`.

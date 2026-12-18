@@ -1,5 +1,5 @@
 /**
- * Executive Principal: forgot/reset password (no email delivery), avatar validation, forced password change,
+ * School Owner: forgot/reset password (no email delivery), avatar validation, forced password change,
  * keyboard-only use and bad-input fuzz. Needs a fresh `ex-setup.cjs` fixture and a Supabase-mode server on APP_URL. Local DB only.
  */
 const L = require('./sa-lib.cjs');
