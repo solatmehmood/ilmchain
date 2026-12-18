@@ -30,7 +30,7 @@ Cases: `docs/qa-cases/{admin,teacher,parent,group,cross-role}/` (`timetable-syll
 | Pure logic | `node --test web/src/lib/services/schedule.test.ts` | 15/15 |
 | DB rules + RLS | `docker exec -i supabase_db_ilmchain psql -U postgres -v ON_ERROR_STOP=1 < web/scripts/sql/syllabus_timetable_check.sql` | OK |
 | DB race | `bash web/scripts/sql/schedule_race_check.sh` | PASS |
-| API + RLS (local DB, :3011) | `APP_URL=http://localhost:3011 QA_ALLOW_SUPABASE=1 node web/scripts/qa-knowledge/schedule-live-check.cjs` | all passed (30 checks) |
+| API + RLS (local DB, :3011) | `APP_URL=http://localhost:3011 QA_ALLOW_SUPABASE=1 node web/scripts/qa-knowledge/schedule-live-check.cjs` | all passed (25 original + 6 edge/concurrency checks) |
 | UI, mock (:3010) | `APP_URL=http://127.0.0.1:3010 node web/scripts/qa-knowledge/schedule-ui-check.cjs` | 25/25 (3 clean reruns; one earlier one-off failure did not repeat) |
 
 Bugs the tests found and fixed:
