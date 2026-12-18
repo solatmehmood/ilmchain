@@ -8,7 +8,7 @@ import {
 } from "@/lib/supabase/apiGuard";
 import { getAppToday } from "@/lib/config/demoDate";
 import { isUuid } from "@/lib/supabase/apiGuard";
-import { classExists, runningSession } from "@/lib/supabase/teacherScope";
+import { classExists, runningSession, teacherClassError } from "@/lib/supabase/teacherScope";
 
 const ALLOWED_STATUSES = new Set(["Scheduled", "Completed"]);
 
@@ -27,12 +27,13 @@ function detailPatch(body: object): Record<string, unknown> | string {
   }
   if (b.duration_min !== undefined) {
     const n = b.duration_min;
-    if (typeof n !== "number" || !Number.isInteger(n) || n < 1 || n > 600) return "duration_min must be a whole number of minutes between 1 and 600.";
+    if (typeof n !== "number" || !Number.isInteger(n) || n < 1 || n > 600) return "Duration must be a whole number of minutes between 1 and 600.";
     out.duration_min = n;
   }
   if (b.topics !== undefined) {
     if (typeof b.topics !== "string") return "topics must be text.";
-    out.topics = b.topics.trim().slice(0, 2000) || null;
+    if (b.topics.trim().length > 2000) return "Syllabus topics must be 2000 characters or fewer.";
+    out.topics = b.topics.trim() || null;
   }
   return out;
 }
@@ -130,6 +131,7 @@ export async function POST(request: Request) {
   if (!className || !subject || !title) {
     return apiError("class_name, subject, and title are required.", 400);
   }
+  if (title.length > 160) return apiError("Title must be 160 characters or fewer.", 400);
   if (!isValidIsoDate(testDate)) return apiError("test_date must be YYYY-MM-DD.", 400);
   const details = detailPatch(body);
   if (typeof details === "string") return apiError(details, 400);
@@ -141,6 +143,8 @@ export async function POST(request: Request) {
   const session = await runningSession(guard.supabase, schoolId);
   if (!session) return apiError("Active academic session not found.", 400);
   if (!(await classExists(guard.supabase, campusId, session.id, className))) return apiError("class_name is not a class of your campus.", 400);
+  const notMine = await teacherClassError(guard.supabase, guard.profile, session.id, className);
+  if (notMine) return apiError(notMine, 403);
 
   const { data, error } = await guard.supabase
     .from("tests")
@@ -214,7 +218,8 @@ export async function PATCH(request: Request) {
   if (body.title !== undefined) {
     const ttl = typeof body.title === "string" ? body.title.trim() : "";
     if (!ttl) return apiError("title cannot be empty.", 400);
-    patch.title = ttl.slice(0, 160);
+    if (ttl.length > 160) return apiError("Title must be 160 characters or fewer.", 400);
+    patch.title = ttl;
   }
   if (body.total_marks !== undefined) {
     if (typeof body.total_marks !== "number" || !Number.isInteger(body.total_marks) || body.total_marks <= 0 || body.total_marks > 1000) {
@@ -247,9 +252,21 @@ export async function PATCH(request: Request) {
 
   if (Object.keys(patch).length === 0) return apiError("No valid fields provided.", 400);
 
+  // avg_score is stored as marks out of total_marks, so it can never exceed the (new or stored) total.
+  if (typeof patch.avg_score === "number") {
+    let total = typeof patch.total_marks === "number" ? patch.total_marks : null;
+    if (total === null) {
+      const { data: row } = await guard.supabase.from("tests").select("total_marks").eq("id", body.id).eq("school_id", schoolId).eq("campus_id", campusId).maybeSingle();
+      total = typeof row?.total_marks === "number" ? row.total_marks : null;
+    }
+    if (total !== null && patch.avg_score > total) return apiError(`Average score cannot be more than the total marks (${total}).`, 400);
+  }
+
   if (typeof patch.class_name === "string") {
     const session = await runningSession(guard.supabase, schoolId);
     if (!session || !(await classExists(guard.supabase, campusId, session.id, patch.class_name))) return apiError("class_name is not a class of your campus.", 400);
+    const notMine = await teacherClassError(guard.supabase, guard.profile, session.id, patch.class_name);
+    if (notMine) return apiError(notMine, 403);
   }
 
   let update = guard.supabase.from("tests").update(patch).eq("id", body.id).eq("school_id", schoolId).eq("campus_id", campusId);

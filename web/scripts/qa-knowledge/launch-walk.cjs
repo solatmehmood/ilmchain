@@ -1,0 +1,15 @@
+// Final regression walk on the launch school: every route per role at 1440 and 375, counts console errors, page errors, 4xx/5xx, overflow, NaN/undefined text. LOCAL only.
+const fs = require('fs'); const L = require('./sa-lib.cjs'); const { chromium } = require(L.PW); const S = JSON.parse(fs.readFileSync('/tmp/qa-launch/seed.json', 'utf8')); const APP = L.APP;
+const R = { owner: ['', '/campuses', '/staff', '/finance', '/ops', '/complaints', '/notices', '/guides', '/settings'].map(p => '/executive' + p), admin1: ['', '/setup', '/students', '/siblings', '/attendance', '/online', '/test-schedule', '/test-reports', '/exams', '/ptm', '/reports', '/expenses', '/complaints', '/guides', '/settings'].map(p => '/admin' + p),
+  acct1: ['', '/class-fees', '/challans', '/collections', '/defaulters', '/payroll', '/guides', '/settings'].map(p => '/accountant' + p), t_0_4_A: ['', '/attendance', '/diary', '/online', '/tests', '/exams', '/students', '/feedback', '/ptm', '/guides', '/settings'].map(p => '/teacher' + p), parent1: ['', '/fees', '/diary', '/online', '/tests', '/report-card', '/complaints', '/ptm', '/guides', '/settings'].map(p => '/parent' + p) };
+(async () => { const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true }); let bad = 0, n = 0;
+  for (const [k, routes] of Object.entries(R)) for (const w of [1440, 375]) { const c = await b.newContext({ viewport: { width: w, height: 900 } }), p = await c.newPage(); const errs = [];
+    p.on('console', m => { if (m.type() === 'error' && !/ERR_NETWORK_CHANGED/.test(m.text())) errs.push('console: ' + m.text().slice(0, 120)); }); p.on('pageerror', e => errs.push('pageerror: ' + e.message.slice(0, 120))); p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(APP)) errs.push(r.status() + ' ' + r.url().replace(APP, '').slice(0, 80)); });
+    await p.goto(APP + '/qa-alnoor/login', { waitUntil: 'networkidle' }); for (let i = 0; i < 8; i++) { await p.fill('input[type=email]', S.U[k].email); await p.waitForTimeout(200); if ((await p.inputValue('input[type=email]')) === S.U[k].email) break; }
+    await p.fill('input[type=password]', L.TP); await p.keyboard.press('Enter'); await p.waitForURL(u => !new URL(u).pathname.endsWith('/login'), { timeout: 30000 });
+    for (const r of routes) { n++; errs.length = 0; const t = Date.now(); await p.goto(APP + r, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(3500);
+      const o = await p.evaluate(() => ({ ov: document.documentElement.scrollWidth > innerWidth + 2, bad: /\bNaN\b|undefined|\[object Object\]|Infinity/.test(document.body.innerText), crash: /Couldn.t Load This Page|Application error/i.test(document.body.innerText) }));
+      const issues = [...errs]; if (o.ov && w >= 1024) issues.push('overflow'); if (o.bad) issues.push('NaN/undefined text'); if (o.crash) issues.push('PAGE CRASH');
+      if (issues.length) { bad++; console.log('ISSUE', k, w, r, issues.slice(0, 4).join(' | ')); } }
+    await c.close(); }
+  console.log(`WALK pages=${n} with-issues=${bad}`); await b.close(); })();

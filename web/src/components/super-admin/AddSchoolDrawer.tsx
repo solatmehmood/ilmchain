@@ -232,13 +232,14 @@ export function AddSchoolDrawer({
   onCreated?: (id: string) => void;
   onView?: (id: string) => void;
 }) {
-  const { plans, addSchool } = useSuperAdmin();
+  const { plans, schools, schoolsLoaded, addSchool } = useSuperAdmin();
   const { toast } = useToast();
   const slugCheck = useSlugCheck();
   const priceOf = (tier: PlanTier) => plans.find((p) => p.tier === tier)?.monthlyFeePKR ?? 0;
   const capOf = (tier: PlanTier) => plans.find((p) => p.tier === tier)?.studentLimit ?? null;
   const [af, setAf] = useState(BLANK_ADD);
   const [addErr, setAddErr] = useState("");
+  const [busy, setBusy] = useState(false);
   const [discardAsk, setDiscardAsk] = useState(false);
   // Closing with typed data asks first (same as the Edit drawer); a pristine form closes silently.
   const requestClose = () => {
@@ -264,10 +265,13 @@ export function AddSchoolDrawer({
       toast(err instanceof Error ? err.message : "Could not read that logo image.", "error");
     }
   };
-  const submitAdd = (e: React.FormEvent) => {
+  const submitAdd = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy || !schoolsLoaded) return;
     if (!af.name.trim() || !af.city.trim() || !/^\S+@\S+\.\S+$/.test(af.admin))
       return setAddErr("Enter a school name, city and a valid principal email.");
+    if (schools.some((s) => s.name.toLowerCase() === af.name.trim().toLowerCase()))
+      return setAddErr("Another school already uses this name.");
     const slugErr = slugCheck(af.slug, null);
     if (slugErr) return setAddErr(slugErr);
     // Approx. students is optional: empty means "not provided"; a typed value is used exactly as typed or reported.
@@ -311,7 +315,11 @@ export function AddSchoolDrawer({
       campuses: true, students: af.roles.parent, syllabus: true, timetable: true,
     } as School["features"];
     PLAN_LOCK[af.plan].forEach((k) => (base[k] = false));
-    const created = addSchool({
+    setBusy(true);
+    setAddErr("");
+    let created: School;
+    try {
+      created = await addSchool({
       name: af.name,
       slug: af.slug.trim(),
       city: af.city,
@@ -344,6 +352,12 @@ export function AddSchoolDrawer({
         ],
       },
     });
+    } catch (err) {
+      setAddErr(err instanceof Error ? err.message : "Could not create the school.");
+      return;
+    } finally {
+      setBusy(false);
+    }
     onClose();
     onCreated?.(created.id);
     toast(
@@ -368,7 +382,7 @@ export function AddSchoolDrawer({
               <Icon name="x" size={15} />
               Cancel
             </button>
-            <button className="btn btn-primary" type="submit" form="school-form">
+            <button className="btn btn-primary" type="submit" form="school-form" disabled={busy || !schoolsLoaded}>
               <Icon name="building" size={15} />
               Create school
             </button>

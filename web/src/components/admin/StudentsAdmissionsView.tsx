@@ -16,11 +16,10 @@ import { initials, avatarTone } from "@/lib/design/markup";
 import { downloadCSV } from "@/lib/utils/format";
 import { AdBadge, AdExportBtn, AdHead, AdStat, DateWrap, Person, Segx, StatClick, dlCSV } from "@/components/admin/adKit";
 import { useAdminUi, useAdminView } from "@/components/admin/adminUi";
-import { cTotal } from "@/components/admin/AdminOverview";
+import { CLASS_CODE, cTotal } from "@/components/admin/AdminOverview";
 import type { AdminStudent } from "@/lib/services/adminStore";
 import type { FeeChallan } from "@/lib/types/domain";
 
-const CLASS_CODE: Record<string, string> = { Nursery: "N", Prep: "P", "Class One": "1", "Class Two": "2", "Class Three": "3", "Class Four": "4", "Class Five": "5" };
 const pad = (n: number) => String(n).padStart(2, "0");
 /** App challan status → design cStatus (Unpaid = Due). */
 export const cStatus = (c: FeeChallan) => (c.status === "Unpaid" ? "Due" : c.status);
@@ -37,6 +36,8 @@ export function StudentsAdmissionsView() {
   const { open, ui: U, setUi } = useAdminUi();
   const v = useAdminView();
   const { students: S, classes, challans, sess, today, feat } = v;
+  const ready = v.dataStatus === "ready";
+  const notReady = v.dataStatus === "loading" ? "Loading…" : "Could not load";
   const ui = {
     stuCls: U.stuCls || "all", stuGender: U.stuGender || "all", stuFee: U.stuFee || "all", stuAdm: U.stuAdm || "all", stuSch: U.stuSch || "all",
     stuAtt: U.stuAtt || "all", stuMonth: U.stuMonth || "", stuQ: U.stuQ || "", stuView: U.stuView || "list",
@@ -55,7 +56,9 @@ export function StudentsAdmissionsView() {
     return m;
   }, [challans]);
   const chOf = (s: AdminStudent) => chByStudent.get(s.id) ?? NO_CHALLANS;
-  const overdue = (s: AdminStudent) => chOf(s).some((c) => c.status === "Overdue");
+  // Overdue = unpaid balance past its due date (the database never stores an "Overdue" status).
+  const isOd = (c: FeeChallan) => cBal(c) > 0 && c.dueDate < today;
+  const overdue = (s: AdminStudent) => chOf(s).some(isOd);
   const feeState = (s: AdminStudent) => (overdue(s) ? "Overdue" : chOf(s)[0] ? cStatus(chOf(s)[0]!) : "—");
   const pct = (s: AdminStudent) => (typeof s.attendancePct === "number" ? s.attendancePct : null);
 
@@ -107,7 +110,7 @@ export function StudentsAdmissionsView() {
   const newSess = scope.filter((s) => s.admittedMonth >= startMo).length;
   const odAmt = (arr: AdminStudent[]) => {
     const ids = new Set(arr.map((s) => s.id));
-    return challans.filter((c) => c.status === "Overdue" && ids.has(c.student_id)).reduce((a, c) => a + cBal(c), 0);
+    return challans.filter((c) => isOd(c) && ids.has(c.student_id)).reduce((a, c) => a + cBal(c), 0);
   };
 
   const cardFilter = (mode: string) => {
@@ -326,19 +329,19 @@ export function StudentsAdmissionsView() {
       </div>
       <div className="stats">
         <StatClick title="Show all enrolled students" onClick={() => cardFilter("all")}>
-          <AdStat label="Students enrolled" value={<Tween k="st-n" val={scope.length} />} sub={activeFilters ? `${scopeLbl} · filtered` : scopeLbl} />
+          <AdStat label="Students enrolled" value={ready ? <Tween k="st-n" val={scope.length} /> : "—"} sub={ready ? (activeFilters ? `${scopeLbl} · filtered` : scopeLbl) : notReady} />
         </StatClick>
         <StatClick title={`Filter students enrolled in ${monthLabel(activeMo)}`} onClick={() => cardFilter("month")}>
-          <AdStat label={`Enrolled (${monthLabel(activeMo)})`} value={<Tween k="st-new" val={enrolledInMo} />} sub={`${newSess} new this session · click to filter`} />
+          <AdStat label={`Enrolled (${monthLabel(activeMo)})`} value={ready ? <Tween k="st-new" val={enrolledInMo} /> : "—"} sub={ready ? `${newSess} new this session · click to filter` : notReady} />
         </StatClick>
         {feat("attendance") ? (
           <StatClick title="Filter students with attendance below 85%" onClick={() => cardFilter("low-att")}>
-            <AdStat label="Average attendance" value={`${avg}%`} sub={`${pcts.filter((x) => x < 85).length} below 85% · click to filter`} />
+            <AdStat label="Average attendance" value={ready ? `${avg}%` : "—"} sub={ready ? `${pcts.filter((x) => x < 85).length} below 85% · click to filter` : notReady} />
           </StatClick>
         ) : null}
         {feat("fees") ? (
           <StatClick title="Filter students with overdue fees" onClick={() => cardFilter("overdue")}>
-            <AdStat label="Overdue fees" value={<Tween k="st-od" val={scope.filter(overdue).length} />} sub={`${usd(odAmt(scope))} outstanding`} />
+            <AdStat label="Overdue fees" value={ready ? <Tween k="st-od" val={scope.filter(overdue).length} /> : "—"} sub={ready ? `${usd(odAmt(scope))} outstanding` : notReady} />
           </StatClick>
         ) : null}
       </div>
@@ -480,7 +483,7 @@ export function StudentsAdmissionsView() {
               })
             ) : (
               <div className="empty-row" style={{ gridColumn: "1/-1" }}>
-                No students match these filters.
+                {ready ? "No students match these filters." : notReady}
               </div>
             )}
           </div>
@@ -552,7 +555,7 @@ export function StudentsAdmissionsView() {
                 ) : (
                   <tr>
                     <td colSpan={cols}>
-                      <div className="empty-row">No students match these filters.</div>
+                      <div className="empty-row">{ready ? "No students match these filters." : notReady}</div>
                     </td>
                   </tr>
                 )}

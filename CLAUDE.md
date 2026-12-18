@@ -175,6 +175,7 @@ Flag `NEXT_PUBLIC_BACKEND=supabase` (+ keys in `web/.env.local` / Vercel env) sw
 Full handoff, commands and rules: `docs/progress/backend.md`. Deploy notes: `docs/DEPLOYMENT.md`.
 
 ## Known open items
+- Market-launch QA fixes (2026-12-18, local, branch `fix/launch-accuracy`, uncommitted): apply migrations `202612250001_rls_initplan_part2.sql` and `202612250002_avatar_url_text.sql` to staging/prod before deploying (RLS speed-up, avatar column). Report and per-role v1/v2: `docs/qa-launch-2026-12-18/`. Seeded test school `qa-alnoor` (693 students) is kept on the local DB.
 - Parent QA run 1 fixes (2026-12-18, local, branch `fix/parent-qa-run1`): apply migration `202612220001_issue_category_child.sql` to staging/prod before deploying. Details: `docs/progress/qa-parent-run1.md`, `docs/modules/parent.md`.
 - Teacher QA run 1 fixes (2026-12-17/18, local, branch `fix/teacher-qa-run1`): on staging/prod apply any earlier pending migrations and `202612200001`, deploy the code, then apply `202612210001` and `202612210002`. Details: `docs/progress/qa-teacher-run1.md` sections 6-7.
 - Promotion / Alumni (2026-12-17, local, branch `feat/student-promotion`): apply migrations `202612190001_student_promotion.sql` and `202612190002_alumni_move.sql` in order to staging/prod before deploying. Reads that match rows by class name must be scoped to the current session (`lib/supabase/currentSession.ts`).

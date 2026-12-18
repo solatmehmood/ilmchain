@@ -54,6 +54,9 @@ export async function apiFetchStaff(campusName: CampusName): Promise<ExecutiveSt
     .filter((s) => s.role in ROLE_TO_LABEL)
     .map((s) => {
       const campus_id = fromDbId(s.campus_id) ?? "";
+      // A stored title that only repeats the role ("teacher") is not an assignment: the Role column already says it.
+      const assignment = s.assignment || s.title || "";
+      const repeatsRole = [s.role, ROLE_TO_LABEL[s.role as DbRole]].some((r) => assignment.trim().toLowerCase() === r.toLowerCase());
       return {
         id: s.id,
         school_id: fromDbId(s.school_id) ?? "",
@@ -61,7 +64,7 @@ export async function apiFetchStaff(campusName: CampusName): Promise<ExecutiveSt
         campusName: campusName(campus_id),
         name: s.full_name,
         role: ROLE_TO_LABEL[s.role as DbRole],
-        assignment: s.assignment || s.title,
+        assignment: repeatsRole ? "" : assignment,
         email: s.email,
         phone: s.phone,
         status: s.is_active && !s.on_leave ? "Active" : "On Leave",
@@ -167,14 +170,30 @@ export interface DbExpenseRow {
 }
 
 /** Live per-campus figures, keyed with the UI's campus ids. */
-export async function apiFetchCampusStats(): Promise<CampusFinanceSummary[]> {
+export async function apiFetchCampusStats(): Promise<{ stats: CampusFinanceSummary[]; partial: boolean }> {
   const j = await call("GET", "/api/executive/overview");
-  return ((j.campusStats as CampusFinanceSummary[]) ?? []).map((s) => ({ ...s, campus_id: fromDbId(s.campus_id) ?? s.campus_id }));
+  const errors = j.errors as unknown;
+  // The API flags figures it could not count; the UI then shows "could not load" instead of a wrong number.
+  const partial = j.partial === true || (Array.isArray(errors) ? errors.length > 0 : !!errors && typeof errors === "object" && Object.keys(errors).length > 0);
+  return { stats: ((j.campusStats as CampusFinanceSummary[]) ?? []).map((s) => ({ ...s, campus_id: fromDbId(s.campus_id) ?? s.campus_id })), partial };
 }
 
-export async function apiFetchExpenses(): Promise<DbExpenseRow[]> {
+/** Exam marks of one campus (the current session), for the campus Results card. */
+export async function apiFetchCampusMarks(campusId: string): Promise<Array<{ term: string; subject: string; obtained_marks: number; total_marks: number }>> {
+  const j = await call("GET", `/api/teacher/exam-marks?campusId=${encodeURIComponent(toDbId(campusId) ?? campusId)}`);
+  return (j.marks as Array<{ term: string; subject: string; obtained_marks: number; total_marks: number }>) ?? [];
+}
+
+/** Approved and paid salaries of one campus in one month (Net Surplus subtracts them). */
+export interface PayrollMonthRow {
+  campus_id: string;
+  month: string;
+  amount: number;
+}
+
+export async function apiFetchExpenses(): Promise<{ expenses: DbExpenseRow[]; payroll: PayrollMonthRow[] }> {
   const j = await call("GET", "/api/executive/expenses");
-  return (j.expenses as DbExpenseRow[]) ?? [];
+  return { expenses: (j.expenses as DbExpenseRow[]) ?? [], payroll: (j.payroll as PayrollMonthRow[]) ?? [] };
 }
 
 export async function apiCreateExpense(row: Omit<DbExpenseRow, "id">): Promise<void> {

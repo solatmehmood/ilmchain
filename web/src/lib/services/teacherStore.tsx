@@ -241,6 +241,8 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
   const [markSheets, setMarkSheets] = useState<MarkSheets | null>(seed(null, {}));
   const dbIds = useRef<Record<string, string>>({});
   const attQueue = useRef<Record<string, Record<string, AttendanceStatus>>>({});
+  /** Register saves run one after the other, so two quick saves of the same students cannot land out of order. */
+  const attChain = useRef<Promise<void>>(Promise.resolve());
   const pendingWrites = useRef(0);
   const fbCount = useRef(0);
   const initialMockAttendance = useMemo<Record<string, AttendanceStatus>>(
@@ -337,7 +339,11 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
             .map(([id, s]) => ({ student_id: dbIds.current[id], status: s }))
             .filter((e): e is { student_id: string; status: AttendanceStatus } => Boolean(e.student_id));
           if (entries.length > 0) {
-            writeThrough(() => apiSaveAttendance(entries, attDate));
+            writeThrough(() => {
+              const run = attChain.current.then(() => apiSaveAttendance(entries, attDate));
+              attChain.current = run.catch(() => undefined);
+              return run;
+            });
           }
         });
       });

@@ -138,8 +138,10 @@ export function AttendanceView() {
         if (!alive) return;
         setStuMonthRows(rows);
       })
-      .catch(() => {
-        if (alive) setStuMonthRows([]);
+      .catch((err) => {
+        if (!alive) return;
+        setStuMonthRows([]);
+        designToast(err instanceof Error ? `Could not load monthly attendance. ${err.message}` : "Could not load monthly attendance.", "error");
       })
       .finally(() => {
         if (alive) setStuMonthLoading(false);
@@ -820,7 +822,7 @@ export function AttendanceView() {
                   {!v.students.length ? (
                     <tr>
                       <td colSpan={9}>
-                        <div className="empty-row">No students enrolled in this campus yet.</div>
+                        <div className="empty-row">{v.dataStatus === "ready" ? "No students enrolled in this campus yet." : v.dataStatus === "loading" ? "Loading…" : "Could not load students."}</div>
                       </td>
                     </tr>
                   ) : stuPageRows.length ? (

@@ -16,6 +16,9 @@ import type {
 /** Thin client for /api/admin/* (+ /api/executive/issues for complaints). Used by adminStore only when the Supabase backend flag is on. */
 
 interface ApiOk { ok: true; [k: string]: unknown }
+/** Turns API field names ("guardian_email") into plain words for the error shown to the operator. */
+const readable = (m: string) => m.replace(/\b[a-z]+(?:_[a-z]+)+\b/g, (k) => k.replace(/_/g, " ")).replace(/^./, (c) => c.toUpperCase());
+
 async function call(method: string, url: string, body?: unknown): Promise<ApiOk> {
   const res = await fetch(url, {
     method,
@@ -24,7 +27,7 @@ async function call(method: string, url: string, body?: unknown): Promise<ApiOk>
     credentials: "same-origin",
   });
   const json = (await res.json().catch(() => null)) as (ApiOk & { error?: string }) | null;
-  if (!res.ok || !json || json.ok !== true) throw new Error(json?.error ?? `Request failed (${res.status}).`);
+  if (!res.ok || !json || json.ok !== true) throw new Error(json?.error ? readable(json.error) : `Request failed (${res.status}).`);
   return json;
 }
 
@@ -56,6 +59,8 @@ export interface AdminSnapshot {
   campusProfile: CampusProfileData;
   subjects: string[];
   academicSession: AcademicSessionData | null;
+  /** Optional feeds that failed to load; their numbers must not be shown as real zeros. */
+  failed: string[];
 }
 
 export interface AcademicSessionData {
@@ -181,6 +186,12 @@ export async function apiFetchChallans(
 }
 
 export async function apiFetchAdmin(): Promise<AdminSnapshot> {
+  const failed: string[] = [];
+  const soft = (label: string, p: Promise<ApiOk>, fallback: ApiOk): Promise<ApiOk> =>
+    p.catch(() => {
+      failed.push(label);
+      return fallback;
+    });
   const [r, c, s, e, i, st, tt, pm, oc, ch, br, sub, se, att] = await Promise.all([
     call("GET", "/api/admin/discount-rules"),
     call("GET", "/api/admin/classes"),
@@ -190,12 +201,12 @@ export async function apiFetchAdmin(): Promise<AdminSnapshot> {
     call("GET", "/api/executive/staff"),
     call("GET", "/api/admin/tests"),
     call("GET", "/api/admin/ptms"),
-    call("GET", "/api/teacher/online-classes").catch(() => ({ ok: true as const, onlineClasses: [] })),
-    call("GET", `/api/accountant/challans?slim=1&arrears=1&since=${challanWindowStart(appDate())}`).catch(() => ({ ok: true as const, challans: [] })),
-    call("GET", "/api/admin/branding").catch(() => ({ ok: true as const, profile: {} })),
-    call("GET", "/api/admin/subjects").catch(() => ({ ok: true as const, subjects: [] })),
-    call("GET", "/api/admin/session").catch(() => ({ ok: true as const, session: null })),
-    call("GET", "/api/admin/attendance-summary").catch(() => ({ ok: true as const, byStudent: {} })),
+    soft("online classes", call("GET", "/api/teacher/online-classes"), { ok: true as const, onlineClasses: [] }),
+    soft("fee challans", call("GET", `/api/accountant/challans?slim=1&arrears=1&since=${challanWindowStart(appDate())}`), { ok: true as const, challans: [] }),
+    soft("school profile", call("GET", "/api/admin/branding"), { ok: true as const, profile: {} }),
+    soft("subjects", call("GET", "/api/admin/subjects"), { ok: true as const, subjects: [] }),
+    soft("academic session", call("GET", "/api/admin/session"), { ok: true as const, session: null }),
+    soft("attendance summary", call("GET", "/api/admin/attendance-summary"), { ok: true as const, byStudent: {} }),
   ]);
   const ses = se.session as Row | null;
   const academicSession: AcademicSessionData | null = ses
@@ -347,7 +358,7 @@ export async function apiFetchAdmin(): Promise<AdminSnapshot> {
     ? (sub.subjects as unknown[]).map((x) => str(x).trim()).filter(Boolean)
     : [];
 
-  return { rules, lateFinePKR: rr ? num(rr.late_fine_pkr) : 500, classes, feeParts, students, staff, onlineClasses, challans, tests, ptms, expenses, assets, issues, campusProfile, subjects, academicSession };
+  return { rules, lateFinePKR: rr ? num(rr.late_fine_pkr) : 500, classes, feeParts, students, staff, onlineClasses, challans, tests, ptms, expenses, assets, issues, campusProfile, subjects, academicSession, failed };
 }
 
 export async function apiSaveSession(s: { term: string; startDate: string; endDate: string }): Promise<void> {

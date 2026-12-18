@@ -9,7 +9,7 @@
 
 import { TopicPicker } from "@/components/schedule/TopicPicker";
 import React, { useEffect, useState } from "react";
-import { DesignDrawer, DesignModal, Field, FormError } from "@/components/design/kit";
+import { CharCount, DesignDrawer, DesignModal, Field, FormError, overLimitMsg } from "@/components/design/kit";
 import { Icon } from "@/components/design/Icon";
 import { designToast } from "@/lib/design/toasts";
 import { addDays, fdate, minTodayIso } from "@/lib/design/charts";
@@ -81,6 +81,8 @@ function DiaryForm({ open, onClose }: OP) {
   const save = () => {
     if (!guard()) return;
     if (!f.title.trim() || !f.body.trim()) return setErr("Add a title and details.");
+    if (f.title.trim().length > 160) return setErr(overLimitMsg("Title", 160));
+    if (f.body.trim().length > 2000) return setErr(overLimitMsg("Details", 2000));
     if (f.type === "Homework" && f.due && f.due < minDate) return setErr("Homework due date must be today or later.");
     const title = f.title.trim();
     v.store.addDiaryEntry({ date: v.today, className: f.cls, subject: f.type === "Notice" ? "" : f.subject, title, instructions: f.body.trim(), type: f.type, due: f.type === "Homework" ? f.due : "" });
@@ -117,9 +119,11 @@ function DiaryForm({ open, onClose }: OP) {
             <Sel name="subject" opts={v.mySubjects(f.cls)} value={f.subject} onChange={(x) => up({ subject: x })} />
           </Field>
           <FI label="Title" req cls="span2" type="text" name="title" placeholder="e.g. Reading log — Chapter 4" value={f.title} onChange={(e) => up({ title: e.target.value })} />
+          <CharCount value={f.title} max={160} />
           <Field label="Details" req cls="span2">
             <textarea name="body" placeholder="Instructions for students and parents" value={f.body} onChange={(e) => up({ body: e.target.value })} />
           </Field>
+          <CharCount value={f.body} max={2000} />
           <Field label="Due Date" cls="diary-due" ic="calendar" style={f.type === "Homework" ? undefined : { display: "none" }}>
             <input type="date" name="due" value={f.due} min={minDate} onChange={(e) => up({ due: e.target.value })} />
           </Field>
@@ -187,6 +191,8 @@ function FeedbackForm({ open, onClose }: OP) {
   const save = () => {
     if (!guard()) return;
     if (!f.subject.trim() || !f.body.trim()) return setErr("Add a subject and details.");
+    if (f.subject.trim().length > 160) return setErr(overLimitMsg("Subject", 160));
+    if (f.body.trim().length > 2000) return setErr(overLimitMsg("Details", 2000));
     const subject = f.subject.trim();
     const nid = v.store.addFeedback({ date: v.today, type: f.type, subject, detail: f.body.trim() });
     setExt((e) => ({ ...e, cfMeta: { ...e.cfMeta, [`${v.today}|${subject}`]: { category: f.category } } }));
@@ -222,9 +228,11 @@ function FeedbackForm({ open, onClose }: OP) {
             <Sel name="priority" opts={["Normal", "High"]} value={f.priority} onChange={(x) => up({ priority: x })} />
           </Field>
           <FI label="Subject" req cls="span2" type="text" name="subject" placeholder="Short summary" value={f.subject} onChange={(e) => up({ subject: e.target.value })} />
+          <CharCount value={f.subject} max={160} />
           <Field label="Details" req cls="span2">
             <textarea name="body" placeholder="Describe the issue or feedback" value={f.body} onChange={(e) => up({ body: e.target.value })} />
           </Field>
+          <CharCount value={f.body} max={2000} />
           <FormErr msg={err} cls="span2" />
         </div>
       </form>
@@ -296,7 +304,7 @@ function FbView({ id, open, onClose }: OP & { id: string }) {
 /* ---------- Schedule Online Class (openOnlineForm + save-online) ---------- */
 function OnlineForm({ open, onClose }: OP) {
   const v = useTcView();
-  const { guard, setExt } = useTcUi();
+  const { guard, setExt, setUi } = useTcUi();
   const subsOf = (_c?: string) => v.subjects;
   const cls0 = v.myClasses[0] ?? "";
   const minDate = minTodayIso(v.today);
@@ -319,6 +327,7 @@ function OnlineForm({ open, onClose }: OP) {
     const time = to12(f.start);
     v.store.addOnlineClass({ date: f.date, time, className: f.cls, subject: f.subject, platform: f.platform as "Zoom" | "Google Meet", meetingUrl: link, durationMin: +f.dur });
     setExt((e) => ({ ...e, onlineMeta: { ...e.onlineMeta, [`${f.date}|${time}|${f.cls}|${f.subject}`]: { dur: +f.dur } } }));
+    setUi({ tOc: "all" });
     onClose();
     designToast("Online class scheduled", "ok", `${f.subject} · ${f.cls} · ${fdate(f.date)} ${t12(f.start)} on ${f.platform}.${v.live ? " Families see it in the parent portal." : ` ${v.TEACHER} and families were notified.`}`);
   };
@@ -722,7 +731,7 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
   const t = id ? v.tests.find((x) => x.id === id) : undefined;
   const minDate = minTodayIso(v.today);
   const [f, setF] = useState({
-    cls: t?.cls ?? (v.myClasses.includes("Class One-A") ? "Class One-A" : v.myClasses[0] ?? ""),
+    cls: t?.cls ?? (!v.live && v.myClasses.includes("Class One-A") ? "Class One-A" : v.myClasses[0] ?? ""),
     subject: t?.subject ?? "English",
     kind: t?.kind ?? "Quiz",
     marks: String(t?.marks ?? 20),
@@ -758,9 +767,12 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
     if (!guard()) return;
     if (!f.kind.trim()) return setErr("Enter the test or exam type.");
     if (!f.title.trim() || !f.topics.trim() || !f.date || !f.time || !(+f.marks > 0)) return setErr("Add a title, syllabus topics, date, time and total marks.");
+    if (f.title.trim().length > 160) return setErr(overLimitMsg("Title", 160));
+    if (f.topics.trim().length > 2000) return setErr(overLimitMsg("Syllabus topics", 2000));
     if (v.live && (!Number.isInteger(+f.marks) || +f.marks > 1000)) return setErr("Total marks must be a whole number between 1 and 1000.");
     if (f.date < minDate) return setErr("Tests can only be scheduled from today onwards.");
     if ([0, 6].includes(dow(f.date))) return setErr(`${fdate(f.date)} is a ${WEEKDAY[dow(f.date)]} — pick a school day.`);
+    if (v.live && (!Number.isInteger(+f.dur) || +f.dur < 10 || +f.dur > 180)) return setErr("Duration must be a whole number of minutes between 10 and 180.");
     const kind = f.kind.trim(), details = { testType: kind, startTime: f.time, durationMin: +f.dur > 0 ? Math.round(+f.dur) : 20, topics: f.topics.trim() };
     const vals: Partial<TcTest> = { cls: f.cls, subject: f.subject, kind, title: f.title.trim(), topics: f.topics.trim(), date: f.date, time: f.time, dur: +f.dur || 20, marks: +f.marks, teacher: v.TEACHER };
     if (t) {
@@ -823,9 +835,11 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
           </Field>
         </div>
         <FI label="Title" req cls="mt" type="text" name="title" value={f.title} placeholder="e.g. Place value and money" onChange={(e) => up({ title: e.target.value })} />
+        <CharCount value={f.title} max={160} />
         <Field label="Syllabus Topics" req cls="mt">
           <textarea name="topics" rows={3} placeholder="Chapters, pages or skills covered" value={f.topics} onChange={(e) => up({ topics: e.target.value })} />
         </Field>
+        <CharCount value={f.topics} max={2000} />
         <TopicPicker className={f.cls} subject={f.subject} value={f.topics} onChange={(x) => up({ topics: x })} />
         <FormErr msg={err} cls="mt-s" />
       </form>
@@ -867,7 +881,7 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
     const nid = p ? p.id : `PTM-${Math.max(300, ...ext.ptms.map((x) => +x.id.slice(4) || 0)) + 1}`;
     setExt((e) => ({ ...e, ptms: p ? e.ptms.map((x) => (x.id === p.id ? { ...vals, id: p.id } : x)) : [...e.ptms, { ...vals, id: nid }] }));
     onClose();
-    const who = kids.length ? kids.map((sid) => v.stu(sid)?.name.split(" ")[0]).join(", ") : f.cls === "All classes" ? "all families" : `every family in ${f.cls}`;
+    const who = kids.length ? kids.map((sid) => v.stu(sid)?.name).join(", ") : f.cls === "All classes" ? "all families" : `every family in ${f.cls}`;
     designToast(p ? "Meeting saved" : "PTM scheduled", "ok", `${nid} · ${fdate(f.date)} ${t12(f.start)} · ${who}${p ? "" : ". Families see it in the parent portal."}`);
   };
   return (

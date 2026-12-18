@@ -75,7 +75,7 @@ export function ParentReportCardView() {
           {done.length < nSub ? <PcBadge t="In Progress" kind="amber" /> : <PcBadge t="Final" kind="green" />}
         </div>
         <div className="table-wrap">
-          <table className="table">
+          <table className="table pc-rep-tbl">
             <thead>
               <tr>
                 <th>Subject</th>
@@ -93,23 +93,23 @@ export function ParentReportCardView() {
                     <td className="strong">{x.sub}</td>
                     {x.r ? (
                       <>
-                        <td className="num">{v.live ? x.r.o : x.m!.w}</td>
-                        <td className="num">{v.live ? x.r.max : x.m!.p}</td>
-                        <td className="num strong">{v.live ? x.r.pct.toFixed(1) + "%" : x.r.t}</td>
-                        <td>
+                        <td data-label={v.live ? "Marks" : "Written / 70"} className="num">{v.live ? x.r.o : x.m!.w}</td>
+                        <td data-label={v.live ? "Out of" : "Practical / 30"} className="num">{v.live ? x.r.max : x.m!.p}</td>
+                        <td data-label={v.live ? "Percentage" : "Total / 100"} className="num strong">{v.live ? x.r.pct.toFixed(1) + "%" : x.r.t}</td>
+                        <td data-label="Grade">
                           <PcBadge t={x.r.g} kind={gradeKind(x.r.g)} />
                         </td>
-                        <td className="sec">{v.live ? x.r.remark || "—" : REMARK[x.r.g]}</td>
+                        <td data-label={"Remarks"} className="sec">{v.live ? x.r.remark || "—" : REMARK[x.r.g]}</td>
                       </>
                     ) : (
                       <>
-                        <td className="muted">—</td>
-                        <td className="muted">—</td>
-                        <td className="muted">—</td>
-                        <td>
+                        <td data-label={v.live ? "Marks" : "Written / 70"} className="muted">—</td>
+                        <td data-label={v.live ? "Out of" : "Practical / 30"} className="muted">—</td>
+                        <td data-label={v.live ? "Percentage" : "Total / 100"} className="muted">—</td>
+                        <td data-label="Grade">
                           <PcBadge t="Pending" kind="gray" />
                         </td>
-                        <td className="muted">Awaiting results</td>
+                        <td data-label="Remarks" className="muted">Awaiting results</td>
                       </>
                     )}
                   </tr>
@@ -126,11 +126,11 @@ export function ParentReportCardView() {
               <tfoot>
                 <tr>
                   <td className="strong">Total</td>
-                  <td className="num strong">{v.live ? tot : done.reduce((a, x) => a + +x.m!.w, 0)}</td>
-                  <td className="num strong">{v.live ? max : done.reduce((a, x) => a + +x.m!.p, 0)}</td>
-                  <td className="num strong">{v.live ? pct.toFixed(1) + "%" : `${tot} / ${max}`}</td>
-                  <td className="strong">{gradeFor(pct)}</td>
-                  <td className="strong">{pct.toFixed(1)}%</td>
+                  <td data-label={v.live ? "Marks" : "Written / 70"} className="num strong">{v.live ? tot : done.reduce((a, x) => a + +x.m!.w, 0)}</td>
+                  <td data-label={v.live ? "Out of" : "Practical / 30"} className="num strong">{v.live ? max : done.reduce((a, x) => a + +x.m!.p, 0)}</td>
+                  <td data-label={v.live ? "Percentage" : "Total / 100"} className="num strong">{v.live ? pct.toFixed(1) + "%" : `${tot} / ${max}`}</td>
+                  <td data-label="Grade" className="strong">{gradeFor(pct)}</td>
+                  <td data-label={"Remarks"} className="strong">{v.live ? "" : `${pct.toFixed(1)}%`}</td>
                 </tr>
               </tfoot>
             ) : null}

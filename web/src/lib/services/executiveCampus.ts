@@ -115,13 +115,41 @@ const derivedCode = (name: string, i: number) => {
   return (tail.slice(0, 3) || `C${i + 1}`).toUpperCase();
 };
 
+/** Exam results of one campus from its exam_marks rows (live mode). */
+export interface CampusResults {
+  /** Subject averages (%) of the latest term with marks. */
+  subjects: Array<{ subject: string; avg: number }>;
+  /** Every term with marks: average % and pass % (entries at or above the pass mark) over its entries. */
+  terms: Array<{ term: string; avg: number; passPct: number; entries: number }>;
+  latestTerm: string | null;
+}
+
+const TERM_ORDER = ["First Term", "Mid-Term", "Final Term"];
+
+export function summarizeMarks(marks: Array<{ term: string; subject: string; obtained_marks: number; total_marks: number }>): CampusResults {
+  const rows = marks.filter((m) => m.total_marks > 0).map((m) => ({ term: m.term, subject: m.subject, pct: (m.obtained_marks / m.total_marks) * 100 }));
+  const terms = TERM_ORDER.filter((t) => rows.some((r) => r.term === t)).map((term) => {
+    const r = rows.filter((x) => x.term === term);
+    return { term, avg: Math.round(avgOf(r.map((x) => x.pct))), passPct: pctOf(r.filter((x) => x.pct >= passPct()).length, r.length), entries: r.length };
+  });
+  const latestTerm = terms.length ? terms[terms.length - 1]!.term : null;
+  const subjects = Array.from(new Set(rows.filter((r) => r.term === latestTerm).map((r) => r.subject))).map((subject) => ({
+    subject,
+    avg: Math.round(avgOf(rows.filter((r) => r.term === latestTerm && r.subject === subject).map((r) => r.pct))),
+  }));
+  return { subjects, terms, latestTerm };
+}
+
 export interface CampusView {
   empty?: boolean;
+  /** Live mode: per-term average and pass rate behind `results`. */
+  resultTerms?: CampusResults["terms"];
+  latestTerm?: string | null;
   students: number;
   sections: number;
   staff: number;
   teachers: number;
-  att: { present: number; marked: number; secUn: number; term: number | null; weeks: Array<{ w: string; pct: number | null }> };
+  att: { present: number; marked: number; secUn: number; /** Students without a mark today (live: students minus marked). */ unmarked: number; term: number | null; weeks: Array<{ w: string; pct: number | null }> };
   fees: { months: Array<{ m: string; billed: number; collected: number }>; billed: number; collected: number; overdue: number };
   results: Array<{ subject: string; avg: number }>;
   tests: Array<{ date: string; cls: string; subject: string; kind: string; avg: number; hi: number; lo: number }>;
@@ -174,7 +202,8 @@ export function campusView(
   stats: CampusFinanceSummary | undefined,
   staff: ExecutiveStaffMember[],
   issues: ExecutiveIssue[],
-  addedExpenses: Array<CampusExpenseRow & { campus_id: string }>
+  addedExpenses: Array<CampusExpenseRow & { campus_id: string }>,
+  liveResults?: CampusResults
 ): CampusView {
   const ppl = staff.filter((s) => s.campus_id === c.id);
   const teachers = ppl.filter((p) => p.role === "Teacher").length;
@@ -186,9 +215,9 @@ export function campusView(
   if (!m || !stats) {
     return {
       empty: true, students: stats?.studentsCount ?? 0, sections: stats?.classesCount ?? 0, staff: ppl.length, teachers,
-      att: { present: stats?.todayPresent ?? 0, marked: stats?.todayMarked ?? 0, secUn: 0, term: stats?.attendanceMarked === 0 ? null : (stats?.attendancePct ?? null), weeks: stats?.weeks ?? [] },
+      att: { present: stats?.todayPresent ?? 0, marked: stats?.todayMarked ?? 0, secUn: 0, unmarked: Math.max(0, (stats?.studentsCount ?? 0) - (stats?.todayMarked ?? 0)), term: stats?.attendanceMarked === 0 ? null : (stats?.attendancePct ?? null), weeks: stats?.weeks ?? [] },
       fees: { months: (stats?.months ?? []).filter((x) => x.billed || x.collected), billed: stats?.billedPKR ?? 0, collected: stats?.collectedPKR ?? 0, overdue: 0 },
-      results: [], tests: [], upcoming: 0, expenses: extra, ptms: [], complaints,
+      results: liveResults?.subjects ?? [], resultTerms: liveResults?.terms, latestTerm: liveResults?.latestTerm, tests: [], upcoming: 0, expenses: extra, ptms: [], complaints,
     };
   }
   const W = CW(today);
@@ -198,7 +227,7 @@ export function campusView(
     sections: m.sections,
     staff: ppl.length,
     teachers,
-    att: { ...m.att, term: stats.attendancePct, weeks: m.att.weeks.map((v, i) => ({ w: W[i], pct: v })) },
+    att: { ...m.att, unmarked: m.att.secUn, term: stats.attendancePct, weeks: m.att.weeks.map((v, i) => ({ w: W[i], pct: v })) },
     fees: {
       months: [
         { m: "2026-11", billed: m.novFees[0], collected: m.novFees[1] },
@@ -218,10 +247,12 @@ export function campusView(
   };
 }
 
+/** a of b as a 0-100 percentage (never above 100, 0 when b is 0); dp = decimal places. */
+export const pctOf = (a: number, b: number, dp = 0) => (b > 0 ? Math.max(0, Math.min(100, Math.round((a / b) * 100 * 10 ** dp) / 10 ** dp)) : 0);
 export const avgOf = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
-export const cvRate = (v: CampusView) => (v.fees.billed ? Math.round((v.fees.collected / v.fees.billed) * 100) : 0);
+export const cvRate = (v: CampusView) => (v.fees.billed ? Math.max(0, Math.min(100, Math.round((v.fees.collected / v.fees.billed) * 100))) : 0);
 export const cvOpen = (v: CampusView) => v.complaints.filter((x) => x.status !== "Resolved").length;
-export const cvToday = (v: CampusView) => (v.att.marked ? Math.round((v.att.present / v.att.marked) * 1000) / 10 : null);
+export const cvToday = (v: CampusView) => (v.att.marked ? Math.max(0, Math.min(100, Math.round((v.att.present / v.att.marked) * 1000) / 10)) : null);
 export const cvSpend = (v: CampusView, t: "OpEx" | "CapEx") => v.expenses.filter((x) => x.type === t).reduce((a, x) => a + x.amount, 0);
 export const gpGrade = (p: number) => (p >= 90 ? "A+" : p >= 80 ? "A" : p >= 70 ? "B" : p >= 60 ? "C" : p >= passPct() ? "D" : "E");
 export const CTONE = ["t-blue", "t-amber", "t-navy", "t-green", "t-red"];

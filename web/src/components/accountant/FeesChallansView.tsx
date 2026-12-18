@@ -290,7 +290,7 @@ export function FeesChallansView() {
         <td className="r nw">
           {money(cTotal(c))}
           {c.discountAmount ? <div className="cell-sub">− {money(c.discountAmount)} disc.</div> : null}
-          {c.fine ? <div className="cell-sub">+ {money(c.fine)} fine</div> : null}
+          {c.fine ? <div className="cell-sub">incl. {money(c.fine)} late fine</div> : null}
         </td>
         <td className="r nw">
           {money(Math.min(c.paid, cTotal(c)))}

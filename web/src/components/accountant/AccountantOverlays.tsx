@@ -184,8 +184,9 @@ function PayForm({ id, open, onClose }: OP & { id?: string }) {
   };
   const save = () => {
     if (!guard()) return;
-    const amt = Math.round(+amount);
+    const amt = +amount;
     if (!(amt > 0)) return setErr("Enter an amount greater than zero.");
+    if (!Number.isInteger(amt)) return setErr("Enter a whole number of PKR. Payments cannot include paisa or decimals.");
     if (amt > bal) return setErr(`Amount cannot exceed the balance of ${money(bal)}.`);
     if ((date || v.today) > v.today) return setErr("Payment date cannot be in the future.");
     void run(async () => {
@@ -492,7 +493,7 @@ export function VoucherDoc({ v, c }: { v: FeeDocCtx; c: FeeChallan }) {
             </tr>
           ) : null}
           <tr className="vc-tot">
-            <td>Payable by due date</td>
+            <td>{c.fine ? "Total payable (includes late fine)" : "Payable by due date"}</td>
             <td className="r num">{money(cTotal(c))}</td>
           </tr>
           {!c.fine && (!isSupabaseConfigured() || (v.policy.lateFine > 0 && cBal(c) > 0)) ? (
@@ -831,6 +832,7 @@ function FeeForm({ grade, open, onClose }: OP & { grade: string }) {
     if (!guard()) return;
     const n = [f.tuition, f.activity, f.computer].map((x) => +x);
     if (n.some((x) => !(x >= 0)) || [f.tuition, f.activity, f.computer].some((x) => x === "")) return setErr("Enter valid amounts (0 or more).");
+    if (!(n[0]! > 0)) return setErr("Tuition must be more than 0. A zero tuition would bill every student nothing.");
     const changed = n[0] !== fs.tuition || n[1] !== fs.activity || n[2] !== fs.computer;
     void run(async () => {
       await v.updateClassFee(grade, { tuition: n[0]!, activity: n[1]!, computer: n[2]! });
@@ -880,6 +882,7 @@ function PolicyForm({ open, onClose }: OP) {
   const [busy, run] = useSubmit(setErr);
   const save = () => {
     if (!guard()) return;
+    if (Object.values(f).some((x) => x.trim() === "")) return setErr("Fill every field. Enter 0 to switch a discount off.");
     const n = Object.fromEntries(Object.entries(f).map(([k, x]) => [k, +x])) as Record<keyof typeof f, number>;
     if ((["sibling", "merit", "staff", "reference", "customMax"] as const).some((k) => !(n[k] >= 0 && n[k] <= 100)) || !(n.lateFine >= 0)) return setErr("Percentages must be 0–100 and the fine 0 or more.");
     void run(async () => {
@@ -928,13 +931,15 @@ function ActivityForm({ open, onClose }: OP) {
   const [month, setMonth] = useState(months[0] || v.curMonth);
   const [cls, setCls] = useState("all");
   const [label, setLabel] = useState("");
-  const [amount, setAmount] = useState("1500");
+  const [amount, setAmount] = useState("");
   const [err, setErr] = useState("");
   const [busy, run] = useSubmit(setErr);
   const save = () => {
     if (!guard()) return;
-    const l = label.trim(), a = Math.round(+amount || 0);
+    const l = label.trim(), a = +amount || 0;
     if (!l || !(a > 0)) return setErr("Enter an activity name and valid PKR amount.");
+    if (!Number.isInteger(a)) return setErr("Enter a whole number of PKR.");
+    if (a > 100_000_000) return setErr("Amount cannot be more than PKR 100,000,000.");
     void run(async () => {
       const n = await v.addMonthlyActivity({ month, className: cls === "all" ? "All" : cls, label: l, amount: a });
       onClose();
@@ -1000,7 +1005,7 @@ function GenClassForm({ open, onClose }: OP) {
       const n = await v.generateBulkChallans({ month: m, dueDate: due, grades: [gradeOf(cls)], className: cls, applyDiscounts: disc });
       onClose();
       setUi({ acSt: "all" });
-      designToast(`${n} voucher${n === 1 ? "" : "s"} generated`, "ok", `${cls} · ${monthLabel(m)} · due ${fdate(due)}. Print them from Print all vouchers.`);
+      designToast(`${n} voucher${n === 1 ? "" : "s"} generated`, "ok", `${cls} · ${monthLabel(m)} · due ${fdate(due)}. Print them with Print vouchers.`);
     });
   };
   return (
@@ -1285,6 +1290,10 @@ function EditPayslipForm({ id, open, onClose }: OP & { id: string }) {
     const wd = +f.workingDays;
     if (nums.some((x) => !Number.isFinite(x) || x < 0)) return setErr("All salary, bonus, and deduction amounts must be 0 or more.");
     if (!Number.isFinite(wd) || wd < 1 || wd > 31) return setErr("Working days must be between 1 and 31.");
+    if (nums[3]! > wd) return setErr(`Absent days (${nums[3]}) cannot be more than the working days (${wd}).`);
+    const gross = nums[0]! + nums[1]! + nums[2]!;
+    const deductions = nums[4]! + nums[5]!;
+    if (deductions > gross) return setErr(`Total deductions (${money(deductions)}) cannot be more than the gross pay (${money(gross)}).`);
     void run(async () => {
       await v.customizePayslip(p.id, {
       baseSalary: nums[0]!,

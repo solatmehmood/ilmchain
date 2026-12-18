@@ -30,6 +30,7 @@ import { OTHER_KIND, TEST_KINDS, useTests } from "@/components/admin/TestSchedul
 import { OcBadge, PlatIc } from "@/components/admin/OnlineClassesView";
 import { Av } from "@/components/admin/SiblingLinksView";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { PHONE_ERROR, isValidPhone } from "@/lib/utils/phone";
 import { DEMO_NOW, OC_DUR, ocHost, ocSum, t12, to24, toMin } from "@/components/admin/adDerive";
 import type { CampusExpense, CampusStaffMember } from "@/lib/services/adminStore";
 import type { FeeDiscountType } from "@/lib/types/domain";
@@ -496,12 +497,17 @@ function StudentForm({ open, onClose }: OP) {
   const v = useAdminView();
   const { guard } = useAdminUi();
   const r = v.discountRules;
-  const [f, setF] = useState({ name: "", gender: "Female", dob: "2020-06-01", cls: v.classLabels.includes("Class One-A") ? "Class One-A" : v.classLabels[0] ?? "", admitted: v.today, discount: "None", discountValue: "", discountNote: "", guardian: "", relation: "Father", phone: "+92 ", email: "", address: "", genChallan: true });
+  const [f, setF] = useState({ name: "", gender: "", dob: "", cls: v.classLabels.includes("Class One-A") ? "Class One-A" : v.classLabels[0] ?? "", admitted: v.today, discount: "None", discountValue: "", discountNote: "", guardian: "", relation: "Father", phone: "+92 ", email: "", address: "", genChallan: true });
   const [err, setErr] = useState("");
   const up = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }));
   const save = useOnce(async () => {
+    setErr("");
     if (!guard()) return;
     if (!f.name.trim() || !f.guardian.trim() || f.phone.replace(/\D/g, "").length < 10) return setErr("Enter the student name, guardian name and a valid phone number.");
+    if (f.name.trim().length > 120 || f.guardian.trim().length > 120) return setErr("Names can be at most 120 characters.");
+    if (f.address.trim().length > 300) return setErr("Address can be at most 300 characters.");
+    if (!isValidPhone(f.phone.trim())) return setErr(PHONE_ERROR);
+    if (f.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) return setErr("Enter a valid guardian email address, or leave it empty.");
     if ((f.discount === "Reference" || f.discount === "Custom") && !f.discountNote.trim()) {
       return setErr(`Enter a reference or reason note for ${f.discount} concession.`);
     }
@@ -539,7 +545,7 @@ function StudentForm({ open, onClose }: OP) {
       onClose={onClose}
       title="Admit a student"
       icon="user-plus"
-      sub={`New admission for session ${v.sess.name}`}
+      sub={v.sess.name && v.sess.name !== "—" ? `New admission for session ${v.sess.name}` : "New admission"}
       foot={
         <>
           <CancelBtn onClick={onClose} />
@@ -698,6 +704,7 @@ function StaffForm({ id, open, onClose }: OP & { id?: string }) {
   const save = useOnce(async () => {
     if (s && !dirty) return;
     if (!guard()) return;
+    setErr("");
     if (!f.name.trim() || !/^\S+@\S+\.\S+$/.test(f.email)) return setErr("Enter a name and a valid login email.");
     if (v.staff.some((x) => x.id !== s?.id && x.email.toLowerCase() === f.email.trim().toLowerCase())) return setErr("Another staff member already uses this login email.");
     const effectiveTeaching =
@@ -1044,6 +1051,7 @@ function ClassForm({ id, open, onClose }: OP & { id?: string }) {
   const g = c ? c.grade : f.grade;
   const [err, setErr] = useState("");
   const save = useOnce(async () => {
+    setErr("");
     if (c && !dirty) return;
     if (!guard()) return;
     const cap = Math.round(+f.cap);
@@ -1215,6 +1223,7 @@ function FeeForm({ id, open, onClose }: OP & { id: string }) {
   const [err, setErr] = useState("");
   if (!c) return null;
   const save = async () => {
+    setErr("");
     if (!guard()) return;
     if ([fee, activity, lab].map((k) => +k).some((x) => !(x >= 0))) return setErr("Enter valid amounts (0 or more).");
     const t = Math.max(0, Math.round(+fee || 0));
@@ -1263,6 +1272,7 @@ function PolicyForm({ open, onClose }: OP) {
   const up = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }));
   const [err, setErr] = useState("");
   const save = async () => {
+    setErr("");
     if (!guard()) return;
     const pv = { sibling: +f.sibling, merit: +f.merit, staff: +f.staff, reference: +f.reference, customMax: +f.customMax, lateFine: +f.lateFine };
     if ((["sibling", "merit", "staff", "reference", "customMax"] as const).some((k) => !(pv[k] >= 0 && pv[k] <= 100)) || !(pv.lateFine >= 0)) return setErr("Percentages must be 0–100 and the fine 0 or more.");
@@ -1322,10 +1332,13 @@ function ProfileForm({ open, onClose }: OP) {
   };
   const [err, setErr] = useState("");
   const save = async () => {
+    setErr("");
     if (!dirty) return;
     if (!guard()) return;
+    setErr("");
     const nextName = f.name.trim();
     if (!nextName) return setErr("Enter the school name.");
+    if (!isValidPhone(f.phone.trim())) return setErr(PHONE_ERROR);
     if (f.email.trim() && !/^\S+@\S+\.\S+$/.test(f.email.trim())) return setErr("Enter a valid school email address.");
     const meta = {
       motto: f.motto.trim(),
@@ -1411,6 +1424,7 @@ function SessionForm({ open, onClose }: OP) {
   const terms = [...new Set(["Term 1", "Term 2", "Term 3", ss.term])];
   const [err, setErr] = useState("");
   const save = useOnce(async () => {
+    setErr("");
     if (!dirty) return;
     if (!guard()) return;
     if (f.endDate <= f.startDate) return setErr("End date must be after the start date.");
@@ -1472,6 +1486,7 @@ function EventForm({ open, onClose }: OP) {
     return () => clearTimeout(t);
   }, []);
   const save = () => {
+    setErr("");
     if (!guard()) return;
     if (!f.title.trim() || !f.date) return setErr("Add a title and a date.");
     if (f.date < minDate) return setErr("Events can only be scheduled from today onwards.");
@@ -1527,6 +1542,7 @@ function ExpenseForm({ capex, open, onClose }: OP & { capex?: boolean }) {
   const cats = f.type === "CapEx" ? CAPEX_CATS : OPEX_CATS;
   const pickType = (t: string) => up({ type: t, cat: (t === "CapEx" ? CAPEX_CATS : OPEX_CATS).includes(f.cat) ? f.cat : (t === "CapEx" ? CAPEX_CATS : OPEX_CATS)[0]! });
   const save = useOnce(async () => {
+    setErr("");
     if (!guard()) return;
     const amt = Math.round(+f.amount);
     if (!f.desc.trim() || !(+f.amount > 0)) return setErr("Enter a description and an amount greater than zero.");
@@ -1540,7 +1556,8 @@ function ExpenseForm({ capex, open, onClose }: OP & { capex?: boolean }) {
     if (f.type === "CapEx") {
       if (!(await v.addAsset({ name: f.desc.trim(), category: ASSET_CAT[f.cat] ?? "Facility", qty: Math.max(1, +f.qty || 1), valuePKR: amt, condition: "Good", date, ...extra, ...(live ? { location: f.location.trim() || undefined, usefulLifeYears: life } : {}) }))) return;
       onClose();
-      designToast("Asset recorded", "ok", `${f.desc.trim()} · ${money(amt)} added to the asset register.`);
+      const qtyN = Math.max(1, +f.qty || 1);
+      designToast("Asset recorded", "ok", `${f.desc.trim()} · ${qtyN > 1 ? `${qtyN} × ${money(amt)} = ${money(qtyN * amt)}` : money(amt)} added to the asset register.`);
     } else {
       if (!(await v.addExpense({ month: date.slice(0, 7), date, category: APP_CAT[f.cat] ?? "Supplies", title: f.desc.trim(), amountPKR: amt, status: "Paid", ...extra }))) return;
       onClose();
@@ -1594,7 +1611,7 @@ function ExpenseForm({ capex, open, onClose }: OP & { capex?: boolean }) {
           <FI label="Date" req type="date" name="date" value={f.date} max={v.today} onChange={(e) => up({ date: e.target.value })} />
           <FI label="Description" req cls="span2" type="text" name="desc" value={f.desc} placeholder="e.g. K-Electric bill — November" onChange={(e) => up({ desc: e.target.value })} />
           <FI label="Vendor / payee" type="text" name="vendor" value={f.vendor} placeholder="e.g. K-Electric" onChange={(e) => up({ vendor: e.target.value })} />
-          <FI label="Amount (PKR)" req type="number" name="amount" min={1} step={1} value={f.amount} placeholder="0" onChange={(e) => up({ amount: e.target.value })} />
+          <FI label={f.type === "CapEx" ? "Value per unit (PKR)" : "Amount (PKR)"} req type="number" name="amount" min={1} step={1} value={f.amount} placeholder="0" onChange={(e) => up({ amount: e.target.value })} />
           <Field label="Payment method">
             <Sel name="method" opts={["Bank Transfer", "Cash", "Cheque", "Card"]} value={f.method} onChange={(x) => up({ method: x })} />
           </Field>
@@ -1628,7 +1645,7 @@ function ExpenseDrawer({ id, open, onClose }: OP & { id: string }) {
   if (!x && !a) return null;
   const isAsset = Boolean(a);
   const title = a ? a.name : x!.title;
-  const amount = a ? a.valuePKR : x!.amountPKR;
+  const amount = a ? a.qty * a.valuePKR : x!.amountPKR;
   const category = a ? a.category : x!.category;
   const handleDelete = async () => {
     if (!guard()) return;
@@ -1670,7 +1687,7 @@ function ExpenseDrawer({ id, open, onClose }: OP & { id: string }) {
       }
     >
       <div className="box row-between mb">
-        <span className="sec">{isAsset ? "Asset value" : "Amount"}</span>
+        <span className="sec">{a ? (a.qty > 1 ? `Total value (${a.qty} × ${money(a.valuePKR)})` : "Asset value") : "Amount"}</span>
         <strong style={{ fontFamily: "var(--display)", fontSize: 22 }}>{money(amount)}</strong>
       </div>
       <section className="dsec">
@@ -1749,7 +1766,7 @@ function IssueDrawer({ id, open, onClose }: OP & { id: string }) {
   const c = v.issues.find((x) => x.id === id);
   const [st, setSt] = useState(c?.status ?? "Open");
   const [txt, setTxt] = useState("");
-  const [notify, setNotify] = useState(true);
+  const [notify, setNotify] = useState(false);
   if (!c) return null;
   const stTone = c.status === "Resolved" ? "st-Active" : c.status === "In Review" ? "st-Grace" : "st-Locked";
   const catTone = c.type === "Complaint" ? "st-Locked" : c.type === "Suggestion" ? "st-Grace" : "st-Active";
@@ -1974,9 +1991,11 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
   const [other, setOther] = useState(!TEST_KINDS.includes(f.kind));
   const up = (x: Partial<typeof f>) => setF((y) => ({ ...y, ...x }));
   const save = useOnce(async () => {
+    setErr("");
     if (!guard()) return;
     if (!f.kind.trim()) return setErr("Enter the test or exam type.");
-    if (!f.title.trim() || (!t && !f.topics.trim()) || !f.date || !f.time || !(+f.marks > 0)) return setErr("Add a title, date, time and total marks.");
+    const missing = [!f.title.trim() && "title", !f.date && "date", !f.time && "time", !(+f.marks > 0) && "total marks", !t && !f.topics.trim() && "syllabus topics"].filter(Boolean);
+    if (missing.length) return setErr(`Add the ${missing.join(", ")}.`);
     if (f.date < minDate) return setErr("Tests can only be scheduled from today onwards.");
     if (t) {
       const patch: { className?: string; subject?: string; title?: string; date?: string; totalMarks?: number; testType?: string; startTime?: string; durationMin?: number; topics?: string } = {};
@@ -2255,7 +2274,9 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
   const up = (x: Partial<typeof f>) => setF((y) => ({ ...y, ...x }));
   const pool = v.students.filter((s) => f.cls === "All classes" || s.className === f.cls).sort((a, b) => a.className.localeCompare(b.className) || a.roll - b.roll);
   const save = useOnce(async () => {
+    setErr("");
     if (!guard()) return;
+    if (!f.cls) return setErr("Choose the class for this meeting.");
     if (!f.date || !f.start || !f.end || !f.agenda.trim()) return setErr("Add a date, start and end time, and the agenda.");
     if (toMin(f.end) <= toMin(f.start)) return setErr("The end time must be after the start time.");
     if (f.status === "Upcoming" && f.date < minDate) return setErr("Upcoming meetings need today’s date or later. Mark past meetings Completed or Cancelled.");
@@ -2391,6 +2412,7 @@ function FamilyForm({ fid, pre, open, onClose }: OP & { fid?: string; pre: strin
   const all = v.students.slice().sort((a, b) => order(a) - order(b) || a.className.localeCompare(b.className) || a.name.localeCompare(b.name));
   const dbIdsOf = (ids: string[]) => v.students.filter((s) => ids.includes(s.id) && s.dbId).map((s) => s.dbId!);
   const save = useOnce(async () => {
+    setErr("");
     if (!guard()) return;
     if (!f.parent.trim() || !f.phone.replace(/^\+92\s*/, "").trim() || !/^\S+@\S+\.\S+$/.test(f.email.trim())) return setErr("Add the parent’s name, phone and a valid email for the shared login.");
     if (picked.length < 2) return setErr("Pick at least two students to link as siblings.");

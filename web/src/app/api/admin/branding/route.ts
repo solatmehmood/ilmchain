@@ -2,10 +2,12 @@ import {
   apiError,
   apiOk,
   asTrimmedString,
+  isValidEmail,
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { PHONE_ERROR, isValidPhone } from "@/lib/utils/phone";
 
 interface CampusProfileMeta {
   motto?: string;
@@ -116,8 +118,16 @@ export async function PATCH(request: Request) {
     const next: CampusProfileMeta = {};
     if (raw.motto !== undefined) next.motto = asTrimmedString(raw.motto).slice(0, 200);
     if (raw.address !== undefined) next.address = asTrimmedString(raw.address).slice(0, 240);
-    if (raw.phone !== undefined) next.phone = asTrimmedString(raw.phone).slice(0, 60);
-    if (raw.email !== undefined) next.email = asTrimmedString(raw.email).slice(0, 120);
+    if (raw.phone !== undefined) {
+      const phone = asTrimmedString(raw.phone);
+      if (!isValidPhone(phone)) return apiError(PHONE_ERROR, 400);
+      next.phone = phone;
+    }
+    if (raw.email !== undefined) {
+      const email = asTrimmedString(raw.email);
+      if (email && !isValidEmail(email)) return apiError("Enter a valid school email address.", 400);
+      next.email = email.slice(0, 120);
+    }
     if (raw.website !== undefined) next.website = asTrimmedString(raw.website).slice(0, 160);
     if (Object.keys(next).length > 0) profileClean = next;
   }

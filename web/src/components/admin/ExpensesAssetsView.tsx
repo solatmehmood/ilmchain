@@ -45,6 +45,8 @@ export const expType = (x: Pick<LedgerRow, "kind"> | CampusExpense) =>
 export function ExpensesAssetsView() {
   const { open, ui: U, setUi } = useAdminUi();
   const v = useAdminView();
+  const ready = v.dataStatus === "ready";
+  const notReady = v.dataStatus === "loading" ? "Loading…" : "Could not load";
   const opexRows: LedgerRow[] = v.expenses.map((x) => ({
     id: x.id,
     kind: "OpEx",
@@ -62,7 +64,7 @@ export function ExpensesAssetsView() {
     date: a.date ?? v.today,
     category: a.category,
     title: a.qty > 1 ? `${a.name} (×${a.qty})` : a.name,
-    amountPKR: a.valuePKR,
+    amountPKR: a.qty * a.valuePKR,
     subInfo: a.condition,
     vendor: a.vendor,
     paymentMethod: a.paymentMethod,
@@ -84,7 +86,8 @@ export function ExpensesAssetsView() {
   const byCat: Record<string, number> = {};
   scope.forEach((x) => (byCat[x.category] = (byCat[x.category] || 0) + x.amountPKR));
   const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]).slice(0, 6), catMax = cats.length ? cats[0]![1] : 1, scopeSum = sum(scope) || 1;
-  const mOp = months.map((m) => [m, sum(opexAll.filter((x) => x.date.startsWith(m)))] as [string, number]);
+  // The chart plots running costs only: months that hold just an asset purchase would show an empty bar.
+  const mOp = months.map((m) => [m, sum(opexAll.filter((x) => x.date.startsWith(m)))] as [string, number]).filter(([m, t]) => t > 0 || m === M);
   let fourth: React.ReactNode;
   if (M === "all") fourth = <AdStat label="Monthly running cost average" value={money(sum(opexAll) / Math.max(1, new Set(opexAll.map((x) => x.date.slice(0, 7))).size))} sub="Session to date" />;
   else {
@@ -97,6 +100,7 @@ export function ExpensesAssetsView() {
       />
     );
   }
+  if (!ready) fourth = <AdStat label={M === "all" ? "Monthly running cost average" : "Change vs previous month"} value="—" sub={notReady} />;
   const customMo = M !== "all" ? M : "";
   const fList = all.filter((x) => inM(x) && (expType_ === "all" || expType(x) === expType_));
   const exportCSV = () => {
@@ -161,13 +165,13 @@ export function ExpensesAssetsView() {
       </div>
       <div className="stats">
         <StatClick title="Filter running costs" onClick={() => setUi({ expType: "OpEx" })}>
-          <AdStat label="Running costs" value={money(sum(opexM))} sub={`${opexM.length} records · ${mLbl}`} />
+          <AdStat label="Running costs" value={ready ? money(sum(opexM)) : "—"} sub={ready ? `${opexM.length} records · ${mLbl}` : notReady} />
         </StatClick>
         <StatClick title="Filter one-time purchases" onClick={() => setUi({ expType: "CapEx" })}>
-          <AdStat label="One-time purchases" value={money(sum(capexM))} sub={`${capexM.length} assets · ${mLbl}`} />
+          <AdStat label="One-time purchases" value={ready ? money(sum(capexM)) : "—"} sub={ready ? `${capexM.length} assets · ${mLbl}` : notReady} />
         </StatClick>
         <StatClick title="Show all expenses and assets" onClick={() => setUi({ expType: "all" })}>
-          <AdStat label="Total spend" value={money(sum(monthAll))} sub={`All types · ${mLbl}`} />
+          <AdStat label="Total spend" value={ready ? money(sum(monthAll)) : "—"} sub={ready ? `All types · ${mLbl}` : notReady} />
         </StatClick>
         <StatClick title="View all months summary" onClick={() => setUi({ expMonth: "all", expType: "all" })}>
           {fourth}

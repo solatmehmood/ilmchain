@@ -14,6 +14,7 @@ export function ParentFeesView() {
   const s = v.child, chs = v.challansOf(s), pays = v.paymentsOf(s);
   const due = chs.filter((c) => v.cBal(c) > 0), bal = due.reduce((a, c) => a + v.cBal(c), 0);
   const fChs = chs.filter((c) => ui.pfSt === "all" || (ui.pfSt === "open" ? v.cBal(c) > 0 : v.cBal(c) === 0));
+  const fineNow = due.reduce((a, c) => a + v.lateFineOf(c), 0);
   const nextDue = due.slice().sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
   const paidAll = pays.reduce((a, p) => a + p.amount, 0);
   const kpi = (tab: string, st?: string) => setUi(st ? { pfTab: tab, pfSt: st } : { pfTab: tab });
@@ -40,7 +41,7 @@ export function ParentFeesView() {
       <ChildBar v={v} page="p-fees" />
       <div className="stats mb">
         <StatClick onClick={() => kpi("challans", "open")}>
-          <PcStat label="Amount Due" value={money(bal)} sub={due.length ? `${due.length} unpaid · due ${fshort(nextDue!.dueDate)}` : "All fees paid"} />
+          <PcStat label="Amount Due" value={money(bal)} sub={due.length ? `${due.length} unpaid · due ${fshort(nextDue!.dueDate)}${fineNow ? ` · incl. ${money(fineNow)} late fine` : ""}` : "All fees paid"} />
         </StatClick>
         <StatClick onClick={() => kpi("receipts", "all")}>
           <PcStat label="Paid So Far" value={money(paidAll)} sub={`${pays.length} receipt${pays.length === 1 ? "" : "s"}`} />
@@ -103,7 +104,10 @@ export function ParentFeesView() {
                         </td>
                         <td className="nw num">{money(v.cTotal(c))}</td>
                         <td className="nw num">{money(Math.min(c.paid, v.cTotal(c)))}</td>
-                        <td className="nw num strong">{money(v.cBal(c))}</td>
+                        <td className="nw num strong">
+                          {money(v.cBal(c))}
+                          {v.lateFineOf(c) ? <div className="cell-sub">incl. {money(v.lateFineOf(c))} late fine</div> : null}
+                        </td>
                         <td>
                           <PcBadge t={v.cStatus(c)} />
                         </td>

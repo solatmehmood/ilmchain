@@ -16,7 +16,7 @@ import { Chart, Tween } from "@/components/design/kit";
 import { SER, colChart, daysBetween, fdate, tipAttr, tipHTML, usd } from "@/lib/design/charts";
 import { avatarTone, initials } from "@/lib/design/markup";
 import { designToast } from "@/lib/design/toasts";
-import { CTONE, campusScore, campusScoreTip, cvRate, cvSpend, cvToday } from "@/lib/services/executiveCampus";
+import { pctOf, CTONE, campusScore, campusScoreTip, cvRate, cvSpend, cvToday } from "@/lib/services/executiveCampus";
 import { ExportBtn, GpStat, WEEKDAY, greet, kTick } from "@/components/executive/gpKit";
 import { SyllabusProgressCard } from "@/components/executive/SyllabusProgressCard";
 import { ExportCampusesModal } from "@/components/executive/ExecutiveOverlays";
@@ -33,7 +33,7 @@ const SESSIONS: Array<{ id: string; tag: string; tone: string; desc: string }> =
 export function ExecutiveOverview() {
   const router = useRouter();
   const { session, activeSchool } = useAuth();
-  const { setUi, sessionName, setSessionName, staff } = useExecutive();
+  const { setUi, sessionName, setSessionName, staff, payroll } = useExecutive();
   const { C, V, sfeat } = useGpCampuses();
   const [exportOpen, setExportOpen] = useState(false);
   const [sessOpen, setSessOpen] = useState(false);
@@ -63,13 +63,14 @@ export function ExecutiveOverview() {
 
   const sum = (f: (v: (typeof V)[number]) => number) => V.reduce((a, v) => a + f(v), 0);
   const stu = sum((v) => v.students), secs = sum((v) => v.sections), staffTotal = sum((v) => v.staff);
-  const pres = sum((v) => v.att.present), mk = sum((v) => v.att.marked), un = sum((v) => v.att.secUn);
+  const pres = sum((v) => v.att.present), mk = sum((v) => v.att.marked), un = sum((v) => v.att.unmarked);
   const billed = sum((v) => v.fees.billed), got = sum((v) => v.fees.collected);
   const openCf = sum((v) => v.complaints.filter((x) => x.status !== "Resolved").length);
   const totSpend = sum((v) => cvSpend(v, "OpEx")) + sum((v) => cvSpend(v, "CapEx"));
   const today = getAppToday();
   const monthPrefix = today.slice(0, 7);
   const monthSpend = (t: "OpEx" | "CapEx") => sum((v) => v.expenses.filter((x) => x.type === t && x.date.startsWith(monthPrefix)).reduce((a, x) => a + x.amount, 0));
+  const curPayroll = payroll.filter((p) => p.month === monthPrefix).reduce((a, p) => a + p.amount, 0);
   const curOp = monthSpend("OpEx"), curCap = monthSpend("CapEx"), curSpend = curOp + curCap;
   const go = (href: string) => router.push(href);
   const inspect = (id: string) => {
@@ -185,7 +186,7 @@ export function ExecutiveOverview() {
         </button>
         {sfeat("fees") ? (
           <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpFinView: "fees", gpFinMon: thisMonth(), gpFinCamp: "all", gpFinType: "all" }); go("/executive/finance"); }} title="Open Fees & Expenses">
-            <GpStat label={`${curMonYear()} fee revenue`} value={usd(got)} sub={`${billed ? Math.round((got / billed) * 100) : 0}% of ${usd(billed)} billed this month`} />
+            <GpStat label={`${curMonYear()} fee revenue`} value={usd(got)} sub={`${billed ? pctOf(got, billed) : 0}% of ${usd(billed)} billed this month`} />
           </button>
         ) : null}
         {sfeat("expenses") ? (
@@ -195,12 +196,12 @@ export function ExecutiveOverview() {
         ) : null}
         {sfeat("fees") ? (
           <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpFinView: "fees", gpFinMon: thisMonth(), gpFinCamp: "all", gpFinType: "all" }); go("/executive/finance"); }} title={`View ${curMonYear()} Net Surplus`}>
-            <GpStat label={`${curMonYear()} net surplus`} value={usd(got - curSpend)} sub={`${curMon()} revenue minus ${curMon()} expenses`} />
+            <GpStat label={`${curMonYear()} net surplus`} value={usd(got - curSpend - curPayroll)} sub={isSupabaseConfigured() ? `${curMon()} revenue minus expenses ${usd(curSpend)} and payroll ${usd(curPayroll)}` : `${curMon()} revenue minus ${curMon()} expenses`} />
           </button>
         ) : null}
         {sfeat("attendance") ? (
           <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpOpsView: "students", gpOpsCamp: "all" }); go("/executive/ops"); }} title="Open Attendance & Issues">
-            <GpStat label="Attendance today" value={mk ? Math.round((pres / mk) * 1000) / 10 + "%" : "—"} sub={`${pres} of ${mk} present · ${un} unmarked`} />
+            <GpStat label="Attendance today" value={mk ? pctOf(pres, mk, 1) + "%" : "—"} sub={`${pres} of ${mk} present · ${un} unmarked`} />
           </button>
         ) : null}
         {sfeat("complaints") ? (
@@ -377,7 +378,7 @@ export function ExecutiveOverview() {
                   <td>
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                       <span className={`cp-code sm ${CTONE[p.idx % 5]}`}>{p.c.code}</span>
-                      <div>
+                      <div style={{ minWidth: 130 }}>
                         <div className="strong">{p.c.name}</div>
                         <div className="sm muted">{p.c.head}</div>
                       </div>

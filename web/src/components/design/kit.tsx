@@ -26,7 +26,7 @@ export function PageHead({
   title: React.ReactNode;
   sub?: React.ReactNode;
   actions?: React.ReactNode;
-  crumb?: string;
+  crumb?: React.ReactNode;
   role?: string;
 }) {
   return (
@@ -608,3 +608,15 @@ export function FormError({ msg, cls = "span2" }: { msg: string; cls?: string })
     </div>
   );
 }
+
+/** Live "n / max" counter for a text field. Fields must not use maxLength (it cuts pasted text silently); submit is blocked with `overLimitMsg`. */
+export function CharCount({ value, max }: { value: string; max: number }) {
+  const n = value.trim().length;
+  return (
+    <div className="span2" style={{ fontSize: 12, textAlign: "right", color: n > max ? "var(--red-tx)" : "var(--muted)" }} aria-live="polite">
+      {n} / {max}
+    </div>
+  );
+}
+
+export const overLimitMsg = (label: string, max: number) => `${label} must be ${max} characters or fewer.`;

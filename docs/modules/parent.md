@@ -132,3 +132,18 @@ Clicking a bell item opens what it is about:
 
 ### Class-wise times (added 2026-12-18)
 Timetable shows the child's own class times (week grid, plus a Day list toggle). RLS: parents read campus-wide timing rows and rows for their children's classes only.
+
+## Launch QA fixes (2026-12-18, branch `fix/launch-accuracy`)
+Source: `docs/qa-launch-2026-12-18/report-parent.md`.
+- P-1: class rank reads `exam_marks` page by page (`fetchAllRows`, order by id) in `api/parent/children/route.ts`; rank and "of N" are exact for classes over 1000 mark rows.
+- P-3: Supabase mode, an overdue challan without a fine adds the campus late fine to the balance (`pcUi.tsx` `lateFineOf` / `cBal`): Amount Due, banner, bell, family balance, challan Balance cell ("incl. PKR X late fine"). It matches the voucher's "After due date" line. The accountant still records the fine at payment.
+- P-4: Overview Attendance Rate sub says "late counts as attended" (Supabase mode).
+- P-5: report card Total row leaves the Remarks cell empty in Supabase mode.
+- P-6: report card table fits a phone (`design-fixes.css`, `pc-rep-tbl`).
+- P-7: test average is marks / total_marks, clamped 0-100 (`pcUi.tsx`).
+- Not changed: P-2 (not reproduced on a quiet box), P-8 (seed guardian names), P-9 / P-10 (seed data).
+
+## Launch QA round 2 (2026-12-18, branch fix/launch-accuracy)
+- P-6: report card rows stack as cards at <= 640px (`data-label` on cells in `ParentReportCardView.tsx`, rules in `design-fixes.css`).
+- N-1: `parentStore` exposes `loading` (Supabase mode); `ParentFeatureGuard` shows `.sk-line` placeholders until the first load ends (not on Settings).
+- N-2: `/api/parent/feedback` messages: "Subject must be 160 characters or fewer.", "Details must be 2000 characters or fewer.", "type must be Complaint, Suggestion or Feedback." Drawer has live counter (`CharCount`) and blocks over-limit submit.

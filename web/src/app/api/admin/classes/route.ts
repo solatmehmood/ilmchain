@@ -31,6 +31,9 @@ const MOCK_CLASSES = [
   },
 ];
 
+/** A single monthly fee line above this is a typing error (PKR 1,000,000 a month). */
+const MAX_MONTHLY_FEE_LINE_PKR = 1_000_000;
+
 export async function GET(request: Request) {
   const guard = await requireApiAuth({
     allowedRoles: ["admin", "accountant", "teacher", "group"],
@@ -151,6 +154,9 @@ export async function POST(request: Request) {
     computer < 0
   ) {
     return apiError("Fee amounts must be non-negative numbers.", 400);
+  }
+  if (![tuition, activity, computer].every((n) => Number.isInteger(n) && n <= MAX_MONTHLY_FEE_LINE_PKR)) {
+    return apiError(`Fee amounts must be whole rupees, at most ${MAX_MONTHLY_FEE_LINE_PKR.toLocaleString("en-US")} per month.`, 400);
   }
 
   const { data: session, error: sessErr } = await guard.supabase
@@ -354,10 +360,10 @@ export async function PATCH(request: Request) {
   for (const key of ["tuition_pkr", "activity_pkr", "computer_pkr"] as const) {
     if (body[key] !== undefined) {
       const val = Number(body[key]);
-      if (!Number.isFinite(val) || val < 0 || val > 100_000_000) {
-        return apiError(`${key} must be between 0 and 100,000,000.`, 400);
+      if (!Number.isInteger(val) || val < 0 || val > MAX_MONTHLY_FEE_LINE_PKR) {
+        return apiError(`Fee amounts must be whole rupees between 0 and ${MAX_MONTHLY_FEE_LINE_PKR.toLocaleString("en-US")}.`, 400);
       }
-      feePatch[key] = Math.round(val);
+      feePatch[key] = val;
       hasFeeUpdate = true;
     }
   }

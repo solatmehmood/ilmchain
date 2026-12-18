@@ -38,7 +38,7 @@ export function AccountantOverview() {
   const m = v.curMonth;
   const pays = v.payments.filter((p) => p.date.startsWith(m)), todayP = v.payments.filter((p) => p.date === today);
   const mc = v.challans.filter((c) => c.month === m), billed = mc.reduce((a, c) => a + cTotal(c), 0), got = mc.reduce((a, c) => a + Math.min(c.paid, cTotal(c)), 0);
-  const outAll = v.challans.reduce((a, c) => a + cBal(c), 0), od = v.challans.filter((c) => isOverdue(c)), defs = new Set(od.map((c) => c.student_id));
+  const od = v.challans.filter((c) => isOverdue(c)), outAll = od.reduce((a, c) => a + cBal(c), 0), defs = new Set(od.map((c) => c.student_id));
   const months = [...new Set(v.challans.map((c) => c.month))].sort();
   const mb = months.map((x) => v.challans.filter((c) => c.month === x).reduce((a, c) => a + cTotal(c), 0));
   const mg = months.map((x) => v.challans.filter((c) => c.month === x).reduce((a, c) => a + Math.min(c.paid, cTotal(c)), 0));
@@ -102,13 +102,13 @@ export function AccountantOverview() {
       />
       <div className="stats mb">
         <StatClick title="Open Collections & Receipts" onClick={() => go("/accountant/collections")}>
-          <AdStat label="Collected this month" value={money(pays.reduce((a, p) => a + p.amount, 0))} sub={`${pays.length} payment${pays.length === 1 ? "" : "s"} · ${money(todayP.reduce((a, p) => a + p.amount, 0))} today`} />
+          <AdStat label="Collected this month" value={money(pays.reduce((a, p) => a + p.amount, 0))} sub={`${pays.length} payment${pays.length === 1 ? "" : "s"} dated ${monthLabel(m)} · ${money(todayP.reduce((a, p) => a + p.amount, 0))} today`} />
         </StatClick>
         <StatClick title="Open Fees & Challans" onClick={() => go("/accountant/challans")}>
-          <AdStat label="Outstanding balance" value={money(outAll)} sub={pf(`${v.challans.filter((c) => cBal(c) > 0).length} open vouchers`)} />
+          <AdStat label="Outstanding balance" value={money(outAll)} sub={pf(`${od.length} overdue voucher${od.length === 1 ? "" : "s"} · past the due date`)} />
         </StatClick>
         <StatClick title="Open Class Fees" onClick={() => go("/accountant/class-fees")}>
-          <AdStat label={`${MON[+m.slice(5) - 1]} collection rate`} value={billed ? Math.round((got / billed) * 100) + "%" : "—"} sub={`${money(got)} of ${money(billed)} billed`} />
+          <AdStat label={`${MON[+m.slice(5) - 1]} collection rate`} value={billed ? Math.round((got / billed) * 100) + "%" : "—"} sub={`${money(got)} paid on ${monthLabel(m)} vouchers · ${money(billed)} billed`} />
         </StatClick>
         <StatClick title="Open Defaulters List" onClick={() => go("/accountant/defaulters")}>
           <AdStat label="Overdue students" value={<Tween k="ac-od" val={defs.size} />} sub={defs.size ? `${od.length} overdue voucher${od.length > 1 ? "s" : ""}` : "Nobody is overdue"} />

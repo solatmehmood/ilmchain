@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { usePcView } from "@/components/parent/pcUi";
 import { Icon } from "@/components/design/Icon";
+import { useParent } from "@/lib/services/parentStore";
 
 /** Route-level gate for modules the Super Admin switched OFF. The sidebar hides them; this stops deep links. */
 const PAGE_FEATURE: Record<string, string> = {
@@ -36,7 +37,21 @@ export function ParentFeatureGuard({ children }: { children: React.ReactNode }) 
   const pathname = usePathname();
   const router = useRouter();
   const { feat } = usePcView();
+  const { loading } = useParent();
   const norm = (pathname ?? "").replace(/\/$/, "");
+
+  // Database mode: placeholders instead of zeros / "No meetings here" while the first load runs.
+  if (loading && norm !== "/parent/settings") {
+    return (
+      <div className="card" aria-busy="true" aria-label="Loading">
+        <div className="card-body">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <div key={i} className="sk-line" style={{ width: `${95 - i * 12}%` }} />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   if (norm !== "/parent/settings" && !feat("portal")) {
     return (

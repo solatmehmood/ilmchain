@@ -10,7 +10,7 @@ import { Chart, Tween } from "@/components/design/kit";
 import { addDays, daysBetween, fdate, lineChart } from "@/lib/design/charts";
 import { useTcUi, useTcView, dow, type TcOnline, type TcView } from "@/components/teacher/tcUi";
 import { DT, OcBadge, Person, StatClick, TcBadge, TcStat, WEEKDAY, fshort, greet, kindCls, ptmKids, t12 } from "@/components/teacher/tcKit";
-import { nowHM } from "@/components/teacher/tcUi";
+import { nowHM, attendedCount } from "@/components/teacher/tcUi";
 
 /** Route of each design teacher page id. */
 export const TC_ROUTE: Record<string, string> = {
@@ -78,7 +78,8 @@ export function TeacherOverview() {
   const focusKids = focus.flatMap(v.studentsIn);
   const ctState = cts.filter((c) => focus.includes(c)).map((c) => {
     const r = v.registers[`${c}|${TODAY}`];
-    return { c, r, n: v.studentsIn(c).length, p: r ? Object.values(r).filter((x) => x === "P" || x === "L").length : 0 };
+    const ids = v.studentsIn(c).map((s) => s.id);
+    return { c, r, n: ids.length, p: attendedCount(r, ids) };
   });
   const unmarked = ctState.filter((x) => !x.r);
   const upTests = feat("testsched") ? v.tests.filter((t) => !t.done && focus.includes(t.cls) && teachesIn(t.cls, t.subject) && matchSub(t.subject) && t.date >= TODAY).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)) : [];
@@ -86,7 +87,7 @@ export function TeacherOverview() {
   const myOnline: TcOnline[] = feat("online") ? v.online.filter((o) => !o.cancelled && (o.teacher === TEACHER || cts.includes(o.cls)) && focus.includes(o.cls) && matchSub(o.subject)) : [];
   const upOnline = myOnline.filter((o) => v.ocStatus(o) !== "Ended").sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
   const todayOnline = myOnline.filter((o) => o.date === TODAY || v.ocStatus(o) === "Live").sort((a, b) => a.start.localeCompare(b.start));
-  const pendingMarks = feat("exams") ? T.filter((x) => focus.includes(x.cls)).flatMap((x) => x.subjects.filter((sub) => matchSub(sub) && !v.marks[`Mid-Term|${x.cls}|${sub}`]).map((sub) => `${x.cls} · ${sub}`)) : [];
+  const pendingMarks = feat("exams") ? T.filter((x) => focus.includes(x.cls)).flatMap((x) => x.subjects.filter((sub) => matchSub(sub) && (!v.live || v.subjects.includes(sub)) && !v.marks[`Mid-Term|${x.cls}|${sub}`]).map((sub) => `${x.cls} · ${sub}`)) : [];
   const diary = feat("diary") ? v.diary.filter((e) => (e.by === TEACHER || (focus.includes(e.cls) && e.type === "Homework")) && (tCls === "all" || e.cls === tCls || e.cls === "All") && matchSub(e.subject)).slice(0, 6) : [];
   const hwDue = feat("diary") ? v.diary.filter((e) => focus.includes(e.cls) && e.type === "Homework" && matchSub(e.subject) && e.due && e.due >= TODAY) : [];
   const watch = focus

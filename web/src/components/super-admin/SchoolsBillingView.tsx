@@ -21,7 +21,7 @@ import { Icon } from "@/components/design/Icon";
 import { Badge, DesignDrawer, DesignModal, Field, PageHead, PlanBadge, FormError, ModalAsDrawerContext } from "@/components/design/kit";
 import { ConfirmPopup } from "@/components/design/ConfirmPopup";
 import { enrolledOf, studentsShown } from "@/components/super-admin/studentCount";
-import { AddSchoolDrawer, COUNTRIES, PAYMENT_METHODS, PLAN_LOCK, RolesSection, Segx, SlugField, slugify } from "@/components/super-admin/AddSchoolDrawer";
+import { AddSchoolDrawer, COUNTRIES, PAYMENT_METHODS, PLAN_LOCK, RolesSection, Segx, SlugField } from "@/components/super-admin/AddSchoolDrawer";
 import { MOD_AFF, MOD_IC, affRoles } from "@/components/design/modIcons";
 import { DEMO_CREST_SVG, avatarTone, initials } from "@/lib/design/markup";
 import { addDays, daysBetween, fdate, monthLabel, usd } from "@/lib/design/charts";
@@ -102,6 +102,8 @@ export function SchoolsBillingView() {
   const { toast } = useToast();
 
   const priceOf = (tier: PlanTier) => plans.find((p) => p.tier === tier)?.monthlyFeePKR ?? 0;
+  // Supabase: the school's own contract fee (what Overview sums); the plan list price is only the default for new schools.
+  const feeOf = (x: School) => (isSupabaseConfigured() && x.monthlyFeePKR > 0 ? x.monthlyFeePKR : priceOf(x.plan));
   const capOf = (tier: PlanTier) => plans.find((p) => p.tier === tier)?.studentLimit ?? null;
   const B = { grace: billingRules.graceDays, autoLock: billingRules.autoLock, readonly: billingRules.defaultLockoutMode === "blur" };
 
@@ -381,6 +383,8 @@ export function SchoolsBillingView() {
       const features = { ...x.features, students: ef.roles.parent };
       const off = PLAN_LOCK[ef.plan].filter((k) => features[k]);
       off.forEach((k) => (features[k] = false));
+      // Upgrade: modules the old plan locked (always off there) and the new plan allows come back on; every other toggle stays as set.
+      if (ef.plan !== x.plan) PLAN_LOCK[x.plan].filter((k) => !PLAN_LOCK[ef.plan].includes(k)).forEach((k) => (features[k] = true));
       const saved = editSchool(x.id, {
         name: ef.name.trim(),
         slug: ef.slug.trim(),
@@ -392,7 +396,7 @@ export function SchoolsBillingView() {
         plan: ef.plan,
         status: ef.status,
         lockoutMode: ef.lockoutMode,
-        monthlyFeePKR: priceOf(ef.plan),
+        monthlyFeePKR: ef.plan === x.plan ? x.monthlyFeePKR : priceOf(ef.plan),
         studentLimit: capOf(ef.plan),
         ...(isSupabaseConfigured()
           ? { expectedStudents: ef.students === "" ? undefined : +ef.students } // empty clears the stored value
@@ -429,11 +433,11 @@ export function SchoolsBillingView() {
 
   // ---------- delete ----------
   const delSchool = delId ? S.find((s) => s.id === delId) ?? null : null;
-  const [delReason, setDelReason] = useState("Contract ended");
+  const [delReason, setDelReason] = useState("");
   const openDelete = (id: string) => {
     if (id === DEMO_ID) return;
     setDelId(id);
-    setDelReason("Contract ended");
+    setDelReason("");
   };
   const submitDelete = (e: React.FormEvent) => {
     e.preventDefault();
@@ -618,7 +622,7 @@ export function SchoolsBillingView() {
     ink.style.width = on.offsetWidth + "px";
   });
 
-  const total = S.reduce((a, x) => a + priceOf(x.plan), 0);
+  const total = S.reduce((a, x) => a + feeOf(x), 0);
 
   // ---------- render helpers ----------
   const row = (x: School) => {
@@ -636,6 +640,11 @@ export function SchoolsBillingView() {
       <span className="bill-note amber">
         <Icon name="alert" size={12} />
         {usd(b.outstanding)} overdue {b.overdue}d
+      </span>
+    ) : isSupabaseConfigured() ? (
+      <span className={`bill-note ${x.status === "Active" ? "ok" : "amber"}`}>
+        <Icon name={x.status === "Active" ? "check-circle" : "clock"} size={12} />
+        {x.status === "Grace" ? "Grace period" : x.status}
       </span>
     ) : (
       <span className="bill-note ok">
@@ -675,7 +684,7 @@ export function SchoolsBillingView() {
         </td>
         <td className="plan-cell nw" data-label="Plan">
           <PlanBadge plan={x.plan} />
-          <span style={{ marginTop: 4 }}>{usd(priceOf(x.plan))} / month</span>
+          <span style={{ marginTop: 4 }}>{usd(feeOf(x))} / month</span>
         </td>
         <td className="nw" data-label="Students">
           <span className="num strong">{stu.toLocaleString("en-US")}</span>
@@ -878,7 +887,7 @@ export function SchoolsBillingView() {
             </dd>
             <dt>Monthly price</dt>
             <dd>
-              <strong>{usd(priceOf(x.plan))}</strong>{" "}
+              <strong>{usd(feeOf(x))}</strong>{" "}
               <span className="muted">· {cap ? `up to ${cap} students` : "unlimited students"}</span>
             </dd>
             <dt>Students</dt>
@@ -898,7 +907,7 @@ export function SchoolsBillingView() {
             <dd>Monthly · {ordinal(BILLING_DAY)} of each month</dd>
             <dt>Next invoice</dt>
             <dd>
-              {fdate(nextBill())} · {usd(priceOf(x.plan))}
+              {fdate(nextBill())} · {usd(feeOf(x))}
             </dd>
             <dt>Payment method</dt>
             <dd className="row" style={{ gap: 7 }}>
@@ -1154,7 +1163,7 @@ export function SchoolsBillingView() {
             <div className="form-grid">
               <div className="form-section">School</div>
               <Field label="School name" req cls="span2" ic="user">
-                <input type="text" name="name" value={ef.name} maxLength={120} autoComplete="off" onChange={(e) => setEf({ ...ef, name: e.target.value, slug: ef.slugTouched ? ef.slug : slugify(e.target.value) })} />
+                <input type="text" name="name" value={ef.name} maxLength={120} autoComplete="off" onChange={(e) => setEf({ ...ef, name: e.target.value })} />
               </Field>
               <SlugField
                 value={ef.slug}
@@ -1631,6 +1640,7 @@ export function SchoolsBillingView() {
               <div className="field mt">
                 <span className="lbl">Reason (optional)</span>
                 <select name="reason" value={delReason} onChange={(e) => setDelReason(e.target.value)}>
+                  <option value="">No reason given</option>
                   {[
                     "Contract ended",
                     "School closed",

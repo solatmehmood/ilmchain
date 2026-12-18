@@ -52,7 +52,7 @@ const UI0 = {
   defMode: "overdue",
   defCls: "all",
   defAge: "all",
-  collM: "all",
+  collM: getAppToday().slice(0, 7),
   collMeth: "all",
   collCls: "all",
   collQ: "",
@@ -193,8 +193,13 @@ export const cBal = (c: FeeChallan) => challanBalance(c);
 /** Design cStatus(): Paid / Partial / Due (no overdue). */
 export const cStatus = (c: FeeChallan) => (c.paid >= cTotal(c) ? "Paid" : c.paid > 0 ? "Partial" : "Due");
 export const isOverdue = (c: FeeChallan, today = getAppToday()) => cBal(c) > 0 && c.dueDate < today;
-/** Design feeSt(). */
-export const feeSt = (c: FeeChallan | undefined) => (!c ? "No voucher" : cBal(c) === 0 ? "Paid" : isOverdue(c) ? "Overdue" : c.paid > 0 ? "Partial" : "Due");
+/**
+ * The one challan status used by Challans, Collections, Class Fees, exports, the bell and the Overview.
+ * Paid = nothing left to pay; Partial = something paid and a balance left (even past the due date: the row
+ * still carries its "Overdue Nd" tag and counts in Defaulters through isOverdue); Overdue = nothing paid and
+ * past the due date; Due = nothing paid and not yet due. Design feeSt() let Overdue win over Partial.
+ */
+export const feeSt = (c: FeeChallan | undefined) => (!c ? "No voucher" : cBal(c) === 0 ? "Paid" : c.paid > 0 ? "Partial" : isOverdue(c) ? "Overdue" : "Due");
 export const FEE_K: Record<string, string> = { Paid: "green", Partial: "amber", Due: "blue", Overdue: "red", "No voucher": "gray" };
 export const PAY_K: Record<string, string> = { Paid: "green", Approved: "blue", Draft: "amber" };
 /** Design challan.issued: app challans carry no issue date → first of the voucher month. */

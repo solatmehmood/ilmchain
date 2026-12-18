@@ -79,7 +79,8 @@ async function post(body: Record<string, unknown>) {
 }
 
 export function PromotionView({ role }: { role: "admin" | "teacher" }) {
-  const { activeSchool } = useAuth();
+  const { activeSchool, session } = useAuth();
+  const campusName = activeSchool?.campuses.find((c) => c.id === session?.user.campus_id)?.name ?? "";
   const live = isSupabaseConfigured();
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState("");
@@ -119,7 +120,7 @@ export function PromotionView({ role }: { role: "admin" | "teacher" }) {
   );
 
   const head = (sub: string, actions?: React.ReactNode) => (
-    <PageHead crumb={activeSchool?.name ?? "School"} role={ROLE_LABEL[role]} title="Promotion" sub={sub} actions={actions} />
+    <PageHead crumb={campusName ? <>{activeSchool?.name ?? "School"}<span>/</span>{campusName}</> : activeSchool?.name ?? "School"} role={ROLE_LABEL[role]} title="Promotion" sub={sub} actions={actions} />
   );
   if (!live) return <>{head("Move students to their next class at the end of the year.")}<div className="card"><div className="empty-row">Promotion works with the live database.</div></div></>;
   if (error) return <>{head("Move students to their next class at the end of the year.")}<div className="card"><div className="empty-row">{error}</div></div></>;
@@ -334,7 +335,7 @@ function AdminPanel({ data, head, run, busy }: PanelProps) {
           {cls === null ? (
             <div className="card">
               <div className="table-wrap">
-                <table className="table">
+                <table className="table promo-cls">
                   <thead>
                     <tr>
                       <th>Class</th>
@@ -354,15 +355,15 @@ function AdminPanel({ data, head, run, busy }: PanelProps) {
                           <td className="nw">
                             <div className="cell-title">{c}</div>
                           </td>
-                          <td>{rows.length}</td>
-                          <td className="promo-sel">
+                          <td data-label="Students">{rows.length}</td>
+                          <td className="promo-sel" data-label="Goes to">
                             {editable ? (
                               <SearchSelect compact aria-label={`Next class for ${c}`} placeholder="Choose next class" opts={[...classNames.filter((x) => x !== c), [PASS_OUT, "Pass Out (last class)"]]} value={to ?? ""} onChange={(x) => setMap((m) => ({ ...m, [c]: x }))} />
                             ) : (
                               [...new Set(rows.map((x) => (x.d?.action === "promote" ? x.d.to_class : null)).filter(Boolean))].join(", ") || (rows.some((x) => x.d?.action === "pass_out") ? "Pass Out" : "—")
                             )}
                           </td>
-                          <td className="nw">
+                          <td className="nw" data-label="Status">
                             <Badge kind={kind}>{label}</Badge>
                           </td>
                           <td className="nw">

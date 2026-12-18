@@ -131,3 +131,28 @@ Clicking a bell item opens what it is about:
 
 ### Class-wise times (added 2026-12-18)
 "My day" and "My week" show each class's real period time (Friday, early dismissal, staggered breaks); My day is ordered by start time.
+
+## Launch QA fixes (2026-12-18, branch `fix/launch-accuracy`)
+Source: `docs/qa-launch-2026-12-18/report-teacher.md`.
+- F1 `/teacher/students`: `MyStudentsView.tsx` shows the term attendance from `v.attSummary` and "—" when null (was `null.toFixed`).
+- F2: Overview trend / Low Attendance and the Attendance Term column read the whole register history (`teacherApi.ts` computes `attendancePct` over every returned row; needs `GET /api/teacher/attendance` to return all rows).
+- F3: Overview To Do "marks to enter" only counts own classes and school subjects (`TeacherOverview.tsx`, same rule as Exam Marks).
+- F4: test average = `avg_score` (marks out of `total_marks`) / total, clamped 0-100 in `tcUi.tsx` (also Admin `TestScheduleView.tsx`, Parent `pcUi.tsx`).
+- F5: Diary class filter defaults to All in Supabase mode (`tcUi.tsx` `UI0.diaryCls`).
+- F6/F13: Title / Subject inputs stop at 160 characters, Details / Topics at 2000 (`maxLength` in `TeacherOverlays.tsx`).
+- F7: Test Duration must be a whole number 10-180 (drawer message); server text "Duration must be ..." (`api/teacher/tests`, `online-classes`).
+- F8: teacher cannot post diary / tests / online classes for a class that is not theirs: 403 "You can only post for your own class." (`lib/supabase/teacherScope.ts` `teacherClassError`, used by the three routes; admin unaffected).
+- F9: Supabase mode `myTeach` = the class teacher's own classes only (`tcUi.tsx`); test form default class no longer "Class One-A".
+- F10: Attendance Present sub reads "NN% attended · late counts as attended" (Supabase mode).
+- F11/F12: phone CSS in `design-fixes.css` (register hides Term column; Overview filters stack).
+- F14: Promotion breadcrumb has the campus (`PromotionView.tsx`, `PageHead` crumb is a ReactNode). A remark needs Promote or Repeat to save (hint text is shown) - kept.
+- F15: scheduling an online class switches the list to the All tab; PTM toast lists full names.
+- F18: register saves run one after another (`teacherStore.tsx` `attChain`) so two quick saves cannot land out of order.
+- Not changed: F16 (needs admin timetable / subject setup), F17 (page load API fan-out, separate performance task).
+
+## Launch QA round 2 (2026-12-18, branch fix/launch-accuracy)
+- F10 attendance numerator: `isAttended` / `attendedCount` in `components/teacher/tcUi.tsx` (Present + Late = attended, denominator = class roster). Used by Overview (`TeacherOverview.tsx`) and the Attendance Present card (`MarkAttendanceView.tsx`, Supabase mode).
+- F9: `GET /api/admin/students` for role teacher returns only students of classes where `classes_sections.teacher_id` is the teacher (running session); none -> empty list.
+- F13: `CharCount` + `overLimitMsg` (`design/kit.tsx`). Diary, feedback and test drawers have no `maxLength`; live counter, submit blocked with "<Field> must be N characters or fewer."; `/api/teacher/diary` and `/api/teacher/tests` reject over-long title/details/topics with 400 (no silent cut).
+- F11/N2: `design-fixes.css` stacks attendance status buttons under the student at <= 640px (term column hidden); loading shows `.sk-line` placeholders instead of "Loading...".
+- F4: `PATCH /api/teacher/tests` rejects `avg_score` greater than `total_marks` (new or stored). avg_score unit = marks out of total_marks.

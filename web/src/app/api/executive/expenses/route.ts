@@ -3,6 +3,7 @@ import {
   apiError,
   apiOk,
   asTrimmedString,
+  fetchAllRows,
   isValidIsoDate,
   MAX_FEE_PKR,
   parseBoundedInt,
@@ -33,6 +34,7 @@ interface DbAsset {
   name: string;
   category: string;
   value_pkr: number;
+  qty: number;
   created_at: string;
 }
 
@@ -56,7 +58,7 @@ function mapAsset(r: DbAsset) {
     type: "CapEx" as const,
     cat: r.category,
     desc: r.name,
-    amount: r.value_pkr,
+    amount: r.value_pkr * (r.qty || 1),
   };
 }
 
@@ -69,27 +71,54 @@ export async function GET() {
   const schoolId = guard.profile.school_id;
   if (!schoolId) return apiError("No school scope assigned.", 400);
 
-  const [{ data: expenses, error: e1 }, { data: assets, error: e2 }] = await Promise.all([
-    guard.supabase
-      .from("expenses")
-      .select("id, campus_id, expense_date, category, title, amount_pkr")
-      .eq("school_id", schoolId)
-      .order("expense_date", { ascending: false })
-      .limit(500),
-    guard.supabase
-      .from("assets")
-      .select("id, campus_id, name, category, value_pkr, created_at")
-      .eq("school_id", schoolId)
-      .order("created_at", { ascending: false })
-      .limit(500),
+  const [{ data: expenses, error: e1 }, { data: assets, error: e2 }, { data: slips, error: e3 }] = await Promise.all([
+    // Totals must cover every row (the project caps one response at 1000), so page through them.
+    fetchAllRows((from, to) =>
+      guard.supabase
+        .from("expenses")
+        .select("id, campus_id, expense_date, category, title, amount_pkr")
+        .eq("school_id", schoolId)
+        .order("expense_date", { ascending: false })
+        .order("id")
+        .range(from, to)
+    ),
+    fetchAllRows((from, to) =>
+      guard.supabase
+        .from("assets")
+        .select("id, campus_id, name, category, value_pkr, qty, created_at")
+        .eq("school_id", schoolId)
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(from, to)
+    ),
+    // Approved and paid salaries are a cost of the month; drafts are not yet decided.
+    fetchAllRows((from, to) =>
+      guard.supabase
+        .from("payroll_slips")
+        .select("campus_id, payroll_month, net_payable_pkr")
+        .eq("school_id", schoolId)
+        .in("status", ["Approved", "Paid"])
+        .order("id")
+        .range(from, to)
+    ),
   ]);
 
   if (e1) return apiError(e1.message, 500);
   if (e2) return apiError(e2.message, 500);
-  if (!(await schoolModuleOn(guard.supabase, schoolId, "expenses"))) return apiOk({ mode: "supabase", expenses: [] });
+  if (e3) return apiError(e3.message, 500);
+  const payrollTotals = new Map<string, { campus_id: string; month: string; amount: number }>();
+  for (const sl of slips ?? []) {
+    const key = `${sl.campus_id}|${sl.payroll_month}`;
+    const row = payrollTotals.get(key) ?? { campus_id: fromDbId(sl.campus_id) ?? sl.campus_id, month: sl.payroll_month, amount: 0 };
+    row.amount += Number(sl.net_payable_pkr ?? 0);
+    payrollTotals.set(key, row);
+  }
+  const payroll = [...payrollTotals.values()];
+  if (!(await schoolModuleOn(guard.supabase, schoolId, "expenses"))) return apiOk({ mode: "supabase", expenses: [], payroll });
 
   return apiOk({
     mode: "supabase",
+    payroll,
     expenses: [...(expenses ?? []).map(mapExpense), ...(assets ?? []).map(mapAsset)],
   });
 }
@@ -158,7 +187,7 @@ export async function POST(request: Request) {
         // assets has no purchase-date column: created_at is the purchase date everywhere it is read.
         created_at: `${expenseDate}T12:00:00Z`,
       })
-      .select("id, campus_id, name, category, value_pkr, created_at")
+      .select("id, campus_id, name, category, value_pkr, qty, created_at")
       .single();
     if (error) return apiError(error.message, 500);
     return apiOk({ expense: mapAsset(data as DbAsset) }, 201);

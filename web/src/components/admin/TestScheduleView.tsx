@@ -15,9 +15,9 @@ import { AdExportBtn, AdHead, AdStat, DateWrap, Segx, StatClick, WEEKDAY, dlCSV,
 import { useAdminUi, useAdminView } from "@/components/admin/adminUi";
 import { DT } from "@/components/admin/OnlineClassesView";
 import { t12 } from "@/components/admin/adDerive";
+import { CLASS_CODE } from "@/components/admin/AdminOverview";
 import type { CampusTest } from "@/lib/services/adminStore";
 
-const CLASS_CODE: Record<string, string> = { Nursery: "N", Prep: "P", "Class One": "1", "Class Two": "2", "Class Three": "3", "Class Four": "4", "Class Five": "5" };
 export const TEST_KINDS = ["Quiz", "Class Test", "Unit Test", "Monthly Test", "Practical", "Mid-Term Exam", "Final Exam"];
 /** Select option that reveals a free-text type ("Send-Up Exam", "Pre-Board", …). */
 export const OTHER_KIND = "Other";
@@ -43,7 +43,7 @@ export function useTests(): TsView[] {
     dur: t.durationMin ?? 20,
     teacher: classes.find((c) => classLabel(c) === t.className)?.teacher ?? "—",
     done: t.status === "Completed",
-    avg: t.avgScore != null ? (t.avgScore / t.totalMarks) * 100 : 0,
+    avg: t.avgScore != null && t.totalMarks ? Math.min(100, Math.max(0, (t.avgScore / t.totalMarks) * 100)) : 0,
   }));
 }
 

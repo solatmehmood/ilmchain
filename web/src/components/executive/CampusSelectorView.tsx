@@ -21,7 +21,7 @@ import { Icon } from "@/components/design/Icon";
 import { CalendarFilter, Chart, EmptyState } from "@/components/design/kit";
 import { SER, colChart, fdate, lineChart, monthLabel, tipAttr, tipHTML, usd } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
-import { CTONE, avgOf, campusScore, campusScoreTip, cvOpen, cvRate, cvToday, gpGrade, type CampusView, type GpCampus } from "@/lib/services/executiveCampus";
+import { CTONE, avgOf, pctOf, campusScore, campusScoreTip, cvOpen, cvRate, cvToday, gpGrade, type CampusView, type GpCampus } from "@/lib/services/executiveCampus";
 import {
   STAFF_ATT_KIND,
   STAFF_ATT_LABEL,
@@ -243,15 +243,12 @@ export function CampusSelectorView() {
   const addStaff = () => guard() && setStaffForm({ cid: c.id });
   // Database mode: a campus card opens its sidebar page with this campus already selected in the filter.
   const openCard = (k: Sub) => {
-    if (!isSupabaseConfigured() || k === "students") return openSub(k);
+    if (!isSupabaseConfigured() || k === "students" || k === "attendance" || k === "results") return openSub(k);
     const fin = { gpFinMon: thisMonth(), gpFinCamp: c.id, gpFinType: "all" };
-    const ops = { gpOpsCamp: c.id, gpOpsStat: "all", gpOpsTab: "all", gpOpsQ: "" };
     const to = {
       staff: ["/executive/staff", { gsCampus: c.id, gsQ: "", gsRole: "all" }],
       fees: ["/executive/finance", { ...fin, gpFinView: "fees" }],
       expenses: ["/executive/finance", { ...fin, gpFinView: "expenses" }],
-      attendance: ["/executive/ops", { ...ops, gpOpsView: "students" }],
-      results: ["/executive/ops", { ...ops, gpOpsView: "issues" }],
     } as const;
     setUi(to[k][1]);
     router.push(to[k][0]);
@@ -261,7 +258,7 @@ export function CampusSelectorView() {
   if (sub) {
     const meta: Record<Sub, { title: string; desc: string }> = {
       students: { title: "Students & Classes", desc: `All classes, class progress, and student records strictly scoped to ${c.name}` },
-      staff: { title: "Campus Staff (CRUD)", desc: `Add, edit, or remove School Admin, Accountants, and Teachers at ${c.name}` },
+      staff: { title: isSupabaseConfigured() ? "Campus Staff" : "Campus Staff (CRUD)", desc: isSupabaseConfigured() ? `School Admin, Accountants, and Teachers at ${c.name}` : `Add, edit, or remove School Admin, Accountants, and Teachers at ${c.name}` },
       fees: { title: "Fee Revenue & Defaulters", desc: `Monthly fee billing, collections, and defaulters for ${c.name}` },
       expenses: { title: "Expenses", desc: `Running costs and one-time purchases recorded at ${c.name}` },
       attendance: { title: "Attendance, Diary & Online Classes", desc: `Daily attendance, homework compliance, and Zoom/Meet auto-attendance for ${c.name}` },
@@ -517,6 +514,7 @@ export function CampusSelectorView() {
             <select className="input" style={{ width: "auto", height: 34 }} value={ui.gpTerm} onChange={(e) => setUi({ gpTerm: e.target.value })} aria-label="Filter academic term">
               <option value="First Term">Session {sessionName} · First Term</option>
               <option value="Mid-Term">Session {sessionName} · Mid-Term</option>
+              {isSupabaseConfigured() ? <option value="Final Term">Session {sessionName} · Final Term</option> : null}
             </select>
           </div>
           <span
@@ -585,8 +583,8 @@ export function CampusSelectorView() {
         <button type="button" className="sg-stat-click" onClick={() => openCard("students")} title="Open Students & Classes page">
           <GpStat noCount={noCount} label="Students & classes" value={v.students} sub={pf(`${v.sections} active classes · click to view progress`)} />
         </button>
-        <button type="button" className="sg-stat-click" onClick={() => openCard("staff")} title={`Open Campus Staff CRUD page for ${c.name}`}>
-          <GpStat noCount={noCount} label="Campus staff" value={cStaff} sub="School Admin, Accountants & Teachers · CRUD" />
+        <button type="button" className="sg-stat-click" onClick={() => openCard("staff")} title={`Open Campus Staff page for ${c.name}`}>
+          <GpStat noCount={noCount} label="Campus staff" value={cStaff} sub={isSupabaseConfigured() ? "School Admin, Accountants & Teachers" : "School Admin, Accountants & Teachers · CRUD"} />
         </button>
         <button type="button" className="sg-stat-click" onClick={() => openCard("fees")} title="Open Campus Fee Revenue page">
           <GpStat noCount={noCount} label={`${curMonYear()} fee revenue`} value={usd(v.fees.collected)} sub={`${cvRate(v)}% of ${usd(v.fees.billed)} billed · open fees`} />
@@ -952,7 +950,7 @@ function LiveStudentsBody({ c }: { c: GpCampus }) {
             </p>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <input type="search" className="input" style={{ width: 165, height: 32 }} placeholder="Search student" value={ui.gpStuQ} onChange={(e) => setUi({ gpStuQ: e.target.value })} aria-label="Search students" />
+            <input type="search" className="input" style={{ width: 200, height: 32 }} placeholder="Search name or admission no." value={ui.gpStuQ} onChange={(e) => setUi({ gpStuQ: e.target.value })} aria-label="Search students" />
             <select className="input" style={{ width: "auto", height: 32 }} value={fCls} onChange={(e) => setUi({ gpStuCls: e.target.value })} aria-label="Filter by class">
               <option value="all">All Classes</option>
               {classes.map((cl) => (
@@ -1199,7 +1197,7 @@ function ResultsBody({ c, v }: { c: GpCampus; v: CampusView }) {
               </span>
               Results By Subject
             </h3>
-            <p>Latest term · class average out of 100</p>
+            <p>{v.latestTerm ? `${v.latestTerm} · class average out of 100` : "Latest term · class average out of 100"}</p>
           </div>
         </div>
         <div className="card-body">
@@ -1249,6 +1247,18 @@ function ResultsBody({ c, v }: { c: GpCampus; v: CampusView }) {
               <span>Needs Support · {R[R.length - 1]!.avg}%</span>
             </div>
           </div>
+          {v.resultTerms?.length ? (
+            <table className="table" style={{ marginTop: 12 }}>
+              <thead>
+                <tr><th>Term</th><th>Average</th><th>Pass Rate</th><th>Entries</th></tr>
+              </thead>
+              <tbody>
+                {v.resultTerms.map((t) => (
+                  <tr key={t.term}><td>{t.term}</td><td>{t.avg}%</td><td>{t.passPct}%</td><td>{t.entries}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          ) : null}
         </div>
       </div>
     </div>
@@ -1272,7 +1282,11 @@ function AttendanceBody({ c, v, noCount }: { c: GpCampus; v: CampusView; noCount
       <div className="stats stats-4">
         <GpStat noCount={noCount} label="Attendance today" value={t != null ? t + "%" : "—"} sub={`${v.att.present} of ${v.att.marked} students present`} />
         <GpStat noCount={noCount} label="Term attendance" value={v.att.term != null ? v.att.term + "%" : "—"} sub={isSupabaseConfigured() ? "All recorded days · target 90%" : "Since 01 Oct · target 90%"} />
-        <GpStat noCount={noCount} label="Sections not marked" value={v.att.secUn} sub={v.att.secUn ? "Class teachers have been reminded" : "All sections marked today"} />
+        {isSupabaseConfigured() ? (
+          <GpStat noCount={noCount} label="Students not marked" value={v.att.unmarked} sub={v.att.unmarked ? "No attendance mark yet today" : "All students marked today"} />
+        ) : (
+          <GpStat noCount={noCount} label="Sections not marked" value={v.att.secUn} sub={v.att.secUn ? "Class teachers have been reminded" : "All sections marked today"} />
+        )}
         <GpStat
           noCount={noCount}
           label="Staff attendance"
@@ -1487,7 +1501,7 @@ function FeesBody({ c, v, noCount }: { c: GpCampus; v: CampusView; noCount: bool
                   ],
                   fmt: usd,
                   tips: (j) =>
-                    tipAttr(monthLabel(M[j]!.m), [[SER.b, "Billed", usd(M[j]!.billed)], [SER.a, "Collected", usd(M[j]!.collected)], ["", "Rate", (M[j]!.billed ? Math.round((M[j]!.collected / M[j]!.billed) * 100) : 0) + "%"]]),
+                    tipAttr(monthLabel(M[j]!.m), [[SER.b, "Billed", usd(M[j]!.billed)], [SER.a, "Collected", usd(M[j]!.collected)], ["", "Rate", pctOf(M[j]!.collected, M[j]!.billed) + "%"]]),
                   aria: `Fees billed and collected by month at ${c.name}`,
                 })}
               />
@@ -1528,7 +1542,7 @@ function FeesBody({ c, v, noCount }: { c: GpCampus; v: CampusView; noCount: bool
                           <td className="r num nw">{usd(x.billed)}</td>
                           <td className="r num nw">{usd(x.collected)}</td>
                           <td className="r num">
-                            <b>{x.billed ? Math.round((x.collected / x.billed) * 100) : 0}%</b>
+                            <b>{pctOf(x.collected, x.billed)}%</b>
                           </td>
                         </tr>
                       ))

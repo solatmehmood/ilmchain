@@ -278,6 +278,8 @@ interface AdminContextValue {
   challans: FeeChallan[];
   /** Bumps whenever the challan list was replaced by a fresh load; effects that top up older history depend on it. */
   challanEpoch: number;
+  /** Supabase mode: "loading" until the first sync ends; "error" when it failed or a feed (fees, attendance) is missing. Pages show a dash, not zero. */
+  dataStatus: "loading" | "ready" | "error";
   /** Supabase mode: the page holds only recent challans + arrears; this loads the months from `month` on (no-op once loaded). */
   ensureChallansSince: (month: string) => Promise<void>;
   /** Supabase mode: loads one student's whole fee history (admission no.). */
@@ -355,6 +357,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [onlineClasses, setOnlineClasses] = useState<OnlineClassLog[]>(isSupabaseConfigured() ? [] : INITIAL_ONLINE);
   const [challans, setChallans] = useState<FeeChallan[]>(isSupabaseConfigured() ? [] : DEMO_CHALLANS);
   const [challanEpoch, setChallanEpoch] = useState(0);
+  const [dataStatus, setDataStatus] = useState<"loading" | "ready" | "error">(isSupabaseConfigured() ? "loading" : "ready");
   // Oldest month already loaded (window start after a sync) and students whose full history is loaded.
   const challanFromRef = useRef<string>("");
   const studentChallansRef = useRef<Set<string>>(new Set());
@@ -402,7 +405,10 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       setIssues(snap.issues);
       setCampusProfile(snap.campusProfile);
       if (snap.subjects.length > 0) setSubjects(snap.subjects);
+      setDataStatus(snap.failed.length ? "error" : "ready");
+      if (snap.failed.length && !silent) designToast(`Could not load ${snap.failed.join(", ")}. Reload to try again.`, "error");
     } catch (err) {
+      setDataStatus("error");
       if (!silent) designToast(err instanceof Error ? err.message : "Could not load data from the server.", "error");
     }
   }, []);
@@ -421,7 +427,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const ensureChallansSince = useCallback(
     async (month: string) => {
       if (!backend || !month) return;
-      if (challanFromRef.current && challanFromRef.current <= month) return;
+      // Before the first sync the student map is empty and rows would be keyed by database id; the caller re-runs on challanEpoch.
+      if (!challanFromRef.current || studentsRef.current.length === 0) return;
+      if (challanFromRef.current <= month) return;
       const prevFrom = challanFromRef.current;
       challanFromRef.current = month;
       try {
@@ -1148,6 +1156,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       onlineClasses,
       challans,
       challanEpoch,
+      dataStatus,
       ensureChallansSince,
       ensureStudentChallans,
       feeParts,
@@ -1222,6 +1231,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       challanEpoch,
       challans,
       classes,
+      dataStatus,
       ensureChallansSince,
       ensureStudentChallans,
       discountRules,

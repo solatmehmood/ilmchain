@@ -637,3 +637,78 @@ body:has(a.nav-item[href="/executive"]) #content table[data-campus-dir] td:first
 #bell-menu .empty-row { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 26px 16px 22px; text-align: center; }
 #bell-menu .empty-row .ic { box-sizing: content-box; padding: 11px; border-radius: 50%; background: var(--surface-2, var(--border)); }
 #bell-menu .empty-row .mt-s { margin: 0; }
+
+/* School Owner: loading placeholder while the live counts arrive (no zeros shown as real figures). */
+.gp-skel .card-body { display: flex; flex-direction: column; gap: 14px; padding: 28px 24px; }
+.gp-skel-bar { display: block; height: 16px; border-radius: 8px; background: var(--fill); animation: gp-skel-pulse 1.2s ease-in-out infinite; }
+@keyframes gp-skel-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+/* Launch QA (2026-12-18), Teacher F11: on phones the register keeps Late / Leave on screen (Term column hidden, buttons wrap). */
+@media (max-width: 640px) {
+  .table-wrap:has(#att-body) .table { min-width: 0; }
+  .table-wrap:has(#att-body) th:nth-child(4), #att-body td:nth-child(4) { display: none; }
+  #att-body .att-btns button { min-width: 0; padding: 0 9px; }
+}
+/* Launch QA (2026-12-18), Teacher F12: on phones the Overview class / subject selects and the scope pill stack instead of overlapping. */
+@media (max-width: 640px) {
+  .t-ov-bar { flex-direction: column; align-items: stretch; }
+  .t-ov-filters { flex: none; }
+  .t-ov-scope { white-space: normal; align-self: flex-start; }
+}
+
+/* Launch QA (2026-12-18), Parent P-6: at phone width each report card row becomes a stacked card (Marks, Out of, Percentage, Grade, Remarks all visible, no sideways scroll). */
+@media (max-width: 640px) {
+  .table.pc-rep-tbl, .table.pc-rep-tbl tbody, .table.pc-rep-tbl tfoot, .table.pc-rep-tbl tr { display: block; width: 100%; min-width: 0; }
+  .table.pc-rep-tbl thead { display: none; }
+  .table.pc-rep-tbl tr { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  .table.pc-rep-tbl td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 3px 0 !important; border: 0 !important; white-space: normal; text-align: right; }
+  .table.pc-rep-tbl td[data-label]::before { content: attr(data-label); color: var(--muted); font-size: 12px; text-align: left; }
+  .table.pc-rep-tbl td:first-child { font-weight: 600; text-align: left; padding-bottom: 6px !important; }
+  .table.pc-rep-tbl td:empty { display: none; }
+}
+
+/* Long unbroken text (activity name, payment reference) wraps inside drawers and activity rows instead of running past the card. */
+.drawer .d-body, .drawer .d-body * { overflow-wrap: anywhere; }
+.drawer .d-body input, .drawer .d-body select, .drawer .d-body textarea { overflow-wrap: normal; }
+
+/* A saving drawer button shows a spinner so a slow save is visibly in progress (not just greyed out). */
+.drawer .d-foot .btn-primary:disabled::after { content: ""; width: 13px; height: 13px; margin-left: 8px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: gp-spin .7s linear infinite; display: inline-block; vertical-align: -2px; }
+@keyframes gp-spin { to { transform: rotate(360deg); } }
+
+/* Launch QA SA-13: Feature Toggles at phone width already has the school select (.ft-mob); hide the duplicate school list card. */
+@media (max-width: 760px) {
+  .sg-ft-layout > .sg-ft-schools { display: none; }
+}
+
+/* Launch QA (2026-12-18), Teacher F11: at phone width the attendance status buttons wrap under the student and the term column hides, so Late and Leave are reachable without sideways swipe. */
+@media (max-width: 640px) {
+  .table-wrap:has(#att-body) .table, .table-wrap:has(#att-body) tbody { display: block; width: 100%; min-width: 0; }
+  .table-wrap:has(#att-body) thead { display: none; }
+  #att-body tr { border-bottom: 1px solid var(--border); display: grid; grid-template-columns: 44px 1fr; align-items: center; }
+  #att-body td { border-bottom: 0 !important; }
+  #att-body td:nth-child(3) { grid-column: 1 / -1; padding-top: 0; }
+  #att-body td:nth-child(4) { display: none; }
+  #att-body .att-btns { display: flex; }
+  #att-body .att-btns button { min-width: 0; flex: 1 1 calc(50% - 6px); }
+  #att-none td, #att-body td[colspan] { grid-column: 1 / -1; }
+}
+
+/* Launch QA (2026-12-18): loading placeholder shown instead of zeros / empty states while a page's first data load runs. */
+.sk-line { height: 16px; margin: 14px 0; border-radius: 6px; background: linear-gradient(90deg, var(--fill-2) 25%, var(--border) 50%, var(--fill-2) 75%); background-size: 200% 100%; animation: sk-shimmer 1.2s linear infinite; }
+@keyframes sk-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .sk-line { animation: none; } }
+
+/* Launch QA (2026-12-18), Admin A19: at phone width the Promotion class table stacks into cards (Goes to, Status, Open all visible) and attendance status buttons wrap instead of being clipped. */
+@media (max-width: 640px) {
+  .table.promo-cls, .table.promo-cls tbody, .table.promo-cls tr { display: block; width: 100%; min-width: 0; }
+  .table.promo-cls thead { display: none; }
+  .table.promo-cls tr { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  .table.promo-cls td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 0 !important; border: 0 !important; white-space: normal; text-align: right; }
+  .table.promo-cls td[data-label]::before { content: attr(data-label); color: var(--muted); font-size: 12px; text-align: left; flex: none; }
+  .table.promo-cls td:first-child { font-weight: 600; text-align: left; }
+  .table.promo-cls td.promo-sel { min-width: 0; }
+  .table.promo-cls td.promo-sel > * { flex: 1; min-width: 0; }
+  .table.promo-cls .promo-acts { justify-content: flex-end; }
+  .table-wrap .att-btns { display: flex; flex-wrap: wrap; gap: 4px; }
+  .table-wrap .att-btns button { min-width: 0; flex: 1 1 calc(50% - 6px); padding: 0 9px; }
+}

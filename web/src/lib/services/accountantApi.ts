@@ -93,12 +93,13 @@ export async function apiFetchAccountant(payrollMonth?: string): Promise<Account
     call("GET", "/api/accountant/activities").catch(off({ activities: [] })),
     call("GET", "/api/accountant/challans").catch(off({ challans: [] })),
     call("GET", "/api/accountant/payments").catch(off({ payments: [] })),
-    call("GET", payrollUrl).catch(() => ({
+    // Only a switched-off module may read as empty; any other failure must surface, not show PKR 0.
+    call("GET", payrollUrl).catch(off({
       staff: [],
       salaries: [],
       slips: [],
       attendanceByStaff: {},
-    }) as Row),
+    })),
     call("GET", "/api/admin/session").catch(() => ({ session: null }) as Row),
   ]);
   const ses = se.session as Row | null;

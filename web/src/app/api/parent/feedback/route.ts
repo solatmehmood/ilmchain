@@ -85,14 +85,14 @@ export async function POST(request: Request) {
   const detail = body.detail.trim();
 
   if (!ALLOWED_ISSUE_TYPES.has(type)) {
-    return apiError("type must be Complaint, Suggestion, or Feedback.", 400);
+    return apiError("type must be Complaint, Suggestion or Feedback.", 400);
   }
   if (!subject || !detail) {
     return apiError("subject and detail are required.", 400);
   }
 
-  if (subject.length > FEEDBACK_SUBJECT_MAX) return apiError(`Subject can be at most ${FEEDBACK_SUBJECT_MAX} characters.`, 400);
-  if (detail.length > FEEDBACK_DETAIL_MAX) return apiError(`Details can be at most ${FEEDBACK_DETAIL_MAX} characters.`, 400);
+  if (subject.length > FEEDBACK_SUBJECT_MAX) return apiError(`Subject must be ${FEEDBACK_SUBJECT_MAX} characters or fewer.`, 400);
+  if (detail.length > FEEDBACK_DETAIL_MAX) return apiError(`Details must be ${FEEDBACK_DETAIL_MAX} characters or fewer.`, 400);
   const category = typeof body.category === "string" ? body.category.trim().slice(0, 60) : "";
 
   // "About" child must be one of this parent's own linked children.

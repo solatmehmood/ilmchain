@@ -9,7 +9,7 @@ import { SearchSelect } from "@/components/design/SearchSelect";
 import { Badge } from "@/components/design/kit";
 import { fdate, monthLabel } from "@/lib/design/charts";
 import { AcHead, AdExportBtn, AdStat, DateWrap, StatClick, collList, money, pf, runExport, sgCSV, sgPDF } from "@/components/accountant/acKit";
-import { cBal, cStatus, useAcUi, useAcView } from "@/components/accountant/acUi";
+import { cBal, feeSt, useAcUi, useAcView } from "@/components/accountant/acUi";
 
 const METHODS = ["Cash", "Bank Transfer", "Online (1Link)", "Card", "Cheque"];
 
@@ -84,9 +84,9 @@ export function CollectionsView() {
         <div className="toolbar" style={{ flexWrap: "wrap", gap: 8 }}>
           <div className="search">
             <Icon name="search" size={15} />
-            <input type="search" placeholder="Search receipt, challan or student…" value={ui.collQ} onChange={(e) => setUi({ collQ: e.target.value })} aria-label="Search receipts" />
+            <input type="search" placeholder="Search receipts…" value={ui.collQ} onChange={(e) => setUi({ collQ: e.target.value })} aria-label="Search receipts" />
           </div>
-          <DateWrap type="month" title="Filter receipts by any month" ariaLabel="Payment month" width={148} value={collMo} label={collMo ? monthLabel(collMo) : "Select Month"} onChange={selMonth} />
+          <DateWrap type="month" title="Filter receipts by any month" ariaLabel="Payment month" width={148} value={collMo} label={collMo ? monthLabel(collMo) : "All months"} onChange={selMonth} />
           <SearchSelect
             name="meth"
             compact
@@ -132,7 +132,7 @@ export function CollectionsView() {
               {list.length ? (
                 list.slice(0, 60).map((p) => {
                   const s = v.stu(p.student_id), c = v.challan(p.challan_id);
-                  const st = c ? cStatus(c) : "Due";
+                  const st = c ? feeSt(c) : "Due";
                   return (
                     <tr className="clickable" key={p.id} onClick={() => open({ kind: "receipt", id: p.id })}>
                       <td className="mono nw strong">{p.id}</td>

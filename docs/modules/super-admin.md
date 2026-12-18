@@ -162,3 +162,16 @@ Button -> behaviour -> file:
 Clicking a bell item opens what it is about:
 
 - Renewal due, Grace Period, Lockout: `/super-admin/schools?open=<id>` (school drawer). On the Schools page itself the drawer opens through the `ilm:sa-open-school` event.
+
+## Launch QA fixes, 2026-12-18 (`docs/qa-launch-2026-12-18/report-superadmin.md`)
+- SA-01 Add School (Supabase): `superAdminStore.addSchool` is async, adds no optimistic row and rejects with the server message. `AddSchoolDrawer` stays open, shows the error in the drawer and disables Create while saving; "created" toast, close and View only follow a success. `.test` addresses fail the MX check when email dry-run is off (QA-only); that is correct behaviour.
+- SA-02 Account: `/api/auth/me` already accepts whole data URLs (<= 200,000 chars); the broken picture was stored by the old 500-char slice. A picture that fails to load now falls back to initials; pictures over 200,000 chars are rejected with a message.
+- SA-03/SA-04 Revenue (Supabase): no invoices exist, so the first card is "Expected monthly subscription" (contract fee of Active + Grace schools; trials shown separately and not billed), empty states read "Invoices are not issued yet.", Export with no rows toasts "Nothing to export". Schools table "Paid up" is replaced by the real status (Trial, Active, Grace period) in Supabase mode.
+- SA-05 Add rejects a duplicate school name (same rule as Edit). SA-06 Edit: renaming never changes the slug; only editing the Subdomain field does (hint stays).
+- SA-07 Plan rule: moving to a higher plan turns back on the modules the old plan locked and the new plan allows; every other toggle keeps its value.
+- SA-08 Schools table, drawer price and Next invoice use the school's contract fee (`monthly_fee_pkr`, same as Overview). Edit keeps the fee unless the plan changes (then plan list price).
+- SA-09 Plan tagline over 240 chars shows an error and blocks Save (no silent truncation). SA-10 Delete reason defaults to "No reason given". SA-11 `useLiveSessionName` is skipped during forced password change (School Owner and Teacher stores). SA-13 Feature Toggles <= 760px hides the school list card (`design-fixes.css`), the select remains.
+
+## Launch QA round 2 (2026-12-18, branch fix/launch-accuracy)
+- SA-02: column was already `text`; truncation came from the old 500-char slice in `/api/auth/me` (now validated, up to 200k). Migration `202612250002_avatar_url_text.sql` re-asserts `text` and nulls invalid stored values (apply on staging/prod).
+- NEW-A: `POST /api/super-admin/schools` returns 409 "A school with this name already exists." (case-insensitive, non-deleted). Add drawer submit is disabled until `schoolsLoaded`.

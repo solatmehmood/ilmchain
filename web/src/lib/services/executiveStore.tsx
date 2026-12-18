@@ -22,6 +22,8 @@ import {
   apiCreateStaff,
   apiDeleteStaff,
   apiFetchExpenses,
+  apiFetchCampusMarks,
+  type PayrollMonthRow,
   apiFetchCampusStats,
   apiFetchIssues,
   apiFetchNotices,
@@ -39,6 +41,8 @@ import { featureOn } from "@/lib/supabase/schoolFeatures";
 import {
   buildGpCampus,
   campusView,
+  summarizeMarks,
+  type CampusResults,
   type CampusExpenseRow,
   type CampusView,
   type GpCampus,
@@ -386,10 +390,17 @@ const INITIAL_UI: ExecutiveUi = {
 
 interface ExecutiveContextValue {
   campusStats: CampusFinanceSummary[];
+  /** Supabase mode: exam results per campus id (from exam_marks). */
+  campusResults: Record<string, CampusResults>;
+  /** Supabase mode: "loading" until the first full load, "error" when figures could not be counted. */
+  statsStatus: "loading" | "ready" | "error";
+  reloadStats: () => void;
   staff: ExecutiveStaffMember[];
   notices: ExecutiveNotice[];
   issues: ExecutiveIssue[];
   addedExpenses: AddedExpense[];
+  /** Supabase mode: approved/paid salaries per campus and month. */
+  payroll: PayrollMonthRow[];
   campusOverrides: Record<string, Partial<GpCampus>>;
   sessionName: string;
   ui: ExecutiveUi;
@@ -438,8 +449,11 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
   const [staff, setStaff] = useState<ExecutiveStaffMember[]>(isSupabaseConfigured() ? [] : INITIAL_STAFF);
   const [notices, setNotices] = useState<ExecutiveNotice[]>(isSupabaseConfigured() ? [] : INITIAL_NOTICES);
   const [liveStats, setLiveStats] = useState<CampusFinanceSummary[]>([]);
+  const [campusResults, setCampusResults] = useState<Record<string, CampusResults>>({});
+  const [statsStatus, setStatsStatus] = useState<"loading" | "ready" | "error">(isSupabaseConfigured() ? "loading" : "ready");
   const [issues, setIssues] = useState<ExecutiveIssue[]>(isSupabaseConfigured() ? [] : INITIAL_ISSUES);
   const [addedExpenses, setAddedExpenses] = useState<AddedExpense[]>([]);
+  const [payroll, setPayroll] = useState<PayrollMonthRow[]>([]);
   const [staffOnboarding, setStaffOnboarding] =
     useState<(StaffOnboarding & { staffName: string; campusName: string }) | null>(null);
   const authSession = useAuth().session;
@@ -447,7 +461,7 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
   const userId = authSession?.mustChangePassword ? undefined : authSession?.user.id;
   const [campusOverrides, setCampusOverrides] = usePersistedState<Record<string, Partial<GpCampus>>>("campusInfo", NO_OVERRIDES, userId);
   const [pickedSession, setSessionName] = usePersistedState<string>("sessionName", "2026–27", userId);
-  const liveSession = useLiveSessionName(userId);
+  const liveSession = useLiveSessionName(userId, !authSession?.mustChangePassword);
   const sessionName = liveSession ?? pickedSession;
   const [ui, setUiState] = useState<ExecutiveUi>(INITIAL_UI);
   const [readNotifs, setReadNotifs] = usePersistedState<Record<string, boolean>>("readNotifs", NO_READS, userId);
@@ -485,17 +499,42 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
         apiFetchExpenses(),
         apiFetchCampusStats(),
       ]);
-      setLiveStats(stats);
+      if (stats.partial) {
+        setStatsStatus((s) => (s === "ready" ? s : "error"));
+      } else {
+        setLiveStats(stats.stats);
+        setStatsStatus("ready");
+      }
       const visible = st.filter((s) => !pendingDeletes.current.has(s.id));
       staffRef.current = visible;
       setStaff(visible);
       setNotices(no);
       setIssues(is);
-      setAddedExpenses(ex.map((e) => ({ id: e.id, campus_id: e.campus_id, date: e.date, type: e.type, cat: e.cat, desc: e.desc, amount: e.amount, by: "" })));
+      setPayroll(ex.payroll);
+      setAddedExpenses(ex.expenses.map((e) => ({ id: e.id, campus_id: e.campus_id, date: e.date, type: e.type, cat: e.cat, desc: e.desc, amount: e.amount, by: "" })));
     } catch (err) {
+      setStatsStatus((s) => (s === "ready" ? s : "error"));
       failed(err, "Could not load data from the server.");
     }
   }, [failed]);
+
+  const reloadStats = useCallback(() => {
+    setStatsStatus("loading");
+    void syncFromDb();
+  }, [syncFromDb]);
+
+  // Exam results per campus: loaded once the campus list is known, in the background (never blocks the figures).
+  const campusKey = (activeSchool?.campuses ?? []).map((c) => c.id).join(",");
+  useEffect(() => {
+    if (!backend || !campusKey) return;
+    let live = true;
+    void Promise.all(
+      campusKey.split(",").map((id) => apiFetchCampusMarks(id).then((marks) => [id, summarizeMarks(marks)] as const).catch(() => null))
+    ).then((rows) => {
+      if (live) setCampusResults(Object.fromEntries(rows.filter((r): r is readonly [string, CampusResults] => r !== null)));
+    });
+    return () => { live = false; };
+  }, [backend, campusKey]);
 
   // Write-through: API call after the optimistic local update; on failure show the real error and reload the truth.
   const writeThrough = useCallback(
@@ -705,11 +744,13 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
       }
       try {
         const delivery = await apiCreateNotice(notice, campusId, emailNotify);
-        await syncFromDb();
+        // Show it at once; the full reload (slow on big schools) replaces this row with the stored one.
+        setNotices((prev) => [{ ...notice, id: `pending-${Date.now()}`, school_id: "" }, ...prev]);
+        void syncFromDb();
         return { ok: true, delivery };
       } catch (err) {
         failed(err, "Could not publish the announcement.");
-        await syncFromDb();
+        void syncFromDb();
         return { ok: false, delivery: null };
       }
     },
@@ -731,11 +772,11 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
       if (!backend) return null;
       try {
         const delivery = await apiPatchIssue(id, patch);
-        await syncFromDb();
+        void syncFromDb();
         return delivery;
       } catch (err) {
         failed(err, "Could not save the response.");
-        await syncFromDb();
+        void syncFromDb();
         return null;
       }
     },
@@ -785,10 +826,14 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<ExecutiveContextValue>(
     () => ({
       campusStats: isSupabaseConfigured() ? liveStats : INITIAL_CAMPUS_STATS,
+      campusResults,
+      statsStatus,
+      reloadStats,
       staff,
       notices,
       issues,
       addedExpenses,
+      payroll,
       campusOverrides,
       sessionName,
       ui,
@@ -808,7 +853,7 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
       updateCampusInfo,
       addExpense,
     }),
-    [liveStats, staff, notices, issues, addedExpenses, campusOverrides, sessionName, ui, readNotifs, setUi, markNotifsRead, staffOnboarding,
+    [liveStats, campusResults, statsStatus, reloadStats, staff, notices, issues, addedExpenses, payroll, campusOverrides, sessionName, ui, readNotifs, setUi, markNotifsRead, staffOnboarding,
       addStaffMember, updateStaffMember, deleteStaffMember, restoreStaffMember, replaceCampusAdmin, addNotice, updateIssue, updateCampusInfo, addExpense]
   );
 
@@ -838,18 +883,18 @@ export function useGpCampuses(): {
   cfeat: (c: GpCampus, k: string) => boolean;
 } {
   const { activeSchool } = useAuth();
-  const { campusStats, staff, issues, addedExpenses, campusOverrides } = useExecutive();
+  const { campusStats, campusResults, staff, issues, addedExpenses, campusOverrides } = useExecutive();
   return useMemo(() => {
     const campuses = activeSchool?.campuses ?? [];
     const C = campuses.map((campus, index) =>
       buildGpCampus({ campus, index, staff, override: campusOverrides[campus.id] })
     );
     const V = C.map((c) =>
-      campusView(c, getAppToday(), campusStats.find((s) => s.campus_id === c.id), staff, issues, addedExpenses)
+      campusView(c, getAppToday(), campusStats.find((s) => s.campus_id === c.id), staff, issues, addedExpenses, campusResults[c.id])
     );
     const feats = (activeSchool?.features ?? {}) as Record<string, boolean>;
     const sfeat = (k: string) => featureOn(feats, k, campuses.length);
     const cfeat = (c: GpCampus, k: string) => !!feats[k] && c.features[k] !== false;
     return { C, V, sfeat, cfeat };
-  }, [activeSchool, campusStats, staff, issues, addedExpenses, campusOverrides]);
+  }, [activeSchool, campusStats, campusResults, staff, issues, addedExpenses, campusOverrides]);
 }

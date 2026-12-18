@@ -282,6 +282,8 @@ const EMPTY_DATA: ParentData = { children: [], attendance: {}, diary: [], online
 
 interface ParentContextValue {
   data: ParentData;
+  /** Database mode: true until the first load from the server finished (success or failure). */
+  loading: boolean;
   childrenList: Student[];
   activeChild: Student;
   setActiveChildId: (id: string) => void;
@@ -306,6 +308,7 @@ export function ParentProvider({ children }: { children: React.ReactNode }) {
   const { session } = useAuth();
   const role = session?.user.role;
   const [data, setData] = useState<ParentData>(backend ? EMPTY_DATA : MOCK_DATA);
+  const [loading, setLoading] = useState<boolean>(backend);
   const [activeChildId, setActiveChildId] = useState<string>(
     PARENT_CHILDREN[0]?.id ?? "ST-2601"
   );
@@ -319,12 +322,15 @@ export function ParentProvider({ children }: { children: React.ReactNode }) {
       setData(next);
     } catch (e) {
       designToast("Could not load your data", "alert", e instanceof Error ? e.message : undefined);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     // The server refuses every call until a forced password change is done: do not fire them (403s) on that page.
     if (backend && role === "parent" && !session?.mustChangePassword) void syncFromDb();
+    else setLoading(false);
   }, [backend, role, session?.mustChangePassword, syncFromDb]);
 
   const activeChild = useMemo(
@@ -357,6 +363,7 @@ export function ParentProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<ParentContextValue>(
     () => ({
       data,
+      loading,
       childrenList: data.children,
       activeChild,
       setActiveChildId,
@@ -370,7 +377,7 @@ export function ParentProvider({ children }: { children: React.ReactNode }) {
       sendMessage,
       sendMessageLive,
     }),
-    [data, activeChild, sendMessage, sendMessageLive]
+    [data, loading, activeChild, sendMessage, sendMessageLive]
   );
 
   return (

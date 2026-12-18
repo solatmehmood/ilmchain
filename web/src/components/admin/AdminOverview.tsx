@@ -14,7 +14,7 @@ import { useAdminUi, useAdminView, type AdEvent } from "@/components/admin/admin
 import { famSuggestions, testClashDays } from "@/components/admin/adDerive";
 
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const CLASS_CODE: Record<string, string> = {
+export const CLASS_CODE: Record<string, string> = {
   Playgroup: "PG",
   Nursery: "N",
   Prep: "P",
@@ -30,7 +30,7 @@ const CLASS_CODE: Record<string, string> = {
   "Class Nine": "9",
   "Class Ten": "10",
 };
-const GRADE_KEYS = Object.keys(CLASS_CODE);
+export const GRADE_KEYS = Object.keys(CLASS_CODE);
 const EV_META: Record<string, [string, string]> = { Exam: ["award", "t-amber"], Event: ["users", "t-blue"], Holiday: ["sun", "t-green"], Academic: ["book", "t-navy"] };
 const dow = (iso: string) => new Date(`${iso}T00:00:00`).getDay();
 const gradeNum = (g: string) => {

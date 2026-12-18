@@ -183,7 +183,7 @@ export function ExecutiveAccountView({
               <label htmlFor="sg-prof-name">Full Name</label>
               <input className="sg-input" id="sg-prof-name" type="text" value={name} placeholder="Enter full name" onChange={(e) => setName(e.target.value)} />
             </div>
-            <div className="sg-grid-2" style={{ marginBottom: 18 }}>
+            <div className="sg-grid-2" style={{ marginBottom: 18, gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.5fr)" }}>
               <div className="sg-field" style={{ margin: 0 }}>
                 <label htmlFor="sg-prof-phone">Phone Number</label>
                 <input className="sg-input" id="sg-prof-phone" type="tel" value={phone} placeholder="+92 300 000 0000" onChange={(e) => setPhone(e.target.value)} />
@@ -191,7 +191,7 @@ export function ExecutiveAccountView({
               <div className="sg-field" style={{ margin: 0 }}>
                 <label htmlFor="sg-prof-email">Email Address</label>
                 {/* Sign-in email is the account identity in the app, so it stays read-only (same as SA). */}
-                <input className="sg-input" id="sg-prof-email" type="email" value={email} placeholder={emailPlaceholder()} readOnly />
+                <input className="sg-input" id="sg-prof-email" type="email" value={email} title={email} placeholder={emailPlaceholder()} readOnly />
               </div>
             </div>
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
@@ -263,12 +263,12 @@ export function ExecutiveAccountView({
                     {lbl}
                   </button>
                 ))}
-                <label className="btn btn-sm" style={{ cursor: "pointer", gap: 7 }}>
+                <label className="btn btn-sm" style={{ cursor: "pointer", gap: 7, display: "inline-flex", flexDirection: "row", flexWrap: "nowrap", whiteSpace: "nowrap", alignItems: "center", lineHeight: 1 }}>
                   <input
                     type="color"
                     value={accent}
                     onChange={(e) => setAccent(e.target.value)}
-                    style={{ width: 18, height: 18, border: 0, padding: 0, background: "none", cursor: "pointer" }}
+                    style={{ width: 18, height: 18, flex: "none", border: 0, padding: 0, background: "none", cursor: "pointer" }}
                   />
                   Custom Color
                 </label>

@@ -248,13 +248,20 @@ export async function requireApiAuth(options: {
   if (!requireWritable && cached && cached.exp > Date.now() && !cached.value.must_change_password) {
     profile = cached.value;
   } else {
-    const { data, error: profError } = await supabase
-      .from("profiles")
-      .select(
-        "id, role, school_id, campus_id, is_active, must_change_password, full_name, email, schools(status, lockout_mode, trial_ends_at, deleted_at, features)"
-      )
-      .eq("id", userId)
-      .single();
+    const lookup = () =>
+      supabase
+        .from("profiles")
+        .select(
+          "id, role, school_id, campus_id, is_active, must_change_password, full_name, email, schools(status, lockout_mode, trial_ends_at, deleted_at, features)"
+        )
+        .eq("id", userId)
+        .single();
+    let { data, error: profError } = await lookup();
+    // A timeout or network error is not "inactive account": retry once, then answer 503 so the screen says "try again", not "account missing".
+    if (profError && profError.code !== "PGRST116") ({ data, error: profError } = await lookup());
+    if (profError && profError.code !== "PGRST116") {
+      return { ok: false, response: apiError("The service is busy. Please try again in a moment.", 503) };
+    }
     if (profError || !data) {
       return { ok: false, response: apiError("Account is inactive or missing.", 403) };
     }

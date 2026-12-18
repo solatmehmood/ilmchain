@@ -160,7 +160,14 @@ export function RevenueGrowthView() {
       aria: "Monthly revenue high and low trend graph in PKR",
     });
 
+    // Supabase: no invoices exist yet, so show what the contracts imply (Active and Grace pay; trials are separate).
+    const billing = S.filter((x) => x.status === "Active" || x.status === "Grace");
+    const expected = billing.reduce((a, x) => a + x.monthlyFeePKR, 0);
+    const trial = S.filter((x) => x.status === "Trial");
+    const trialFee = trial.reduce((a, x) => a + x.monthlyFeePKR, 0);
+
     return {
+      expected, trialFee, billingN: billing.length, trialN: trial.length,
       allMonths, ledger, totalInv, totalCol, totalDue, colRate, lockedRisk,
       hist, noData, maxItem, minItem, delta, trendState, trendSub, chartSvg,
     };
@@ -169,7 +176,7 @@ export function RevenueGrowthView() {
 
   const exportCsv = () => {
     if (!d.ledger.length) {
-      toast("No revenue rows to export for the current filters.", "info");
+      toast("Nothing to export", "info", isSupabaseConfigured() ? "Invoices are not issued yet." : "No revenue rows match the current filters.");
       return;
     }
     downloadCSV("ilmchain-revenue-report.csv", [
@@ -185,6 +192,7 @@ export function RevenueGrowthView() {
     setStat("all");
   };
 
+  const live = isSupabaseConfigured();
   const unpaidN = d.ledger.filter((r) => !r.paidOn).length;
   const deltaCls = d.delta > 0 ? "st-Active" : d.delta < 0 ? "st-Locked" : "st-Grace";
 
@@ -201,13 +209,23 @@ export function RevenueGrowthView() {
         }
       />
       <div className="stats">
-        <Stat
-          label="Collected revenue"
-          icon="wallet"
-          tone="green"
-          value={<Tween k="rev-col" val={d.totalCol} fmt="usd" />}
-          sub={d.colRate === null ? "No invoices yet" : `${d.colRate}% of ${usd(d.totalInv)} invoiced`}
-        />
+        {live ? (
+          <Stat
+            label="Expected monthly subscription"
+            icon="wallet"
+            tone="green"
+            value={<Tween k="rev-exp" val={d.expected} fmt="usd" />}
+            sub={`${d.billingN} Active / Grace school${d.billingN === 1 ? "" : "s"} · ${d.trialN} on trial (${usd(d.trialFee)}, not billed)`}
+          />
+        ) : (
+          <Stat
+            label="Collected revenue"
+            icon="wallet"
+            tone="green"
+            value={<Tween k="rev-col" val={d.totalCol} fmt="usd" />}
+            sub={d.colRate === null ? "No invoices yet" : `${d.colRate}% of ${usd(d.totalInv)} invoiced`}
+          />
+        )}
         <Stat
           label="Net monthly trend"
           icon="chart"
@@ -220,7 +238,7 @@ export function RevenueGrowthView() {
           icon="clock"
           tone="amber"
           value={<Tween k="rev-due" val={d.totalDue} fmt="usd" />}
-          sub={`${unpaidN} unpaid invoice${unpaidN === 1 ? "" : "s"}`}
+          sub={live ? "Invoices are not issued yet" : `${unpaidN} unpaid invoice${unpaidN === 1 ? "" : "s"}`}
         />
         <Stat
           label="At-risk (locked)"
@@ -294,7 +312,7 @@ export function RevenueGrowthView() {
             )}
           </div>
           <div className="card-body">
-            {d.noData ? <div className="empty-row">No invoices yet.</div> : <Chart id="ln-rev" svg={d.chartSvg} />}
+            {d.noData ? <div className="empty-row">{live ? "Invoices are not issued yet." : "No invoices yet."}</div> : <Chart id="ln-rev" svg={d.chartSvg} />}
           </div>
         </div>
         <div className="card">
@@ -315,7 +333,7 @@ export function RevenueGrowthView() {
             )}
           </div>
           <div className="card-body" style={{ paddingTop: 4 }}>
-            {d.noData ? <div className="empty-row">No invoices yet.</div> : null}
+            {d.noData ? <div className="empty-row">{live ? "Invoices are not issued yet." : "No invoices yet."}</div> : null}
             {(d.noData ? [] : d.hist)
               .map((h, idx) => {
                 const prev = idx > 0 ? d.hist[idx - 1].collected : h.collected;
@@ -416,7 +434,7 @@ export function RevenueGrowthView() {
               ) : (
                 <tr>
                   <td colSpan={6} className="empty-row">
-                    No revenue records match the selected filters.
+                    {live ? "Invoices are not issued yet." : "No revenue records match the selected filters."}
                   </td>
                 </tr>
               )}

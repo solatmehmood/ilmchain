@@ -3,6 +3,7 @@ import { currentSessionId } from "@/lib/supabase/currentSession";
 import {
   apiError,
   apiOk,
+  fetchAllRows,
   isValidIsoDate,
   parseJsonBody,
   requireApiAuth,
@@ -52,35 +53,40 @@ export async function GET(request: Request) {
 
   // A teacher has no direct read on students, which the embed needs; school and campus are filtered below.
   const readDb = guard.profile.role === "teacher" ? createSupabaseAdminClient() : guard.supabase;
-  let query = readDb
-    .from("attendance")
-    .select("*, students(id, admission_no, full_name, class_name)")
-    .eq("school_id", schoolId)
-    .order("att_date", { ascending: false });
+  const sessionId = await currentSessionId(guard.supabase, schoolId);
+  const isGroup = guard.profile.role === "group";
+  if (!isGroup && !guard.profile.campus_id) return apiError("Campus scope missing.", 403);
 
-  if (guard.profile.role === "group") {
-    if (campusFilter) query = query.eq("campus_id", campusFilter);
-  } else {
-    if (!guard.profile.campus_id) return apiError("Campus scope missing.", 403);
-    query = query.eq("campus_id", guard.profile.campus_id);
-  }
-
+  let monthRange: [string, string] | null = null;
   if (month) {
     if (!/^\d{4}-\d{2}$/.test(month)) return apiError("month must be YYYY-MM.", 400);
     const [y, m] = month.split("-").map(Number) as [number, number];
     if (m < 1 || m > 12) return apiError("month must be YYYY-MM with month 01-12.", 400);
-    const lastDay = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
-    query = query.gte("att_date", `${month}-01`).lte("att_date", lastDay);
-  } else if (attDate) {
-    if (!isValidIsoDate(attDate)) return apiError("date must be YYYY-MM-DD.", 400);
-    query = query.eq("att_date", attDate);
+    monthRange = [`${month}-01`, new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10)];
+  } else if (attDate && !isValidIsoDate(attDate)) {
+    return apiError("date must be YYYY-MM-DD.", 400);
   }
-  if (studentId) query = query.eq("student_id", studentId);
 
-  const sessionId = await currentSessionId(guard.supabase, schoolId);
-  if (sessionId) query = query.eq("session_id", sessionId);
-
-  const { data, error } = await query.limit(month ? 5000 : 500);
+  // One response is capped at the project's max_rows (1000), so a campus-wide month or day must be read page by page.
+  const build = () => {
+    let q = readDb
+      .from("attendance")
+      .select("*, students(id, admission_no, full_name, class_name)")
+      .eq("school_id", schoolId);
+    if (isGroup) {
+      if (campusFilter) q = q.eq("campus_id", campusFilter);
+    } else {
+      q = q.eq("campus_id", guard.profile.campus_id as string);
+    }
+    if (monthRange) q = q.gte("att_date", monthRange[0]).lte("att_date", monthRange[1]);
+    else if (attDate) q = q.eq("att_date", attDate);
+    if (studentId) q = q.eq("student_id", studentId);
+    if (sessionId) q = q.eq("session_id", sessionId);
+    return q;
+  };
+  const { data, error } = await fetchAllRows((from, to) =>
+    build().order("att_date", { ascending: false }).order("id").range(from, to)
+  );
   if (error) return apiError(error.message, 500);
   return apiOk({ mode: "supabase", attendance: data ?? [] });
 }

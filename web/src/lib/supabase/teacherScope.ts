@@ -49,6 +49,19 @@ export async function classExists(db: Db, campusId: string, sessionId: string, c
   return (data ?? []).some((c) => `${c.grade}-${c.section}` === className);
 }
 
+/** A teacher may post diary entries, tests and online classes only for the classes they teach as class teacher. Null = allowed. */
+export async function teacherClassError(db: Db, profile: VerifiedApiProfile, sessionId: string, className: string): Promise<string | null> {
+  if (profile.role !== "teacher") return null;
+  const { data, error } = await db
+    .from("classes_sections")
+    .select("grade, section")
+    .eq("campus_id", profile.campus_id!)
+    .eq("session_id", sessionId)
+    .eq("teacher_id", profile.id);
+  if (error) return "Could not check your classes.";
+  return (data ?? []).some((c) => `${c.grade}-${c.section}` === className) ? null : "You can only post for your own class.";
+}
+
 const DEFAULT_SUBJECTS = ["English", "Mathematics", "Science", "Urdu", "Social Studies", "Computer Science"];
 
 export async function subjectExists(profile: VerifiedApiProfile, subject: string): Promise<boolean> {

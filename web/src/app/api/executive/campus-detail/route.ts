@@ -1,5 +1,5 @@
 import { currentSessionId } from "@/lib/supabase/currentSession";
-import { apiError, apiOk, requireApiAuth } from "@/lib/supabase/apiGuard";
+import { apiError, apiOk, fetchAllRows, requireApiAuth } from "@/lib/supabase/apiGuard";
 import { getAppToday } from "@/lib/config/demoDate";
 import { UUID_RE } from "@/lib/supabase/schoolExtras";
 
@@ -21,10 +21,12 @@ export async function GET(request: Request) {
   const sessionId = (await currentSessionId(db, schoolId)) ?? "00000000-0000-0000-0000-000000000000";
 
   const [students, diary, online] = await Promise.all([
-    db.from("students")
-      .select("id, admission_no, full_name, class_name, guardian_name")
-      .eq("school_id", schoolId).eq("campus_id", campusId).eq("is_active", true)
-      .order("class_name").order("roll_no").limit(1000),
+    fetchAllRows((from, to) =>
+      db.from("students")
+        .select("id, admission_no, full_name, class_name, guardian_name")
+        .eq("school_id", schoolId).eq("campus_id", campusId).eq("is_active", true)
+        .order("class_name").order("roll_no").order("id").range(from, to)
+    ),
     db.from("diary_entries")
       .select("id, class_name, subject, title, created_at, posted_by")
       .eq("school_id", schoolId).eq("campus_id", campusId).eq("session_id", sessionId).eq("entry_date", getAppToday())

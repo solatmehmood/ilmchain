@@ -3,6 +3,7 @@ import { currentSessionId } from "@/lib/supabase/currentSession";
 import {
   apiError,
   apiOk,
+  fetchAllRows,
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
@@ -57,27 +58,30 @@ export async function GET(request: Request) {
 
   // A teacher has no direct read on students, which the embed needs; school and campus are filtered below.
   const readDb = guard.profile.role === "teacher" ? createSupabaseAdminClient() : guard.supabase;
-  let query = readDb
-    .from("exam_marks")
-    .select("*, students(id, admission_no, full_name, class_name)")
-    .eq("school_id", schoolId)
-    .order("updated_at", { ascending: false });
-
-  if (guard.profile.role === "group") {
-    if (campusFilter) query = query.eq("campus_id", campusFilter);
-  } else {
-    if (!guard.profile.campus_id) return apiError("Campus scope missing.", 403);
-    query = query.eq("campus_id", guard.profile.campus_id);
-  }
-
-  if (term) query = query.eq("term", term);
-  if (subject) query = query.eq("subject", subject);
-  if (studentId) query = query.eq("student_id", studentId);
-
+  const isGroup = guard.profile.role === "group";
+  if (!isGroup && !guard.profile.campus_id) return apiError("Campus scope missing.", 403);
   const sessionId = await currentSessionId(guard.supabase, schoolId);
-  if (sessionId) query = query.eq("session_id", sessionId);
 
-  const { data, error } = await query.limit(5000);
+  // The project caps one response at 1000 rows (max_rows): read the campus page by page with a unique order.
+  const build = () => {
+    let q = readDb
+      .from("exam_marks")
+      .select("*, students(id, admission_no, full_name, class_name)")
+      .eq("school_id", schoolId);
+    if (isGroup) {
+      if (campusFilter) q = q.eq("campus_id", campusFilter);
+    } else {
+      q = q.eq("campus_id", guard.profile.campus_id as string);
+    }
+    if (term) q = q.eq("term", term);
+    if (subject) q = q.eq("subject", subject);
+    if (studentId) q = q.eq("student_id", studentId);
+    if (sessionId) q = q.eq("session_id", sessionId);
+    return q;
+  };
+  const { data, error } = await fetchAllRows((from, to) =>
+    build().order("updated_at", { ascending: false }).order("id").range(from, to)
+  );
   if (error) return apiError(error.message, 500);
   return apiOk({ mode: "supabase", marks: data ?? [] });
 }

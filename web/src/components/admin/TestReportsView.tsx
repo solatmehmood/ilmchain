@@ -30,16 +30,21 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const BOX: React.CSSProperties = { padding: "10px 12px", border: "1px solid var(--border)", borderRadius: 10, textAlign: "center", background: "var(--fill-2)" };
 const SBOX: React.CSSProperties = { padding: "8px 14px", border: "1px solid var(--border)", borderRadius: 10, textAlign: "center", background: "var(--fill-2)" };
 
+const passedOf = (t: TsView, n: number) => (t.passPct != null ? Math.round((t.passPct / 100) * n) : 0);
+
 export function TestReportsView() {
   const { ui: U, setUi } = useAdminUi();
   const v = useAdminView();
   const T = useTests();
   const ui = { trTab: U.trTab || "test", trCls: U.trCls || (v.classLabels.includes("Class One-A") ? "Class One-A" : v.classLabels[0] ?? ""), trSub: U.trSub || "all", trTest: U.trTest || "", trStu: U.trStu || "" };
-  const done = T.filter((t) => t.done);
+  // A test dated in the future cannot have results yet, so it stays out of the reports.
+  const done = T.filter((t) => t.done && t.date <= v.today);
   const tests = done.filter((t) => t.className === ui.trCls && (ui.trSub === "all" || t.subject === ui.trSub)).sort((a, b) => a.date.localeCompare(b.date));
   const kids = v.students.filter((s) => s.className === ui.trCls);
   const avg = mean(tests.map((t) => t.avg));
-  const passAll = tests.length ? mean(tests.map((t) => t.passPct ?? null)) : null;
+  // Same count as the "Passed x/y" box of a test (rounded head count), summed over the tests that have a pass rate.
+  const rated = tests.filter((x) => x.passPct != null);
+  const passAll = rated.length && kids.length ? (rated.reduce((a, x) => a + passedOf(x, kids.length), 0) / (rated.length * kids.length)) * 100 : null;
   const subs = [...new Set(tests.map((t) => t.subject))];
   const subAvg = subs.map((s) => [s, mean(tests.filter((t) => t.subject === s).map((t) => t.avg)) ?? 0] as [string, number]).sort((a, b) => b[1] - a[1]);
   const t = tests.find((x) => x.id === ui.trTest) ?? tests[tests.length - 1];
@@ -158,7 +163,7 @@ export function TestReportsView() {
 function ByTest({ tests, t, kids, onPick, onStu }: { tests: TsView[]; t: TsView; kids: ReturnType<typeof useAdminView>["students"]; onPick: (id: string) => void; onStu: (id: string) => void }) {
   const bins: Array<[string, number, number]> = [["<50", 0, 50], ["50–59", 50, 60], ["60–69", 60, 70], ["70–79", 70, 80], ["80–89", 80, 90], ["90+", 90, 101]];
   const cnt = bins.map(() => 0);
-  const passed = t.passPct != null ? Math.round((t.passPct / 100) * kids.length) : 0;
+  const passed = passedOf(t, kids.length);
   return (
     <>
       <div className="card mb">

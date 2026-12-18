@@ -266,7 +266,7 @@ export function FeatureTogglesView() {
         </select>
       </label>
       <div className="sg-ft-layout">
-        <div className="card">
+        <div className="card sg-ft-schools">
           <div className="card-head">
             <div>
               <h3>

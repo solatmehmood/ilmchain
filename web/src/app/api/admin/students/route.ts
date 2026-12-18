@@ -1,4 +1,4 @@
-import { TEACHER_STUDENT_COLUMNS } from "@/lib/supabase/teacherScope";
+import { TEACHER_STUDENT_COLUMNS, runningSession } from "@/lib/supabase/teacherScope";
 import { appDate } from "@/lib/config/demoDate";
 import { schoolModuleOn } from "@/lib/supabase/schoolFeatures";
 import { nextRollNumbers, studentDetails } from "@/lib/supabase/studentFields";
@@ -72,10 +72,22 @@ export async function GET(request: Request) {
   if (!isGroup && !scopeCampus) return apiError("Campus scope missing.", 403);
 
   const isTeacher = guard.profile.role === "teacher";
+  // A teacher only receives students (and guardian phones) of the classes they teach as class teacher.
+  let teacherClasses: string[] | null = null;
+  if (isTeacher) {
+    const session = await runningSession(guard.supabase, schoolId);
+    const { data: own, error: ownErr } = session
+      ? await guard.supabase.from("classes_sections").select("grade, section").eq("campus_id", scopeCampus!).eq("session_id", session.id).eq("teacher_id", guard.profile.id)
+      : { data: [], error: null };
+    if (ownErr) return apiError("Could not check your classes.", 500);
+    teacherClasses = (own ?? []).map((c) => `${c.grade}-${c.section}`);
+    if (!teacherClasses.length) return apiOk({ mode: "supabase", students: [] });
+  }
   const { data, error } = await fetchAllRows<any>((from, to) => {
     let query = (isTeacher ? createSupabaseAdminClient().from("students").select(TEACHER_STUDENT_COLUMNS) : guard.supabase.from("students").select("*")).eq("school_id", schoolId).eq("is_active", true);
     if (scopeCampus) query = query.eq("campus_id", scopeCampus);
     if (classNameFilter && classNameFilter !== "All") query = query.eq("class_name", classNameFilter);
+    if (teacherClasses) query = query.in("class_name", teacherClasses);
     return query.order("created_at", { ascending: false }).order("id").range(from, to);
   });
   if (error) return apiError(error.message, 500);

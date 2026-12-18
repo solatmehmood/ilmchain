@@ -17,6 +17,7 @@ import { MOD_IC } from "@/components/design/modIcons";
 import { usd } from "@/lib/design/charts";
 import { useToast } from "@/components/ui/ToastProvider";
 
+const MAX_TAGLINE = 240;
 const MAX_FEE_PKR = 100_000_000;
 const MAX_COUNT = 1_000_000;
 
@@ -104,9 +105,11 @@ export function PlansPricingView() {
   const capOk = !currentCap.trim() || (/^\d+$/.test(currentCap.trim()) && +currentCap >= 1 && +currentCap <= MAX_COUNT);
   const capErr = capOk ? "" : `Student limit must be a whole number from 1 to ${MAX_COUNT.toLocaleString("en-US")}, or empty for unlimited.`;
 
+  const tagErr = currentTagline.trim().length > MAX_TAGLINE ? `Plan tagline can be at most ${MAX_TAGLINE} characters (now ${currentTagline.trim().length}).` : "";
+
   const savePlan = async () => {
-    if (feeErr || capErr) {
-      document.getElementById(feeErr ? "sg-plan-price" : "sg-plan-cap")?.focus();
+    if (feeErr || capErr || tagErr) {
+      document.getElementById(feeErr ? "sg-plan-price" : capErr ? "sg-plan-cap" : "sg-plan-desc")?.focus();
       return;
     }
     const tier = selected;
@@ -246,9 +249,13 @@ export function PlansPricingView() {
                 id="sg-plan-desc"
                 type="text"
                 value={currentTagline}
-                maxLength={240}
                 onChange={(e) => setTagline(e.target.value)}
               />
+              {tagErr ? (
+                <div className="form-error show mt-s" role="alert">
+                  {tagErr}
+                </div>
+              ) : null}
             </div>
           </div>
         </div>

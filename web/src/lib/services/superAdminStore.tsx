@@ -271,7 +271,8 @@ interface SuperAdminContextValue {
   /** Credentials of the school principal that was just created (shown once, then cleared). */
   lastOnboarding: (SchoolOnboarding & { schoolName: string }) | null;
   clearOnboarding: () => void;
-  addSchool: (input: NewSchoolInput) => School;
+  /** Resolves with the created school; in Supabase mode it rejects with the server message and leaves no local row. */
+  addSchool: (input: NewSchoolInput) => Promise<School>;
   /** Persist a campus add/rename through the API (falls back to local state in mock mode). */
   saveCampus: (schoolId: string, campus: Campus, mode: "add" | "edit") => void;
   /** Delete a campus from a school (must keep at least 1 campus). */
@@ -421,7 +422,7 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
   }, []);
 
   const addSchool = useCallback(
-    (input: NewSchoolInput): School => {
+    async (input: NewSchoolInput): Promise<School> => {
       const planDef = plans.find((p) => p.tier === input.plan);
       const id = `sch-${Date.now()}`;
       const cleanSlug = input.slug
@@ -496,20 +497,20 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
             })),
           }
         : created;
-      persistSchools([full, ...schoolsRef.current]);
       if (backend) {
-        writeThrough(async () => {
-          const onboarding = await apiCreateSchool(input, full);
-          if (onboarding?.emailStatus?.status === "failed") {
-            designToast(
-              `Onboarding email failed for ${full.principalEmail}`,
-              "error",
-              onboarding.emailStatus.error
-            );
-          }
-          await syncFromDb();
-        });
+        // No optimistic row: the school exists only once the server accepted it (a rejection reaches the drawer).
+        const onboarding = await apiCreateSchool(input, full);
+        if (onboarding?.emailStatus?.status === "failed") {
+          designToast(
+            `Onboarding email failed for ${full.principalEmail}`,
+            "error",
+            onboarding.emailStatus.error
+          );
+        }
+        await syncFromDb();
+        return schoolsRef.current.find((s) => s.slug === full.slug) ?? full;
       } else {
+        persistSchools([full, ...schoolsRef.current]);
         const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
         let rand = "";
         for (let i = 0; i < 6; i++) rand += chars[Math.floor(Math.random() * chars.length)];
@@ -543,7 +544,7 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
       }
       return full;
     },
-    [backend, billingRules.defaultLockoutMode, localSchools, persistSchools, plans, syncFromDb, writeThrough]
+    [backend, billingRules.defaultLockoutMode, localSchools, persistSchools, plans, syncFromDb]
   );
 
   const editSchool = useCallback(
@@ -680,7 +681,7 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
         school: target,
         deletedAt: "2026-12-08",
         daysLeftToRestore: 30,
-        reason,
+        reason: reason || "No reason given",
         deletedBy: session?.user.name ?? "Super Admin",
       };
       persistDeleted([record, ...deletedRef.current]);

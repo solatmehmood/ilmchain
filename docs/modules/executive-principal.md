@@ -181,3 +181,17 @@ Overview card `SyllabusProgressCard`: per-campus completion (unweighted mean of 
 
 ## Renamed to School Owner (2026-12-18)
 The role is shown as **School Owner** everywhere (login role chip, breadcrumbs, sidebar group, drawers, plans, How To Use, assistant text, marketing page). Only the label changed: db role `group`, `/executive/*` routes and the `Executive*` code names are unchanged. See `docs/KNOWN_ISSUES.md`.
+
+
+## Launch accuracy fixes (2026-12-18, branch `fix/launch-accuracy`, QA `docs/qa-launch-2026-12-18/report-owner.md`)
+- Live counts gate (F1/F2/F3): `executiveStore` exposes `statsStatus` (`loading` / `ready` / `error`) and `reloadStats`. `apiFetchCampusStats` returns `partial` when the overview API answers `partial: true` or a non-empty `errors`. `ExecutiveFeatureGuard` holds Overview, Campuses, Finance, Ops and Staff behind a skeleton (`.gp-skel` in `design-fixes.css`) and then a "Could Not Load The Figures" card with Try Again; a partial answer never replaces the last good figures. Percentages use `pctOf` / `cvRate` / `cvToday` (clamped 0-100).
+- Unmarked today (F4): `att.unmarked` = campus students minus marks today (live). Overview "N unmarked", bell item and campus tile "Students not marked" use it; mock keeps seeded sections.
+- Publish / reply busy (F5): `addNotice` and `updateIssue` no longer wait for the full reload (`void syncFromDb()`), the notice shows at once; buttons show "Publishing…" / "Sending…" and are disabled. Issue response has `maxLength` 2000 and a counter (F11).
+- Net Surplus (F6): collected minus expenses minus approved/paid payroll (`/api/executive/expenses` returns `payroll` per campus/month; store `payroll`). Overview and Finance subtitles list payroll as its own figure (live only).
+- Pager (F7): `TablePagination` removes pagers whose table is gone. Open Issues split (F8): student/parent and staff counts both exclude Resolved.
+- F10 ranking name min-width; F12 assignment that only repeats the role is shown as "—" (`executiveApi.ts`); F13 Custom Color chip aligned; F14 "CRUD" jargon removed (live); F15 student search placeholder "Search name or admission no." Doc drift: the Owner head has no Add Staff Member in live mode (it was already hidden; the Staff Directory section above is for the demo).
+- Not fixed: F9 (server 500s, API owner), F13 toast Title Case (shared design `titleFix`), F14 "First Term" vs "Term 2" (data).
+
+## Launch QA round 2 (2026-12-18)
+- Results (live): `executiveStore.tsx` loads `/api/teacher/exam-marks?campusId=` per campus (`apiFetchCampusMarks`), `executiveCampus.ts` `summarizeMarks` gives subject averages of the latest term plus per-term average and pass rate (pass mark `passPct()`); shown on the campus Results sub-view (`ResultsBody` term table) and in the campus score. Results and Attendance campus cards open their sub-views (`openSub`) instead of Ops Issues.
+- Issue drawer (`ComplaintsFeedbackView.tsx`): response max 2000 with counter; Resolved needs a response. Settings: email column wider with title, Custom Color chip aligned. Campus staff title drops "CRUD" in live mode; term select adds Final Term.

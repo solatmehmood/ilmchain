@@ -14,14 +14,14 @@ import { Icon } from "@/components/design/Icon";
 import { CalendarFilter, Chart } from "@/components/design/kit";
 import { SER, colChart, fdate, monthLabel, tipAttr, usd } from "@/lib/design/charts";
 import { getAppToday } from "@/lib/services/authService";
-import { cvRate } from "@/lib/services/executiveCampus";
+import { cvRate, pctOf } from "@/lib/services/executiveCampus";
 import { GpBadge, GpHead, GpStat, Segx, kTick } from "@/components/executive/gpKit";
 import { AddExpenseModal } from "@/components/executive/ExecutiveOverlays";
 import { shortName } from "@/components/executive/ExecutiveOverview";
 
 export function FinanceSummaryView() {
   const router = useRouter();
-  const { ui, setUi } = useExecutive();
+  const { ui, setUi, payroll } = useExecutive();
   const { C, V, sfeat } = useGpCampuses();
   const [expOpen, setExpOpen] = useState(false);
   const thisMon = getAppToday().slice(0, 7);
@@ -54,6 +54,8 @@ export function FinanceSummaryView() {
   const view = expensesOn && ui.gpFinView === "expenses" ? "expenses" : "fees";
   // Net surplus counts every expense of the month, whatever the type filter on the Expenses tab says.
   const monthSpend = allExp.filter((e) => String(e.date || "").startsWith(fMon)).reduce((a, e) => a + e.amount, 0);
+  // Approved and paid salaries of the chosen campuses are their own line of the surplus (live data only).
+  const monthPayroll = payroll.filter((p) => p.month === fMon && items.some((x) => x.c.id === p.campus_id)).reduce((a, p) => a + p.amount, 0);
 
   return (
     <>
@@ -116,9 +118,9 @@ export function FinanceSummaryView() {
       </div>
       {view === "fees" ? (
         <div className="stats">
-          <GpStat label={`${monLbl} fee revenue`} value={usd(got)} sub={`${billed ? Math.round((got / billed) * 100) : 0}% of ${usd(billed)} billed`} />
+          <GpStat label={`${monLbl} fee revenue`} value={usd(got)} sub={`${pctOf(got, billed)}% of ${usd(billed)} billed`} />
           <GpStat label="Pending fees (PKR)" value={usd(Math.max(0, billed - got))} sub={`Uncollected balance in ${monLbl}`} />
-          <GpStat label={`Net surplus (${monLbl})`} value={usd(got - monthSpend)} sub={`Collected minus ${monLbl} expenses`} />
+          <GpStat label={`Net surplus (${monLbl})`} value={usd(got - monthSpend - monthPayroll)} sub={isSupabaseConfigured() ? `Collected minus expenses ${usd(monthSpend)} and payroll ${usd(monthPayroll)}` : `Collected minus ${monLbl} expenses`} />
         </div>
       ) : (
         <div className="stats">

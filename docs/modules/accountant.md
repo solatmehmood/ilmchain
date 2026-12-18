@@ -96,3 +96,18 @@ Clicking a bell item opens what it is about:
 
 ## Payment proof (2026-12-18)
 Record Payment drawer has an optional "Payment proof" file (PNG/JPG/WebP or a small PDF). The receipt preview has a "Payment proof" row: View proof, Add proof / Replace, Remove. Images are compressed in the browser to under 500 KB; stored in the private `receipts` bucket; viewed through a 5-minute signed link. An upload never changes the challan; a failed upload keeps the payment and shows a warning. Details: `docs/progress/payment-proof.md`, cases `docs/qa-cases/accountant/payment-proof.md`.
+
+
+## Launch accuracy fixes (2026-12-18, branch `fix/launch-accuracy`, QA `docs/qa-launch-2026-12-18/report-accountant.md`)
+- Payslip (ACC-1/2): Edit Payslip rejects absent days above working days and total deductions above gross pay (`AccountantOverlays.tsx` `EditPayslipForm`).
+- Fee structure (ACC-3): tuition must be more than 0. Rules (ACC-4): every field required; enter 0 to switch a discount off.
+- Payments (ACC-5): whole PKR only, decimals rejected with a message. Add Activity (ACC-14/15): empty amount, decimals and over PKR 100,000,000 rejected on the form.
+- Status (ACC-10): Collections badge and the bell "partially paid" item use `feeSt` (past-due with balance = Overdue) like Challans.
+- Overview (ACC-11/12): Outstanding balance = past-due balance (same as Defaulters); sub-lines say "received this month" and "paid on <month> vouchers".
+- Loading (ACC-6/7): payroll load failure is no longer swallowed into PKR 0 (`accountantApi.ts`); save buttons in drawers show a spinner (`design-fixes.css`). The route gate `AccountantFeatureGuard` already holds data pages until `loadState` is ready.
+- ACC-13 wrap long text in drawers (`design-fixes.css`); ACC-16 payroll role no longer repeated; ACC-17 "incl. PKR n late fine" and voucher total label; ACC-18 shorter search placeholder; ACC-19 toast names "Print vouchers".
+- Not fixed: ACC-8/9 (not reproducible), ACC-20 (nav badge tooltip needs a shared shell change), ACC-18 month picker default label.
+
+## Launch QA round 2 (2026-12-18)
+- One challan status `feeSt` (`acUi.tsx`): Paid (balance 0), Partial (paid > 0 with a balance, even past due; the row keeps its "Overdue Nd" tag and Defaulters still count it), Overdue (nothing paid, past due), Due (nothing paid, not due). Used by Challans, Collections, Class Fees, exports, bell, Overview. Differs from the design, where Overdue won over Partial.
+- Overview "Collected this month" = payments dated in the month ("dated <Month>"); the rate card is labelled "paid on <Month> vouchers". Collections month picker defaults to the current month; no month shows "All months".

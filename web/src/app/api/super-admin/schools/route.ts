@@ -233,6 +233,13 @@ export async function POST(request: Request) {
   if (!isValidEmail(principalEmail)) {
     return apiError("A valid Principal Email is required.", 400);
   }
+  const { data: sameName } = await guard.supabase
+    .from("schools")
+    .select("id")
+    .is("deleted_at", null)
+    .ilike("name", name.replace(/[\\%_]/g, "\\$&"))
+    .limit(1);
+  if (sameName && sameName.length > 0) return apiError("A school with this name already exists.", 409);
   const domainErr = await checkEmailDomain(principalEmail);
   if (domainErr) return apiError(domainErr, 400);
   const expectedStudents =
@@ -341,14 +348,16 @@ export async function POST(request: Request) {
     return apiError(`Campus creation failed: ${campusErr.message}`, 500);
   }
 
-  // Create default active Academic Session 2026–27 (schema column is `name`)
+  // Default active academic session: April to March year that contains today (school time zone), never a fixed 2026-27.
+  const todayIso = appDate();
+  const startYear = Number(todayIso.slice(0, 4)) - (Number(todayIso.slice(5, 7)) < 4 ? 1 : 0);
   const { error: sessionErr } = await guard.supabase
     .from("academic_sessions")
     .insert({
       school_id: school.id,
-      name: "2026–27",
-      start_date: "2026-04-01",
-      end_date: "2027-03-31",
+      name: `${startYear}–${String((startYear + 1) % 100).padStart(2, "0")}`,
+      start_date: `${startYear}-04-01`,
+      end_date: `${startYear + 1}-03-31`,
       is_default: true,
     });
 

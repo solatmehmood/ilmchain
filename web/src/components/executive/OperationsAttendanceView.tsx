@@ -19,7 +19,7 @@ import { SER, colChart, fdate, tipAttr, tipHTML } from "@/lib/design/charts";
 import { getAppToday } from "@/lib/services/authService";
 import { designToast } from "@/lib/design/toasts";
 import { downloadCSV } from "@/lib/utils/format";
-import { cvToday } from "@/lib/services/executiveCampus";
+import { cvToday, pctOf } from "@/lib/services/executiveCampus";
 import {
   STAFF_ATT_KIND,
   STAFF_ATT_LABEL,
@@ -101,7 +101,7 @@ export function OperationsAttendanceView() {
   const openByC = items.map((x) => x.v.complaints.filter((k) => k.status !== "Resolved").length);
   const resByC = items.map((x) => x.v.complaints.filter((k) => k.status === "Resolved").length);
   const execOpen = rawIssues.filter((k) => k.toExec && k.status !== "Resolved").length;
-  const openStu = rawIssues.filter((k) => !k.isStaff && k.status === "Open").length;
+  const openStu = rawIssues.filter((k) => !k.isStaff && k.status !== "Resolved").length;
   const filtered = fTab !== "all" || fCamp !== "all" || fStat !== "all" || !!fQ;
   const view = ui.gpOpsView === "staff" || ui.gpOpsView === "issues" ? ui.gpOpsView : "students";
   const openCnt = rawIssues.filter((k) => k.status !== "Resolved").length;
@@ -144,7 +144,7 @@ export function OperationsAttendanceView() {
       {view === "students" ? (
         <>
           <div className="stats">
-            <GpStat label="Attendance today" value={mk ? Math.round((pres / mk) * 1000) / 10 + "%" : "—"} sub={`${pres} of ${mk} students present`} />
+            <GpStat label="Attendance today" value={mk ? pctOf(pres, mk, 1) + "%" : "—"} sub={`${pres} of ${mk} students present`} />
           </div>
       <div className="card mb">
         <div className="card-head">

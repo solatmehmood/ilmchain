@@ -170,8 +170,8 @@ export function parseStudentsCsv(
     const matchedClass = matchClassLabel(rawClass, validClasses);
     if (!rawClass) {
       errors.push("Class is required.");
-    } else if (!matchedClass && validClasses.length > 0) {
-      errors.push(`Unknown class "${rawClass}".`);
+    } else if (!matchedClass) {
+      errors.push(validClasses.length ? `Unknown class "${rawClass}".` : `Unknown class "${rawClass}" (this campus has no classes yet).`);
     }
 
     if (guardian_email && !EMAIL_RX.test(guardian_email)) {

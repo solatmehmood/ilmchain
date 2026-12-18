@@ -68,7 +68,7 @@ export function ParentOverview() {
       <ChildBar v={v} page="p-overview" />
       <div className="stats mb">
         <StatClick title="Show all attendance records" onClick={() => setUi({ pAttF: "all" })}>
-          <PcStat label="Attendance Rate" value={a.pct === null ? "—" : a.pct + "%"} sub={`${a.total} school days recorded`} />
+          <PcStat label="Attendance Rate" value={a.pct === null ? "—" : a.pct + "%"} sub={v.live ? `${a.total} school days recorded · late counts as attended` : `${a.total} school days recorded`} />
         </StatClick>
         <StatClick title="Filter Present days" onClick={() => toggle("P")}>
           <PcStat label="Present" value={a.P} sub="Days present" />

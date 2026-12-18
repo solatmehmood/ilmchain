@@ -1,3 +1,4 @@
+import { randomInt } from "crypto";
 import { appDate } from "@/lib/config/demoDate";
 import {
   apiError,
@@ -109,7 +110,8 @@ export async function POST(request: Request) {
   if (!Number.isFinite(amountPKR) || Math.round(amountPKR) <= 0 || amountPKR > MAX_FEE_PKR) {
     return apiError("amount_pkr must be a positive number.", 400);
   }
-  const roundedAmount = Math.round(amountPKR);
+  if (!Number.isInteger(amountPKR)) return apiError("amount_pkr must be a whole number of rupees.", 400);
+  const roundedAmount = amountPKR;
 
   if (!ALLOWED_METHODS.has(method)) {
     return apiError(
@@ -125,23 +127,33 @@ export async function POST(request: Request) {
 
   const clientNo = body.receipt_no?.trim() ?? "";
   if (clientNo && !/^RC-\d{4,10}$/.test(clientNo)) return apiError("Invalid receipt_no.", 400);
-  const receiptNo = clientNo || `RCP-${paidDate.replace(/-/g, "")}-${Math.floor(1000 + Math.random() * 9000)}`;
-
-  // Balance check, receipt insert and paid_pkr update happen in one locked transaction.
-  const { data, error } = await guard.supabase.rpc("sg_record_fee_payment", {
-    p_challan: body.challan_id,
-    p_amount: roundedAmount,
-    p_method: method,
-    p_date: paidDate,
-    p_receipt: receiptNo,
-    p_reference: typeof body.reference === "string" ? body.reference.trim().slice(0, 120) : null,
-    p_apply_late_fine: body.apply_late_fine !== false,
-  });
+  // Receipt numbers are unique per school. The 4-digit random suffix collided in about 1 in 140 payments under load,
+  // so use a 6-digit suffix and retry with a new number if a duplicate is reported (a client-chosen number is tried once first).
+  const makeReceiptNo = () => `RCP-${paidDate.replace(/-/g, "")}-${randomInt(100000, 1000000)}`;
+  let receiptNo = clientNo || makeReceiptNo();
+  let data: unknown = null;
+  let error: { code?: string; message: string } | null = null;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    // Balance check, receipt insert and paid_pkr update happen in one locked transaction.
+    const res = await guard.supabase.rpc("sg_record_fee_payment", {
+      p_challan: body.challan_id,
+      p_amount: roundedAmount,
+      p_method: method,
+      p_date: paidDate,
+      p_receipt: receiptNo,
+      p_reference: typeof body.reference === "string" ? body.reference.trim().slice(0, 120) : null,
+      p_apply_late_fine: body.apply_late_fine !== false,
+    });
+    data = res.data;
+    error = res.error;
+    if (!error || error.code !== "23505") break;
+    receiptNo = makeReceiptNo();
+  }
   if (error) {
     if (error.code === "P0002") return apiError(error.message, 404);
     if (error.code === "42501") return apiError(error.message, 403);
     if (error.code === "22023") return apiError(error.message, 400);
-    if (error.code === "23505") return apiError("That receipt number already exists. Please try again.", 409);
+    if (error.code === "23505") return apiError("Could not allocate a receipt number. Please try again.", 409);
     return apiError("Could not record the payment. Please try again.", 500);
   }
   const out = data as { payment: unknown; challan: unknown; remaining: number };

@@ -37,6 +37,9 @@ export const OC_SUBJ: Record<string, string[]> = {
 };
 export const att2label: Record<string, string> = { P: "Present", A: "Absent", L: "Late", Lv: "Leave" };
 export type AttV = "P" | "A" | "L" | "Lv";
+/** Single rule for every attendance numerator: Present and Late both count as attended. */
+export const isAttended = (x: AttV | undefined) => x === "P" || x === "L";
+export const attendedCount = (reg: Record<string, AttV> | undefined, ids: string[]) => (reg ? ids.filter((id) => isAttended(reg[id])).length : 0);
 const FROM_STORE: Record<AttendanceStatus, AttV> = { Present: "P", Absent: "A", Late: "L", Leave: "Lv" };
 const TO_STORE: Record<AttV, AttendanceStatus> = { P: "Present", A: "Absent", L: "Late", Lv: "Leave" };
 
@@ -82,7 +85,7 @@ const UI0 = {
   attF: "all",
   attQ: "",
   diaryType: "All",
-  diaryCls: "Class One-A",
+  diaryCls: isSupabaseConfigured() ? "all" : "Class One-A",
   dSub: "all",
   dQ: "",
   marks: { term: "Mid-Term", cls: "Class One-A", subject: "Mathematics", draft: null as Record<string, MarkCell> | null, dirty: false, drafts: {} as Record<string, Record<string, MarkCell>> },
@@ -243,7 +246,7 @@ const kindOf = (title: string) => (/quiz/i.test(title) ? "Quiz" : /practical/i.t
 /** Teacher view model: the design getters (myTeach, studentsIn, attSummary, …) over the app store + session ext. */
 export function useTcView() {
   const { session, activeSchool } = useAuth();
-  const liveSession = useLiveSessionName();
+  const liveSession = useLiveSessionName(undefined, !session?.mustChangePassword);
   const st = useTeacher();
   const { ext, subjects } = useTcUi();
   return useMemo(() => {
@@ -273,6 +276,8 @@ export function useTcView() {
         ct: cls === ctName || st.classTeacherOf.includes(cls),
         subjects: [...new Set([...st.diary.filter((e) => e.className === cls).map((e) => e.subject), ...st.tests.filter((t) => t.className === cls).map((t) => t.subject)].filter(Boolean))],
       }))
+      // Supabase mode: only the class teacher's own classes (diary, tests, online classes and meetings are not for other classes).
+      .filter((x) => !isSupabaseConfigured() || x.ct)
       .sort((a, b) => +b.ct - +a.ct || gradeNum(b.cls) - gradeNum(a.cls));
     const myClasses = myTeach.map((x) => x.cls);
     const ctClasses = myTeach.filter((x) => x.ct).map((x) => x.cls);
@@ -336,7 +341,7 @@ export function useTcView() {
         const base: TcTest = {
           mine: t.mine ?? true,
           id: t.id, cls: t.className, subject: t.subject, kind: t.testType ?? kindOf(t.title), title: t.title, topics: t.topics ?? "", date: t.date, time: t.startTime ?? "09:00", dur: t.durationMin ?? 20, marks: t.totalMarks,
-          teacher: TEACHER, done: t.status === "Completed", avg: t.avgScore != null && t.totalMarks ? (t.avgScore / t.totalMarks) * 100 : 0,
+          teacher: TEACHER, done: t.status === "Completed", avg: t.avgScore != null && t.totalMarks ? Math.min(100, Math.max(0, (t.avgScore / t.totalMarks) * 100)) : 0,
         };
         return { ...base, ...m };
       });

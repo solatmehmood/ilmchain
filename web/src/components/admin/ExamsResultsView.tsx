@@ -127,8 +127,10 @@ export function ExamsResultsView() {
       .then((rows) => {
         if (alive) setDbMarks(rows);
       })
-      .catch(() => {
-        if (alive) setDbMarks([]);
+      .catch((err) => {
+        if (!alive) return;
+        setDbMarks([]);
+        designToast(err instanceof Error ? `Could not load exam marks. ${err.message}` : "Could not load exam marks.", "error");
       })
       .finally(() => {
         if (alive) setLoading(false);
@@ -551,7 +553,7 @@ export function ExamsResultsView() {
                 {!v.students.length ? (
                   <tr>
                     <td colSpan={11}>
-                      <div className="empty-row">No students enrolled in this campus yet.</div>
+                      <div className="empty-row">{v.dataStatus === "ready" ? "No students enrolled in this campus yet." : v.dataStatus === "loading" ? "Loading…" : "Could not load students."}</div>
                     </td>
                   </tr>
                 ) : pageRows.length ? (

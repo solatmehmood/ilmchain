@@ -99,7 +99,10 @@ export async function GET() {
     if (status) q = q.in("status", status);
     if (from) q = q.gte("att_date", from);
     if (to) q = q.lte("att_date", to);
-    return (await q).count ?? 0;
+    const res = await q;
+    // A failed count must never become a real 0 (it showed 0% attendance and 248% on the Owner overview): fail the request instead.
+    if (res.error || res.count === null) throw new Error(res.error?.message || "count unavailable");
+    return res.count;
   };
   const ATTENDED = ["Present", "Late"];
   const shift = (iso: string, days: number) => {
@@ -143,7 +146,14 @@ export async function GET() {
         Number(c.discount_amount_pkr ?? 0)
     );
 
-  const campusStats = await Promise.all(
+  let campusStats: Awaited<ReturnType<typeof buildCampusStats>>;
+  try {
+    campusStats = await buildCampusStats();
+  } catch (e) {
+    return apiError(`Campus figures could not be loaded: ${(e as Error).message}. Please retry.`, 503);
+  }
+  async function buildCampusStats() {
+    return Promise.all(
     (campusesRes.data ?? []).map(async (campus) => {
       const rows = (money ?? []).filter((c) => c.campus_id === campus.id);
       const month = rows.filter((c) => c.billing_month === today.slice(0, 7));
@@ -188,6 +198,7 @@ export async function GET() {
       };
     })
   );
+  }
 
   return apiOk({
     campusStats,

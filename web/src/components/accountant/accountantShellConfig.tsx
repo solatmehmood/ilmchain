@@ -20,7 +20,7 @@ import { schoolBanner, schoolTicker } from "@/components/design/schoolChrome";
 import { schoolLogoHTML, initials } from "@/lib/design/markup";
 import { designToast } from "@/lib/design/toasts";
 import { pf } from "@/components/executive/gpKit";
-import { cStatus, isOverdue, useAcUi, useAcView } from "@/components/accountant/acUi";
+import { feeSt, isOverdue, useAcUi, useAcView } from "@/components/accountant/acUi";
 import { AccountantOverlayHost } from "@/components/accountant/AccountantOverlays";
 
 /** Design NAV.accountant order (`f` = design feature gate; app feature keys use the same names). App id ac-class-fees = design ac-classes. */
@@ -66,7 +66,7 @@ export function useAccountantShell(): Omit<ShellFrameProps, "children"> {
   };
 
   // Design notifications() accountant branch (max 6).
-  const partial = v.challans.filter((c) => cStatus(c) === "Partial").length;
+  const partial = v.challans.filter((c) => feeSt(c) === "Partial").length;
   const noticeItems = useSchoolNotices(readNotifs);
   const roleBellItems: ShellBellItem[] = useMemo(() => {
     const L: Array<Omit<ShellBellItem, "id" | "read">> = [];

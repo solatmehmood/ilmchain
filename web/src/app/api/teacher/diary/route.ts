@@ -8,7 +8,7 @@ import {
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
 import { isUuid } from "@/lib/supabase/apiGuard";
-import { classExists } from "@/lib/supabase/teacherScope";
+import { classExists, teacherClassError } from "@/lib/supabase/teacherScope";
 
 const ENTRY_TYPES = new Set(["Homework", "Diary", "Notice"]);
 
@@ -113,6 +113,9 @@ export async function POST(request: Request) {
     return apiError("entry_date must be YYYY-MM-DD.", 400);
   }
 
+  if (title.length > 160) return apiError("Title must be 160 characters or fewer.", 400);
+  if (instructions.length > 2000) return apiError("Details must be 2000 characters or fewer.", 400);
+
   const entryType = body.entry_type ?? "Homework";
   if (!ENTRY_TYPES.has(entryType)) return apiError("entry_type must be Homework, Diary or Notice.", 400);
   const dueDate = entryType === "Homework" && body.due_date ? body.due_date : null;
@@ -128,6 +131,8 @@ export async function POST(request: Request) {
 
   if (sessErr || !session) return apiError("Active academic session not found.", 400);
   if (!(await classExists(guard.supabase, campusId, session.id, className))) return apiError("class_name is not a class of your campus.", 400);
+  const notMine = await teacherClassError(guard.supabase, guard.profile, session.id, className);
+  if (notMine) return apiError(notMine, 403);
 
   const { data, error } = await guard.supabase
     .from("diary_entries")

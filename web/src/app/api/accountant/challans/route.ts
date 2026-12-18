@@ -1,3 +1,4 @@
+import { randomBytes } from "crypto";
 import {
   apiError,
   apiOk,
@@ -223,6 +224,8 @@ export async function POST(request: Request) {
   const toInsert = [];
   const gradesWithoutFees = new Set<string>();
   let seq = 1;
+  // Per-batch random tag: the old Date.now() tail repeated every 10 s and could collide across campuses.
+  const batchTag = randomBytes(3).toString("hex").toUpperCase();
   for (const stu of stuRes.data ?? []) {
     if (existingSet.has(stu.id)) continue;
     if (admissionNos && !admissionNos.has(stu.admission_no)) continue;
@@ -265,7 +268,7 @@ export async function POST(request: Request) {
     const netPayable = Math.max(0, baseGross + extrasSum - discountAmountPKR);
 
     toInsert.push({
-      challan_no: `CH-${billingMonth.replace("-", "")}-${Date.now().toString().slice(-4)}${String(seq++).padStart(2, "0")}`,
+      challan_no: `CH-${billingMonth.replace("-", "")}-${batchTag}${String(seq++).padStart(3, "0")}`,
       school_id: schoolId,
       campus_id: campusId,
       session_id: session.id,

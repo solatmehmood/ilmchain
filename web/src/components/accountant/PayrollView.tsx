@@ -300,7 +300,7 @@ export function PayrollView() {
           <div className="cell-sub">{monthLabel(p.month)}</div>
         </td>
         <td>
-          <Person name={s.name} sub={`${s.role} · ${s.assignment}`} />
+          <Person name={s.name} sub={s.assignment.trim().toLowerCase() === s.role.toLowerCase() ? s.role : `${s.role} · ${s.assignment}`} />
         </td>
         <td className="r nw">
           {money(p.baseSalary + p.allowances)}

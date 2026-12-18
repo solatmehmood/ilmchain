@@ -11,12 +11,10 @@ import { crestSVG } from "@/lib/design/markup";
 import { fdate, usd } from "@/lib/design/charts";
 import { AdBadge, AdExportBtn, AdHead, AdRoleBadge, Person, Segx, dlCSV, fshort } from "@/components/admin/adKit";
 import { useAdminUi, useAdminView } from "@/components/admin/adminUi";
-import { UpcomingList } from "@/components/admin/AdminOverview";
+import { CLASS_CODE, GRADE_KEYS, UpcomingList } from "@/components/admin/AdminOverview";
 import { designToast } from "@/lib/design/toasts";
 
-const CLASS_CODE: Record<string, string> = { Nursery: "N", Prep: "P", "Class One": "1", "Class Two": "2", "Class Three": "3", "Class Four": "4", "Class Five": "5" };
-const GRADES = ["Nursery", "Prep", "Class One", "Class Two", "Class Three"];
-const gradeNum = (g: string) => GRADES.indexOf(g);
+const gradeNum = (g: string) => GRADE_KEYS.indexOf(g);
 const DISC_BOX: React.CSSProperties = { padding: "10px 12px", borderRadius: 10, border: "1px solid var(--border)", background: "var(--fill-2)", textAlign: "center" };
 const DISC_LBL: React.CSSProperties = { fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".03em", color: "var(--muted)" };
 const DISC_CSS =
@@ -116,14 +114,18 @@ export function SchoolSetupView() {
                 <Icon name="pin" size={14} />
                 <span>{profile.address}</span>
               </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-                <Icon name="phone" size={14} />
-                <span>{profile.phone}</span>
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-                <Icon name="mail" size={14} />
-                <span>{profile.email}</span>
-              </div>
+              {profile.phone ? (
+                <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                  <Icon name="phone" size={14} />
+                  <span>{profile.phone}</span>
+                </div>
+              ) : null}
+              {profile.email ? (
+                <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                  <Icon name="mail" size={14} />
+                  <span>{profile.email}</span>
+                </div>
+              ) : null}
               <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
                 <Icon name="globe" size={14} />
                 <span>{profile.website}</span>
@@ -224,7 +226,7 @@ export function SchoolSetupView() {
                     <td>
                       <div className="person">
                         <span className="cls-ic">
-                          {CLASS_CODE[c.grade] || gradeNum(c.grade)}
+                          {CLASS_CODE[c.grade] || ""}
                           {c.section}
                         </span>
                         <div>

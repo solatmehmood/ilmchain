@@ -5,6 +5,7 @@
  * covering Attendance, Fees & Defaulters, Expenses & Assets, and Complaints.
  */
 
+import { designToast } from "@/lib/design/toasts";
 import React, { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/design/Icon";
 import { EmptyState } from "@/components/design/kit";
@@ -71,8 +72,10 @@ export function OperationalReportsView() {
     Array<{ studentId: string; admissionNo: string; date: string; status: "Present" | "Absent" | "Late"; note: string | null }>
   >([]);
 
+  // `feat` is a new function whenever the store changes; depending on it would restart the fetch on every challan load.
+  const attendanceOn = feat("attendance");
   useEffect(() => {
-    if (!backend || !feat("attendance")) return;
+    if (!backend || !attendanceOn) return;
     const targetMonth = rpPer === "session" ? cur : rpPer;
     let alive = true;
     setAttLoading(true);
@@ -80,8 +83,10 @@ export function OperationalReportsView() {
       .then((rows) => {
         if (alive) setAttRows(rows);
       })
-      .catch(() => {
-        if (alive) setAttRows([]);
+      .catch((err) => {
+        if (!alive) return;
+        setAttRows([]);
+        designToast(err instanceof Error ? `Could not load attendance. ${err.message}` : "Could not load attendance.", "error");
       })
       .finally(() => {
         if (alive) setAttLoading(false);
@@ -89,7 +94,7 @@ export function OperationalReportsView() {
     return () => {
       alive = false;
     };
-  }, [backend, feat, rpPer, cur]);
+  }, [backend, attendanceOn, rpPer, cur]);
 
   /* 1. Attendance summary by class */
   const attSummary = useMemo(() => {
@@ -294,8 +299,8 @@ export function OperationalReportsView() {
       <div className="stats stats-4">
         <AdStat
           label="Collected"
-          value={money(totalCollected)}
-          sub={collectionRate !== null ? `${collectionRate}% of ${money(totalBilled)} billed` : "No challans in period"}
+          value={v.dataStatus === "ready" ? money(totalCollected) : "—"}
+          sub={v.dataStatus !== "ready" ? (v.dataStatus === "loading" ? "Loading…" : "Could not load") : collectionRate !== null ? `${collectionRate}% of ${money(totalBilled)} billed` : "No challans in period"}
         />
         <AdStat
           label="Average attendance"

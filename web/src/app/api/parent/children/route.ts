@@ -1,4 +1,4 @@
-import { apiError, apiOk, requireApiAuth } from "@/lib/supabase/apiGuard";
+import { apiError, apiOk, fetchAllRows, requireApiAuth } from "@/lib/supabase/apiGuard";
 import { MOCK_CHALLANS, MOCK_STUDENTS } from "@/lib/services/mockData";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -238,7 +238,10 @@ export async function GET(request: Request) {
     const { data: mates } = await svc.from("students").select("id").eq("school_id", schoolId).eq("campus_id", activeChild.campus_id).eq("session_id", activeChild.session_id).eq("class_name", activeChild.class_name).eq("is_active", true);
     const ids = (mates ?? []).map((m) => m.id);
     if (ids.length) {
-      const { data: allMarks } = await svc.from("exam_marks").select("student_id, term, obtained_marks, total_marks").eq("school_id", schoolId).eq("session_id", activeChild.session_id).in("student_id", ids);
+      // One response is capped at 1000 rows and a class holds pupils x subjects x terms rows, so read page by page.
+      const { data: allMarks } = await fetchAllRows((from, to) =>
+        svc.from("exam_marks").select("student_id, term, obtained_marks, total_marks").eq("school_id", schoolId).eq("session_id", activeChild.session_id).in("student_id", ids).order("id").range(from, to)
+      );
       const byTerm = new Map<string, Map<string, { o: number; t: number }>>();
       for (const m of allMarks ?? []) {
         const term = m.term || "First Term";

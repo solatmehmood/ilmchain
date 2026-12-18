@@ -185,6 +185,9 @@ export function usePcView() {
     /* fees */
     const challansOf = (s: Student): FeeChallan[] => st.data.challans.filter((c) => c.student_id === s.id).sort((a, b) => b.month.localeCompare(a.month));
     const paymentsOf = (s: Student): FeePayment[] => st.data.payments.filter((p) => p.student_id === s.id).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+    /** Supabase mode: the late fine is added when the payment is recorded; once overdue the parent already sees it in the balance. */
+    const lateFineOf = (c: FeeChallan) => (isSupabaseConfigured() && !c.fine && isOverdue(c, today) ? st.data.campusFees?.[c.campus_id]?.lateFine ?? 0 : 0);
+    const balOf = (c: FeeChallan) => cBal(c) + lateFineOf(c);
     const challan = (id: string) => st.data.challans.find((c) => c.id === id);
     const payment = (id: string) => st.data.payments.find((p) => p.id === id);
     const paymentsFor = (cid: string) => st.data.payments.filter((p) => p.challan_id === cid).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
@@ -214,7 +217,7 @@ export function usePcView() {
       return {
         id: t.id, cls: t.className, subject: t.subject, kind: t.testType ?? kindOf(t.title), title: t.title, topics: t.topics ?? t.title, date: t.date, time: t.startTime ?? "09:00", dur: t.durationMin ?? 20, marks: total, teacher: teacherOf(t.className),
         scores: done && kid && m ? { [kid.id]: +m[1]! } : done ? {} : undefined,
-        avg: isSupabaseConfigured() ? (t.avgScore != null && total ? (t.avgScore / total) * 100 : null) : m ? (+m[1]! / total) * 100 : 0,
+        avg: isSupabaseConfigured() ? (t.avgScore != null && total ? Math.min(100, Math.max(0, (t.avgScore / total) * 100)) : null) : m ? (+m[1]! / total) * 100 : 0,
       };
     });
     const tsDone = (t: PcTest) => !!t.scores;
@@ -281,7 +284,8 @@ export function usePcView() {
       payment,
       paymentsFor,
       cTotal,
-      cBal,
+      cBal: balOf,
+      lateFineOf,
       cStatus,
       isOverdue: (c: FeeChallan) => isOverdue(c, today),
       diary,

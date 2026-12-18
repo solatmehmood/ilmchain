@@ -177,3 +177,22 @@ Pages `/admin/timetable` (`TimetableView`: class picker, weekly grid via `Timeta
 
 ## Challan loading (2026-12-18, Supabase mode)
 The page holds this month's challans plus unpaid arrears only. School Reports tops up older months through `ensureChallansSince`; the student drawer Fees tab loads that student's history through `ensureStudentChallans` (`adminStore.tsx`, `adminApi.apiFetchChallans`). Anything new that reads `v.challans` for a past period must call one of them first. Details: `docs/ARCHITECTURE.md` "Performance notes".
+
+## Launch QA accuracy fixes (2026-12-18, branch fix/launch-accuracy; report `docs/qa-launch-2026-12-18/report-admin.md`)
+- **Load state (A17, A1/A2 consumers):** `useAdminView().dataStatus` is `loading | ready | error` (`adminStore.tsx`). Until `ready`, Students, Expenses, Reports > Fees KPI cards show a dash with "Loading…" / "Could not load"; Students, Attendance register and Exams tables show the same instead of "No students...". `apiFetchAdmin` reports optional feeds that failed in `snapshot.failed` (toast + `error`, never silent zeros). Exams marks, Monthly Track and Reports attendance toast the API error when their fetch fails.
+- **A3:** `ensureChallansSince` waits for the first sync (students loaded) so Reports opens with Dec challans mapped to students.
+- **A4:** overdue = unpaid balance with `dueDate < today` (`StudentsAdmissionsView.isOd`), same rule as Reports.
+- **A5:** asset Amount is PER UNIT; total = qty x unit everywhere. Form label "Value per unit (PKR)", toast shows `qty × unit = total`, Expenses ledger/KPIs, asset drawer ("Total value (qty × unit)"), Reports and Executive expenses route (`api/executive/expenses`) use the total.
+- **A6/A7/A10/A11:** Add Student gender and DOB start empty; names max 120, address max 300, phone via `isValidPhone`, email format checked (message instead of silent cut). Edit Profile checks phone (client + `api/admin/branding`). API errors show field names as words (`adminApi.readable`).
+- **A9:** complaint reply "Notify ... via email" unticked by default.
+- **A12/A13:** Schedule Test names every missing field; Schedule PTM requires a class.
+- **A14:** CSV import flags a row's class as unknown even when the class list is empty.
+- **A15:** shared `CLASS_CODE`/`GRADE_KEYS` (AdminOverview) for Students, Tests, Setup (no "-1A", grade order Nursery..Ten).
+- **A18/A20:** Setup campus card hides empty phone/email rows; Expenses chart skips months with no running costs.
+- Not changed: A16 (test avg already clamped to 100 in `useTests`; the 128% came from an older build, re-check), A19 (375px table scroll), A21 (not reproducible; create path sends `duration_min`), A22 (seed data), PTM seed notice listing.
+
+## Launch QA round 2 (2026-12-18)
+- Reports "Average attendance": the month fetch effect depended on `feat` (new function on every store change) and restarted on each challan load; now depends on the boolean `attendanceOn` (`OperationalReportsView.tsx`).
+- Test Reports pass rate = sum of rounded passed head counts / (tests x students), same rounding as the "Passed x/y" box; future-dated tests are excluded (`TestReportsView.tsx`).
+- Add Student drawer hides "session —" until the session loads; every overlay `save` clears its error banner first (`AdminOverlays.tsx`).
+- 375px: Promotion class table stacks as cards (`promo-cls`), attendance buttons wrap (`design-fixes.css`).

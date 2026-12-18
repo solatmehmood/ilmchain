@@ -118,8 +118,8 @@ export function NewAnnouncementModal({ open, onClose }: { open: boolean; onClose
             <Icon name="x" size={15} />
             Cancel
           </button>
-          <button type="button" className="btn btn-primary" onClick={save}>
-            Publish Announcement
+          <button type="button" className="btn btn-primary" onClick={save} disabled={busy}>
+            {busy ? "Publishing…" : "Publish Announcement"}
           </button>
         </>
       }
@@ -999,6 +999,7 @@ export function IssueDetailDrawer({ open, onClose, issueId, toExec }: { open: bo
   const [st, setSt] = useState("Open");
   const [text, setText] = useState("");
   const [notify, setNotify] = useState(true);
+  const [sending, setSending] = useState(false);
   useEffect(() => {
     if (!open || !k) return;
     setSt(k.status);
@@ -1016,7 +1017,10 @@ export function IssueDetailDrawer({ open, onClose, issueId, toExec }: { open: bo
       designToast("Enter a response before sending.", "error");
       return;
     }
+    if (sending) return;
+    setSending(true);
     const delivery = await updateIssue(k.id, { status: st as typeof k.status, response: reply, notify });
+    setSending(false);
     onClose();
     const emailNote = !delivery
       ? ""
@@ -1039,8 +1043,8 @@ export function IssueDetailDrawer({ open, onClose, issueId, toExec }: { open: bo
             <Icon name="x" size={15} />
             Close
           </button>
-          <button type="button" className="btn btn-primary" onClick={send}>
-            Send Response
+          <button type="button" className="btn btn-primary" onClick={send} disabled={sending}>
+            {sending ? "Sending…" : "Send Response"}
           </button>
         </>
       }
@@ -1106,9 +1110,11 @@ export function IssueDetailDrawer({ open, onClose, issueId, toExec }: { open: bo
           rows={4}
           style={{ height: "auto", padding: "10px 12px", resize: "vertical" }}
           placeholder="Write your response or instructions for the campus…"
+          maxLength={2000}
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
+        <div className="sm muted" style={{ textAlign: "right", marginTop: 4 }}>{text.length}/2000</div>
       </div>
       <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "12.5px", color: "var(--text-2)", cursor: "pointer" }}>
         <input type="checkbox" id="sg-ir-email" checked={notify} onChange={(e) => setNotify(e.target.checked)} style={{ accentColor: "var(--blue)" }} />

@@ -4,6 +4,7 @@ import {
   apiError,
   asTrimmedString,
   apiOk,
+  fetchAllRows,
   isValidIsoDate,
   parseJsonBody,
   requireApiAuth,
@@ -37,30 +38,31 @@ export async function GET(request: Request) {
   const schoolId = guard.profile.school_id;
   if (!schoolId) return apiError("No school scope assigned.", 400);
 
-  let query = guard.supabase
-    .from("staff_attendance")
-    .select("id, staff_id, campus_id, attendance_date, status, note, updated_at")
-    .eq("school_id", schoolId);
-
-  if (month) {
-    const [y, m] = month.split("-").map(Number) as [number, number];
-    const lastDay = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
-    query = query.gte("attendance_date", `${month}-01`).lte("attendance_date", lastDay);
-  } else {
-    query = query.eq("attendance_date", date);
-  }
-
-  if (guard.profile.role === "admin") {
-    if (!guard.profile.campus_id) return apiError("Campus scope missing.", 403);
-    query = query.eq("campus_id", guard.profile.campus_id);
-  } else if (campusId) {
-    query = query.eq("campus_id", campusId);
-  }
-
-  const { data, error } = await query;
+  if (guard.profile.role === "admin" && !guard.profile.campus_id) return apiError("Campus scope missing.", 403);
+  const build = () => {
+    let query = guard.supabase
+      .from("staff_attendance")
+      .select("id, staff_id, campus_id, attendance_date, status, note, updated_at")
+      .eq("school_id", schoolId);
+    if (month) {
+      const [y, m] = month.split("-").map(Number) as [number, number];
+      const lastDay = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+      query = query.gte("attendance_date", `${month}-01`).lte("attendance_date", lastDay);
+    } else {
+      query = query.eq("attendance_date", date);
+    }
+    if (guard.profile.role === "admin") {
+      query = query.eq("campus_id", guard.profile.campus_id as string);
+    } else if (campusId) {
+      query = query.eq("campus_id", campusId);
+    }
+    return query;
+  };
+  // One response is capped at 1000 rows: a month of staff x days needs every page.
+  const { data, error } = await fetchAllRows((from, to) => build().order("id").range(from, to));
   if (error) {
     // Gracefully return empty if the optional table has not been migrated yet
-    if (error.code === "42P01" || /staff_attendance/i.test(error.message)) {
+    if ((error as { code?: string }).code === "42P01" || /staff_attendance/i.test(error.message)) {
       return apiOk({ mode: "supabase", date, records: [], pendingMigration: true });
     }
     return apiError(error.message, 500);

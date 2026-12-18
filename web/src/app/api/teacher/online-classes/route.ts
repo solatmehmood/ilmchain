@@ -8,7 +8,7 @@ import {
 } from "@/lib/supabase/apiGuard";
 import { getAppToday } from "@/lib/config/demoDate";
 import { isUuid } from "@/lib/supabase/apiGuard";
-import { classExists } from "@/lib/supabase/teacherScope";
+import { classExists, teacherClassError } from "@/lib/supabase/teacherScope";
 
 const ALLOWED_PLATFORMS = new Set(["Zoom", "Google Meet"]);
 const ALLOWED_STATUSES = new Set(["Scheduled", "Completed", "Cancelled"]);
@@ -126,7 +126,7 @@ export async function POST(request: Request) {
   if (classDate < getAppToday()) return apiError("Online classes can only be scheduled from today onwards.", 400);
   if (!CLASS_TIME.test(classTime)) return apiError("class_time must look like 10:30 AM.", 400);
   const duration = body.duration_min ?? null;
-  if (duration !== null && (!Number.isInteger(duration) || duration < 5 || duration > 600)) return apiError("duration_min must be a whole number of minutes between 5 and 600.", 400);
+  if (duration !== null && (!Number.isInteger(duration) || duration < 5 || duration > 600)) return apiError("Duration must be a whole number of minutes between 5 and 600.", 400);
   if (!ALLOWED_PLATFORMS.has(platform)) {
     return apiError("platform must be 'Zoom' or 'Google Meet'.", 400);
   }
@@ -144,6 +144,8 @@ export async function POST(request: Request) {
 
   if (sessErr || !session) return apiError("Active academic session not found.", 400);
   if (!(await classExists(guard.supabase, campusId, session.id, className))) return apiError("class_name is not a class of your campus.", 400);
+  const notMine = await teacherClassError(guard.supabase, guard.profile, session.id, className);
+  if (notMine) return apiError(notMine, 403);
 
   const { data, error } = await guard.supabase
     .from("online_classes")

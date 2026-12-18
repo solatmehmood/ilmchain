@@ -78,7 +78,15 @@ export function MarkAttendanceView() {
       <>
         <TcHead v={v} title="Daily Attendance" sub="Daily attendance is marked by the class teacher." />
         <div className="card">
-          <div className="empty-row">{v.store.loading ? "Loading…" : "You are not the class teacher of any class. Ask the School Admin if this is wrong."}</div>
+          {v.store.loading ? (
+            <div className="card-body" aria-busy="true" aria-label="Loading">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="sk-line" style={{ width: `${95 - i * 12}%` }} />
+              ))}
+            </div>
+          ) : (
+            <div className="empty-row">You are not the class teacher of any class. Ask the School Admin if this is wrong.</div>
+          )}
         </div>
       </>
     );
@@ -108,7 +116,7 @@ export function MarkAttendanceView() {
       />
       <div className="stats mb">
         <StatClick title="Filter Present students" onClick={() => setUi({ attF: ui.attF === "P" ? "all" : "P" })}>
-          <TcStat label="Present" value={`${cnt.P} / ${tot}`} sub={`${pctPresent}% attendance rate`} />
+          <TcStat label="Present" value={`${v.live ? cnt.P + cnt.L : cnt.P} / ${tot}`} sub={v.live ? `${pctPresent}% attended · late counts as attended` : `${pctPresent}% attendance rate`} />
         </StatClick>
         <StatClick title="Filter Absent students" onClick={() => setUi({ attF: ui.attF === "A" ? "all" : "A" })}>
           <TcStat label="Absent" value={cnt.A} sub={cnt.A ? (v.live ? "Marked absent" : `${cnt.A} parent alert${cnt.A > 1 ? "s" : ""} on save`) : "Zero absences today"} />

@@ -44,6 +44,7 @@ export function SuperAdminAccountView() {
     if (!file) return;
     try {
       const r = await compressImageFile(file, "avatar");
+      if (r.dataUrl.length > 200_000) throw new Error("That picture is too large. Choose a smaller image.");
       setAvatar(r.dataUrl);
     } catch (err) {
       toast(err instanceof Error ? err.message : "Could not read that image.", "error");
@@ -93,7 +94,7 @@ export function SuperAdminAccountView() {
             <span className="avatar lg" id="sg-prof-preview" style={{ width: 64, height: 64, fontSize: 20 }}>
               {avatar ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img className="sg-avatar-img" src={avatar} alt={session.user.name} />
+                <img className="sg-avatar-img" src={avatar} alt={session.user.name} onError={() => setAvatar(undefined)} />
               ) : (
                 initials(session.user.name)
               )}

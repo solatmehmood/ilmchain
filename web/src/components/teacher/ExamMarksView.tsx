@@ -75,7 +75,15 @@ export function ExamMarksView() {
       <>
         <TcHead v={v} title="Exam Marks" sub="Exam marks are entered by the class teacher." />
         <div className="card">
-          <div className="empty-row">{v.store.loading ? "Loading…" : "You are not the class teacher of any class. Ask the School Admin if this is wrong."}</div>
+          {v.store.loading ? (
+            <div className="card-body" aria-busy="true" aria-label="Loading">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="sk-line" style={{ width: `${95 - i * 12}%` }} />
+              ))}
+            </div>
+          ) : (
+            <div className="empty-row">You are not the class teacher of any class. Ask the School Admin if this is wrong.</div>
+          )}
         </div>
       </>
     );

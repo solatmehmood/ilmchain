@@ -8,7 +8,7 @@
  */
 
 import React, { useEffect, useState } from "react";
-import { DesignDrawer, DesignModal, Field, FormError } from "@/components/design/kit";
+import { CharCount, DesignDrawer, DesignModal, Field, FormError, overLimitMsg } from "@/components/design/kit";
 import { Icon } from "@/components/design/Icon";
 import { designToast } from "@/lib/design/toasts";
 import { fdate, monthLabel } from "@/lib/design/charts";
@@ -245,6 +245,8 @@ function FeedbackForm({ open, onClose }: OP) {
   const save = () => {
     if (!guard()) return;
     if (!f.subject.trim() || !f.body.trim()) return setErr("Add a subject and details.");
+    if (f.subject.trim().length > 160) return setErr(overLimitMsg("Subject", 160));
+    if (f.body.trim().length > 2000) return setErr(overLimitMsg("Details", 2000));
     const input = { type: f.type as "Complaint" | "Feedback", subject: f.subject.trim(), message: f.body.trim(), category: f.category, childId: f.child === "school" ? undefined : f.child };
     if (isSupabaseConfigured()) {
       // Database mode: say "submitted" only after the server saved it; a refusal stays inside the drawer.
@@ -298,10 +300,12 @@ function FeedbackForm({ open, onClose }: OP) {
           <Field label="Preferred contact">
             <Sel name="contact" opts={["Phone call", "Email", "In-app reply only"]} value={f.contact} onChange={(x) => up({ contact: x })} />
           </Field>
-          <FI label="Subject" req cls="span2" type="text" name="subject" maxLength={160} placeholder="Short summary" value={f.subject} onChange={(e) => up({ subject: e.target.value })} />
+          <FI label="Subject" req cls="span2" type="text" name="subject" placeholder="Short summary" value={f.subject} onChange={(e) => up({ subject: e.target.value })} />
+          <CharCount value={f.subject} max={160} />
           <Field label="Details" req cls="span2">
-            <textarea name="body" maxLength={2000} placeholder="Describe the issue or feedback" value={f.body} onChange={(e) => up({ body: e.target.value })} />
+            <textarea name="body" placeholder="Describe the issue or feedback" value={f.body} onChange={(e) => up({ body: e.target.value })} />
           </Field>
+          <CharCount value={f.body} max={2000} />
           <FormError msg={err} cls="span2" />
         </div>
       </form>

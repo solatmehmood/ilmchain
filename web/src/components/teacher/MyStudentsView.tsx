@@ -16,6 +16,10 @@ export function MyStudentsView() {
   const v = useTcView();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Student | null>(null);
+  const pctText = (s: Student) => {
+    const pct = v.attSummary({ ...s, cls: s.className }).pct;
+    return pct == null ? "—" : `${pct.toFixed(1)}%`;
+  };
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -53,8 +57,8 @@ export function MyStudentsView() {
       key: "att",
       header: "Attendance",
       render: (s) => (
-        <Badge tone={s.attendancePct >= 90 ? "green" : "amber"}>
-          {s.attendancePct.toFixed(1)}%
+        <Badge tone={(v.attSummary({ ...s, cls: s.className }).pct ?? 0) >= 90 ? "green" : "amber"}>
+          {pctText(s)}
         </Badge>
       ),
     },
@@ -132,7 +136,7 @@ export function MyStudentsView() {
                   Attendance
                 </div>
                 <div className="mt-1 font-mono text-[18px] font-bold text-emerald-700">
-                  {selected.attendancePct.toFixed(1)}%
+                  {pctText(selected)}
                 </div>
               </div>
               <div className="rounded-xl border border-line bg-fill-2 p-3.5 text-center">

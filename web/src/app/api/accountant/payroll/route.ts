@@ -113,20 +113,21 @@ export async function GET(request: Request) {
   if (monthFilter) {
     const [y, m] = monthFilter.split("-").map(Number) as [number, number];
     const lastDay = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
-    let attQ = guard.supabase
-      .from("staff_attendance")
-      .select("staff_id, status")
-      .eq("school_id", schoolId)
-      .gte("attendance_date", `${monthFilter}-01`)
-      .lte("attendance_date", lastDay);
-
-    if (guard.profile.role !== "group" && guard.profile.campus_id) {
-      attQ = attQ.eq("campus_id", guard.profile.campus_id);
-    } else if (campusFilter) {
-      attQ = attQ.eq("campus_id", campusFilter);
-    }
-
-    const attRes = await attQ;
+    // staff x days passes 1000 rows quickly (the project caps one response at 1000): read every page so deductions are exact.
+    const attRes = await fetchAllRows((from, to) => {
+      let attQ = guard.supabase
+        .from("staff_attendance")
+        .select("staff_id, status")
+        .eq("school_id", schoolId)
+        .gte("attendance_date", `${monthFilter}-01`)
+        .lte("attendance_date", lastDay);
+      if (guard.profile.role !== "group" && guard.profile.campus_id) {
+        attQ = attQ.eq("campus_id", guard.profile.campus_id);
+      } else if (campusFilter) {
+        attQ = attQ.eq("campus_id", campusFilter);
+      }
+      return attQ.order("id").range(from, to);
+    });
     if (!attRes.error && Array.isArray(attRes.data)) {
       for (const row of attRes.data) {
         const sid = String(row.staff_id);

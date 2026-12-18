@@ -136,6 +136,10 @@ function ComplaintDrawer({ issue, campus, onClose }: { issue: ExecutiveIssue | n
   if (!issue) return null;
   const save = () => {
     if (!guard()) return;
+    if (st === "Resolved" && !resp.trim()) {
+      designToast("Write a response before marking the issue Resolved.", "error");
+      return;
+    }
     updateIssue(issue.id, { status: st, response: resp.trim() });
     designToast(`Updated issue status to ${st}.`, "ok");
     onClose();
@@ -195,9 +199,11 @@ function ComplaintDrawer({ issue, campus, onClose }: { issue: ExecutiveIssue | n
           rows={4}
           style={{ height: "auto", padding: "10px 12px", resize: "vertical" }}
           placeholder="Write your response or instructions for the campus…"
+          maxLength={2000}
           value={resp}
           onChange={(e) => setResp(e.target.value)}
         />
+        <div className="sm muted" style={{ textAlign: "right", marginTop: 4 }}>{resp.length}/2000</div>
       </div>
     </DesignDrawer>
   );

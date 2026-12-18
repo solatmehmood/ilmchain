@@ -1,0 +1,11 @@
+# School Owner v2 re-verify (:3013, 2026-12-18, load avg 4-25 shared)
+Overview reloaded 10x: all 10 page texts byte-identical (md5). Students 693, Staff 24, Att today 94.5% (537 of 568, 125 unmarked), Dec revenue 4,253,980 (71% of 6,031,700), Pending 1,777,720, Dec expenses 915,200, Net surplus 3,282,780 (= 4,253,980-915,200-paid payroll 56,000), Session exp 9,100,800 (=2,620,800 + assets 2x6x540,000), open issues 6. All equal DB. Campus: Gulberg 328/352 (94.1% shown 93.2% = 328/352 ok), DHA 209/216; Gulberg Dec 2,857,380 + DHA 1,396,600 = 4,253,980.
+Load: KPI visible 3-6 s after nav (overview API 6.3 s under load); Loading... text shown first; KPI cards then count-up from 0 (~0.3 s, design tween, data already loaded).
+Walk 10 pages x 1440/375: 0 console/page errors, 0 4xx/5xx, 0 NaN/undefined, no overflow.
+## Status v1 findings
+F1 FIXED (10 loads stable, no >100%). F2 FIXED (Loading... then data; only count-up from 0). F3 FIXED (term att 94.7/94.4, campus weekly trend). F4 FIXED (125 unmarked = DB). F5 FIXED (201 in 0.23 s, drawer closed 2.2 s). F6 CHANGED/FIXED: paid payroll (56,000) now deducted, Draft 719,000 not; owner to confirm rule. F7 FIXED. F8 FIXED (4 student/parent, 2 staff). F9 FIXED (no 5xx in this run). F10 FIXED (375 names wrap by word). F11 NOT FIXED: issue response no maxlength/counter (5008 accepted in field); Resolved with empty response saves. F12 FIXED (assignment "—"; doc drift on Add Staff not rechecked). F13 NOT FIXED (email truncated, Custom Color swatch). F14 CANNOT TEST fully (L2 label jargon not rechecked). F15 FIXED (search "Search name or admission no.").
+## NEW
+N1 major: exam results never shown to owner. executiveCampus.ts:191 returns results: [] in live mode; campus card "Results & open issues" shows "—" and in Supabase mode the card routes to Ops > Issues (CampusSelectorView.tsx:603 openCard results). 4,547 exam_marks in DB; the Results sub-view is unreachable; campus score has no academic part. Brief priority item = NOT satisfied.
+N2 minor: campus "Attendance" card routes to Ops (no campus Attendance sub-page with exam marks), same cause.
+N3 note: seed has duplicate asset "Interactive projector" x2 (6 x 540,000 each) driving Session expense 9.1M; verify seed intent.
+Cleanup: V2/V3 notices deleted; Saturday issue restored to Open/''.

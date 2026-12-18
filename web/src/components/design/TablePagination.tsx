@@ -52,6 +52,8 @@ export function installGlobalTablePagination(
   const states = new WeakMap<HTMLTableElement, TableState>();
   let raf = 0;
   let applying = false;
+  /** Pagers still owned by a table this pass; any other pager is left over from a view React replaced. */
+  let livePagers = new Set<Element>();
 
   const applyToTable = (table: HTMLTableElement) => {
     if (table.matches(SKIP_SELECTOR)) return;
@@ -129,6 +131,7 @@ export function installGlobalTablePagination(
       anchor.insertAdjacentElement("afterend", pager);
     }
 
+    livePagers.add(pager);
     const infoEl = pager.querySelector<HTMLElement>(".sg-pg-info");
     const numEl = pager.querySelector<HTMLElement>(".sg-pg-num");
     const prevBtn = pager.querySelector<HTMLButtonElement>(".sg-pg-prev");
@@ -145,7 +148,11 @@ export function installGlobalTablePagination(
     applying = true;
     try {
       const tables = root.querySelectorAll<HTMLTableElement>("table.table");
+      livePagers = new Set();
       tables.forEach(applyToTable);
+      root.querySelectorAll(".sg-auto-pager").forEach((p) => {
+        if (!livePagers.has(p)) p.remove();
+      });
     } finally {
       applying = false;
     }
