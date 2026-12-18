@@ -16,7 +16,7 @@ const PORTAL_PREFIX_ROLE: Array<{ prefix: string; role: Role }> = [
 
 /** Short-lived HMAC-signed cookie so rapid in-portal navigations skip redundant Supabase round-trips. */
 const MW_CACHE_COOKIE = "ilm_mw_v";
-const MW_CACHE_TTL_MS = 45_000;
+const MW_CACHE_TTL_MS = 300_000;
 /** Slug of the school last used in this browser. Not a credential: it only picks which branded login page to show. */
 const SCHOOL_COOKIE = "ilm_school";
 
@@ -151,9 +151,9 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Local JWT check for asymmetric-key projects (no Auth server round trip); getUser fallback otherwise.
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const user = claimsData?.claims?.sub ? { id: claimsData.claims.sub } : null;
 
   // Handle /login route: redirect already-authenticated active users to their role dashboard (SA-LOG-04)
   if (!matchedPortal) {

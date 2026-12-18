@@ -3,7 +3,7 @@
 /** School Admin · Students & Admissions — exact port of design P['ad-students'] + filterBar(), classSummary(), studentBodyHTML(). */
 
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Upload } from "lucide-react";
 import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
@@ -31,6 +31,7 @@ const scholarship = (s: AdminStudent) => (s.concessionType && s.concessionType !
 
 const STU_KEYS = ["stuGender", "stuFee", "stuAdm", "stuSch", "stuAtt"] as const;
 const PAGE_SIZE = DEFAULT_PAGE_SIZE;
+const NO_CHALLANS: never[] = [];
 
 export function StudentsAdmissionsView() {
   const { open, ui: U, setUi } = useAdminUi();
@@ -42,7 +43,18 @@ export function StudentsAdmissionsView() {
   };
   const startMo = sess.startDate.slice(0, 7);
   const thisMonth = today.slice(0, 7);
-  const chOf = (s: AdminStudent) => challans.filter((c) => c.student_id === s.id).sort((a, b) => b.month.localeCompare(a.month));
+  // One pass over the challans (newest month first per student) instead of a scan per student per call.
+  const chByStudent = useMemo(() => {
+    const m = new Map<string, typeof challans>();
+    challans.forEach((c) => {
+      const a = m.get(c.student_id);
+      if (a) a.push(c);
+      else m.set(c.student_id, [c]);
+    });
+    m.forEach((a) => a.sort((x, y) => y.month.localeCompare(x.month)));
+    return m;
+  }, [challans]);
+  const chOf = (s: AdminStudent) => chByStudent.get(s.id) ?? NO_CHALLANS;
   const overdue = (s: AdminStudent) => chOf(s).some((c) => c.status === "Overdue");
   const feeState = (s: AdminStudent) => (overdue(s) ? "Overdue" : chOf(s)[0] ? cStatus(chOf(s)[0]!) : "—");
   const pct = (s: AdminStudent) => (typeof s.attendancePct === "number" ? s.attendancePct : null);
@@ -93,7 +105,10 @@ export function StudentsAdmissionsView() {
   const activeMo = ui.stuMonth || thisMonth;
   const enrolledInMo = scope.filter((s) => s.admittedMonth.startsWith(activeMo)).length;
   const newSess = scope.filter((s) => s.admittedMonth >= startMo).length;
-  const odAmt = (arr: AdminStudent[]) => challans.filter((c) => c.status === "Overdue" && arr.some((s) => s.id === c.student_id)).reduce((a, c) => a + cBal(c), 0);
+  const odAmt = (arr: AdminStudent[]) => {
+    const ids = new Set(arr.map((s) => s.id));
+    return challans.filter((c) => c.status === "Overdue" && ids.has(c.student_id)).reduce((a, c) => a + cBal(c), 0);
+  };
 
   const cardFilter = (mode: string) => {
     const p: Record<string, string> = { stuFee: "all", stuAdm: "all", stuAtt: "all" };

@@ -46,6 +46,12 @@ export function OperationalReportsView() {
   const inPer = (d: string) => rpPer === "session" || String(d || "").startsWith(rpPer);
   const perLbl = rpPer === "session" ? `Full Session (${v.sess.name})` : monthLabel(rpPer);
   const stu = (id: string) => students.find((s) => s.id === id);
+  // Supabase mode loads only recent challans up front; a longer report period tops up the older months.
+  const { ensureChallansSince, challanEpoch } = v;
+  const periodFrom = rpPer === "session" ? v.sess.startDate.slice(0, 7) : rpPer;
+  useEffect(() => {
+    void ensureChallansSince(periodFrom);
+  }, [periodFrom, ensureChallansSince, challanEpoch]);
 
   const enabledTabs = useMemo(() => {
     const list: Array<{ id: ReportTab; label: string; icon: string }> = [];

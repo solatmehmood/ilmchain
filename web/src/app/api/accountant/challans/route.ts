@@ -49,9 +49,16 @@ export async function GET(request: Request) {
   const statusFilter = url.searchParams.get("status");
   const studentId = url.searchParams.get("studentId");
   const campusFilter = url.searchParams.get("campusId");
+  // Window for large schools: only months from `since`, plus (arrears=1) every older challan that still has a balance.
+  const sinceMonth = url.searchParams.get("since");
+  const withArrears = url.searchParams.get("arrears") === "1";
+  // slim=1 skips the per-row student join (the caller already holds the student list).
+  const slim = url.searchParams.get("slim") === "1";
+  if (sinceMonth && !isValidMonth(sinceMonth)) return apiError("since must be YYYY-MM.", 400);
 
   if (guard.mode === "mock") {
     let rows = MOCK_CHALLANS;
+    if (sinceMonth) rows = rows.filter((c) => c.month >= sinceMonth || (withArrears && c.status !== "Paid"));
     if (monthFilter) rows = rows.filter((c) => c.month === monthFilter);
     if (statusFilter && ALLOWED_STATUSES.has(statusFilter)) {
       rows = rows.filter((c) => c.status === statusFilter);
@@ -72,9 +79,16 @@ export async function GET(request: Request) {
     let query = guard.supabase
       .from("fee_challans")
       .select(
-        "*, students(id, admission_no, full_name, class_name, roll_no, guardian_name, guardian_phone, is_active)"
+        slim
+          ? "*"
+          : "*, students(id, admission_no, full_name, class_name, roll_no, guardian_name, guardian_phone, is_active)"
       )
       .eq("school_id", schoolId);
+    if (sinceMonth) {
+      query = withArrears
+        ? query.or(`billing_month.gte.${sinceMonth},status.neq.Paid`)
+        : query.gte("billing_month", sinceMonth);
+    }
     if (scopeCampus) query = query.eq("campus_id", scopeCampus);
     if (monthFilter) query = query.eq("billing_month", monthFilter);
     if (statusFilter && ALLOWED_STATUSES.has(statusFilter)) query = query.eq("status", statusFilter);

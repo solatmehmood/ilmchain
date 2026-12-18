@@ -115,3 +115,5 @@ All 30 findings fixed on branch `fix/teacher-qa-run1` (details: `docs/progress/q
 
 ## Mock login sometimes lands on the School Owner dashboard (seen 2026-12-18, unresolved)
 Seen 3+ times in mock mode: admin/accountant/teacher/parent login ends on `/executive` ("Prof. Saima Rehman"). Not reproduced in 100+ scripted logins in isolation; shows up when many contexts log in rapidly against a dev server that is recompiling. UI check scripts retry the login once. Cause not found (AuthProvider restores session in a mount effect).
+
+- **Performance at scale (2026-12-18):** Accountant portal still loads every challan and payment on mount; `/api/admin/students` returns all students; whole-session reports load every challan. Needs server-side pagination/aggregates. See `docs/ARCHITECTURE.md` "Performance notes".

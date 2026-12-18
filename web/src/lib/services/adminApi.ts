@@ -1,5 +1,6 @@
 import type { DiscountRuleConfig, FeeChallan, FeeDiscountType } from "@/lib/types/domain";
 import { fromDbId, toDbId } from "@/lib/supabase/idMap";
+import { appDate } from "@/lib/config/demoDate";
 import type {
   AdminStudent,
   CampusAsset,
@@ -126,6 +127,59 @@ export function mapStudentRows(rows: Row[], attendance: Record<string, number> =
   }).reverse(); // newest first, like the mock store
 }
 
+/** Maps fee_challans rows (with or without the joined student) to app challans; student_id becomes the admission number. */
+export function mapChallanRows(rows: Row[], students: AdminStudent[]): FeeChallan[] {
+  const stuAdmByDbId = new Map(students.filter((x) => x.dbId).map((x) => [x.dbId!, x.id]));
+  return rows.map((x) => {
+    const stuRel = x.students as Row | null | undefined;
+    const admNo = (stuRel?.admission_no ? str(stuRel.admission_no) : "") || stuAdmByDbId.get(str(x.student_id)) || str(x.student_id);
+    return {
+      id: str(x.challan_no) || str(x.id),
+      school_id: fromDbId(str(x.school_id)) as string,
+      campus_id: fromDbId(str(x.campus_id)) as string,
+      session_id: str(x.session_id) || "ses-2026-27",
+      student_id: admNo,
+      month: str(x.billing_month),
+      dueDate: str(x.due_date),
+      tuition: num(x.tuition_pkr),
+      activity: num(x.activity_pkr),
+      computer: num(x.computer_pkr),
+      extraCharges: Array.isArray(x.extra_charges) ? (x.extra_charges as FeeChallan["extraCharges"]) : [],
+      discountType: (str(x.discount_type) || "None") as FeeDiscountType,
+      discountReason: x.discount_reason ? str(x.discount_reason) : undefined,
+      discountAmount: num(x.discount_amount_pkr),
+      fine: num(x.fine_pkr),
+      installments: Array.isArray(x.installments) ? (x.installments as FeeChallan["installments"]) : [],
+      paid: num(x.paid_pkr),
+      status: (str(x.status) || "Unpaid") as FeeChallan["status"],
+    };
+  });
+}
+
+/** Months of challans the admin snapshot loads up front (the current month, plus unpaid arrears of older months). */
+export const SNAPSHOT_CHALLAN_MONTHS = 1;
+
+/** First "YYYY-MM" of the snapshot window, counted back from a "YYYY-MM-DD" today. */
+export function challanWindowStart(today: string, months = SNAPSHOT_CHALLAN_MONTHS): string {
+  const y = Number(today.slice(0, 4));
+  const m = Number(today.slice(5, 7)) - (months - 1);
+  const d = new Date(Date.UTC(y, m - 1, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+/** Challans on demand: from a month on (older history for reports) or one student's history (fee drawer). */
+export async function apiFetchChallans(
+  q: { since?: string; arrears?: boolean; studentDbId?: string },
+  students: AdminStudent[]
+): Promise<FeeChallan[]> {
+  const sp = new URLSearchParams({ slim: "1" });
+  if (q.since) sp.set("since", q.since);
+  if (q.arrears) sp.set("arrears", "1");
+  if (q.studentDbId) sp.set("studentId", toDbId(q.studentDbId) ?? q.studentDbId);
+  const res = await call("GET", `/api/accountant/challans?${sp.toString()}`);
+  return mapChallanRows((res.challans as Row[]) ?? [], students);
+}
+
 export async function apiFetchAdmin(): Promise<AdminSnapshot> {
   const [r, c, s, e, i, st, tt, pm, oc, ch, br, sub, se, att] = await Promise.all([
     call("GET", "/api/admin/discount-rules"),
@@ -137,7 +191,7 @@ export async function apiFetchAdmin(): Promise<AdminSnapshot> {
     call("GET", "/api/admin/tests"),
     call("GET", "/api/admin/ptms"),
     call("GET", "/api/teacher/online-classes").catch(() => ({ ok: true as const, onlineClasses: [] })),
-    call("GET", "/api/accountant/challans").catch(() => ({ ok: true as const, challans: [] })),
+    call("GET", `/api/accountant/challans?slim=1&arrears=1&since=${challanWindowStart(appDate())}`).catch(() => ({ ok: true as const, challans: [] })),
     call("GET", "/api/admin/branding").catch(() => ({ ok: true as const, profile: {} })),
     call("GET", "/api/admin/subjects").catch(() => ({ ok: true as const, subjects: [] })),
     call("GET", "/api/admin/session").catch(() => ({ ok: true as const, session: null })),
@@ -282,31 +336,7 @@ export async function apiFetchAdmin(): Promise<AdminSnapshot> {
     meetingUrl: x.meeting_url ? str(x.meeting_url) : undefined,
   }));
 
-  const stuAdmByDbId = new Map(students.filter((x) => x.dbId).map((x) => [x.dbId!, x.id]));
-  const challans: FeeChallan[] = ((ch.challans as Row[]) ?? []).map((x) => {
-    const stuRel = x.students as Row | null | undefined;
-    const admNo = (stuRel?.admission_no ? str(stuRel.admission_no) : "") || stuAdmByDbId.get(str(x.student_id)) || str(x.student_id);
-    return {
-      id: str(x.challan_no) || str(x.id),
-      school_id: fromDbId(str(x.school_id)) as string,
-      campus_id: fromDbId(str(x.campus_id)) as string,
-      session_id: str(x.session_id) || "ses-2026-27",
-      student_id: admNo,
-      month: str(x.billing_month),
-      dueDate: str(x.due_date),
-      tuition: num(x.tuition_pkr),
-      activity: num(x.activity_pkr),
-      computer: num(x.computer_pkr),
-      extraCharges: Array.isArray(x.extra_charges) ? (x.extra_charges as FeeChallan["extraCharges"]) : [],
-      discountType: (str(x.discount_type) || "None") as FeeDiscountType,
-      discountReason: x.discount_reason ? str(x.discount_reason) : undefined,
-      discountAmount: num(x.discount_amount_pkr),
-      fine: num(x.fine_pkr),
-      installments: Array.isArray(x.installments) ? (x.installments as FeeChallan["installments"]) : [],
-      paid: num(x.paid_pkr),
-      status: (str(x.status) || "Unpaid") as FeeChallan["status"],
-    };
-  });
+  const challans = mapChallanRows((ch.challans as Row[]) ?? [], students);
 
   const campusProfile: CampusProfileData =
     br.profile && typeof br.profile === "object" && !Array.isArray(br.profile)

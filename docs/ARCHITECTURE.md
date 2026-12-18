@@ -256,11 +256,12 @@ Tables `class_subjects`, `timetable_periods`, `timetable_slots`, `syllabus_topic
 ## Payment proof (2026-12-18)
 `fee_payments.proof_path` (migration `202612240002`), private `receipts` bucket, `app/api/accountant/payments/proof/route.ts` (POST attach, GET signed URL, DELETE; keyed by `receipt_no`), validator `lib/services/paymentProof.ts`, UI `components/accountant/PaymentProof.tsx`. Accountant/admin attach, group views. Details: `docs/progress/payment-proof.md`.
 
-## Performance notes (2026-12-18)
+## Performance notes (2026-12-18, branch `perf/navigation-and-data-loading`)
 - `requireApiAuth` (`web/src/lib/supabase/apiGuard.ts`): `getClaims()` (local JWT check) instead of `getUser()`; profile + school in one embedded query; per-user result cached 8 s (skipped for writes and for users with `must_change_password`). Role, lockout or deactivation changes apply within 8 s on reads.
 - `fetchAllRows`: after a full first page it fetches 5 pages at once (was one round trip per 1000 rows).
 - Middleware: signed cookie `ilm_mw_v` TTL 5 min (was 45 s); `getClaims()` replaces `getUser()`.
-- Still open: `apiFetchAdmin` loads every student and challan on mount (client-side pagination only). Next step for very large schools: server-side pagination + month-scoped challans.
-
-## Class-wise timetable timings (2026-12-18)
-Table `timetable_period_times` (migration `202612240004`): per-class and/or per-weekday overrides of `timetable_periods` times, optional `skip` ("no period"). Precedence class+day > class > day > default (`sg_effective_time` in SQL, `effectiveTime` in `schedule.ts`). Slot and subject-teacher triggers judge teacher clashes by overlapping real times under a per-campus advisory lock; a deferrable constraint trigger guards overrides (period overlap, lesson in a "no period" cell, teacher clash). Writes go through RPC `sg_save_period_times` (atomic, with copy to other classes) via `POST /api/admin/timetable {kind:"times"}`. Mock store key `ilmchain_schedule_v2`.
+- **School Admin challans are windowed (Supabase mode).** `apiFetchAdmin` loads `/api/accountant/challans?slim=1&arrears=1&since=<current month>`: this month plus every older challan with a balance (`status <> Paid`), no student join. Older history loads on demand through the store: `ensureChallansSince(month)` (School Reports period) and `ensureStudentChallans(admissionNo)` (student drawer Fees tab); `challanEpoch` bumps after each full sync so those effects re-run. The route accepts `since`, `arrears=1`, `slim=1`. Mock mode is unchanged.
+- Students list: per-student challan lookups use one index (`chByStudent`); the overdue sum uses a Set (was quadratic).
+- Initial admin snapshot runs once per signed-in user (it fired twice).
+- Measured (production build, 150 ms DB latency, 5,000 students + 45,000 challans, throwaway school `qa-perf`): hard load of `/admin` settled in 54-64 s before and 4.3-4.8 s after; Students nav click 15.9 s before, 0.25 s after; main-thread long tasks 16 s before, 0.2-0.4 s after. Full Session report loads 45k rows on demand in about 12 s.
+- Still open: Accountant store (`accountantApi.ts`) loads every challan and payment with the student join on mount (same pattern, not windowed: Overview trend chart and Collections need month aggregates, so it needs a server summary). `/api/admin/students` returns every student (3.7 MB for 5,000; client-side pagination). Period reports over a whole session need a server-side aggregate. No `loading.tsx` and no lazy-loaded overlays yet.

@@ -174,3 +174,6 @@ Pages `/admin/timetable` (`TimetableView`: class picker, weekly grid via `Timeta
 
 ### Class timings (added 2026-12-18)
 "Class timings" button on `/admin/timetable` opens a drawer: pick class (or all classes) and day (or every day), edit start/end per period, tick "No period", copy to other classes, or reset to the campus schedule. Week grid / Day list toggle. Cells show their own time when it differs from the campus default. Clash rules use real times; saves/resets that would overlap or clash a teacher are refused. See `docs/progress/class-timetable-times.md`, cases `docs/qa-cases/admin/class-timings.md`.
+
+## Challan loading (2026-12-18, Supabase mode)
+The page holds this month's challans plus unpaid arrears only. School Reports tops up older months through `ensureChallansSince`; the student drawer Fees tab loads that student's history through `ensureStudentChallans` (`adminStore.tsx`, `adminApi.apiFetchChallans`). Anything new that reads `v.challans` for a past period must call one of them first. Details: `docs/ARCHITECTURE.md` "Performance notes".

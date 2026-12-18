@@ -1,5 +1,6 @@
 "use client";
 
+import { appDate } from "@/lib/config/demoDate";
 import React, {
   createContext,
   useCallback,
@@ -33,6 +34,8 @@ import {
   apiPatchTest,
   apiDeleteStaffMember,
   apiFetchAdmin,
+  apiFetchChallans,
+  challanWindowStart,
   apiImportStudents,
   apiPatchClass,
   apiPatchStaffMember,
@@ -273,6 +276,12 @@ interface AdminContextValue {
   students: AdminStudent[];
   onlineClasses: OnlineClassLog[];
   challans: FeeChallan[];
+  /** Bumps whenever the challan list was replaced by a fresh load; effects that top up older history depend on it. */
+  challanEpoch: number;
+  /** Supabase mode: the page holds only recent challans + arrears; this loads the months from `month` on (no-op once loaded). */
+  ensureChallansSince: (month: string) => Promise<void>;
+  /** Supabase mode: loads one student's whole fee history (admission no.). */
+  ensureStudentChallans: (admissionNo: string) => Promise<void>;
   feeParts: FeeParts;
   tests: CampusTest[];
   expenses: CampusExpense[];
@@ -345,6 +354,10 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [students, setStudents] = useState<AdminStudent[]>(isSupabaseConfigured() ? [] : INITIAL_STUDENTS);
   const [onlineClasses, setOnlineClasses] = useState<OnlineClassLog[]>(isSupabaseConfigured() ? [] : INITIAL_ONLINE);
   const [challans, setChallans] = useState<FeeChallan[]>(isSupabaseConfigured() ? [] : DEMO_CHALLANS);
+  const [challanEpoch, setChallanEpoch] = useState(0);
+  // Oldest month already loaded (window start after a sync) and students whose full history is loaded.
+  const challanFromRef = useRef<string>("");
+  const studentChallansRef = useRef<Set<string>>(new Set());
   const [feeParts, setFeeParts] = useState<FeeParts>({});
   const [tests, setTests] = useState<CampusTest[]>(isSupabaseConfigured() ? [] : INITIAL_TESTS);
   const [ptms, setPtms] = useState<CampusPtm[]>([]);
@@ -379,6 +392,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       setAcademicSession(snap.academicSession);
       setOnlineClasses(snap.onlineClasses);
       setChallans(snap.challans);
+      challanFromRef.current = challanWindowStart(appDate());
+      studentChallansRef.current = new Set();
+      setChallanEpoch((n) => n + 1);
       setTests(snap.tests);
       setPtms(snap.ptms);
       setExpenses(snap.expenses);
@@ -390,6 +406,47 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       if (!silent) designToast(err instanceof Error ? err.message : "Could not load data from the server.", "error");
     }
   }, []);
+
+  const initialSyncFor = useRef<string>("");
+  const studentsRef = useRef<AdminStudent[]>([]);
+  studentsRef.current = students;
+  const mergeChallans = useCallback((extra: FeeChallan[]) => {
+    if (extra.length === 0) return;
+    setChallans((prev) => {
+      const byId = new Map(prev.map((c) => [c.id, c]));
+      extra.forEach((c) => byId.set(c.id, c));
+      return [...byId.values()];
+    });
+  }, []);
+  const ensureChallansSince = useCallback(
+    async (month: string) => {
+      if (!backend || !month) return;
+      if (challanFromRef.current && challanFromRef.current <= month) return;
+      const prevFrom = challanFromRef.current;
+      challanFromRef.current = month;
+      try {
+        mergeChallans(await apiFetchChallans({ since: month }, studentsRef.current));
+      } catch {
+        challanFromRef.current = prevFrom;
+        designToast("Could not load older fee history.", "error");
+      }
+    },
+    [backend, mergeChallans]
+  );
+  const ensureStudentChallans = useCallback(
+    async (admissionNo: string) => {
+      if (!backend || studentChallansRef.current.has(admissionNo)) return;
+      const dbId = studentsRef.current.find((x) => x.id === admissionNo)?.dbId;
+      if (!dbId) return;
+      studentChallansRef.current.add(admissionNo);
+      try {
+        mergeChallans(await apiFetchChallans({ studentDbId: dbId }, studentsRef.current));
+      } catch {
+        studentChallansRef.current.delete(admissionNo);
+      }
+    },
+    [backend, mergeChallans]
+  );
 
   // Write-through: resolves true once the server has accepted the change (always true in mock mode).
   // On failure it shows the real error and reloads the truth; callers show their success toast only on true.
@@ -413,8 +470,15 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (backend) {
+      if (!session) initialSyncFor.current = "";
       // A forced password change blocks every data call (403): data loads after the new password is set.
-      if (session?.user.role === "admin" && !session.mustChangePassword && new URLSearchParams(window.location.search).get("forcePasswordChange") !== "1") void syncFromDb();
+      if (session?.user.role === "admin" && !session.mustChangePassword && new URLSearchParams(window.location.search).get("forcePasswordChange") !== "1") {
+        // The session object is re-created during sign-in hydration; one initial load per signed-in user is enough.
+        if (initialSyncFor.current !== session.user.id) {
+          initialSyncFor.current = session.user.id;
+          void syncFromDb();
+        }
+      }
       return;
     }
     try {
@@ -1083,6 +1147,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       students,
       onlineClasses,
       challans,
+      challanEpoch,
+      ensureChallansSince,
+      ensureStudentChallans,
       feeParts,
       tests,
       expenses,
@@ -1152,8 +1219,11 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       savePtm,
       assets,
       campusProfile,
+      challanEpoch,
       challans,
       classes,
+      ensureChallansSince,
+      ensureStudentChallans,
       discountRules,
       expenses,
       feeParts,

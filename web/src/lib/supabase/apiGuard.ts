@@ -107,12 +107,31 @@ export function isUuid(value: unknown): boolean {
 export async function fetchAllRows<T>(
   page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>
 ): Promise<{ data: T[]; error: { message: string } | null }> {
-  const out: T[] = [];
-  for (;;) {
-    const { data, error } = await page(out.length, out.length + 999);
-    if (error) return { data: out, error };
-    if (!data?.length) return { data: out, error: null };
-    out.push(...data);
+  const PAGE = 1000;
+  const first = await page(0, PAGE - 1);
+  if (first.error) return { data: [], error: first.error };
+  const out: T[] = [...(first.data ?? [])];
+  if (out.length === 0) return { data: out, error: null };
+  if (out.length < PAGE) {
+    // Short first page: either the end, or a server cap below PAGE. Keep the sequential walk (small data).
+    for (;;) {
+      const { data, error } = await page(out.length, out.length + PAGE - 1);
+      if (error) return { data: out, error };
+      if (!data?.length) return { data: out, error: null };
+      out.push(...data);
+    }
+  }
+  // Full pages: fetch several at once instead of one round trip per 1000 rows.
+  const BATCH = 5;
+  for (let start = PAGE; ; start += PAGE * BATCH) {
+    const results = await Promise.all(
+      Array.from({ length: BATCH }, (_, i) => page(start + i * PAGE, start + (i + 1) * PAGE - 1))
+    );
+    for (const r of results) {
+      if (r.error) return { data: out, error: r.error };
+      out.push(...(r.data ?? []));
+      if ((r.data?.length ?? 0) < PAGE) return { data: out, error: null };
+    }
   }
 }
 
@@ -153,6 +172,22 @@ export function checkRateLimit(
   RATE_BUCKETS.set(key, recent);
   return true;
 }
+
+interface GuardSchool {
+  status: string;
+  lockout_mode: string | null;
+  trial_ends_at: string | null;
+  deleted_at: string | null;
+  features: Record<string, unknown> | null;
+}
+
+/**
+ * Profile + school row per user for a few seconds: one page load fires many API calls at once and
+ * each used to repeat the same lookups. Role, lockout and deactivation changes apply within the TTL.
+ * Writes skip the cache so a lockout or deactivation never lets a change through.
+ */
+const GUARD_TTL_MS = 8_000;
+const GUARD_CACHE = new Map<string, { exp: number; value: VerifiedApiProfile & { schoolRow: GuardSchool | null } }>();
 
 /**
  * Shared server-side authentication, role authorization, mandatory password-rotation,
@@ -201,22 +236,38 @@ export async function requireApiAuth(options: {
   }
 
   const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  // Local JWT check when the project signs with asymmetric keys (no Auth server round trip); falls back to getUser otherwise.
+  const { data: claimsData, error: authError } = await supabase.auth.getClaims();
+  const userId = claimsData?.claims?.sub;
+  if (authError || !userId) {
     return { ok: false, response: apiError("Unauthorized.", 401) };
   }
 
-  const { data: profile, error: profError } = await supabase
-    .from("profiles")
-    .select("id, role, school_id, campus_id, is_active, must_change_password, full_name, email")
-    .eq("id", user.id)
-    .single();
+  const cached = GUARD_CACHE.get(userId);
+  let profile: (VerifiedApiProfile & { schoolRow: GuardSchool | null }) | null = null;
+  if (!requireWritable && cached && cached.exp > Date.now() && !cached.value.must_change_password) {
+    profile = cached.value;
+  } else {
+    const { data, error: profError } = await supabase
+      .from("profiles")
+      .select(
+        "id, role, school_id, campus_id, is_active, must_change_password, full_name, email, schools(status, lockout_mode, trial_ends_at, deleted_at, features)"
+      )
+      .eq("id", userId)
+      .single();
+    if (profError || !data) {
+      return { ok: false, response: apiError("Account is inactive or missing.", 403) };
+    }
+    const { schools, ...rest } = data as unknown as VerifiedApiProfile & { schools: GuardSchool | GuardSchool[] | null };
+    profile = { ...rest, schoolRow: Array.isArray(schools) ? (schools[0] ?? null) : schools };
+    GUARD_CACHE.set(userId, { exp: Date.now() + GUARD_TTL_MS, value: profile });
+    if (GUARD_CACHE.size > 2000) {
+      const now = Date.now();
+      for (const [k, v] of GUARD_CACHE) if (v.exp <= now) GUARD_CACHE.delete(k);
+    }
+  }
 
-  if (profError || !profile || !profile.is_active) {
+  if (!profile.is_active) {
     return { ok: false, response: apiError("Account is inactive or missing.", 403) };
   }
 
@@ -244,13 +295,8 @@ export async function requireApiAuth(options: {
     if (!profile.school_id) {
       return { ok: false, response: apiError("No school scope assigned.", 403) };
     }
-    const { data: school, error: schoolErr } = await supabase
-      .from("schools")
-      .select("status, lockout_mode, trial_ends_at, deleted_at, features")
-      .eq("id", profile.school_id)
-      .single();
-
-    if (schoolErr || !school) {
+    const school = profile.schoolRow;
+    if (!school) {
       return { ok: false, response: apiError("School record not found.", 404) };
     }
 
@@ -289,10 +335,12 @@ export async function requireApiAuth(options: {
     }
   }
 
+  const { schoolRow: _schoolRow, ...publicProfile } = profile;
+  void _schoolRow;
   return {
     ok: true,
     mode: "supabase",
     supabase,
-    profile: profile as VerifiedApiProfile,
+    profile: publicProfile as VerifiedApiProfile,
   };
 }

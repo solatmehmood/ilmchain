@@ -221,6 +221,11 @@ function StudentDrawer({ id, open, onClose }: OP & { id: string }) {
   const s = v.students.find((x) => x.id === id);
   const [tab, setTab] = useState("profile");
   const tabsRef = useRef<HTMLDivElement | null>(null);
+  // Supabase mode keeps only recent challans in memory; the fee tab loads this student's whole history.
+  const { ensureStudentChallans, challanEpoch } = v;
+  useEffect(() => {
+    if (open && tab === "fees") void ensureStudentChallans(id);
+  }, [open, tab, id, ensureStudentChallans, challanEpoch]);
   useLayoutEffect(() => {
     const on = tabsRef.current?.querySelector<HTMLElement>(".dtab.on"), ink = tabsRef.current?.querySelector<HTMLElement>(".dtab-ink");
     if (!on || !ink) return;
