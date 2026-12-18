@@ -63,8 +63,8 @@ alter policy "diary_write_admin" on public.diary_entries
   with check ((((SELECT sg_is_superadmin()) OR ((school_id = (SELECT sg_school_id())) AND (((SELECT sg_role()) = 'group'::user_role) OR (campus_id = (SELECT sg_campus_id()))))) AND (( SELECT sg_role() AS sg_role) = 'admin'::user_role) AND sg_is_school_writable(school_id)));
 
 alter policy "diary_write_own" on public.diary_entries
-  using ((((SELECT sg_is_superadmin()) OR ((school_id = (SELECT sg_school_id())) AND (((SELECT sg_role()) = 'group'::user_role) OR (campus_id = (SELECT sg_campus_id()))))) AND (( SELECT sg_role() AS sg_role) = 'teacher'::user_role) AND sg_is_school_writable(school_id) AND (posted_by = ( SELECT uid() AS uid))))
-  with check ((((SELECT sg_is_superadmin()) OR ((school_id = (SELECT sg_school_id())) AND (((SELECT sg_role()) = 'group'::user_role) OR (campus_id = (SELECT sg_campus_id()))))) AND (( SELECT sg_role() AS sg_role) = 'teacher'::user_role) AND sg_is_school_writable(school_id) AND (posted_by = ( SELECT uid() AS uid))));
+  using ((((SELECT sg_is_superadmin()) OR ((school_id = (SELECT sg_school_id())) AND (((SELECT sg_role()) = 'group'::user_role) OR (campus_id = (SELECT sg_campus_id()))))) AND (( SELECT sg_role() AS sg_role) = 'teacher'::user_role) AND sg_is_school_writable(school_id) AND (posted_by = ( SELECT auth.uid() AS uid))))
+  with check ((((SELECT sg_is_superadmin()) OR ((school_id = (SELECT sg_school_id())) AND (((SELECT sg_role()) = 'group'::user_role) OR (campus_id = (SELECT sg_campus_id()))))) AND (( SELECT sg_role() AS sg_role) = 'teacher'::user_role) AND sg_is_school_writable(school_id) AND (posted_by = ( SELECT auth.uid() AS uid))));
 
 alter policy "discount_rules_select_scoped" on public.discount_rules
   using (((( SELECT sg_is_superadmin() AS sg_is_superadmin) OR ((school_id = ( SELECT sg_school_id() AS sg_school_id)) AND ((( SELECT sg_role() AS sg_role) = 'group'::user_role) OR (campus_id = ( SELECT sg_campus_id() AS sg_campus_id))))) AND (( SELECT sg_role() AS sg_role) = ANY (ARRAY['group'::user_role, 'admin'::user_role, 'accountant'::user_role]))));
@@ -115,10 +115,10 @@ alter policy "fee_structures_write_scoped" on public.fee_structures
   with check (((( SELECT sg_is_superadmin() AS sg_is_superadmin) OR ((school_id = ( SELECT sg_school_id() AS sg_school_id)) AND ((( SELECT sg_role() AS sg_role) = 'group'::user_role) OR (campus_id = ( SELECT sg_campus_id() AS sg_campus_id))))) AND (( SELECT sg_role() AS sg_role) = ANY (ARRAY['group'::user_role, 'admin'::user_role, 'accountant'::user_role])) AND sg_is_school_writable(school_id)));
 
 alter policy "issues_insert_scoped" on public.issues
-  with check ((((SELECT sg_is_superadmin()) OR ((school_id = (SELECT sg_school_id())) AND (((SELECT sg_role()) = 'group'::user_role) OR (campus_id = (SELECT sg_campus_id()))))) AND (reporter_id = uid()) AND sg_is_school_writable(school_id)));
+  with check ((((SELECT sg_is_superadmin()) OR ((school_id = (SELECT sg_school_id())) AND (((SELECT sg_role()) = 'group'::user_role) OR (campus_id = (SELECT sg_campus_id()))))) AND (reporter_id = (SELECT auth.uid())) AND sg_is_school_writable(school_id)));
 
 alter policy "issues_select_scoped" on public.issues
-  using (((((SELECT sg_is_superadmin()) OR ((school_id = (SELECT sg_school_id())) AND (((SELECT sg_role()) = 'group'::user_role) OR (campus_id = (SELECT sg_campus_id()))))) AND ((SELECT sg_role()) = ANY (ARRAY['group'::user_role, 'admin'::user_role]))) OR (reporter_id = uid())));
+  using (((((SELECT sg_is_superadmin()) OR ((school_id = (SELECT sg_school_id())) AND (((SELECT sg_role()) = 'group'::user_role) OR (campus_id = (SELECT sg_campus_id()))))) AND ((SELECT sg_role()) = ANY (ARRAY['group'::user_role, 'admin'::user_role]))) OR (reporter_id = (SELECT auth.uid()))));
 
 alter policy "issues_update_admin" on public.issues
   using ((((SELECT sg_is_superadmin()) OR ((school_id = (SELECT sg_school_id())) AND (((SELECT sg_role()) = 'group'::user_role) OR (campus_id = (SELECT sg_campus_id()))))) AND ((SELECT sg_role()) = ANY (ARRAY['group'::user_role, 'admin'::user_role])) AND sg_is_school_writable(school_id)));
@@ -148,14 +148,14 @@ alter policy "online_write_admin" on public.online_classes
   with check ((((SELECT sg_is_superadmin()) OR ((school_id = (SELECT sg_school_id())) AND (((SELECT sg_role()) = 'group'::user_role) OR (campus_id = (SELECT sg_campus_id()))))) AND (( SELECT sg_role() AS sg_role) = 'admin'::user_role) AND sg_is_school_writable(school_id)));
 
 alter policy "online_write_own" on public.online_classes
-  using ((((SELECT sg_is_superadmin()) OR ((school_id = (SELECT sg_school_id())) AND (((SELECT sg_role()) = 'group'::user_role) OR (campus_id = (SELECT sg_campus_id()))))) AND (( SELECT sg_role() AS sg_role) = 'teacher'::user_role) AND sg_is_school_writable(school_id) AND (teacher_id = ( SELECT uid() AS uid))))
-  with check ((((SELECT sg_is_superadmin()) OR ((school_id = (SELECT sg_school_id())) AND (((SELECT sg_role()) = 'group'::user_role) OR (campus_id = (SELECT sg_campus_id()))))) AND (( SELECT sg_role() AS sg_role) = 'teacher'::user_role) AND sg_is_school_writable(school_id) AND (teacher_id = ( SELECT uid() AS uid))));
+  using ((((SELECT sg_is_superadmin()) OR ((school_id = (SELECT sg_school_id())) AND (((SELECT sg_role()) = 'group'::user_role) OR (campus_id = (SELECT sg_campus_id()))))) AND (( SELECT sg_role() AS sg_role) = 'teacher'::user_role) AND sg_is_school_writable(school_id) AND (teacher_id = ( SELECT auth.uid() AS uid))))
+  with check ((((SELECT sg_is_superadmin()) OR ((school_id = (SELECT sg_school_id())) AND (((SELECT sg_role()) = 'group'::user_role) OR (campus_id = (SELECT sg_campus_id()))))) AND (( SELECT sg_role() AS sg_role) = 'teacher'::user_role) AND sg_is_school_writable(school_id) AND (teacher_id = ( SELECT auth.uid() AS uid))));
 
 alter policy "parent_students_select_scoped" on public.parent_students
-  using (((parent_id = uid()) OR ((school_id = (SELECT sg_school_id())) AND ((SELECT sg_role()) = ANY (ARRAY['group'::user_role, 'admin'::user_role, 'accountant'::user_role])))));
+  using (((parent_id = (SELECT auth.uid())) OR ((school_id = (SELECT sg_school_id())) AND ((SELECT sg_role()) = ANY (ARRAY['group'::user_role, 'admin'::user_role, 'accountant'::user_role])))));
 
 alter policy "payroll_slips_select" on public.payroll_slips
-  using ((((( SELECT sg_is_superadmin() AS sg_is_superadmin) OR ((school_id = ( SELECT sg_school_id() AS sg_school_id)) AND ((( SELECT sg_role() AS sg_role) = 'group'::user_role) OR (campus_id = ( SELECT sg_campus_id() AS sg_campus_id))))) AND (( SELECT sg_role() AS sg_role) = ANY (ARRAY['superadmin'::user_role, 'group'::user_role, 'admin'::user_role, 'accountant'::user_role]))) OR (staff_id = ( SELECT uid() AS uid))));
+  using ((((( SELECT sg_is_superadmin() AS sg_is_superadmin) OR ((school_id = ( SELECT sg_school_id() AS sg_school_id)) AND ((( SELECT sg_role() AS sg_role) = 'group'::user_role) OR (campus_id = ( SELECT sg_campus_id() AS sg_campus_id))))) AND (( SELECT sg_role() AS sg_role) = ANY (ARRAY['superadmin'::user_role, 'group'::user_role, 'admin'::user_role, 'accountant'::user_role]))) OR (staff_id = ( SELECT auth.uid() AS uid))));
 
 alter policy "payroll_slips_write" on public.payroll_slips
   using ((sg_is_school_writable(school_id) AND (( SELECT sg_school_id() AS sg_school_id) = school_id) AND (( SELECT sg_campus_id() AS sg_campus_id) = campus_id) AND (( SELECT sg_role() AS sg_role) = ANY (ARRAY['accountant'::user_role, 'admin'::user_role]))))
@@ -170,11 +170,11 @@ alter policy "platform_settings_superadmin" on public.platform_settings
   with check ((SELECT sg_is_superadmin()));
 
 alter policy "profiles_select_scoped" on public.profiles
-  using (((id = ( SELECT uid() AS uid)) OR ( SELECT sg_is_superadmin() AS sg_is_superadmin) OR ((school_id = ( SELECT sg_school_id() AS sg_school_id)) AND (( SELECT sg_role() AS sg_role) = 'group'::user_role)) OR ((school_id = ( SELECT sg_school_id() AS sg_school_id)) AND (campus_id = ( SELECT sg_campus_id() AS sg_campus_id)) AND (( SELECT sg_role() AS sg_role) = ANY (ARRAY['admin'::user_role, 'accountant'::user_role])))));
+  using (((id = ( SELECT auth.uid() AS uid)) OR ( SELECT sg_is_superadmin() AS sg_is_superadmin) OR ((school_id = ( SELECT sg_school_id() AS sg_school_id)) AND (( SELECT sg_role() AS sg_role) = 'group'::user_role)) OR ((school_id = ( SELECT sg_school_id() AS sg_school_id)) AND (campus_id = ( SELECT sg_campus_id() AS sg_campus_id)) AND (( SELECT sg_role() AS sg_role) = ANY (ARRAY['admin'::user_role, 'accountant'::user_role])))));
 
 alter policy "profiles_update_self_or_admin" on public.profiles
-  using (((SELECT sg_is_superadmin()) OR ((id = uid()) AND ((school_id IS NULL) OR sg_is_school_writable(school_id))) OR ((school_id = (SELECT sg_school_id())) AND ((SELECT sg_role()) = 'group'::user_role) AND sg_is_school_writable(school_id)) OR ((school_id = (SELECT sg_school_id())) AND (campus_id = (SELECT sg_campus_id())) AND ((SELECT sg_role()) = 'admin'::user_role) AND sg_is_school_writable(school_id))))
-  with check (((SELECT sg_is_superadmin()) OR ((id = uid()) AND ((school_id IS NULL) OR sg_is_school_writable(school_id))) OR ((school_id = (SELECT sg_school_id())) AND ((SELECT sg_role()) = 'group'::user_role) AND sg_is_school_writable(school_id)) OR ((school_id = (SELECT sg_school_id())) AND (campus_id = (SELECT sg_campus_id())) AND ((SELECT sg_role()) = 'admin'::user_role) AND sg_is_school_writable(school_id))));
+  using (((SELECT sg_is_superadmin()) OR ((id = (SELECT auth.uid())) AND ((school_id IS NULL) OR sg_is_school_writable(school_id))) OR ((school_id = (SELECT sg_school_id())) AND ((SELECT sg_role()) = 'group'::user_role) AND sg_is_school_writable(school_id)) OR ((school_id = (SELECT sg_school_id())) AND (campus_id = (SELECT sg_campus_id())) AND ((SELECT sg_role()) = 'admin'::user_role) AND sg_is_school_writable(school_id))))
+  with check (((SELECT sg_is_superadmin()) OR ((id = (SELECT auth.uid())) AND ((school_id IS NULL) OR sg_is_school_writable(school_id))) OR ((school_id = (SELECT sg_school_id())) AND ((SELECT sg_role()) = 'group'::user_role) AND sg_is_school_writable(school_id)) OR ((school_id = (SELECT sg_school_id())) AND (campus_id = (SELECT sg_campus_id())) AND ((SELECT sg_role()) = 'admin'::user_role) AND sg_is_school_writable(school_id))));
 
 alter policy "promotion_batches_select" on public.promotion_batches
   using ((((SELECT sg_is_superadmin()) OR ((school_id = (SELECT sg_school_id())) AND (((SELECT sg_role()) = 'group'::user_role) OR (campus_id = (SELECT sg_campus_id()))))) AND ((SELECT sg_role()) = 'admin'::user_role)));
@@ -231,8 +231,8 @@ alter policy "tests_write_admin" on public.tests
   with check ((((SELECT sg_is_superadmin()) OR ((school_id = (SELECT sg_school_id())) AND (((SELECT sg_role()) = 'group'::user_role) OR (campus_id = (SELECT sg_campus_id()))))) AND (( SELECT sg_role() AS sg_role) = 'admin'::user_role) AND sg_is_school_writable(school_id)));
 
 alter policy "tests_write_own" on public.tests
-  using ((((SELECT sg_is_superadmin()) OR ((school_id = (SELECT sg_school_id())) AND (((SELECT sg_role()) = 'group'::user_role) OR (campus_id = (SELECT sg_campus_id()))))) AND (( SELECT sg_role() AS sg_role) = 'teacher'::user_role) AND sg_is_school_writable(school_id) AND (created_by = ( SELECT uid() AS uid))))
-  with check ((((SELECT sg_is_superadmin()) OR ((school_id = (SELECT sg_school_id())) AND (((SELECT sg_role()) = 'group'::user_role) OR (campus_id = (SELECT sg_campus_id()))))) AND (( SELECT sg_role() AS sg_role) = 'teacher'::user_role) AND sg_is_school_writable(school_id) AND (created_by = ( SELECT uid() AS uid))));
+  using ((((SELECT sg_is_superadmin()) OR ((school_id = (SELECT sg_school_id())) AND (((SELECT sg_role()) = 'group'::user_role) OR (campus_id = (SELECT sg_campus_id()))))) AND (( SELECT sg_role() AS sg_role) = 'teacher'::user_role) AND sg_is_school_writable(school_id) AND (created_by = ( SELECT auth.uid() AS uid))))
+  with check ((((SELECT sg_is_superadmin()) OR ((school_id = (SELECT sg_school_id())) AND (((SELECT sg_role()) = 'group'::user_role) OR (campus_id = (SELECT sg_campus_id()))))) AND (( SELECT sg_role() AS sg_role) = 'teacher'::user_role) AND sg_is_school_writable(school_id) AND (created_by = ( SELECT auth.uid() AS uid))));
 
 alter policy "timetable_period_times_select" on public.timetable_period_times
   using (((((SELECT sg_is_superadmin()) OR ((school_id = (SELECT sg_school_id())) AND (((SELECT sg_role()) = 'group'::user_role) OR (campus_id = (SELECT sg_campus_id()))))) AND ((SELECT sg_role()) = ANY (ARRAY['group'::user_role, 'admin'::user_role, 'teacher'::user_role]))) OR (((SELECT sg_role()) = 'parent'::user_role) AND sg_parent_in_campus(campus_id) AND ((class_id IS NULL) OR sg_parent_in_class(class_id)))));
