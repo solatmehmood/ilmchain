@@ -1,4 +1,4 @@
-// Executive Principal (ROLE=group) click-through. Selectors are class/id/text based so the same steps run on
+// School Owner (ROLE=group) click-through. Selectors are class/id/text based so the same steps run on
 // the locked design (TARGET=design) and on the app (default). A step that fails on the design is a broken case.
 const { PW, R, APP, designUrl, designGo, appLogin, appUrl } = require('./roles.cjs');
 const { chromium } = require(PW);

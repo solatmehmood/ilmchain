@@ -346,7 +346,7 @@ export const MOCK_PROFILES: Record<Role, UserProfile> = {
     role: "group",
     school_id: "sch-1",
     campus_id: null,
-    title: "Executive Principal · All 3 Campuses",
+    title: "School Owner · All 3 Campuses",
   },
   admin: {
     id: "usr-ad",

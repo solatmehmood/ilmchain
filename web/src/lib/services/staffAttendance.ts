@@ -118,7 +118,7 @@ export function summarizeStaffAtt(
 }
 
 /**
- * Shared Staff Attendance hook used by both School Admin and Executive Principal.
+ * Shared Staff Attendance hook used by both School Admin and School Owner.
  * Syncs across portals via localStorage + CustomEvent and writes through to
  * `/api/admin/staff-attendance` when Supabase is configured.
  */

@@ -412,7 +412,7 @@ export default function DesignSystemFoundationPage() {
             </div>
             <p className="text-ink-2">
               <strong>Enabled Roles:</strong> School Admin, Teacher
-              {modalSchool.enabledRoles.group ? ", Executive Principal" : ""}
+              {modalSchool.enabledRoles.group ? ", School Owner" : ""}
               {modalSchool.enabledRoles.accountant ? ", Accountant" : " (Fee fallback to School Admin)"}
               {modalSchool.enabledRoles.parent ? ", Parent / Student" : ""}
             </p>

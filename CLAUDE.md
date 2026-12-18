@@ -36,11 +36,11 @@ Allowed differences only:
 9. School Admin in Supabase mode only (QA run 1 fixes, 2026-12-16; mock mode keeps the design): no "absence alerts sent to parents" clause on Attendance; Online Classes shows the stored attendee count only (no per-student log, log export, host join status or "auto-attendance" wording) and opens on the All tab; list pages show CSV + PDF without the design Export button; database ids display as short references; no "asset tag will be assigned" line. A failed live sign-in shows its error inside the shared login card (all roles). See `docs/modules/school-admin.md`.
 9. User-approved (2026-12-17): the profile menu's Logout subtitle reads "Sign out of <school name>" for every school role ("Ilmchain" for Super Admin), in the shared `design/ShellFrame.tsx`.
 
-10. User-approved (2026-12-17), Supabase mode: only the Executive Principal renames the school (School Name field on Executive Account Settings; read-only in School Admin > Edit Profile).
+10. User-approved (2026-12-17), Supabase mode: only the School Owner renames the school (School Name field on Executive Account Settings; read-only in School Admin > Edit Profile).
 
 11. User-approved (2026-12-17): "Test Schedule" is named "Tests And Exams" (Teacher, School Admin, Parent, feature name); test Type offers exam types plus "Other" (free text, saved in `tests.test_type`); Exam Marks and Report Card have a "Final Term"; Teacher Overview empty-state and To Do rows restyled in `design-fixes.css`.
 
-12. User-approved (2026-12-17), app-only, Supabase mode: **Promotion** and **Alumni** pages. Teacher (class teacher) recommends Promote / Repeat at `/teacher/promotion`; each School Admin confirms their campus plan at `/admin/promotion` and, once every campus is confirmed, starts the new year. The Executive Principal has no part in promotion (owner, 2026-12-17). Alumni at `/admin/alumni` and `/executive/alumni`. Parents keep access to a passed-out child. Code: `components/promotion/*`, `api/promotion`, `api/alumni`, migration `202612190001_student_promotion.sql`.
+12. User-approved (2026-12-17), app-only, Supabase mode: **Promotion** and **Alumni** pages. Teacher (class teacher) recommends Promote / Repeat at `/teacher/promotion`; each School Admin confirms their campus plan at `/admin/promotion` and, once every campus is confirmed, starts the new year. The School Owner has no part in promotion (owner, 2026-12-17). Alumni at `/admin/alumni` and `/executive/alumni`. Parents keep access to a passed-out child. Code: `components/promotion/*`, `api/promotion`, `api/alumni`, migration `202612190001_student_promotion.sql`.
 
 13. User-approved (2026-12-17, Teacher QA run 1), Teacher in Supabase mode only (mock keeps the design): attendance and exam marks are for the class teacher's own classes only; pass mark is 40 in every role (marks, result cards, printed cards, report card, test reports; `lib/config/passMark.ts`); Schedule Online Class has a required Meeting Link field; no "parents notified" or auto-attendance / join-log wording or columns; tests scheduled by someone else open read-only.
 
@@ -80,7 +80,7 @@ Port conventions learned the hard way:
 - Store callbacks must read latest state (refs in `superAdminStore.tsx`) — toast Undo fires later.
 - Colors only via design CSS vars / `styles/tokens.css`; `npm run lint:tokens` must pass (no raw hex in `src/components`).
 
-## Executive Principal module (DONE 2026-12-11)
+## School Owner module (DONE 2026-12-11)
 
 Route group `web/src/app/(portal)/executive/*` (role `group`, login `/beacons/login` · `principal@beacons.edu` / `Beacons@2026`).
 Shell config `components/executive/executiveShellConfig.tsx` (via `DesignShell` `ROLE_SHELL` + shared `design/ShellFrame.tsx`),
@@ -123,7 +123,7 @@ Release: owner tests local → deploy to staging only on owner OK → production
 Agents: `.claude/agents/senior-developer.md` and `.claude/agents/senior-qa.md`.
 Run as a pipeline so both work at the same time: developer ports page **N** while QA verifies page **N−1**;
 QA GAP reports go back to the developer as the next fix item. Order per role: shell → Overview → remaining pages → overlays.
-All six roles ported and QA-passed: Super Admin, Executive Principal, School Admin, Accountant, Teacher, Parent. Next: wire backend (still mock auth/data).
+All six roles ported and QA-passed: Super Admin, School Owner, School Admin, Accountant, Teacher, Parent. Next: wire backend (still mock auth/data).
 Diff each role's `<style>` block against `super-admin-locked.html` first — they differ slightly; scope CSS per role layout.
 
 ## Resuming work in a new session

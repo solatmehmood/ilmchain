@@ -2807,7 +2807,7 @@ const TEACHER = 'Ms. Sarah Ahmed';
 const PARENT = 'Imran Malik';
 const ROLES = {
   superadmin:{label:'Super Admin',person:'Hamza Raza',title:'Ilmchain Platform Owner',phone:'+92 300 000 1001',email:'owner@ilmchain.com',avatar:''},
-  group:{label:'Executive Principal',person:'Prof. Saima Rehman',title:'Executive Principal · All Campuses',phone:'+92 300 112 2001',email:'principal@beacons.edu',avatar:''},
+  group:{label:'School Owner',person:'Prof. Saima Rehman',title:'School Owner · All Campuses',phone:'+92 300 112 2001',email:'principal@beacons.edu',avatar:''},
   admin:{label:'School Admin',person:'Dr. Nadia Karim',title:'School Admin · Campus 1',phone:'+92 300 112 2002',email:'admin.c1@beacons.edu',avatar:''},
   accountant:{label:'Accountant',person:'Bilal Ahmed',title:'Accounts & Fee Vouchers · Campus 1',phone:'+92 300 112 2003',email:'accounts.c1@beacons.edu',avatar:''},
   teacher:{label:'Teacher',person:TEACHER,title:'Class One-A (Class Teacher) · Prep-A',phone:'+92 300 112 2004',email:'sarah.ahmed@beacons.edu',avatar:''},
@@ -8600,7 +8600,7 @@ P['gp-overview'] = () => {
   const fam = (c,v) => c.live ? new Set(state.students.map(s => s.guardian)).size : v.students;
   const org = `<div class="card mb"><div class="card-head"><div><h3><span class="h-ic t-navy">${icon('layers',15)}</span>How Beaconwood Academy Is Organised</h3><p>Leadership and campus structure · each campus runs its own day-to-day</p></div></div>
     <div class="org-body">
-      <div class="org-node top"><span class="avatar">${initials(PRINCIPAL)}</span><span class="o-t"><b>${esc(PRINCIPAL)}</b><span>Executive Principal · All ${C.length} Campuses</span></span></div>
+      <div class="org-node top"><span class="avatar">${initials(PRINCIPAL)}</span><span class="o-t"><b>${esc(PRINCIPAL)}</b><span>School Owner · All ${C.length} Campuses</span></span></div>
       <div class="org-row ${C.length > 5 ? 'many' : ''}" style="--n:${C.length}">${C.map((c,i) => `<div class="org-col"><button class="org-node" data-action="gs-staff-of" data-id="${c.id}" title="Open ${esc(c.name)} staff"><span class="cp-code sm ${CTONE[i%5]}">${esc(c.code)}</span><span class="o-t"><b>${esc(c.name)}</b><span>School Admin · ${esc(c.head)}</span></span></button>
         <div class="org-leaf"><span>${icon('wallet',11)}<b>${campusStaff(c).filter(s => s.role === 'Accountant').length}</b> Accountant</span><span>${icon('book',11)}<b>${V[i].teachers}</b> Teachers</span><span>${icon('users',11)}<b>${fam(c, V[i])}</b> Families</span></div></div>`).join('')}</div></div></div>`;
   const perfList = C.map((c, idx) => {
@@ -8648,7 +8648,7 @@ P['gp-overview'] = () => {
 
   const ss = state.session;
   const wk = Math.floor(daysBetween(ss.start, TODAY) / 7) + 1, totWk = Math.ceil(daysBetween(ss.start, ss.end) / 7);
-  return `<div class="page-head"><div><div class="crumbs">Beaconwood Academy<span>/</span>All Campuses<span>/</span>Executive Principal</div><h1>${greet()}, ${esc(ROLES.group.person)}</h1><p>Everything happening across all ${C.length} Beaconwood Academy campuses, at a glance.</p>
+  return `<div class="page-head"><div><div class="crumbs">Beaconwood Academy<span>/</span>All Campuses<span>/</span>School Owner</div><h1>${greet()}, ${esc(ROLES.group.person)}</h1><p>Everything happening across all ${C.length} Beaconwood Academy campuses, at a glance.</p>
       <span class="greet-date">${icon('calendar',13)}${WEEKDAY[dow(TODAY)]}, ${fdate(TODAY)} · Week ${wk} of ${totWk} · ${esc(ss.term)}</span></div>
       <div class="page-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
         <select class="input" style="width:auto;height:34px;font-weight:600" onchange="sgSwitchSession(this.value)" aria-label="Switch academic session">
@@ -9941,7 +9941,7 @@ Object.assign(STAT_META, {
   'Announcements':['mail','navy']
 });
 
-/* Executive Principal: Dedicated Fees & Current Month Expenses Page (Read-Only Oversight) */
+/* School Owner: Dedicated Fees & Current Month Expenses Page (Read-Only Oversight) */
 P['gp-finance'] = () => {
   const C = gpCampuses(), V = C.map(cv), fCamp = ui.gpFinCamp || 'all', fType = ui.gpFinType || 'all', fMon = ui.gpFinMon || TODAY.slice(0, 7);
   const monLbl = monthLabel(fMon);
@@ -10039,7 +10039,7 @@ P['gp-finance'] = () => {
       </div>`;
 };
 
-/* Executive Principal: Dedicated Attendance, Issues (Reply) & Broadcast Announcements Page */
+/* School Owner: Dedicated Attendance, Issues (Reply) & Broadcast Announcements Page */
 P['gp-ops'] = () => {
   const C = gpCampuses(), V = C.map(cv);
   const fCamp = ui.gpOpsCamp || 'all', fStat = ui.gpOpsStat || 'all', fTab = ui.gpOpsTab || 'all', fQ = (ui.gpOpsQ || '').trim().toLowerCase();
@@ -10142,7 +10142,7 @@ P['gp-ops'] = () => {
       </div>`;
 };
 
-/* Executive Principal: Dedicated Announcements Page (All Campuses + Email Notifications) */
+/* School Owner: Dedicated Announcements Page (All Campuses + Email Notifications) */
 P['gp-notices'] = () => {
   if (!window.sgExecNotices) {
     window.sgExecNotices = [
@@ -10748,7 +10748,7 @@ function sgOpenIssueDetail(cid, issueId) {
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px">
         ${badge(k.status, k.status === 'Resolved' ? 'green' : k.status === 'In Review' ? 'blue' : 'amber')}
         <span class="pill ${catLabel==='Complaint'?'st-Locked':catLabel==='Suggestion'?'st-Grace':'st-Active'}" style="height:22px;font-size:11px">${esc(catLabel)}</span>
-        ${toExec ? '<span class="pill st-Locked" style="height:22px;font-size:11px">Reported To Executive Principal</span>' : ''}
+        ${toExec ? '<span class="pill st-Locked" style="height:22px;font-size:11px">Reported To School Owner</span>' : ''}
       </div>
 
       <div class="sg-boundary-grid" style="margin-top:0;margin-bottom:16px">
@@ -10777,7 +10777,7 @@ function sgOpenIssueDetail(cid, issueId) {
         </select>
       </div>
       <div class="sg-field">
-        <label for="sg-ir-text">Executive Principal Response</label>
+        <label for="sg-ir-text">School Owner Response</label>
         <textarea class="sg-input" id="sg-ir-text" rows="4" style="height:auto;padding:10px 12px;resize:vertical" placeholder="Write your response or instructions for the campus…">${esc(prevReply)}</textarea>
       </div>
       <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2);cursor:pointer">
@@ -11147,10 +11147,10 @@ function sgSignIn() {
   var el = document.getElementById('sg-login-page');
   if (el) { el.hidden = true; el.style.display = 'none'; }
   render();
-  toast('Welcome back, ' + ROLES.group.person + '.', 'ok', null, 'Signed in to Executive Principal Overview Dashboard.');
+  toast('Welcome back, ' + ROLES.group.person + '.', 'ok', null, 'Signed in to School Owner Overview Dashboard.');
 }
 
-/* Boot directly into Executive Principal context behind ilmchain.com/beacons/login */
+/* Boot directly into School Owner context behind ilmchain.com/beacons/login */
 state.role = 'group';
 ui.page.group = 'gp-overview';
 sgSyncLoginBrand();
@@ -11164,7 +11164,7 @@ if (new URLSearchParams(window.location.search).get('autologin') === '1') {
     _sel.id = 'sg-preview-role-nav';
     _sel.setAttribute('aria-label', 'Switch Preview Role');
     _sel.style.cssText = 'height:34px;padding:0 10px;border:1px solid var(--border-2);border-radius:8px;background:var(--surface);color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer';
-    _sel.innerHTML = '<option value="./super-admin-locked.html?autologin=1">Super Admin</option><option value="" selected>Executive Principal (Preview)</option><option value="./school-admin-locked.html?autologin=1">School Admin</option><option value="./accountant-locked.html?autologin=1">Accountant</option><option value="./teacher-locked.html?autologin=1">Teacher</option><option value="./parent-locked.html?autologin=1">Parent / Student</option>';
+    _sel.innerHTML = '<option value="./super-admin-locked.html?autologin=1">Super Admin</option><option value="" selected>School Owner (Preview)</option><option value="./school-admin-locked.html?autologin=1">School Admin</option><option value="./accountant-locked.html?autologin=1">Accountant</option><option value="./teacher-locked.html?autologin=1">Teacher</option><option value="./parent-locked.html?autologin=1">Parent / Student</option>';
     _sel.onchange = function(){ if (this.value) window.location.href = this.value; };
     _tb.insertBefore(_sel, _tb.firstChild);
   }

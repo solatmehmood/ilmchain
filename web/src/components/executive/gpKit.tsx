@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Executive Principal building blocks — design head() for role group, stat() with the
+ * School Owner building blocks — design head() for role group, stat() with the
  * group STAT_META icons, badge(), person(), segx() and the PKR formatters.
  */
 
@@ -44,7 +44,7 @@ export function GpHead({ title, sub, actions }: { title: React.ReactNode; sub?: 
     <div className="page-head">
       <div>
         <div className="crumbs">
-          {activeSchool?.name}<span>/</span>All Campuses<span>/</span>Executive Principal
+          {activeSchool?.name}<span>/</span>All Campuses<span>/</span>School Owner
         </div>
         <h1>{title}</h1>
         {sub ? <p>{sub}</p> : null}

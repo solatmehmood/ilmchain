@@ -1,6 +1,6 @@
 # Only the landing page and its assets go live.
 # exec-demo.html is excluded on purpose: if it is served, the live demo shows it
-# (old navy design) instead of the new Executive Principal screenshots.
+# (old navy design) instead of the new School Owner screenshots.
 exec-demo.html
 whatsapp-post.html
 ilmchain-whatsapp-post.png

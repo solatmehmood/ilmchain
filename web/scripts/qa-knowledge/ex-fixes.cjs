@@ -1,5 +1,5 @@
 /**
- * Regression checks for the Executive Principal fixes from QA run 1 (docs/progress/qa-executive-run1.md).
+ * Regression checks for the School Owner fixes from QA run 1 (docs/progress/qa-executive-run1.md).
  * Needs a fresh `ex-setup.cjs` fixture (SA_OUT/ex.json) and a Supabase-mode server on APP_URL. Local DB only.
  * Email delivery is not tested; the server under test must run with blank provider keys.
  */

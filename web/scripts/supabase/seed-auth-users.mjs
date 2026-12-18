@@ -13,7 +13,7 @@ const SCHOOL = "11111111-1111-1111-1111-111111111101"; // beacons (supabase/seed
 const C1 = "22222222-2222-2222-2222-222222222201", C2 = "22222222-2222-2222-2222-222222222202";
 const USERS = [
   { email: "owner@ilmchain.com", pw: "Ilmchain@2026", role: "superadmin", name: "Ilmchain Owner", school: null, campus: null },
-  { email: "principal@beacons.edu", pw: "Beacons@2026", role: "group", name: "Executive Principal", school: SCHOOL, campus: null },
+  { email: "principal@beacons.edu", pw: "Beacons@2026", role: "group", name: "School Owner", school: SCHOOL, campus: null },
   { email: "admin.c1@beacons.edu", pw: "Beacons@2026", role: "admin", name: "Campus 1 Admin", school: SCHOOL, campus: C1 },
   { email: "admin.c2@beacons.edu", pw: "Beacons@2026", role: "admin", name: "Campus 2 Admin", school: SCHOOL, campus: C2 },
   { email: "accounts.c1@beacons.edu", pw: "Beacons@2026", role: "accountant", name: "Campus 1 Accountant", school: SCHOOL, campus: C1 },

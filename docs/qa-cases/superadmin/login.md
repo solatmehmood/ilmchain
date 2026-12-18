@@ -35,5 +35,5 @@
 
 ## SA-LOG-R4-01 Forced school admin / Executive makes data calls before the password change
 - tags: api, regression, status: verified 2026-12-16 (run 5)
-- steps (production build; dev hides it): sign in as a school admin (and an Executive Principal) with `must_change_password`; watch network + console on the change-password page, then hard reload.
+- steps (production build; dev hides it): sign in as a school admin (and an School Owner) with `must_change_password`; watch network + console on the change-password page, then hard reload.
 - expected: 0 responses >= 400, 0 console errors; data loads normally after the password is changed. Regression: `QA_EXTRA_ONLY=sa5-fixes.cjs npm run qa:run` (prod build, DB snapshot/restore).

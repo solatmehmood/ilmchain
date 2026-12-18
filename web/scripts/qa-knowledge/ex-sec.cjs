@@ -1,4 +1,4 @@
-// Executive Principal security + cross-role + guard checks against the local Supabase fixture (run after ex-setup.cjs, restore the DB afterwards).
+// School Owner security + cross-role + guard checks against the local Supabase fixture (run after ex-setup.cjs, restore the DB afterwards).
 // Usage: SA_OUT=<scratch with ex.json> APP_URL=http://localhost:3013 node scripts/qa-knowledge/ex-sec.cjs
 const fs = require('fs'), path = require('path');
 const L = require('./sa-lib.cjs'); const { sb } = L;

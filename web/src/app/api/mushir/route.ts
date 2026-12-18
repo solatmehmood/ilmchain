@@ -17,7 +17,7 @@ const ROLE_SCOPE_DESCRIPTIONS: Record<Role, string> = {
   superadmin:
     "Platform Super Admin: you may ONLY discuss platform-wide schools, subscriptions, billing rules, and MRR metrics provided in the context.",
   group:
-    "Executive Principal: you may ONLY discuss campuses, staff, multi-campus finance summaries, notices, and complaints inside this single school.",
+    "School Owner: you may ONLY discuss campuses, staff, multi-campus finance summaries, notices, and complaints inside this single school.",
   admin:
     "School Admin: you may ONLY discuss this campus's students, admissions, classes, discount rules, attendance, expenses, assets, and complaints.",
   accountant:
@@ -86,7 +86,7 @@ function buildDeterministicFallback(
     case "superadmin":
       return `${assistantName} (Super Admin): Tracking ${context.totalSchools ?? 0} schools (${context.activeSchools ?? 0} Active, ${context.trialSchools ?? 0} Trial, ${context.lockedSchools ?? 0} Locked).`;
     case "group":
-      return `${assistantName} (Executive Principal): ${context.schoolName ?? "Your school"} has ${context.campusesCount ?? 0} campuses, ${context.studentsCount ?? 0} active students, and ${context.openIssues ?? 0} open issues.`;
+      return `${assistantName} (School Owner): ${context.schoolName ?? "Your school"} has ${context.campusesCount ?? 0} campuses, ${context.studentsCount ?? 0} active students, and ${context.openIssues ?? 0} open issues.`;
     case "admin":
       return `${assistantName} (School Admin): Campus currently has ${context.studentsCount ?? 0} active students, ${context.classesCount ?? 0} classes, and ${context.openIssues ?? 0} open complaints.`;
     case "accountant":

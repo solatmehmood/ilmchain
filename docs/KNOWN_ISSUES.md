@@ -87,7 +87,7 @@ Run 1 findings are fixed locally; details in `docs/progress/qa-executive-run1.md
 ## School Admin QA run 1 (2026-12-16)
 Blockers B1-B3 and majors M1-M16 (incl. M1b) are fixed locally; details in `docs/progress/qa-admin-run1.md` section 11. Minors m1-m15 are fixed locally too (2026-12-17, section 14; m13 was not a bug). Open: guardian phone on admit has no format check; the phone format check on Account Settings does not yet cover Teacher and Parent (Accountant added 2026-12-17).
 - **Release step:** apply `supabase/migrations/202612170001_school_admin_fields.sql` before deploying.
-- **Decided 2026-12-17:** only the Executive Principal renames the school; unlinking a sibling removes the access Sibling Links granted (`parent_students.family_id`; null = own guardian, never revoked).
+- **Decided 2026-12-17:** only the School Owner renames the school; unlinking a sibling removes the access Sibling Links granted (`parent_students.family_id`; null = own guardian, never revoked).
 - **Trap:** in Supabase mode `adminStore` write actions resolve to `false` on failure. Await them before showing a success toast or closing a drawer.
 - **Trap:** "today" is the date in `Asia/Karachi`. Use `getAppToday()` / `appDate()` / `appTime()` from `lib/config/demoDate.ts`; `new Date().toISOString().slice(0, 10)` is the UTC date, which is yesterday from 00:00 to 05:00 PKT (fixed 2026-12-17, all roles).
 - **Trap:** academic session term and dates are one row per school, so an edit from any campus changes every campus.
@@ -109,3 +109,4 @@ All 30 findings fixed on branch `fix/teacher-qa-run1` (details: `docs/progress/q
 - **APP** Syllabus terms are fixed Term 1/2/3 (default Term 2); working days Mon-Sat; no substitutions/rooms.
 - **APP** Teacher overview has no "today's periods" card.
 - **QA** `web/scripts/qa-knowledge/schedule-live-check.cjs` is the live API+RLS check for these tables (local Docker DB only).
+- **APP** Role rename 2026-12-18 (branch `chore/rename-executive-school-owner`): "Executive Principal" is now **School Owner** in all labels. Kept on purpose: db role `group`, routes `/executive/*`, file and component names `Executive*`, Supabase trigger error texts in already-applied migrations ("…assign Executive Principal role", "Boundary lock: Executive Principal cannot…" — rarely shown), the locked design HTML in `design-preview/` (reference only), and the marketing screenshot PNGs, which still show the old label until retaken. Migration `202612240003` updates the stored Enterprise plan wording (local DB only; staging/prod pending). Design-diff tools will flag the new label against the locked HTML: expected.

@@ -78,7 +78,7 @@ export async function PATCH(request: Request) {
   const schoolPatch: Record<string, unknown> = { updated_at: new Date().toISOString() };
 
   if (body.name !== undefined) {
-    if (guard.profile.role === "admin") return apiError("Only the Executive Principal can change the school name.", 403);
+    if (guard.profile.role === "admin") return apiError("Only the School Owner can change the school name.", 403);
     const name = asTrimmedString(body.name);
     if (!name) return apiError("School name cannot be empty.", 400);
     schoolPatch.name = name.slice(0, 120);

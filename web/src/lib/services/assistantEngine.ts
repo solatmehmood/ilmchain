@@ -71,7 +71,7 @@ function isOutOfScope(role: Role, q: string): string | null {
   }
   if (role === "group") {
     if (/(super admin|platform mrr|deleted school|other school|northfield|cedarhill|riverside|alnoor)/i.test(q)) {
-      return "As Executive Principal for Beaconwood Academy, I can only access your own school's 3 campuses.";
+      return "As School Owner for Beaconwood Academy, I can only access your own school's 3 campuses.";
     }
   }
   return null;
@@ -159,7 +159,7 @@ export function resolveAssistantQuery(
       };
     }
     return {
-      text: "Here are quick shortcuts for your Executive Principal workspace:",
+      text: "Here are quick shortcuts for your School Owner workspace:",
       links: [
         { label: "Campus Selector", href: "/executive/campuses" },
         { label: "Staff Directory", href: "/executive/staff" },

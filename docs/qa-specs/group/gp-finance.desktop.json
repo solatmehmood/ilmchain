@@ -669,10 +669,10 @@
   },
   {
    "region": "topbar",
-   "key": "topbar|button|SR Prof. Saima Rehman Executive Principal|",
+   "key": "topbar|button|SR Prof. Saima Rehman School Owner|",
    "tag": "button",
    "cls": "menu-btn",
-   "label": "SR Prof. Saima Rehman Executive Principal",
+   "label": "SR Prof. Saima Rehman School Owner",
    "icon": "svg",
    "attrs": {
     "type": "button",

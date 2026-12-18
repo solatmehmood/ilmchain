@@ -122,7 +122,7 @@ export function RolesSection({ roles, onChange }: { roles: EnabledRoles; onChang
         <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 8 }}>
           {item("admin", "School Admin", "Campus operations, setup, students & staff.", true)}
           {item("teacher", "Teacher", "Daily attendance, diary, marks & PTMs.", true)}
-          {item("group", "Executive Principal", "Cross-campus oversight, reports & approvals.", false)}
+          {item("group", "School Owner", "Cross-campus oversight, reports & approvals.", false)}
           {item("accountant", "Accountant", "Dedicated class fees, challans & collections.", false)}
           {item("parent", "Parent / Student", "Family portal for diary, results, fees & issues.", false)}
         </div>
@@ -285,7 +285,7 @@ export function AddSchoolDrawer({
     const isTrial = af.status === "Trial";
     const trialEnd = isTrial ? addDays(TODAY, 15) : null;
     const roleNames = [
-      af.roles.group && "Executive Principal",
+      af.roles.group && "School Owner",
       "School Admin",
       af.roles.accountant && "Accountant",
       "Teacher",

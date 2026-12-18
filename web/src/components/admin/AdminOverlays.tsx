@@ -1333,7 +1333,7 @@ function ProfileForm({ open, onClose }: OP) {
     setExt((e) => ({ ...e, profile: { ...e.profile, ...meta } }));
     if (activeSchool) {
       const schoolPatch: { name?: string; logoUrl?: string } = {};
-      // With a database the school name belongs to the Executive Principal.
+      // With a database the school name belongs to the School Owner.
       if (nextName !== activeSchool.name && !isSupabaseConfigured()) schoolPatch.name = nextName;
       if (f.logo !== (activeSchool.logoUrl ?? "")) schoolPatch.logoUrl = f.logo;
       if (Object.keys(schoolPatch).length > 0) {
@@ -1383,7 +1383,7 @@ function ProfileForm({ open, onClose }: OP) {
               </div>
             </div>
           </div>
-          <FI label="School name" req cls="span2" type="text" name="name" value={f.name} readOnly={isSupabaseConfigured()} title={isSupabaseConfigured() ? "Only the Executive Principal can change the school name." : undefined} onChange={(e) => up({ name: e.target.value })} />
+          <FI label="School name" req cls="span2" type="text" name="name" value={f.name} readOnly={isSupabaseConfigured()} title={isSupabaseConfigured() ? "Only the School Owner can change the school name." : undefined} onChange={(e) => up({ name: e.target.value })} />
           <FI label="Motto" cls="span2" type="text" name="motto" value={f.motto} onChange={(e) => up({ motto: e.target.value })} />
           <FI label="Address" cls="span2" type="text" name="address" value={f.address} onChange={(e) => up({ address: e.target.value })} />
           <FI label="Phone" type="tel" name="phone" value={f.phone} onChange={(e) => up({ phone: e.target.value })} />

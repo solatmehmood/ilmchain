@@ -69,5 +69,5 @@ When a shared file changes (kit, ShellFrame, DesignDrawer, AccountantOverlays…
 - Folder naming: repo dir is `/home/user-0067/Desktop/ilmchain` (renamed from `skolgrid` on 2026-12-18); older notes may still say `/home/user-0067/Desktop/skolgrid`. Agent files and QA README say "repo root" / use `git rev-parse --show-toplevel`. Scratch dirs named `/tmp/ilmchain-qa` or `/tmp/skolgrid-qa` may both exist.
 
 ## 7. Status board (2026-12-12)
-All six roles ported and QA PASS with zero GAP: Super Admin, Executive Principal, School Admin, Accountant, Teacher (round 5c), Parent (round 5). Production build OK.
+All six roles ported and QA PASS with zero GAP: Super Admin, School Owner, School Admin, Accountant, Teacher (round 5c), Parent (round 5). Production build OK.
 Backend wiring (Supabase auth/data, notifications, Mushir) is the next phase and not started in the UI.

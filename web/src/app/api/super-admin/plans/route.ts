@@ -33,8 +33,8 @@ const MOCK_PLAN_CONFIGS = [
     monthly_fee_pkr: 65000,
     student_limit: null,
     campus_limit: null,
-    tagline: "Full group governance, Executive Principal analytics, and unlimited campuses.",
-    highlights: ["Unlimited students", "Unlimited campuses", "Executive Principal suite"],
+    tagline: "Full group governance, School Owner analytics, and unlimited campuses.",
+    highlights: ["Unlimited students", "Unlimited campuses", "School Owner suite"],
   },
 ];
 

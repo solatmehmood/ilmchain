@@ -233,7 +233,7 @@ export function AttendanceView() {
     );
   };
 
-  // Staff attendance register state (shared with Executive Principal)
+  // Staff attendance register state (shared with School Owner)
   const [staffRole, setStaffRole] = useState("all");
   const [staffQ, setStaffQ] = useState("");
   const [staffF, setStaffF] = useState("all");

@@ -1,5 +1,5 @@
 /**
- * Executive Principal campus view model — port of the design's cv(c) / cvRate / cvOpen /
+ * School Owner campus view model — port of the design's cv(c) / cvRate / cvOpen /
  * cvToday / cvSpend and the performance score used by gp-overview and gp-campus
  * (design-preview/executive-principal-locked.html, "campus view model").
  *

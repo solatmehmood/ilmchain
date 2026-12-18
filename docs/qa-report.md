@@ -66,7 +66,7 @@ Role order: Super Admin (this section) → Executive → School Admin → Accoun
 | Call | Session | Expected | Actual |
 |---|---|---|---|
 | `GET/POST /api/super-admin/schools` | none | 401 | 401 Unauthorized |
-| `GET/POST /api/super-admin/schools` | Executive Principal | 403 | 403 insufficient role permissions |
+| `GET/POST /api/super-admin/schools` | School Owner | 403 | 403 insufficient role permissions |
 | `GET /api/super-admin/schools` | Parent | 403 | 403 |
 | `/api/admin/students`, `/api/teacher/tests`, `/api/parent/children`, `/api/accountant/challans`, `/api/executive/staff` | Super Admin | 403 each | 403 each |
 | `PATCH /api/super-admin/schools/<unknown uuid>` | Super Admin | 404 | 404 School not found |
@@ -204,7 +204,7 @@ New, not fixed: upcoming ticker on a brand-new school shows demo events.
 
 Still open (need a decision): plan "included features" switches, invoices for DB schools (no table), campus email/phone/status (no columns).
 
-## Executive Principal
+## School Owner
 
 ### Scope notes
 The two new schools (Gulberg, Horizon) cannot be signed into because of BUG-SA-1, so this role was exercised on the seeded **Beaconwood Academy** tenant (`principal@beacons.edu`) which has the same DB-backed wiring. Filling School A/B as this role is blocked by the same bug.
@@ -233,9 +233,9 @@ The two new schools (Gulberg, Horizon) cannot be signed into because of BUG-SA-1
 ### API boundary matrix (13/13 passed)
 | Call | Session | Result |
 |---|---|---|
-| `GET /api/executive/staff` | Executive Principal | 200 own school only |
-| `POST /api/executive/staff` with **Gulberg campus id** | Executive Principal | 403 "Selected campus does not belong to your school." |
-| `PATCH /api/executive/staff` unknown id | Executive Principal | 403 not found / not editable |
+| `GET /api/executive/staff` | School Owner | 200 own school only |
+| `POST /api/executive/staff` with **Gulberg campus id** | School Owner | 403 "Selected campus does not belong to your school." |
+| `PATCH /api/executive/staff` unknown id | School Owner | 403 not found / not editable |
 | `GET /api/executive/staff` | Admin, Teacher, Parent, Accountant | 403 each |
 | `/api/executive/{staff,notices,issues,campuses,overview}` | Super Admin | 403 each |
 | `GET /api/executive/staff` | no session | 401 |
@@ -276,7 +276,7 @@ None — the Staff `QA-Delete Probe` was deleted and the check script's `QA Pers
 - Replace School Admin / promote-existing flows, staff inline role change, staff Edit drawer save, Export Campus Data modal, Guides player playback, campus L2 → L3 sub-pages (students/staff/fees/expenses/attendance/results) beyond rendering, Revenue chart hover tooltips.
 - Anything requiring the two new schools (blocked by BUG-SA-1).
 
-### Verdict for Executive Principal
+### Verdict for School Owner
 **FAIL at audit time; production-ready for its scope after the fixes below.** Staff, notices and issue replies were already DB-backed with clean role/tenant boundaries. The blockers were staff onboarding (BUG-GP-1) and finance/campus-information writes that reported success while reaching only the browser (BUG-GP-2/3).
 
 ### Fixes applied after the audit (2026-12-12)
@@ -323,7 +323,7 @@ Tested as `admin.c1@beacons.edu` on Beaconwood Campus 1 (School A/B still unreac
 | Call | Session | Result |
 |---|---|---|
 | `GET /api/admin/students` | Admin | 200, own campus |
-| `GET /api/admin/students?campusId=<Gulberg campus>` | Executive Principal | 200, **0 rows** (no cross-tenant leak) |
+| `GET /api/admin/students?campusId=<Gulberg campus>` | School Owner | 200, **0 rows** (no cross-tenant leak) |
 | `GET /api/admin/students?campusId=<campus 2>` | Teacher | 200, own-campus rows only (param ignored) |
 | `GET /api/admin/students` | Parent | 403 |
 | `GET /api/admin/students` | Super Admin | 403 |

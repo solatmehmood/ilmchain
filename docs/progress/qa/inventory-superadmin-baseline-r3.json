@@ -473,7 +473,7 @@
       },
       {
        "id": "superadmin/sa-overview/drawer/add-school/field/executive-principalcross-campus-oversigh",
-       "label": "Executive PrincipalCross-campus oversigh",
+       "label": "School OwnerCross-campus oversigh",
        "type": "input:checkbox",
        "name": "role_group",
        "placeholder": "",
@@ -1201,7 +1201,7 @@
       },
       {
        "id": "superadmin/sa-schools/drawer/add-school/field/executive-principalcross-campus-oversigh",
-       "label": "Executive PrincipalCross-campus oversigh",
+       "label": "School OwnerCross-campus oversigh",
        "type": "input:checkbox",
        "name": "role_group",
        "placeholder": "",
@@ -1730,7 +1730,7 @@
       },
       {
        "id": "superadmin/sa-schools/drawer/redit-school/field/executive-principalcross-campus-oversigh",
-       "label": "Executive PrincipalCross-campus oversigh",
+       "label": "School OwnerCross-campus oversigh",
        "type": "input:checkbox",
        "name": "role_group",
        "placeholder": "",
@@ -2990,7 +2990,7 @@
     },
     {
      "id": "superadmin/sa-guides/control/executive-principal-3",
-     "label": "Executive Principal (3)",
+     "label": "School Owner (3)",
      "tag": "button",
      "role": "",
      "disabled": false,
@@ -3157,7 +3157,7 @@
     {
      "id": "superadmin/sa-guides/number/executive-principal-3",
      "text": "3",
-     "context": "Executive Principal ()"
+     "context": "School Owner ()"
     },
     {
      "id": "superadmin/sa-guides/number/school-admin-5",
@@ -3282,7 +3282,7 @@
       },
       {
        "id": "superadmin/sa-guides/drawer/add-video-guide/field/show-tosuper-adminexecutive-principalsch",
-       "label": "Show toSuper AdminExecutive PrincipalSch",
+       "label": "Show toSuper AdminSchool OwnerSch",
        "type": "select",
        "name": "role",
        "placeholder": "",

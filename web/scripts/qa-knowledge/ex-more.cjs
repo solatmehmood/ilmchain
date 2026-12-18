@@ -1,5 +1,5 @@
 /**
- * Executive Principal checks beyond the main flows: uploads, CSV contents, offline writes, session expiry,
+ * School Owner checks beyond the main flows: uploads, CSV contents, offline writes, session expiry,
  * deep link after login, two tabs, Mark All Read, and a smoke of every other school role (shared code).
  * Needs a fresh `ex-setup.cjs` fixture and a Supabase-mode server on APP_URL. Local DB only.
  */

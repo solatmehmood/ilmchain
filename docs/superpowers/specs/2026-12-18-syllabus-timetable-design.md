@@ -98,6 +98,6 @@ Build order **(my call)**: migration + RLS → `class_subjects` in School Setup 
 
 ## 9. Open items for the user
 
-- Does the rename Executive Principal → School Owner / Group Director land before or after this work? (Nav text will need the final label.) Assumed: after, separate branch.
+- Does the rename School Owner → School Owner / Group Director land before or after this work? (Nav text will need the final label.) Assumed: after, separate branch.
 - Timetable days: Mon–Sat assumed. Say if some campuses run Sun–Thu **(my call)**: make working days a campus setting later.
 - Who may author syllabus: Admin always; assigned teacher too **(my call)**.

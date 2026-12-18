@@ -1,4 +1,4 @@
-# Executive Principal port — progress / handoff
+# School Owner port — progress / handoff
 
 Any session or agent resuming this work: read this file first, then CLAUDE.md, then `.claude/agents/senior-*.md`.
 Agents MUST update this file at every checkpoint (item finished, blocked, or stopping).

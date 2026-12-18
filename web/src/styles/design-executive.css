@@ -1,4 +1,4 @@
-/* Executive Principal overrides on top of design.css (Super Admin verbatim base).
+/* School Owner overrides on top of design.css (Super Admin verbatim base).
    ONLY the rules where design-preview/executive-principal-locked.html's <style> block differs
    from super-admin-locked.html. Loaded after design.css by executive/layout.tsx.
    One executive rule (.menu.wide/#bell-menu width clamp inside @media 640) is omitted: in the design it is

@@ -28,7 +28,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
  */
 export function ExecutiveAccountView({
   homeHref = "/executive",
-  roleLabel = "Executive Principal",
+  roleLabel = "School Owner",
   head,
   canBrand = true,
 }: { homeHref?: string; roleLabel?: string; canBrand?: boolean; head?: (p: { title: string; sub: string; actions: React.ReactNode }) => React.ReactNode } = {}) {

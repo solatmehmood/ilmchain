@@ -1,4 +1,4 @@
-// Executive Principal write flows against the local Supabase fixture (ex-setup.cjs). Real UI actions; every result is read back from the DB and after a reload.
+// School Owner write flows against the local Supabase fixture (ex-setup.cjs). Real UI actions; every result is read back from the DB and after a reload.
 // Usage: SA_OUT=<scratch with ex.json> APP_URL=http://localhost:3013 node scripts/qa-knowledge/ex-flows.cjs   (restore the DB with qa-db.cjs afterwards)
 const fs = require('fs'), path = require('path');
 const L = require('./sa-lib.cjs'); const { sb, anon } = L;

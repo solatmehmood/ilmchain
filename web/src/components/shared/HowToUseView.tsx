@@ -26,7 +26,7 @@ import { useToast } from "@/components/ui/ToastProvider";
 
 const ROLE_TABS: Array<{ key: Role; label: string }> = [
   { key: "superadmin", label: "Super Admin" },
-  { key: "group", label: "Executive Principal" },
+  { key: "group", label: "School Owner" },
   { key: "admin", label: "School Admin" },
   { key: "accountant", label: "Accountant" },
   { key: "teacher", label: "Teacher" },
@@ -468,7 +468,7 @@ export function HowToUseView() {
                   className="sg-modal-input"
                 >
                   <option value="superadmin">Super Admin</option>
-                  <option value="group">Executive Principal</option>
+                  <option value="group">School Owner</option>
                   <option value="admin">School Admin</option>
                   <option value="accountant">Accountant</option>
                   <option value="teacher">Teacher</option>

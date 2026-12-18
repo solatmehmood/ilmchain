@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Executive Principal ("group") config for the shared DesignShell (ROLE_SHELL.group).
+ * School Owner ("group") config for the shared DesignShell (ROLE_SHELL.group).
  * Mirrors design-preview/executive-principal-locked.html: NAV.group, BNAV.group,
  * renderBell() non-superadmin branch, renderSidebar() school tenant pill, renderTicker(),
  * banner() and cmdkAll() for role group.
@@ -125,7 +125,7 @@ export function useExecutiveShell(): Omit<ShellFrameProps, "children"> {
   const slug = activeSchool?.slug ?? "";
   return {
     role: "group",
-    roleLabel: "Executive Principal",
+    roleLabel: "School Owner",
     initialsOf: initials,
     pages,
     appOnlyNavIds: ["gp-complaints", "gp-alumni"],

@@ -1,9 +1,9 @@
-# QA: Executive Principal, run 1 (2026-12-16)
+# QA: School Owner, run 1 (2026-12-16)
 
 **Verdict: FAIL** (3 blockers). Coverage is PARTIAL, see "Not run". No app code was changed; fixes wait for owner confirmation.
 
 ## 1. Scope
-- Role: Executive Principal, all pages. Branch `prod` at `89e3601`.
+- Role: School Owner, all pages. Branch `prod` at `89e3601`.
 - Backend: local Docker Supabase. Production build (`.next-qa`) on :3013, stopped afterwards. Owner's :3011 untouched.
 - Real-data proof: server built with `NEXT_PUBLIC_BACKEND=supabase` against the local Supabase host; rows created in the UI were read back from the DB.
 - Data: snapshot, two QA-Test schools (`ex-setup.cjs`), snapshot restored and verified (47 tables identical).

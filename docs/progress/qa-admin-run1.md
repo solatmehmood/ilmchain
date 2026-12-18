@@ -183,7 +183,7 @@ Minors m1-m15 and owner questions 1 and 3 were not in scope and are unchanged. Q
 ## 12. Owner decisions (2026-12-17), fixed locally
 | Question | Decision | Change |
 |---|---|---|
-| 1. Campus admin can rename the school | Only the Executive Principal renames it | `PATCH /api/admin/branding` refuses `name` from role `admin` (403); the name field in School Admin > Edit Profile is read-only; Executive > Account Settings has a School Name field. Logo and accent colour were not part of the decision and are unchanged. |
+| 1. Campus admin can rename the school | Only the School Owner renames it | `PATCH /api/admin/branding` refuses `name` from role `admin` (403); the name field in School Admin > Edit Profile is read-only; Executive > Account Settings has a School Name field. Logo and accent colour were not part of the decision and are unchanged. |
 | 3. Import sample CSV is zipped | Plain CSV | `ImportStudentsModal` calls `downloadCSV(..., false)`. Other exports stay zipped. |
 | 4. Unlinked child still visible to the parent | Not visible after unlink | `parent_students.family_id` marks access granted by Sibling Links. Unlink, Unlink family, dropping a child in Manage, and changing the family login email remove that access; Undo restores it. A child's own guardian login (from admission, `family_id` null) is never removed. |
 

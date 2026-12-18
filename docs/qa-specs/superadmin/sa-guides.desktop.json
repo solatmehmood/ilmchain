@@ -59,10 +59,10 @@
   },
   {
    "region": "content",
-   "key": "content|button|Executive Principal (3)|",
+   "key": "content|button|School Owner (3)|",
    "tag": "button",
    "cls": "btn btn-sm",
-   "label": "Executive Principal (3)",
+   "label": "School Owner (3)",
    "icon": "",
    "attrs": {
     "type": "button"
