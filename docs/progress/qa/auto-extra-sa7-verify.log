@@ -1,0 +1,14 @@
+PASS [sa7] name over limit -> 400
+PASS [sa7] city over limit -> 400
+PASS [sa7] country over limit -> 400
+PASS [sa7] address over limit -> 400
+PASS [sa7] assistantName over limit -> 400
+PASS [sa7] principalName over limit -> 400
+PASS [sa7] paymentMethod over limit -> 400
+PASS [sa7] campusNames over limit -> 400
+PASS [sa7] delete confirm names cascaded records
+PASS [sa7] add campus fields: name,code,area,head
+PASS [sa7] edit campus fields: name,area,head
+PASS [sa7] add students min=0
+PASS [sa7] add submits expectedStudents 0
+SUMMARY sa7: pass=13 findings=0

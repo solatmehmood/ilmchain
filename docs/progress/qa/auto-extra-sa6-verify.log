@@ -1,0 +1,146 @@
+PASS [R4-01] admin forced sign-in clean: url=/admin/settings?forcePasswordChange=1 http>=400 x0 [] console x0
+PASS [R4-01] admin forced hard reload clean
+INFO [R4-01] admin change-password card inputs: 3
+INFO [R4-01] admin after in-app change, no manual reload: url=/admin api=["200 /api/auth/password","200 /api/admin/classes","200 /api/ui-state","200 /api/admin/discount-rules","200 /api/admin/students","200 /api/executive/issues","200 /api/admin/expenses-assets","200 /api/executive/staff","200 /api/admin/ptms","200 /api/teacher/online-classes","200 /api/admin/tests","200 /api/admin/branding","200 /api/accountant/challans","200 /api/public/school?id=7385f923-16fb-4c2d-b38f-9d41522ca656","200 /api/super-admin/guides","200 /api/admin/subjects"]
+PASS [R4-01] admin non-forced: data + ui-state load 200, 0 errors (15 api calls)
+PASS [R4-01] group forced sign-in clean: url=/executive/settings?forcePasswordChange=1 http>=400 x0 [] console x0
+PASS [R4-01] group forced hard reload clean
+INFO [R4-01] group change-password card inputs: 3
+INFO [R4-01] group after in-app change, no manual reload: url=/executive api=["200 /api/auth/password","200 /api/public/school?id=7385f923-16fb-4c2d-b38f-9d41522ca656","200 /api/super-admin/guides","200 /api/ui-state","200 /api/executive/notices","200 /api/executive/staff","200 /api/executive/expenses","200 /api/executive/issues","200 /api/executive/overview"]
+PASS [R4-01] group non-forced: data + ui-state load 200, 0 errors (8 api calls)
+INFO [CLAIM] accountant forced sign-in: url=/accountant/settings?forcePasswordChange=1 http>=400 x8 ["403 GET /api/ui-state","403 GET /api/admin/discount-rules","403 GET /api/accountant/activities","403 GET /api/admin/classes","403 GET /api/admin/students","403 GET /api/accountant/challans","403 GET /api/accountant/payments","403 GET /api/accountant/payroll"] console x8
+INFO [CLAIM] accountant forced reload: http>=400 x8 ["403 GET /api/ui-state","403 GET /api/admin/discount-rules","403 GET /api/admin/students","403 GET /api/accountant/challans","403 GET /api/accountant/activities","403 GET /api/admin/classes","403 GET /api/accountant/payments","403 GET /api/accountant/payroll"] console x8
+INFO [CLAIM] teacher forced sign-in: url=/teacher/settings?forcePasswordChange=1 http>=400 x10 ["403 GET /api/ui-state","403 GET /api/admin/ptms","403 GET /api/admin/subjects","403 GET /api/admin/students","403 GET /api/teacher/diary","403 GET /api/teacher/attendance","403 GET /api/teacher/online-classes","403 GET /api/teacher/tests","403 GET /api/teacher/exam-marks","403 GET /api/parent/feedback"] console x10
+INFO [CLAIM] teacher forced reload: http>=400 x11 ["403 GET /api/ui-state","403 GET /api/admin/ptms","403 GET /api/admin/students","403 GET /api/admin/subjects","403 GET /api/teacher/attendance","403 GET /api/teacher/diary","403 GET /api/teacher/online-classes","403 GET /api/teacher/tests","403 GET /api/teacher/exam-marks","403 GET /api/admin/subjects","403 GET /api/parent/feedback"] console x11
+INFO [CLAIM] parent forced sign-in: url=/parent/settings?forcePasswordChange=1 http>=400 x5 ["403 GET /api/admin/ptms","403 GET /api/parent/children","403 GET /api/parent/feedback","403 GET /api/admin/ptms","403 GET /api/admin/ptms"] console x5
+INFO [CLAIM] parent forced reload: http>=400 x5 ["403 GET /api/admin/ptms","403 GET /api/parent/children","403 GET /api/parent/feedback","403 GET /api/admin/ptms","403 GET /api/admin/ptms"] console x5
+PASS [R4-07] anonymous not json: 401 {"ok":false,"error":"Unauthorized."}
+PASS [R4-07] anonymous empty: 401 {"ok":false,"error":"Unauthorized."}
+PASS [R4-07] anonymous wrong types: 401 {"ok":false,"error":"Unauthorized."}
+PASS [R4-07] anonymous short: 401 {"ok":false,"error":"Unauthorized."}
+PASS [R4-07] anonymous oversize: 401 {"ok":false,"error":"Unauthorized."}
+PASS [R4-03] anonymous PATCH me: 401 {"ok":false,"error":"Unauthorized."}
+PASS [R4-07] signed-in not json: 400 {"ok":false,"error":"Password must be 8 to 128 characters and include a letter and a number."}
+PASS [R4-07] signed-in empty: 400 {"ok":false,"error":"Password must be 8 to 128 characters and include a letter and a number."}
+PASS [R4-07] signed-in short: 400 {"ok":false,"error":"Password must be 8 to 128 characters and include a letter and a number."}
+PASS [R4-07] signed-in letters only: 400 {"ok":false,"error":"Password must be 8 to 128 characters and include a letter and a number."}
+PASS [R4-02] UI add http://example.com/v: inline error, no request
+PASS [R4-02] UI add HTTP://example.com/v: inline error, no request
+PASS [R4-02] UI add ftp://example.com/v: inline error, no request
+PASS [R4-02] UI add javascript:alert(1): inline error, no request
+PASS [R4-02] UI add www.youtube.com/watch?v=x: inline error, no request
+PASS [R4-02] UI add https: saved, drawer closed, toasts ["Video Guide Added QA-Test r6 guide · shown on the Super Admin How to Use page."]
+PASS [R4-02] API POST https: 201 {"ok":true,"guide":{"id":"vg-qa-test-r6","role":"admin","title":"QA-Test r6 api","summary":"QA-Test","duration":"1:00","category":"Walkthrough","steps":[],"featured":false,"videoUrl":"https://youtu.be
+PASS [R4-02] API PATCH http://example.com/v: 400 {"ok":false,"error":"The video link must start with https://"}
+PASS [R4-02] API PATCH HTTP://x.com/v: 400 {"ok":false,"error":"The video link must start with https://"}
+PASS [R4-02] API PATCH https://vimeo.com/12345: 200 {"ok":true,"guide":{"id":"vg-qa-test-r6","role":"admin","title":"QA-Test r6 api","summary":"QA-Test","duration":"1:00","category":"Walkthrough","steps":[],"featured":false,"videoUrl":"https://vimeo.co
+PASS [R4-03] UI "abc": inline error, no toast, DB unchanged
+PASS [R4-03] UI "123456": inline error, no toast, DB unchanged
+PASS [R4-03] UI "+92 300 abc 4567": inline error, no toast, DB unchanged
+PASS [R4-03] UI "-------": inline error, no toast, DB unchanged
+PASS [R4-03] UI "0300.1234567": inline error, no toast, DB unchanged
+PASS [R4-03] API phone "abc": 400 {"ok":false,"error":"Enter a valid phone number: 7 to 20 characters, using digits, spaces, +, - and brackets, or leave it empty."}
+PASS [R4-03] API phone "123456": 400 {"ok":false,"error":"Enter a valid phone number: 7 to 20 characters, using digits, spaces, +, - and brackets, or leave it empty."}
+PASS [R4-03] API phone "111111111111111111111": 400 {"ok":false,"error":"Enter a valid phone number: 7 to 20 characters, using digits, spaces, +, - and brackets, or leave it empty."}
+PASS [R4-03] API phone "<b>1234567</b>": 400 {"ok":false,"error":"Enter a valid phone number: 7 to 20 characters, using digits, spaces, +, - and brackets, or leave it empty."}
+PASS [R4-03] UI "+92 (300) 123-4567" saved, shown after reload, 1 toast
+PASS [R4-03] UI "1234567" saved, shown after reload, 1 toast
+PASS [R4-03] UI "12345678901234567890" saved, shown after reload, 1 toast
+PASS [R4-03] UI "" saved, shown after reload, 1 toast
+PASS [R4-04] 360: text column 336px of header 336px, height 162
+PASS [R4-04] 375: text column 351px of header 351px, height 162
+PASS [R4-04] 640: text column 616px of header 616px, height 141
+PASS [R4-04] 641: text column 268px of header 609px, height 110
+PASS [R4-04] 768: text column 275px of header 640px, height 115
+PASS [R4-04] 1440: text column 476px of header 640px, height 115
+PASS [R4-06] 375: 15-Day Trial|24
+PASS [R4-06] 900: 15-Day Trial|24
+PASS [R4-06] 901: 15-Day Trial|21
+PASS [R4-06] 1024: 15-Day Trial|21
+PASS [R4-06] 1100: 15-Day Trial|21
+FINDING [R4-06] 1101: pill taller than one line: 15-Day Trial|47
+FINDING [R4-06] 1180: pill taller than one line: 15-Day Trial|47
+FINDING [R4-06] 1280: pill taller than one line: 15-Day Trial|47
+PASS [R4-06] 1440: 15-Day Trial|24
+PASS [R4-08] /super-admin 375: 2+2
+PASS [R4-08] /super-admin 640: 2+2
+PASS [R4-08] /super-admin 641: 2+2
+PASS [R4-08] /super-admin 768: 2+2
+PASS [R4-08] /super-admin 900: 2+2
+PASS [R4-08] /super-admin 901: 2+2
+PASS [R4-08] /super-admin 1024: 2+2
+PASS [R4-08] /super-admin 1100: 2+2
+PASS [R4-08] /super-admin 1180: 2+2
+PASS [R4-08] /super-admin 1181: 4
+PASS [R4-08] /super-admin 1280: 4
+PASS [R4-08] /super-admin 1440: 4
+PASS [R4-08] /super-admin 1920: 4
+PASS [R4-08] /super-admin/revenue 375: 2+2
+PASS [R4-08] /super-admin/revenue 640: 2+2
+PASS [R4-08] /super-admin/revenue 641: 2+2
+PASS [R4-08] /super-admin/revenue 768: 2+2
+PASS [R4-08] /super-admin/revenue 900: 2+2
+PASS [R4-08] /super-admin/revenue 901: 2+2
+PASS [R4-08] /super-admin/revenue 1024: 2+2
+PASS [R4-08] /super-admin/revenue 1100: 2+2
+PASS [R4-08] /super-admin/revenue 1180: 2+2
+PASS [R4-08] /super-admin/revenue 1181: 4
+PASS [R4-08] /super-admin/revenue 1280: 4
+PASS [R4-08] /super-admin/revenue 1440: 4
+PASS [R4-08] /super-admin/revenue 1920: 4
+PASS [R4-09] opens empty with placeholder "e.g. 5"
+PASS [R4-09] campuses "": "Enter the number of campuses, from 1 to 30.", no POST
+PASS [R4-09] campuses "0": "Number of campuses must be a whole number from 1 to 30.", no POST
+PASS [R4-09] campuses "31": "Number of campuses must be a whole number from 1 to 30.", no POST
+PASS [R4-09] campuses "2.5": "Number of campuses must be a whole number from 1 to 30.", no POST
+PASS [R4-09] campuses "-3": "Number of campuses must be a whole number from 1 to 30.", no POST
+PASS [R4-09] valid 3: passes campus validation, POST attempted (intercepted): {"name":"QA-Test r6 school","slug":"qa-test-r6-school","city":"Karachi","country":"Pakistan","plan":"Growth","status":"Trial","paymentMethod":"Card","principalEmail":"qa-test-r6-principal@ilmchain.test","studentLimit":800,"campusCount":3,"campusNames":["Campus 1","Campus 2","Campus 3"],"enabledRoles":{"group":true,"admin":true,"accountant":true,"teacher":true,"parent":true},"features":{"fees":true,"attendance":true,"diary":true,"exams":true,"expenses":true,"complaints":true,"siblings":true,"onli
+PASS [R4-05] superadmin 768: closed[sb -300..0 pad 0px scrim none] open[sb 0..248 pad 0px scrim block], Esc/scrim/nav close, overflow 0
+PASS [R4-05] superadmin 641: closed[sb -300..0 pad 0px scrim none] open[sb 0..248 pad 0px scrim block], Esc/scrim/nav close, overflow 0
+PASS [R4-05] superadmin 900: closed[sb -300..0 pad 0px scrim none] open[sb 0..248 pad 0px scrim block], Esc/scrim/nav close, overflow 0
+PASS [R4-05] superadmin 1440: sb 0..248 pad 248px scrim none
+PASS [R4-05] superadmin 375: sb -300..0 pad 0px scrim none
+PASS [R4-07] superadmin signed-in bad body: 400 {"ok":false,"error":"Password must be 8 to 128 characters and include a letter and a number."}
+PASS [R4-03] superadmin PATCH valid phone: 200 {"ok":true,"profile":{"id":"e696f976-dff1-469b-9b1c-5e2364e94fae","full_name":"QA-Test superadmin","phone":"+92 300 1234567","avatar_url":null}}
+PASS [R4-03] superadmin PATCH "ext. 204": 400 {"ok":false,"error":"Enter a valid phone number: 7 to 20 characters, using digits, spaces, +, - and brackets, or leave it empty."} (rule is Super Admin only)
+PASS [R4-05] group 768: closed[sb -300..0 pad 0px scrim none] open[sb 0..248 pad 0px scrim block], Esc/scrim/nav close, overflow 0
+PASS [R4-05] group 641: closed[sb -300..0 pad 0px scrim none] open[sb 0..248 pad 0px scrim block], Esc/scrim/nav close, overflow 0
+PASS [R4-05] group 900: closed[sb -300..0 pad 0px scrim none] open[sb 0..248 pad 0px scrim block], Esc/scrim/nav close, overflow 0
+PASS [R4-05] group 1440: sb 0..248 pad 248px scrim none
+PASS [R4-05] group 375: sb -300..0 pad 0px scrim none
+PASS [R4-07] group signed-in bad body: 400 {"ok":false,"error":"Password must be 8 to 128 characters and include a letter and a number."}
+PASS [R4-03] group PATCH valid phone: 200 {"ok":true,"profile":{"id":"61c2c088-6952-463f-b6b8-891c3f59a4d3","full_name":"QA-Test group","phone":"+92 300 1234567","avatar_url":null}}
+PASS [R4-03] group PATCH "ext. 204": 200 {"ok":true,"profile":{"id":"61c2c088-6952-463f-b6b8-891c3f59a4d3","full_name":"QA-Test group","phone":"ext. 204","avatar_url":null}} (rule is Super Admin only)
+PASS [R4-05] admin 768: closed[sb -300..0 pad 0px scrim none] open[sb 0..248 pad 0px scrim block], Esc/scrim/nav close, overflow 0
+PASS [R4-05] admin 641: closed[sb -300..0 pad 0px scrim none] open[sb 0..248 pad 0px scrim block], Esc/scrim/nav close, overflow 0
+PASS [R4-05] admin 900: closed[sb -300..0 pad 0px scrim none] open[sb 0..248 pad 0px scrim block], Esc/scrim/nav close, overflow 0
+PASS [R4-05] admin 1440: sb 0..248 pad 248px scrim none
+PASS [R4-05] admin 375: sb -300..0 pad 0px scrim none
+PASS [R4-07] admin signed-in bad body: 400 {"ok":false,"error":"Password must be 8 to 128 characters and include a letter and a number."}
+PASS [R4-03] admin PATCH valid phone: 200 {"ok":true,"profile":{"id":"114a0332-41c7-4f10-9bfe-1026add6c1c8","full_name":"QA-Test admin","phone":"+92 300 1234567","avatar_url":null}}
+PASS [R4-03] admin PATCH "ext. 204": 200 {"ok":true,"profile":{"id":"114a0332-41c7-4f10-9bfe-1026add6c1c8","full_name":"QA-Test admin","phone":"ext. 204","avatar_url":null}} (rule is Super Admin only)
+PASS [R4-05] accountant 768: closed[sb -300..0 pad 0px scrim none] open[sb 0..248 pad 0px scrim block], Esc/scrim/nav close, overflow 0
+PASS [R4-05] accountant 641: closed[sb -300..0 pad 0px scrim none] open[sb 0..248 pad 0px scrim block], Esc/scrim/nav close, overflow 0
+PASS [R4-05] accountant 900: closed[sb -300..0 pad 0px scrim none] open[sb 0..248 pad 0px scrim block], Esc/scrim/nav close, overflow 0
+PASS [R4-05] accountant 1440: sb 0..248 pad 248px scrim none
+PASS [R4-05] accountant 375: sb -300..0 pad 0px scrim none
+PASS [R4-07] accountant signed-in bad body: 400 {"ok":false,"error":"Password must be 8 to 128 characters and include a letter and a number."}
+PASS [R4-03] accountant PATCH valid phone: 200 {"ok":true,"profile":{"id":"78a26d79-2816-4141-820c-f72cda49444f","full_name":"QA-Test accountant","phone":"+92 300 1234567","avatar_url":null}}
+PASS [R4-03] accountant PATCH "ext. 204": 200 {"ok":true,"profile":{"id":"78a26d79-2816-4141-820c-f72cda49444f","full_name":"QA-Test accountant","phone":"ext. 204","avatar_url":null}} (rule is Super Admin only)
+PASS [R4-05] teacher 768: closed[sb -300..0 pad 0px scrim none] open[sb 0..248 pad 0px scrim block], Esc/scrim/nav close, overflow 0
+PASS [R4-05] teacher 641: closed[sb -300..0 pad 0px scrim none] open[sb 0..248 pad 0px scrim block], Esc/scrim/nav close, overflow 0
+PASS [R4-05] teacher 900: closed[sb -300..0 pad 0px scrim none] open[sb 0..248 pad 0px scrim block], Esc/scrim/nav close, overflow 0
+PASS [R4-05] teacher 1440: sb 0..248 pad 248px scrim none
+PASS [R4-05] teacher 375: sb -300..0 pad 0px scrim none
+PASS [R4-07] teacher signed-in bad body: 400 {"ok":false,"error":"Password must be 8 to 128 characters and include a letter and a number."}
+PASS [R4-03] teacher PATCH valid phone: 200 {"ok":true,"profile":{"id":"30b0e968-6af5-4d97-83ce-dce03a746671","full_name":"QA-Test teacher","phone":"+92 300 1234567","avatar_url":null}}
+PASS [R4-03] teacher PATCH "ext. 204": 200 {"ok":true,"profile":{"id":"30b0e968-6af5-4d97-83ce-dce03a746671","full_name":"QA-Test teacher","phone":"ext. 204","avatar_url":null}} (rule is Super Admin only)
+PASS [R4-05] parent 768: closed[sb -300..0 pad 0px scrim none] open[sb 0..248 pad 0px scrim block], Esc/scrim/nav close, overflow 0
+PASS [R4-05] parent 641: closed[sb -300..0 pad 0px scrim none] open[sb 0..248 pad 0px scrim block], Esc/scrim/nav close, overflow 0
+PASS [R4-05] parent 900: closed[sb -300..0 pad 0px scrim none] open[sb 0..248 pad 0px scrim block], Esc/scrim/nav close, overflow 0
+PASS [R4-05] parent 1440: sb 0..248 pad 248px scrim none
+PASS [R4-05] parent 375: sb -300..0 pad 0px scrim none
+PASS [R4-07] parent signed-in bad body: 400 {"ok":false,"error":"Password must be 8 to 128 characters and include a letter and a number."}
+PASS [R4-03] parent PATCH valid phone: 200 {"ok":true,"profile":{"id":"eb7fad06-3b37-4074-a558-9c2f93b7a648","full_name":"QA-Test parent","phone":"+92 300 1234567","avatar_url":null}}
+PASS [R4-03] parent PATCH "ext. 204": 200 {"ok":true,"profile":{"id":"eb7fad06-3b37-4074-a558-9c2f93b7a648","full_name":"QA-Test parent","phone":"ext. 204","avatar_url":null}} (rule is Super Admin only)
+SUMMARY sa6-verify: pass=132 findings=3

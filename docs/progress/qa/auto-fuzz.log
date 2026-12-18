@@ -1,0 +1,7 @@
+TARGET billing: 5 editable fields
+TARGET plans: 3 editable fields
+TARGET settings: 2 editable fields
+TARGET edit-school: 0 editable fields
+RESTORE plan_configs: changed by fuzz, restoring 3 rows
+RESTORE platform_settings: changed by fuzz, restoring 12 rows
+SUMMARY qa-fuzz superadmin: cases=64 findings=0 {} out=/home/user-0067/Desktop/skolgrid/docs/progress/qa/fuzz-superadmin.json

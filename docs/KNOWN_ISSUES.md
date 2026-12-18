@@ -109,3 +109,5 @@ All 30 findings fixed on branch `fix/teacher-qa-run1` (details: `docs/progress/q
 - **APP** Syllabus terms are fixed Term 1/2/3 (default Term 2); working days Mon-Sat; no substitutions/rooms.
 - **APP** Teacher overview has no "today's periods" card.
 - **QA** `web/scripts/qa-knowledge/schedule-live-check.cjs` is the live API+RLS check for these tables (local Docker DB only).
+- **APP** Payment proof: parent upload and a reject-with-reason flow are not built (user decision 2026-12-18). Migration `202612240002` pending on staging/prod.
+- **QA** Two one-off mock-mode logins landed on the Executive dashboard on the first run after a code change (syllabus UI check, payment-proof UI check); 20/20 clean logins and several clean reruns afterwards. Likely dev-server hot reload; watch for it.

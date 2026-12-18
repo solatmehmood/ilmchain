@@ -93,3 +93,6 @@ Clicking a bell item opens what it is about:
 - Overdue fees: `/accountant/defaulters`.
 - Partially paid challans: `/accountant/challans`, Partial filter, all months and classes.
 - School announcement (Supabase mode): right-side drawer with the full text (`ShellBellItem.body`, rendered by `design/ShellFrame.tsx`).
+
+## Payment proof (2026-12-18)
+Record Payment drawer has an optional "Payment proof" file (PNG/JPG/WebP or a small PDF). The receipt preview has a "Payment proof" row: View proof, Add proof / Replace, Remove. Images are compressed in the browser to under 500 KB; stored in the private `receipts` bucket; viewed through a 5-minute signed link. An upload never changes the challan; a failed upload keeps the payment and shows a warning. Details: `docs/progress/payment-proof.md`, cases `docs/qa-cases/accountant/payment-proof.md`.

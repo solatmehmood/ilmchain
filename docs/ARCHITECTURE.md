@@ -252,3 +252,6 @@ Backend wiring (B2+: credential emails, WhatsApp, Mushir), real auth instead of 
 
 ## Syllabus + timetable (2026-12-18)
 Tables `class_subjects`, `timetable_periods`, `timetable_slots`, `syllabus_topics`, `topic_progress` (migration `202612240001`). One shared client store `lib/services/scheduleStore.tsx` (`ScheduleProvider` in the admin/teacher/parent/executive layouts); pure rules in `lib/services/schedule.ts`; server helper `lib/supabase/scheduleServer.ts`. Read: `GET /api/schedule` (RLS-scoped per role). Write: `/api/admin/{class-subjects,timetable,syllabus}`, `/api/teacher/syllabus-progress`. Feature keys `syllabus`, `timetable`. Details: `docs/progress/syllabus-timetable.md`.
+
+## Payment proof (2026-12-18)
+`fee_payments.proof_path` (migration `202612240002`), private `receipts` bucket, `app/api/accountant/payments/proof/route.ts` (POST attach, GET signed URL, DELETE; keyed by `receipt_no`), validator `lib/services/paymentProof.ts`, UI `components/accountant/PaymentProof.tsx`. Accountant/admin attach, group views. Details: `docs/progress/payment-proof.md`.
