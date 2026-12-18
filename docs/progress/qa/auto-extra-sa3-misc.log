@@ -1,0 +1,66 @@
+INFO [billing] loaded: {"grace":"12","from":"billing@ilmchain.com","cc":"owner@ilmchain.com","checks":"1111","switches":"11","sub":"Ilmchain Renewal Reminder — {{"} savebar=false
+INFO [billing] edited: {"grace":"9","from":"qa-test-sender@ilmchain.test","cc":"qa-test-cc@ilmchain.test","checks":"0000","switches":"11","sub":"QA-Test subject {{school_name}"}
+INFO [billing] save toasts: ["Billing And Email Rules Saved Anniversary billing from first payment · 9-day grace · From qa-test-sender@ilmchain.test."]
+INFO [billing] after reload: {"grace":"9","from":"qa-test-sender@ilmchain.test","cc":"qa-test-cc@ilmchain.test","checks":"0000","switches":"11","sub":"QA-Test subject {{school_name}"}
+INFO [billing] DB billing_rules keys: replyTo,autoLock,triggers,graceDays,templates,trialDays,senderEmail,parentViewOnly,remindDaysBefore,defaultLockoutMode grace=9 mode=force_signout
+PASS [billing] persists after reload: from (typed "qa-test-sender@ilmchain.test" -> reload "qa-test-sender@ilmchain.test")
+PASS [billing] persists after reload: cc (typed "qa-test-cc@ilmchain.test" -> reload "qa-test-cc@ilmchain.test")
+PASS [billing] persists after reload: checks (typed "0000" -> reload "0000")
+PASS [billing] persists after reload: switches (typed "11" -> reload "11")
+PASS [billing] grace persisted (9)
+INFO [billing] restored: true
+INFO [guides] tabs: Super Admin (4) | Executive Principal (3) | School Admin (5) | Accountant (5) | Teacher (5) | Parent / Student (4)
+INFO [guides] tab Super Admin (4): cards=0 text-has-All-Guides=true
+INFO [guides] tab Executive Principal (3): cards=0 text-has-All-Guides=true
+INFO [guides] tab School Admin (5): cards=0 text-has-All-Guides=true
+INFO [guides] tab Accountant (5): cards=0 text-has-All-Guides=true
+INFO [guides] tab Teacher (5): cards=0 text-has-All-Guides=true
+INFO [guides] tab Parent / Student (4): cards=0 text-has-All-Guides=true
+INFO [guides] search "billing": All Guides
+1
+INFO [guides] search "zzzzzz": No guides match. Use Add Video Guide to create one.
+INFO [guides] play click: drawers=0 toasts=[]
+INFO [guides] role select default: superadmin; module default: sa-overview
+INFO [guides] add toast: ["Video Guide Added QA-Test Guide R3 · shown on the Super Admin How to Use page."] (count 1)
+INFO [guides] stored: [{"role":"superadmin","module":"sa-overview","url":"https://youtu.be/dQw4w9WgXcQ","dur":"1:30"}]
+INFO [guides] visible right after add (Super Admin tab): true
+PASS [guides] guide visible on the Super Admin tab after reload
+INFO [guides] video_guides restored: true
+INFO [deleted] Export with 0 deleted: download=deleted-schools.zip toasts=["Report Exported deleted-schools.csv · 0 rows"]
+INFO [deleted] Back To Overview -> /super-admin
+INFO [schools] rows initial 4
+INFO [schools] search "apex" -> rows 1 
+INFO [schools] search "APEX" -> rows 1 
+INFO [schools] search "  apex  " -> rows 1 
+INFO [schools] search "zzz" -> rows 1 
+INFO [schools] search "<b>" -> rows 1 
+INFO [schools] search "'" -> rows 1 
+INFO [schools] search "%" -> rows 1 
+INFO [schools] search "ilmchain.com/rereer" -> rows 1 
+INFO [schools] search "karachi" -> rows 1 
+INFO [schools] "/" focuses search: search
+INFO [schools] chip 15-Day Trial -> rows 1 count-text "1 of 4 schools"
+INFO [schools] chip Active -> rows 3 count-text "3 of 4 schools"
+INFO [schools] chip Grace -> rows 1 count-text "0 of 4 schools"
+INFO [schools] chip Locked -> rows 1 count-text "0 of 4 schools"
+INFO [schools] reset -> rows 4
+INFO [schools] select 0 options: All Plans | Starter Plan | Growth Plan | Enterprise Plan
+INFO [schools] select 1 options: All Campuses | Single Campus | Multi-Campus
+INFO [schools] Export download: schools.zip toasts=["Report Exported schools.csv · 4 rows"]
+INFO [schools] sort by School: first row changed=false
+INFO [schools] sort by Plan: first row changed=false
+INFO [schools] sort by Students: first row changed=false
+INFO [schools] sort by Campuses: first row changed=false
+INFO [revenue] Export Report with no invoices: download=none toasts=[]
+INFO [revenue] month picker open: 0 ; text undefined
+INFO [revenue] select 0: All Plans | Starter (PKR 15,000) | Growth (PKR 28,000) | Enterprise (PKR 48,000)
+INFO [revenue] select 1: All Payment Statuses | Paid Only | Unpaid / Overdue
+PASS [overview] "Schools And Billing" -> /super-admin/schools (expected /super-admin/schools)
+INFO [overview] no control View all registered schools
+INFO [overview] no control Open Revenue
+INFO [overview] no control View overdue
+PASS [overview] "Edit Plans" -> /super-admin/plans (expected /super-admin/plans)
+FINDING [overview] "Manage Billing" -> /super-admin/schools (expected /super-admin/billing)
+INFO [overview] no control View schools and campuses
+INFO [bell] badge before: none; panel: 
+INFO [final] console/http errors: []

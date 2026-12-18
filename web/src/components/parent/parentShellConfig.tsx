@@ -49,7 +49,7 @@ export function useParentShell(): Omit<ShellFrameProps, "children"> {
   const router = useRouter();
   const { activeSchool } = useAuth();
   const { billingRules } = useSuperAdmin();
-  const { open, readNotifs, markNotifsRead, tkPaused, setTkPaused } = usePcUi();
+  const { open, setUi, readNotifs, markNotifsRead, tkPaused, setTkPaused } = usePcUi();
   const v = usePcView();
   const { feat } = v;
 
@@ -77,18 +77,24 @@ export function useParentShell(): Omit<ShellFrameProps, "children"> {
     const L: Array<Omit<ShellBellItem, "id" | "read">> = [];
     const due = v.challansOf(v.child).filter((c) => v.cBal(c) > 0);
     if (feat("fees") && due.length)
-      L.push({ icon: "wallet", tone: "t-red", title: `${money(due.reduce((a, c) => a + v.cBal(c), 0))} fee due`, detail: `${due.length} challan${due.length > 1 ? "s" : ""} · ${v.child.name}`, onGo: () => router.push("/parent/fees") });
+      L.push({ icon: "wallet", tone: "t-red", title: `${money(due.reduce((a, c) => a + v.cBal(c), 0))} fee due`, detail: `${due.length} challan${due.length > 1 ? "s" : ""} · ${v.child.name}`, onGo: () => {
+        setUi({ pfTab: "challans", pfSt: "open" });
+        router.push("/parent/fees");
+      } });
     if (feat("diary"))
       v.diary
         .filter((e) => e.cls === v.child.className || e.cls === "All")
         .slice(0, 2)
-        .forEach((e) => L.push({ icon: e.type === "Notice" ? "bell" : "book", tone: "t-blue", title: e.title, detail: `${e.type} · ${fdate(e.date)}`, onGo: () => router.push("/parent/diary") }));
+        .forEach((e) => L.push({ icon: e.type === "Notice" ? "bell" : "book", tone: "t-blue", title: e.title, detail: `${e.type} · ${fdate(e.date)}`, onGo: () => {
+          router.push("/parent/diary");
+          open({ kind: "diary-view", id: e.id });
+        } }));
     return L.slice(0, 6).map((n, i) => {
       const id = `parent-${i}-${n.title.slice(0, 18)}`;
       return { ...n, id, read: !!readNotifs[id] };
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [v.child, v.diary, v.challansOf, readNotifs, router]);
+  }, [v.child, v.diary, v.challansOf, readNotifs, router, open, setUi]);
   const bellItems: ShellBellItem[] = [...noticeItems, ...roleBellItems];
 
   // Design cmdkAll() for role parent (Switch role entries are preview-only and not ported).

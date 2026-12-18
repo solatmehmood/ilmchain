@@ -42,7 +42,7 @@ export function useAccountantShell(): Omit<ShellFrameProps, "children"> {
   const router = useRouter();
   const { activeSchool } = useAuth();
   const { billingRules } = useSuperAdmin();
-  const { open, readNotifs, markNotifsRead, tkPaused, setTkPaused } = useAcUi();
+  const { open, setUi, readNotifs, markNotifsRead, tkPaused, setTkPaused } = useAcUi();
   const v = useAcView();
   const { feat } = v;
 
@@ -74,13 +74,16 @@ export function useAccountantShell(): Omit<ShellFrameProps, "children"> {
       if (odStudents)
         L.push({ icon: "alert", tone: "t-red", title: pf(`${odStudents} students with overdue fees`), detail: "Send reminders from the Defaulters list", onGo: () => router.push("/accountant/defaulters") });
       if (partial)
-        L.push({ icon: "clock", tone: "t-amber", title: pf(`${partial} partially paid challans`), detail: "Balances still outstanding", onGo: () => router.push("/accountant/challans") });
+        L.push({ icon: "clock", tone: "t-amber", title: pf(`${partial} partially paid challans`), detail: "Balances still outstanding", onGo: () => {
+          setUi({ chTab: "challans", chStatus: "Partial", chMonth: "all", chCls: "all", chQ: "" });
+          router.push("/accountant/challans");
+        } });
     }
     return L.slice(0, 6).map((n, i) => {
       const id = `accountant-${i}-${n.title.slice(0, 18)}`;
       return { ...n, id, read: !!readNotifs[id] };
     });
-  }, [feat, odStudents, partial, readNotifs, router]);
+  }, [feat, odStudents, partial, readNotifs, router, setUi]);
   const bellItems: ShellBellItem[] = [...noticeItems, ...roleBellItems];
 
   // Design cmdkAll() for role accountant (Switch role entries are preview-only and not ported).

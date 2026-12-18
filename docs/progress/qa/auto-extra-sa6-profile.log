@@ -1,0 +1,10 @@
+admin UI typed "+92 301 7654321": toasts=["Account Settings Saved Your name, phone, email, and picture have been updated.","Profile Updated Your name, phone and picture are saved."] errors=[] field before reload="+92 301 7654321" after reload="+92 301 7654321" db="+92 301 7654321"
+admin UI typed "": toasts=["Account Settings Saved Your name, phone, email, and picture have been updated.","Profile Updated Your name, phone and picture are saved."] errors=[] field before reload="+92 301 7654321" after reload="+92 301 7654321" db="+92 301 7654321"
+SA overview 360: ["2 h=28 line=28.08px","176 h=28 line=28.08px","PKR 0 h=28 line=28.08px","PKR 0 h=28 line=28.08px"]
+SA overview 360 with PKR 48,000: ["spare=19px h=28 font=18.72px","spare=19px h=28 font=18.72px","spare=19px h=28 font=18.72px","spare=19px h=28 font=18.72px"]
+SA overview 375: ["2 h=29 line=29.25px","176 h=29 line=29.25px","PKR 0 h=29 line=29.25px","PKR 0 h=29 line=29.25px"]
+SA overview 375 with PKR 48,000: ["spare=23px h=29 font=19.5px","spare=23px h=29 font=19.5px","spare=23px h=29 font=19.5px","spare=23px h=29 font=19.5px"]
+collapsed at 1440: body="min-h-screen bg-canvas text-ink antialiased side-collapsed" sb 0..68 pad 68px
+then 768 closed: body="min-h-screen bg-canvas text-ink antialiased side-collapsed" sb -300..0 pad 0px
+then 768 Menu: body="min-h-screen bg-canvas text-ink antialiased side-collapsed side-open" sb 0..248 pad 0px
+SUMMARY sa6-profile: done

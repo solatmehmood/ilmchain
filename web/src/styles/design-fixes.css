@@ -632,3 +632,8 @@ body:has(a.nav-item[href="/executive"]) #content table[data-campus-dir] td:first
 /* Parent QA run 1: weekend / future calendar days are readable (was 2:1), and long unbroken words in table cells wrap instead of widening the table. */
 .cal-d.we { color: var(--ic-muted); }
 .table td .strong { overflow-wrap: anywhere; }
+
+/* Bell menu with no notifications: the icon sat alone at the left edge above the text. */
+#bell-menu .empty-row { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 26px 16px 22px; text-align: center; }
+#bell-menu .empty-row .ic { box-sizing: content-box; padding: 11px; border-radius: 50%; background: var(--surface-2, var(--border)); }
+#bell-menu .empty-row .mt-s { margin: 0; }

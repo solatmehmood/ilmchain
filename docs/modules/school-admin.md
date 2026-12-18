@@ -161,3 +161,10 @@ No price is invented. Admission saves the student and shows a warning toast; imp
 Online classes a teacher cancels are filtered out of the School Admin snapshot (`adminApi.ts`). Tests created by the office are read-only for teachers (`tests.created_by`). Details: `docs/progress/qa-teacher-run1.md` section 6.
 
 Exams, result cards, printed cards and Test Reports pass at 40 (`lib/config/passMark.ts`); online class Live/Ended holds across midnight.
+
+## Bell notification targets (user, 2026-12-17)
+
+Clicking a bell item opens what it is about:
+
+- Open issue: `/admin/complaints` with that issue's drawer open.
+- Sections not marked today: `/admin/attendance`.

@@ -118,3 +118,11 @@ Report: `docs/progress/qa-parent-run1.md`. Migration `202612220001_issue_categor
 - **Settings** (shared `ExecutiveAccountView`, also used by Admin, Accountant, Teacher): phone is validated for Parent too; without a brand card the Change Password card sits beside the profile card (page fills its width).
 - **CSS** (`design-fixes.css`): weekend calendar days are readable; long unbroken words in table cells wrap.
 - Not changed on purpose: the Parent Meeting stat counters were correct (the QA reading was a count-up animation).
+
+## Bell notification targets (user, 2026-12-17)
+
+Clicking a bell item opens what it is about:
+
+- Fee due: `/parent/fees`, Challans tab, Due filter.
+- Diary or homework: `/parent/diary` with that entry's drawer open.
+- School announcement (Supabase mode): right-side drawer with the full text (`ShellBellItem.body`, rendered by `design/ShellFrame.tsx`).

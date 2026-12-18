@@ -1,0 +1,4 @@
+INFO superadmin/sa-overview 375: CLIPPED-X div.table-wrap "SCHOOL AND SLUG PLAN (PKR) EXPIRY DATE T" hides 276px
+INFO superadmin/sa-revenue 375: CLIPPED-X div.table-wrap "SCHOOL MONTH PLAN AMOUNT (PKR) PAID ON S" hides 170px
+INFO superadmin/sa-schools 768: CLIPPED-X div.table-wrap "SCHOOL PLAN STUDENTS CAMPUSES JOINING DA" hides 567px
+SUMMARY screens=63 findings=0 widths=375,768,1024,1280,1366,1440,1920 roles=superadmin

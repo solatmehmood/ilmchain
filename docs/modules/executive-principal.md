@@ -168,3 +168,10 @@ Staff Directory shows a **Salary** button on accountant rows. It opens `Accounta
 - The Principal has no promotion page or approval step (owner, 2026-12-17); promotion belongs to the School Admin.
 - `/executive/alumni`: passed-out and left students across all campuses.
 - The session label comes from the school's default `academic_sessions` row (`useLiveSessionName`); the Overview session menu lists only that session once it differs from the design's three.
+
+## Bell notification targets (user, 2026-12-17)
+
+Clicking a bell item opens what it is about:
+
+- Open complaints: `/executive/ops`, Issues tab, that campus, open only.
+- Sections not marked: `/executive/ops`, Students tab, that campus.

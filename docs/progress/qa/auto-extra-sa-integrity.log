@@ -1,0 +1,27 @@
+OVERVIEW STATS ["Registered Schools 3 4 campuses · 2 active · 0 grace · 0 locked","Registered Schools 3 4 campuses · 2 active · 0 grace · 0 locked","Total Students 176 across 4 campuses · 1 multi-campus group · includes approx. figures until students are enrolled","Total Students 176 across 4 campuses · 1 multi-campus group · includes approx. figures until students are enrolled","Monthly Revenue (MRR) PKR 76,000 PKR 912,000/yr · No invoices yet","Monthly Revenue (MRR) PKR 76,000 PKR 912,000/yr · No invoices yet","Overdue And Renewals PKR 0 0 unpaid · 0 ending ≤ 7 days","Overdue And Renewals PKR 0 0 unpaid · 0 ending ≤ 7 days"]
+PASS [integrity/overview] registered schools: UI=3 DB=3
+PASS [integrity/overview] campuses: UI=4 DB=4
+PASS [integrity/overview] active: UI=2 DB=2
+PASS [integrity/overview] grace: UI=0 DB=0
+PASS [integrity/overview] locked: UI=0 DB=0
+FINDING [integrity/overview] total students: UI=176 DB=0
+INFO [integrity/overview] MRR text: Monthly Revenue (MRR) PKR 76,000 PKR 912,000/yr · No invoices yet  ; DB active+grace PKR sum = 76000
+INFO [integrity/overview] Overdue text: Overdue And Renewals PKR 0 0 unpaid · 0 ending ≤ 7 days  (invoices are synthesized client-side; no invoices table -> cannot be recomputed from DB rows: KNOWN)
+SCHOOL ROWS ["QS QA-Test School One ilmchain.com/qa-test-school-one Growth PKR 28,000 / month 0 / 800 2 Multi-campus 15 Dec 2026 01 Jan 2027 Paid up Activ","R rereer ilmchain.com/rereer Growth PKR 28,000 / month 122 approx. / 800 1 Single campus 15 Dec 2026 01 Jan 2027 Paid up 15-Day Trial 14/14","Apex Public School ilmchain.com/apex-public-school Enterprise PKR 48,000 / month 54 approx. No student limit 1 Single campus 15 Dec 2026 01 "]
+PASS [integrity/overview] schools table rows: UI=3 DB=3
+PASS [integrity/schools] Apex Public School row present
+PASS [integrity/schools] Apex Public School plan Enterprise shown
+PASS [integrity/schools] Apex Public School status Active shown: "Apex Public School ilmchain.com/apex-public-school Enterprise PKR 48,000 / month 54 approx. No student limit 1 Single ca"
+PASS [integrity/schools] rereer row present
+PASS [integrity/schools] rereer plan Growth shown
+PASS [integrity/schools] rereer status Trial shown: "R rereer ilmchain.com/rereer Growth PKR 28,000 / month 122 approx. / 800 1 Single campus 15 Dec 2026 01 Jan 2027 Paid up"
+PASS [integrity/schools] QA-Test School One row present
+PASS [integrity/schools] QA-Test School One plan Growth shown
+PASS [integrity/schools] QA-Test School One status Active shown: "QS QA-Test School One ilmchain.com/qa-test-school-one Growth PKR 28,000 / month 0 / 800 2 Multi-campus 15 Dec 2026 01 Ja"
+PASS [integrity/overview] deleted rows: UI=0 DB=0
+REVENUE STATS ["Collected Revenue PKR 0 No invoices yet","Net Monthly Trend +PKR 0 No change vs prior month","Unpaid / Overdue PKR 0 0 unpaid invoices","At-Risk (Locked) PKR 0 monthly revenue paused by lockout"]
+REVENUE TEXT Ilmchain Platform / Super Admin Revenue And Growth Monitor platform revenue in PKR, track monthly gains or losses, filter by plan or status, and export reports. Export Report (CSV) Collected Revenue PKR 0 No invoices yet Net Monthly Trend +PKR 0 No change vs prior month Unpaid / Overdue PKR 0 0 unpaid invoices At-Risk (Locked) PKR 0 monthly revenue paused by lockout Select month & year All Plans Starter (PKR 15,000) Growth (PKR 28,000) Enterprise (PKR 48,000) All Payment Statuses Paid Only Unpaid / Overdue Reset Filters Monthly Revenue High / Low Graph (PKR) 6-month collected revenue peaks and dips across all plans No invoices yet. Month-By-Month Revenue Report Compare this month vs. prior months (Gaining / Losing) No invoices yet. Revenue Ledger Showing 0 of 0 matching invoice records (PKR) SCHOOL MONTH PLAN AMOUNT (PKR) PAID ON STATUS No revenue records match the selected filters.
+BILLING TEXT Ilmchain Platform / Super Admin Billing And Lockout Rules Per-school billing cycles start on first payment date, with automated reminder emails and grace/lockout rules. Save Billing Rules STEP 1 · SUBSCRIPTION START Starts On First Payment Date When a school registers and completes its first payment, its monthly cycle starts from that exact day (auto-renews monthly on that anniversary date). STEP 2 · GRACE PERIOD 12 Days Full Access If unpaid on the school's renewal date, an amber warning banner is shown while full read/write access continues for 12 days. STEP 3 · POST-GRACE LOCKOUT Blur Mode Lockout Activates automatically after the 12-day grace window ends. Blurs the app behind a lockout screen until paid. Subscription Cycle And Grace Window Anniversary billing from first payment + grace
+PASS [integrity/format] no NaN/undefined/null/[object] strings on Overview/Revenue/Billing
+INFO [integrity/billing] DB billing_rules: {"graceDays":12,"templates":{"grace":{"body":"Hello {{principal_name}}, your Ilmchain invoice of {{amount_pkr}} is past due. Your school has {{grace_days}} days of Grace Period before automatic lockou
+SUMMARY {"PASS":17,"FINDING":1,"INFO":3}

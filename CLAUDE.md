@@ -44,6 +44,8 @@ Allowed differences only:
 
 13. User-approved (2026-12-17, Teacher QA run 1), Teacher in Supabase mode only (mock keeps the design): attendance and exam marks are for the class teacher's own classes only; pass mark is 40 in every role (marks, result cards, printed cards, report card, test reports; `lib/config/passMark.ts`); Schedule Online Class has a required Meeting Link field; no "parents notified" or auto-attendance / join-log wording or columns; tests scheduled by someone else open read-only.
 
+14. User-approved (2026-12-17), all roles: clicking a bell notification opens what it is about (page, filter or drawer); school announcements open in a drawer; the empty bell menu shows a centred icon and "You’re all caught up." (also Super Admin; `design-fixes.css`). Targets per role: "Bell notification targets" in `docs/modules/<role>.md`.
+
 ## Architecture decision (user-approved 2026-12-10) — shared shell for all roles
 
 - **One shell**: `components/design/DesignShell.tsx` is role-config driven (nav, tenant pill, bell source, profile, bnav, quick-search actions).

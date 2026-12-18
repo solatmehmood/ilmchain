@@ -1,0 +1,10 @@
+INVENTORY superadmin/sa-overview: controls=8 fields=1 numbers=20 drawers=1
+INVENTORY superadmin/sa-revenue: controls=3 fields=2 numbers=4 drawers=0
+INVENTORY superadmin/sa-schools: controls=14 fields=3 numbers=18 drawers=3
+INVENTORY superadmin/sa-plans: controls=18 fields=5 numbers=15 drawers=0
+INVENTORY superadmin/sa-features: controls=19 fields=3 numbers=7 drawers=0
+INVENTORY superadmin/sa-billing: controls=14 fields=9 numbers=11 drawers=1
+INVENTORY superadmin/sa-deleted: controls=2 fields=0 numbers=3 drawers=0
+INVENTORY superadmin/sa-guides: controls=16 fields=1 numbers=15 drawers=1
+INVENTORY superadmin/settings: controls=8 fields=6 numbers=0 drawers=0
+SUMMARY element-inventory superadmin: pages=9 rows=346 enumZero=0 out=/home/user-0067/Desktop/skolgrid/docs/progress/qa/inventory-superadmin.json

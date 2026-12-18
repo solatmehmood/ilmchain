@@ -79,12 +79,15 @@ export function useTeacherShell(): Omit<ShellFrameProps, "children"> {
       v.complaints
         .filter((c) => c.thread.length)
         .slice(0, 2)
-        .forEach((c) => L.push({ icon: "message", tone: "t-blue", title: `Reply on “${c.subject}”`, detail: `${c.thread[c.thread.length - 1]!.by} · ${c.status}`, onGo: () => router.push("/teacher/feedback") }));
+        .forEach((c) => L.push({ icon: "message", tone: "t-blue", title: `Reply on “${c.subject}”`, detail: `${c.thread[c.thread.length - 1]!.by} · ${c.status}`, onGo: () => {
+          router.push("/teacher/feedback");
+          open({ kind: "fb-view", id: c.id });
+        } }));
     return L.slice(0, 6).map((n, i) => {
       const id = `teacher-${i}-${n.title.slice(0, 18)}`;
       return { ...n, id, read: !!readNotifs[id] };
     });
-  }, [feat, v.registers, v.complaints, v.today, ui.att.cls, readNotifs, router]);
+  }, [feat, v.registers, v.complaints, v.today, ui.att.cls, readNotifs, router, open]);
   const bellItems: ShellBellItem[] = [...noticeItems, ...roleBellItems];
 
   // Design cmdkAll() for role teacher (Switch role entries are preview-only and not ported).

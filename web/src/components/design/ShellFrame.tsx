@@ -16,6 +16,7 @@ import { ROLE_HOME_ROUTE, DEMO_TODAY } from "@/lib/services/authService";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Icon } from "@/components/design/Icon";
+import { DesignDrawer } from "@/components/design/kit";
 import { BRAND_MARK_SVG, BRAND_NAME, avatarTone, dateChipLabel } from "@/lib/design/markup";
 import { installChartTips } from "@/lib/design/charts";
 import { installFitPass } from "@/lib/design/fit";
@@ -56,6 +57,8 @@ export interface ShellBellItem {
   title: string;
   detail: string;
   read: boolean;
+  /** Full text of an item with no page of its own (school announcements): the click opens it in a drawer. */
+  body?: string;
   onGo: () => void;
 }
 
@@ -131,6 +134,7 @@ export function ShellFrame({
   const p_short = (label: string): string | undefined => (shortLabels && label in shortLabels ? shortLabels[label] : SHORT[label]);
   const [openMenu, setOpenMenu] = useState<null | "bell-menu" | "profile-menu">(null);
   const [today, setToday] = useState<string>("");
+  const [notice, setNotice] = useState<ShellBellItem | null>(null);
 
   // Closing the bell panel marks what was shown as read (never via onReadAll, which toasts).
   const bellRef = useRef(bell);
@@ -366,7 +370,10 @@ export function ShellFrame({
                         }}
                         onClick={() => {
                           setOpenMenu(null);
-                          n.onGo();
+                          if (n.body !== undefined) {
+                            bell.onRead(n.id);
+                            setNotice(n);
+                          } else n.onGo();
                         }}
                       >
                         <div style={{ display: "flex", alignItems: "flex-start", gap: 10, minWidth: 0, flex: 1 }}>
@@ -536,6 +543,9 @@ export function ShellFrame({
       </main>
 
       {extras}
+      <DesignDrawer open={notice !== null} onClose={() => setNotice(null)} title={notice?.title ?? ""} icon="bell" sub={notice?.detail} noAutofocus>
+        <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{notice?.body}</p>
+      </DesignDrawer>
       <div className="toasts" id="toasts" aria-live="polite" onMouseEnter={layoutToasts} onMouseLeave={layoutToasts} />
 
       <nav className="bnav" id="bnav" aria-label="Quick navigation">

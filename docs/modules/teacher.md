@@ -117,3 +117,11 @@ Mock mode keeps the locked design. With `NEXT_PUBLIC_BACKEND=supabase`:
 - **Promotion**: remark saves on blur once a recommendation exists; locked after the School Admin confirms the campus plan.
 
 Teachers have no direct database read on `students` (`202612210002`): API routes read it with the service role, scoped by school and campus. Pass mark comes from `lib/config/passMark.ts`.
+
+## Bell notification targets (user, 2026-12-17)
+
+Clicking a bell item opens what it is about:
+
+- Attendance not marked: `/teacher/attendance`.
+- Reply on a feedback item: `/teacher/feedback` with that item's drawer open.
+- School announcement (Supabase mode): right-side drawer with the full text (`ShellBellItem.body`, rendered by `design/ShellFrame.tsx`).
