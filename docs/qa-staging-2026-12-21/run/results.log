@@ -1,0 +1,56 @@
+VACUOUS [rls] academic_sessions is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] assets is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] attendance is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] campuses is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] class_subjects is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] classes_sections is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] diary_entries is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] discount_rules is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] exam_marks is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] expenses is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] fee_challans is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] fee_payments is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] fee_structures is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] issues is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] monthly_activities is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] notices is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] notification_logs is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] online_classes is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] parent_students is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] payroll_slips is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+PASS [rls] anon GET plan_configs: 401
+PASS [rls] anon GET platform_settings: 401
+PASS [rls] anon GET profiles: 401
+VACUOUS [rls] promotion_batches is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] promotion_items is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] promotion_recommendations is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] schools is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] staff_attendance is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] staff_salaries is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] student_enrollments is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] students is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] syllabus_topics is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] tests is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] timetable_period_times is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] timetable_periods is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] timetable_slots is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] topic_progress is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] video_guides is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+INFO [rls] anon rpc sg_assert_schedule_ok(p_campus uuid, p_session uuid, p_class uuid, p_day integer) -> 204   (hardening: revoke execute from anon if no anon policy needs it)
+INFO [rls] anon rpc sg_campus_id() -> 200 null  (hardening: revoke execute from anon if no anon policy needs it)
+INFO [rls] anon rpc sg_can_access_campus(target_school_id uuid, target_campus_id uuid) -> 200 null  (hardening: revoke execute from anon if no anon policy needs it)
+INFO [rls] anon rpc sg_effective_time(p_period uuid, p_class uuid, p_day integer) -> 200 []  (hardening: revoke execute from anon if no anon policy needs it)
+INFO [rls] anon rpc sg_is_school_writable(target_school_id uuid) -> 200 false  (hardening: revoke execute from anon if no anon policy needs it)
+INFO [rls] anon rpc sg_is_superadmin() -> 200 false  (hardening: revoke execute from anon if no anon policy needs it)
+INFO [rls] anon rpc sg_parent_in_campus(target_campus_id uuid) -> 200 false  (hardening: revoke execute from anon if no anon policy needs it)
+INFO [rls] anon rpc sg_parent_in_class(target_class_id uuid) -> 200 false  (hardening: revoke execute from anon if no anon policy needs it)
+INFO [rls] anon rpc sg_parent_owns_student(target_student_id uuid) -> 200 false  (hardening: revoke execute from anon if no anon policy needs it)
+INFO [rls] anon rpc sg_role() -> 200 null  (hardening: revoke execute from anon if no anon policy needs it)
+INFO [rls] anon rpc sg_school_id() -> 200 null  (hardening: revoke execute from anon if no anon policy needs it)
+INFO [rls] anon rpc sg_teacher_owns_class_subject(target_class_subject_id uuid) -> 200 false  (hardening: revoke execute from anon if no anon policy needs it)
+PASS [rls] no anon write grants
+INFO [rls] bucket logos public=true (public buckets must hold only logos/avatars; verify no sensitive file names)
+INFO [rls] bucket avatars public=true (public buckets must hold only logos/avatars; verify no sensitive file names)
+PASS [rls] bucket student-photos public=false (public buckets must hold only logos/avatars; verify no sensitive file names)
+PASS [rls] bucket receipts public=false (public buckets must hold only logos/avatars; verify no sensitive file names)
+PASS [rls] bucket video-guides public=false (public buckets must hold only logos/avatars; verify no sensitive file names)

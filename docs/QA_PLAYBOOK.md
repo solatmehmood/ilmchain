@@ -104,3 +104,6 @@ Re-check one fix: `QA_EXTRA_ONLY=<script>.cjs npm run qa:run` (add `-- --no-buil
 - A new migration must be applied to the staging database (owner, SQL Editor) for the deployed code to work; say so before or with the deploy.
 - Reference implementation of a role run: `web/scripts/qa-knowledge/ex-setup.cjs` + `ex-fixes.cjs`, `ex-more.cjs`, `ex-rest.cjs`, `ex-sec.cjs`; report `docs/progress/qa-executive-run1.md`.
 - Stored `docs/qa-specs` baselines can be stale: compare against a clean build of HEAD before calling a UI diff a regression.
+
+## Staging release gate (2026-12-21)
+Skill `staging-e2e-qa` (`.claude/skills/staging-e2e-qa/`) is the procedure for the hosted staging stack: real Supabase only, add-only data (never delete), two seeded schools (single and 3-campus), SQL reconciliation of every figure, API and security matrices, GO / NO-GO. Env file `web/.env.staging-full.local` (git-ignored); start with `cd web && npm run qa:staging:preflight && npm run qa:staging:db`. Playwright against staging needs the Vercel bypass header on the staging origin only (`scripts/staging-qa/lib.cjs`). Staging facts: project ref `gopqygoeaywdxzyifbiw` (ap-southeast-1), functions pinned to `dub1` in `vercel.json` (latency finding), DB URL must be the session-pooler string (direct host is IPv6-only).

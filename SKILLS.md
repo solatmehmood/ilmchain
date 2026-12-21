@@ -8,6 +8,7 @@ Update this file whenever a skill is added, renamed or removed.
 |---|---|
 | `role-module-qa` | Reads CLAUDE.md + docs, proposes roles/modules, asks which to test, then deep E2E + side-effect regression on the chosen scope |
 | `full-app-e2e-qa` | Whole-app E2E + regression sweep: all roles, tenant/campus isolation, reload persistence, telemetry, layout |
+| `staging-e2e-qa` | Release gate on the hosted STAGING stack (real Supabase, never mock/prod): seeds two realistic schools from scratch, walks every role, cross-portal sync, SQL calculation reconciliation, API matrix, security/isolation, UI/layout/perf, ends with GO / NO-GO. References in `.claude/skills/staging-e2e-qa/references/` (setup-and-safety, seed-spec, phases-checklist, calculations, security-api, go-no-go) |
 
 ## Shared knowledge (loaded by both QA skills)
 
@@ -55,3 +56,5 @@ Update this file whenever a skill is added, renamed or removed.
 - `web/scripts/qa-knowledge/element-inventory.cjs` (`npm run qa:inventory`): deterministic row inventory per role (controls, fields, numbers, drawers). `qa-gate.cjs` (`npm run qa:gate`): refuses COMPLETE until all rows filled, 5 field checks present, 3 passes with last two clean; flags MISSED-EARLIER in round 2+.
 - `web/scripts/qa-knowledge/qa-fuzz.cjs` (`npm run qa:fuzz`, targets in `fuzz-targets/<role>.json`) and `qa-auto.cjs` (`npm run qa:auto`): scripted bad-input fuzzer and one-command parallel QA pass.
 - `web/scripts/qa-knowledge/qa-db.cjs` (`npm run qa:db`: snapshot/restore/verify local DB, public+auth, tested) and `qa-run.cjs` (`npm run qa:run`: snapshot, prod build + private server, qa:auto, restore).
+
+- `web/scripts/staging-qa/` (staging skill tooling; env `web/.env.staging-full.local`): `lib.cjs` (guard refusing prod/local, bypass header per origin, UI login, API helper, service/anon clients, `+stg-` e-mails), `preflight.cjs` (`npm run qa:staging:preflight`: real-DB proof, bundle host, SA login, latency, region), `db-check.cjs` (`npm run qa:staging:db`: tables/functions/columns/RLS vs `supabase/migrations`, read-only via `STAGING_DB_URL`), `rls-probe.cjs` (`npm run qa:staging:rls`: anon attacker-view reads, anon RPC, write grants, buckets, optional cross-tenant JWT), `ledger.cjs` (`npm run qa:staging:ledger -- <init|status|list|mark|resolve-stale|gate|report>`: ~1,800-row coverage ledger in `docs/qa-staging-<date>/run/` and the GO/NO-GO gate). References also include `extra-checks.md`.

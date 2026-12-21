@@ -26,7 +26,11 @@
     "qa:fuzz": "node scripts/qa-knowledge/qa-fuzz.cjs",
     "qa:auto": "node scripts/qa-knowledge/qa-auto.cjs",
     "qa:run": "node scripts/qa-knowledge/qa-run.cjs",
-    "qa:db": "node scripts/qa-knowledge/qa-db.cjs"
+    "qa:db": "node scripts/qa-knowledge/qa-db.cjs",
+    "qa:staging:preflight": "node scripts/staging-qa/preflight.cjs",
+    "qa:staging:db": "node scripts/staging-qa/db-check.cjs",
+    "qa:staging:rls": "node scripts/staging-qa/rls-probe.cjs",
+    "qa:staging:ledger": "node scripts/staging-qa/ledger.cjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
