@@ -796,7 +796,7 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
   const value = useMemo<SuperAdminContextValue>(
     () => ({
       schoolsLoaded,
-      schools: backend && !schoolsLoaded && session?.user.role === "superadmin" ? [] : localSchools,
+      schools: backend && !schoolsLoaded && (!session || session.user.role === "superadmin") ? [] : localSchools,
       plans,
       deletedSchools,
       billingRules,

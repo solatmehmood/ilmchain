@@ -147,3 +147,6 @@ Source: `docs/qa-launch-2026-12-18/report-parent.md`.
 - P-6: report card rows stack as cards at <= 640px (`data-label` on cells in `ParentReportCardView.tsx`, rules in `design-fixes.css`).
 - N-1: `parentStore` exposes `loading` (Supabase mode); `ParentFeatureGuard` shows `.sk-line` placeholders until the first load ends (not on Settings).
 - N-2: `/api/parent/feedback` messages: "Subject must be 160 characters or fewer.", "Details must be 2000 characters or fewer.", "type must be Complaint, Suggestion or Feedback." Drawer has live counter (`CharCount`) and blocks over-limit submit.
+
+## Load states (2026-12-22, Supabase mode)
+While the first load runs the portal shows loading placeholders; if it fails with nothing loaded, pages (except settings) show "Could Not Load Your Data" with Try Again, never zero figures. Guard: `components/parent/ParentFeatureGuard.tsx`.

@@ -127,5 +127,5 @@ See `docs/qa-launch-2026-12-18/REPORT.md` (section 12 = fixed vs still open). Ru
 - Student names collapse repeated inner spaces (Add Student, CSV import).
 - CSV import: Import button disabled with a split-the-file message above 500 valid rows; cap-blocked import returns 400 (was 500).
 - Add School pre-checks (name, domain, plan, slug) run in parallel to cut the create time.
-- Open owner decisions: P1-04 same-name students in one class (no warning), P1-10 duplicate rows inside one CSV, P1-11 slow lists at volume (payments 3.5 s, executive overview 3.8 s; dub1 vs Singapore), P1-12 teachers read campus-wide attendance/marks. Details: `docs/qa-staging-2026-12-21/findings.md`.
+- Open owner decisions: P1-04 same-name students in one class (no warning), P1-10 duplicate rows inside one CSV, P1-11 slow lists (fixed on staging 2026-12-22 by region `sin1`; confirm prod DB region), P1-12 teachers read campus-wide attendance/marks. Details: `docs/qa-staging-2026-12-21/findings.md`.
 - Teacher reads (owner, 2026-12-21): `GET /api/teacher/attendance` and `/exam-marks` return only the class teacher's own classes (was whole campus). Admin/owner unchanged. Update `docs/modules/teacher.md` after the staging re-test.

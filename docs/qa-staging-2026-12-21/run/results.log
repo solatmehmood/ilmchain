@@ -54,3 +54,569 @@ INFO [rls] bucket avatars public=true (public buckets must hold only logos/avata
 PASS [rls] bucket student-photos public=false (public buckets must hold only logos/avatars; verify no sensitive file names)
 PASS [rls] bucket receipts public=false (public buckets must hold only logos/avatars; verify no sensitive file names)
 PASS [rls] bucket video-guides public=false (public buckets must hold only logos/avatars; verify no sensitive file names)
+PASS [preflight] app reachable with bypass: 200 (without: 302)
+PASS [preflight] supabase auth settings: 200
+PASS [preflight] service key works: 200
+PASS [preflight] bundle supabase host(s): gopqygoeaywdxzyifbiw.supabase.co expected gopqygoeaywdxzyifbiw.supabase.co
+PASS [preflight] super admin landed on https://ilmchain-staging.vercel.app/super-admin
+PASS [preflight] no mock demo tenant visible
+PASS [preflight] API mode=supabase status=200 schools=0
+INFO [preflight] schools API ms: 415 952 975 973 978 1102 (median 975)
+INFO [preflight] x-vercel-id: bom1::dub1::mzt4h-1797871243276-f6c2f8d8e339  (compare function region with DB region)
+PASS [preflight] console/page errors: 0 
+INFO [neg] bad e-mail msg:  | Enter a school name, city and a valid principal email.
+INFO [seed-ui] A submitted; console errors: 0 
+INFO [seed-ui] B submitted; console errors: 0 
+PASS [sa-create-duplicate slug] status 409 {"ok":false,"error":"Slug \"alhira\" is already in use."}
+PASS [sa-create-duplicate name] status 409 {"ok":false,"error":"A school with this name already exists."}
+PASS [sa-create-bad email] status 400 {"ok":false,"error":"A valid Principal Email is required."}
+PASS [sa-create-reserved slug] status 400 {"ok":false,"error":"\"admin\" is reserved."}
+PASS [sa-create-empty name] status 400 {"ok":false,"error":"School name and city are required."}
+PASS [sa-create-bad plan] status 400 {"ok":false,"error":"Invalid subscription plan."}
+PASS [sa-create-campusCount 999] status 400 {"ok":false,"error":"Campus count must be an integer between 1 and 30."}
+PASS [sa-create-students over plan cap] status 400 {"ok":false,"error":"Student limit must be <= 300 for the Starter plan."}
+INFO [first-signin-alhira] landed /executive/settings
+PASS [first-signin-alhira] forced change card visible: true
+INFO [first-signin-alhira] after change url /executive/settings
+FAIL [first-signin-alhira] must_change_password=true
+FAIL [first-signin-alhira] old temp password rejected: false
+INFO [first-signin-alhira] landed /executive/settings
+PASS [first-signin-alhira] forced change card visible: true
+INFO [forced-nav-alhira] while forced, /executive/fees -> /executive/settings
+INFO [first-signin-alhira] after change url /executive/settings
+PASS [first-signin-alhira] must_change_password=false
+PASS [first-signin-alhira] old temp password rejected: true
+PASS [first-signin-alhira] new password works, landing /executive
+INFO [first-signin-roshan] landed /executive/settings
+PASS [first-signin-roshan] forced change card visible: true
+INFO [forced-nav-roshan] while forced, /executive/fees -> /executive/settings
+INFO [first-signin-roshan] after change url /executive/settings
+PASS [first-signin-roshan] must_change_password=false
+PASS [first-signin-roshan] old temp password rejected: true
+PASS [first-signin-roshan] new password works, landing /executive
+PASS [campus-rename-alhira] Main Campus -> Main Campus (200) 
+PASS [owner-add-admin-alhira1] status 201 2701ms email={"ok":true,"staff":{"id":"171c1d98-0c3f-4a92-9fab-e2c78d310e64","school_id":"7d6
+PASS [campus-rename-alhira] Main Campus -> Main Campus (200) 
+INFO [owner-add-admin-alhira1] already created earlier (temp pw reset by admin API after script bug)
+PASS [first-signin-alhira-admin1] landed /admin/settings forced=true flag_cleared=true
+PASS [admin-add-accountant-alhira] status 201 2158ms 
+PASS [first-signin-alhira-acct1] landed /accountant/settings forced=true flag_cleared=true
+PASS [admin-add-teacher-alhira] status 201 1625ms 
+PASS [first-signin-alhira-teacher1] landed /teacher/settings forced=true flag_cleared=true
+PASS [campus-rename-roshan] Campus 1 -> Gulberg (200) 
+PASS [owner-add-admin-roshan1] status 201 2767ms email=sent
+PASS [first-signin-roshan-admin1] landed /admin/settings forced=true flag_cleared=true
+PASS [campus-rename-roshan] Campus 2 -> DHA Phase 5 (200) 
+PASS [owner-add-admin-roshan2] status 201 3532ms email=sent
+PASS [first-signin-roshan-admin2] landed /admin/settings forced=true flag_cleared=true
+PASS [campus-rename-roshan] Campus 3 -> Johar Town (200) 
+PASS [owner-add-admin-roshan3] status 201 2275ms email=sent
+PASS [first-signin-roshan-admin3] landed /admin/settings forced=true flag_cleared=true
+PASS [admin-add-accountant-roshan] status 201 2365ms 
+PASS [first-signin-roshan-acct1] landed /accountant/settings forced=true flag_cleared=true
+PASS [admin-add-teacher-roshan] status 201 1716ms 
+PASS [first-signin-roshan-teacher1] landed /teacher/settings forced=true flag_cleared=true
+PASS [admin-classes-alhira] Main Campus: 13/13 classes created via /api/admin/classes
+PASS [admin-add-student-alhira-0] "Muhammad Abdul Rehman Bin Abdu" status 201  emailStatus=sent reused=false
+PASS [admin-add-student-alhira-1] "Aisha O'Neil Khan" status 201  emailStatus=n/a reused=true
+PASS [admin-add-student-alhira-2] "علی رضا" status 201 
+PASS [admin-add-student-alhira-3] "Zara  Malik" status 201 
+PASS [admin-add-student-alhira-4] "  Hamza Butt  " status 201 
+PASS [admin-add-student-alhira-5] "Ayesha Khan" status 201 
+PASS [admin-add-student-alhira-6] "Ayesha Khan" status 201 
+PASS [admin-add-student-alhira-7] "Bilal Ahmed" status 201 
+INFO [seed-alhira] Main Campus: 13 classes exist (resume), skipping teacher/class/real-student steps
+PASS [seed-students-alhira] Main Campus: 333 bulk students (service insert) + 8 via real API
+PASS [admin-classes-roshan] Gulberg: 13/13 classes created via /api/admin/classes
+PASS [admin-add-student-roshan-0] "Muhammad Abdul Rehman Bin Abdu" status 201  emailStatus=sent reused=false
+PASS [admin-add-student-roshan-1] "Aisha O'Neil Khan" status 201  emailStatus=n/a reused=true
+PASS [admin-add-student-roshan-2] "علی رضا" status 201 
+PASS [admin-add-student-roshan-3] "Zara  Malik" status 201 
+PASS [admin-add-student-roshan-4] "  Hamza Butt  " status 201 
+PASS [admin-add-student-roshan-5] "Ayesha Khan" status 201 
+PASS [admin-add-student-roshan-6] "Ayesha Khan" status 201 
+PASS [admin-add-student-roshan-7] "Bilal Ahmed" status 201 
+PASS [seed-students-roshan] Gulberg: 296 bulk students (service insert) + 8 via real API
+PASS [admin-classes-roshan] DHA Phase 5: 10/10 classes created via /api/admin/classes
+PASS [seed-students-roshan] DHA Phase 5: 279 bulk students (service insert) + 0 via real API
+PASS [admin-classes-roshan] Johar Town: 6/6 classes created via /api/admin/classes
+PASS [seed-students-roshan] Johar Town: 151 bulk students (service insert) + 0 via real API
+PASS [seed-acct] theatom147+stg-roshan-acct2@gmail.com created (service, no e-mail)
+PASS [seed-acct] theatom147+stg-roshan-acct3@gmail.com created (service, no e-mail)
+INFO [challans-alhira] Main Campus 2026-04:201:{"ok":true,"generatedCount":341,"challans":[{"id":"4640b2a3-(3831ms) 2026-05:201:{"ok":true,"generatedCount":341,"challans":[{"id":"2e15abdd-(2710ms) 2026-06:201:{"ok":true,"generatedCount":341,"challans":[{"id":"203be977-(2147ms) 2026-07:201:{"ok":true,"generatedCount":341,"challans":[{"id":"6cd4c9f0-(2094ms) 2026-08:201:{"ok":true,"generatedCount":341,"challans":[{"id":"7893e0a5-(2028ms) 2026-09:201:{"ok":true,"generatedCount":341,"challans":[{"id":"6e91cf48-(2150ms) 2026-10:201:{"ok":true,"generatedCount":341,"challans":[{"id":"5bdd3c9c-(2057ms) 2026-11:201:{"ok":true,"generatedCount":341,"challans":[{"id":"9cded5a2-(2253ms) 2026-12:201:{"ok":true,"generatedCount":341,"challans":[{"id":"91fcb64a-(3137ms)
+INFO [challans-roshan] Gulberg 2026-04:201:{"ok":true,"generatedCount":304,"challans":[{"id":"9e2b4d7d-(2693ms) 2026-05:201:{"ok":true,"generatedCount":304,"challans":[{"id":"f1e4d5f6-(2185ms) 2026-06:201:{"ok":true,"generatedCount":304,"challans":[{"id":"ea06bde5-(2268ms) 2026-07:201:{"ok":true,"generatedCount":304,"challans":[{"id":"9f390aa8-(2094ms) 2026-08:201:{"ok":true,"generatedCount":304,"challans":[{"id":"99d1a645-(2406ms) 2026-09:201:{"ok":true,"generatedCount":304,"challans":[{"id":"9679b8d5-(2055ms) 2026-10:201:{"ok":true,"generatedCount":304,"challans":[{"id":"3962db4d-(2090ms) 2026-11:201:{"ok":true,"generatedCount":304,"challans":[{"id":"d57d6467-(2085ms) 2026-12:201:{"ok":true,"generatedCount":304,"challans":[{"id":"c87238e9-(2202ms)
+INFO [challans-roshan] DHA Phase 5 2026-04:201:{"ok":true,"generatedCount":279,"challans":[{"id":"cb59d7ec-(1998ms) 2026-05:201:{"ok":true,"generatedCount":279,"challans":[{"id":"6848d1a5-(2490ms) 2026-06:201:{"ok":true,"generatedCount":279,"challans":[{"id":"55a718bc-(1971ms) 2026-07:201:{"ok":true,"generatedCount":279,"challans":[{"id":"aec3f079-(1738ms) 2026-08:201:{"ok":true,"generatedCount":279,"challans":[{"id":"e1783d21-(1943ms) 2026-09:201:{"ok":true,"generatedCount":279,"challans":[{"id":"23f5f3e4-(1742ms) 2026-10:201:{"ok":true,"generatedCount":279,"challans":[{"id":"3afb708e-(2016ms) 2026-11:201:{"ok":true,"generatedCount":279,"challans":[{"id":"14d449f7-(1946ms) 2026-12:201:{"ok":true,"generatedCount":279,"challans":[{"id":"1325464c-(1938ms)
+INFO [challans-roshan] Johar Town 2026-04:201:{"ok":true,"generatedCount":151,"challans":[{"id":"be8582af-(2086ms) 2026-05:201:{"ok":true,"generatedCount":151,"challans":[{"id":"aaaa8256-(1775ms) 2026-06:201:{"ok":true,"generatedCount":151,"challans":[{"id":"aaf64618-(1440ms) 2026-07:201:{"ok":true,"generatedCount":151,"challans":[{"id":"9c9fef41-(2216ms) 2026-08:201:{"ok":true,"generatedCount":151,"challans":[{"id":"f7efda69-(1617ms) 2026-09:201:{"ok":true,"generatedCount":151,"challans":[{"id":"9f306693-(1508ms) 2026-10:201:{"ok":true,"generatedCount":151,"challans":[{"id":"36bd3c41-(1464ms) 2026-11:201:{"ok":true,"generatedCount":151,"challans":[{"id":"5690e614-(1473ms) 2026-12:201:{"ok":true,"generatedCount":151,"challans":[{"id":"1141ad0a-(1460ms)
+PASS [payments-alhira] Main Campus: 1445/1445 recorded via /api/accountant/payments, sum PKR 11652350, 145s
+PASS [payments-roshan] Gulberg: 1296/1296 recorded via /api/accountant/payments, sum PKR 10213325, 125s
+PASS [payments-roshan] DHA Phase 5: 1168/1168 recorded via /api/accountant/payments, sum PKR 12555950, 109s
+PASS [payments-roshan] Johar Town: 634/634 recorded via /api/accountant/payments, sum PKR 4692600, 63s
+PASS [attendance-alhira] Main Campus: 546/546 class-days (14322 rows) via /api/teacher/attendance as campus admin, 88s
+PASS [attendance-roshan] Gulberg: 546/546 class-days (12768 rows) via /api/teacher/attendance as campus admin, 83s
+PASS [attendance-roshan] DHA Phase 5: 420/420 class-days (11718 rows) via /api/teacher/attendance as campus admin, 72s
+PASS [attendance-roshan] Johar Town: 252/252 class-days (6342 rows) via /api/teacher/attendance as campus admin, 44s
+PASS [marks-alhira] Main Campus: 130/130 class-term-subject sets (3410 rows), subjects English/Mathematics/Science/Urdu/Social Studies, 31s
+PASS [marks-roshan] Gulberg: 130/130 class-term-subject sets (3040 rows), subjects English/Mathematics/Science/Urdu/Social Studies, 32s
+PASS [marks-roshan] DHA Phase 5: 100/100 class-term-subject sets (2790 rows), subjects English/Mathematics/Science/Urdu/Social Studies, 26s
+PASS [marks-roshan] Johar Town: 60/60 class-term-subject sets (1510 rows), subjects English/Mathematics/Science/Urdu/Social Studies, 19s
+PASS [cap-create-stg-cap-starter] status 201 keys ok,school,campuses,onboarding
+PASS [first-signin-stg-cap-starter-owner] landed /executive/settings forced=true flag_cleared=true
+PASS [cap-admin-stg-cap-starter] status 201
+PASS [first-signin-stg-cap-starter-admin1] landed /admin/settings forced=true flag_cleared=true
+PASS [cap-create-stg-cap-growth] status 201 keys ok,school,campuses,onboarding
+PASS [first-signin-stg-cap-growth-owner] landed /executive/settings forced=true flag_cleared=true
+PASS [cap-admin-stg-cap-growth] status 201
+PASS [first-signin-stg-cap-growth-admin1] landed /admin/settings forced=true flag_cleared=true
+PASS [cap-class] Class One-A 201
+PASS [csv-api-badrows] status 201 imported 3 failed 6: Name, class, and guardian are required. | Name, class, and guardian are required. | Invalid guardian email. | Class "Class Nine-Z" not found on this campus. | Invalid concession value. | Note required for Custom discount.
+PASS [csv-api-501-rows] status 400 Maximum 500 students per CSV import batch.
+PASS [csv-api-empty] status 400
+PASS [csv-ui-valid-120] button "Import 120 Students", students now 123 (expect 3 api + 120 = 123)
+PASS [csv-ui-bad-rows] button "Import 3 Students"; errors shown: unknownClass=true badEmail=true gender=true date=true
+INFO [csv-ui-bad-rows] after import of valid rows: students 126 (3 valid incl. duplicate-by-name "Ok One" x2 -> duplicates accepted? expect 126)
+PASS [cap-fill-300] students 300
+PASS [cap-301-add] status 400 "Plan student limit (300) reached for this school. Upgrade plan to admit more students." count 300
+PASS [cap-301-import-api] status 500 "Plan student limit (300) reached for this school. Upgrade plan to admit more students." count 300
+PASS [cap-parallel-10] statuses 400,400,400,400,400,400,400,400,400,400 count 300
+INFO [csv-ui-1200] button "Import 1200 Students"; shows over-500 message: true
+PASS [cap-csv-ui-1200] count after 1200-row upload 300; toast: Maximum 500 Students Per CSV Import Batch | Maximum 500 Students Per CSV Import Batch
+FAIL [cap-starter-2nd-campus] status 201 undefined campuses 2
+FAIL [cap-growth-campus-limit] 2nd 201, 3rd 201 undefined campuses 3
+PASS [family-link-alhira-1] status 201 {"ok":true,"family_id":"FAM-3E45C054","login":{"email":"theatom147+stg-alhira-fam1@gmail.com","created":true,"tempPassword":"[redacted]","emailStatus":{"status":"sent","provider":"brevo"}}}
+PASS [first-signin-alhira-fam1] landed /parent/settings forced=true flag_cleared=true
+PASS [family-link-alhira-2] status 201 {"ok":true,"family_id":"FAM-FDE76B62","login":{"email":"theatom147+stg-alhira-fam2@gmail.com","created":true,"tempPassword":"[redacted]","emailStatus":{"status":"sent","provider":"brevo"}}}
+PASS [first-signin-alhira-fam2] landed /parent/settings forced=true flag_cleared=true
+PASS [family-one-student-alhira] status 400
+PASS [family-link-roshan-1] status 201 {"ok":true,"family_id":"FAM-FCB976A8","login":{"email":"theatom147+stg-roshan-fam1@gmail.com","created":true,"tempPassword":"[redacted]","emailStatus":{"status":"sent","provider":"brevo"}}}
+PASS [first-signin-roshan-fam1] landed /parent/settings forced=true flag_cleared=true
+PASS [family-one-student-roshan] status 400
+PASS [parents-alhira] 9 parent logins created (service); total parents 12/12
+PASS [parents-roshan] 23 parent logins created (service); total parents 25/30
+PASS [parent-two-campuses] status 200 children 2
+FAIL [content-alhira-t] 400 {"ok":false,"error":"Tests can only be scheduled from today onwards."}
+FAIL [content-alhira-t] 400 {"ok":false,"error":"Tests can only be scheduled from today onwards."}
+FAIL [content-alhira-o] 400 {"ok":false,"error":"class_time must look like 10:30 AM."}
+FAIL [content-alhira-o] 400 {"ok":false,"error":"class_time must look like 10:30 AM."}
+FAIL [content-alhira-0] Main Campus: tests 0, diary 40, online 0 created (failures 54)
+PASS [teacher-real-alhira-tests] status 201 
+PASS [teacher-real-alhira-diary] status 201 
+FAIL [teacher-real-alhira-online-classes] status 400 {"ok":false,"error":"class_time must look like 10:30 AM."}
+PASS [teacher-other-class-attendance-alhira] own-class-only rule: status 403 "Only the class teacher can mark attendance for this class."
+FAIL [content-roshan-t] 400 {"ok":false,"error":"Tests can only be scheduled from today onwards."}
+FAIL [content-roshan-t] 400 {"ok":false,"error":"Tests can only be scheduled from today onwards."}
+FAIL [content-roshan-o] 400 {"ok":false,"error":"class_time must look like 10:30 AM."}
+FAIL [content-roshan-o] 400 {"ok":false,"error":"class_time must look like 10:30 AM."}
+FAIL [content-roshan-0] Gulberg: tests 0, diary 18, online 0 created (failures 24)
+FAIL [content-roshan-t] 400 {"ok":false,"error":"Tests can only be scheduled from today onwards."}
+FAIL [content-roshan-t] 400 {"ok":false,"error":"Tests can only be scheduled from today onwards."}
+FAIL [content-roshan-o] 400 {"ok":false,"error":"class_time must look like 10:30 AM."}
+FAIL [content-roshan-o] 400 {"ok":false,"error":"class_time must look like 10:30 AM."}
+FAIL [content-roshan-1] DHA Phase 5: tests 0, diary 16, online 0 created (failures 20)
+FAIL [content-roshan-t] 400 {"ok":false,"error":"Tests can only be scheduled from today onwards."}
+FAIL [content-roshan-t] 400 {"ok":false,"error":"Tests can only be scheduled from today onwards."}
+FAIL [content-roshan-o] 400 {"ok":false,"error":"class_time must look like 10:30 AM."}
+FAIL [content-roshan-o] 400 {"ok":false,"error":"class_time must look like 10:30 AM."}
+FAIL [content-roshan-2] Johar Town: tests 0, diary 10, online 0 created (failures 14)
+PASS [teacher-real-roshan-tests] status 201 
+PASS [teacher-real-roshan-diary] status 201 
+FAIL [teacher-real-roshan-online-classes] status 400 {"ok":false,"error":"class_time must look like 10:30 AM."}
+PASS [teacher-other-class-attendance-roshan] own-class-only rule: status 403 "Only the class teacher can mark attendance for this class."
+PASS [notice-alhira-0] status 201 
+PASS [notice-alhira-1] status 201 
+PASS [notice-alhira-2] status 201 
+PASS [notice-alhira-3] status 201 
+PASS [ptm-alhira] status 200 saved 3
+PASS [complaint-alhira-0] status 201 
+PASS [complaint-alhira-1] status 201 
+PASS [complaint-alhira-2] status 201 
+PASS [issue-resolve-alhira] status 200 
+PASS [notice-roshan-0] status 201 
+PASS [notice-roshan-1] status 201 
+PASS [notice-roshan-2] status 201 
+PASS [notice-roshan-3] status 201 
+PASS [ptm-roshan] status 200 saved 3
+PASS [complaint-roshan-0] status 201 
+PASS [complaint-roshan-1] status 201 
+PASS [complaint-roshan-2] status 201 
+PASS [issue-resolve-roshan] status 200 
+FAIL [money-alhira] asset 403 {"ok":false,"error":"Only School Admin can create campus assets."}
+FAIL [money-alhira] asset 403 {"ok":false,"error":"Only School Admin can create campus assets."}
+FAIL [money-alhira] asset 403 {"ok":false,"error":"Only School Admin can create campus assets."}
+FAIL [expenses-alhira-0] Main Campus: 24/32 expenses+assets via /api/admin/expenses-assets
+FAIL [staff-att-alhira-0-2026-12-18] status 400 {"ok":false,"error":"No valid attendance entries provided."}
+FAIL [staff-att-alhira-0-2026-12-19] status 400 {"ok":false,"error":"No valid attendance entries provided."}
+FAIL [staff-att-alhira-0-2026-12-21] status 400 {"ok":false,"error":"No valid attendance entries provided."}
+FAIL [money-roshan] asset 403 {"ok":false,"error":"Only School Admin can create campus assets."}
+FAIL [money-roshan] asset 403 {"ok":false,"error":"Only School Admin can create campus assets."}
+FAIL [money-roshan] asset 403 {"ok":false,"error":"Only School Admin can create campus assets."}
+FAIL [expenses-roshan-0] Gulberg: 14/22 expenses+assets via /api/admin/expenses-assets
+FAIL [staff-att-roshan-0-2026-12-18] status 400 {"ok":false,"error":"No valid attendance entries provided."}
+FAIL [staff-att-roshan-0-2026-12-19] status 400 {"ok":false,"error":"No valid attendance entries provided."}
+FAIL [staff-att-roshan-0-2026-12-21] status 400 {"ok":false,"error":"No valid attendance entries provided."}
+FAIL [money-roshan] asset 403 {"ok":false,"error":"Only School Admin can create campus assets."}
+FAIL [money-roshan] asset 403 {"ok":false,"error":"Only School Admin can create campus assets."}
+FAIL [money-roshan] asset 403 {"ok":false,"error":"Only School Admin can create campus assets."}
+FAIL [expenses-roshan-1] DHA Phase 5: 12/20 expenses+assets via /api/admin/expenses-assets
+FAIL [staff-att-roshan-1-2026-12-18] status 400 {"ok":false,"error":"No valid attendance entries provided."}
+FAIL [staff-att-roshan-1-2026-12-19] status 400 {"ok":false,"error":"No valid attendance entries provided."}
+FAIL [staff-att-roshan-1-2026-12-21] status 400 {"ok":false,"error":"No valid attendance entries provided."}
+FAIL [money-roshan] asset 403 {"ok":false,"error":"Only School Admin can create campus assets."}
+FAIL [money-roshan] asset 403 {"ok":false,"error":"Only School Admin can create campus assets."}
+FAIL [money-roshan] asset 403 {"ok":false,"error":"Only School Admin can create campus assets."}
+FAIL [expenses-roshan-2] Johar Town: 8/16 expenses+assets via /api/admin/expenses-assets
+FAIL [staff-att-roshan-2-2026-12-18] status 400 {"ok":false,"error":"No valid attendance entries provided."}
+FAIL [staff-att-roshan-2-2026-12-19] status 400 {"ok":false,"error":"No valid attendance entries provided."}
+FAIL [staff-att-roshan-2-2026-12-21] status 400 {"ok":false,"error":"No valid attendance entries provided."}
+FAIL [salary-alhira] 403 {"ok":false,"error":"You cannot change your own salary."}
+FAIL [salaries-alhira-0] Main Campus: 14/15 salaries set
+PASS [payroll-dry-alhira-0-2026-11] status 200 {"ok":true,"eligible":15,"newCount":14,"totalNet":949000,"withoutSalary":["Naveed Anjum"]}
+PASS [payroll-gen-alhira-0-2026-11] status 201 
+INFO [payroll-regen-alhira-0-2026-11] second generate status 400 "Set a salary structure first for: Naveed Anjum."
+PASS [payroll-dry-alhira-0-2026-12] status 200 {"ok":true,"eligible":15,"newCount":14,"totalNet":949000,"withoutSalary":["Naveed Anjum"]}
+PASS [payroll-gen-alhira-0-2026-12] status 201 
+INFO [payroll-regen-alhira-0-2026-12] second generate status 400 "Set a salary structure first for: Naveed Anjum."
+INFO [payroll-owner-view-alhira] status 200 rows 28 statuses Draft
+INFO [payslip-approve-alhira] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-alhira] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-alhira] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-alhira] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-alhira] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-alhira] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-alhira] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-alhira] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-alhira] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-alhira] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-alhira] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-alhira] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-alhira] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-alhira] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+PASS [payroll-approve-alhira] Nov slips 14: owner approve 0, pay 0 via /api/executive/accountant-pay
+FAIL [salary-roshan] 403 {"ok":false,"error":"You cannot change your own salary."}
+FAIL [salaries-roshan-0] Gulberg: 14/15 salaries set
+PASS [payroll-dry-roshan-0-2026-11] status 200 {"ok":true,"eligible":15,"newCount":14,"totalNet":1061000,"withoutSalary":["Naveed Anjum"]}
+PASS [payroll-gen-roshan-0-2026-11] status 201 
+INFO [payroll-regen-roshan-0-2026-11] second generate status 400 "Set a salary structure first for: Naveed Anjum."
+PASS [payroll-dry-roshan-0-2026-12] status 200 {"ok":true,"eligible":15,"newCount":14,"totalNet":1061000,"withoutSalary":["Naveed Anjum"]}
+PASS [payroll-gen-roshan-0-2026-12] status 201 
+INFO [payroll-regen-roshan-0-2026-12] second generate status 400 "Set a salary structure first for: Naveed Anjum."
+FAIL [salary-roshan] 403 {"ok":false,"error":"You cannot change your own salary."}
+FAIL [salaries-roshan-1] DHA Phase 5: 11/12 salaries set
+PASS [payroll-dry-roshan-1-2026-11] status 200 {"ok":true,"eligible":12,"newCount":11,"totalNet":845000,"withoutSalary":["Sobia Nasir"]}
+PASS [payroll-gen-roshan-1-2026-11] status 201 
+INFO [payroll-regen-roshan-1-2026-11] second generate status 400 "Set a salary structure first for: Sobia Nasir."
+PASS [payroll-dry-roshan-1-2026-12] status 200 {"ok":true,"eligible":12,"newCount":11,"totalNet":845000,"withoutSalary":["Sobia Nasir"]}
+PASS [payroll-gen-roshan-1-2026-12] status 201 
+INFO [payroll-regen-roshan-1-2026-12] second generate status 400 "Set a salary structure first for: Sobia Nasir."
+FAIL [salary-roshan] 403 {"ok":false,"error":"You cannot change your own salary."}
+FAIL [salaries-roshan-2] Johar Town: 7/8 salaries set
+PASS [payroll-dry-roshan-2-2026-11] status 200 {"ok":true,"eligible":8,"newCount":7,"totalNet":549000,"withoutSalary":["Tahir Mehmood"]}
+PASS [payroll-gen-roshan-2-2026-11] status 201 
+INFO [payroll-regen-roshan-2-2026-11] second generate status 400 "Set a salary structure first for: Tahir Mehmood."
+PASS [payroll-dry-roshan-2-2026-12] status 200 {"ok":true,"eligible":8,"newCount":7,"totalNet":549000,"withoutSalary":["Tahir Mehmood"]}
+PASS [payroll-gen-roshan-2-2026-12] status 201 
+INFO [payroll-regen-roshan-2-2026-12] second generate status 400 "Set a salary structure first for: Tahir Mehmood."
+INFO [payroll-owner-view-roshan] status 200 rows 64 statuses Draft
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+INFO [payslip-approve-roshan] 404 {"ok":false,"error":"Payslip not found in your school."} (row status Draft)
+PASS [payroll-approve-roshan] Nov slips 32: owner approve 0, pay 0 via /api/executive/accountant-pay
+FAIL [payedge-overpay] status 201 499
+PASS [payedge-decimal] status 400 "amount_pkr must be a whole number of rupees."
+PASS [payedge-zero] status 400 "amount_pkr must be a positive number."
+PASS [payedge-negative] status 400 "amount_pkr must be a positive number."
+PASS [payedge-future-date] status 400 "Payment date cannot be in the future."
+PASS [payedge-bad-method] status 400 "Invalid payment method. Use Bank Transfer, Cash, Online (1Link), Card, or Cheque."
+PASS [payedge-bad-id] status 404 "Fee challan not found in your campus."
+FAIL [payedge-partial] status 400 "Payment amount (PKR 4550) exceeds remaining balance (PKR 499)."
+FAIL [payedge-double-click] two parallel full payments of remaining 4550: statuses 400,400, paid 9101 of 9100 (Partial)
+PASS [content-alhira-0] Main Campus: tests 32, diary 0, online 22 created (failures 0)
+PASS [teacher-real-alhira-tests] status 201 
+PASS [teacher-real-alhira-online-classes] status 201 
+PASS [teacher-other-class-attendance-alhira] own-class-only rule: status 403 "Only the class teacher can mark attendance for this class."
+PASS [content-roshan-0] Gulberg: tests 14, diary 0, online 10 created (failures 0)
+PASS [content-roshan-1] DHA Phase 5: tests 12, diary 0, online 8 created (failures 0)
+PASS [content-roshan-2] Johar Town: tests 8, diary 0, online 6 created (failures 0)
+PASS [teacher-real-roshan-tests] status 201 
+PASS [teacher-real-roshan-online-classes] status 201 
+PASS [teacher-other-class-attendance-roshan] own-class-only rule: status 403 "Only the class teacher can mark attendance for this class."
+FAIL [money-alhira] asset 400 {"ok":false,"error":"Asset name and category are required."}
+FAIL [money-alhira] asset 400 {"ok":false,"error":"Asset name and category are required."}
+FAIL [money-alhira] asset 400 {"ok":false,"error":"Asset name and category are required."}
+FAIL [expenses-alhira-0] Main Campus: 0/8 expenses+assets via /api/admin/expenses-assets
+PASS [staff-att-alhira-0-2026-12-18] status 200 
+PASS [staff-att-alhira-0-2026-12-19] status 200 
+PASS [staff-att-alhira-0-2026-12-21] status 200 
+FAIL [money-roshan] asset 400 {"ok":false,"error":"Asset name and category are required."}
+FAIL [money-roshan] asset 400 {"ok":false,"error":"Asset name and category are required."}
+FAIL [money-roshan] asset 400 {"ok":false,"error":"Asset name and category are required."}
+FAIL [expenses-roshan-0] Gulberg: 0/8 expenses+assets via /api/admin/expenses-assets
+PASS [staff-att-roshan-0-2026-12-18] status 200 
+PASS [staff-att-roshan-0-2026-12-19] status 200 
+PASS [staff-att-roshan-0-2026-12-21] status 200 
+FAIL [money-roshan] asset 400 {"ok":false,"error":"Asset name and category are required."}
+FAIL [money-roshan] asset 400 {"ok":false,"error":"Asset name and category are required."}
+FAIL [money-roshan] asset 400 {"ok":false,"error":"Asset name and category are required."}
+FAIL [expenses-roshan-1] DHA Phase 5: 0/8 expenses+assets via /api/admin/expenses-assets
+PASS [staff-att-roshan-1-2026-12-18] status 200 
+PASS [staff-att-roshan-1-2026-12-19] status 200 
+PASS [staff-att-roshan-1-2026-12-21] status 200 
+FAIL [money-roshan] asset 400 {"ok":false,"error":"Asset name and category are required."}
+FAIL [money-roshan] asset 400 {"ok":false,"error":"Asset name and category are required."}
+FAIL [money-roshan] asset 400 {"ok":false,"error":"Asset name and category are required."}
+FAIL [expenses-roshan-2] Johar Town: 0/8 expenses+assets via /api/admin/expenses-assets
+PASS [staff-att-roshan-2-2026-12-18] status 200 
+PASS [staff-att-roshan-2-2026-12-19] status 200 
+PASS [staff-att-roshan-2-2026-12-21] status 200 
+PASS [owner-set-accountant-salary-alhira-0] Naveed Anjum status 200 
+PASS [payroll-regen-alhira-0-2026-11] status 201 
+PASS [payroll-regen-alhira-0-2026-12] status 201 
+PASS [payroll-paid-alhira-0] Nov slips 14, approved 14, paid 14 (200)
+INFO [payroll-pay-draft-alhira-0] pay of non-approved slip status 403
+PASS [owner-accountant-payslip-alhira-0] approve 200 pay 200 
+PASS [owner-set-accountant-salary-roshan-0] Naveed Anjum status 200 
+PASS [payroll-regen-roshan-0-2026-11] status 201 
+PASS [payroll-regen-roshan-0-2026-12] status 201 
+PASS [payroll-paid-roshan-0] Nov slips 14, approved 14, paid 14 (200)
+INFO [payroll-pay-draft-roshan-0] pay of non-approved slip status 403
+PASS [owner-accountant-payslip-roshan-0] approve 200 pay 200 
+PASS [owner-set-accountant-salary-roshan-1] Sobia Nasir status 200 
+PASS [payroll-regen-roshan-1-2026-11] status 201 
+PASS [payroll-regen-roshan-1-2026-12] status 201 
+PASS [payroll-paid-roshan-1] Nov slips 11, approved 11, paid 11 (200)
+INFO [payroll-pay-draft-roshan-1] pay of non-approved slip status 403
+PASS [owner-accountant-payslip-roshan-1] approve 200 pay 200 
+PASS [owner-set-accountant-salary-roshan-2] Tahir Mehmood status 200 
+PASS [payroll-regen-roshan-2-2026-11] status 201 
+PASS [payroll-regen-roshan-2-2026-12] status 201 
+PASS [payroll-paid-roshan-2] Nov slips 7, approved 7, paid 7 (200)
+INFO [payroll-pay-draft-roshan-2] pay of non-approved slip status 403
+PASS [owner-accountant-payslip-roshan-2] approve 200 pay 200 
+PASS [parents-roshan-top-up] parents now 30/30
+PASS [payedge-overpay-rerun] challan fees 9100 (+late fine added at payment); paying 10100: status 400 "Payment amount (PKR 10100) exceeds remaining balance (PKR 9600)." paid after 0
+PASS [payedge-double-click-rerun] remaining 8100 paid by 2 parallel clicks: 201,400, final paid 9100 status Paid
+PASS [expenses-alhira-0] Main Campus: 8/8 expenses+assets via /api/admin/expenses-assets
+PASS [staff-att-alhira-0-2026-12-18] status 200 
+PASS [staff-att-alhira-0-2026-12-19] status 200 
+PASS [staff-att-alhira-0-2026-12-21] status 200 
+PASS [expenses-roshan-0] Gulberg: 8/8 expenses+assets via /api/admin/expenses-assets
+PASS [staff-att-roshan-0-2026-12-18] status 200 
+PASS [staff-att-roshan-0-2026-12-19] status 200 
+PASS [staff-att-roshan-0-2026-12-21] status 200 
+PASS [expenses-roshan-1] DHA Phase 5: 8/8 expenses+assets via /api/admin/expenses-assets
+PASS [staff-att-roshan-1-2026-12-18] status 200 
+PASS [staff-att-roshan-1-2026-12-19] status 200 
+PASS [staff-att-roshan-1-2026-12-21] status 200 
+PASS [expenses-roshan-2] Johar Town: 8/8 expenses+assets via /api/admin/expenses-assets
+PASS [staff-att-roshan-2-2026-12-18] status 200 
+PASS [staff-att-roshan-2-2026-12-19] status 200 
+PASS [staff-att-roshan-2-2026-12-21] status 200 
+INFO [sanity-counts] {"alhira":{"students":341,"challans":3069,"attendance":14322,"marks":3410,"profiles":28,"tests":34,"diary":41},"roshan":{"students":734,"challans":6606,"attendance":30828,"marks":7340,"profiles":66,"tests":36,"diary":45},"stg-cap-starter":{"students":300,"challans":0,"attendance":0,"marks":0,"profiles":2,"tests":0,"diary":0},"stg-cap-growth":{"students":0,"challans":0,"attendance":0,"marks":0,"profiles":2,"tests":0,"diary":0}}
+PASS [sanity-volume] Nov-2026 attendance rows per school alhira:8525 roshan:18350 stg-cap-starter:0 stg-cap-growth:0 (>1000 cap: false); marks A 3410 B 7340
+PASS [sanity-isolation-alhira-owner] signed in; own-school students visible 341; other school students/challans/profiles 0/0/0
+PASS [sanity-isolation-alhira-admin1] signed in; own-school students visible 341; other school students/challans/profiles 0/0/0
+PASS [sanity-isolation-alhira-acct1] signed in; own-school students visible 341; other school students/challans/profiles 0/0/0
+PASS [sanity-isolation-alhira-teacher1] signed in; own-school students visible 0; other school students/challans/profiles 0/0/0
+PASS [sanity-isolation-alhira-fam1] signed in; own-school students visible 2; other school students/challans/profiles 0/0/0
+PASS [sanity-isolation-roshan-owner] signed in; own-school students visible 734; other school students/challans/profiles 0/0/0
+PASS [sanity-isolation-roshan-admin2] signed in; own-school students visible 279; other school students/challans/profiles 0/0/0
+PASS [sanity-isolation-roshan-acct1] signed in; own-school students visible 304; other school students/challans/profiles 0/0/0
+PASS [sanity-isolation-roshan-teacher1] signed in; own-school students visible 0; other school students/challans/profiles 0/0/0
+PASS [sanity-isolation-roshan-fam1] signed in; own-school students visible 2; other school students/challans/profiles 0/0/0
+FAIL [sanity-roshan-par1] no stored credentials
+FAIL [sanity-alhira-par1] no stored credentials
+PASS [sanity-campus-isolation] DHA admin sees DHA students 279, Gulberg students 0
+PASS [sanity-pool-signin] tom147+stg-alhira-t1-1 ok
+PASS [sanity-pool-signin] om147+stg-roshan-acct2 ok
+PASS [sanity-pool-signin] tom147+stg-roshan-par5 ok
+INFO [sanity-timing] alhira-admin1 /api/admin/students 200 median 1291ms max 1462ms
+INFO [sanity-timing] alhira-admin1 /api/admin/classes 200 median 694ms max 772ms
+INFO [sanity-timing] alhira-admin1 /api/accountant/challans?month=2026-12 200 median 1516ms max 2074ms
+INFO [sanity-timing] alhira-admin1 /api/accountant/payments 200 median 3457ms max 4036ms
+INFO [sanity-timing] alhira-admin1 /api/teacher/attendance?date=2026-12-18 200 median 1469ms max 1562ms
+INFO [sanity-timing] roshan-owner /api/executive/overview 200 median 3769ms max 4885ms
+INFO [sanity-timing] roshan-owner /api/executive/campuses 200 median 626ms max 844ms
+INFO [sanity-timing] roshan-owner /api/executive/staff 200 median 577ms max 676ms
+INFO [sanity-timing] roshan-acct1 /api/accountant/challans?month=2026-12 200 median 1465ms max 2904ms
+INFO [sanity-timing] roshan-acct1 /api/accountant/payments 200 median 2613ms max 2918ms
+INFO [sanity-timing] roshan-acct1 /api/accountant/payroll?month=2026-11 200 median 880ms max 1199ms
+PASS [preflight] app reachable with bypass: 200 (without: 302)
+PASS [preflight] supabase auth settings: 200
+PASS [preflight] service key works: 200
+PASS [preflight] bundle supabase host(s): gopqygoeaywdxzyifbiw.supabase.co expected gopqygoeaywdxzyifbiw.supabase.co
+PASS [preflight] super admin landed on https://ilmchain-staging.vercel.app/super-admin
+PASS [preflight] no mock demo tenant visible
+PASS [preflight] API mode=supabase status=200 schools=4
+INFO [preflight] schools API ms: 1715 2320 1057 2513 1441 1896 (median 1896)
+INFO [preflight] x-vercel-id: bom1::dub1::v2lmq-1797879207624-a149515dd7a9  (compare function region with DB region)
+PASS [preflight] console/page errors: 0 
+PASS [retest-P1-07-create-Starter-2-campuses] status 400 "The Starter plan allows 1 campus; 2 requested."
+PASS [retest-P1-07-create-Growth-3-campuses] status 400 "The Growth plan allows 2 campuses; 3 requested."
+PASS [retest-P1-07-owner-stg-cap-starter] status 403 "Your Starter plan allows 1 campus. Upgrade your plan to add more."
+PASS [retest-P1-07-owner-stg-cap-growth] status 403 "Your Growth plan allows 2 campuses. Upgrade your plan to add more."
+PASS [retest-P1-07-enterprise] Enterprise campus_limit is null: roshan was created with 3 campuses through the same route (no change)
+PASS [retest-P1-02-slug-main] campus slug main, name "Main Campus"
+INFO [retest-P1-01-add-school-time] row visible after 7243 ms from submit; drawer closed after 7243 ms (before fix: > 6000 ms)
+PASS [retest-P1-08-import-at-cap-status] status 400 "Plan student limit (300) reached for this school. Upgrade plan to admit more students."
+PASS [retest-P1-09-ui-over-500] import button disabled true, split-file message shown true
+PASS [retest-P1-03-name-whitespace] add student status 201, stored "Zara Test Khan"
+PASS [retest-P1-12-alhira-teacher1-teacher] status 200 rows 28 (own classes Class One-A), rows from other classes 0
+PASS [retest-P1-12-alhira-teacher1-teacher] status 200 rows 28 (own classes Class One-A), rows from other classes 0
+PASS [retest-P1-12-roshan-teacher1-teacher] status 200 rows 21 (own classes Class One-A), rows from other classes 0
+PASS [retest-P1-12-roshan-teacher1-teacher] status 200 rows 21 (own classes Class One-A), rows from other classes 0
+PASS [retest-P1-12-admin-unchanged] admin rows 341
+INFO [retest-P1-12-ui] /teacher loaded, 1891 chars, shows "Class One-A": true, other class names present: false
+INFO [retest-P1-12-ui] /teacher/attendance loaded, 2336 chars, shows "Class One-A": true, other class names present: false
+INFO [retest-P1-12-ui] /teacher/exams loaded, 1785 chars, shows "Class One-A": true, other class names present: false
+INFO [retest-P1-12-ui] /teacher/students loaded, 2960 chars, shows "Class One-A": true, other class names present: false
+PASS [retest-P1-12-ui-console] console/page errors 0 
+PASS [preflight] app reachable with bypass: 200 (without: 302)
+PASS [preflight] supabase auth settings: 200
+PASS [preflight] service key works: 200
+PASS [preflight] bundle supabase host(s): gopqygoeaywdxzyifbiw.supabase.co expected gopqygoeaywdxzyifbiw.supabase.co
+PASS [preflight] super admin landed on https://ilmchain-staging.vercel.app/super-admin
+PASS [preflight] no mock demo tenant visible
+PASS [preflight] API mode=supabase status=200 schools=5
+INFO [preflight] schools API ms: 2516 857 1018 845 807 1339 (median 1018)
+INFO [preflight] x-vercel-id: bom1::dub1::rw75d-1797923160707-c51d35163f2a  (compare function region with DB region)
+PASS [preflight] console/page errors: 0 
+PASS [db] tables 38 live / 38 in migrations; missing: none
+PASS [db] functions 34 live / 34 in migrations; missing: none
+PASS [db] columns added by ALTER: 16; missing: none
+PASS [db] tables without RLS: none
+PASS [db] RLS tables with zero policies (service-role only): none
+FINDING [db] policies calling auth/sg_* helpers without a (select ...) wrapper: plan_configs.plan_configs_read_all
+PASS [db] anon write grants (RLS still applies; verify by test): 0
+INFO [db] policies=78 triggers=21 migration files=24 (latest 202612250002_avatar_url_text.sql)
+PASS [preflight] app reachable with bypass: 200 (without: 302)
+PASS [preflight] supabase auth settings: 200
+PASS [preflight] service key works: 200
+PASS [preflight] bundle supabase host(s): gopqygoeaywdxzyifbiw.supabase.co expected gopqygoeaywdxzyifbiw.supabase.co
+PASS [preflight] super admin landed on https://ilmchain-staging.vercel.app/super-admin
+FAIL [preflight] no mock demo tenant visible -> out) • Riverside Montessori — Expired (Read-Only Lockout) • Beaconwood Academy — Expired (Read-Only Lockout) • Northfield Grammar 
+PASS [preflight] API mode=supabase status=200 schools=5
+INFO [preflight] schools API ms: 1379 1417 2063 2052 1004 1342 (median 1417)
+INFO [preflight] x-vercel-id: bom1::dub1::z7rzj-1797943196472-c23409dba23d  (compare function region with DB region)
+FAIL [preflight] console/page errors: 1 Failed to fetch RSC payload for https://ilmchain-staging.vercel.app/super-admin. Falling back to browser navigation. TypeError: Failed to fetch
+    at y (https:
+PASS [db] tables 38 live / 38 in migrations; missing: none
+PASS [db] functions 34 live / 34 in migrations; missing: none
+PASS [db] columns added by ALTER: 16; missing: none
+PASS [db] tables without RLS: none
+PASS [db] RLS tables with zero policies (service-role only): none
+PASS [db] policies calling auth/sg_* helpers without a (select ...) wrapper: none
+PASS [db] anon write grants (RLS still applies; verify by test): 0
+INFO [db] policies=78 triggers=21 migration files=25 (latest 202612260001_anon_function_hardening.sql)
+PASS [rls] anon GET academic_sessions: 401
+PASS [rls] anon GET assets: 401
+PASS [rls] anon GET attendance: 401
+PASS [rls] anon GET campuses: 401
+VACUOUS [rls] class_subjects is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+PASS [rls] anon GET classes_sections: 401
+PASS [rls] anon GET diary_entries: 401
+PASS [rls] anon GET discount_rules: 401
+PASS [rls] anon GET exam_marks: 401
+PASS [rls] anon GET expenses: 401
+PASS [rls] anon GET fee_challans: 401
+PASS [rls] anon GET fee_payments: 401
+PASS [rls] anon GET fee_structures: 401
+PASS [rls] anon GET issues: 401
+VACUOUS [rls] monthly_activities is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+PASS [rls] anon GET notices: 401
+PASS [rls] anon GET notification_logs: 401
+PASS [rls] anon GET online_classes: 401
+PASS [rls] anon GET parent_students: 401
+PASS [rls] anon GET payroll_slips: 401
+PASS [rls] anon GET plan_configs: 401
+PASS [rls] anon GET platform_settings: 401
+PASS [rls] anon GET profiles: 401
+VACUOUS [rls] promotion_batches is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] promotion_items is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] promotion_recommendations is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+PASS [rls] anon GET schools: 401
+PASS [rls] anon GET staff_attendance: 401
+PASS [rls] anon GET staff_salaries: 401
+VACUOUS [rls] student_enrollments is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+PASS [rls] anon GET students: 401
+VACUOUS [rls] syllabus_topics is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+PASS [rls] anon GET tests: 401
+VACUOUS [rls] timetable_period_times is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] timetable_periods is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] timetable_slots is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] topic_progress is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] video_guides is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+PASS [rls] no anon write grants
+INFO [rls] bucket logos public=true (public buckets must hold only logos/avatars; verify no sensitive file names)
+INFO [rls] bucket avatars public=true (public buckets must hold only logos/avatars; verify no sensitive file names)
+PASS [rls] bucket student-photos public=false (public buckets must hold only logos/avatars; verify no sensitive file names)
+PASS [rls] bucket receipts public=false (public buckets must hold only logos/avatars; verify no sensitive file names)
+PASS [rls] bucket video-guides public=false (public buckets must hold only logos/avatars; verify no sensitive file names)
+PASS [preflight] app reachable with bypass: 200 (without: 302)
+PASS [preflight] supabase auth settings: 200
+PASS [preflight] service key works: 200
+PASS [preflight] bundle supabase host(s): gopqygoeaywdxzyifbiw.supabase.co expected gopqygoeaywdxzyifbiw.supabase.co
+PASS [preflight] super admin landed on https://ilmchain-staging.vercel.app/super-admin
+PASS [preflight] no mock demo tenant visible
+PASS [preflight] API mode=supabase status=200 schools=5
+INFO [preflight] schools API ms: 838 1416 1326 1815 2070 1337 (median 1416)
+INFO [preflight] x-vercel-id: bom1::dub1::9l79d-1797943395246-aac93b81bd91  (compare function region with DB region)
+PASS [preflight] console/page errors: 0 
+PASS [preflight] app reachable with bypass: 200 (without: 302)
+PASS [preflight] supabase auth settings: 200
+PASS [preflight] service key works: 200
+PASS [preflight] bundle supabase host(s): gopqygoeaywdxzyifbiw.supabase.co expected gopqygoeaywdxzyifbiw.supabase.co
+PASS [preflight] super admin landed on https://ilmchain-staging.vercel.app/super-admin
+PASS [preflight] no mock demo tenant visible
+PASS [preflight] API mode=supabase status=200 schools=5
+INFO [preflight] schools API ms: 1305 1164 855 664 1132 715 (median 1132)
+INFO [preflight] x-vercel-id: bom1::sin1::jj4pw-1797951418618-34c28052174d  (compare function region with DB region)
+FAIL [preflight] console/page errors: 2 ChunkLoadError: Loading chunk 4129 failed.
+(error: https://ilmchain-staging.vercel.app/_next/static/chunks/4129-35ec0528f77ac48e.js)
+    at r.f.j (https://ilmch | Unhandled application error: ChunkLoadError: Loading chunk 4129 failed.
+(error: https://ilmchain-staging.vercel.app/_next/static/chunks/4129-35ec0528f77ac48e.js
+PASS [preflight] app reachable with bypass: 200 (without: 302)
+PASS [preflight] supabase auth settings: 200
+PASS [preflight] service key works: 200
+PASS [preflight] bundle supabase host(s): gopqygoeaywdxzyifbiw.supabase.co expected gopqygoeaywdxzyifbiw.supabase.co
+PASS [preflight] super admin landed on https://ilmchain-staging.vercel.app/super-admin
+PASS [preflight] no mock demo tenant visible
+PASS [preflight] API mode=supabase status=200 schools=5
+INFO [preflight] schools API ms: 338 308 343 525 374 260 (median 343)
+INFO [preflight] x-vercel-id: bom1::sin1::md9tk-1797952188985-d4ba4a584252  (compare function region with DB region)
+PASS [preflight] console/page errors: 0 
+PASS [db] tables 38 live / 38 in migrations; missing: none
+PASS [db] functions 34 live / 34 in migrations; missing: none
+PASS [db] columns added by ALTER: 16; missing: none
+PASS [db] tables without RLS: none
+PASS [db] RLS tables with zero policies (service-role only): none
+PASS [db] policies calling auth/sg_* helpers without a (select ...) wrapper: none
+PASS [db] anon write grants (RLS still applies; verify by test): 0
+INFO [db] policies=78 triggers=21 migration files=25 (latest 202612260001_anon_function_hardening.sql)

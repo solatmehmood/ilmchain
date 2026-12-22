@@ -187,6 +187,7 @@ export async function apiFetchAccountant(payrollMonth?: string): Promise<Account
     });
   }
 
+  const studentByChallan = new Map(challans.map((k) => [dbIds[k.id], k.student_id]));
   const payments: FeePayment[] = (p.payments as Row[]).map((x) => ({
     by: str((x.recorder as Row | null)?.full_name) || undefined,
     reference: x.reference ? str(x.reference) : undefined,
@@ -196,7 +197,7 @@ export async function apiFetchAccountant(payrollMonth?: string): Promise<Account
     campus_id: fromDbId(str(x.campus_id)) as string,
     session_id: "ses-2026-27",
     challan_id: str((x.fee_challans as Row | null)?.challan_no),
-    student_id: challans.find((k) => dbIds[k.id] === str(x.challan_id))?.student_id ?? "",
+    student_id: studentByChallan.get(str(x.challan_id)) ?? "",
     date: str(x.paid_date),
     amount: num(x.amount_pkr),
     method: str(x.method) as FeePayment["method"],

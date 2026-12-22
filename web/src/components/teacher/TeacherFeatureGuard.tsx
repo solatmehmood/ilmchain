@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
+import { useTeacher } from "@/lib/services/teacherStore";
 import { useTcView } from "@/components/teacher/tcUi";
 import { Icon } from "@/components/design/Icon";
 
@@ -36,7 +37,22 @@ export function TeacherFeatureGuard({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const router = useRouter();
   const { feat } = useTcView();
+  const { loadFailed } = useTeacher();
   const key = PAGE_FEATURE[(pathname ?? "").replace(/\/$/, "")];
+
+  if (loadFailed && !(pathname ?? "").startsWith("/teacher/settings")) {
+    return (
+      <div className="card" data-loading="error" role="status">
+        <div className="card-body" style={{ padding: "44px 24px", textAlign: "center" }}>
+          <h3 style={{ marginBottom: 6 }}>Could Not Load Your Data</h3>
+          <p className="sm muted" style={{ maxWidth: 460, margin: "0 auto 18px" }}>Check your connection and try again.</p>
+          <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
+            Try Again
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (!key || feat(key)) return <>{children}</>;
 

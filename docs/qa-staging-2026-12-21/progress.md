@@ -40,3 +40,6 @@ Real database only, never mock. Add data only, never delete. Realistic figures. 
 - Owner chose a REDUCED phase 2 set: each role swept once, not per school/campus (`scripts/staging-qa/p2-chain.sh`; logs `run/logs/p2-chain-*.log`). Skipped runs (second school, admin2/admin3, accountant2) stay NOTRUN with this reason; a GO needs the owner to accept that gap. Isolation is still tested in phases 5-6.
 - Branch `fix/staging-qa-findings` (uncommitted). Migration 202612260001 is local only; applying it to staging and deploying needs the owner's OK. Open owner questions: deploy, region, e-mails, billing lockout, trial length.
 - Al-Hira parent full sweep results were overwritten by the settings canary; only the counts in phase-2.md remain.
+
+## 2026-12-22 steps 7-8 done
+Staging runs uncommitted code on top of f0bd6d1 (ilmchain-crkuo35xx), region sin1. Details: findings.md "Step 7-8" and "Review follow-up". Open: P2-06, P5-01, P5-02, CSP, P4-01, P1-01 not re-timed. Next: step 9 (owner manual pass). Production needs prod DB region check.

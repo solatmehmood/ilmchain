@@ -68,3 +68,54 @@ Sweep artefacts (not app bugs): PDF buttons "NO-EFFECT" because the sweep stubs 
 - P2-01 attributed to P2-06 (function is already security definer, warm plan 146 ms); no code change.
 - Fix (local, not on staging yet): migration 202612260001 revokes anon execute on sg_* functions and wraps auth.uid() in plan_configs_read_all.
 | P2-07 | major (to size) | Accountant (B, 734 students) | `/accountant` takes 9.8 s: `GET /api/accountant/challans` 6.2 s, `payments` 5.3 s (both load every row). Extends P1-11. Evidence run/logs/p2-timing-roshan-acct.log. | open |
+
+## Step 3: migration + deploy (2026-12-22)
+- Migration 202612260001 applied to staging: 0 sg_* functions callable without sign-in. Deployed commit f0bd6d1 (ilmchain-7hogejwjl). db-check OK; preflight OK on second run; RLS probe 26/38 tables with data, 12 empty (not proven).
+- P3-01 (minor, open): first preflight after deploy saw demo schools ("Riverside Montessori — Expired (Read-Only Lockout)", "Beaconwood Academy ...") on the Super Admin page. Not reproduced after. Likely cause: `AuthProvider` seeds `MOCK_SCHOOLS` in Supabase mode until live data loads (`components/auth/AuthProvider.tsx:74`), and the Super Admin store copies it.
+
+## Step 4: API permission grid (2026-12-22, commit f0bd6d1) — run/api/*.json, run/logs/api-grid*.log
+- 896/896 cells run; 0 role violations; 0 5xx except the Brevo webhook (503 "not configured": fails closed). 889 marked PASS, 7 NOTRUN (webhook).
+- Proves the role gate only. Bad-input, cross-school/campus isolation and feature-off cases are step 5.
+- P4-01 (config): set the Brevo webhook secret on staging and production, or e-mail delivery status is never recorded.
+- Tool: ledger.cjs derives expectations from all handlers of a route file and maps superadmin to `super_admin` (routes use `superadmin`), so 82 cells were re-judged per handler.
+
+## Step 5: security and isolation (2026-12-22, f0bd6d1) — run/logs/sec-{rls,rls-control,api,signout,accounts}.log
+- Database isolation (10 users, both schools): 2,448 checks, no cross-school/campus/family read or write, no self-escalation, no RPC leak. The 20 flags are timetable_slots' BEFORE trigger answering before RLS; a valid foreign insert is refused (42501).
+- API: foreign-id reads/writes/deletes refused and victims unchanged; uploads, login error text, security headers (except CSP) OK; CSV export escapes formulas; forced-password and deactivated users blocked (within the 8 s cache).
+- P5-01 (minor-major): after sign-out a copied session cookie still works on the API (200 at +90 s) until the access token expires: apiGuard/middleware verify with getClaims (local signature check). /api/auth/me does refuse it.
+- P5-02 (config, check prod): Supabase public e-mail signup is ENABLED (disable_signup=false). A self-made account reads only plan_configs and writes nothing, but it should be switched off in the dashboard.
+- P5-03 (minor): no Content-Security-Policy header. Authenticated JSON is sent `public, max-age=0, must-revalidate` (not stored by the CDN; prefer `private, no-store`).
+- Not a finding: "sb_secret_" in the JS bundle is supabase-js's prefix check, no key.
+- Not tested: rate limits / brute force, locked and expired-trial schools (step 4b scope), page-guard rows, stored XSS per screen, signed-URL expiry. No before/after row-count snapshot; victim rows were re-read individually.
+- Data added (tagged): stg-cap-growth fixtures (QA-STG*), throwaway users +stg-sec-*. Ledger table/policy/sec rows not marked yet.
+
+## Step 6: money reconciliation (2026-12-22) — run/logs/recon*.log, recon*.txt, p6-*.log (Al-Hira + Roshan)
+- Raw data: receipts = challan paid_pkr, no over-payment, negative or fractional money, duplicate receipt/challan/payslip numbers; payslip net and attendance deduction formulas hold.
+- API and screens match raw rows: accountant payments/challans/payroll (3 accountants) and overview cards, owner per-campus billed/collected/overdue/month history/attendance/students, owner Fees And Expenses (Dec) incl. net surplus, parent amount due and paid, Super Admin active subscription value.
+- P6-01 (unproven): Roshan Gulberg accountant screen showed "Could Not Load Fee Records" in two checks; 5 later loads fine; this machine logged ERR_NETWORK_CHANGED in the same window.
+- Note: stored fee_challans.status stays "Unpaid" for overdue challans (5,127); checked screens derive status, other readers of the column not audited.
+- Not checked: CSV/PDF exports, printed vouchers/receipts, admin reports, payroll screen, concession rules per student, month rollover.
+
+## Step 7: slowness investigation (2026-12-22, f0bd6d1, read-only)
+- Roshan accountant, API alone (2 runs): challans 2,736 rows 2.28 MB 5.8 s cold / 3.0 s warm; `slim=1` 1.63 MB 2.5-2.7 s; payments 1,297 rows 0.94 MB 1.9-2.9 s. Request path `bom1::dub1`.
+- Same queries in Postgres under RLS: challans page 36 ms, payments page 2 ms, students 2 ms. So P2-07 / P1-11 is mostly outside query execution. Likely cause (not yet proven by test): functions in dub1, DB in ap-southeast-1, several sequential round trips plus MB payloads. Proposed test: `vercel.json` regions `sin1`, deploy staging, re-measure (needs owner OK; same file is used for prod, so confirm prod DB region).
+- P2-06: `pg_stat_statements` shows max 5-6 s across unrelated statements, including `SET client_min_messages` (5.7 s, 2,261 calls). Suggests instance stalls rather than slow queries (inference; stats have no timestamps). Postgres uptime was 3 h 26 m at check time (a restart happened; cause unknown). shared_buffers 224 MB, max_connections 60 (small compute). Cache hit 100%.
+
+## Step 7-8: fixes, redeploy, re-test (2026-12-22, uncommitted on f0bd6d1, deploy ilmchain-drrcgylg6)
+- Correction to step 7: Postgres time WITH the joins and JSON used by the routes is 35-71 ms per 1,000-row page (the 2-36 ms figures above were bare selects). Direct PostgREST from the test machine 0.4-0.8 s per page (one 1.8 s).
+- Fixed P2-07 / P1-11: `vercel.json` region dub1 -> sin1. Same-time A/B (6 runs each, median total): challans 3.4 s -> 1.1 s, payments 2.4 s -> 0.8 s, admin/session 0.94 s -> 0.22 s. Before any prod deploy confirm the prod Supabase region (same file).
+- Also: challans bank lookup runs in parallel; payments no longer joins `students`; accountant client uses a Map instead of per-payment scan.
+- Mitigated P3-01 (cause unproven): Super Admin store shows no schools until live data loads, also before the session is known (not reproducible before or after, so not proven).
+- Fixed P5-03 (part): `apiOk`/`apiError` send `Cache-Control: private, no-store` (verified on staging). CSP still missing.
+- Re-test: typecheck, lint:tokens, build OK; preflight and db-check OK; API grid 896/896, 0 role violations, 7 webhook 503 (P4-01); recon.cjs 46 checks, 7 mismatches only Roshan acct1 screen read before load (4 reloads then showed matching figures, 6.6-7.6 s); recon2.cjs 24 checks, 1 mismatch Al-Hira parent screen read before load (3 reloads matched). Not re-run: sec-rls, sec-api, browser sweeps.
+- The test machine's network dropped repeatedly (ERR_NETWORK_CHANGED, ENOTFOUND, 2 MB control download 7-8 s); likely cause of P6-01 and the earlier "Could Not Load Fee Records" (inference).
+- Still open: P2-06 (dashboard graphs), P5-01, P5-02 (disable public signup), CSP, P4-01, P1-01 (Add School not re-timed).
+
+### Review follow-up (same day, final deploy ilmchain-crkuo35xx)
+- P7-01 (MAJOR, pre-existing, FIXED): parent portal showed "Amount Due PKR 0 / All fees paid" while loading and after a failed load (`loading` ended before the session was known). Teacher showed "No classes assigned yet" and School Admin "Students Enrolled 0" after a failed load. All three now show a skeleton/loading state or "Could Not Load Your Data" (verified on staging by delaying/aborting the APIs; parent, teacher, admin). Executive already handled it; Super Admin not probed.
+- recon.cjs 46 checks 0 mismatches; recon2.cjs 24 checks 0 mismatches (scripts now wait for loaded values; each needed a 2nd attempt because of local network drops). This replaces the 7 + 1 mismatches above.
+- A/B median total dub1 -> sin1 (4 runs): executive/overview 7.0 s -> 1.9 s, admin/students 1.6 s -> 0.5 s.
+- `Cache-Control: private, no-store` confirmed on a signed-in 200 and a 403. Not covered: `api/auth/{me,signout,password}` (return `NextResponse.json` directly).
+- First preflight after the region deploy failed with ChunkLoadError; a later run passed.
+- API grid: 896 cells, 0 role violations; public/session cells are not role-judged and were not compared one by one with the step 4 run. It ran before the final client-only deploy.
+- Ledger: 1,895 rows, 994 OPEN, 894 PASS, 7 NOTRUN: release verdict is still PARTIAL.

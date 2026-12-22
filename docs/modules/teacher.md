@@ -159,3 +159,6 @@ Source: `docs/qa-launch-2026-12-18/report-teacher.md`.
 
 ## Read scope (2026-12-22)
 `GET /api/teacher/attendance` and `/api/teacher/exam-marks` return only the teacher's own classes (`teacherClassIds` in `lib/supabase/teacherScope.ts`); no classes means an empty list.
+
+## Load states (2026-12-22, Supabase mode)
+While the first load runs the portal shows loading placeholders; if it fails with nothing loaded, pages (except settings) show "Could Not Load Your Data" with Try Again, never zero figures. Guard: `components/teacher/TeacherFeatureGuard.tsx`.

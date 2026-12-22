@@ -284,6 +284,8 @@ interface ParentContextValue {
   data: ParentData;
   /** Database mode: true until the first load from the server finished (success or failure). */
   loading: boolean;
+  /** Database mode: the first load failed, so there is nothing truthful to show. */
+  loadFailed: boolean;
   childrenList: Student[];
   activeChild: Student;
   setActiveChildId: (id: string) => void;
@@ -309,6 +311,9 @@ export function ParentProvider({ children }: { children: React.ReactNode }) {
   const role = session?.user.role;
   const [data, setData] = useState<ParentData>(backend ? EMPTY_DATA : MOCK_DATA);
   const [loading, setLoading] = useState<boolean>(backend);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const loadedOnce = useRef(false);
+  const signedIn = Boolean(session);
   const [activeChildId, setActiveChildId] = useState<string>(
     PARENT_CHILDREN[0]?.id ?? "ST-2601"
   );
@@ -320,7 +325,11 @@ export function ParentProvider({ children }: { children: React.ReactNode }) {
       const next = await apiFetchParent();
       seq.current = 1000 + next.messages.length;
       setData(next);
+      loadedOnce.current = true;
+      setLoadFailed(false);
     } catch (e) {
+      // A failed refresh keeps the data already on screen.
+      if (!loadedOnce.current) setLoadFailed(true);
       designToast("Could not load your data", "alert", e instanceof Error ? e.message : undefined);
     } finally {
       setLoading(false);
@@ -329,9 +338,13 @@ export function ParentProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     // The server refuses every call until a forced password change is done: do not fire them (403s) on that page.
-    if (backend && role === "parent" && !session?.mustChangePassword) void syncFromDb();
-    else setLoading(false);
-  }, [backend, role, session?.mustChangePassword, syncFromDb]);
+    // Until the session is known, stay loading: ending it here showed "All fees paid" while the data was on its way.
+    if (backend && !signedIn) return;
+    if (backend && role === "parent" && !session?.mustChangePassword) {
+      setLoading(true);
+      void syncFromDb();
+    } else setLoading(false);
+  }, [backend, signedIn, role, session?.mustChangePassword, syncFromDb]);
 
   const activeChild = useMemo(
     () =>
@@ -364,6 +377,7 @@ export function ParentProvider({ children }: { children: React.ReactNode }) {
     () => ({
       data,
       loading,
+      loadFailed,
       childrenList: data.children,
       activeChild,
       setActiveChildId,
@@ -377,7 +391,7 @@ export function ParentProvider({ children }: { children: React.ReactNode }) {
       sendMessage,
       sendMessageLive,
     }),
-    [data, loading, activeChild, sendMessage, sendMessageLive]
+    [data, loading, loadFailed, activeChild, sendMessage, sendMessageLive]
   );
 
   return (

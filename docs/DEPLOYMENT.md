@@ -26,6 +26,9 @@ Deploys upload the working folder, so commit what you deploy. Vercel is not conn
 6. Settings -> Git: Production Branch = `main`.
 7. Deploy. Later: Settings -> Domains to attach a custom domain.
 
+## Function region
+`web/vercel.json` `regions` must match the Supabase database region (staging is Singapore, so `sin1`). The file is shared by staging and production: check the production database region before a production deploy.
+
 ## Separate projects
 `landing/` (Next.js) and `marketing/` (static HTML) are not part of the `web` project. Create one Vercel project each with Root Directory `landing` or `marketing`.
 

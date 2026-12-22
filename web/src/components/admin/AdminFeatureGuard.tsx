@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
+import { useAdmin } from "@/lib/services/adminStore";
 import { useAdminView } from "@/components/admin/adminUi";
 import { Icon } from "@/components/design/Icon";
 
@@ -41,7 +42,36 @@ export function AdminFeatureGuard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { feat } = useAdminView();
+  const { dataStatus, students, classes } = useAdmin();
   const key = PAGE_FEATURE[(pathname ?? "").replace(/\/$/, "")];
+
+  // Database mode: no zero figures while the first load runs, or after it failed and nothing arrived.
+  if (!(pathname ?? "").startsWith("/admin/settings") && students.length === 0 && classes.length === 0) {
+    if (dataStatus === "loading") {
+      return (
+        <div className="card" aria-busy="true" aria-label="Loading">
+          <div className="card-body">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div key={i} className="sk-line" style={{ width: `${95 - i * 12}%` }} />
+            ))}
+          </div>
+        </div>
+      );
+    }
+    if (dataStatus === "error") {
+      return (
+        <div className="card" data-loading="error" role="status">
+          <div className="card-body" style={{ padding: "44px 24px", textAlign: "center" }}>
+            <h3 style={{ marginBottom: 6 }}>Could Not Load Your Data</h3>
+            <p className="sm muted" style={{ maxWidth: 460, margin: "0 auto 18px" }}>Check your connection and try again.</p>
+            <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
+              Try Again
+            </button>
+          </div>
+        </div>
+      );
+    }
+  }
 
   if (!key || feat(key)) return <>{children}</>;
 

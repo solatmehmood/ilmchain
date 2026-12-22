@@ -186,6 +186,8 @@ const INITIAL_FEEDBACK: TeacherFeedbackItem[] = [
 
 interface TeacherContextValue {
   loading: boolean;
+  /** Database mode: the first load failed, so there is nothing truthful to show. */
+  loadFailed: boolean;
   classTeacherOf: string[];
   students: Student[];
   attendance: Record<string, AttendanceStatus>;
@@ -236,6 +238,8 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
   // In Supabase mode start empty so demo rows never show as this teacher's data.
   const seed = <T,>(mock: T, empty: T) => (backend ? empty : mock);
   const [loading, setLoading] = useState<boolean>(backend);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const loadedOnce = useRef(false);
   const [students, setStudents] = useState<Student[]>(seed(TEACHER_STUDENTS, []));
   const [classTeacherOf, setClassTeacherOf] = useState<string[]>([]);
   const [markSheets, setMarkSheets] = useState<MarkSheets | null>(seed(null, {}));
@@ -292,7 +296,11 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
       setMarkSheets(next.markSheets);
       setExamMarks(next.examMarks);
       setFeedback(next.feedback);
+      loadedOnce.current = true;
+      setLoadFailed(false);
     } catch (e) {
+      // A failed refresh keeps the data already on screen.
+      if (!loadedOnce.current) setLoadFailed(true);
       designToast("Could not load your data", "alert", e instanceof Error ? e.message : undefined);
     } finally {
       setLoading(false);
@@ -509,6 +517,7 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<TeacherContextValue>(
     () => ({
       loading,
+      loadFailed,
       classTeacherOf,
       students,
       markSheets,
@@ -542,6 +551,7 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
       examMarks,
       feedback,
       loading,
+      loadFailed,
       classTeacherOf,
       markAllPresent,
       markSheets,

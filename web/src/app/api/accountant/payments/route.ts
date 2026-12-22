@@ -62,7 +62,7 @@ export async function GET(request: Request) {
   const { data, error } = await fetchAllRows((from, to) => {
     let query = guard.supabase
       .from("fee_payments")
-      .select("*, students(full_name, class_name), fee_challans(challan_no, billing_month), recorder:profiles!recorded_by(full_name)")
+      .select("*, fee_challans(challan_no, billing_month), recorder:profiles!recorded_by(full_name)")
       .eq("school_id", schoolId);
     if (scopeCampus) query = query.eq("campus_id", scopeCampus);
     if (challanId) query = query.eq("challan_id", challanId);

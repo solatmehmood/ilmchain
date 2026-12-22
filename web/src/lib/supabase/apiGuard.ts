@@ -40,6 +40,9 @@ export type ApiGuardResult =
   | ApiGuardLiveSuccess
   | ApiGuardFailure;
 
+/** Signed-in data must not be kept by browsers or proxies. */
+const NO_STORE = { "Cache-Control": "private, no-store" };
+
 export function apiOk<T>(data: T, status = 200): NextResponse {
   return NextResponse.json(
     {
@@ -48,12 +51,12 @@ export function apiOk<T>(data: T, status = 200): NextResponse {
         ? data
         : { data }),
     },
-    { status }
+    { status, headers: NO_STORE }
   );
 }
 
 export function apiError(error: string, status = 400): NextResponse {
-  return NextResponse.json({ ok: false, error }, { status });
+  return NextResponse.json({ ok: false, error }, { status, headers: NO_STORE });
 }
 
 export async function parseJsonBody<T>(request: Request): Promise<T | null> {

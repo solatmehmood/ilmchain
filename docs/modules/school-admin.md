@@ -196,3 +196,6 @@ The page holds this month's challans plus unpaid arrears only. School Reports to
 - Test Reports pass rate = sum of rounded passed head counts / (tests x students), same rounding as the "Passed x/y" box; future-dated tests are excluded (`TestReportsView.tsx`).
 - Add Student drawer hides "session —" until the session loads; every overlay `save` clears its error banner first (`AdminOverlays.tsx`).
 - 375px: Promotion class table stacks as cards (`promo-cls`), attendance buttons wrap (`design-fixes.css`).
+
+## Load states (2026-12-22, Supabase mode)
+While the first load runs the portal shows loading placeholders; if it fails with nothing loaded, pages (except settings) show "Could Not Load Your Data" with Try Again, never zero figures. Guard: `components/admin/AdminFeatureGuard.tsx`.

@@ -37,7 +37,7 @@ export function ParentFeatureGuard({ children }: { children: React.ReactNode }) 
   const pathname = usePathname();
   const router = useRouter();
   const { feat } = usePcView();
-  const { loading } = useParent();
+  const { loading, loadFailed } = useParent();
   const norm = (pathname ?? "").replace(/\/$/, "");
 
   // Database mode: placeholders instead of zeros / "No meetings here" while the first load runs.
@@ -48,6 +48,20 @@ export function ParentFeatureGuard({ children }: { children: React.ReactNode }) 
           {[0, 1, 2, 3, 4].map((i) => (
             <div key={i} className="sk-line" style={{ width: `${95 - i * 12}%` }} />
           ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (loadFailed && norm !== "/parent/settings") {
+    return (
+      <div className="card" data-loading="error" role="status">
+        <div className="card-body" style={{ padding: "44px 24px", textAlign: "center" }}>
+          <h3 style={{ marginBottom: 6 }}>Could Not Load Your Data</h3>
+          <p className="sm muted" style={{ maxWidth: 460, margin: "0 auto 18px" }}>Check your connection and try again.</p>
+          <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
+            Try Again
+          </button>
         </div>
       </div>
     );

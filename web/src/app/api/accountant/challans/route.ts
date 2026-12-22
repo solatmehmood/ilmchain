@@ -76,6 +76,10 @@ export async function GET(request: Request) {
   if (!isGroup && !scopeCampus) return apiError("Campus scope missing.", 403);
   if ([studentId, campusFilter].some((x) => x && !isUuid(x))) return apiError("Invalid id.", 400);
 
+  // Bank details load alongside the rows: one less sequential round trip to the database.
+  const bankQuery = scopeCampus
+    ? Promise.resolve(guard.supabase.from("campuses").select("bank_name, bank_account_title, bank_account_no").eq("id", scopeCampus).maybeSingle())
+    : null;
   const { data, error } = await fetchAllRows((from, to) => {
     let query = guard.supabase
       .from("fee_challans")
@@ -97,15 +101,8 @@ export async function GET(request: Request) {
     return query.order("created_at", { ascending: false }).order("id").range(from, to);
   });
   if (error) return apiError(error.message, 500);
-  let bank = null;
-  if (scopeCampus) {
-    const { data: campus } = await guard.supabase
-      .from("campuses")
-      .select("bank_name, bank_account_title, bank_account_no")
-      .eq("id", scopeCampus)
-      .maybeSingle();
-    if (campus) bank = { name: campus.bank_name, title: campus.bank_account_title, accountNo: campus.bank_account_no };
-  }
+  const campus = (await bankQuery)?.data;
+  const bank = campus ? { name: campus.bank_name, title: campus.bank_account_title, accountNo: campus.bank_account_no } : null;
   return apiOk({ mode: "supabase", challans: data, bank });
 }
 
