@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useExecutive, useGpCampuses } from "@/lib/services/executiveStore";
 import { getAppToday } from "@/lib/services/authService";
+import { useLiveSession, withLiveSession } from "@/lib/supabase/useLiveSessionName";
 import { DEFAULT_SESSION } from "@/lib/services/mockData";
 import { Icon } from "@/components/design/Icon";
 import { Chart, Tween } from "@/components/design/kit";
@@ -96,7 +97,7 @@ export function ExecutiveOverview() {
   }).sort((a, b) => Number(a.noData) - Number(b.noData) || b.score - a.score);
   const scored = perfList.filter((p) => !p.noData);
 
-  const ss = DEFAULT_SESSION;
+  const ss = withLiveSession(DEFAULT_SESSION, useLiveSession());
   const wk = Math.floor(daysBetween(ss.startDate, today) / 7) + 1, totWk = Math.ceil(daysBetween(ss.startDate, ss.endDate) / 7);
   const dow = new Date(`${today}T00:00:00Z`).getUTCDay();
 

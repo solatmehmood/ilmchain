@@ -8,6 +8,7 @@ import {
   isValidIsoDate,
   parseJsonBody,
   requireApiAuth,
+  isValidMonth,
 } from "@/lib/supabase/apiGuard";
 
 const ALLOWED_STATUSES = new Set(["P", "A", "L", "Lv"]);
@@ -25,7 +26,7 @@ export async function GET(request: Request) {
   const campusId = url.searchParams.get("campusId");
 
   if (month) {
-    if (!/^\d{4}-\d{2}$/.test(month)) {
+    if (!isValidMonth(month)) {
       return apiError("month must be YYYY-MM.", 400);
     }
   } else if (!isValidIsoDate(date)) {

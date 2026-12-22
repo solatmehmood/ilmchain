@@ -8,7 +8,7 @@
  * docs/progress/parent.md ("Derivations"); PTMs do not exist in the app (empty state).
  */
 
-import { useLiveSession } from "@/lib/supabase/useLiveSessionName";
+import { useLiveSession, withLiveSession } from "@/lib/supabase/useLiveSessionName";
 import { useSharedPtms } from "@/lib/services/useSharedPtms";
 import type { AdPtm } from "@/components/admin/adminUi";
 import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
@@ -267,7 +267,7 @@ export function usePcView() {
       school: activeSchool?.name ?? "",
       campusName: campus?.name ?? "",
       slug: activeSchool?.slug ?? "",
-      sess: liveSession?.name ? { ...DEFAULT_SESSION, name: liveSession.name, ...(liveSession.term ? { term: liveSession.term } : {}), ...(liveSession.startDate ? { startDate: liveSession.startDate } : {}), ...(liveSession.endDate ? { endDate: liveSession.endDate } : {}) } : DEFAULT_SESSION,
+      sess: withLiveSession(DEFAULT_SESSION, liveSession),
       today,
       feat,
       kids,

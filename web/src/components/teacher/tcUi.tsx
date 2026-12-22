@@ -7,7 +7,7 @@
  * Design writes without an app store action live in session-only `ext` (never persisted).
  */
 
-import { useLiveSessionName } from "@/lib/supabase/useLiveSessionName";
+import { useLiveSession, withLiveSession } from "@/lib/supabase/useLiveSessionName";
 import { useSharedPtms } from "@/lib/services/useSharedPtms";
 import { usePersistedState } from "@/lib/services/usePersistedState";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
@@ -246,7 +246,7 @@ const kindOf = (title: string) => (/quiz/i.test(title) ? "Quiz" : /practical/i.t
 /** Teacher view model: the design getters (myTeach, studentsIn, attSummary, …) over the app store + session ext. */
 export function useTcView() {
   const { session, activeSchool } = useAuth();
-  const liveSession = useLiveSessionName(undefined, !session?.mustChangePassword);
+  const liveSession = useLiveSession(undefined, !session?.mustChangePassword);
   const st = useTeacher();
   const { ext, subjects } = useTcUi();
   return useMemo(() => {
@@ -393,7 +393,7 @@ export function useTcView() {
       school: activeSchool?.name ?? "",
       campusName: campus?.name ?? "",
       slug: activeSchool?.slug ?? "",
-      sess: liveSession ? { ...DEFAULT_SESSION, name: liveSession } : DEFAULT_SESSION,
+      sess: withLiveSession(DEFAULT_SESSION, liveSession),
       feat,
       today,
       students,

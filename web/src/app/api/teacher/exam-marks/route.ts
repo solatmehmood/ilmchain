@@ -6,6 +6,7 @@ import {
   fetchAllRows,
   parseJsonBody,
   requireApiAuth,
+  isUuid,
 } from "@/lib/supabase/apiGuard";
 import { teacherClassIds, runningSession, studentWriteError, subjectExists } from "@/lib/supabase/teacherScope";
 
@@ -33,6 +34,7 @@ export async function GET(request: Request) {
   const subject = url.searchParams.get("subject");
   const studentId = url.searchParams.get("studentId");
   const campusFilter = url.searchParams.get("campusId");
+  if (guard.mode !== "mock" && [studentId, campusFilter].some((x) => x && !isUuid(x))) return apiError("Invalid id.", 400);
 
   if (guard.mode === "mock") {
     let rows = [

@@ -102,6 +102,7 @@ const SAMPLE = { text: 'QA-Sample', email: 'qa-sample@example.com', number: '10'
     const ids = process.env.PAGES ? process.env.PAGES.split(',') : Object.keys(pages);
     const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true });
     const ctx = await SL.newContext(browser, { viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+    if (process.env.BLOCK === '1') await ctx.route('**/api/**', r => r.request().method() === 'GET' ? r.continue() : r.abort()); // read-only sweep: no write leaves the browser
     await ctx.addInitScript(() => { window.print = () => {}; window.open = u => { window.__opened = u; return null; }; });
     if (process.env.SELFTEST === '1') await ctx.addInitScript(() => { // seeded faults: the sweep must report NO-EFFECT for #qa-dead and CLICK-BLOCKED for #qa-covered
       const put = () => { const c = document.querySelector('#content'); if (!c || document.getElementById('qa-dead')) return;

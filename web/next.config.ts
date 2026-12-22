@@ -15,11 +15,15 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      // These routes answer with NextResponse directly, so the no-store header of apiOk does not reach them.
+      { source: "/api/auth/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
       {
         source: "/(.*)",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
+          // Framing, plugin and <base> rules only; scripts and styles are not restricted yet.
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
             key: "Permissions-Policy",

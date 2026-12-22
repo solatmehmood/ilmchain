@@ -6,6 +6,7 @@ import {
   isValidEmail,
   parseJsonBody,
   requireApiAuth,
+  isUuid,
 } from "@/lib/supabase/apiGuard";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { sendEmailAndLog } from "@/lib/services/notifyEmail";
@@ -24,6 +25,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const campusId = url.searchParams.get("campusId");
   const roleFilter = url.searchParams.get("role");
+  if (campusId && guard.mode !== "mock" && !isUuid(campusId)) return apiError("Invalid id.", 400);
 
   if (guard.mode === "mock") {
     let mockStaff = [

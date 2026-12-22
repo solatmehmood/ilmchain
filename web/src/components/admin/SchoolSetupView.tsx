@@ -106,14 +106,16 @@ export function SchoolSetupView() {
                 <div className="strong" style={{ fontSize: "15.5px", color: "var(--text)" }}>
                   {v.school}
                 </div>
-                <div className="sm muted">“{profile.motto}”</div>
+                {profile.motto ? <div className="sm muted">“{profile.motto}”</div> : null}
               </div>
             </div>
             <div style={{ display: "grid", gap: 9, fontSize: 13, color: "var(--text-2)" }}>
-              <div style={{ display: "flex", alignItems: "flex-start", gap: 9 }}>
-                <Icon name="pin" size={14} />
-                <span>{profile.address}</span>
-              </div>
+              {profile.address ? (
+                <div style={{ display: "flex", alignItems: "flex-start", gap: 9 }}>
+                  <Icon name="pin" size={14} />
+                  <span>{profile.address}</span>
+                </div>
+              ) : null}
               {profile.phone ? (
                 <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
                   <Icon name="phone" size={14} />
@@ -126,10 +128,12 @@ export function SchoolSetupView() {
                   <span>{profile.email}</span>
                 </div>
               ) : null}
-              <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-                <Icon name="globe" size={14} />
-                <span>{profile.website}</span>
-              </div>
+              {profile.website ? (
+                <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                  <Icon name="globe" size={14} />
+                  <span>{profile.website}</span>
+                </div>
+              ) : null}
             </div>
             <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
               <div>

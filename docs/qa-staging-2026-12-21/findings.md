@@ -119,3 +119,33 @@ Sweep artefacts (not app bugs): PDF buttons "NO-EFFECT" because the sweep stubs 
 - First preflight after the region deploy failed with ChunkLoadError; a later run passed.
 - API grid: 896 cells, 0 role violations; public/session cells are not role-judged and were not compared one by one with the step 4 run. It ran before the final client-only deploy.
 - Ledger: 1,895 rows, 994 OPEN, 894 PASS, 7 NOTRUN: release verdict is still PARTIAL.
+
+## Full run (2026-12-22, staging ilmchain-crkuo35xx = e002ccf code)
+Passed (evidence in run/logs):
+- walk2.log: 141/141 pages (SA + 5 roles x Al-Hira, Roshan) load with no console/API errors and no page-level overflow at 375-1920; 450/450 wrong-role/anonymous page requests refused. Contact sheets of Al-Hira + SA at 375/1280 reviewed by eye (not the other widths or Roshan).
+- sec-rls 2,448 checks (only the known 20 trigger-order flags), sec-rls-control, sec-accounts, sec-api 49/53.
+- exports: every Export/CSV/PDF/Print button produced output; collections, challans, payroll CSV totals equal screen figures.
+- lifecycle.log (throwaway school, restored): locked blur = read only, writes 403; force sign-out and expired trial = APIs 403 and sign-in blocked with message; trial ending today still allowed; fees off = fee API 403.
+- sync.log 24/24: complaint and reply, notice, payment, attendance, diary, expense seen by the other roles; 0 e-mails. Add-only records tagged QA-STG-SYNC (plus PKR 100 cash payment and today's Class One-A attendance on Al-Hira).
+- Demo logins rejected; no secrets in tracked files; no "SMS" wording in src.
+
+New findings (not fixed):
+| id | sev | area | issue |
+|---|---|---|---|
+| P8-01 | minor | GET staff-attendance, executive/staff, teacher/attendance, teacher/exam-marks | bad query parameter returns 500 with raw database error text |
+| P8-02 | minor | executive header 375px | long owner name covers the logo/bell |
+| P8-03 | minor | School Setup campus profile | empty tagline shows “” and blank address/website rows |
+| P8-04 | minor | topbar date line | same day shows "Week 21 of 43" (owner, teacher) and "Week 38 of 52" (admin, accountant, parent) |
+| P8-05 | major (owner decision) | Billing And Lockout Rules | "Automatic Lockout" setting is stored but nothing reads it, no scheduled job; lockout and reminders are manual |
+| P8-06 | minor | Billing Rules text | "Blur Mode" describes a blurred lockout screen; the app shows a read-only banner |
+Note: already-signed-in users can still load page shells up to 5 minutes after a force sign-out or trial expiry (middleware cache); APIs refuse within seconds.
+Tester error: the bad-input test renamed the Roshan Gulberg admin (long name accepted, cut to 120). Restored to "Rabia Anwar".
+
+### Fixes (2026-12-22, local only: not committed, not deployed)
+Verified on a local production build + local DB: typecheck, lint:tokens, build OK.
+- P8-01 bad query values now 400 (staff-attendance, executive/staff, teacher attendance and exam-marks).
+- P8-02 long profile name truncated in the phone header (design-fixes.css).
+- P8-03 empty tagline, address and website rows are hidden.
+- P8-04 Teacher and Owner used demo session dates for the week line; all roles now show Week 38 of 52.
+- P5-03 `/api/auth/*` no-store; CSP limited to frame-ancestors, base-uri, object-src, form-action (scripts/styles not restricted).
+- Open, owner decision: P8-05, P8-06 (billing automation and its text), P5-01 (signed-out cookie).

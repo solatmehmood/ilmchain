@@ -7,6 +7,8 @@ import {
   isValidIsoDate,
   parseJsonBody,
   requireApiAuth,
+  isUuid,
+  isValidMonth,
 } from "@/lib/supabase/apiGuard";
 import { getAppToday } from "@/lib/config/demoDate";
 import { earliestRegisterDate, runningSession, studentWriteError, teacherClassIds } from "@/lib/supabase/teacherScope";
@@ -25,6 +27,11 @@ export async function GET(request: Request) {
   const month = url.searchParams.get("month");
   const studentId = url.searchParams.get("studentId");
   const campusFilter = url.searchParams.get("campusId");
+  if (guard.mode !== "mock") {
+    if ([studentId, campusFilter].some((x) => x && !isUuid(x))) return apiError("Invalid id.", 400);
+    if (attDate && !isValidIsoDate(attDate)) return apiError("date must be YYYY-MM-DD.", 400);
+    if (month && !isValidMonth(month)) return apiError("month must be YYYY-MM.", 400);
+  }
 
   if (guard.mode === "mock") {
     let rows = [

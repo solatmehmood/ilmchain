@@ -34,6 +34,12 @@ export function useLiveSession(
   return info;
 }
 
+/** `fallback` (the demo session) overlaid with whatever the school's live session provides. */
+export function withLiveSession<T extends { name: string; term: string; startDate: string; endDate: string }>(fallback: T, live: LiveSession | null): T {
+  if (!live?.name) return fallback;
+  return { ...fallback, name: live.name, ...(live.term ? { term: live.term } : {}), ...(live.startDate ? { startDate: live.startDate } : {}), ...(live.endDate ? { endDate: live.endDate } : {}) };
+}
+
 /** The school's running session name in Supabase mode; null otherwise. */
 export function useLiveSessionName(userKey?: string | null, enabled = true): string | null {
   return useLiveSession(userKey, enabled)?.name ?? null;

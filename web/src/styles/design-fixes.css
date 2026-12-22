@@ -712,3 +712,8 @@ body:has(a.nav-item[href="/executive"]) #content table[data-campus-dir] td:first
   .table-wrap .att-btns { display: flex; flex-wrap: wrap; gap: 4px; }
   .table-wrap .att-btns button { min-width: 0; flex: 1 1 calc(50% - 6px); padding: 0 9px; }
 }
+
+/* A long profile name must not push over the logo and bell on phones (staging QA 2026-12-22). */
+@media (max-width:560px){
+  .topbar .menu-btn .who b{display:block;max-width:32vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
