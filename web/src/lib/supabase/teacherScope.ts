@@ -43,6 +43,14 @@ export async function studentWriteError(db: Db, profile: VerifiedApiProfile, ses
   return (students ?? []).every((s) => mine.has(String(s.class_name))) ? null : `Only the class teacher can ${what} for this class.`;
 }
 
+/** Class ids a teacher is class teacher of in the running session (empty for none). Reads of attendance and marks are limited to these. */
+export async function teacherClassIds(db: Db, profile: VerifiedApiProfile, sessionId: string | null): Promise<string[]> {
+  let q = db.from("classes_sections").select("id").eq("campus_id", profile.campus_id!).eq("teacher_id", profile.id);
+  if (sessionId) q = q.eq("session_id", sessionId);
+  const { data } = await q;
+  return (data ?? []).map((c) => c.id as string);
+}
+
 /** True when `className` is a class of this campus in the running session. */
 export async function classExists(db: Db, campusId: string, sessionId: string, className: string): Promise<boolean> {
   const { data } = await db.from("classes_sections").select("grade, section").eq("campus_id", campusId).eq("session_id", sessionId);

@@ -156,3 +156,6 @@ Source: `docs/qa-launch-2026-12-18/report-teacher.md`.
 - F13: `CharCount` + `overLimitMsg` (`design/kit.tsx`). Diary, feedback and test drawers have no `maxLength`; live counter, submit blocked with "<Field> must be N characters or fewer."; `/api/teacher/diary` and `/api/teacher/tests` reject over-long title/details/topics with 400 (no silent cut).
 - F11/N2: `design-fixes.css` stacks attendance status buttons under the student at <= 640px (term column hidden); loading shows `.sk-line` placeholders instead of "Loading...".
 - F4: `PATCH /api/teacher/tests` rejects `avg_score` greater than `total_marks` (new or stored). avg_score unit = marks out of total_marks.
+
+## Read scope (2026-12-22)
+`GET /api/teacher/attendance` and `/api/teacher/exam-marks` return only the teacher's own classes (`teacherClassIds` in `lib/supabase/teacherScope.ts`); no classes means an empty list.

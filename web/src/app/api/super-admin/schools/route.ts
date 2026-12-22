@@ -233,14 +233,19 @@ export async function POST(request: Request) {
   if (!isValidEmail(principalEmail)) {
     return apiError("A valid Principal Email is required.", 400);
   }
-  const { data: sameName } = await guard.supabase
+  // The four independent look-ups start together (each is a cross-region round trip); errors are still reported in the original order.
+  const sameNameP = guard.supabase
     .from("schools")
     .select("id")
     .is("deleted_at", null)
     .ilike("name", name.replace(/[\\%_]/g, "\\$&"))
     .limit(1);
+  const domainP = checkEmailDomain(principalEmail);
+  const planP = guard.supabase.from("plan_configs").select("monthly_fee_pkr, student_limit, campus_limit").eq("tier", plan).single();
+  const slugP = guard.supabase.from("schools").select("id").eq("slug", slug).maybeSingle();
+  const { data: sameName } = await sameNameP;
   if (sameName && sameName.length > 0) return apiError("A school with this name already exists.", 409);
-  const domainErr = await checkEmailDomain(principalEmail);
+  const domainErr = await domainP;
   if (domainErr) return apiError(domainErr, 400);
   const expectedStudents =
     body.expectedStudents === undefined || body.expectedStudents === null
@@ -258,14 +263,14 @@ export async function POST(request: Request) {
   }
 
   // Load plan defaults from plan_configs (schema uses `tier` and `monthly_fee_pkr`)
-  const { data: planCfg, error: planErr } = await guard.supabase
-    .from("plan_configs")
-    .select("monthly_fee_pkr, student_limit")
-    .eq("tier", plan)
-    .single();
+  const { data: planCfg, error: planErr } = await planP;
 
   if (planErr || !planCfg) {
     return apiError("Selected plan configuration not found.", 400);
+  }
+
+  if (planCfg.campus_limit !== null && campusCount > planCfg.campus_limit) {
+    return apiError(`The ${plan} plan allows ${planCfg.campus_limit} campus${planCfg.campus_limit === 1 ? "" : "es"}; ${campusCount} requested.`, 400);
   }
 
   let resolvedStudentLimit: number | null = planCfg.student_limit;
@@ -284,11 +289,7 @@ export async function POST(request: Request) {
   }
 
   // Enforce slug uniqueness
-  const { data: existingSlug } = await guard.supabase
-    .from("schools")
-    .select("id")
-    .eq("slug", slug)
-    .maybeSingle();
+  const { data: existingSlug } = await slugP;
 
   if (existingSlug) {
     return apiError(`Slug "${slug}" is already in use.`, 409);
@@ -332,7 +333,7 @@ export async function POST(request: Request) {
   const rawNames = Array.isArray(body.campusNames) ? body.campusNames : [];
   const campusRows = Array.from({ length: campusCount }, (_, i) => ({
     school_id: school.id,
-    slug: `campus-${i + 1}`,
+    slug: campusCount === 1 ? "main" : `campus-${i + 1}`,
     name: asTrimmedString(rawNames[i]) || `Campus ${i + 1} — ${city}`,
     city,
     head_name: "",

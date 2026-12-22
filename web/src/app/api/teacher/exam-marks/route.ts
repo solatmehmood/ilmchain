@@ -7,7 +7,7 @@ import {
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
-import { runningSession, studentWriteError, subjectExists } from "@/lib/supabase/teacherScope";
+import { teacherClassIds, runningSession, studentWriteError, subjectExists } from "@/lib/supabase/teacherScope";
 
 const TERMS = new Set(["First Term", "Mid-Term", "Final Term"]);
 
@@ -63,10 +63,13 @@ export async function GET(request: Request) {
   const sessionId = await currentSessionId(guard.supabase, schoolId);
 
   // The project caps one response at 1000 rows (max_rows): read the campus page by page with a unique order.
+  // A class teacher reads only the registers and marks of their own classes (owner decision 2026-12-21).
+  const teacherIds = guard.profile.role === "teacher" ? await teacherClassIds(guard.supabase, guard.profile, sessionId) : null;
+  if (teacherIds && teacherIds.length === 0) return apiOk({ mode: "supabase", marks: [] });
   const build = () => {
     let q = readDb
       .from("exam_marks")
-      .select("*, students(id, admission_no, full_name, class_name)")
+      .select(teacherIds ? "*, students!inner(id, admission_no, full_name, class_name, class_id)" : "*, students(id, admission_no, full_name, class_name)")
       .eq("school_id", schoolId);
     if (isGroup) {
       if (campusFilter) q = q.eq("campus_id", campusFilter);
@@ -77,6 +80,7 @@ export async function GET(request: Request) {
     if (subject) q = q.eq("subject", subject);
     if (studentId) q = q.eq("student_id", studentId);
     if (sessionId) q = q.eq("session_id", sessionId);
+    if (teacherIds) q = q.in("students.class_id", teacherIds);
     return q;
   };
   const { data, error } = await fetchAllRows((from, to) =>

@@ -10,7 +10,10 @@
 // Statuses: OPEN | PASS | FAIL | NA | NOTRUN. NOTRUN in ANY kind keeps the verdict PARTIAL unless the row has --owner-accepted.
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), { execFileSync } = require('child_process');
 const WEB = path.resolve(__dirname, '../..'), ROOT = path.resolve(WEB, '..');
-const today = process.env.STG_DATE || new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date());
+const runDate = () => { // oldest docs/qa-staging-* holding a ledger: a date change at midnight must not start a new, empty ledger
+  try { const d = path.join(ROOT, 'docs'); const f = fs.readdirSync(d).filter(n => /^qa-staging-\d{4}-\d{2}-\d{2}$/.test(n) && fs.existsSync(path.join(d, n, 'run', 'ledger.json'))).sort(); if (f.length) return f[0].slice('qa-staging-'.length); } catch { /* none */ }
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date()); };
+const today = process.env.STG_DATE || runDate();
 const OUT = process.env.STG_OUT || path.join(ROOT, 'docs', `qa-staging-${today}`, 'run'); fs.mkdirSync(OUT, { recursive: true });
 const FILE = path.join(OUT, 'ledger.json');
 const load = () => { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { return { rows: [], baseline: {} }; } };

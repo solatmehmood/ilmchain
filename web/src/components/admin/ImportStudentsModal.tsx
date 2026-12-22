@@ -64,9 +64,10 @@ export function ImportStudentsModal({ open, onClose }: { open: boolean; onClose:
   };
 
   const validRows = parsed ? parsed.rows.filter((r) => r.errors.length === 0) : [];
+  const tooMany = validRows.length > 500;
 
   const runImport = async () => {
-    if (busy || validRows.length === 0) return;
+    if (busy || validRows.length === 0 || tooMany) return;
     setBusy(true);
     try {
       const res = await importStudents(
@@ -109,7 +110,7 @@ export function ImportStudentsModal({ open, onClose }: { open: boolean; onClose:
           <button
             type="button"
             className="btn btn-primary"
-            disabled={busy || validRows.length === 0}
+            disabled={busy || validRows.length === 0 || tooMany}
             onClick={runImport}
           >
             <Upload size={14} className="ic" />
@@ -199,6 +200,11 @@ export function ImportStudentsModal({ open, onClose }: { open: boolean; onClose:
 
       {parsed && !parsed.fatalError ? (
         <>
+          {tooMany ? (
+            <p className="sec" role="alert" style={{ color: "var(--red)", marginBottom: 10 }}>
+              This file has {validRows.length} valid rows. One import takes at most 500 students: split the file and upload it in parts.
+            </p>
+          ) : null}
           <div
             style={{
               display: "flex",

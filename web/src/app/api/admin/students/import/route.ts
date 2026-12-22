@@ -122,7 +122,7 @@ export async function POST(request: Request) {
 
   body.rows.forEach((raw, idx) => {
     const rowNum = Number(raw.rowNum ?? idx + 2);
-    const fullName = asTrimmedString(raw.full_name);
+    const fullName = asTrimmedString(raw.full_name).replace(/\s+/g, " ");
     const rawClass = asTrimmedString(raw.class_name);
     const guardianName = asTrimmedString(raw.guardian_name);
     const guardianEmail = asTrimmedString(raw.guardian_email).toLowerCase();
@@ -232,7 +232,7 @@ export async function POST(request: Request) {
     .select("id, admission_no, full_name, class_name");
 
   if (insErr || !inserted) {
-    return apiError(insErr?.message ?? "Failed to import students.", 500);
+    return apiError(insErr?.message ?? "Failed to import students.", /Plan student limit/.test(insErr?.message ?? "") ? 400 : 500);
   }
 
   // Optional current-month fee challan generation

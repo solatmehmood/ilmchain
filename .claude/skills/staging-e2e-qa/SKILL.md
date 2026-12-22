@@ -13,7 +13,7 @@ This skill sits on top of `full-app-e2e-qa` (depth procedure), `role-module-qa` 
 1. Read `docs/qa-staging-*/progress.md` (newest folder) and the memory note `staging-e2e-setup`; then `cd web && node scripts/staging-qa/ledger.cjs status`. If a ledger and progress file exist, **resume** from the next action; never re-seed or restart from zero.
 2. Run `npm run qa:staging:preflight` and `npm run qa:staging:db`; both must pass. If `web/.env.staging-full.local` is missing or incomplete, stop and ask the owner for the missing keys (list in `references/setup-and-safety.md`).
 3. Read `references/business-rules.md` (candidate findings C1–C5), the owner's open decisions in `progress.md`, then continue with the phase table below.
-4. Update `progress.md` and the ledger at the end of every phase.
+4. Update `progress.md` and the ledger at the end of every phase, send the minimal phase report, and wait for the owner's "next" (see Phase gate).
 
 ## Hard rules (a violation invalidates the run)
 1. **Real database only.** Every run starts with `node scripts/staging-qa/preflight.cjs` (cd `web/`). It must print `PREFLIGHT OK`: app = staging URL, deployed bundle uses the staging Supabase project, API says `mode: supabase`, no demo tenant. Mock mode results are worthless here. Production host/app/DB ⇒ the scripts refuse (`lib.cjs guard`).
@@ -45,6 +45,20 @@ The checklists are prose; the ledger makes them countable. `cd web && node scrip
 | Automated and tested on staging | Procedural (run by hand or with scripts written during the run, saved to `web/scripts/staging-qa/`) |
 |---|---|
 | `preflight.cjs` (real-DB proof, bundle host, SA login, latency/region) · `db-check.cjs` (schema/RLS/functions parity, unwrapped policies) · `rls-probe.cjs` (anon read of every table, anon RPC, write grants, buckets, optional cross-tenant JWT read) · `ledger.cjs` (coverage + gate) | seeding (phase 1), role walks, sync matrix, SQL reconciliation, API role grid, IDOR/escalation, XSS/CSV/upload tests, layout/UX/a11y, failure injection, load, timezone, e-mail rendering. Existing local-only scripts in `qa-knowledge/` are the templates; port them to `lib.cjs` guards. Every script written during a run is saved and listed in `SKILLS.md` |
+
+## Phase gate: report, then wait (owner rule, 2026-12-21)
+Run ONE phase at a time. At the end of each phase STOP and send the owner a **minimal phase report**, then wait for an explicit "next" before starting the following phase. Never chain phases on your own.
+Minimal phase report (about 15 lines, in chat, and saved as `docs/qa-staging-<date>/phase-<n>.md`):
+```
+PHASE <n> <name>: DONE | PARTIAL | BLOCKED          time spent: <h>
+Done: <what was run, counts x/y>      Not run: <items + reason>
+Ledger: <ledger.cjs status totals: OPEN/PASS/FAIL/NA/NOTRUN for this phase's kinds>
+Findings: <n blocker / n major / n minor> — one line each: id, severity, role/page/API, what is wrong
+Data created: <schools/users/rows> (all tagged, nothing deleted)
+Needs from owner: <decisions or inputs, or "none">
+Next phase: <n+1 name> — waiting for your "next"
+```
+After the report: update `progress.md`, `ledger.cjs status`, and stop. Findings found in a phase are reported, not fixed, until the owner confirms (fixes are a separate step). If the owner says "next", start the next phase; if they ask to re-run or dig into something, do that first.
 
 ## Phases (do in order; report counts `x/y` per phase)
 | # | Phase | Details |

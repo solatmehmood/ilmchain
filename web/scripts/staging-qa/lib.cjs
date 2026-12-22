@@ -3,7 +3,10 @@
 const fs = require('fs'), path = require('path');
 const WEB = path.resolve(__dirname, '../..');
 const ENV_FILE = process.env.STAGING_ENV_FILE || path.join(WEB, '.env.staging-full.local');
-const today = process.env.STG_DATE || new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date());
+const runDate = () => { // the run folder is the OLDEST docs/qa-staging-* that holds a ledger (the run started there), so a date change at midnight never starts a new ledger
+  try { const d = path.join(WEB, '..', 'docs'); const f = fs.readdirSync(d).filter(n => /^qa-staging-\d{4}-\d{2}-\d{2}$/.test(n) && fs.existsSync(path.join(d, n, 'run', 'ledger.json'))).sort(); if (f.length) return f[0].slice('qa-staging-'.length); } catch { /* none yet */ }
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date()); };
+const today = process.env.STG_DATE || runDate();
 const OUT = process.env.STG_OUT || path.join(WEB, '..', 'docs', `qa-staging-${today}`, 'run'); // durable, same as ledger.cjs; never write passwords or keys here
 fs.mkdirSync(OUT, { recursive: true });
 

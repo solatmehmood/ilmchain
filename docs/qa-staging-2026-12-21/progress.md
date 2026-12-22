@@ -8,8 +8,17 @@ Updated 2026-12-21. Branch `chore/staging-e2e-skill` (skill + scripts uncommitte
 - Production is EMPTY (owner): no upgrade path to test; prod setup = all 24 migrations in order + `supabase/prod-seed.sql` + deploy + Super Admin bootstrap + dashboard settings.
 - Staging was deployed from the working tree on 2026-12-21 (`npm run deploy:staging`, alias -> ilmchain-nkpjcrdjx-ilm-chain.vercel.app). Redeploy only if the owner asks.
 
-## Next action
-Phase 1: create School A "Al-Hira Grammar School" (Growth, 1 campus) and School B "Roshan Education Network" (Enterprise, 3 campuses) through the Super Admin UI, then the rest of `references/seed-spec.md`. Then phases 2-9 in order, ticking the ledger as you go.
+## Next action (handoff, end of session 2026-12-22)
+Owner stopped the run after phase 2. Phases 0 and 1 DONE (fixes deployed and re-tested). Phase 2 is PARTIAL: see `phase-2.md`.
+FIRST in the new session: check that staging is fast again (`cd web && npm run qa:staging:preflight`; time a few `serviceClient().from('schools')` reads; P2-06 = Supabase REST/pooler bursts of 1-127 s). If still slow, do not sweep: tell the owner to check the Supabase dashboard (compute size, pooler) and wait.
+Then re-run phase 2 for what is missing, ONE at a time (never in parallel), using `node scripts/staging-qa/p2-sweep.cjs <slug> <roleKey> <tag> [PAGES]` (timeout is now 3 h; results in `run/walk/<slug>-<tag>/controls-<role>.json`; a run without a `SUMMARY` line is incomplete):
+- Al-Hira (alhira) and Roshan (roshan): `admin` (alhira-admin1, roshan-admin1: finish the pages after ad-complaints, use PAGES=), `accountant` (alhira-acct1, roshan-acct1: only ac-overview and ac-classes were reached; run the rest)
+- Roshan: `parent` (roshan-fam1), `admin` roshan-admin2 and roshan-admin3 (other campuses), `accountant` roshan-acct2
+- Al-Hira `parent` PAGES=settings (P2-04); Super Admin: `node scripts/staging-qa/p2-sweep.cjs alhira superadmin SA`
+Role keys: group, admin, accountant, teacher, parent, superadmin. Then: operator-eye walk and first-use checks, judge screenshots, mark ledger rows with exact ids and evidence files, update `phase-2.md`, then phases 3, 4, 4b, 5, 6, 7, 8, 9, X.
+Standing owner rules: fix found issues, `npm run deploy:staging`, re-test, continue without asking; collect owner questions in `open-questions.md` (answered after all phases, then fixes and a full re-test). Email budget 25, 19 used. Add data only; never delete.
+`lib.cjs`/`ledger.cjs` pick the OLDEST `docs/qa-staging-*` folder with a ledger as the run folder, so all output stays in `docs/qa-staging-2026-12-21/run/`. `docs/qa-staging-2026-12-22/` holds only a leftover sweep copy and can be ignored.
+Housekeeping still to do: `docs/modules/teacher.md` (teacher reads own class only); `docs/QA_PLAYBOOK.md` and `docs/qa-cases/_lessons.md` at the end of the run. (`SKILLS.md` updated 2026-12-22.)
 
 ## Owner decisions still open (do not block testing; they decide GO)
 1. Must unpaid schools be locked automatically and billing reminders sent on their own? (code has no scheduler: candidate C2)
@@ -18,8 +27,16 @@ Phase 1: create School A "Al-Hira Grammar School" (Growth, 1 campus) and School 
 
 ## Candidate findings to confirm (see `candidate-findings.md`): C1 trial hard-coded 15 days, C2 billing automation absent, C3 3 e-mail events never sent, C4 trial expiry day boundary, C5 lockout cache delay. Also: anon-executable RLS helper functions (hardening), region dub1 vs Singapore DB.
 
+## Working mode (owner, 2026-12-21)
+Run phase by phase. After each phase send a MINIMAL report + status (template in the skill, section "Phase gate"), save it as `phase-<n>.md`, then WAIT for the owner's "next". Report findings, do not fix until confirmed.
+
 ## Rules (from the owner)
 Real database only, never mock. Add data only, never delete. Realistic figures. Never touch production. No inbox access. Report first, fix only after the owner confirms, deploy staging only when asked, production only after the owner says staging is fully tested. Reply in English.
 
 ## Log
 - 2026-12-21: setup verified, skill + scripts built and hardened, ledger created, nothing tested beyond phase 0.
+
+## 2026-12-22 resume (overrides "Next action" above)
+- Owner chose a REDUCED phase 2 set: each role swept once, not per school/campus (`scripts/staging-qa/p2-chain.sh`; logs `run/logs/p2-chain-*.log`). Skipped runs (second school, admin2/admin3, accountant2) stay NOTRUN with this reason; a GO needs the owner to accept that gap. Isolation is still tested in phases 5-6.
+- Branch `fix/staging-qa-findings` (uncommitted). Migration 202612260001 is local only; applying it to staging and deploying needs the owner's OK. Open owner questions: deploy, region, e-mails, billing lockout, trial length.
+- Al-Hira parent full sweep results were overwritten by the settings canary; only the counts in phase-2.md remain.

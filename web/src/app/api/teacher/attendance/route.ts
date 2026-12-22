@@ -9,7 +9,7 @@ import {
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
 import { getAppToday } from "@/lib/config/demoDate";
-import { earliestRegisterDate, runningSession, studentWriteError } from "@/lib/supabase/teacherScope";
+import { earliestRegisterDate, runningSession, studentWriteError, teacherClassIds } from "@/lib/supabase/teacherScope";
 
 const ALLOWED_ATT_STATUSES = new Set(["Present", "Absent", "Late"]);
 
@@ -68,10 +68,13 @@ export async function GET(request: Request) {
   }
 
   // One response is capped at the project's max_rows (1000), so a campus-wide month or day must be read page by page.
+  // A class teacher reads only the registers and marks of their own classes (owner decision 2026-12-21).
+  const teacherIds = guard.profile.role === "teacher" ? await teacherClassIds(guard.supabase, guard.profile, sessionId) : null;
+  if (teacherIds && teacherIds.length === 0) return apiOk({ mode: "supabase", attendance: [] });
   const build = () => {
     let q = readDb
       .from("attendance")
-      .select("*, students(id, admission_no, full_name, class_name)")
+      .select(teacherIds ? "*, students!inner(id, admission_no, full_name, class_name, class_id)" : "*, students(id, admission_no, full_name, class_name)")
       .eq("school_id", schoolId);
     if (isGroup) {
       if (campusFilter) q = q.eq("campus_id", campusFilter);
@@ -82,6 +85,7 @@ export async function GET(request: Request) {
     else if (attDate) q = q.eq("att_date", attDate);
     if (studentId) q = q.eq("student_id", studentId);
     if (sessionId) q = q.eq("session_id", sessionId);
+    if (teacherIds) q = q.in("students.class_id", teacherIds);
     return q;
   };
   const { data, error } = await fetchAllRows((from, to) =>

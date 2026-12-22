@@ -143,7 +143,7 @@ export async function POST(request: Request) {
   const details = studentDetails(body);
   if (typeof details === "string") return apiError(details, 400);
 
-  const fullName = asTrimmedString(body.full_name);
+  const fullName = asTrimmedString(body.full_name).replace(/\s+/g, " ");
   const className = asTrimmedString(body.class_name);
   const guardianName = asTrimmedString(body.guardian_name);
   const guardianEmail = asTrimmedString(body.guardian_email).toLowerCase();

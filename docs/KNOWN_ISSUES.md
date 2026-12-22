@@ -120,3 +120,12 @@ Seen 3+ times in mock mode: admin/accountant/teacher/parent login ends on `/exec
 
 ## Market-launch QA (2026-12-18)
 See `docs/qa-launch-2026-12-18/REPORT.md` (section 12 = fixed vs still open). Rules learned: PostgREST caps one response at 1000 rows, so every campus-wide read must use `fetchAllRows` with a unique order; a failed count must never be returned as 0; RLS policies must wrap `sg_role()/sg_school_id()/sg_campus_id()/auth.uid()` in `(select ...)`.
+
+## Staging E2E phase 1 fixes (2026-12-21, local, NOT yet deployed to staging)
+- Plan `campus_limit` is now enforced: `api/executive/campuses` POST (403 with upgrade message) and `api/super-admin/schools` POST (400 when campusCount > plan limit). Before, Starter could add a 2nd campus and Growth a 3rd. Re-test after `npm run deploy:staging`.
+- Single-campus schools get campus slug `main` (was `campus-1`); multi-campus stay `campus-N`.
+- Student names collapse repeated inner spaces (Add Student, CSV import).
+- CSV import: Import button disabled with a split-the-file message above 500 valid rows; cap-blocked import returns 400 (was 500).
+- Add School pre-checks (name, domain, plan, slug) run in parallel to cut the create time.
+- Open owner decisions: P1-04 same-name students in one class (no warning), P1-10 duplicate rows inside one CSV, P1-11 slow lists at volume (payments 3.5 s, executive overview 3.8 s; dub1 vs Singapore), P1-12 teachers read campus-wide attendance/marks. Details: `docs/qa-staging-2026-12-21/findings.md`.
+- Teacher reads (owner, 2026-12-21): `GET /api/teacher/attendance` and `/exam-marks` return only the class teacher's own classes (was whole campus). Admin/owner unchanged. Update `docs/modules/teacher.md` after the staging re-test.
