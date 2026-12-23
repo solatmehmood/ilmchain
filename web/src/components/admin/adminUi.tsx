@@ -27,6 +27,7 @@ export type AdOverlay =
   | { kind: "edit-session" }
   | { kind: "add-staff" }
   | { kind: "edit-staff"; id: string }
+  | { kind: "edit-student"; id: string }
   | { kind: "add-class" }
   | { kind: "edit-class"; id: string }
   | { kind: "del-class"; id: string }

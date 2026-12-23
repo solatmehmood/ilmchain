@@ -1,6 +1,6 @@
 import { appDate } from "@/lib/config/demoDate";
 import { schoolModuleOn } from "@/lib/supabase/schoolFeatures";
-import { nextRollNumbers, studentDetails } from "@/lib/supabase/studentFields";
+import { freeSeats, nextRollNumbers, studentDetails } from "@/lib/supabase/studentFields";
 import {
   apiError,
   asTrimmedString,
@@ -120,6 +120,9 @@ export async function POST(request: Request) {
 
   const batchTag = Date.now().toString().slice(-5);
 
+  const seats = await freeSeats(guard.supabase, campusId, session.id, body.rows.map((r) => classMap.get(asTrimmedString(r.class_name).toLowerCase())?.label ?? ""));
+  if (!seats) return apiError("Could not check the section capacity. Please try again.", 500);
+
   body.rows.forEach((raw, idx) => {
     const rowNum = Number(raw.rowNum ?? idx + 2);
     const fullName = asTrimmedString(raw.full_name).replace(/\s+/g, " ");
@@ -189,6 +192,12 @@ export async function POST(request: Request) {
       failed.push({ rowNum, name: fullName, error: rowDetails });
       return;
     }
+    const left = seats.get(resolvedClassName);
+    if (left === 0) {
+      failed.push({ rowNum, name: fullName, error: `${resolvedClassName} is full.` });
+      return;
+    }
+    if (left !== undefined) seats.set(resolvedClassName, left - 1);
     const admissionNo = `STU-${batchTag}${String(idx + 1).padStart(3, "0")}`;
     toInsert.push({
       rowNum,

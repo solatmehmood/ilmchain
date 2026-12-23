@@ -2,6 +2,7 @@
 
 /** School Admin Overview — exact port of design P['ad-overview'] (school-admin-locked.html). */
 
+import { sessionWeek } from "@/lib/config/demoDate";
 import { apiFetchStudentAttendance } from "@/lib/services/adminApi";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React from "react";
@@ -107,8 +108,7 @@ export function AdminOverview() {
   const todays = S.filter((s) => s.id in marks);
   const todayPct = todays.length ? `${Math.round((todays.filter((s) => marks[s.id]).length / todays.length) * 100)}%` : "—";
 
-  const wk = Math.floor(daysBetween(sess.startDate, today) / 7) + 1;
-  const totWk = Math.ceil(daysBetween(sess.startDate, sess.endDate) / 7);
+  const { wk, totWk } = sessionWeek(sess.startDate, sess.endDate, today);
   const activeStaff = isSupabaseConfigured() ? staff.filter((s) => s.status !== "Inactive") : staff;
   const teachers = activeStaff.filter((s) => s.role === "Teacher").length;
   const seats = classes.reduce((a, c) => a + (c.capacity || 0), 0);

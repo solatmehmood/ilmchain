@@ -175,3 +175,6 @@ Clicking a bell item opens what it is about:
 ## Launch QA round 2 (2026-12-18, branch fix/launch-accuracy)
 - SA-02: column was already `text`; truncation came from the old 500-char slice in `/api/auth/me` (now validated, up to 200k). Migration `202612250002_avatar_url_text.sql` re-asserts `text` and nulls invalid stored values (apply on staging/prod).
 - NEW-A: `POST /api/super-admin/schools` returns 409 "A school with this name already exists." (case-insensitive, non-deleted). Add drawer submit is disabled until `schoolsLoaded`.
+
+## Billing And Lockout Rules wording (user-approved 2026-12-23, app-only)
+Nothing sends reminders or locks schools on a schedule, so the screen says so: Automatic Lockout switch disabled, triggers titled "Not Sent Automatically Yet", "Blur Mode" renamed "Read-Only Lockout" (the app shows a read-only banner). Lock overdue schools from Schools And Billing.

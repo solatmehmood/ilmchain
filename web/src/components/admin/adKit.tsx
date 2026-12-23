@@ -66,7 +66,9 @@ const AD_STAT: Record<string, [string, string]> = {
 
 /** stat(label, value, sub) — label titleFix ("&" → "And"). */
 export function AdStat({ label, value, sub, noCount }: { label: string; value: React.ReactNode; sub?: React.ReactNode; noCount?: boolean }) {
-  const [ic, tone] = AD_STAT[label] ?? ["info", "blue"];
+  // Month names in a label change with the calendar; the icon map is written with December.
+  const key = label.replace(/January|February|March|April|May|June|July|August|September|October|November/, "December").replace(/\((Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov)\)/, "(Dec)");
+  const [ic, tone] = AD_STAT[label] ?? AD_STAT[key] ?? ["info", "blue"];
   return <Stat label={amp(label)} value={value} sub={sub} icon={ic} tone={tone} noCount={noCount} />;
 }
 

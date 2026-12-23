@@ -23,6 +23,7 @@ export function CollectionsView() {
   const list = collList(v, ui);
   const collMo = ui.collM && ui.collM !== "all" ? ui.collM : "";
   const hasCollF = !!collMo || ui.collMeth !== "all" || ui.collCls !== "all" || !!ui.collQ.trim();
+  const monthLong = new Date(`${v.today.slice(0, 7)}-01T00:00:00`).toLocaleString("en-US", { month: "long" });
   const curM = v.today.slice(0, 7), cm = v.challans.filter((c) => c.month === curM), openCm = cm.filter((c) => cBal(c) > 0);
   const older = v.challans.filter((c) => c.month < curM && cBal(c) > 0);
   const tp = pay.filter((p) => p.date === v.today), mp = pay.filter((p) => p.date.startsWith(curM));
@@ -71,10 +72,10 @@ export function CollectionsView() {
           <AdStat label="Collected today" value={money(sum(tp))} sub={pf(`${tp.length} receipts · ${fdate(v.today)}`)} />
         </StatClick>
         <StatClick onClick={() => selMonth(curM)}>
-          <AdStat label="Collected in December" value={money(sum(mp))} sub={pf(`${mp.length} receipts`)} />
+          <AdStat label={`Collected in ${monthLong}`} value={money(sum(mp))} sub={pf(`${mp.length} receipts`)} />
         </StatClick>
         <StatClick onClick={() => router.push("/accountant/challans")}>
-          <AdStat label="Outstanding (Dec)" value={money(cm.reduce((a, c) => a + cBal(c), 0))} sub={pf(`${openCm.length} of ${cm.length} vouchers unpaid`)} />
+          <AdStat label={`Outstanding (${monthLong.slice(0, 3)})`} value={money(cm.reduce((a, c) => a + cBal(c), 0))} sub={pf(`${openCm.length} of ${cm.length} vouchers unpaid`)} />
         </StatClick>
         <StatClick onClick={() => router.push("/accountant/defaulters")}>
           <AdStat label="Outstanding (all months)" value={money(out)} sub={`${v.challans.filter((c) => cBal(c) > 0).length} open · ${money(older.reduce((a, c) => a + cBal(c), 0))} older`} />

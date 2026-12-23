@@ -210,7 +210,7 @@ export function BillingLockoutView() {
     <>
       <PageHead
         title="Billing And Lockout Rules"
-        sub="Per-school billing cycles start on first payment date, with automated reminder emails and grace/lockout rules."
+        sub="Per-school billing cycles start on first payment date, with reminder templates and grace/lockout rules. Reminders and lockout are not sent or applied automatically yet."
         actions={
           <button type="button" className="btn btn-primary" onClick={save}>
             Save Billing Rules
@@ -242,14 +242,12 @@ export function BillingLockoutView() {
           <div className="sg-life-num" style={{ color: "var(--red-tx)" }}>
             Step 3 · Post-Grace Lockout
           </div>
-          <h4>{lockMode === "force_signout" ? "Force Sign-Out And Block Sign-In" : "Blur Mode Lockout"}</h4>
+          <h4>{lockMode === "force_signout" ? "Force Sign-Out And Block Sign-In" : "Read-Only Lockout"}</h4>
           <p>
-            {autoLock
-              ? `Activates automatically after the ${grace}-day grace window ends.`
-              : "Manual lockout only — Super Admin locks overdue schools."}{" "}
+            Manual lockout only — Super Admin locks overdue schools after the {grace}-day grace window.{" "}
             {lockMode === "force_signout"
               ? "Signs out active users and blocks sign-in."
-              : "Blurs the app behind a lockout screen until paid."}
+              : "The app stays readable; adding and editing are blocked until paid."}
           </p>
         </div>
       </div>
@@ -323,15 +321,15 @@ export function BillingLockoutView() {
               <div className="sg-rule-row">
                 <div>
                   <div className="strong">Automatic Lockout</div>
-                  <div className="sm muted">Move overdue schools to lockout when grace ends</div>
+                  <div className="sm muted">Not automated yet: lock overdue schools from Schools And Billing</div>
                 </div>
                 <button
                   type="button"
                   className="switch"
                   role="switch"
                   aria-label="Automatic Lockout"
-                  aria-checked={autoLock}
-                  onClick={() => set({ autoLock: !autoLock })}
+                  aria-checked={false}
+                  disabled
                 />
               </div>
             </div>
@@ -346,9 +344,9 @@ export function BillingLockoutView() {
                   style={{ height: "auto", padding: "11px 12px", textAlign: "left", display: "block", whiteSpace: "normal" }}
                   onClick={() => set({ lockMode: "blur" })}
                 >
-                  <div className="strong sm">Blur Mode Lockout</div>
+                  <div className="strong sm">Read-Only Lockout</div>
                   <div style={{ fontSize: "11.5px", opacity: 0.85, marginTop: 2 }}>
-                    App stays visible in blur mode behind lockout overlay
+                    Read-only: records stay visible, changes are blocked
                   </div>
                 </button>
                 <button
@@ -390,7 +388,7 @@ export function BillingLockoutView() {
                 <span className="h-ic t-green">
                   <Icon name="mail" size={15} />
                 </span>
-                Automated Billing Email Setup
+                Billing Email Setup
               </h3>
               <p>Configure sender address, triggers, and email templates</p>
             </div>
@@ -436,7 +434,7 @@ export function BillingLockoutView() {
             </div>
             <div className="sg-rule-item">
               <label className="sm strong" style={{ display: "block", color: "var(--text-2)", marginBottom: 8 }}>
-                Auto-Send Triggers
+                Reminder Triggers (Not Sent Automatically Yet)
               </label>
               <div className="sg-grid-2" style={{ gap: 8, fontSize: "12.5px" }}>
                 {(

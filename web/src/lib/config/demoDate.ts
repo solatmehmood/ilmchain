@@ -24,3 +24,10 @@ export function getAppToday(): string {
   if (!isSupabaseConfigured()) return DEMO_TODAY;
   return appDate();
 }
+
+/** Week number inside a school session, kept within 1..total (a session may not have started yet, or be over). */
+export function sessionWeek(startDate: string, endDate: string, today: string): { wk: number; totWk: number } {
+  const days = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+  const totWk = Math.max(1, Math.ceil(days(startDate, endDate) / 7));
+  return { wk: Math.min(totWk, Math.max(1, Math.floor(days(startDate, today) / 7) + 1)), totWk };
+}

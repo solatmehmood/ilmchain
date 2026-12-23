@@ -2,13 +2,14 @@
 
 /** Exact port of design P['p-overview'] (parent-locked.html ~6415) + A['p-att-f' / 'p-month'] + CHILD_PAGES child bar. */
 
+import { sessionWeek } from "@/lib/config/demoDate";
 import { monthWindow, shortMonthYear } from "@/lib/config/months";
 import React from "react";
 import { Icon } from "@/components/design/Icon";
 import { EmptyState } from "@/components/design/kit";
 import { fdate } from "@/lib/design/charts";
 import { PC_HEX } from "@/lib/design/pcMarkup";
-import { MON, att2label, daysBetween, dow, pad, usePcUi, usePcView } from "@/components/parent/pcUi";
+import { MON, att2label, dow, pad, usePcUi, usePcView } from "@/components/parent/pcUi";
 import { ChildBar, PcBadge, PcExport, PcHead, PcStat, PSel, StatClick, WEEKDAY } from "@/components/parent/pcKit";
 import { greet } from "@/components/executive/gpKit";
 
@@ -17,7 +18,7 @@ export function ParentOverview() {
   const v = usePcView();
   const s = v.child, a = v.attSummary(s);
   const ss = v.sess;
-  const wk = Math.floor(daysBetween(ss.startDate, v.today) / 7) + 1, totWk = Math.ceil(daysBetween(ss.startDate, ss.endDate) / 7);
+  const { wk, totWk } = sessionWeek(ss.startDate, ss.endDate, v.today);
   const clsTeacher = v.teacherOf(s.className) === "Class Teacher" ? "—" : v.teacherOf(s.className);
   const head = (
     <PcHead

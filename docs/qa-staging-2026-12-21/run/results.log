@@ -620,3 +620,24 @@ PASS [db] RLS tables with zero policies (service-role only): none
 PASS [db] policies calling auth/sg_* helpers without a (select ...) wrapper: none
 PASS [db] anon write grants (RLS still applies; verify by test): 0
 INFO [db] policies=78 triggers=21 migration files=25 (latest 202612260001_anon_function_hardening.sql)
+PASS [preflight] app reachable with bypass: 200 (without: 302)
+PASS [preflight] supabase auth settings: 200
+PASS [preflight] service key works: 200
+PASS [preflight] bundle supabase host(s): gopqygoeaywdxzyifbiw.supabase.co expected gopqygoeaywdxzyifbiw.supabase.co
+PASS [preflight] super admin landed on https://ilmchain-staging.vercel.app/super-admin
+PASS [preflight] no mock demo tenant visible
+PASS [preflight] API mode=supabase status=200 schools=5
+INFO [preflight] schools API ms: 450 350 319 330 311 316 (median 330)
+INFO [preflight] x-vercel-id: bom1::sin1::pwwgr-1797964152857-8cbb02176e8d  (compare function region with DB region)
+FAIL [preflight] console/page errors: 1 Failed to fetch RSC payload for https://ilmchain-staging.vercel.app/super-admin. Falling back to browser navigation. TypeError: Failed to fetch
+    at y (https:
+PASS [preflight] app reachable with bypass: 200 (without: 302)
+PASS [preflight] supabase auth settings: 200
+PASS [preflight] service key works: 200
+PASS [preflight] bundle supabase host(s): gopqygoeaywdxzyifbiw.supabase.co expected gopqygoeaywdxzyifbiw.supabase.co
+PASS [preflight] super admin landed on https://ilmchain-staging.vercel.app/super-admin
+PASS [preflight] no mock demo tenant visible
+PASS [preflight] API mode=supabase status=200 schools=5
+INFO [preflight] schools API ms: 407 294 377 309 298 337 (median 337)
+INFO [preflight] x-vercel-id: bom1::sin1::nn8w8-1797964176140-100e7ae0ecd3  (compare function region with DB region)
+PASS [preflight] console/page errors: 0 

@@ -2,11 +2,12 @@
 
 /** Accountant Overview — exact port of design P['ac-overview'] (accountant-locked.html). */
 
+import { sessionWeek } from "@/lib/config/demoDate";
 import React from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/design/Icon";
 import { Chart, Tween } from "@/components/design/kit";
-import { colChart, daysBetween, fdate, monthLabel, SER, tipAttr } from "@/lib/design/charts";
+import { colChart, fdate, monthLabel, SER, tipAttr } from "@/lib/design/charts";
 import { AcHead, AdExportBtn, AdStat, StatClick, WEEKDAY, fshort, greet, kTick, money, pf, runExport } from "@/components/accountant/acKit";
 import { cBal, clsIc, cTotal, isOverdue, nextMonth, useAcUi, useAcView } from "@/components/accountant/acUi";
 
@@ -49,7 +50,7 @@ export function AccountantOverview() {
   if (partial) att.push(["/accountant/collections", "clock", "t-amber", `${partial} partly paid voucher${partial > 1 ? "s" : ""}`, "Balances still to collect"]);
   if (noV) att.push(["/accountant/class-fees", "file", "t-amber", `${noV} student${noV > 1 ? "s" : ""} without a ${monthLabel(m)} voucher`, "Open Class Fees to generate them"]);
   if (!nxGen) att.push(["/accountant/class-fees", "calendar", "t-blue", `${monthLabel(nx)} vouchers not generated yet`, `Generate by ${fdate(nx + "-01")} so families can pay on time`]);
-  const wk = Math.floor(daysBetween(sess.startDate, today) / 7) + 1, totWk = Math.ceil(daysBetween(sess.startDate, sess.endDate) / 7);
+  const { wk, totWk } = sessionWeek(sess.startDate, sess.endDate, today);
   const recentPays = v.payments.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
   const go = (p: string) => router.push(p);
   const openClass = (c: string) => {

@@ -58,3 +58,31 @@ export async function nextRollNumbers(
     return n;
   };
 }
+
+/** Free seats per class label of one campus in the running session; a section without a capacity is unlimited. Null when the lookup failed. */
+export async function freeSeats(db: SupabaseClient, campusId: string, sessionId: string, classNames: string[]): Promise<Map<string, number> | null> {
+  const { data: sections, error } = await db.from("classes_sections").select("grade, section, capacity").eq("campus_id", campusId).eq("session_id", sessionId);
+  if (error) return null;
+  const out = new Map<string, number>();
+  for (const name of new Set(classNames)) {
+    const cap = Number((sections ?? []).find((c) => `${c.grade}-${c.section}` === name)?.capacity ?? 0);
+    if (!cap) continue;
+    const { count, error: cErr } = await db.from("students").select("id", { count: "exact", head: true }).eq("campus_id", campusId).eq("class_name", name).eq("is_active", true);
+    if (cErr) return null;
+    out.set(name, Math.max(0, cap - (count ?? 0)));
+  }
+  return out;
+}
+
+/** Campus discount_rules caps for Reference and Custom concessions. Returns the refusal message, or null when allowed. */
+export async function concessionCapError(db: SupabaseClient, o: { schoolId: string; campusId: string; sessionId: string; grade: string; type: string; unit: "pct" | "pkr"; value: number }): Promise<string | null> {
+  if (o.type !== "Reference" && o.type !== "Custom") return null;
+  const { data: rules } = await db.from("discount_rules").select("reference_max_pct, custom_max_pct").eq("school_id", o.schoolId).eq("campus_id", o.campusId).maybeSingle();
+  if (!rules) return null;
+  const maxPct = Number(o.type === "Reference" ? rules.reference_max_pct : rules.custom_max_pct);
+  if (o.unit === "pct") return o.value > maxPct ? `${o.type} discount (${o.value}%) exceeds campus cap (${maxPct}%).` : null;
+  const { data: fee } = await db.from("fee_structures").select("tuition_pkr").eq("school_id", o.schoolId).eq("campus_id", o.campusId).eq("session_id", o.sessionId).eq("grade", o.grade).maybeSingle();
+  if (!fee) return `Set the fee structure for ${o.grade} before giving a fixed PKR discount.`;
+  const maxPKR = Math.round((Number(fee.tuition_pkr) * maxPct) / 100);
+  return o.value > maxPKR ? `${o.type} discount (PKR ${o.value}) exceeds campus cap (PKR ${maxPKR} / ${maxPct}%).` : null;
+}

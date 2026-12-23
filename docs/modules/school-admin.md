@@ -60,7 +60,8 @@ Report exported · Student admitted · Staff member added / Staff details saved 
 
 ## Known gaps (intentional)
 - Modals render as right-side drawers (user rule) → `.m-*` vs `.d-*` wrappers.
-- No store action: student "Edit details", expense Delete/Edit, online Copy link are disabled; class teacher/room/capacity edits toast only.
+- Supabase mode (user-approved 2026-12-23): student "Edit details" opens the admit drawer prefilled (`PATCH /api/admin/students`; guardian e-mail read-only; no new challan; a section move gives a new roll number and checks capacity). A section with students cannot be deleted (409). Admission and CSV import refuse a full section. Mock mode keeps the design.
+- No store action: expense Delete/Edit, online Copy link are disabled; class teacher/room/capacity edits toast only.
 - Test-report per-student scores, attendance registers, meeting links, vendor/method/invoice absent in app data → "—".
 - Design writes with no store action are session-only (`ext`), lost on reload.
 

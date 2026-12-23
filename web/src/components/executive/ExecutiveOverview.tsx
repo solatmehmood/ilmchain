@@ -1,5 +1,6 @@
 "use client";
 
+import { sessionWeek } from "@/lib/config/demoDate";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 /** Exact port of design P['gp-overview'] (executive-principal-locked.html, final definition). */
@@ -14,7 +15,7 @@ import { useLiveSession, withLiveSession } from "@/lib/supabase/useLiveSessionNa
 import { DEFAULT_SESSION } from "@/lib/services/mockData";
 import { Icon } from "@/components/design/Icon";
 import { Chart, Tween } from "@/components/design/kit";
-import { SER, colChart, daysBetween, fdate, tipAttr, tipHTML, usd } from "@/lib/design/charts";
+import { SER, colChart, fdate, tipAttr, tipHTML, usd } from "@/lib/design/charts";
 import { avatarTone, initials } from "@/lib/design/markup";
 import { designToast } from "@/lib/design/toasts";
 import { pctOf, CTONE, campusScore, campusScoreTip, cvRate, cvSpend, cvToday } from "@/lib/services/executiveCampus";
@@ -98,7 +99,7 @@ export function ExecutiveOverview() {
   const scored = perfList.filter((p) => !p.noData);
 
   const ss = withLiveSession(DEFAULT_SESSION, useLiveSession());
-  const wk = Math.floor(daysBetween(ss.startDate, today) / 7) + 1, totWk = Math.ceil(daysBetween(ss.startDate, ss.endDate) / 7);
+  const { wk, totWk } = sessionWeek(ss.startDate, ss.endDate, today);
   const dow = new Date(`${today}T00:00:00Z`).getUTCDay();
 
   return (

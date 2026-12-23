@@ -29,6 +29,7 @@ import {
   apiCreateStaffMember,
   apiCreateTest,
   apiDeleteClass,
+  apiPatchStudent,
   apiDeleteExpenseOrAsset,
   apiDeleteTest,
   apiPatchTest,
@@ -266,6 +267,7 @@ const INITIAL_ISSUES: CampusIssue[] = [
 ];
 
 /** `dbId` (uuid) is set only in Supabase mode; `id` stays the admission number (ST-2601). */
+export type StudentEdit = Pick<AdminStudent, "name" | "className" | "guardianName" | "guardianPhone" | "gender" | "dob" | "relation" | "address" | "concessionType" | "concessionValue" | "concessionUnit" | "concessionNote" | "admittedOn">;
 export type AdminStudent = Omit<Student, "attendancePct"> & { attendancePct: number | null; admittedMonth: string; admittedOn?: string; dbId?: string; genChallan?: boolean; gender?: string; dob?: string; relation?: string; address?: string };
 
 interface AdminContextValue {
@@ -318,6 +320,8 @@ interface AdminContextValue {
   deleteStaffMember: (staffId: string, currentUserEmail?: string) => Promise<{ ok: boolean; error?: string }>;
   updateStaffRole: (staffId: string, nextRole: CampusStaffMember["role"], currentUserEmail: string) => Promise<{ ok: boolean; error?: string }>;
   toggleStaffStatus: (staffId: string, currentUserEmail: string) => Promise<{ ok: boolean; error?: string }>;
+  /** Supabase mode only. */
+  updateStudent: (dbId: string, student: StudentEdit) => Promise<boolean>;
   addStudent: (student: Omit<AdminStudent, "id" | "school_id" | "campus_id" | "session_id" | "roll" | "attendancePct">) => Promise<{ ok: boolean; roll?: number; challanSkipped?: string }>;
   importStudents: (rows: Array<{ rowNum: number; data: BulkStudentRowInput }>, genChallan?: boolean) => Promise<BulkImportResult>;
   addTest: (test: Omit<CampusTest, "id" | "school_id" | "campus_id" | "status">) => Promise<boolean>;
@@ -858,6 +862,14 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     [backend, writeThrough]
   );
 
+  const updateStudent = useCallback(
+    async (dbId: string, input: StudentEdit): Promise<boolean> => {
+      const cls = classesRef.current.find((c) => `${c.grade}-${c.section}` === input.className);
+      return writeThrough(() => apiPatchStudent(dbId, input, cls?.id, defaultPctRef.current(input.concessionType ?? "None")), true);
+    },
+    [writeThrough]
+  );
+
   const importStudents = useCallback(
     async (
       rows: Array<{ rowNum: number; data: BulkStudentRowInput }>,
@@ -1189,6 +1201,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       updateStaffRole,
       toggleStaffStatus,
       addStudent,
+      updateStudent,
       importStudents,
       addTest,
       deleteTest,
@@ -1220,6 +1233,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       deleteStaffMember,
       staffOnboarding,
       addStudent,
+      updateStudent,
       importStudents,
       addTest,
       deleteTest,

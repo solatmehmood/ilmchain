@@ -27,7 +27,8 @@ const COUNT = ['schools', 'campuses', 'profiles', 'students', 'fee_challans', 'f
     const anonymousOnly = /forgot-password|signout|webhooks/.test(c.route);
     const x = anonymousOnly ? await L.newContext(browser) : await get(role);
     const res = []; const url = g.app + c.route.replace('[id]', '00000000-0000-0000-0000-000000000000');
-    const tries = c.method === 'GET' ? QUERIES.map(q => [url + q, undefined]) : BODIES.map(b => [url, b]);
+    // The caller's own profile accepts (and truncates) an over-long name, which overwrites a real account: never send that body there.
+    const tries = c.method === 'GET' ? QUERIES.map(q => [url + q, undefined]) : BODIES.filter(b => !(c.route === '/api/auth/me' && b.includes('x'.repeat(100)))).map(b => [url, b]);
     if (c.method === 'DELETE') tries.push(...QUERIES.slice(1).map(q => [url + q, undefined]));
     for (const [u, body] of tries) {
       let status = 599, text = '';

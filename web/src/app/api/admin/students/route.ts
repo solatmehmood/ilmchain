@@ -1,7 +1,7 @@
 import { TEACHER_STUDENT_COLUMNS, runningSession } from "@/lib/supabase/teacherScope";
 import { appDate } from "@/lib/config/demoDate";
 import { schoolModuleOn } from "@/lib/supabase/schoolFeatures";
-import { nextRollNumbers, studentDetails } from "@/lib/supabase/studentFields";
+import { concessionCapError, freeSeats, nextRollNumbers, studentDetails } from "@/lib/supabase/studentFields";
 import {
   apiError,
   asTrimmedString,
@@ -12,6 +12,7 @@ import {
   parseJsonBody,
   requireApiAuth,
   fetchAllRows,
+  isUuid,
 } from "@/lib/supabase/apiGuard";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { sendEmailAndLog } from "@/lib/services/notifyEmail";
@@ -210,48 +211,12 @@ export async function POST(request: Request) {
     resolvedGrade = cls.grade;
   }
 
-  // Enforce campus discount_rules caps for both pct and pkr units
-  const { data: rules } = await guard.supabase
-    .from("discount_rules")
-    .select("reference_max_pct, custom_max_pct")
-    .eq("school_id", schoolId)
-    .eq("campus_id", campusId)
-    .maybeSingle();
+  const capError = await concessionCapError(guard.supabase, { schoolId, campusId, sessionId: session.id, grade: resolvedGrade, type: concessionType, unit: concessionUnit, value: concessionValue });
+  if (capError) return apiError(capError, 400);
 
-  if (rules && (concessionType === "Reference" || concessionType === "Custom")) {
-    const maxPct =
-      concessionType === "Reference"
-        ? Number(rules.reference_max_pct)
-        : Number(rules.custom_max_pct);
-
-    if (concessionUnit === "pct" && concessionValue > maxPct) {
-      return apiError(
-        `${concessionType} discount (${concessionValue}%) exceeds campus cap (${maxPct}%).`,
-        400
-      );
-    }
-    if (concessionUnit === "pkr") {
-      const { data: feeRow } = await guard.supabase
-        .from("fee_structures")
-        .select("tuition_pkr")
-        .eq("school_id", schoolId)
-        .eq("campus_id", campusId)
-        .eq("session_id", session.id)
-        .eq("grade", resolvedGrade)
-        .maybeSingle();
-      if (!feeRow) {
-        return apiError(`Set the fee structure for ${resolvedGrade} before giving a fixed PKR discount.`, 400);
-      }
-      const baseTuition = Number(feeRow.tuition_pkr);
-      const maxPKR = Math.round((baseTuition * maxPct) / 100);
-      if (concessionValue > maxPKR) {
-        return apiError(
-          `${concessionType} discount (PKR ${concessionValue}) exceeds campus cap (PKR ${maxPKR} / ${maxPct}%).`,
-          400
-        );
-      }
-    }
-  }
+  const seats = await freeSeats(guard.supabase, campusId, session.id, [className]);
+  if (!seats) return apiError("Could not check the section capacity. Please try again.", 500);
+  if (seats.get(className) === 0) return apiError(`${className} is full. Raise its capacity or choose another section.`, 409);
 
   const rolls = await nextRollNumbers(guard.supabase, campusId, [className]);
   if (!rolls) return apiError("Could not assign a roll number. Please try again.", 500);
@@ -458,4 +423,83 @@ export async function POST(request: Request) {
   }
 
   return apiOk({ student, guardian: guardianProvisioned, challan: challanCreated }, 201);
+}
+
+/** Correct an admitted student. The guardian e-mail is not editable here: it is a parent login. */
+export async function PATCH(request: Request) {
+  const guard = await requireApiAuth({ allowedRoles: ["admin"], allowMockRead: false, requireWritable: true });
+  if (!guard.ok) return guard.response;
+  const schoolId = guard.profile.school_id;
+  const campusId = guard.profile.campus_id;
+  if (!schoolId || !campusId) return apiError("Campus scope missing.", 403);
+  if (!(await schoolModuleOn(guard.supabase, schoolId, "students"))) return apiError("Students And Admissions is turned off for this school.", 403);
+
+  const body = await parseJsonBody<AdmitStudentPayload & { id?: string }>(request);
+  if (!body) return apiError("Invalid JSON payload.", 400);
+  if (!isUuid(body.id)) return apiError("Student not found in your campus.", 404);
+  const details = studentDetails(body);
+  if (typeof details === "string") return apiError(details, 400);
+  const fullName = asTrimmedString(body.full_name).replace(/\s+/g, " ");
+  const className = asTrimmedString(body.class_name);
+  const guardianName = asTrimmedString(body.guardian_name);
+  if (!fullName || !className || !guardianName) return apiError("full_name, class_name, and guardian_name are required.", 400);
+  const concessionType = body.concession_type ?? "None";
+  const concessionUnit = body.concession_unit === "pkr" ? "pkr" : "pct";
+  const concessionValue = concessionType === "None" ? 0 : Number(body.concession_value ?? 0);
+  const concessionNote = asTrimmedString(body.concession_note);
+  if (!ALLOWED_CONCESSIONS.has(concessionType)) return apiError("Invalid concession_type.", 400);
+  if (!Number.isFinite(concessionValue) || concessionValue < 0 || (concessionUnit === "pct" && concessionValue > 100)) return apiError("Invalid concession value.", 400);
+  if ((concessionType === "Reference" || concessionType === "Custom") && !concessionNote) return apiError("concession_note is required for Reference and Custom concessions.", 400);
+
+  const { data: current, error: curErr } = await guard.supabase.from("students").select("id, class_name, concession_type, concession_unit, concession_value").eq("id", body.id!).eq("school_id", schoolId).eq("campus_id", campusId).eq("is_active", true).maybeSingle();
+  if (curErr) return apiError("Could not load the student.", 500);
+  if (!current) return apiError("Student not found in your campus.", 404);
+
+  // A changed concession obeys the same campus caps as an admission; an untouched one is kept as it was granted.
+  if (concessionType !== current.concession_type || concessionUnit !== current.concession_unit || concessionValue !== Number(current.concession_value)) {
+    const { data: ses } = await guard.supabase.from("academic_sessions").select("id").eq("school_id", schoolId).eq("is_default", true).limit(1).maybeSingle();
+    if (!ses) return apiError("Active academic session not found.", 400);
+    const capError = await concessionCapError(guard.supabase, { schoolId, campusId, sessionId: ses.id, grade: className.slice(0, className.lastIndexOf("-")) || className, type: concessionType, unit: concessionUnit, value: concessionValue });
+    if (capError) return apiError(capError, 400);
+  }
+
+  const move: Record<string, unknown> = {};
+  if (className !== current.class_name) {
+    const { data: session } = await guard.supabase.from("academic_sessions").select("id").eq("school_id", schoolId).eq("is_default", true).limit(1).maybeSingle();
+    if (!session) return apiError("Active academic session not found.", 400);
+    const { data: sections } = await guard.supabase.from("classes_sections").select("id, grade, section").eq("campus_id", campusId).eq("session_id", session.id);
+    const target = (sections ?? []).find((c) => `${c.grade}-${c.section}` === className);
+    if (!target) return apiError(`${className} is not a section of this campus.`, 400);
+    const seats = await freeSeats(guard.supabase, campusId, session.id, [className]);
+    const rolls = await nextRollNumbers(guard.supabase, campusId, [className]);
+    if (!seats || !rolls) return apiError("Could not move the student. Please try again.", 500);
+    if (seats.get(className) === 0) return apiError(`${className} is full. Raise its capacity or choose another section.`, 409);
+    Object.assign(move, { class_name: className, class_id: target.id, roll_no: rolls(className) });
+  }
+
+  const { data: student, error } = await guard.supabase
+    .from("students")
+    .update({
+      ...details,
+      // An emptied optional field is cleared, not kept.
+      gender: details.gender ?? null,
+      date_of_birth: details.date_of_birth ?? null,
+      address: details.address ?? null,
+      ...move,
+      full_name: fullName.slice(0, 120),
+      guardian_name: guardianName.slice(0, 120),
+      guardian_phone: asTrimmedString(body.guardian_phone).slice(0, 40),
+      concession_type: concessionType,
+      concession_value: concessionValue,
+      concession_unit: concessionUnit,
+      concession_note: concessionNote || null,
+      ...(body.admitted_on && isValidIsoDate(body.admitted_on) ? { admitted_on: body.admitted_on } : {}),
+    })
+    .eq("id", current.id)
+    .eq("school_id", schoolId)
+    .eq("campus_id", campusId)
+    .select()
+    .single();
+  if (error || !student) return apiError("Could not save the student.", 500);
+  return apiOk({ student });
 }

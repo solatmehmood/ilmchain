@@ -10,8 +10,7 @@ import type {
   CampusPtm,
   CampusStaffMember,
   CampusTest,
-  OnlineClassLog,
-} from "./adminStore";
+  OnlineClassLog, StudentEdit } from "./adminStore";
 
 /** Thin client for /api/admin/* (+ /api/executive/issues for complaints). Used by adminStore only when the Supabase backend flag is on. */
 
@@ -601,6 +600,27 @@ export async function apiAdmitStudent(s: Omit<AdminStudent, "id" | "school_id" |
   });
   const roll = Number((j.student as Row | undefined)?.roll_no);
   return { roll: Number.isFinite(roll) ? roll : undefined, challanSkipped: typeof j.challanSkipped === "string" ? j.challanSkipped : undefined };
+}
+
+export async function apiPatchStudent(dbId: string, s: StudentEdit, classId: string | undefined, defaultPct: number): Promise<void> {
+  const type = s.concessionType ?? "None";
+  await call("PATCH", "/api/admin/students", {
+    id: dbId,
+    full_name: s.name,
+    class_id: classId ?? null,
+    class_name: s.className,
+    gender: s.gender,
+    date_of_birth: s.dob || "",
+    guardian_relation: s.relation,
+    address: s.address || "",
+    guardian_name: s.guardianName,
+    guardian_phone: s.guardianPhone,
+    concession_type: type,
+    concession_value: type === "None" ? 0 : s.concessionValue ?? defaultPct,
+    concession_unit: s.concessionUnit ?? "pct",
+    concession_note: s.concessionNote ?? "",
+    ...(s.admittedOn ? { admitted_on: s.admittedOn } : {}),
+  });
 }
 
 export async function apiAddExpense(x: Omit<CampusExpense, "id" | "school_id" | "campus_id">): Promise<void> {

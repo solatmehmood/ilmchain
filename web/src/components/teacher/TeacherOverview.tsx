@@ -2,6 +2,7 @@
 
 /** Exact port of design P['t-overview'] (final definition, teacher-locked.html ~8857). */
 
+import { sessionWeek } from "@/lib/config/demoDate";
 import React from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/design/Icon";
@@ -121,7 +122,8 @@ export function TeacherOverview() {
   const attVal = v.store.loading ? "…" : !focus.length ? "—" : !ctState.length ? "Subject only" : unmarked.length ? "Pending" : `${presCt}/${totCt}`;
   const attSub = v.store.loading ? "Loading your classes" : !focus.length ? "No classes assigned yet" : !ctState.length ? `${focus.join(", ")} · attendance is marked by the class teacher` : unmarked.length ? `${unmarked.map((x) => x.c).join(", ")} · due before 9:00 am` : `${totCt > 0 ? Math.round((presCt / totCt) * 100) : 0}% present · ${ctState.map((x) => x.c).join(", ")}`;
   const t14 = upTests.filter((t) => t.date <= addDays(TODAY, 14)).length;
-  const ss = v.sess, wk = Math.floor(daysBetween(ss.startDate, TODAY) / 7) + 1, totWk = Math.ceil(daysBetween(ss.startDate, ss.endDate) / 7);
+  const ss = v.sess;
+  const { wk, totWk } = sessionWeek(ss.startDate, ss.endDate, TODAY);
 
   const tabs: Array<{ id: string; label: string; count: number; pg: string; link: string }> = [];
   if (feat("testsched")) tabs.push({ id: "tests", label: "Upcoming Tests And Exams", count: upTests.length, pg: "t-tests", link: "All Tests And Exams" });
@@ -240,6 +242,24 @@ export function TeacherOverview() {
       Open
     </button>
   );
+
+  // Nothing below is true until the school's data has arrived: show no counts, names or "all caught up" before that.
+  if (v.store.loading)
+    return (
+      <>
+        <div className="page-head">
+          <div>
+            <h1>
+              {greet()}, {v.person}
+            </h1>
+            <p>Loading your classes…</p>
+          </div>
+        </div>
+        <div className="card">
+          <div className="empty-row">Loading…</div>
+        </div>
+      </>
+    );
 
   return (
     <>

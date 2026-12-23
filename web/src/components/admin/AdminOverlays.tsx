@@ -160,6 +160,8 @@ function AdminOverlaySwitch() {
   switch (o.kind) {
     case "student":
       return <StudentDrawer key={JSON.stringify(o)} id={o.id} {...p} />;
+    case "edit-student":
+      return <StudentForm key={k} id={o.id} {...p} />;
     case "add-student":
       return <StudentForm key={k} {...p} />;
     case "import-students":
@@ -471,7 +473,7 @@ function StudentDrawer({ id, open, onClose }: OP & { id: string }) {
             <Icon name="x" size={15} />
             Close
           </button>
-          <button type="button" className="btn btn-primary" disabled>
+          <button type="button" className="btn btn-primary" disabled={!isSupabaseConfigured() || !s.dbId} onClick={() => openO({ kind: "edit-student", id: s.id })}>
             <Icon name="edit" size={15} />
             Edit details
           </button>
@@ -493,11 +495,16 @@ function StudentDrawer({ id, open, onClose }: OP & { id: string }) {
 }
 
 /* ---------- admit a student (studentForm(null)) ---------- */
-function StudentForm({ open, onClose }: OP) {
+function StudentForm({ id, open, onClose }: OP & { id?: string }) {
   const v = useAdminView();
   const { guard } = useAdminUi();
   const r = v.discountRules;
-  const [f, setF] = useState({ name: "", gender: "", dob: "", cls: v.classLabels.includes("Class One-A") ? "Class One-A" : v.classLabels[0] ?? "", admitted: v.today, discount: "None", discountValue: "", discountNote: "", guardian: "", relation: "Father", phone: "+92 ", email: "", address: "", genChallan: true });
+  const s = id ? v.students.find((x) => x.id === id) : undefined;
+  const [f, setF] = useState(() =>
+    s
+      ? { name: s.name, gender: s.gender ?? "", dob: s.dob ?? "", cls: s.className, admitted: s.admittedOn ?? "", discount: (s.concessionType ?? "None") as string, discountValue: s.concessionValue ? String(s.concessionValue) : "", discountNote: s.concessionNote ?? "", guardian: s.guardianName, relation: s.relation ?? "Father", phone: s.guardianPhone || "+92 ", email: s.guardianEmail ?? "", address: s.address ?? "", genChallan: false }
+      : { name: "", gender: "", dob: "", cls: v.classLabels.includes("Class One-A") ? "Class One-A" : v.classLabels[0] ?? "", admitted: v.today, discount: "None", discountValue: "", discountNote: "", guardian: "", relation: "Father", phone: "+92 ", email: "", address: "", genChallan: true }
+  );
   const [err, setErr] = useState("");
   const up = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }));
   const save = useOnce(async () => {
@@ -512,8 +519,33 @@ function StudentForm({ open, onClose }: OP) {
       return setErr(`Enter a reference or reason note for ${f.discount} concession.`);
     }
     const customPct = f.discount === "Custom" ? Number(f.discountValue || 0) : undefined;
-    if (f.discount === "Custom" && (!Number.isFinite(customPct) || (customPct ?? 0) < 0 || (customPct ?? 0) > (r.customMaxPct ?? 30))) {
+    const pkr = f.discount === "Custom" && s?.concessionUnit === "pkr";
+    const untouched = Boolean(s) && f.discount === (s!.concessionType ?? "None") && (f.discount !== "Custom" || Number(f.discountValue || 0) === Number(s!.concessionValue ?? 0));
+    if (pkr && !untouched && (!Number.isFinite(customPct) || (customPct ?? 0) < 0)) return setErr("Enter the discount amount in PKR.");
+    if (!pkr && !untouched && f.discount === "Custom" && (!Number.isFinite(customPct) || (customPct ?? 0) < 0 || (customPct ?? 0) > (r.customMaxPct ?? 30))) {
       return setErr(`Custom discount must be between 0% and ${r.customMaxPct ?? 30}%.`);
+    }
+    if (s) {
+      // An untouched concession keeps its stored value and unit (a fixed PKR amount stays PKR).
+      const ok = await v.updateStudent(s.dbId!, {
+        name: f.name.trim(),
+        className: f.cls,
+        gender: f.gender,
+        dob: f.dob,
+        relation: f.relation,
+        address: f.address.trim(),
+        guardianName: f.guardian.trim(),
+        guardianPhone: f.phone.trim(),
+        concessionType: f.discount as FeeDiscountType,
+        concessionValue: untouched ? s.concessionValue : f.discount === "Custom" ? customPct ?? 0 : undefined,
+        concessionUnit: untouched ? s.concessionUnit : pkr ? "pkr" : "pct",
+        concessionNote: f.discountNote.trim(),
+        admittedOn: f.admitted || undefined,
+      });
+      if (!ok) return;
+      onClose();
+      designToast("Student updated", "ok", `${f.name.trim()} · ${f.cls}`);
+      return;
     }
     const localRoll = v.students.filter((s) => s.className === f.cls).length + 1;
     const res = await v.addStudent({
@@ -543,15 +575,15 @@ function StudentForm({ open, onClose }: OP) {
     <DesignDrawer
       open={open}
       onClose={onClose}
-      title="Admit a student"
-      icon="user-plus"
-      sub={v.sess.name && v.sess.name !== "—" ? `New admission for session ${v.sess.name}` : "New admission"}
+      title={s ? "Edit student" : "Admit a student"}
+      icon={s ? "edit" : "user-plus"}
+      sub={s ? s.id : v.sess.name && v.sess.name !== "—" ? `New admission for session ${v.sess.name}` : "New admission"}
       foot={
         <>
           <CancelBtn onClick={onClose} />
           <button className="btn btn-primary" type="submit" form="stu-form">
-            <Icon name="user-plus" size={15} />
-            Admit student
+            <Icon name={s ? "check" : "user-plus"} size={15} />
+            {s ? "Save changes" : "Admit student"}
           </button>
         </>
       }
@@ -584,13 +616,13 @@ function StudentForm({ open, onClose }: OP) {
           />
           {f.discount === "Custom" ? (
             <FI
-              label={`Custom Concession % (max ${r.customMaxPct ?? 30}%)`}
+              label={s?.concessionUnit === "pkr" ? "Custom Concession (PKR)" : `Custom Concession % (max ${r.customMaxPct ?? 30}%)`}
               req
               cls="span2"
               type="number"
               name="discountValue"
               min={0}
-              max={r.customMaxPct ?? 30}
+              max={s?.concessionUnit === "pkr" ? undefined : r.customMaxPct ?? 30}
               value={f.discountValue}
               placeholder="e.g. 15"
               onChange={(e) => up({ discountValue: e.target.value })}
@@ -607,12 +639,13 @@ function StudentForm({ open, onClose }: OP) {
             type="email"
             name="email"
             value={f.email}
+            readOnly={Boolean(s)}
             placeholder="name@mail.com"
-            hint="Parent portal login credentials are emailed automatically when an email is provided."
+            hint={s ? "This is the parent's login and cannot be changed here." : "Parent portal login credentials are emailed automatically when an email is provided."}
             onChange={(e) => up({ email: e.target.value })}
           />
           <FI label="Home address" cls="span2" type="text" name="address" value={f.address} placeholder="House, area, city" onChange={(e) => up({ address: e.target.value })} />
-          {v.feat("fees") ? (
+          {v.feat("fees") && !s ? (
             <label className="check span2">
               <input type="checkbox" name="genChallan" checked={f.genChallan} onChange={(e) => up({ genChallan: e.target.checked })} /> Generate {new Date(`${v.today}T00:00:00`).toLocaleString("en-US", { month: "long", year: "numeric" })} fee challan for this student
             </label>
@@ -1180,6 +1213,10 @@ function DelClass({ id, open, onClose }: OP & { id: string }) {
   const enrolled = v.students.filter((s) => s.className === label).length;
   const del = async () => {
     if (!guard()) return;
+    if (enrolled > 0 && isSupabaseConfigured()) {
+      designToast(`Move its ${enrolled} student${enrolled === 1 ? "" : "s"} to another section before deleting it.`, "error");
+      return;
+    }
     const res = await v.deleteClass(c.id);
     if (!res.ok) {
       if (res.error) designToast(res.error, "error");
@@ -1203,7 +1240,9 @@ function DelClass({ id, open, onClose }: OP & { id: string }) {
       sub={`${label}${c.room ? ` · Room ${c.room}` : ""}`}
       heading={`Are you sure you want to delete ${label}?`}
       description={
-        enrolled > 0
+        enrolled > 0 && isSupabaseConfigured()
+          ? `${label} still has ${enrolled} student${enrolled === 1 ? "" : "s"}. Edit each student and choose another section, then delete this one.`
+          : enrolled > 0
           ? `This section will be removed from ${v.campusName}. Its ${enrolled} enrolled student${enrolled === 1 ? "" : "s"} will remain in Students & Admissions.`
           : `This section will be removed from ${v.campusName}.`
       }

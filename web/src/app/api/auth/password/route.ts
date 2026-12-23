@@ -58,6 +58,10 @@ export async function POST(request: Request) {
     );
   }
 
+  // Other devices signed in with the old password are signed out (sg_session_alive refuses their tokens at once).
+  const { error: othersErr } = await supabase.auth.signOut({ scope: "others" });
+  if (othersErr) console.error("Could not sign out other sessions", othersErr.message);
+
   // Clear must_change_password via server-only admin client (self-update is blocked by enforce_profile_guards)
   const adminClient = createSupabaseAdminClient();
   const { error: profileErr } = await adminClient

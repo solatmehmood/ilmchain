@@ -418,6 +418,17 @@ export async function DELETE(request: Request) {
   if (fetchErr) return apiError(fetchErr.message, 500);
   if (!target) return apiError("Class section not found in your campus.", 404);
 
+  // Students point at a section by its label: deleting it would strand them and block promotion.
+  const { count: enrolled, error: countErr } = await guard.supabase
+    .from("students")
+    .select("id", { count: "exact", head: true })
+    .eq("school_id", schoolId)
+    .eq("campus_id", campusId)
+    .eq("class_name", `${target.grade}-${target.section}`)
+    .eq("is_active", true);
+  if (countErr) return apiError("Could not check the students of this section.", 500);
+  if (enrolled) return apiError(`Move its ${enrolled} student${enrolled === 1 ? "" : "s"} to another section before deleting it.`, 409);
+
   const { data: deletedRow, error: delErr } = await guard.supabase
     .from("classes_sections")
     .delete()

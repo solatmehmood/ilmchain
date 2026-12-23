@@ -246,7 +246,9 @@ export async function requireApiAuth(options: {
     return { ok: false, response: apiError("Unauthorized.", 401) };
   }
 
-  const cached = GUARD_CACHE.get(userId);
+  // Keyed per session: a revoked session must not ride on the cache of a live one.
+  const cacheKey = `${userId}:${String(claimsData.claims.session_id ?? "")}`;
+  const cached = GUARD_CACHE.get(cacheKey);
   let profile: (VerifiedApiProfile & { schoolRow: GuardSchool | null }) | null = null;
   if (!requireWritable && cached && cached.exp > Date.now() && !cached.value.must_change_password) {
     profile = cached.value;
@@ -259,7 +261,9 @@ export async function requireApiAuth(options: {
         )
         .eq("id", userId)
         .single();
-    let { data, error: profError } = await lookup();
+    // Checked beside the profile: a signed-out session still carries a valid token. A failed check (function not migrated yet) does not lock users out.
+    const [alive, first] = await Promise.all([supabase.rpc("sg_session_alive"), lookup()]);
+    let { data, error: profError } = first;
     // A timeout or network error is not "inactive account": retry once, then answer 503 so the screen says "try again", not "account missing".
     if (profError && profError.code !== "PGRST116") ({ data, error: profError } = await lookup());
     if (profError && profError.code !== "PGRST116") {
@@ -268,9 +272,13 @@ export async function requireApiAuth(options: {
     if (profError || !data) {
       return { ok: false, response: apiError("Account is inactive or missing.", 403) };
     }
+    if (alive.data === false) {
+      GUARD_CACHE.delete(cacheKey);
+      return { ok: false, response: apiError("Your session has ended. Please sign in again.", 401) };
+    }
     const { schools, ...rest } = data as unknown as VerifiedApiProfile & { schools: GuardSchool | GuardSchool[] | null };
     profile = { ...rest, schoolRow: Array.isArray(schools) ? (schools[0] ?? null) : schools };
-    GUARD_CACHE.set(userId, { exp: Date.now() + GUARD_TTL_MS, value: profile });
+    GUARD_CACHE.set(cacheKey, { exp: Date.now() + GUARD_TTL_MS, value: profile });
     if (GUARD_CACHE.size > 2000) {
       const now = Date.now();
       for (const [k, v] of GUARD_CACHE) if (v.exp <= now) GUARD_CACHE.delete(k);

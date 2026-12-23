@@ -149,3 +149,40 @@ Verified on a local production build + local DB: typecheck, lint:tokens, build O
 - P8-04 Teacher and Owner used demo session dates for the week line; all roles now show Week 38 of 52.
 - P5-03 `/api/auth/*` no-store; CSP limited to frame-ancestors, base-uri, object-src, form-action (scripts/styles not restricted).
 - Open, owner decision: P8-05, P8-06 (billing automation and its text), P5-01 (signed-out cookie).
+
+### Read-only button sweeps (2026-12-22/23, writes blocked; run/walk/*/stdout.log)
+Al-Hira admin and Super Admin, Roshan accountant, parent, admin. No new defect confirmed.
+- Checked: "Escape does not close" on Edit School = the Discard Unsaved Changes confirm (by design). "Save Changes not clickable" on admin Edit School Profile = disabled until a change (by design).
+- Not checked one by one: other Escape / Save Changes reports (same drawers, likely same cause); NO-EFFECT reports (mostly the already-selected tab); EMPTY-WRITE on Class Timings (form is prefilled, likely valid).
+- "Loading chunk 4219 failed" and "Failed to fetch RSC payload" appear in all runs; likely this machine's network drops, not proven.
+- Not exercised: 355 controls on accountant Classes (MAX=400 cap); destructive submits.
+
+### Write and password flows (2026-12-23, throwaway school stg-cap-growth, no e-mail sent)
+run/logs/flows.log, auth.log. Class add/edit, student with 10% discount, challan, late fine, over/negative/double payment, CSV import validation, payroll draft-approve-pay, upload limits, forced password change, reset link (single use), deactivation, forgot-password rate limit: passed. Three failures in flows.log were script errors (wrong amount/field), re-checked OK (payment race: 1 of 3 accepted).
+| id | sev | issue |
+|---|---|---|
+| P9-01 | minor, owner decision | Section capacity is not enforced by the API: CSV import put 9 students in a section of capacity 5 |
+| P9-02 | minor, same decision as P5-01 | After a password change a second session cannot refresh (checked), but its current access token works until it expires (up to 1 hour) |
+Note: a section with students can be deleted (confirm dialog says students stay); they keep the old class name.
+Roshan screenshots (375, 768, 1280, 1920) viewed as contact sheets: no new layout defect (images predate 2762b30).
+
+### Promotion, accessibility, slow network, dates (2026-12-23, deployed 2762b30)
+- promo.log 12/12 on stg-cap-growth: confirm plan, Start New Year (2027-28), promote/repeat/pass out/left, alumni, challans and payments kept, cannot start twice.
+- a11y-slow.log: 16 pages, every visible control has a name, images have alt; slow-network load shows no error card. Not a full accessibility audit.
+- dates.log (browser clock only, server date not moved): 1 Jan and 1 Apr render; one blank page was a network drop (re-run OK twice).
+- exports-2762b30.log: 48/53 buttons produced output (rest are two-step drawers or "Nothing To Export"); Print works with the new CSP. 3 pages not reached (network).
+| id | sev | issue |
+|---|---|---|
+| P9-03 | major | A section with students can be deleted; the students keep the old class name, there is no screen to edit a student's class, and the promotion plan then refuses to save until the section is re-created |
+| P9-04 | major, P7-01 fix incomplete | Teacher Overview while loading shows "0 Classes", "All caught up" and a blank school name |
+| P9-05 | minor | After the session end date, before a new year is started, the date line reads "Week 53 of 52"; after starting a new year early it reads "Week -14 of 53" |
+| P9-06 | major | Accountant Collections cards are hardcoded "Collected in December" and "Outstanding (Dec)" (CollectionsView.tsx:74,77), wrong in every other month |
+| P9-07 | major (product gap, owner decision) | A student cannot be edited after admission (route has only GET/POST; docs/modules/school-admin.md lists "Edit details" as disabled): wrong name, class or phone cannot be corrected |
+Chunk 4219 = global-error bundle, served 200; both blank parent pages rendered on re-run: network drop. A dropped script leaves a fully blank page.
+Not exercised (NOTRUN): 355 accountant Classes controls (repeated rows), On Due Date / No Marks / Left School / Unmarked buttons, server-side date rollover, rest of /admin/reports, /admin/expenses, /admin/test-schedule, /teacher/exams exports on 2762b30, full accessibility audit.
+
+### Fixes for the full run (2026-12-23, local only until deployed)
+Checked on a local production build (Apex local DB, throwaway records only):
+- P9-01 capacity, P9-03 delete refused, P9-07 student edit (other school 404, accountant and teacher 403, removed section, fixed-PKR discount kept, caps enforced), P9-06 month labels (January), P9-05 week numbers (before start and after end), P9-04 teacher loading.
+- P9-02 / P5-01 sessions (migration 202612270001): a signed-out or password-changed session is refused once its guard cache expires, so up to 8 s later. The check covers the app's API only: a stolen token used directly against Supabase still works until it expires.
+- P8-05 / P8-06: screen says lockout and reminders are not automatic, and "Read-Only Lockout". The automatic job is NOT built (no invoice data to drive it).
