@@ -20,6 +20,7 @@ import { avatarTone, initials } from "@/lib/design/markup";
 import { designToast } from "@/lib/design/toasts";
 import { pctOf, CTONE, campusScore, campusScoreTip, cvRate, cvSpend, cvToday } from "@/lib/services/executiveCampus";
 import { ExportBtn, GpStat, Segx, WEEKDAY, greet, kTick } from "@/components/executive/gpKit";
+import { OverviewTrends } from "@/components/executive/OverviewTrends";
 import { SyllabusProgressCard } from "@/components/executive/SyllabusProgressCard";
 import { ExportCampusesModal } from "@/components/executive/ExecutiveOverlays";
 
@@ -219,7 +220,9 @@ export function ExecutiveOverview() {
         ) : null}
       </div>
 
-      {sfeat("fees") || sfeat("attendance") || sfeat("expenses") ? (
+      {isSupabaseConfigured() ? (
+        <OverviewTrends items={C.map((c, i) => ({ name: shortName(c.name), v: V[i]! }))} fees={sfeat("fees")} attendance={sfeat("attendance")} expenses={sfeat("expenses")} />
+      ) : sfeat("fees") || sfeat("attendance") || sfeat("expenses") ? (
         <div className="grid-3 mb gp-charts">
           {sfeat("fees") ? (
             <div className="card">
@@ -365,6 +368,15 @@ export function ExecutiveOverview() {
             ) : null}
           </div>
         </div>
+        {isSupabaseConfigured() && perfList.length > 1 ? (
+          <div className="row" style={{ gap: 8, flexWrap: "wrap", padding: "12px 18px 0" }}>
+            {[...new Set(perfList.map((p) => p.standingLbl))].map((l) => (
+              <span key={l} className={`pill ${perfList.find((p) => p.standingLbl === l)!.standingCls}`} style={{ height: 24, fontSize: "11.5px" }}>
+                {perfList.filter((p) => p.standingLbl === l).length} {l}
+              </span>
+            ))}
+          </div>
+        ) : null}
         {longRank ? (
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", padding: "12px 18px 0" }}>
             <Segx opts={[["top", "Top 5"], ["attention", "Needs Attention"]]} cur={rankView} onPick={setRankView} />

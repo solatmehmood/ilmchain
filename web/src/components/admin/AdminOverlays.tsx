@@ -8,6 +8,7 @@
  * Writes use the admin store where an action exists; otherwise session-only `ext` (never persisted).
  */
 
+import { formatTeachingAssignment, parseTeachingFromAssignment } from "@/lib/services/teaching";
 import { TopicPicker } from "@/components/schedule/TopicPicker";
 import { shortRef } from "@/lib/utils/shortRef";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -665,38 +666,6 @@ const ROLE_CARDS: Array<[CampusStaffMember["role"], string, string]> = [
   ["Accountant", "wallet", "Fees, receipts, defaulters"],
   ["School Admin", "shield", "Full campus access"],
 ];
-function parseTeachingFromAssignment(assignment: string, classLabels: string[], subjects: string[]): string[] {
-  if (!assignment || assignment === "—") return [];
-  const picked: string[] = [];
-  const parts = assignment.split("·").map((p) => p.trim()).filter(Boolean);
-  for (const part of parts) {
-    const m = part.match(/^(.+?)\s*\((.+)\)$/);
-    if (!m) continue;
-    const cls = m[1]!.trim();
-    if (!classLabels.includes(cls)) continue;
-    const subs = m[2]!.split(",").map((x) => x.trim()).filter(Boolean);
-    for (const sub of subs) {
-      if (subjects.includes(sub)) picked.push(`${cls}|${sub}`);
-    }
-  }
-  return [...new Set(picked)].sort();
-}
-
-function formatTeachingAssignment(teaching: string[]): string {
-  if (!teaching.length) return "";
-  const byCls = new Map<string, string[]>();
-  for (const key of teaching) {
-    const [cls, sub] = key.split("|");
-    if (!cls || !sub) continue;
-    const arr = byCls.get(cls) ?? [];
-    arr.push(sub);
-    byCls.set(cls, arr);
-  }
-  return Array.from(byCls.entries())
-    .map(([cls, subs]) => `${cls} (${subs.join(", ")})`)
-    .join(" · ");
-}
-
 function StaffForm({ id, open, onClose }: OP & { id?: string }) {
   const v = useAdminView();
   const { guard, open: openO } = useAdminUi();

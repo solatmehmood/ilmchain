@@ -285,7 +285,7 @@ export function CampusSelectorView() {
                 </span>
                 {c.name} Staff ({rows.length} of {list.length})
               </h3>
-              <p>{isSupabaseConfigured() ? `Staff of ${c.name}. Teachers and accountants are managed by the School Admin.` : `Strictly scoped to ${c.name} — add, edit, or remove any staff member`}</p>
+              <p>{`Strictly scoped to ${c.name} — add, edit, or remove any staff member`}</p>
             </div>
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
               <input type="search" className="input" style={{ width: 170, height: 32 }} placeholder="Search staff" value={ui.gpStQ} onChange={(e) => setUi({ gpStQ: e.target.value })} aria-label="Search campus staff" />
@@ -295,12 +295,10 @@ export function CampusSelectorView() {
                 <option value="Accountant">Accountant</option>
                 <option value="Teacher">Teacher</option>
               </select>
-              {isSupabaseConfigured() ? null : (
-                <button type="button" className="btn btn-sm btn-primary" data-write="" onClick={addStaff}>
-                  <Icon name="plus" size={14} />
-                  Add Staff
-                </button>
-              )}
+              <button type="button" className="btn btn-sm btn-primary" data-write="" onClick={addStaff}>
+                <Icon name="plus" size={14} />
+                Add Staff
+              </button>
             </div>
           </div>
           <div className="table-wrap">
@@ -341,7 +339,7 @@ export function CampusSelectorView() {
                           <GpBadge t={s.status} kind={s.status === "Active" ? "green" : "amber"} />
                         </td>
                         <td className="r nw">
-                          {isSupabaseConfigured() && s.role !== "School Admin" ? <span className="sm muted">View only</span> : <>
+                          <>
                           <button type="button" className="btn btn-sm" data-write="" onClick={() => guard() && setStaffForm({ cid: c.id, id: s.id })}>
                             <Icon name="edit" size={13} />
                             Edit
@@ -356,7 +354,7 @@ export function CampusSelectorView() {
                             <Icon name="trash" size={13} />
                             Delete
                           </button>
-                          </>}
+                          </>
                         </td>
                       </tr>
                     ))

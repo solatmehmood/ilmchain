@@ -125,9 +125,6 @@ export async function POST(request: Request) {
   if (!ASSIGNABLE_STAFF_ROLES.has(role)) {
     return apiError("Role must be admin, accountant, or teacher.", 400);
   }
-  if (guard.profile.role === "group" && role !== "admin") {
-    return apiError("The Principal can only add a School Admin. Teachers and accountants are added by the School Admin.", 403);
-  }
   if (!campusId) {
     return apiError("campus_id is required for campus staff.", 400);
   }
@@ -289,15 +286,19 @@ export async function PATCH(request: Request) {
     return apiError("No valid fields provided to update.", 400);
   }
 
-  // The Principal manages School Admins only (including promoting someone to replace one).
-  if (guard.profile.role === "group" && patch.role !== "admin") {
-    const { data: current } = await createSupabaseAdminClient()
-      .from("profiles")
-      .select("role")
-      .eq("id", body.id)
-      .eq("school_id", schoolId)
-      .maybeSingle();
-    if (current?.role !== "admin") return apiError("Teachers and accountants are managed by the School Admin.", 403);
+  // A teacher's classes belong to their campus: moving them would leave the timetable pointing across campuses.
+  if (patch.campus_id !== undefined) {
+    const db = createSupabaseAdminClient();
+    const { data: current } = await db.from("profiles").select("campus_id").eq("id", body.id).eq("school_id", schoolId).maybeSingle();
+    if (current && current.campus_id !== patch.campus_id) {
+      const [subjects, classes] = await Promise.all([
+        db.from("class_subjects").select("id", { count: "exact", head: true }).eq("teacher_id", body.id),
+        db.from("classes_sections").select("id", { count: "exact", head: true }).eq("teacher_id", body.id),
+      ]);
+      if ((subjects.count ?? 0) + (classes.count ?? 0) > 0) {
+        return apiError("Remove this teacher's classes and subjects first, then move them to another campus.", 409);
+      }
+    }
   }
 
   // Enforce Last-Active-Admin Lock server-side when demoting or deactivating an active School Admin
@@ -376,9 +377,6 @@ export async function DELETE(request: Request) {
   if (!target) return apiError("Staff member not found or cannot be removed.", 404);
   if (guard.profile.role === "admin" && target.campus_id !== guard.profile.campus_id) {
     return apiError("School Admin can only remove staff on their own campus.", 403);
-  }
-  if (guard.profile.role === "group" && target.role !== "admin") {
-    return apiError("Teachers and accountants are managed by the School Admin.", 403);
   }
   if (target.role === "admin" && target.is_active && target.campus_id) {
     const { count } = await adminClient

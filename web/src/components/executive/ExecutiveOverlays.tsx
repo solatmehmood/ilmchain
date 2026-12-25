@@ -8,6 +8,7 @@
  * and (later) the staff directory / finance pages.
  */
 
+import { TeachingPicker } from "@/components/executive/TeachingPicker";
 import { emailPlaceholder } from "@/lib/config/emailPlaceholder";
 import React, { useEffect, useState, useRef } from "react";
 import { DesignDrawer, DesignModal, Field, FormError, ModalAsDrawerContext } from "@/components/design/kit";
@@ -452,7 +453,7 @@ export function StaffFormDrawer({
     setV(
       s
         ? { name: s.name, campus: s.campus_id, role: s.role, assign: s.assignment, email: s.email, phone: s.phone, status: s.status }
-        : { name: "", campus: c.id, role: presetRole || (hasAdmin && !isSupabaseConfigured() ? "Teacher" : "School Admin"), assign: "", email: "", phone: "", status: "Active" }
+        : { name: "", campus: c.id, role: presetRole || (hasAdmin ? "Teacher" : "School Admin"), assign: "", email: "", phone: "", status: "Active" }
     );
     setErr("");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -500,7 +501,7 @@ export function StaffFormDrawer({
       open={open}
       onClose={onClose}
       title={s ? "Edit Staff Member" : "Add Staff Member"}
-      sub={s ? `${s.name} · ${c.name}` : isSupabaseConfigured() ? "Add the School Admin who will run this campus" : "Add a School Admin, Accountant, or Teacher to any campus"}
+      sub={s ? `${s.name} · ${c.name}` : "Add a School Admin, Accountant, or Teacher to any campus"}
       foot={
         <>
           <button className="btn" onClick={onClose}>
@@ -531,7 +532,7 @@ export function StaffFormDrawer({
             </select>
           </Field>
           <Field label="Role" req hint="Select staff role from dropdown.">
-            <select name="role" value={v.role} disabled={isSupabaseConfigured()} onChange={set("role")}>
+            <select name="role" value={v.role} disabled={Boolean(s) && isSupabaseConfigured()} onChange={(e) => setV((o) => ({ ...o, role: e.target.value as StaffRoleLabel, assign: isSupabaseConfigured() ? "" : o.assign }))}>
               {ROLE_OPTS.map(([val, l]) => (
                 <option key={val} value={val}>
                   {l}
@@ -539,9 +540,13 @@ export function StaffFormDrawer({
               ))}
             </select>
           </Field>
-          <Field label="Assignment" cls="span2" ic="briefcase" hint="Classes, subjects or duties shown in the directory.">
-            <input type="text" name="assign" value={v.assign} placeholder="e.g. Class One-B · English, Mathematics" onChange={set("assign")} />
-          </Field>
+          {!isSupabaseConfigured() ? (
+            <Field label="Assignment" cls="span2" ic="briefcase" hint="Classes, subjects or duties shown in the directory.">
+              <input type="text" name="assign" value={v.assign} placeholder="e.g. Class One-B · English, Mathematics" onChange={set("assign")} />
+            </Field>
+          ) : v.role === "Teacher" ? (
+            <TeachingPicker campusId={v.campus} value={v.assign} onChange={(assign) => setV((o) => ({ ...o, assign }))} />
+          ) : null}
           <Field label="Email" req ic="mail" hint={emailLocked ? "This is the sign-in email and cannot be changed here." : "Must be unique across the school (duplicate emails blocked)."}>
             <input type="email" name="email" readOnly={emailLocked} value={v.email} placeholder={emailPlaceholder()} onChange={set("email")} />
           </Field>
@@ -731,6 +736,7 @@ export function StaffDeleteModal({ open, onClose, staffId }: { open: boolean; on
             <Icon name="alert" size={18} />
             <div>
               <b>{s.name} loses access to Ilmchain immediately.</b>
+              {isSupabaseConfigured() ? <p className="sm" style={{ margin: "4px 0 0" }}>Their salary, payslips and staff attendance records are deleted too.</p> : null}
             </div>
           </div>
           <div className="mt">

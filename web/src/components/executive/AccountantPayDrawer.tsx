@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * App-only, database mode only: the Principal sets an accountant's salary and approves / pays their payslips
- * (an accountant may not do either for themselves). Opened from the accountant's row in Staff Directory.
+ * App-only, database mode only: the School Owner sets any staff member's salary and approves / pays their
+ * payslips. Opened from a row in Staff Directory.
  */
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -32,8 +32,9 @@ async function call(method: string, query: string, body?: unknown) {
   return j;
 }
 
-export function AccountantPayDrawer({ staff, onClose }: { staff: { id: string; name: string } | null; onClose: () => void }) {
+export function AccountantPayDrawer({ staff, onClose }: { staff: { id: string; name: string; role: string } | null; onClose: () => void }) {
   const id = staff ? toDbId(staff.id) ?? "" : "";
+  const own = staff?.role === "Accountant";
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [form, setForm] = useState(EMPTY);
   const [slips, setSlips] = useState<Slip[]>([]);
@@ -102,7 +103,7 @@ export function AccountantPayDrawer({ staff, onClose }: { staff: { id: string; n
         onClose={onClose}
         title={`Salary And Payslips · ${staff?.name ?? ""}`}
         icon="wallet"
-        sub="An accountant cannot set, approve or pay their own salary. You do it here."
+        sub={own ? "An accountant cannot set, approve or pay their own salary. You do it here." : "Set the salary and approve or pay the monthly payslips."}
         foot={
           <button type="button" className="btn" onClick={onClose}>
             <Icon name="x" size={15} />
@@ -126,7 +127,7 @@ export function AccountantPayDrawer({ staff, onClose }: { staff: { id: string; n
             </button>
             <h3 style={{ margin: "24px 0 12px" }}>Payslips</h3>
             {slips.length === 0 ? (
-              <p className="sm muted">No payslips yet. Once a salary is saved, the next Generate Payroll on the accountant&apos;s Staff Payroll page creates one.</p>
+              <p className="sm muted">No payslips yet. Once a salary is saved, the next Generate Payroll on the campus accountant&apos;s Staff Payroll page creates one.</p>
             ) : (
               <>
                 {slips.some((s) => s.status === "Approved") ? (

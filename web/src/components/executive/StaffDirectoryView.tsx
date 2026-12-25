@@ -7,7 +7,7 @@
  */
 
 import React, { useState } from "react";
-import { useExecutive, useGpCampuses, type StaffRoleLabel } from "@/lib/services/executiveStore";
+import { useExecutive, useGpCampuses, type ExecutiveStaffMember, type StaffRoleLabel } from "@/lib/services/executiveStore";
 import { Icon } from "@/components/design/Icon";
 import { AccountantPayDrawer } from "@/components/executive/AccountantPayDrawer";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -29,7 +29,7 @@ export function StaffDirectoryView() {
   const [form, setForm] = useState<{ cid: string; id?: string; role?: StaffRoleLabel } | null>(null);
   const [delId, setDelId] = useState<string | null>(null);
   const [repCid, setRepCid] = useState<string | null>(null);
-  const [payFor, setPayFor] = useState<{ id: string; name: string } | null>(null);
+  const [payFor, setPayFor] = useState<{ id: string; name: string; role: string } | null>(null);
 
   const people = (cid: string) => staff.filter((s) => s.campus_id === cid);
   const adminOf = (cid: string) => people(cid).find((s) => s.role === "School Admin");
@@ -40,19 +40,27 @@ export function StaffDirectoryView() {
   const edit = (cid: string, id: string) => guard() && setForm({ cid, id });
   const q = ui.gsQ.trim().toLowerCase();
 
-  // EXPORTS.gpstaff has one option, so the design's openExport() downloads straight away.
+  const matches = (s: ExecutiveStaffMember) =>
+    (ui.gsRole === "all" || s.role === ui.gsRole) && (!q || `${s.name} ${s.email} ${s.assignment || ""} ${s.role}`.toLowerCase().includes(q));
+
+  // The sheet holds what is on screen: the chosen campus, role and search (owner, 2026-12-25).
   const exportStaff = () => {
-    downloadCSV("staff-directory-all-campuses.csv", [
+    const rows = all.filter(({ s, c }) => (ui.gsCampus === "all" || c.id === ui.gsCampus) && matches(s));
+    if (!rows.length) return designToast("Nothing to export", "warn", "No staff match these filters.");
+    const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    const campus = C.find((c) => c.id === ui.gsCampus);
+    const file = `staff-directory-${campus ? slug(campus.name) : "all-campuses"}${ui.gsRole === "all" ? "" : `-${slug(ui.gsRole)}s`}.csv`;
+    downloadCSV(file, [
       ["Campus", "Name", "Role", "Assignment", "Email", "Phone", "Status"],
-      ...all.map(({ s, c }) => [c.name, s.name, s.role, s.assignment || "", s.email, s.phone || "", s.status]),
+      ...rows.map(({ s, c }) => [c.name, s.name, s.role, s.assignment || "", s.email, s.phone || "", s.status]),
     ]);
-    designToast("Report exported", "ok", `staff-directory-all-campuses.csv · ${all.length} row${all.length === 1 ? "" : "s"}`);
+    designToast("Report exported", "ok", `${file} · ${rows.length} row${rows.length === 1 ? "" : "s"}`);
   };
 
   const blocks = C.filter((c) => ui.gsCampus === "all" || c.id === ui.gsCampus).map((c) => {
     const list = people(c.id);
     const L = list
-      .filter((s) => (ui.gsRole === "all" || s.role === ui.gsRole) && (!q || `${s.name} ${s.email} ${s.assignment || ""} ${s.role}`.toLowerCase().includes(q)))
+      .filter(matches)
       .sort((a, b) => (GS_ORDER[a.role] ?? 3) - (GS_ORDER[b.role] ?? 3) || a.name.localeCompare(b.name));
     return (
       <div key={c.id} className="card mb">
@@ -72,16 +80,14 @@ export function StaffDirectoryView() {
                 Assign School Admin
               </button>
             )}
-            {isSupabaseConfigured() ? null : (
-              <button type="button" className="btn btn-sm" data-write="" onClick={() => add(c.id)}>
-                <Icon name="user-plus" size={14} />
-                Add Staff
-              </button>
-            )}
+            <button type="button" className="btn btn-sm" data-write="" onClick={() => add(c.id)}>
+              <Icon name="user-plus" size={14} />
+              Add Staff
+            </button>
           </div>
         </div>
         <div className="table-wrap">
-          <table className="table">
+          <table className="table gs-table">
             <thead>
               <tr>
                 <th>Name</th>
@@ -95,47 +101,38 @@ export function StaffDirectoryView() {
               {L.length
                 ? L.map((s) => (
                     <tr key={s.id}>
-                      <td>
+                      <td data-l="Name">
                         <Person name={s.name} sub={s.email} />
                       </td>
-                      <td>
+                      <td data-l="Role">
                         <RoleBadge role={s.role} />
                       </td>
-                      <td className="sm gs-assign">{s.assignment || "—"}</td>
-                      <td>
+                      <td className="sm gs-assign" data-l="Assignment">{s.assignment || "—"}</td>
+                      <td data-l="Status">
                         <GpBadge t={s.status} kind={s.status === "Active" ? "green" : "amber"} />
                       </td>
                       <td className="r nw">
-                        {isSupabaseConfigured() && s.role !== "School Admin" ? (s.role === "Teacher" ? <span className="sm muted">View only</span> : null) : (
-                          <>
-                            <button type="button" className="btn btn-sm" data-write="" onClick={() => edit(c.id, s.id)}>
-                              <Icon name="edit" size={13} />
-                              Edit
-                            </button>{" "}
-                          </>
-                        )}
-                        {s.id === adminOf(c.id)?.id ? (
-                          <>
+                        <div className="gs-acts">
+                          <button type="button" className="btn btn-sm" data-write="" onClick={() => edit(c.id, s.id)}>
+                            <Icon name="edit" size={13} />
+                            Edit
+                          </button>
+                          {isSupabaseConfigured() ? (
+                            <button type="button" className="btn btn-sm" onClick={() => setPayFor({ id: s.id, name: s.name, role: s.role })}>
+                              <Icon name="wallet" size={13} />
+                              Salary
+                            </button>
+                          ) : null}
+                          {s.id === adminOf(c.id)?.id ? (
                             <button type="button" className="btn btn-sm" data-write="" onClick={() => repCheck(c.id) && setRepCid(c.id)}>
                               <Icon name="refresh" size={13} />
                               Replace
-                            </button>{" "}
-                          </>
-                        ) : null}
-                        {isSupabaseConfigured() && s.role === "Accountant" ? (
-                          <>
-                            <button type="button" className="btn btn-sm" onClick={() => setPayFor({ id: s.id, name: s.name })}>
-                              <Icon name="wallet" size={13} />
-                              Salary
-                            </button>{" "}
-                          </>
-                        ) : null}
-                        {isSupabaseConfigured() && s.role !== "School Admin" ? null : (
-                          <button type="button" className="btn btn-sm btn-ghost gs-del" data-write="" aria-label={`Delete ${s.name}`} onClick={() => delCheck(s) && setDelId(s.id)}>
+                            </button>
+                          ) : null}
+                          <button type="button" className="btn btn-sm btn-ghost gs-del" data-write="" title="Delete" aria-label={`Delete ${s.name}`} onClick={() => delCheck(s) && setDelId(s.id)}>
                             <Icon name="trash" size={13} />
-                            Delete
                           </button>
-                        )}
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -151,16 +148,14 @@ export function StaffDirectoryView() {
     <>
       <GpHead
         title="Staff Directory"
-        sub={isSupabaseConfigured() ? "Every School Admin, Accountant and Teacher across all campuses. You manage School Admins; each School Admin manages their campus team." : "Every School Admin, Accountant and Teacher across all campuses — add, update or remove anyone."}
+        sub="Every School Admin, Accountant and Teacher across all campuses — add, update or remove anyone."
         actions={
           <>
             <ExportBtn onClick={exportStaff} />
-            {isSupabaseConfigured() ? null : (
-              <button type="button" className="btn btn-primary" data-write="" onClick={() => add(ui.gsCampus !== "all" ? ui.gsCampus : C[0]?.id ?? "")}>
-                <Icon name="user-plus" size={15} />
-                Add Staff Member
-              </button>
-            )}
+            <button type="button" className="btn btn-primary" data-write="" onClick={() => add(ui.gsCampus !== "all" ? ui.gsCampus : C[0]?.id ?? "")}>
+              <Icon name="user-plus" size={15} />
+              Add Staff Member
+            </button>
           </>
         }
       />

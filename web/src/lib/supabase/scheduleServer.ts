@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ClassSubject, SyllabusTopic, TimetablePeriod, TimetableSlot, TopicProgress } from "@/lib/types/domain";
-import { apiError } from "@/lib/supabase/apiGuard";
+import { apiError, fetchAllRows } from "@/lib/supabase/apiGuard";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { currentSessionId } from "@/lib/supabase/currentSession";
 import type { VerifiedApiProfile } from "@/lib/supabase/apiGuard";
@@ -48,19 +48,23 @@ export async function loadScheduleSnapshot(supabase: SupabaseClient, profile: Ve
     return r;
   };
 
+  // Topics and slots can pass the 1000-row page on a large school: read every page, in a stable order.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const all = (build: () => any) => fetchAllRows<Row>((from, to) => scope(build()).order("id").range(from, to));
   const [cs, per, slt, top, pt] = await Promise.all([
     scope(supabase.from("class_subjects").select("id, class_id, subject, teacher_id, campus_id")),
     scope(supabase.from("timetable_periods").select("id, position, label, start_time, end_time, is_break, campus_id").order("position")),
-    scope(supabase.from("timetable_slots").select("id, class_id, day, period_id, class_subject_id")),
-    scope(supabase.from("syllabus_topics").select("id, class_subject_id, term, unit, title, position").order("position")),
+    all(() => supabase.from("timetable_slots").select("id, class_id, day, period_id, class_subject_id")),
+    all(() => supabase.from("syllabus_topics").select("id, class_subject_id, term, unit, title, position").order("position")),
     scope(supabase.from("timetable_period_times").select("id, period_id, class_id, day, start_time, end_time, skip")),
   ]);
   for (const r of [cs, per, slt, top, pt]) if (r.error) return { error: r.error.message };
 
   const topicIds = (top.data ?? []).map((t: Row) => t.id as string);
-  const prog = topicIds.length
-    ? await supabase.from("topic_progress").select("topic_id, covered_on, covered_by, note").in("topic_id", topicIds)
-    : { data: [] as Row[], error: null };
+  // Ids go into the request address, so ask in small batches: a long list is refused as "URI too long".
+  const batches = Array.from({ length: Math.ceil(topicIds.length / 150) }, (_, i) => topicIds.slice(i * 150, i * 150 + 150));
+  const parts = await Promise.all(batches.map((ids) => supabase.from("topic_progress").select("topic_id, covered_on, covered_by, note").in("topic_id", ids)));
+  const prog = { data: parts.flatMap((p) => (p.data ?? []) as Row[]), error: parts.find((p) => p.error)?.error ?? null };
   if (prog.error) return { error: prog.error.message };
 
   // Class labels: staff roles read classes_sections; a parent only needs the classes of their children.

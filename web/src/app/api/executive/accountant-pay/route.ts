@@ -1,7 +1,7 @@
 import { apiError, apiOk, isUuid, parseJsonBody, requireApiAuth } from "@/lib/supabase/apiGuard";
 import { getAppToday } from "@/lib/config/demoDate";
 
-/** Principal side of an accountant's pay: the accountant may not set, approve or pay their own. */
+/** School Owner side of staff pay: sets anyone's salary and approves / pays their slips. */
 
 function dbError(error: { code?: string; message: string }) {
   if (error.code === "P0002") return apiError(error.message, 404);
@@ -15,17 +15,17 @@ export async function GET(request: Request) {
   if (!guard.ok) return guard.response;
   const schoolId = guard.profile.school_id;
   const staffId = new URL(request.url).searchParams.get("staff_id");
-  if (!schoolId || !isUuid(staffId)) return apiError("Accountant not found in your school.", 404);
+  if (!schoolId || !isUuid(staffId)) return apiError("Staff member not found in your school.", 404);
 
   const { data: staff, error: staffErr } = await guard.supabase
     .from("profiles")
     .select("id")
     .eq("id", staffId!)
     .eq("school_id", schoolId)
-    .eq("role", "accountant")
+    .in("role", ["accountant", "teacher", "admin"])
     .maybeSingle();
   if (staffErr) return apiError(staffErr.message, 500);
-  if (!staff) return apiError("Accountant not found in your school.", 404);
+  if (!staff) return apiError("Staff member not found in your school.", 404);
 
   const [salary, slips] = await Promise.all([
     guard.supabase
@@ -51,7 +51,7 @@ export async function PATCH(request: Request) {
   const guard = await requireApiAuth({ allowedRoles: ["group"], requireWritable: true, feature: "fees" });
   if (!guard.ok) return guard.response;
   const body = await parseJsonBody<{ staff_id?: unknown; base?: unknown; allowances?: unknown; deduction?: unknown; working_days?: unknown }>(request);
-  if (!body || !isUuid(body.staff_id)) return apiError("Accountant not found in your school.", 404);
+  if (!body || !isUuid(body.staff_id)) return apiError("Staff member not found in your school.", 404);
   const nums = [body.base, body.allowances, body.deduction, body.working_days];
   if (!nums.every((n) => typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 100_000_000)) {
     return apiError("Salary, allowances and deduction must be whole numbers between 0 and 100,000,000.", 400);

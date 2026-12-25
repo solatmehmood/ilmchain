@@ -766,3 +766,32 @@ body:has(a.nav-item[href="/owner"]) #content table[data-campus-dir] td:first-chi
   .pay-table td.r{justify-self:start}
   .pay-table td::before{content:attr(data-label);display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted)}
 }
+
+/* School Owner Staff Directory (owner, 2026-12-25): one aligned action group, same columns on every campus, rows as cards on narrow screens. */
+.gs-acts { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
+.table .gs-acts .btn { flex: none; }
+.table .gs-acts .btn.gs-del { width: 34px; padding: 0 !important; justify-content: center; color: var(--red-tx); border: 1px solid var(--border); }
+.table .gs-acts .gs-del svg { flex: none; width: 15px; height: 15px; }
+@media (min-width: 1201px) {
+  .table.gs-table { table-layout: fixed; width: 100%; }
+  .table.gs-table th:nth-child(1) { width: 24%; }
+  .table.gs-table th:nth-child(2) { width: 13%; }
+  .table.gs-table th:nth-child(4) { width: 9%; }
+  .table.gs-table th:nth-child(5) { width: 37%; }
+  .table.gs-table td { overflow-wrap: anywhere; }
+  .gs-acts { flex-wrap: wrap; }
+}
+@media (max-width: 1200px) {
+  .table.gs-table, .table.gs-table tbody, .table.gs-table tr, .table.gs-table td { display: block; width: 100%; min-width: 0; }
+  .table.gs-table thead { display: none; }
+  .table.gs-table tr { padding: 12px 14px; border-top: 1px solid var(--border); }
+  .table.gs-table td { border: 0; padding: 3px 0 !important; text-align: left !important; white-space: normal; overflow-wrap: anywhere; }
+  .table.gs-table .gs-acts { justify-content: flex-start; flex-wrap: wrap; padding-top: 6px; }
+}
+@media (max-width: 1200px) {
+  .table.gs-table tbody tr { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; }
+  .table.gs-table tbody tr td { width: auto; border: 0 !important; }
+  .table.gs-table tbody tr td:is([data-l="Name"], .gs-assign, .r, [colspan]) { width: 100%; }
+  .table.gs-table tbody tr td.gs-assign { order: 1; }
+  .table.gs-table tbody tr td.r { order: 2; }
+}

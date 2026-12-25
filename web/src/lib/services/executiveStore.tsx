@@ -656,7 +656,7 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
       const timer = setTimeout(() => {
         void suspended
           .then(() => apiDeleteStaff(id))
-          .catch(() => undefined)
+          .catch((err) => failed(err, "Could not remove the staff member."))
           .finally(() => {
             pendingDeletes.current.delete(id);
             void syncFromDb();
