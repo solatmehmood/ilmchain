@@ -113,7 +113,7 @@ export function ExecutiveOverview() {
           <h1>
             {greet()}, {principal}
           </h1>
-          <p>Everything happening across all {C.length} {school} campuses, at a glance.</p>
+          <p>{C.length === 1 ? `Everything happening at ${school}, at a glance.` : `Everything happening across all ${C.length} ${school} campuses, at a glance.`}</p>
           <span className="greet-date">
             <Icon name="calendar" size={13} />
             {WEEKDAY[dow]}, {fdate(today)} · Week {wk} of {totWk} · {ss.term}
@@ -181,7 +181,7 @@ export function ExecutiveOverview() {
           <GpStat label="Total campuses" value={<Tween k="gp-camp" val={C.length} />} sub={`${C.filter((c) => c.status === "Active").length} active · ${secs} sections`} />
         </button>
         <button type="button" className="sg-stat-click" onClick={() => go("/executive/campuses")} title="View students by campus">
-          <GpStat label="Total students" value={<Tween k="gp-stu" val={stu} />} sub={`Across ${C.length} campuses · ${secs} sections`} />
+          <GpStat label="Total students" value={<Tween k="gp-stu" val={stu} />} sub={`Across ${C.length} ${C.length === 1 ? "campus" : "campuses"} · ${secs} sections`} />
         </button>
         <button type="button" className="sg-stat-click" onClick={() => go("/executive/staff")} title="Open Staff Directory">
           <GpStat label="Total staff" value={<Tween k="gp-staff" val={staffTotal} />} sub="Admins, Accountants & Teachers" />
@@ -208,7 +208,7 @@ export function ExecutiveOverview() {
         ) : null}
         {sfeat("complaints") ? (
           <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpOpsView: "issues", gpOpsTab: "all", gpOpsCamp: "all", gpOpsStat: "open", gpOpsQ: "" }); go("/executive/ops"); }} title="Open Attendance & Issues">
-            <GpStat label="Open issues" value={<Tween k="gp-cf" val={openCf} />} sub={`Complaints & feedback across ${C.length} campuses`} />
+            <GpStat label="Open issues" value={<Tween k="gp-cf" val={openCf} />} sub={`Complaints & feedback across ${C.length} ${C.length === 1 ? "campus" : "campuses"}`} />
           </button>
         ) : null}
       </div>

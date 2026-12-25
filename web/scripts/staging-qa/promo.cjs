@@ -1,10 +1,11 @@
 // Promotion and Start New Year on the throwaway school stg-cap-growth ONLY (starting a year cannot be undone).
 const fs = require('fs'), path = require('path'); const L = require('./lib.cjs'), U = require('./users.cjs'); const g = L.guard('promo');
 const headers = { 'x-vercel-protection-bypass': L.env.VERCEL_AUTOMATION_BYPASS_SECRET || '', 'Content-Type': 'application/json' };
+const SLUG = process.env.STG_SLUG || 'stg-cap-growth';
 (async () => {
   const S = L.serviceClient(), br = await L.launch(), out = []; const check = (n, ok, info = '') => { out.push({ n, ok: !!ok, info }); console.log(ok ? 'PASS' : 'FAIL', n, String(info).slice(0, 200)); };
-  const school = (await S.from('schools').select('id').eq('slug', 'stg-cap-growth').single()).data.id;
-  const c = await L.newContext(br); const u = U.get('stg-cap-growth-admin1'); await L.uiLogin(c, '/stg-cap-growth/login', u.email, u.pw);
+  const school = (await S.from('schools').select('id').eq('slug', SLUG).single()).data.id;
+  const c = await L.newContext(br); const u = U.get(SLUG + '-admin1'); await L.uiLogin(c, `/${SLUG}/login`, u.email, u.pw);
   const call = async (m, p, data) => { const r = await c.request.fetch(g.app + p, { method: m, headers, data: data ? JSON.stringify(data) : undefined, timeout: 90000 }); const t = await r.text(); let j; try { j = JSON.parse(t); } catch { j = {}; } return { s: r.status(), j, t }; };
   const count = async t => (await S.from(t).select('id', { count: 'exact', head: true }).eq('school_id', school)).count;
   await call('POST', '/api/admin/classes', { grade: 'Class Two', section: 'A' }); await call('POST', '/api/admin/classes', { grade: 'Class Nine', section: 'C5' }); // promotion target, and the section an earlier flow run deleted; 409 if present

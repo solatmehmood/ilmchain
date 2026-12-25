@@ -1,10 +1,11 @@
 // Write flows on the throwaway school stg-cap-growth only: class/student/discount/challan/payment, CSV import, payroll, uploads. No e-mail addresses are given.
 const fs = require('fs'), path = require('path'); const L = require('./lib.cjs'), U = require('./users.cjs'); const g = L.guard('flows');
 const headers = { 'x-vercel-protection-bypass': L.env.VERCEL_AUTOMATION_BYPASS_SECRET || '' };
+const SLUG = process.env.STG_SLUG || 'stg-cap-growth';
 (async () => {
   const S = L.serviceClient(); const br = await L.launch(); const out = []; const tag = 'QASTG' + Date.now().toString(36).slice(-4).toUpperCase();
-  const school = (await S.from('schools').select('id').eq('slug', 'stg-cap-growth').single()).data.id;
-  const c = {}; for (const k of ['owner', 'admin1']) { const x = await L.newContext(br); const u = U.get('stg-cap-growth-' + k); await L.uiLogin(x, '/stg-cap-growth/login', u.email, u.pw); c[k] = x; }
+  const school = (await S.from('schools').select('id').eq('slug', SLUG).single()).data.id;
+  const c = {}; for (const k of ['owner', 'admin1']) { const x = await L.newContext(br); const u = U.get(SLUG + '-' + k); await L.uiLogin(x, `/${SLUG}/login`, u.email, u.pw); c[k] = x; }
   const call = async (m, p, data, who = 'admin1', extra = {}) => { const r = await c[who].request.fetch(g.app + p, { method: m, headers: { ...headers, ...(data ? { 'Content-Type': 'application/json' } : {}) }, data: data ? JSON.stringify(data) : undefined, timeout: 90000, ...extra }); const t = await r.text(); let j; try { j = JSON.parse(t); } catch { j = {}; } return { s: r.status(), j, t }; };
   const check = (n, ok, info = '') => { out.push({ n, ok: !!ok, info }); console.log(ok ? 'PASS' : 'FAIL', n, String(info).slice(0, 170)); };
   const step = async (n, fn) => { try { await fn(); } catch (e) { check(n + ' (crashed)', false, e.message.split('\n')[0]); } };
@@ -48,7 +49,7 @@ const headers = { 'x-vercel-protection-bypass': L.env.VERCEL_AUTOMATION_BYPASS_S
   });
   await step('payroll', async () => {
     const staff = (await S.from('profiles').select('id,full_name,role,campus_id,email').eq('school_id', school)).data;
-    const me = staff.find(s => s.email === U.get('stg-cap-growth-admin1').email);
+    const me = staff.find(s => s.email === U.get(SLUG + '-admin1').email);
     const other = staff.find(s => s.role === 'accountant' && s.id !== me.id) || staff.find(s => s.id !== me.id && s.role !== 'group' && s.campus_id === me.campus_id);
     const sal = await call('PATCH', '/api/accountant/payroll/salaries', { staff_id: other.id, base_salary_pkr: 50000, allowances_pkr: 2000, working_days_per_month: 26 }); check('set salary', sal.s === 200, sal.s + ' ' + sal.t);
     const month = '2026-1' + (Date.now() % 2 ? '0' : '1');

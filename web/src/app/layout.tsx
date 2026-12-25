@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { blockIndexing } from "@/lib/config/indexing";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { ShellProvider } from "@/lib/services/shellStore";
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
   title: "Ilmchain · Multi-Campus School Management SaaS",
   description:
     "Multi-year, multi-session school management platform defaulting to Session 2026–27.",
+  ...(blockIndexing ? { robots: { index: false, follow: false } } : {}),
 };
 
 export default function RootLayout({

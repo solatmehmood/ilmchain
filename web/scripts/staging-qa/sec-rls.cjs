@@ -5,7 +5,7 @@ const { createClient } = require(path.join(L.WEB, 'node_modules/@supabase/supaba
 const S = L.serviceClient(); const mk = () => createClient(L.env.STAGING_SUPABASE_URL || L.env.NEXT_PUBLIC_SUPABASE_URL, L.env.STAGING_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
 const SCOPED = ['academic_sessions','assets','attendance','campuses','class_subjects','classes_sections','diary_entries','discount_rules','exam_marks','expenses','fee_challans','fee_payments','fee_structures','issues','monthly_activities','notices','notification_logs','online_classes','parent_students','payroll_slips','profiles','promotion_batches','promotion_recommendations','staff_attendance','staff_salaries','student_enrollments','students','syllabus_topics','tests','timetable_period_times','timetable_periods','timetable_slots'];
 const NOCAMPUS = ['academic_sessions','campuses','parent_students'];
-const USERS = ['roshan-owner','roshan-admin1','roshan-acct1','roshan-teacher1','roshan-fam1','alhira-owner','alhira-admin1','alhira-acct1','alhira-teacher1','alhira-fam1'];
+const USERS = (process.env.SEC_USERS || 'roshan-owner,roshan-admin1,roshan-acct1,roshan-teacher1,roshan-fam1,alhira-owner,alhira-admin1,alhira-acct1,alhira-teacher1,alhira-fam1').split(',');
 const out = { findings: [], checks: 0, refused: 0 }; const bad = m => { out.findings.push(m); console.log('FINDING', m); };
 const must = async q => { const r = await q; if (r.error) throw new Error(r.error.message); return r.data; };
 const ins = (t, row) => must(S.from(t).insert(row).select().single());
@@ -83,6 +83,6 @@ async function fixtures() { // rows for tables that were empty, so isolation has
     await c.auth.signOut();
     console.log(tag, me.role, 'done');
   }
-  fs.writeFileSync(path.join(L.OUT, 'logs', 'sec-rls.json'), JSON.stringify(out, null, 1));
+  fs.writeFileSync(path.join(L.OUT, 'logs', process.env.SEC_OUT || 'sec-rls.json'), JSON.stringify(out, null, 1));
   console.log(`checks ${out.checks}, refused ${out.refused}, findings ${out.findings.length}`);
 })().catch(e => { console.error('CRASH', e.message); process.exit(1); });

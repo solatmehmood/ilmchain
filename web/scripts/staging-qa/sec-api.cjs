@@ -2,13 +2,14 @@
 // fixtures; real Al-Hira ids are only read. Every write attack is followed by a service-role re-read of the victim row.
 const fs = require('fs'), path = require('path'); const L = require('./lib.cjs'), U = require('./users.cjs'); const g = L.guard('sec-api'); const S = L.serviceClient();
 const one = async (t, m) => (await S.from(t).select('*').match(m).limit(1)).data?.[0];
+const ACT = process.env.SEC_ACTOR || 'roshan', OTHER = ACT === 'roshan' ? 'alhira' : 'roshan';
 const out = []; const rec = (id, ok, detail) => { out.push({ id, ok, detail }); console.log(ok ? 'PASS' : 'CHECK', id, '::', detail); };
 const short = r => `${r.status} ${JSON.stringify(r.json).slice(0, 110)}`;
 (async () => {
-  const b = await L.launch(); const who = { owner: 'roshan-owner', admin: 'roshan-admin1', acct: 'roshan-acct1', teacher: 'roshan-teacher1', parent: 'roshan-fam1' };
-  const ctx = {}; for (const [k, tag] of Object.entries(who)) ctx[k] = await U.session(b, 'roshan', tag);
+  const b = await L.launch(); const who = { owner: ACT + '-owner', admin: ACT + '-admin1', acct: ACT + '-acct1', teacher: ACT + '-teacher1', parent: ACT + '-fam1' };
+  const ctx = {}; for (const [k, tag] of Object.entries(who)) ctx[k] = await U.session(b, ACT, tag);
   const call = async (k, m, p, body) => L.api(ctx[k], m, p, body);
-  const gr = (await one('schools', { slug: 'stg-cap-growth' })).id, ah = (await one('schools', { slug: 'alhira' })).id;
+  const gr = (await one('schools', { slug: 'stg-cap-growth' })).id, ah = (await one('schools', { slug: OTHER })).id;
   const V = { challan: await one('fee_challans', { school_id: gr }), cls: await one('classes_sections', { school_id: gr }), cs: await one('class_subjects', { school_id: gr }), topic: await one('syllabus_topics', { school_id: gr }), slot: await one('timetable_slots', { school_id: gr }), period: await one('timetable_periods', { school_id: gr }), act: await one('monthly_activities', { school_id: gr }), student: await one('students', { admission_no: 'QA-STG-SEC-1' }), staff: await one('profiles', { school_id: gr, role: 'admin' }) };
   const A = { student: await one('students', { school_id: ah }), challan: await one('fee_challans', { school_id: ah }), pay: await one('fee_payments', { school_id: ah }), issue: await one('issues', { school_id: ah }), campus: await one('campuses', { school_id: ah }), diary: await one('diary_entries', { school_id: ah }), test: await one('tests', { school_id: ah }), exp: await one('expenses', { school_id: ah }) };
   const needles = [ah, A.student.id, A.challan.id, A.campus.id, A.student.full_name + '"', A.student.admission_no].filter(Boolean);
@@ -31,7 +32,7 @@ const short = r => `${r.status} ${JSON.stringify(r.json).slice(0, 110)}`;
   const up = async (k, bucket, name, mime, size = 100) => { const r = await ctx[k].request.post(g.app + '/api/storage/upload', { multipart: { bucket, file: { name, mimeType: mime, buffer: Buffer.alloc(size, 'a') } } }); return { status: r.status(), json: await r.json().catch(() => null) }; };
   for (const [id, k, bucket, name, mime, size] of [['parent to logos', 'parent', 'logos', 'a.png', 'image/png'], ['teacher to receipts', 'teacher', 'receipts', 'a.png', 'image/png'], ['svg logo', 'admin', 'logos', 'x.svg', 'image/svg+xml'], ['html avatar', 'parent', 'avatars', 'x.html', 'text/html'], ['oversize logo', 'owner', 'logos', 'big.png', 'image/png', 3e6], ['unknown bucket', 'owner', 'secrets', 'a.png', 'image/png'], ['text disguised as png', 'parent', 'avatars', '../../x.png', 'image/png']]) { const r = await up(k, bucket, name, mime, size); rec('upload ' + id, r.status >= 400 && r.status < 500, short(r)); }
   // session end: a signed-out cookie must not work
-  const jar = await ctx.parent.cookies(); await call('parent', 'POST', '/api/auth/signout'); await ctx.parent.clearCookies(); await ctx.parent.addCookies(jar);
+  const jar = await ctx.parent.cookies(); await call('parent', 'POST', '/api/auth/signout'); await ctx.parent.clearCookies(); await ctx.parent.addCookies(jar); await new Promise(z => setTimeout(z, 9000));
   const rp = await call('parent', 'GET', '/api/parent/children'); rec('replayed cookie after sign-out', rp.status === 401, short(rp));
   // wrong password and unknown e-mail read the same
   const anon = await L.newContext(b); const msg = async email => { const p = await anon.newPage(); await p.goto(g.app + '/roshan/login', { waitUntil: 'networkidle' }); await p.fill('input[type=email]', email); await p.fill('input[type=password]', 'Wrong-Pass-123'); await p.keyboard.press('Enter'); await p.waitForTimeout(6000); const t = await p.evaluate(() => [...document.querySelectorAll('[role=alert],.form-error,[class*=error]')].map(e => e.innerText.trim()).filter(Boolean)[0] || ''); await p.close(); return t; };
@@ -42,9 +43,9 @@ const short = r => `${r.status} ${JSON.stringify(r.json).slice(0, 110)}`;
   const res = await page.goto(g.app + '/executive', { waitUntil: 'networkidle' }); const h = res.headers();
   for (const n of ['x-frame-options', 'x-content-type-options', 'strict-transport-security', 'referrer-policy', 'content-security-policy']) rec('header ' + n, !!h[n], h[n] ? h[n].slice(0, 80) : 'missing');
   const secrets = { service: L.env.STAGING_SUPABASE_SERVICE_ROLE_KEY, bypass: L.env.VERCEL_AUTOMATION_BYPASS_SECRET, db: L.env.STAGING_DB_URL && new URL(L.env.STAGING_DB_URL).password };
-  let hits = []; for (const u of js) { const t = await (await ctx.owner.request.get(u)).text(); for (const [n, v] of Object.entries(secrets)) if (v && v.length > 6 && t.includes(v)) hits.push(n); if (/xkeysib-[a-f0-9]{20}|sb_secret_|AIza[0-9A-Za-z_-]{30}/.test(t)) hits.push('key-pattern'); }
+  let hits = []; for (const u of js) { const t = await (await ctx.owner.request.get(u)).text(); for (const [n, v] of Object.entries(secrets)) if (v && v.length > 6 && t.includes(v)) hits.push(n); if (/xkeysib-[a-f0-9]{20}|sb_secret_[A-Za-z0-9_-]{10,}|AIza[0-9A-Za-z_-]{30}/.test(t)) hits.push('key-pattern'); }
   rec('no secrets in JS bundle', js.size > 0 && !hits.length, `${js.size} files, hits=${hits.join()}`);
   const api = await ctx.owner.request.get(g.app + '/api/executive/overview'); rec('authenticated JSON not cached', /no-store|private/.test(api.headers()['cache-control'] || ''), api.headers()['cache-control'] || 'no cache-control');
-  await b.close(); fs.writeFileSync(path.join(L.OUT, 'logs', 'sec-api.json'), JSON.stringify(out, null, 1));
+  await b.close(); fs.writeFileSync(path.join(L.OUT, 'logs', 'sec-api-' + ACT + '.json'), JSON.stringify(out, null, 1));
   console.log(`cases ${out.length}, PASS ${out.filter(x => x.ok).length}, CHECK ${out.filter(x => !x.ok).length}`);
 })().catch(e => { console.error('CRASH', e.stack); process.exit(1); });

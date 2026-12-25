@@ -166,7 +166,7 @@ export function StaffDirectoryView() {
         }
       />
       <div className="stats">
-        <GpStat label="Total staff" value={<Tween k="gs-all" val={all.length} />} sub={`Across ${C.length} campuses`} />
+        <GpStat label="Total staff" value={<Tween k="gs-all" val={all.length} />} sub={`Across ${C.length} ${C.length === 1 ? "campus" : "campuses"}`} />
         <GpStat
           label="Campus admins"
           value={`${covered}/${C.length}`}

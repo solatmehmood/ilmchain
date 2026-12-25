@@ -1,5 +1,6 @@
 "use client";
 
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -493,12 +494,14 @@ export function PortalRoleLanding({ expectedRole }: PortalRoleLandingProps) {
                 automatically on sign-in.
               </p>
             </div>
+            {!isSupabaseConfigured() && (
             <Link
               href="/design-system"
               className="inline-flex h-8 items-center rounded-lg border border-line bg-fill-2 px-3 text-[13px] font-medium text-[var(--btn-text)] hover:bg-fill hover:text-ink"
             >
               M0 / M1 Index
             </Link>
+            )}
           </div>
           <DataTable
             columns={directoryColumns}

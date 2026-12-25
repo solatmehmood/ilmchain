@@ -88,7 +88,8 @@ export function PromotionView({ role }: { role: "admin" | "teacher" }) {
   const lock = useRef(false);
 
   const load = useCallback(async () => {
-    const res = await fetch("/api/promotion", { cache: "no-store" });
+    const res = await fetch("/api/promotion", { cache: "no-store" }).catch(() => null);
+    if (!res) return setError("Could not load the promotion data. Check your connection and reload.");
     const json = await res.json().catch(() => null);
     if (!res.ok) return setError(json?.error || "Could not load the promotion data.");
     setError("");

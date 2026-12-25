@@ -178,3 +178,6 @@ Clicking a bell item opens what it is about:
 
 ## Billing And Lockout Rules wording (user-approved 2026-12-23, app-only)
 Nothing sends reminders or locks schools on a schedule, so the screen says so: Automatic Lockout switch disabled, triggers titled "Not Sent Automatically Yet", "Blur Mode" renamed "Read-Only Lockout" (the app shows a read-only banner). Lock overdue schools from Schools And Billing.
+
+## Load failure (2026-12-25, Supabase mode)
+If schools, plans or billing rules never load, `super-admin/LoadGuard.tsx` shows "Could Not Load Data" with Try Again on every page except settings and guides (`loadFailed` in `superAdminStore`). Demo schools are never shown.

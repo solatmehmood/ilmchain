@@ -53,6 +53,13 @@ async function launch() { const { chromium } = require(PW); return chromium.laun
 
 // UI login for any role. loginPath: '/login' (Super Admin) or '/<school-slug>/login'.
 async function uiLogin(ctx, loginPath, email, password) {
+  // The tester's network drops now and then; a lost page load is retried, a refused login is not.
+  for (let attempt = 1; ; attempt++) {
+    try { return await uiLoginOnce(ctx, loginPath, email, password); }
+    catch (e) { if (attempt === 3 || !/ERR_|page\.fill|page\.goto/.test(e.message)) throw e; await new Promise(z => setTimeout(z, 10000)); }
+  }
+}
+async function uiLoginOnce(ctx, loginPath, email, password) {
   const g = guard('login'); const page = await ctx.newPage();
   const errs = []; page.on('pageerror', e => errs.push('PAGEERR ' + e.message.slice(0, 160)));
   page.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 160)); });

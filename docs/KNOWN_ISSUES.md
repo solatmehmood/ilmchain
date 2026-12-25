@@ -129,3 +129,7 @@ See `docs/qa-launch-2026-12-18/REPORT.md` (section 12 = fixed vs still open). Ru
 - Add School pre-checks (name, domain, plan, slug) run in parallel to cut the create time.
 - Open owner decisions: P1-04 same-name students in one class (no warning), P1-10 duplicate rows inside one CSV, P1-11 slow lists (fixed on staging 2026-12-22 by region `sin1`; confirm prod DB region), P1-12 teachers read campus-wide attendance/marks. Details: `docs/qa-staging-2026-12-21/findings.md`.
 - Teacher reads (owner, 2026-12-21): `GET /api/teacher/attendance` and `/exam-marks` return only the class teacher's own classes (was whole campus). Admin/owner unchanged. Update `docs/modules/teacher.md` after the staging re-test.
+
+## Staging QA 2026-12 (see `qa-staging-2026-12-21/REPORT.md`)
+- Open: automatic lockout/grace/billing reminders not built; staging slowness on 2026-12-25 unexplained.
+- Fixed on `fix/staging-qa-final`, not yet verified on staging: SA demo schools on load failure, clipped stat values and phone field, Promotion load error, public `/design-system`, no `robots.txt`.

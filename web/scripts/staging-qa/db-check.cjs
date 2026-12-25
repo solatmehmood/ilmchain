@@ -3,7 +3,9 @@
 // Usage: cd web && node scripts/staging-qa/db-check.cjs
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const L = require('./lib.cjs'); L.guard('db-check'); L.need(['STAGING_DB_URL']);
-const q = sql => execFileSync('psql', [L.env.STAGING_DB_URL, '-Atc', sql], { encoding: 'utf8', timeout: 60000 }).trim();
+// The connection goes through PG* variables, never argv: a psql failure prints the command line, password and all.
+const pu = new URL(L.env.STAGING_DB_URL); const pgEnv = { ...process.env, PGHOST: pu.hostname, PGPORT: pu.port, PGUSER: decodeURIComponent(pu.username), PGPASSWORD: decodeURIComponent(pu.password), PGDATABASE: pu.pathname.slice(1) };
+const q = sql => execFileSync('psql', ['-Atc', sql], { env: pgEnv, encoding: 'utf8', timeout: 60000 }).trim();
 const rows = sql => q(sql).split('\n').filter(Boolean);
 let bad = 0; const ok = m => L.log('PASS', 'db', m), no = m => { bad++; L.log('FAIL', 'db', m); };
 const mig = path.join(L.WEB, '../supabase/migrations'); const files = fs.readdirSync(mig).filter(f => f.endsWith('.sql')).sort();

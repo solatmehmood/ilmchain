@@ -181,8 +181,11 @@ Roshan screenshots (375, 768, 1280, 1920) viewed as contact sheets: no new layou
 Chunk 4219 = global-error bundle, served 200; both blank parent pages rendered on re-run: network drop. A dropped script leaves a fully blank page.
 Not exercised (NOTRUN): 355 accountant Classes controls (repeated rows), On Due Date / No Marks / Left School / Unmarked buttons, server-side date rollover, rest of /admin/reports, /admin/expenses, /admin/test-schedule, /teacher/exams exports on 2762b30, full accessibility audit.
 
-### Fixes for the full run (2026-12-23, local only until deployed)
+### Fixes for the full run (2026-12-23, on staging: migration applied, `d85ffdb` deployed, preflight and session check passed)
 Checked on a local production build (Apex local DB, throwaway records only):
 - P9-01 capacity, P9-03 delete refused, P9-07 student edit (other school 404, accountant and teacher 403, removed section, fixed-PKR discount kept, caps enforced), P9-06 month labels (January), P9-05 week numbers (before start and after end), P9-04 teacher loading.
 - P9-02 / P5-01 sessions (migration 202612270001): a signed-out or password-changed session is refused once its guard cache expires, so up to 8 s later. The check covers the app's API only: a stolen token used directly against Supabase still works until it expires.
 - P8-05 / P8-06: screen says lockout and reminders are not automatic, and "Read-Only Lockout". The automatic job is NOT built (no invoice data to drive it).
+
+## Final run (2026-12-24/25, `d85ffdb`)
+Summary, verdict and open items: `REPORT.md`.

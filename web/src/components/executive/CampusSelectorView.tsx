@@ -98,7 +98,7 @@ export function CampusSelectorView() {
       <>
         <GpHead
           title="Campuses Directory"
-          sub={`Monitor all ${allC.length} campuses — check progress, attendance, and revenue, then click any campus to explore charts, classes, and students.`}
+          sub={`Monitor ${allC.length === 1 ? "your campus" : `all ${allC.length} campuses`} — check progress, attendance, and revenue, then click any campus to explore charts, classes, and students.`}
           actions={
             <>
               <ExportBtn onClick={() => setExportOpen(true)} />

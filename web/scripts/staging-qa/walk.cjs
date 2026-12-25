@@ -1,8 +1,8 @@
 // Read-only walk: every page per role and school (no clicks, no writes), 6 widths, plus page access guards.
 // Usage: node walk.cjs [userTag ...]   Resumes: a page with a saved ok result is skipped. FRESH=1 redoes.
 const fs = require('fs'), path = require('path'); const L = require('./lib.cjs'), U = require('./users.cjs'); const g = L.guard('walk');
-const DIR = path.join(L.OUT, 'walk2'), OUT = path.join(DIR, 'results.json'); fs.mkdirSync(DIR, { recursive: true });
-const WIDTHS = [375, 768, 1024, 1280, 1366, 1920];
+const DIR = path.join(L.OUT, process.env.WALK_DIR || 'walk2'), OUT = path.join(DIR, 'results.json'); fs.mkdirSync(DIR, { recursive: true });
+const WIDTHS = (process.env.WIDTHS || '375,768,1024,1280,1366,1920').split(',').map(Number);
 const app = path.join(L.WEB, 'src/app');
 const routes = (dir, base) => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? (e.name.startsWith('[') ? [] : routes(path.join(dir, e.name), base + '/' + e.name)) : e.name === 'page.tsx' ? [base] : []);
 const PREFIX = { superadmin: '/super-admin', owner: '/executive', admin: '/admin', accountant: '/accountant', teacher: '/teacher', parent: '/parent' };
@@ -43,9 +43,9 @@ const retry = async (fn, n = 3) => { for (let i = 1; ; i++) { try { return await
             r.widths[w] = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
             await page.screenshot({ path: path.join(DIR, `${who}${p.replace(/\//g, '_')}-${w}.png`), fullPage: true });
           }
-          r.ok = !r.couldNot && !errs.some(x => NET.test(x));
+          r.ok = !r.couldNot && r.len > 200 && !errs.some(x => NET.test(x));
         } catch (e) { errs.push('WALK ' + e.message.split('\n')[0]); }
-        await page.close(); if (r.ok || !errs.some(x => NET.test(x))) break; await sleep(15000);
+        await page.close(); if (r.ok || !(r.len <= 200 || errs.some(x => NET.test(x)))) break; await sleep(15000);
       }
       res.pages[key] = r; save();
       console.log(r.ok ? 'ok ' : 'BAD', key, r.landed !== p ? '-> ' + r.landed : '', r.errs.length ? 'errs=' + r.errs.length : '', r.bad.length ? r.bad.join(',') : '', Object.entries(r.widths).filter(([, v]) => v > 1).map(([w, v]) => `overflow@${w}=${v}`).join(' '), r.suspect?.length ? 'suspect=' + r.suspect : '');

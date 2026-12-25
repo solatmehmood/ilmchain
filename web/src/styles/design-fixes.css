@@ -717,3 +717,11 @@ body:has(a.nav-item[href="/executive"]) #content table[data-campus-dir] td:first
 @media (max-width:560px){
   .topbar .menu-btn .who b{display:block;max-width:32vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
+
+/* Staging QA 2026-12: at laptop widths money values were cut off in the stat cards and the profile phone number in its field. */
+@media (min-width:901px){
+  #content .stat .stat-value{font-size:clamp(17px,2vw,26px) !important;white-space:normal !important;overflow-wrap:anywhere}
+}
+@media (min-width:901px) and (max-width:1180px){
+  .sg-grid-2:has(> .sg-field > #sg-prof-phone){grid-template-columns:minmax(0,1fr) !important}
+}

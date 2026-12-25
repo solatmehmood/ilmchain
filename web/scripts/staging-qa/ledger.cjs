@@ -22,7 +22,9 @@ const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, 
 const hash = t => crypto.createHash('md5').update(t.toLowerCase().replace(/\s+/g, ' ')).digest('hex').slice(0, 8);
 function envOf(f) { const o = {}; try { fs.readFileSync(f, 'utf8').split('\n').forEach(l => { const m = l.match(/^([A-Z0-9_]+)=(.*)$/); if (m) o[m[1]] = m[2].trim(); }); } catch { } return o; }
 const E = envOf(path.join(WEB, '.env.staging-full.local'));
-const psql = sql => execFileSync('psql', [E.STAGING_DB_URL, '-Atc', sql], { encoding: 'utf8', timeout: 60000 }).trim().split('\n').filter(Boolean);
+// PG* variables, never argv: a psql failure prints its command line, password and all.
+const pgEnv = () => { const pu = new URL(E.STAGING_DB_URL); return { ...process.env, PGHOST: pu.hostname, PGPORT: pu.port, PGUSER: decodeURIComponent(pu.username), PGPASSWORD: decodeURIComponent(pu.password), PGDATABASE: pu.pathname.slice(1) }; };
+const psql = sql => execFileSync('psql', ['-Atc', sql], { env: pgEnv(), encoding: 'utf8', timeout: 60000 }).trim().split('\n').filter(Boolean);
 const ROLES = ['superadmin', 'owner', 'admin', 'accountant', 'teacher', 'parent'];
 const ROLE_OF_PREFIX = { 'super-admin': 'superadmin', executive: 'owner', admin: 'admin', accountant: 'accountant', teacher: 'teacher', parent: 'parent' };
 const API_ROLE_KEY = { superadmin: 'super_admin', owner: 'group', admin: 'admin', accountant: 'accountant', teacher: 'teacher', parent: 'parent' };

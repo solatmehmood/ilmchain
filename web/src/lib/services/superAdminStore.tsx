@@ -264,6 +264,7 @@ export interface NewSchoolInput {
 interface SuperAdminContextValue {
   /** False in Supabase mode until the first load from the database finished (no demo data is shown meanwhile). */
   schoolsLoaded: boolean;
+  loadFailed: boolean;
   schools: School[];
   plans: PlanConfig[];
   deletedSchools: DeletedSchoolRecord[];
@@ -304,7 +305,9 @@ const SuperAdminContext = createContext<SuperAdminContextValue | null>(null);
 
 export function SuperAdminProvider({ children }: { children: React.ReactNode }) {
   const { schools: authSchools, updateSchoolState, session } = useAuth();
-  const [localSchools, setLocalSchools] = useState<School[]>(authSchools);
+  const [localSchools, setLocalSchools] = useState<School[]>(isSupabaseConfigured() ? [] : authSchools);
+  // Supabase mode, Super Admin: nothing but database rows is ever shown, also when loading fails.
+  const [dbSynced, setDbSynced] = useState(false);
   const [plans, setPlans] = useState<PlanConfig[]>(INITIAL_PLANS);
   const [deletedSchools, setDeletedSchools] =
     useState<DeletedSchoolRecord[]>(isSupabaseConfigured() ? [] : INITIAL_DELETED);
@@ -322,11 +325,12 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
       const [{ schools, deleted }, dbPlans, dbRules] = await Promise.all([
         apiFetchSchools(),
         apiFetchPlans(),
-        apiFetchBillingRules().catch(() => null),
+        apiFetchBillingRules(),
       ]);
       schoolsRef.current = schools;
       deletedRef.current = deleted;
       setLocalSchools(schools);
+      setDbSynced(true);
       setDeletedSchools(deleted);
       if (dbPlans.length > 0) setPlans(dbPlans);
       if (dbRules && Object.keys(dbRules).length > 0) {
@@ -796,7 +800,9 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
   const value = useMemo<SuperAdminContextValue>(
     () => ({
       schoolsLoaded,
-      schools: backend && !schoolsLoaded && (!session || session.user.role === "superadmin") ? [] : localSchools,
+      // Never loaded from the database: pages must not show figures or save over the real settings.
+      loadFailed: backend && session?.user.role === "superadmin" && !session.mustChangePassword && schoolsLoaded && !dbSynced,
+      schools: !backend ? localSchools : !session || session.user.role === "superadmin" ? (dbSynced ? localSchools : []) : authSchools,
       plans,
       deletedSchools,
       billingRules,
@@ -817,7 +823,11 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
     }),
     [
       addSchool,
+      authSchools,
       backend,
+      dbSynced,
+      schoolsLoaded,
+      session,
       billingRules,
       deleteCampus,
       deletedSchools,

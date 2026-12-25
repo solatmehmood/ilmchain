@@ -5,7 +5,9 @@
 // Optional: PROBE_JWT=<access token of a school-A user> repeats step 1 as that user and reports rows from OTHER schools (cross-tenant read).
 // Usage: node scripts/staging-qa/rls-probe.cjs
 const { execFileSync } = require('child_process'); const L = require('./lib.cjs'); const g = L.guard('rls-probe'); L.need(['STAGING_DB_URL']);
-const q = sql => execFileSync('psql', [L.env.STAGING_DB_URL, '-Atc', sql], { encoding: 'utf8', timeout: 60000 }).trim().split('\n').filter(Boolean);
+// PG* variables, never argv: a psql failure prints its command line, password and all.
+const pgEnv = () => { const pu = new URL(L.env.STAGING_DB_URL); return { ...process.env, PGHOST: pu.hostname, PGPORT: pu.port, PGUSER: decodeURIComponent(pu.username), PGPASSWORD: decodeURIComponent(pu.password), PGDATABASE: pu.pathname.slice(1) }; };
+const q = sql => execFileSync('psql', ['-Atc', sql], { env: pgEnv(), encoding: 'utf8', timeout: 60000 }).trim().split('\n').filter(Boolean);
 const H = (jwt) => ({ apikey: L.env.STAGING_SUPABASE_ANON_KEY, Authorization: 'Bearer ' + (jwt || L.env.STAGING_SUPABASE_ANON_KEY) });
 (async () => {
   let bad = 0; const f = (m) => { bad++; L.log('FINDING', 'rls', m); };

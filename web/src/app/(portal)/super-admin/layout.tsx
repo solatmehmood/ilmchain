@@ -5,6 +5,7 @@ import "@/styles/theme-ilmchain.css";
 import "@/styles/ilmchain-palette.css";
 import "@/styles/design-fixes.css";
 import { DesignShell } from "@/components/design/DesignShell";
+import { LoadGuard } from "@/components/super-admin/LoadGuard";
 
 export const metadata: Metadata = { title: "Ilmchain · Super Admin" };
 
@@ -13,5 +14,9 @@ export default function SuperAdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <DesignShell>{children}</DesignShell>;
+  return (
+    <DesignShell>
+      <LoadGuard>{children}</LoadGuard>
+    </DesignShell>
+  );
 }

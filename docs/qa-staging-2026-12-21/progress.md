@@ -43,3 +43,11 @@ Real database only, never mock. Add data only, never delete. Realistic figures. 
 
 ## 2026-12-22 steps 7-8 done
 Staging runs uncommitted code on top of f0bd6d1 (ilmchain-crkuo35xx), region sin1. Details: findings.md "Step 7-8" and "Review follow-up". Open: P2-06, P5-01, P5-02, CSP, P4-01, P1-01 not re-timed. Next: step 9 (owner manual pass). Production needs prod DB region check.
+
+## 2026-12-25 state (session end)
+Report: REPORT.md. Verdict PARTIAL. rows 1905 | OPEN 117 | PASS 1584 | FAIL 12 (blocker 0, major 6) | NA 105 | NOTRUN 87 (owner-accepted 0) | stale unreviewed 0
+Build d85ffdb. Staging slow/down on 2026-12-25; do not start browser sweeps until owner checks the dashboard.
+Next: API-only tests on stg-run-1224 (locked writes, trial/billing, soft delete, parallel payments; notification_logs 22 of 25), then Roshan sweeps, walk:owner:A, walk:teacher:A.
+Uncommitted: report, scripts in web/scripts/staging-qa/, SKILLS.md, findings.md.
+
+Later 2026-12-25: fixes on branch fix/staging-qa-final (uncommitted, not deployed). Next: owner OK to commit and deploy to staging, then re-test the FAIL rows.
