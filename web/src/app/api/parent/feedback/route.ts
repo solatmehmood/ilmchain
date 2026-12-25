@@ -34,8 +34,7 @@ export async function GET() {
   if (!schoolId) return apiError("No school scope assigned.", 400);
 
   // Module switched off by the Super Admin: nothing to list.
-  const { data: sch } = await guard.supabase.from("schools").select("features").eq("id", schoolId).maybeSingle();
-  if ((sch?.features as Record<string, unknown> | null)?.complaints === false) return apiOk({ mode: "supabase", issues: [] });
+  if (guard.profile.offModules.includes("complaints")) return apiOk({ mode: "supabase", issues: [] });
 
   // Strictly return ONLY issues reported by auth.uid()
   const { data, error } = await guard.supabase

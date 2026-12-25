@@ -65,6 +65,12 @@ Report exported · Student admitted · Staff member added / Staff details saved 
 - Test-report per-student scores, attendance registers, meeting links, vendor/method/invoice absent in app data → "—".
 - Design writes with no store action are session-only (`ext`), lost on reload.
 
+## Parent logins (2026-12-25)
+
+- A parent login is made and emailed at admission or sibling linking only while the school's Parent / Student role is on. Off: the guardian's name, phone and email are saved; nothing is sent.
+- Students page: "Send Parent Logins (N)" appears when the role is on and N students with a guardian email have no login (includes imported students). It works in batches of 25; siblings with one email share one login. The student drawer has "Send parent login".
+- Code: `components/admin/ParentLogins.tsx`, `api/admin/students/parent-logins` (GET pending, POST send), `lib/supabase/guardianLogin.ts`.
+
 ## Troubleshooting
 - Page blank/redirect: role guard in `ShellFrame` (admin login). Stale `.next/types/validator.ts` route error → let dev server compile the new route.
 - Date filter looks boxed: `.sg-date-wrap` reset in `design-admin.css` must load after `tokens.css`.

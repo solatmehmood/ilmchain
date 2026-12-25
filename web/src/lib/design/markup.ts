@@ -1,5 +1,6 @@
 // Raw markup copied verbatim from design-preview/super-admin-locked.html.
 // Lives outside src/components because it carries the design's literal colors.
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 /** Platform logo — edit this one constant to update every role shell and login. */
 export const BRAND_MARK_SVG =
@@ -42,9 +43,14 @@ export const initials = (n: string) =>
     .join("")
     .toUpperCase();
 
-/** Design crestSVG(size): demo tenant crest at any size (height = size × 1.1). */
+/** Real schools without an uploaded logo: the same shield with an open book, not the demo tenant's crest. */
+const PLAIN_CREST_SVG = `<svg class="crest-svg" width="32" height="35" viewBox="0 0 40 44" role="img" aria-label="School crest">
+    <path d="M20 1.5 L37.5 6.5 V20.5 C37.5 31.5 29.5 38.8 20 42.5 C10.5 38.8 2.5 31.5 2.5 20.5 V6.5 Z" fill="#103C2E" stroke="#C9A24B" stroke-width="1.6"></path>
+    <path d="M9 15 C13 13.5 17 14 20 16.5 C23 14 27 13.5 31 15 V28 C27 26.8 23 27.2 20 29.5 C17 27.2 13 26.8 9 28 Z M20 16.5 V29.5" fill="none" stroke="#F5F1E8" stroke-width="1.8" stroke-linejoin="round"></path></svg>`;
+
+/** Design crestSVG(size): default school crest at any size (height = size × 1.1). */
 export const crestSVG = (size = 36) =>
-  DEMO_CREST_SVG.replace('width="32" height="35"', `width="${size}" height="${Math.round(size * 1.1)}"`);
+  (isSupabaseConfigured() ? PLAIN_CREST_SVG : DEMO_CREST_SVG).replace('width="32" height="35"', `width="${size}" height="${Math.round(size * 1.1)}"`);
 
 /** The school's uploaded logo, else the default crest. */
 export const schoolLogoHTML = (size: number, logoUrl?: string) =>

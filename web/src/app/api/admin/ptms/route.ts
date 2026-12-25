@@ -29,6 +29,7 @@ export async function GET(request: Request) {
   if (!guard.ok) return guard.response;
 
   if (guard.mode === "mock") return apiOk({ mode: "mock", ptms: [] });
+  if (guard.profile.offModules.includes("ptm")) return apiOk({ ptms: [] });
 
   const schoolId = guard.profile.school_id;
   if (!schoolId) return apiError("No school scope assigned.", 400);
@@ -76,7 +77,7 @@ async function parentMeetings(parentId: string, schoolId: string) {
 }
 
 export async function PUT(request: Request) {
-  const guard = await requireApiAuth({ allowedRoles: ["admin", "teacher"], allowMockRead: false, requireWritable: true });
+  const guard = await requireApiAuth({ allowedRoles: ["admin", "teacher"], allowMockRead: false, requireWritable: true, feature: "ptm" });
   if (!guard.ok) return guard.response;
 
   const schoolId = guard.profile.school_id;

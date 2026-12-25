@@ -246,9 +246,9 @@ export function CampusSelectorView() {
     if (!isSupabaseConfigured() || k === "students" || k === "attendance" || k === "results") return openSub(k);
     const fin = { gpFinMon: thisMonth(), gpFinCamp: c.id, gpFinType: "all" };
     const to = {
-      staff: ["/executive/staff", { gsCampus: c.id, gsQ: "", gsRole: "all" }],
-      fees: ["/executive/finance", { ...fin, gpFinView: "fees" }],
-      expenses: ["/executive/finance", { ...fin, gpFinView: "expenses" }],
+      staff: ["/owner/staff", { gsCampus: c.id, gsQ: "", gsRole: "all" }],
+      fees: ["/owner/finance", { ...fin, gpFinView: "fees" }],
+      expenses: ["/owner/finance", { ...fin, gpFinView: "expenses" }],
     } as const;
     setUi(to[k][1]);
     router.push(to[k][0]);
@@ -573,7 +573,7 @@ export function CampusSelectorView() {
               Add Staff
             </button>
           )}
-          <button type="button" className="btn btn-sm btn-primary" onClick={() => { setUi({ gsCampus: c.id, gsQ: "", gsRole: "all" }); router.push("/executive/staff"); }}>
+          <button type="button" className="btn btn-sm btn-primary" onClick={() => { setUi({ gsCampus: c.id, gsQ: "", gsRole: "all" }); router.push("/owner/staff"); }}>
             <Icon name="users" size={14} />
             Manage Staff
           </button>

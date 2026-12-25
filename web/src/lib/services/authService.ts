@@ -22,7 +22,7 @@ export const ROLE_LABELS: Record<Role, string> = {
 
 export const ROLE_HOME_ROUTE: Record<Role, string> = {
   superadmin: "/super-admin",
-  group: "/executive",
+  group: "/owner",
   admin: "/admin",
   accountant: "/accountant",
   teacher: "/teacher",

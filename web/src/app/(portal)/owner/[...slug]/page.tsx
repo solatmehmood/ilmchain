@@ -8,7 +8,7 @@ export default async function ExecutiveSectionPlaceholder({
   params: Promise<{ slug: string[] }>;
 }) {
   const { slug } = await params;
-  const href = `/executive/${slug.join("/")}`;
+  const href = `/owner/${slug.join("/")}`;
   const nav = ROLE_NAV_ITEMS.group.find((i) => i.href === href);
   return (
     <UpcomingModuleView

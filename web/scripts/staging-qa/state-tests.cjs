@@ -45,10 +45,6 @@ const READS = { owner: 'executive/overview', admin1: 'admin/classes', acct1: 'ac
     const list = await call(sa, 'GET', 'super-admin/schools?deleted=true'); const d = (list.j.schools || []).find(x => x.id === school.id); check('Deleted list has the school with its reason', d && JSON.stringify(d).includes('QA-STG soft delete test'), String(JSON.stringify(d)).slice(0, 250));
     const back = await call(sa, 'POST', 'super-admin/schools/' + school.id, { action: 'restore' }); check('restore', back.s === 200, back.s + ' ' + back.t); await sleep(11000);
     const r2 = await reads(); check('restored: every role reads again', !all(r2, s => s === 200).length, JSON.stringify(r2)); check('restored: student count unchanged', (await count()) === n0, `${n0}`);
-    // ---- billing rules validation (invalid values only: nothing is saved)
-    const rules0 = JSON.stringify((await call(sa, 'GET', 'super-admin/billing-rules')).j.rules);
-    const bad = []; for (const x of [{ graceDays: 0 }, { graceDays: 31 }, { graceDays: 1.5 }, { trialDays: 91 }, { trialDays: 0 }, { defaultLockoutMode: 'x' }, { autoLock: 'yes' }, { senderEmail: 'no' }]) { const q = await call(sa, 'PATCH', 'super-admin/billing-rules', { rules: { graceDays: 7, defaultLockoutMode: 'blur', ...x } }); if (q.s !== 400) bad.push(JSON.stringify(x) + '=' + q.s); }
-    check('billing rules: 8 invalid values refused', !bad.length, bad.join(' ')); check('billing rules unchanged', JSON.stringify((await call(sa, 'GET', 'super-admin/billing-rules')).j.rules) === rules0, rules0.slice(0, 120));
     // ---- parallel money writes
     const tag = 'QASTG' + Date.now().toString(36).slice(-4).toUpperCase(); const sec = tag.slice(-2);
     const cl = await call(c.admin1, 'POST', 'admin/classes', { grade: 'Class Nine', section: sec, capacity: 40, tuition_pkr: 10000, activity_pkr: 0, computer_pkr: 0 }); const cls = `Class Nine-${sec}`; check('parallel: class', cl.s === 201, cl.s + ' ' + cl.t);

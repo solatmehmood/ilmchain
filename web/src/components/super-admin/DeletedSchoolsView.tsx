@@ -2,14 +2,14 @@
 
 /* Exact DOM port of design-preview/super-admin-locked.html → P['sa-deleted']. */
 
+import { feeText, monthlyValue } from "@/lib/config/billing";
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { PlanTier } from "@/lib/types/domain";
 import { useSuperAdmin, type DeletedSchoolRecord } from "@/lib/services/superAdminStore";
 import { useToast } from "@/components/ui/ToastProvider";
 import { downloadCSV } from "@/lib/utils/format";
 import { Icon } from "@/components/design/Icon";
-import { DesignModal, EmptyState, ModalAsDrawerContext, PageHead, PlanBadge, Stat, Tween } from "@/components/design/kit";
+import { DesignModal, EmptyState, ModalAsDrawerContext, PageHead, Stat, Tween } from "@/components/design/kit";
 import { avatarTone } from "@/lib/design/markup";
 import { addDays, fdate, usd } from "@/lib/design/charts";
 
@@ -18,7 +18,7 @@ const STATUS_LABEL: Record<string, string> = {
   Trial: "15-Day Trial",
   Active: "Active",
   Grace: "Grace Period",
-  Locked: "Read-Only Lockout",
+  Locked: "Locked",
 };
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const fshort = (iso: string) => {
@@ -36,32 +36,29 @@ const initials = (n: string) =>
 
 export function DeletedSchoolsView() {
   const router = useRouter();
-  const { deletedSchools, restoreSchool, permanentlyDeleteSchool, plans } = useSuperAdmin();
+  const { deletedSchools, restoreSchool, permanentlyDeleteSchool } = useSuperAdmin();
   const { toast } = useToast();
-  const [delPlan, setDelPlan] = useState<"all" | PlanTier>("all");
   const [q, setQ] = useState("");
   const [purge, setPurge] = useState<DeletedSchoolRecord | null>(null);
   const [restoring, setRestoring] = useState<string | null>(null);
 
-  const priceOf = (rec: DeletedSchoolRecord) =>
-    plans.find((p) => p.tier === rec.school.plan)?.monthlyFeePKR ?? rec.school.monthlyFeePKR;
   const purgeOn = (rec: DeletedSchoolRecord) => addDays(rec.deletedAt.slice(0, 10), RETENTION);
 
   const D = useMemo(
     () => deletedSchools.slice().sort((a, b) => b.deletedAt.localeCompare(a.deletedAt)),
     [deletedSchools]
   );
-  const filtered = D.filter((d) => delPlan === "all" || d.school.plan === delPlan);
+  const filtered = D.filter((d) => true);
   const visible = filtered.filter(
     (d) => !q.trim() || `${d.school.name} ${d.school.city}`.toLowerCase().includes(q.trim().toLowerCase())
   );
   const soon = D.filter((d) => d.daysLeftToRestore <= 7).length;
-  const mrr = D.reduce((a, d) => a + priceOf(d), 0);
+  const mrr = D.reduce((a, d) => a + monthlyValue(d.school), 0);
 
   const exportCsv = () => {
     downloadCSV("deleted-schools.csv", [
-      ["School", "City", "Plan", "Deleted on", "Reason", "Deleted by"],
-      ...D.map((d) => [d.school.name, d.school.city, d.school.plan, d.deletedAt.slice(0, 10), d.reason, d.deletedBy ?? "Super Admin"]),
+      ["School", "City", "Amount (PKR)", "Deleted on", "Reason", "Deleted by"],
+      ...D.map((d) => [d.school.name, d.school.city, feeText(d.school), d.deletedAt.slice(0, 10), d.reason, d.deletedBy ?? "Super Admin"]),
     ]);
     toast("Report exported", "ok", `deleted-schools.csv · ${D.length} row${D.length === 1 ? "" : "s"}`);
   };
@@ -73,7 +70,7 @@ export function DeletedSchoolsView() {
       ["School", x.name],
       ["Portal", `ilmchain.com/${x.slug}`],
       ["City", `${x.city}, ${x.country}`],
-      ["Plan", x.plan],
+      ["Amount", feeText(x)],
       ["Students", x.studentsCount ?? 0],
       ["Admin", x.principalEmail],
       ["Deleted on", d.deletedAt.slice(0, 10)],
@@ -165,18 +162,6 @@ export function DeletedSchoolsView() {
               </p>
             </div>
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-              <select
-                className="input"
-                style={{ width: "auto", height: 34 }}
-                value={delPlan}
-                onChange={(e) => setDelPlan(e.target.value as "all" | PlanTier)}
-                aria-label="Filter deleted schools by plan"
-              >
-                <option value="all">All Plans</option>
-                <option value="Starter">Starter Plan</option>
-                <option value="Growth">Growth Plan</option>
-                <option value="Enterprise">Enterprise Plan</option>
-              </select>
               <div className="search">
                 <Icon name="search" size={15} />
                 <input
@@ -194,7 +179,7 @@ export function DeletedSchoolsView() {
               <thead>
                 <tr>
                   <th>School</th>
-                  <th>Plan</th>
+                  <th>Fee</th>
                   <th>Deleted On</th>
                   <th>Reason</th>
                   <th>Time Left To Restore</th>
@@ -230,8 +215,7 @@ export function DeletedSchoolsView() {
                           </div>
                         </td>
                         <td className="plan-cell nw">
-                          <PlanBadge plan={x.plan} />
-                          <span style={{ marginTop: 4 }}>{usd(priceOf(d))} / month</span>
+                          <span className="num strong">{feeText(x)}</span>
                         </td>
                         <td className="nw">
                           <span className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
@@ -288,7 +272,7 @@ export function DeletedSchoolsView() {
                 ) : (
                   <tr>
                     <td colSpan={6} className="empty-row">
-                      No deleted schools match the selected plan filter.
+                      No deleted schools match your search.
                     </td>
                   </tr>
                 )}

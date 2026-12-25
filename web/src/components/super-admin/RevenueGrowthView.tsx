@@ -2,15 +2,16 @@
 
 /* Exact DOM port of design-preview/super-admin-locked.html → P['sa-revenue'] (final definition). */
 
+import { cycleLabel, monthlyValue } from "@/lib/config/billing";
 import { monthWindow } from "@/lib/config/months";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React, { useMemo, useState } from "react";
-import type { PlanTier, School, SchoolInvoice } from "@/lib/types/domain";
+import type { School, SchoolInvoice } from "@/lib/types/domain";
 import { useSuperAdmin } from "@/lib/services/superAdminStore";
 import { useToast } from "@/components/ui/ToastProvider";
 import { downloadCSV } from "@/lib/utils/format";
 import { Icon } from "@/components/design/Icon";
-import { Badge, CalendarFilter, Chart, PageHead, PlanBadge, Stat, Tween } from "@/components/design/kit";
+import { Badge, CalendarFilter, Chart, PageHead, Stat, Tween } from "@/components/design/kit";
 import { fdate, lineChart, monthLabel, usd } from "@/lib/design/charts";
 
 const FALLBACK_MONTHS = monthWindow(-5, 0);
@@ -23,7 +24,7 @@ function invoicesFor(school: School): SchoolInvoice[] {
     id: `${school.id}-${period}`,
     period,
     issued: `${period}-01`,
-    amount: school.monthlyFeePKR,
+    amount: monthlyValue(school),
     paidOn:
       school.status === "Active" || (school.status === "Grace" && i < FALLBACK_MONTHS.length - 1)
         ? `${period}-02`
@@ -49,7 +50,7 @@ function sixMonthsEndingAt(period: string): string[] {
 interface LedgerRow {
   school: string;
   slug: string;
-  plan: PlanTier;
+  cycle: string;
   period: string;
   amount: number;
   paidOn?: string;
@@ -57,18 +58,15 @@ interface LedgerRow {
 }
 
 export function RevenueGrowthView() {
-  const { schools: S, plans } = useSuperAdmin();
+  const { schools: S } = useSuperAdmin();
   const { toast } = useToast();
   const [fMonth, setMonth] = useState<string>("");
-  const [fPlan, setPlan] = useState<"all" | PlanTier>("all");
   const [fStat, setStat] = useState<PayStat>("all");
-
-  const priceOf = (tier: PlanTier) => plans.find((p) => p.tier === tier)?.monthlyFeePKR ?? 0;
 
   const d = useMemo(() => {
     const allMonths = [...new Set(S.flatMap((x) => invoicesFor(x).map((i) => i.period)))].sort().slice(-6);
     const activeMonths = fMonth ? [fMonth] : allMonths;
-    const filteredSchools = S.filter((x) => fPlan === "all" || x.plan === fPlan);
+    const filteredSchools = S;
     const ledger: LedgerRow[] = [];
     filteredSchools.forEach((x) => {
       invoicesFor(x).forEach((i) => {
@@ -79,7 +77,7 @@ export function RevenueGrowthView() {
         ledger.push({
           school: x.name,
           slug: x.slug,
-          plan: x.plan,
+          cycle: cycleLabel(x),
           period: i.period,
           amount: i.amount,
           paidOn: i.paidOn,
@@ -95,7 +93,7 @@ export function RevenueGrowthView() {
     const colRate = totalInv ? Math.round((totalCol / totalInv) * 100) : null;
     const lockedRisk = filteredSchools
       .filter((x) => x.status === "Locked")
-      .reduce((a, x) => a + (priceOf(x.plan) || x.monthlyFeePKR), 0);
+      .reduce((a, x) => a + monthlyValue(x), 0);
 
     const baseHistoryMap = new Map<string, { invoiced: number; collected: number }>(isSupabaseConfigured() ? [] : [
       ["2026-07", { invoiced: 90000, collected: 75000 }],
@@ -114,15 +112,14 @@ export function RevenueGrowthView() {
         invoicePeriodTotals.set(i.period, cur);
       });
     });
-    const planMult = fPlan === "Starter" ? 0.25 : fPlan === "Growth" ? 0.45 : fPlan === "Enterprise" ? 0.6 : 1;
     const windowMonths = fMonth ? sixMonthsEndingAt(fMonth) : FALLBACK_MONTHS;
     const hist = windowMonths.map((period) => {
       const base = baseHistoryMap.get(period);
       if (base) {
         return {
           period,
-          invoiced: Math.round(base.invoiced * planMult),
-          collected: Math.round(base.collected * planMult),
+          invoiced: Math.round(base.invoiced),
+          collected: Math.round(base.collected),
         };
       }
       const actual = invoicePeriodTotals.get(period);
@@ -162,9 +159,9 @@ export function RevenueGrowthView() {
 
     // Supabase: no invoices exist yet, so show what the contracts imply (Active and Grace pay; trials are separate).
     const billing = S.filter((x) => x.status === "Active" || x.status === "Grace");
-    const expected = billing.reduce((a, x) => a + x.monthlyFeePKR, 0);
+    const expected = billing.reduce((a, x) => a + monthlyValue(x), 0);
     const trial = S.filter((x) => x.status === "Trial");
-    const trialFee = trial.reduce((a, x) => a + x.monthlyFeePKR, 0);
+    const trialFee = trial.reduce((a, x) => a + monthlyValue(x), 0);
 
     return {
       expected, trialFee, billingN: billing.length, trialN: trial.length,
@@ -172,7 +169,7 @@ export function RevenueGrowthView() {
       hist, noData, maxItem, minItem, delta, trendState, trendSub, chartSvg,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [S, plans, fMonth, fPlan, fStat]);
+  }, [S, fMonth, fStat]);
 
   const exportCsv = () => {
     if (!d.ledger.length) {
@@ -180,15 +177,15 @@ export function RevenueGrowthView() {
       return;
     }
     downloadCSV("ilmchain-revenue-report.csv", [
-      ["School", "Slug", "Month", "Plan", "Amount_PKR", "Paid_On", "Status"],
-      ...d.ledger.map((r) => [r.school, r.slug, r.period, r.plan, r.amount, r.paidOn || "", r.status]),
+      ["School", "Slug", "Month", "Billing", "Amount_PKR", "Paid_On", "Status"],
+      ...d.ledger.map((r) => [r.school, r.slug, r.period, r.cycle, r.amount, r.paidOn || "", r.status]),
     ]);
     toast("Revenue report exported.", "ok", `${d.ledger.length} PKR records downloaded as ilmchain-revenue-report.csv.`);
   };
 
   const reset = () => {
     setMonth("");
-    setPlan("all");
+    
     setStat("all");
   };
 
@@ -200,7 +197,7 @@ export function RevenueGrowthView() {
     <>
       <PageHead
         title="Revenue And Growth"
-        sub="Monitor platform revenue in PKR, track monthly gains or losses, filter by plan or status, and export reports."
+        sub="Monitor platform revenue in PKR, track monthly gains or losses, filter by month or status, and export reports."
         actions={
           <button type="button" className="btn btn-primary" onClick={exportCsv}>
             <Icon name="download" size={14} />
@@ -215,7 +212,7 @@ export function RevenueGrowthView() {
             icon="wallet"
             tone="green"
             value={<Tween k="rev-exp" val={d.expected} fmt="usd" />}
-            sub={`${d.billingN} Active / Grace school${d.billingN === 1 ? "" : "s"} · ${d.trialN} on trial (${usd(d.trialFee)}, not billed)`}
+            sub={`${d.billingN} Active / Overdue school${d.billingN === 1 ? "" : "s"} · ${d.trialN} on trial (${usd(d.trialFee)}, not billed)`}
           />
         ) : (
           <Stat
@@ -260,20 +257,6 @@ export function RevenueGrowthView() {
           <select
             className="input"
             style={{ width: "auto", minWidth: 150, height: 34 }}
-            value={fPlan}
-            onChange={(e) => setPlan(e.target.value as "all" | PlanTier)}
-            aria-label="Filter plan"
-          >
-            <option value="all">All Plans</option>
-            {(["Starter", "Growth", "Enterprise"] as PlanTier[]).map((t) => (
-              <option key={t} value={t}>
-                {t} ({usd(priceOf(t))})
-              </option>
-            ))}
-          </select>
-          <select
-            className="input"
-            style={{ width: "auto", minWidth: 150, height: 34 }}
             value={fStat}
             onChange={(e) => setStat(e.target.value as PayStat)}
             aria-label="Filter payment status"
@@ -298,7 +281,7 @@ export function RevenueGrowthView() {
                 </span>
                 Monthly Revenue High / Low Graph (PKR)
               </h3>
-              <p>6-month collected revenue peaks and dips across {fPlan === "all" ? "all plans" : fPlan + " plan"}</p>
+              <p>6-month collected revenue peaks and dips across all schools</p>
             </div>
             {d.noData ? null : (
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -406,7 +389,7 @@ export function RevenueGrowthView() {
               <tr>
                 <th>School</th>
                 <th>Month</th>
-                <th>Plan</th>
+                <th>Billing</th>
                 <th>Amount (PKR)</th>
                 <th>Paid On</th>
                 <th>Status</th>
@@ -422,7 +405,7 @@ export function RevenueGrowthView() {
                     </td>
                     <td>{monthLabel(r.period)}</td>
                     <td>
-                      <PlanBadge plan={r.plan} />
+                      {r.cycle}
                     </td>
                     <td className="strong">{usd(r.amount)}</td>
                     <td>{r.paidOn ? fdate(r.paidOn) : <span className="muted">—</span>}</td>

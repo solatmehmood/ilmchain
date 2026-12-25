@@ -6,6 +6,7 @@
  * Same DOM for all roles.
  */
 
+import { LOCK_AFTER_DAYS } from "@/lib/config/billing";
 import { appDate } from "@/lib/config/demoDate";
 import React from "react";
 import { SCHOOL_TICKER_EVENTS } from "@/lib/config/navigation";
@@ -73,9 +74,8 @@ export function schoolTicker(
  * Design banner(). "Open billing" switches to the Super Admin panel in the design preview; school
  * roles cannot open platform billing in the app, so it explains who to contact instead.
  */
-export function schoolBanner(school: School | null | undefined, defaultGraceDays: number, opts: { billing?: boolean } = {}): React.ReactNode {
+export function schoolBanner(school: School | null | undefined, opts: { billing?: boolean } = {}): React.ReactNode {
   const st = school?.status;
-  const graceDays = school?.graceOverride?.days ?? defaultGraceDays;
   const openBilling = () =>
     designToast("Billing is managed by Ilmchain", "info", "Contact your Ilmchain account manager to restore the subscription.");
   if (st === "Locked")
@@ -95,15 +95,12 @@ export function schoolBanner(school: School | null | undefined, defaultGraceDays
     );
   if (st === "Grace") {
     const live = isSupabaseConfigured();
-    const refDate = live ? appDate() : DEMO_TODAY;
-    const monthLabel = live
-      ? new Date().toLocaleString("en-US", { month: "long", timeZone: "Asia/Karachi" })
-      : "December";
+    const until = live ? school!.graceUntil : addDays(DEMO_TODAY, school?.graceOverride?.days ?? LOCK_AFTER_DAYS);
     return (
       <div className="banner grace">
         <Icon name="clock" size={18} />
         <div className="b-txt">
-          <b>Grace period.</b> The {monthLabel} subscription invoice is overdue. Full access continues until {fdate(addDays(refDate, graceDays))}, after which the account becomes read-only.
+          <b>Payment overdue.</b> {until ? <>Everyone at the school will be signed out on {fdate(until)} unless it is paid.</> : <>Please pay to keep access.</>}
         </div>
         <button className="btn btn-sm" onClick={openBilling}>
           <Icon name="card" size={14} />

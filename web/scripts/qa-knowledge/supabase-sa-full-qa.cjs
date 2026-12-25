@@ -56,7 +56,7 @@ async function cleanup() {
   const anonEndpoints = [
     ['GET', '/api/super-admin/schools'],
     ['GET', '/api/super-admin/plans'],
-    ['GET', '/api/super-admin/billing-rules'],
+    ['GET', '/api/super-admin/billing-emails'],
     ['GET', '/api/super-admin/guides'],
     ['POST', '/api/super-admin/onboarding-email'],
     ['POST', '/api/super-admin/billing-status-email'],

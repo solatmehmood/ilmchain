@@ -1,5 +1,7 @@
 "use client";
 
+import type { NewPayment } from "@/lib/config/payments";
+import { nextDue } from "@/lib/config/billing";
 import { appDate } from "@/lib/config/demoDate";
 import React, {
   createContext,
@@ -26,15 +28,12 @@ import { designToast } from "@/lib/design/toasts";
 import {
   apiCreateSchool,
   apiDeleteCampus,
-  apiFetchBillingRules,
-  apiFetchPlans,
   apiFetchSchools,
-  apiPatchPlan,
   apiPatchSchool,
+  apiMarkPaid,
   apiSaveCampusFeatures,
   apiPermanentDelete,
   apiRestore,
-  apiSaveBillingRules,
   apiSaveCampus,
   apiSendBillingStatusEmail,
   apiSendOnboardingEmail,
@@ -43,14 +42,6 @@ import {
   type SchoolOnboarding,
 } from "./superAdminApi";
 
-export interface PlanConfig {
-  tier: PlanTier;
-  monthlyFeePKR: number;
-  studentLimit: number | null;
-  campusLimit: number | null;
-  tagline: string;
-  highlights: string[];
-}
 
 export interface DeletedSchoolRecord {
   school: School;
@@ -61,27 +52,6 @@ export interface DeletedSchoolRecord {
   deletedBy?: string;
 }
 
-export interface BillingRuleConfig {
-  graceDays: number;
-  trialDays: number;
-  defaultLockoutMode: LockoutMode;
-  remindDaysBefore: [number, number, number];
-  /** Move overdue schools to lockout when the grace window ends. */
-  autoLock: boolean;
-  /** Parents keep view access to fees and diary while a school is locked. */
-  parentViewOnly: boolean;
-  senderEmail: string;
-  /** Copy / reply-to address ("" = none). */
-  replyTo: string;
-  /** Which reminder emails go out automatically. */
-  triggers: { before: boolean; due: boolean; grace: boolean; lock: boolean };
-  templates: {
-    reminder: { subject: string; body: string };
-    due?: { subject: string; body: string };
-    grace: { subject: string; body: string };
-    lockout: { subject: string; body: string };
-  };
-}
 
 export interface RevenuePoint {
   month: string;
@@ -126,44 +96,6 @@ export const REVENUE_SERIES: RevenuePoint[] = [
   { month: "2026-12", short: "Dec", mrrPKR: 346000, schools: 11, churnPKR: 0 },
 ];
 
-const INITIAL_PLANS: PlanConfig[] = [
-  {
-    tier: "Starter",
-    monthlyFeePKR: 15000,
-    studentLimit: 300,
-    campusLimit: 1,
-    tagline: "Single-campus schools getting started with core academics & fees.",
-    highlights: [
-      "Up to 300 active students",
-      "1 campus · Core Attendance, Diary & Fees",
-      "School Admin, Teacher & Parent portals",
-    ],
-  },
-  {
-    tier: "Growth",
-    monthlyFeePKR: 30000,
-    studentLimit: 800,
-    campusLimit: 2,
-    tagline: "Growing schools needing Online Classes, Expenses & Test Reports.",
-    highlights: [
-      "Up to 800 active students",
-      "Up to 2 campuses · Sibling Discounts & Expenses",
-      "Dedicated Accountant & Online Classes",
-    ],
-  },
-  {
-    tier: "Enterprise",
-    monthlyFeePKR: 60000,
-    studentLimit: null,
-    campusLimit: null,
-    tagline: "Multi-campus school networks with School Owner oversight.",
-    highlights: [
-      "Unlimited students & unlimited campuses",
-      "School Owner 3-level Campus Selector",
-      "Custom branded login URLs & priority SLA",
-    ],
-  },
-];
 
 const INITIAL_DELETED: DeletedSchoolRecord[] = [
   {
@@ -222,38 +154,13 @@ const INITIAL_DELETED: DeletedSchoolRecord[] = [
   },
 ];
 
-const INITIAL_BILLING_RULES: BillingRuleConfig = {
-  graceDays: 7,
-  trialDays: 15,
-  defaultLockoutMode: "blur",
-  remindDaysBefore: [7, 3, 1],
-  autoLock: true,
-  parentViewOnly: true,
-  senderEmail: "billing@ilmchain.com",
-  replyTo: "owner@ilmchain.com",
-  triggers: { before: true, due: true, grace: true, lock: true },
-  templates: {
-    reminder: {
-      subject: "Ilmchain Renewal Reminder — {{school_name}} ({{amount_pkr}})",
-      body: "Hello {{principal_name}}, your First-Payment Anniversary renewal for {{school_name}} is due on {{due_date}}. Please settle {{amount_pkr}} to keep all campuses active without interruption.",
-    },
-    grace: {
-      subject: "Action Needed: {{school_name}} Entered {{grace_days}}-Day Grace Period",
-      body: "Hello {{principal_name}}, your Ilmchain invoice of {{amount_pkr}} is past due. Your school has {{grace_days}} days of Grace Period before automatic lockout takes effect.",
-    },
-    lockout: {
-      subject: "Subscription Suspended — {{school_name}}",
-      body: "Hello {{principal_name}}, {{school_name}} has reached the end of its Grace Period and is now in Lockout Mode ({{lockout_mode}}). Contact Ilmchain billing to restore access immediately.",
-    },
-  },
-};
 
 export interface NewSchoolInput {
   name: string;
   slug: string;
   city: string;
   principalEmail: string;
-  plan: PlanTier;
+  billingCycle: "monthly" | "yearly";
   monthlyFeePKR: number;
   startTrial: boolean;
   enabledRoles: EnabledRoles;
@@ -266,9 +173,7 @@ interface SuperAdminContextValue {
   schoolsLoaded: boolean;
   loadFailed: boolean;
   schools: School[];
-  plans: PlanConfig[];
   deletedSchools: DeletedSchoolRecord[];
-  billingRules: BillingRuleConfig;
   /** Credentials of the school principal that was just created (shown once, then cleared). */
   lastOnboarding: (SchoolOnboarding & { schoolName: string }) | null;
   clearOnboarding: () => void;
@@ -278,6 +183,8 @@ interface SuperAdminContextValue {
   saveCampus: (schoolId: string, campus: Campus, mode: "add" | "edit") => void;
   /** Delete a campus from a school (must keep at least 1 campus). */
   deleteCampus: (schoolId: string, campusId: string) => Promise<boolean>;
+  /** One payment received: the due date moves on one cycle. Resolves false if the server refused. */
+  markSchoolPaid: (schoolId: string, payment: NewPayment) => Promise<boolean>;
   editSchool: (
     schoolId: string,
     patch: Partial<School>,
@@ -291,15 +198,10 @@ interface SuperAdminContextValue {
   toggleSchoolFeature: (schoolId: string, feature: FeatureKey) => void;
   /** Campus override: a module must be ON for the school first; false = off at this campus only. */
   toggleCampusFeature: (schoolId: string, campusId: string, feature: FeatureKey) => void;
-  /** Resolves true once the server accepted the change (false: it was rolled back and the error is on screen). */
-  updatePlanConfig: (tier: PlanTier, patch: Partial<PlanConfig>) => Promise<boolean>;
-  updateBillingRules: (patch: Partial<BillingRuleConfig>) => Promise<boolean>;
 }
 
 const SA_SCHOOLS_KEY = "ilmchain_sa_extra_schools_v1";
 const SA_DELETED_KEY = "ilmchain_sa_deleted_v1";
-const SA_PLANS_KEY = "ilmchain_sa_plans_v1";
-const SA_RULES_KEY = "ilmchain_sa_rules_v1";
 
 const SuperAdminContext = createContext<SuperAdminContextValue | null>(null);
 
@@ -308,11 +210,8 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
   const [localSchools, setLocalSchools] = useState<School[]>(isSupabaseConfigured() ? [] : authSchools);
   // Supabase mode, Super Admin: nothing but database rows is ever shown, also when loading fails.
   const [dbSynced, setDbSynced] = useState(false);
-  const [plans, setPlans] = useState<PlanConfig[]>(INITIAL_PLANS);
   const [deletedSchools, setDeletedSchools] =
     useState<DeletedSchoolRecord[]>(isSupabaseConfigured() ? [] : INITIAL_DELETED);
-  const [billingRules, setBillingRules] =
-    useState<BillingRuleConfig>(INITIAL_BILLING_RULES);
   const [lastOnboarding, setLastOnboarding] =
     useState<(SchoolOnboarding & { schoolName: string }) | null>(null);
 
@@ -322,20 +221,12 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
   // Supabase mode: the database is the source of truth. Reload everything from the API (also used to roll back a failed write).
   const syncFromDb = useCallback(async (quiet = false) => {
     try {
-      const [{ schools, deleted }, dbPlans, dbRules] = await Promise.all([
-        apiFetchSchools(),
-        apiFetchPlans(),
-        apiFetchBillingRules(),
-      ]);
+      const { schools, deleted } = await apiFetchSchools();
       schoolsRef.current = schools;
       deletedRef.current = deleted;
       setLocalSchools(schools);
       setDbSynced(true);
       setDeletedSchools(deleted);
-      if (dbPlans.length > 0) setPlans(dbPlans);
-      if (dbRules && Object.keys(dbRules).length > 0) {
-        setBillingRules((prev) => ({ ...prev, ...dbRules }));
-      }
     } catch (err) {
       // After a failed write the write error is already on screen; do not stack a second toast for the reload.
       if (!quiet) designToast(err instanceof Error ? err.message : "Could not load data from the server.", "error");
@@ -360,6 +251,21 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
     [backend, syncFromDb]
   );
 
+  // Switches each save the whole feature map: changes made together go out as one write, and writes run in order, so an older map can never land last.
+  const featureQueue = useRef<Promise<unknown>>(Promise.resolve());
+  const featurePending = useRef(new Set<string>());
+  const saveFeatures = useCallback(
+    (key: string, write: () => Promise<unknown>) => {
+      if (featurePending.current.has(key)) return;
+      featurePending.current.add(key);
+      featureQueue.current = featureQueue.current.then(() => {
+        featurePending.current.delete(key);
+        return writeThrough(write);
+      });
+    },
+    [writeThrough]
+  );
+
   // Hydrate persisted Super Admin mutations
   useEffect(() => {
     if (backend) {
@@ -380,15 +286,6 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
         const parsed = JSON.parse(dRaw) as DeletedSchoolRecord[];
         if (Array.isArray(parsed)) setDeletedSchools(parsed);
       }
-      const pRaw = window.localStorage.getItem(SA_PLANS_KEY);
-      if (pRaw) {
-        const parsed = JSON.parse(pRaw) as PlanConfig[];
-        if (Array.isArray(parsed) && parsed.length > 0) setPlans(parsed);
-      }
-      const rRaw = window.localStorage.getItem(SA_RULES_KEY);
-      if (rRaw) {
-        setBillingRules({ ...INITIAL_BILLING_RULES, ...(JSON.parse(rRaw) as Partial<BillingRuleConfig>) });
-      }
     } catch {
       // Ignore malformed storage
     }
@@ -400,10 +297,6 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
   schoolsRef.current = localSchools;
   const deletedRef = useRef(deletedSchools);
   deletedRef.current = deletedSchools;
-  const billingRulesRef = useRef(billingRules);
-  billingRulesRef.current = billingRules;
-  const plansRef = useRef(plans);
-  plansRef.current = plans;
 
   const persistSchools = useCallback((next: School[]) => {
     schoolsRef.current = next;
@@ -427,7 +320,6 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
 
   const addSchool = useCallback(
     async (input: NewSchoolInput): Promise<School> => {
-      const planDef = plans.find((p) => p.tier === input.plan);
       const id = `sch-${Date.now()}`;
       const cleanSlug = input.slug
         .trim()
@@ -441,11 +333,12 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
         city: input.city.trim() || "Lahore",
         country: "Pakistan",
         principalEmail: input.principalEmail.trim().toLowerCase(),
-        plan: input.plan,
+        plan: "Enterprise",
+        billingCycle: input.billingCycle,
         monthlyFeePKR: input.monthlyFeePKR,
-        studentLimit: planDef ? planDef.studentLimit : 300,
+        studentLimit: null,
         status: input.startTrial ? "Trial" : "Active",
-        lockoutMode: billingRules.defaultLockoutMode,
+        lockoutMode: "force_signout",
         accentColor: "#162B4D",
         enabledRoles: {
           ...input.enabledRoles,
@@ -455,16 +348,16 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
         features: {
           campuses: true,
           students: true,
-          siblings: input.plan !== "Starter",
+          siblings: true,
           attendance: true,
-          online: input.plan !== "Starter",
+          online: true,
           diary: true,
           testsched: true,
-          testreports: input.plan !== "Starter",
+          testreports: true,
           exams: true,
           fees: true,
-          expenses: input.plan !== "Starter",
-          ptm: input.plan !== "Starter",
+          expenses: true,
+          ptm: true,
           complaints: true,
           guides: true,
           syllabus: true,
@@ -548,7 +441,22 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
       }
       return full;
     },
-    [backend, billingRules.defaultLockoutMode, localSchools, persistSchools, plans, syncFromDb]
+    [backend, localSchools, persistSchools, syncFromDb]
+  );
+
+  const markSchoolPaid = useCallback(
+    async (schoolId: string, payment: NewPayment) => {
+      const x = schoolsRef.current.find((s) => s.id === schoolId);
+      if (!x) return false;
+      if (!backend) {
+        persistSchools(schoolsRef.current.map((s) => (s.id === schoolId ? { ...s, status: "Active", nextInvoiceDate: nextDue(s.nextInvoiceDate, s.billingCycle) } : s)));
+        return true;
+      }
+      const ok = await writeThrough(() => apiMarkPaid(schoolId, x.nextInvoiceDate, payment));
+      if (ok) await syncFromDb(true);
+      return ok;
+    },
+    [backend, persistSchools, syncFromDb, writeThrough]
   );
 
   const editSchool = useCallback(
@@ -565,6 +473,8 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
       // A failed write (e.g. offline, so the reload cannot run) must not leave the unsaved values on screen.
       const saved = writeThrough(() => apiPatchSchool(schoolId, patch)).then((ok) => {
         if (!ok && prevSchool) persistSchools(schoolsRef.current.map((s) => (s.id === schoolId ? prevSchool : s)));
+        // The server sets due dates when billing changes: show what it stored.
+        else if (ok && (patch.status || patch.billingCycle)) void syncFromDb(true);
         return ok;
       });
       if (patch.status || patch.lockoutMode) {
@@ -578,19 +488,14 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
         const statusLabel: Record<BillingState, string> = {
           Trial: "15-Day Trial",
           Active: "Active",
-          Grace: "Grace Period",
-          Locked: "Read-Only Lockout",
+          Grace: "Payment Overdue",
+          Locked: "Locked",
         };
-        const graceDays = prevSchool.graceOverride?.days ?? billingRulesRef.current.graceDays;
-        const lockoutMode = patch.lockoutMode ?? prevSchool.lockoutMode ?? billingRulesRef.current.defaultLockoutMode;
         const summaryByStatus: Record<BillingState, string> = {
           Trial: "Your school is on a 15-day free trial with full access to enabled modules.",
           Active: "Full access has been restored across all enabled modules for your school.",
-          Grace: `Your school keeps full access with a renewal warning banner for up to ${graceDays} days.`,
-          Locked:
-            lockoutMode === "blur"
-              ? "Your school is in Read-Only Lockout mode until billing is restored."
-              : "Sign-in is suspended for school users until billing is restored.",
+          Grace: "Your payment is overdue.",
+          Locked: "Sign-in is suspended for school users until access is restored.",
         };
         const noteText = opts?.statusNote?.trim();
         const summary = noteText
@@ -728,9 +633,10 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
       });
       persistSchools(next);
       const updated = next.find((s) => s.id === schoolId);
-      if (updated) writeThrough(() => apiPatchSchool(schoolId, { features: updated.features }));
+      if (updated)
+        saveFeatures(schoolId, () => apiPatchSchool(schoolId, { features: (schoolsRef.current.find((s) => s.id === schoolId) ?? updated).features }));
     },
-    [localSchools, persistSchools, writeThrough]
+    [localSchools, persistSchools, saveFeatures]
   );
 
   const toggleCampusFeature = useCallback(
@@ -750,52 +656,13 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
       });
       persistSchools(next);
       const campus = next.find((s) => s.id === schoolId)?.campuses.find((c) => c.id === campusId);
-      if (campus) writeThrough(() => apiSaveCampusFeatures(schoolId, campusId, campus.features));
+      if (campus) saveFeatures(`${schoolId}/${campusId}`, () =>
+          apiSaveCampusFeatures(schoolId, campusId, schoolsRef.current.find((s) => s.id === schoolId)?.campuses.find((c) => c.id === campusId)?.features ?? {})
+        );
     },
-    [localSchools, persistSchools, writeThrough]
+    [localSchools, persistSchools, saveFeatures]
   );
 
-  const updatePlanConfig = useCallback(
-    async (tier: PlanTier, patch: Partial<PlanConfig>) => {
-      const before = plansRef.current;
-      const store = (next: PlanConfig[]) => {
-        plansRef.current = next;
-        setPlans(next);
-        try {
-          window.localStorage.setItem(SA_PLANS_KEY, JSON.stringify(next));
-        } catch {
-          // Ignore storage errors
-        }
-      };
-      store(before.map((p) => (p.tier === tier ? { ...p, ...patch } : p)));
-      const ok = await writeThrough(() => apiPatchPlan(tier, patch));
-      if (!ok) store(before);
-      return ok;
-    },
-    [writeThrough]
-  );
-
-  const updateBillingRules = useCallback(
-    async (patch: Partial<BillingRuleConfig>) => {
-      const before = billingRulesRef.current;
-      const store = (next: BillingRuleConfig) => {
-        billingRulesRef.current = next;
-        setBillingRules(next);
-        try {
-          window.localStorage.setItem(SA_RULES_KEY, JSON.stringify(next));
-        } catch {
-          // Ignore storage errors
-        }
-      };
-      const next = { ...before, ...patch };
-      store(next);
-      // Platform policy must reach the server, not just this browser; a failed write puts the saved values back.
-      const ok = await writeThrough(() => apiSaveBillingRules(next));
-      if (!ok) store(before);
-      return ok;
-    },
-    [writeThrough]
-  );
 
   const value = useMemo<SuperAdminContextValue>(
     () => ({
@@ -803,23 +670,20 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
       // Never loaded from the database: pages must not show figures or save over the real settings.
       loadFailed: backend && session?.user.role === "superadmin" && !session.mustChangePassword && schoolsLoaded && !dbSynced,
       schools: !backend ? localSchools : !session || session.user.role === "superadmin" ? (dbSynced ? localSchools : []) : authSchools,
-      plans,
       deletedSchools,
-      billingRules,
       lastOnboarding,
       clearOnboarding: () => setLastOnboarding(null),
       addSchool,
       saveCampus,
       deleteCampus,
       editSchool,
+      markSchoolPaid,
       softDeleteSchool,
       restoreSchool,
       permanentlyDeleteSchool,
       resendCredentials,
       toggleSchoolFeature,
       toggleCampusFeature,
-      updatePlanConfig,
-      updateBillingRules,
     }),
     [
       addSchool,
@@ -828,14 +692,13 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
       dbSynced,
       schoolsLoaded,
       session,
-      billingRules,
       deleteCampus,
       deletedSchools,
       editSchool,
+      markSchoolPaid,
       lastOnboarding,
       localSchools,
       permanentlyDeleteSchool,
-      plans,
       restoreSchool,
       resendCredentials,
       saveCampus,
@@ -844,8 +707,6 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
       softDeleteSchool,
       toggleSchoolFeature,
       toggleCampusFeature,
-      updateBillingRules,
-      updatePlanConfig,
     ]
   );
 

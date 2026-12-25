@@ -40,11 +40,15 @@ Allowed differences only:
 
 11. User-approved (2026-12-17): "Test Schedule" is named "Tests And Exams" (Teacher, School Admin, Parent, feature name); test Type offers exam types plus "Other" (free text, saved in `tests.test_type`); Exam Marks and Report Card have a "Final Term"; Teacher Overview empty-state and To Do rows restyled in `design-fixes.css`.
 
-12. User-approved (2026-12-17), app-only, Supabase mode: **Promotion** and **Alumni** pages. Teacher (class teacher) recommends Promote / Repeat at `/teacher/promotion`; each School Admin confirms their campus plan at `/admin/promotion` and, once every campus is confirmed, starts the new year. The School Owner has no part in promotion (owner, 2026-12-17). Alumni at `/admin/alumni` and `/executive/alumni`. Parents keep access to a passed-out child. Code: `components/promotion/*`, `api/promotion`, `api/alumni`, migration `202612190001_student_promotion.sql`.
+12. User-approved (2026-12-17), app-only, Supabase mode: **Promotion** and **Alumni** pages. Teacher (class teacher) recommends Promote / Repeat at `/teacher/promotion`; each School Admin confirms their campus plan at `/admin/promotion` and, once every campus is confirmed, starts the new year. The School Owner has no part in promotion (owner, 2026-12-17). Alumni at `/admin/alumni` and `/owner/alumni`. Parents keep access to a passed-out child. Code: `components/promotion/*`, `api/promotion`, `api/alumni`, migration `202612190001_student_promotion.sql`.
 
 13. User-approved (2026-12-17, Teacher QA run 1), Teacher in Supabase mode only (mock keeps the design): attendance and exam marks are for the class teacher's own classes only; pass mark is 40 in every role (marks, result cards, printed cards, report card, test reports; `lib/config/passMark.ts`); Schedule Online Class has a required Meeting Link field; no "parents notified" or auto-attendance / join-log wording or columns; tests scheduled by someone else open read-only.
 
 14. User-approved (2026-12-17), all roles: clicking a bell notification opens what it is about (page, filter or drawer); school announcements open in a drawer; the empty bell menu shows a centred icon and "You’re all caught up." (also Super Admin; `design-fixes.css`). Targets per role: "Bell notification targets" in `docs/modules/<role>.md`.
+
+15. User-approved (2026-12-25): no subscription plans or size limits; each school has an agreed amount billed monthly or yearly, gets all features (any can be unticked), and Students And Admissions is always on. Replaces the design's Plans And Pricing page, plan badges and plan locks (branch `feat/flat-pricing`, migration `202612280001_flat_pricing.sql`).
+
+16. User-approved (2026-12-25): one payment rule: signed out after 5 full days unpaid; no grace settings or read-only mode. Billing emails are set up on Billing And Lockout Rules (on/off, text, sender; reminder defaults to 2 days before). Super Admin records payment with Mark Paid (amount, method, screenshot), listed on Payment History (month and school filters, migration `202612300001_school_payments.sql`) (migration `202612290001_payment_due_lockout.sql`, daily job needs `CRON_SECRET`).
 
 ## Architecture decision (user-approved 2026-12-10) — shared shell for all roles
 
@@ -56,7 +60,7 @@ Allowed differences only:
 
 ## Super Admin module (DONE · reference implementation)
 
-Route group: `web/src/app/(portal)/super-admin/*` — Overview, revenue, schools, plans, features, billing, deleted, guides, settings.
+Route group: `web/src/app/(portal)/super-admin/*` — Overview, revenue, schools, features, billing, deleted, guides, settings.
 
 | Piece | File | Notes |
 |---|---|---|
@@ -82,11 +86,13 @@ Port conventions learned the hard way:
 
 ## School Owner module (DONE 2026-12-11)
 
-Route group `web/src/app/(portal)/executive/*` (role `group`, login `/beacons/login` · `principal@beacons.edu` / `Beacons@2026`).
+Route group `web/src/app/(portal)/owner/*` (role `group`, login `/beacons/login` · `principal@beacons.edu` / `Beacons@2026`).
 Shell config `components/executive/executiveShellConfig.tsx` (via `DesignShell` `ROLE_SHELL` + shared `design/ShellFrame.tsx`),
 override CSS `styles/design-executive.css`, kit extension `executive/gpKit.tsx`, overlays `executive/ExecutiveOverlays.tsx`,
 view model `lib/services/executiveCampus.ts`, store `lib/services/executiveStore.tsx`. Guides reuse `SuperAdminGuidesView` (`viewer`/`head` props).
 Full knowledge base: `docs/modules/executive-principal.md`. QA: `ROLE=group` on every `web/scripts/design-qa/` script.
+
+Page URL is `/owner` since 2026-12-25 (user); `/executive/*` redirects. Component, style and API names keep `executive`. A school without an uploaded logo shows a neutral book crest in Supabase mode (mock keeps the design crest).
 
 ## School Admin module (DONE 2026-12-11)
 
@@ -132,6 +138,15 @@ In-progress modules keep a handoff file in `docs/progress/<role>.md` (plan, deci
 A new session starts by reading it, then relaunches the `senior-developer` and `senior-qa` agents for the next round.
 Agents must update that file at every checkpoint, so nothing depends on a single session.
 
+## Test cases and docs rule (user, 2026-12-25, mandatory)
+
+- Keep cases, docs and code short, concise and optimised. One line per case, no duplicates, no stale text.
+- Every change updates the role's cases in `docs/qa-cases/<role>/test-cases.md` in the same task: add new ones, edit changed ones, delete cases for removed behaviour.
+- Every bug fix adds a case for that bug, plus cases for every screen, role or module linked to it, so regression catches it.
+- Write the expected result from the owner's rule, not from what the app does now. If the correct result is unclear, ask.
+- Tag every case Smoke (run after every change), Regression (changed area and linked ones; all before release) or Security (sign-in, roles, APIs).
+- A case is "verified" only after it has been run; record Pass / Fail and the date. Never claim coverage without running it.
+
 ## Module knowledge base (mandatory)
 
 Every completed module/task must update `docs/modules/<role>.md` (template: `docs/modules/super-admin.md` —
@@ -171,7 +186,7 @@ Flag `NEXT_PUBLIC_BACKEND=supabase` (+ keys in `web/.env.local` / Vercel env) sw
 - **Done & E2E-verified on production build (2026-12-14/15):** Auth (all 6 roles + multi-tenant + Forgot Password), DB-created school login, Super Admin, Executive (staff/notices/issues/expenses), School Admin, Accountant (incl. Staff Payroll), Teacher, Parent.
 - **Security & Isolation verified:** Route-level FeatureGuards active on ALL 5 school roles (`AdminFeatureGuard`, `AccountantFeatureGuard`, `TeacherFeatureGuard`, `ParentFeatureGuard`, `ExecutiveFeatureGuard`), `#ticker` demo-event leak fixed for non-Beaconwood tenants, `TenantNotFoundCard` hides `Open Beaconwood Login` in Supabase mode, live date/month used in `ShellFrame` topbar & `schoolBanner`, SA sidebar pill shows `IC` + dynamic `saSchools.length`.
 - **Verification:** `tsc --noEmit` PASS, `lint:tokens` PASS, `next build` (117/117 pages) PASS, 385/385 Supabase E2E/Security/UI assertions PASS, 360/360 6-width `layout-audit.cjs` PASS.
-- **Remaining gaps:** DB `invoices` table not persisted (nothing issues invoices); parent complaint category/child columns; plan "Included Features" switches saved but not applied; admin family links not written to `students.family_id`; earlier months show 0 in Executive month filters. Executive campus figures are live; screen data persists via `/api/ui-state`; meetings are shared via `/api/admin/ptms` (2026-12-15).
+- **Remaining gaps:** DB `invoices` table not persisted (nothing issues invoices); parent complaint category/child columns; admin family links not written to `students.family_id`; earlier months show 0 in Executive month filters. Executive campus figures are live; screen data persists via `/api/ui-state`; meetings are shared via `/api/admin/ptms` (2026-12-15).
 Full handoff, commands and rules: `docs/progress/backend.md`. Deploy notes: `docs/DEPLOYMENT.md`.
 
 ## Known open items
@@ -189,4 +204,4 @@ Full handoff, commands and rules: `docs/progress/backend.md`. Deploy notes: `doc
 - App `students` module shows "Students & Admissions" where the design shows "Parent Portal" (awaiting user decision).
 - CSV exports download as plain `.csv` (user, 2026-12-25; replaces the earlier zip policy).
 - Default mode stays mock unless `NEXT_PUBLIC_BACKEND=supabase` is set; `feat/supabase-backend` is **Conditional GO for Soft Launch / Pilot** once merged to `main` with Vercel env vars + clean Production Supabase DB + verified custom-domain `EMAIL_FROM`. Remaining DB gaps: see "Remaining gaps" above.
-- Staging E2E fixes (2026-12-22, branch `fix/staging-qa-findings`): apply migration `202612260001_anon_function_hardening.sql` to staging/prod before deploying. Plan campus limit is now enforced; teachers read attendance and exam marks of their own classes only. State: `docs/qa-staging-2026-12-21/progress.md`.
+- Staging E2E fixes (2026-12-22, branch `fix/staging-qa-findings`): apply migration `202612260001_anon_function_hardening.sql` to staging/prod before deploying. (The plan campus limit added there was removed by flat pricing, 2026-12-25.) Teachers read attendance and exam marks of their own classes only. State: `docs/qa-staging-2026-12-21/progress.md`.

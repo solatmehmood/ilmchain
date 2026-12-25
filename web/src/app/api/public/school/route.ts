@@ -1,4 +1,6 @@
+import { getAppToday } from "@/lib/config/demoDate";
 import { apiError, apiOk, checkRateLimit, isValidSlug } from "@/lib/supabase/apiGuard";
+import { withBilling } from "@/lib/config/billing";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
@@ -24,7 +26,7 @@ export async function GET(request: Request) {
   let q = createSupabaseAdminClient()
     .from("schools")
     .select(
-      "id, slug, name, city, country, plan, status, lockout_mode, accent_color, logo_url, assistant_name, enabled_roles, features, next_invoice_date, trial_ends_at, created_at, campuses(id, slug, name, city)"
+      "id, slug, name, city, country, plan, status, lockout_mode, accent_color, logo_url, assistant_name, enabled_roles, features, next_invoice_date, trial_ends_at, created_at, campuses(id, slug, name, city, features)"
     )
     .is("deleted_at", null);
   q = slug ? q.eq("slug", slug) : q.eq("id", id);
@@ -33,6 +35,6 @@ export async function GET(request: Request) {
   if (!data) return apiError("School not found.", 404);
 
   return apiOk({
-    school: { ...data, principal_email: "", monthly_fee_pkr: 0, student_limit: null, deleted_at: null, delete_reason: null, campuses: (data.campuses ?? []).map((c) => ({ ...c, head_name: "" })) },
+    school: { ...withBilling(data, getAppToday()), principal_email: "", monthly_fee_pkr: 0, student_limit: null, deleted_at: null, delete_reason: null, campuses: (data.campuses ?? []).map((c) => ({ ...c, head_name: "" })) },
   });
 }

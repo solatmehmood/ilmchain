@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import type { Campus, FeatureKey, PlanTier, School } from "@/lib/types/domain";
+import type { Campus, FeatureKey, School } from "@/lib/types/domain";
 import {
   FEATURE_CATALOG,
   useSuperAdmin,
@@ -10,25 +10,10 @@ import {
 import { useToast } from "@/components/ui/ToastProvider";
 import { Icon } from "@/components/design/Icon";
 import { ConfirmPopup } from "@/components/design/ConfirmPopup";
-import { Badge, DesignModal, PageHead, PlanBadge } from "@/components/design/kit";
+import { Badge, DesignModal, PageHead } from "@/components/design/kit";
 import { MOD_AFF, MOD_IC } from "@/components/design/modIcons";
 import { useRouter } from "next/navigation";
 import { avatarTone } from "@/lib/design/markup";
-import { usd } from "@/lib/design/charts";
-
-const TIERS: PlanTier[] = ["Starter", "Growth", "Enterprise"];
-/** Modules a plan cannot switch on (design-preview PLAN_LOCK). */
-const PLAN_LOCK: Record<PlanTier, FeatureKey[]> = {
-  Starter: ["expenses", "online", "testreports"],
-  Growth: [],
-  Enterprise: [],
-};
-
-const TIER_BLURB: Record<PlanTier, string> = {
-  Starter: "Core school modules included in all plans",
-  Growth: "Advanced finance, online auto-attendance, test analytics & PTMs",
-  Enterprise: "Multi-campus oversight & executive group governance",
-};
 
 const STATUS_TONE: Record<School["status"], string> = { Trial: "blue", Active: "green", Grace: "amber", Locked: "red" };
 
@@ -36,20 +21,13 @@ const STATUS_LABEL: Record<School["status"], string> = {
   Active: "Active",
   Grace: "Grace Period",
   Trial: "15-Day Trial",
-  Locked: "Read-Only Lockout",
+  Locked: "Locked",
 };
 
 /** Campus overrides only cover school-level modules (multi-campus oversight stays school-wide). */
 const CAMPUS_FEATURES = FEATURE_CATALOG.filter((f) => f.key !== "campuses");
 
 type Scope = "school" | string;
-
-/** Design planTiers key order (`students` stands in for the design's `portal`). */
-const TIER_KEYS: Record<PlanTier, FeatureKey[]> = {
-  Starter: ["fees", "attendance", "diary", "exams", "students", "siblings", "complaints", "guides", "syllabus", "timetable"],
-  Growth: ["expenses", "online", "testsched", "testreports", "ptm"],
-  Enterprise: ["campuses"],
-};
 
 const initials = (n: string) =>
   n
@@ -60,17 +38,13 @@ const initials = (n: string) =>
     .join("")
     .toUpperCase();
 
-function isPlanLocked(school: School, f: FeatureMeta) {
-  return PLAN_LOCK[school.plan].includes(f.key);
-}
-
 function isOn(school: School, campus: Campus | null, key: FeatureKey) {
   if (!school.features[key]) return false;
   return campus ? campus.features[key] !== false : true;
 }
 
 export function FeatureTogglesView() {
-  const { schools, schoolsLoaded, plans, toggleSchoolFeature, toggleCampusFeature } = useSuperAdmin();
+  const { schools, schoolsLoaded, toggleSchoolFeature, toggleCampusFeature } = useSuperAdmin();
   const { toast } = useToast();
   const router = useRouter();
   const [selectedId, setSelectedId] = useState<string>(schools[0]?.id ?? "");
@@ -91,7 +65,6 @@ export function FeatureTogglesView() {
     }
   }, [schools]);
   const [search, setSearch] = useState("");
-  const [tierFilter, setTierFilter] = useState<"all" | PlanTier>("all");
   const [stateFilter, setStateFilter] = useState<"all" | "on" | "off">("all");
 
   const school = useMemo(
@@ -120,11 +93,8 @@ export function FeatureTogglesView() {
   };
   const toggle = (f: FeatureMeta) => {
     if (!school) return;
-    if (isPlanLocked(school, f) && !school.features[f.key]) {
-      toast(`${f.name} isn’t in the ${school.plan} plan`, "info", `Upgrade ${school.name} to Growth or Enterprise to switch it on.`, {
-        label: "Change Plan",
-        onClick: () => router.push(`/super-admin/schools?edit=${school.id}`),
-      });
+    if (f.key === "students" && isOn(school, campus, f.key)) {
+      toast(`${f.name} is required`, "info", "The school needs it to add students, so it cannot be switched off.");
       return;
     }
     const was = isOn(school, campus, f.key);
@@ -177,7 +147,7 @@ export function FeatureTogglesView() {
     setConfirmOff(false);
     const todo = catalog.filter(
       (f) =>
-        !isPlanLocked(school, f) &&
+        (on || f.key !== "students") &&
         isOn(school, campus, f.key) !== on &&
         (!campus || school.features[f.key])
     );
@@ -200,34 +170,22 @@ export function FeatureTogglesView() {
 
   const resetFilters = () => {
     setSearch("");
-    setTierFilter("all");
+    
     setStateFilter("all");
   };
 
   const q = search.trim().toLowerCase();
-  const groups = school
-    ? TIERS.filter((t) => tierFilter === "all" || tierFilter === t)
-        .map((tier) => ({
-          tier,
-          items: TIER_KEYS[tier]
-            .map((k) => catalog.find((f) => f.key === k))
-            .filter((f): f is FeatureMeta => Boolean(f))
-            .filter((f) => {
-            const on = isOn(school, campus, f.key);
-            if (stateFilter === "on" && !on) return false;
-            if (stateFilter === "off" && on) return false;
-            if (q && !`${f.name} ${f.desc}`.toLowerCase().includes(q)) return false;
-            return true;
-          }),
-        }))
-        .filter((g) => g.items.length > 0)
+  const shown = school
+    ? catalog.filter((f) => {
+        const on = isOn(school, campus, f.key);
+        if (stateFilter === "on" && !on) return false;
+        if (stateFilter === "off" && on) return false;
+        return !q || `${f.name} ${f.desc}`.toLowerCase().includes(q);
+      })
     : [];
 
   const campusOnCount = (c: Campus) =>
     school ? CAMPUS_FEATURES.filter((f) => isOn(school, c, f.key)).length : 0;
-
-  const priceOf = (tier: PlanTier) =>
-    plans.find((p) => p.tier === tier)?.monthlyFeePKR ?? 0;
 
   const total = FEATURE_CATALOG.length;
   if (!schoolsLoaded)
@@ -297,7 +255,6 @@ export function FeatureTogglesView() {
                     className="cell-sub"
                     style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 3 }}
                   >
-                    <PlanBadge plan={s.plan} />{" "}
                     <span>
                       {onCount(s)}/{total} ON
                     </span>
@@ -322,7 +279,6 @@ export function FeatureTogglesView() {
                   </span>
                   {school.name}
                 </h3>
-                <PlanBadge plan={school.plan} />
                 <Badge kind={STATUS_TONE[school.status]}>{STATUS_LABEL[school.status]}</Badge>
               </div>
               <p style={{ marginTop: 4 }}>
@@ -349,7 +305,7 @@ export function FeatureTogglesView() {
           </div>
           {school.status === "Locked" ? (
             <div className="ft-note locked">
-              <Icon name="lock" size={15} /> This school is in Read-Only Lockout. Toggle changes are saved and take effect
+              <Icon name="lock" size={15} /> This school is locked. Toggle changes are saved and take effect
               once access is restored.
             </div>
           ) : null}
@@ -432,18 +388,6 @@ export function FeatureTogglesView() {
             />
             <select
               className="input"
-              style={{ width: "auto", minWidth: 135, height: 34 }}
-              value={tierFilter}
-              onChange={(e) => setTierFilter(e.target.value as "all" | PlanTier)}
-              aria-label="Filter by plan tier"
-            >
-              <option value="all">All Plan Tiers</option>
-              <option value="Starter">Starter Tier</option>
-              <option value="Growth">Growth Tier</option>
-              <option value="Enterprise">Enterprise Tier</option>
-            </select>
-            <select
-              className="input"
               style={{ width: "auto", minWidth: 125, height: 34 }}
               value={stateFilter}
               onChange={(e) => setStateFilter(e.target.value as "all" | "on" | "off")}
@@ -458,32 +402,20 @@ export function FeatureTogglesView() {
               Reset
             </button>
           </div>
-          {groups.length ? (
-            groups.map(({ tier, items }) => (
-              <div key={tier} className="sg-ft-sec">
-                <div className="row-between" style={{ marginBottom: 12, gap: 10, flexWrap: "wrap" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                    <PlanBadge plan={tier} />
-                    <span className="sm strong" style={{ color: "var(--text)" }}>
-                      {tier} Plan Features
-                    </span>
-                    <span className="sm muted">· {TIER_BLURB[tier]}</span>
-                  </div>
-                  <span className="sm muted">{usd(priceOf(tier))}/mo</span>
-                </div>
+          {shown.length ? (
+              <div className="sg-ft-sec">
                 <div className="sg-ft-cards">
-                  {items.map((m) => {
-                    const lock = isPlanLocked(school, m);
+                  {shown.map((m) => {
                     const on = isOn(school, campus, m.key);
                     return (
-                      <div key={m.key} className={`sg-ft-tile ${on ? "" : "off"} ${lock ? "plan-lock" : ""}`}>
+                      <div key={m.key} className={`sg-ft-tile ${on ? "" : "off"}`}>
                         <div className="sg-ft-info">
                           <span className={`h-ic ${on ? "t-blue" : "t-navy"}`} style={{ flex: "none" }}>
                             <Icon name={MOD_IC[m.key] || "grid"} size={15} />
                           </span>
                           <div style={{ minWidth: 0 }}>
                             <b>{m.name}</b>
-                            <span>{lock ? `Upgrade from ${school.plan} to unlock` : m.desc}</span>
+                            <span>{m.desc}</span>
                           </div>
                         </div>
                         <div className="sg-ft-ctrl">
@@ -497,7 +429,6 @@ export function FeatureTogglesView() {
                             className="switch"
                             role="switch"
                             aria-checked={on}
-                            aria-disabled={lock ? true : undefined}
                             aria-label={`${m.name} for ${school.name}`}
                             onClick={() => toggle(m)}
                           />
@@ -507,7 +438,6 @@ export function FeatureTogglesView() {
                   })}
                 </div>
               </div>
-            ))
           ) : (
             <div className="empty-row">No modules match the selected filters.</div>
           )}

@@ -1,4 +1,6 @@
+import { getAppToday } from "@/lib/config/demoDate";
 import { NextResponse } from "next/server";
+import { withBilling } from "@/lib/config/billing";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { PHONE_ERROR, isValidPhone } from "@/lib/utils/phone";
@@ -102,7 +104,7 @@ export async function GET() {
       )
       .eq("id", profile.school_id)
       .single();
-    school = sch;
+    school = sch ? withBilling(sch, getAppToday()) : sch;
   }
 
   return NextResponse.json({

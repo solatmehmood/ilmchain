@@ -1,6 +1,10 @@
-import type { Campus, FeatureKey, PlanTier, School } from "@/lib/types/domain";
+import { getAppToday } from "@/lib/config/demoDate";
+import type { BillingEmailSettings } from "@/lib/config/billingEmailSettings";
+import type { NewPayment, SchoolPayment } from "@/lib/config/payments";
+import type { Campus, FeatureKey, School } from "@/lib/types/domain";
+import { billingState, dueDay } from "@/lib/config/billing";
 import { fromDbId, toDbId } from "@/lib/supabase/idMap";
-import type { BillingRuleConfig, DeletedSchoolRecord, NewSchoolInput, PlanConfig } from "./superAdminStore";
+import type { DeletedSchoolRecord, NewSchoolInput } from "./superAdminStore";
 
 export interface EmailDelivery {
   status: "sent" | "queued" | "failed";
@@ -40,13 +44,14 @@ async function call(method: string, url: string, body?: unknown): Promise<ApiOk>
 interface DbCampus { id: string; slug: string; name: string; city: string; head_name: string; features?: Campus["features"] | null }
 interface DbCount { count: number }
 interface DbSchool {
-  id: string; slug: string; name: string; city: string; country: string; principal_email: string; plan: PlanTier;
-  monthly_fee_pkr: number; student_limit: number | null; status: School["status"]; lockout_mode: School["lockoutMode"];
+  id: string; slug: string; name: string; city: string; country: string; principal_email: string; plan: School["plan"];
+  monthly_fee_pkr: number; billing_cycle?: "monthly" | "yearly"; student_limit: number | null; status: School["status"]; lockout_mode: School["lockoutMode"];
   accent_color: string; logo_url: string | null; assistant_name: string; enabled_roles: School["enabledRoles"];
   features: School["features"]; next_invoice_date: string; trial_ends_at: string | null; deleted_at: string | null;
   delete_reason: string | null; created_at: string; campuses?: DbCampus[];
   students?: DbCount[]; profiles?: DbCount[];
   credentials_bounce?: { reason: string; at: string } | null;
+  grace_until?: string | null;
   extra?: { paymentMethod?: string; address?: string; expectedStudents?: number; graceOverride?: School["graceOverride"] | null } | null;
 }
 
@@ -61,16 +66,20 @@ export function dbSchoolToSchool(r: DbSchool): School {
     principalEmail: r.principal_email,
     plan: r.plan,
     monthlyFeePKR: r.monthly_fee_pkr,
+    billingCycle: r.billing_cycle ?? "monthly",
     studentLimit: r.student_limit,
-    status: r.status,
-    lockoutMode: r.lockout_mode,
+    status: billingState(r, getAppToday()),
+    lockoutMode: "force_signout",
     accentColor: r.accent_color,
     logoUrl: r.logo_url ?? undefined,
     assistantName: r.assistant_name,
     enabledRoles: r.enabled_roles,
     features: r.features,
     createdAt: r.created_at.slice(0, 10),
-    nextInvoiceDate: r.next_invoice_date,
+    // For a trial the next payment is due when it ends.
+    nextInvoiceDate: dueDay(r),
+    onTrial: r.status === "Trial",
+    manualLock: r.status === "Locked",
     trialEndsAt: r.trial_ends_at ?? undefined,
     studentsCount: r.students?.[0]?.count ?? 0,
     campuses: (r.campuses ?? [])
@@ -91,6 +100,7 @@ export function dbSchoolToSchool(r: DbSchool): School {
     address: r.extra?.address,
     expectedStudents: r.extra?.expectedStudents,
     graceOverride: r.extra?.graceOverride ?? undefined,
+    graceUntil: r.grace_until ?? undefined,
     credentialsBounce: r.credentials_bounce ?? undefined,
   };
 }
@@ -103,7 +113,7 @@ export async function apiFetchSchools(): Promise<{ schools: School[]; deleted: D
   const schools = (live.schools as DbSchool[]).map(dbSchoolToSchool);
   const deleted = (del.schools as DbSchool[]).map((r) => {
     const deletedAt = (r.deleted_at ?? new Date().toISOString()).slice(0, 10);
-    const ageDays = Math.floor((Date.parse("2026-12-08") - Date.parse(deletedAt)) / 86400000);
+    const ageDays = Math.floor((Date.parse(getAppToday()) - Date.parse(deletedAt)) / 86400000);
     return {
       school: dbSchoolToSchool(r),
       deletedAt,
@@ -112,18 +122,6 @@ export async function apiFetchSchools(): Promise<{ schools: School[]; deleted: D
     } satisfies DeletedSchoolRecord;
   });
   return { schools, deleted };
-}
-
-export async function apiFetchPlans(): Promise<PlanConfig[]> {
-  const j = await call("GET", "/api/super-admin/plans");
-  return (j.plans as Array<{ tier: PlanTier; monthly_fee_pkr: number; student_limit: number | null; campus_limit: number | null; tagline: string; highlights: string[] }>).map((p) => ({
-    tier: p.tier,
-    monthlyFeePKR: p.monthly_fee_pkr,
-    studentLimit: p.student_limit,
-    campusLimit: p.campus_limit,
-    tagline: p.tagline,
-    highlights: p.highlights,
-  }));
 }
 
 export async function apiCreateSchool(input: NewSchoolInput, school: School): Promise<SchoolOnboarding | null> {
@@ -135,11 +133,11 @@ export async function apiCreateSchool(input: NewSchoolInput, school: School): Pr
     country: school.country,
     address: school.address,
     logoUrl: school.logoUrl,
-    plan: input.plan,
+    monthlyFeePKR: input.monthlyFeePKR,
+    billingCycle: input.billingCycle,
     status: school.status,
     paymentMethod: school.paymentMethod,
     principalEmail: input.principalEmail,
-    studentLimit: school.studentLimit ?? undefined,
     expectedStudents: school.expectedStudents,
     campusCount: Math.max(1, campuses.length),
     campusNames: campuses.map((c) => c.name),
@@ -216,14 +214,6 @@ export async function apiSendBillingStatusEmail(params: {
   return (j.emailStatus as EmailDelivery) ?? { status: "queued", provider: "unconfigured" };
 }
 
-export async function apiFetchBillingRules(): Promise<Partial<BillingRuleConfig> | null> {
-  const j = await call("GET", "/api/super-admin/billing-rules");
-  return (j.rules as Partial<BillingRuleConfig> | null) ?? null;
-}
-
-export async function apiSaveBillingRules(rules: BillingRuleConfig): Promise<void> {
-  await call("PATCH", "/api/super-admin/billing-rules", { rules });
-}
 
 export async function apiPatchSchool(id: string, patch: Partial<School>): Promise<void> {
   const body: Record<string, unknown> = {};
@@ -239,10 +229,9 @@ export async function apiPatchSchool(id: string, patch: Partial<School>): Promis
   if (patch.paymentMethod !== undefined) body.payment_method = patch.paymentMethod;
   // "in": removing an exception sends graceOverride: undefined, which must reach the server as null.
   if ("graceOverride" in patch) body.grace_override = patch.graceOverride ?? null;
-  if (patch.plan !== undefined) body.plan = patch.plan;
   if (patch.status !== undefined) body.status = patch.status;
-  if (patch.studentLimit !== undefined) body.student_limit = patch.studentLimit;
   if (patch.monthlyFeePKR !== undefined) body.monthly_fee_pkr = patch.monthlyFeePKR;
+  if (patch.billingCycle !== undefined) body.billing_cycle = patch.billingCycle;
   if (patch.lockoutMode !== undefined) body.lockout_mode = patch.lockoutMode;
   if (patch.assistantName !== undefined) body.assistant_name = patch.assistantName;
   if (patch.features !== undefined) body.features = patch.features;
@@ -270,14 +259,26 @@ export async function apiPermanentDelete(id: string, name: string): Promise<void
   await call("DELETE", `/api/super-admin/schools/${toDbId(id)}?permanent=true`, { confirmName: name });
 }
 
-export async function apiPatchPlan(tier: PlanTier, patch: Partial<PlanConfig>): Promise<void> {
-  const body: Record<string, unknown> = { tier };
-  if (patch.monthlyFeePKR !== undefined) body.monthly_fee_pkr = patch.monthlyFeePKR;
-  if (patch.studentLimit !== undefined) body.student_limit = patch.studentLimit;
-  if (patch.campusLimit !== undefined) body.campus_limit = patch.campusLimit;
-  if (patch.tagline !== undefined) body.tagline = patch.tagline;
-  if (patch.highlights !== undefined) body.highlights = patch.highlights;
-  await call("PATCH", "/api/super-admin/plans", body);
+export type { FeatureKey };
+
+export async function apiMarkPaid(id: string, due: string, payment: NewPayment): Promise<void> {
+  await call("POST", `/api/super-admin/schools/${toDbId(id)}`, { action: "mark_paid", due, ...payment });
 }
 
-export type { FeatureKey };
+export async function apiFetchPayments(): Promise<SchoolPayment[]> {
+  const j = await call("GET", "/api/super-admin/payments");
+  return (j.payments ?? []) as SchoolPayment[];
+}
+
+export async function apiFetchPaymentProof(id: string): Promise<string> {
+  const j = await call("GET", `/api/super-admin/payments/${id}`);
+  return j.proof as string;
+}
+
+export async function apiFetchBillingEmails(): Promise<BillingEmailSettings> {
+  const j = await call("GET", "/api/super-admin/billing-emails");
+  return j.settings as BillingEmailSettings;
+}
+export async function apiSaveBillingEmails(settings: BillingEmailSettings): Promise<void> {
+  await call("PATCH", "/api/super-admin/billing-emails", { settings });
+}

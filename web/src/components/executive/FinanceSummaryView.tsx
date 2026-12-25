@@ -47,7 +47,7 @@ export function FinanceSummaryView() {
   const defaultCid = fCamp !== "all" ? fCamp : undefined;
   const inspect = (id: string) => {
     setUi({ gpCampus: id, gpCampusOpen: true, gpCampusSub: null, gpStuCls: "all" });
-    router.push("/executive/campuses");
+    router.push("/owner/campuses");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const expensesOn = !isSupabaseConfigured() || sfeat("expenses");
@@ -70,7 +70,7 @@ export function FinanceSummaryView() {
                 Add Expense
               </button>
             ) : null}
-            <button type="button" className="btn" onClick={() => router.push("/executive")}>
+            <button type="button" className="btn" onClick={() => router.push("/owner")}>
               Back To Overview
             </button>
           </>

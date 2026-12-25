@@ -1,4 +1,5 @@
 import { appDate } from "@/lib/config/demoDate";
+import { nextDue } from "@/lib/config/billing";
 import {
   apiError,
   apiOk,
@@ -6,6 +7,7 @@ import {
   generateTempPassword,
   isValidEmail,
   isValidSlug,
+  MAX_FEE_PKR,
   MAX_COUNT,
   parseBoundedInt,
   parseJsonBody,
@@ -17,11 +19,10 @@ import { RESERVED_SLUGS, readSchoolExtras, saveSchoolExtra, type SchoolExtra } f
 import { sendEmailAndLog } from "@/lib/services/notifyEmail";
 import { MOCK_SCHOOLS } from "@/lib/services/mockData";
 
-const ALLOWED_PLANS = new Set(["Starter", "Growth", "Enterprise"]);
 const ALLOWED_STATUSES = new Set(["Active", "Trial", "Grace", "Locked"]);
 
 const SCHOOL_SAFE_COLUMNS =
-  "id, slug, name, city, country, principal_email, plan, monthly_fee_pkr, student_limit, status, lockout_mode, accent_color, logo_url, assistant_name, enabled_roles, features, next_invoice_date, trial_ends_at, deleted_at, delete_reason, created_at, updated_at";
+  "id, slug, name, city, country, principal_email, plan, monthly_fee_pkr, billing_cycle, student_limit, status, lockout_mode, accent_color, logo_url, assistant_name, enabled_roles, features, next_invoice_date, trial_ends_at, deleted_at, delete_reason, created_at, updated_at";
 
 export async function GET(request: Request) {
   const guard = await requireApiAuth({
@@ -33,16 +34,12 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const includeDeleted = url.searchParams.get("deleted") === "true";
   const statusFilter = url.searchParams.get("status");
-  const planFilter = url.searchParams.get("plan");
   const search = url.searchParams.get("search")?.trim().toLowerCase() ?? "";
 
   if (guard.mode === "mock") {
     let schools = MOCK_SCHOOLS;
     if (statusFilter && ALLOWED_STATUSES.has(statusFilter)) {
       schools = schools.filter((s) => s.status === statusFilter);
-    }
-    if (planFilter && ALLOWED_PLANS.has(planFilter)) {
-      schools = schools.filter((s) => s.plan === planFilter);
     }
     if (search) {
       schools = schools.filter(
@@ -58,6 +55,7 @@ export async function GET(request: Request) {
   let query = guard.supabase
     .from("schools")
     .select(`${SCHOOL_SAFE_COLUMNS}, campuses(id, slug, name, city, head_name, features), students(count), profiles(count)`)
+    .eq("students.is_active", true) // registered students only: not removed or passed out
     .order("created_at", { ascending: false });
 
   query = includeDeleted
@@ -66,9 +64,6 @@ export async function GET(request: Request) {
 
   if (statusFilter && ALLOWED_STATUSES.has(statusFilter)) {
     query = query.eq("status", statusFilter);
-  }
-  if (planFilter && ALLOWED_PLANS.has(planFilter)) {
-    query = query.eq("plan", planFilter);
   }
 
   const { data, error } = await query;
@@ -118,11 +113,11 @@ interface CreateSchoolPayload {
   country?: unknown;
   address?: unknown;
   logoUrl?: unknown;
-  plan?: unknown;
+  monthlyFeePKR?: unknown;
+  billingCycle?: unknown;
   status?: unknown;
   principalName?: unknown;
   principalEmail?: unknown;
-  studentLimit?: unknown;
   campusCount?: unknown;
   campusNames?: unknown;
   assistantName?: unknown;
@@ -173,7 +168,8 @@ export async function POST(request: Request) {
     rawLogo.length <= 450_000
       ? rawLogo
       : null;
-  const plan = asTrimmedString(body.plan) || "Growth";
+  const fee = parseBoundedInt(body.monthlyFeePKR, 1, MAX_FEE_PKR);
+  const billingCycle = asTrimmedString(body.billingCycle) || "monthly";
   const status = asTrimmedString(body.status) || "Trial";
   const principalName = asTrimmedString(body.principalName) || `${name} Principal`;
   const principalEmail = asTrimmedString(body.principalEmail).toLowerCase();
@@ -202,6 +198,7 @@ export async function POST(request: Request) {
       : {};
   // The principal is the only account a new school gets, and Staff Directory sits behind this feature.
   featuresInput.campuses = true;
+  featuresInput.students = true;
   const features = { ...DEFAULT_FEATURES, ...featuresInput };
 
   if (!name || !city) {
@@ -241,7 +238,6 @@ export async function POST(request: Request) {
     .ilike("name", name.replace(/[\\%_]/g, "\\$&"))
     .limit(1);
   const domainP = checkEmailDomain(principalEmail);
-  const planP = guard.supabase.from("plan_configs").select("monthly_fee_pkr, student_limit, campus_limit").eq("tier", plan).single();
   const slugP = guard.supabase.from("schools").select("id").eq("slug", slug).maybeSingle();
   const { data: sameName } = await sameNameP;
   if (sameName && sameName.length > 0) return apiError("A school with this name already exists.", 409);
@@ -252,40 +248,13 @@ export async function POST(request: Request) {
       ? undefined
       : parseBoundedInt(body.expectedStudents, 0, MAX_COUNT);
   if (expectedStudents === null) return apiError(`Students (approx.) must be a whole number from 0 to ${MAX_COUNT.toLocaleString("en-US")}.`, 400);
-  if (!ALLOWED_PLANS.has(plan)) {
-    return apiError("Invalid subscription plan.", 400);
-  }
+  if (fee === null) return apiError("Enter the amount the school pays, in whole rupees.", 400);
+  if (billingCycle !== "monthly" && billingCycle !== "yearly") return apiError("Billing must be monthly or yearly.", 400);
   if (!ALLOWED_STATUSES.has(status)) {
     return apiError("Invalid initial billing status.", 400);
   }
   if (!Number.isInteger(campusCount) || campusCount < 1 || campusCount > 30) {
     return apiError("Campus count must be an integer between 1 and 30.", 400);
-  }
-
-  // Load plan defaults from plan_configs (schema uses `tier` and `monthly_fee_pkr`)
-  const { data: planCfg, error: planErr } = await planP;
-
-  if (planErr || !planCfg) {
-    return apiError("Selected plan configuration not found.", 400);
-  }
-
-  if (planCfg.campus_limit !== null && campusCount > planCfg.campus_limit) {
-    return apiError(`The ${plan} plan allows ${planCfg.campus_limit} campus${planCfg.campus_limit === 1 ? "" : "es"}; ${campusCount} requested.`, 400);
-  }
-
-  let resolvedStudentLimit: number | null = planCfg.student_limit;
-  if (body.studentLimit !== undefined && body.studentLimit !== null) {
-    const reqLim = parseBoundedInt(body.studentLimit, 1, MAX_COUNT);
-    if (reqLim === null) {
-      return apiError(`studentLimit must be a whole number from 1 to ${MAX_COUNT.toLocaleString("en-US")}.`, 400);
-    }
-    if (planCfg.student_limit !== null && reqLim > planCfg.student_limit) {
-      return apiError(
-        `Student limit must be <= ${planCfg.student_limit} for the ${plan} plan.`,
-        400
-      );
-    }
-    resolvedStudentLimit = reqLim;
   }
 
   // Enforce slug uniqueness
@@ -308,10 +277,11 @@ export async function POST(request: Request) {
       city,
       country,
       principal_email: principalEmail,
-      plan,
       status,
-      student_limit: resolvedStudentLimit,
-      monthly_fee_pkr: planCfg.monthly_fee_pkr,
+      student_limit: null,
+      monthly_fee_pkr: fee,
+      billing_cycle: billingCycle,
+      next_invoice_date: nextDue(appDate(), billingCycle),
       assistant_name: assistantName,
       logo_url: logoUrl,
       trial_ends_at: trialEndsAt,
@@ -425,6 +395,7 @@ export async function POST(request: Request) {
   if (expectedStudents !== undefined) extraPatch.expectedStudents = expectedStudents;
   if (paymentMethod) extraPatch.paymentMethod = paymentMethod;
   if (address) extraPatch.address = address;
+  if (status === "Grace") extraPatch.graceStartedAt = appDate();
   if (Object.keys(extraPatch).length) await saveSchoolExtra(school.id, extraPatch);
 
   const loginUrl = `${process.env.NEXT_PUBLIC_APP_URL || "https://ilmchain.com"}/${slug}/login`;

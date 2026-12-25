@@ -27,7 +27,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
  * profile-only layout (`<div class="">` + one card, max-width 640px, no logo / accent / logout card).
  */
 export function ExecutiveAccountView({
-  homeHref = "/executive",
+  homeHref = "/owner",
   roleLabel = "School Owner",
   head,
   canBrand = true,

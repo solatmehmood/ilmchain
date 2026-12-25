@@ -25,6 +25,7 @@ import { AdRoleBadge, Person, WEEKDAY, amp, dlCSV, money } from "@/components/ad
 import { cTotal } from "@/components/admin/AdminOverview";
 import { cBal, cStatus } from "@/components/admin/StudentsAdmissionsView";
 import { ImportStudentsModal } from "@/components/admin/ImportStudentsModal";
+import { ParentLoginButton } from "@/components/admin/ParentLogins";
 import { CAT_IC, CAPEX_CATS } from "@/components/admin/ExpensesAssetsView";
 import { OTHER_KIND, TEST_KINDS, useTests } from "@/components/admin/TestScheduleView";
 import { OcBadge, PlatIc } from "@/components/admin/OnlineClassesView";
@@ -389,6 +390,7 @@ function StudentDrawer({ id, open, onClose }: OP & { id: string }) {
                 <Icon name="phone" size={14} />
                 Call
               </a>
+              <ParentLoginButton studentId={s.id} />
               {s.guardianEmail ? (
                 <a className="btn btn-sm" href={`mailto:${s.guardianEmail}`}>
                   <Icon name="mail" size={14} />

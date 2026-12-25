@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { withBilling, type BillingDates } from "@/lib/config/billing";
 import type { Role } from "@/lib/types/domain";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getAppToday } from "@/lib/config/demoDate";
@@ -9,6 +10,8 @@ export interface VerifiedApiProfile {
   role: Role;
   school_id: string | null;
   campus_id: string | null;
+  /** Modules switched off for this user's school or campus. */
+  offModules: string[];
   is_active: boolean;
   must_change_password: boolean;
   full_name: string;
@@ -176,12 +179,16 @@ export function checkRateLimit(
   return true;
 }
 
+type CampusFlags = { features?: Record<string, unknown> | null };
+
 interface GuardSchool {
   status: string;
   lockout_mode: string | null;
   trial_ends_at: string | null;
+  next_invoice_date: string | null;
   deleted_at: string | null;
   features: Record<string, unknown> | null;
+  enabled_roles: Record<string, unknown> | null;
 }
 
 /**
@@ -257,7 +264,7 @@ export async function requireApiAuth(options: {
       supabase
         .from("profiles")
         .select(
-          "id, role, school_id, campus_id, is_active, must_change_password, full_name, email, schools(status, lockout_mode, trial_ends_at, deleted_at, features)"
+          "id, role, school_id, campus_id, is_active, must_change_password, full_name, email, schools(status, lockout_mode, trial_ends_at, next_invoice_date, deleted_at, features, enabled_roles), campuses(features)"
         )
         .eq("id", userId)
         .single();
@@ -276,8 +283,11 @@ export async function requireApiAuth(options: {
       GUARD_CACHE.delete(cacheKey);
       return { ok: false, response: apiError("Your session has ended. Please sign in again.", 401) };
     }
-    const { schools, ...rest } = data as unknown as VerifiedApiProfile & { schools: GuardSchool | GuardSchool[] | null };
-    profile = { ...rest, schoolRow: Array.isArray(schools) ? (schools[0] ?? null) : schools };
+    const { schools, campuses, ...rest } = data as unknown as VerifiedApiProfile & { schools: GuardSchool | GuardSchool[] | null; campuses?: CampusFlags | CampusFlags[] | null };
+    const schoolRow = Array.isArray(schools) ? (schools[0] ?? null) : schools;
+    const campus = Array.isArray(campuses) ? campuses[0] : campuses;
+    const offModules = [schoolRow?.features, campus?.features].flatMap((f) => Object.entries(f ?? {}).filter(([, on]) => on === false).map(([k]) => k));
+    profile = { ...rest, offModules, schoolRow };
     GUARD_CACHE.set(cacheKey, { exp: Date.now() + GUARD_TTL_MS, value: profile });
     if (GUARD_CACHE.size > 2000) {
       const now = Date.now();
@@ -313,9 +323,13 @@ export async function requireApiAuth(options: {
     if (!profile.school_id) {
       return { ok: false, response: apiError("No school scope assigned.", 403) };
     }
-    const school = profile.schoolRow;
-    if (!school) {
+    if (!profile.schoolRow) {
       return { ok: false, response: apiError("School record not found.", 404) };
+    }
+    const school = withBilling(profile.schoolRow as GuardSchool & BillingDates, getAppToday());
+
+    if (school.enabled_roles?.[role] === false) {
+      return { ok: false, response: apiError("This portal is not enabled for your school.", 403) };
     }
 
     const today = getAppToday();
@@ -337,7 +351,7 @@ export async function requireApiAuth(options: {
       };
     }
 
-    if (options.feature && (school.features as Record<string, unknown> | null)?.[options.feature] === false) {
+    if (options.feature && profile.offModules.includes(options.feature)) {
       return { ok: false, response: apiError("This module is turned off for your school.", 403) };
     }
 

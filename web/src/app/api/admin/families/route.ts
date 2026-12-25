@@ -9,6 +9,7 @@ import {
 } from "@/lib/supabase/apiGuard";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { sendEmailAndLog } from "@/lib/services/notifyEmail";
+import { parentPortalOn } from "@/lib/supabase/guardianLogin";
 import { schoolModuleOn } from "@/lib/supabase/schoolFeatures";
 import { UUID_RE } from "@/lib/supabase/schoolExtras";
 import { PHONE_ERROR, isValidPhone } from "@/lib/utils/phone";
@@ -128,7 +129,8 @@ export async function POST(request: Request) {
   if (!familyId) familyId = `FAM-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 
   let login: { email: string; created: boolean; tempPassword?: string; emailStatus?: unknown } | null = null;
-  if (body.portal === true) {
+  // Parent portal off: the children are linked as siblings, but no login is made or sent.
+  if (body.portal === true && (await parentPortalOn(schoolId))) {
     const name = asTrimmedString(body.parent?.name).slice(0, 120);
     const phone = asTrimmedString(body.parent?.phone);
     const email = asTrimmedString(body.parent?.email).toLowerCase();

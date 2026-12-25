@@ -3,7 +3,7 @@ export type ImageCompressionPreset =
   | "avatar"
   | "school-logo"
   | "voucher-receipt"
-  | "general";
+  | "general" | "payment-proof";
 
 export interface CompressedImageResult {
   dataUrl: string;
@@ -19,6 +19,7 @@ const PRESET_CONFIG: Record<
   ImageCompressionPreset,
   { maxDim: number; quality: number }
 > = {
+  "payment-proof": { maxDim: 1400, quality: 0.8 }, // text must stay readable
   "student-photo": { maxDim: 400, quality: 0.8 },
   avatar: { maxDim: 400, quality: 0.8 },
   "school-logo": { maxDim: 512, quality: 0.82 },

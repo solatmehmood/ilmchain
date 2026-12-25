@@ -75,6 +75,10 @@ export interface School {
   principalEmail: string;
   plan: PlanTier;
   monthlyFeePKR: number;
+  billingCycle?: "monthly" | "yearly";
+  onTrial?: boolean;
+  /** Locked by the Super Admin, not by an unpaid date. */
+  manualLock?: boolean;
   studentLimit: number | null;
   status: BillingState;
   lockoutMode: LockoutMode;
@@ -99,6 +103,8 @@ export interface School {
   credentialsBounce?: { reason: string; at: string };
   /** Per-school grace window that overrides the platform default */
   graceOverride?: { days: number; reason: string };
+  /** Server-computed last day of Grace (Supabase mode, school users). */
+  graceUntil?: string;
 }
 
 export interface SchoolInvoice {

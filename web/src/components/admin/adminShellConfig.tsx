@@ -10,7 +10,6 @@
 import React, { useMemo } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ROLE_NAV_ITEMS, type NavItem } from "@/lib/config/navigation";
-import { useSuperAdmin } from "@/lib/services/superAdminStore";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Icon } from "@/components/design/Icon";
 import { QuickSearchBox, type QuickSearchItem } from "@/components/design/QuickSearch";
@@ -68,7 +67,6 @@ export function useAdminShell(): Omit<ShellFrameProps, "children"> {
   const pathname = usePathname();
   const router = useRouter();
   const { activeSchool } = useAuth();
-  const { billingRules } = useSuperAdmin();
   const { open, readNotifs, markNotifsRead, tkPaused, setTkPaused } = useAdminUi();
   const v = useAdminView();
   const { feat, issues, students, classLabels } = v;
@@ -214,7 +212,7 @@ export function useAdminShell(): Omit<ShellFrameProps, "children"> {
     ) : undefined,
     settingsHref: "/admin/settings",
     ticker: schoolTicker(tkPaused, () => setTkPaused(!tkPaused), activeSchool),
-    banner: schoolBanner(activeSchool, billingRules.graceDays),
+    banner: schoolBanner(activeSchool),
     locked: activeSchool?.status === "Locked",
     extras: (
       <>

@@ -6,7 +6,6 @@ import {
 } from "@/lib/supabase/apiGuard";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { sendEmailAndLog } from "@/lib/services/notifyEmail";
-import { schoolModuleOn } from "@/lib/supabase/schoolFeatures";
 import { UUID_RE } from "@/lib/supabase/schoolExtras";
 
 const ALLOWED_ISSUE_STATUSES = new Set(["Open", "In Review", "Resolved"]);
@@ -42,7 +41,7 @@ export async function GET(request: Request) {
   const schoolId = guard.profile.school_id;
   if (!schoolId) return apiError("No school scope assigned.", 400);
 
-  if (!(await schoolModuleOn(guard.supabase, schoolId, "complaints"))) return apiOk({ mode: "supabase", issues: [] });
+  if (guard.profile.offModules.includes("complaints")) return apiOk({ mode: "supabase", issues: [] });
   if (campusId && !UUID_RE.test(campusId)) return apiError("campusId is not valid.", 400);
 
   let query = guard.supabase
@@ -93,7 +92,7 @@ export async function PATCH(request: Request) {
   const body = await parseJsonBody<UpdateIssuePayload>(request);
   if (!body?.id) return apiError("Issue id is required.", 400);
   if (typeof body.id !== "string" || !UUID_RE.test(body.id)) return apiError("Issue id is not valid.", 400);
-  if (!(await schoolModuleOn(guard.supabase, schoolId, "complaints"))) return apiError("Complaints And Feedback is turned off for this school.", 403);
+  if (guard.profile.offModules.includes("complaints")) return apiError("Complaints And Feedback is turned off for this school.", 403);
 
   const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
   if (body.status !== undefined) {

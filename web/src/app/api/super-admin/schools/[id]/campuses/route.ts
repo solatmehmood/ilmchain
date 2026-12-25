@@ -100,7 +100,7 @@ export async function PATCH(
   if (city) patch.city = city.slice(0, 80);
   if (body.headName !== undefined) patch.head_name = headName.slice(0, 120);
   if (body.features && typeof body.features === "object" && !Array.isArray(body.features)) {
-    patch.features = Object.fromEntries(Object.entries(body.features).filter(([, v]) => typeof v === "boolean"));
+    patch.features = Object.fromEntries(Object.entries(body.features).filter(([k, v]) => typeof v === "boolean" && k !== "students"));
   }
   if (Object.keys(patch).length === 0) return apiError("Nothing to update.", 400);
 

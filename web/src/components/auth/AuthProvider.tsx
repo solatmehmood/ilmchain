@@ -133,7 +133,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const activeSchool = useMemo(() => {
     if (!session?.user.school_id) return null;
-    return schools.find((s) => s.id === session.user.school_id) ?? null;
+    const school = schools.find((s) => s.id === session.user.school_id) ?? null;
+    // A module switched off for this user's campus is off for them, the same as a school-wide switch.
+    const campus = school?.campuses.find((c) => c.id === session.user.campus_id);
+    const off = Object.entries(campus?.features ?? {}).filter(([, on]) => on === false);
+    return school && off.length ? { ...school, features: { ...school.features, ...Object.fromEntries(off) } } : school;
   }, [schools, session]);
 
   useEffect(() => {

@@ -15,6 +15,7 @@
  * Styling: src/styles/design.css (+ the role's small override file) loaded by the role layout.
  */
 
+import { feeText } from "@/lib/config/billing";
 import { Icon } from "@/components/design/Icon";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -77,7 +78,7 @@ function useSuperAdminShell(): ShellConfig {
   const { schools, session } = useAuth();
   useShell();
   const { toast } = useToast();
-  const { schools: saSchools, plans: saPlans, deletedSchools } = useSuperAdmin();
+  const { schools: saSchools, deletedSchools } = useSuperAdmin();
   // Design Super Admin bell: billing notifications built from the tenant list.
   const [readIds, setReadIds] = useState<Set<string>>(() => new Set());
   // Read ids survive a reload, kept per signed-in user.
@@ -100,7 +101,6 @@ function useSuperAdminShell(): ShellConfig {
     }
   }, [readKey, readIds]);
   const notifications = useMemo(() => {
-    const priceOf = (t: string) => saPlans.find((p) => p.tier === t)?.monthlyFeePKR ?? 0;
     const L: Array<{ id: string; tone: NotificationItem["tone"]; icon: string; title: string; detail: string; targetRoute: string }> = [];
     saSchools
       .filter((x) => x.status === "Active" && x.nextInvoiceDate)
@@ -113,7 +113,7 @@ function useSuperAdminShell(): ShellConfig {
           tone: "amber",
           icon: "alert",
           title: `${x.name} — Renews in ${d} day${d === 1 ? "" : "s"}`,
-          detail: `${x.plan} plan · ${usd(priceOf(x.plan))} due on ${fdate(x.nextInvoiceDate)}`,
+          detail: `${feeText(x)} · due on ${fdate(x.nextInvoiceDate)}`,
           targetRoute: `/super-admin/schools?open=${x.id}`,
         })
       );
@@ -124,8 +124,8 @@ function useSuperAdminShell(): ShellConfig {
           id: `grace-${x.id}`,
           tone: "amber",
           icon: "clock",
-          title: `${x.name} — Grace Period Active`,
-          detail: `${usd(priceOf(x.plan))} overdue · grace window running before lockout`,
+          title: `${x.name} — Payment Overdue`,
+          detail: `${usd(x.monthlyFeePKR)} overdue · signed out soon unless paid`,
           targetRoute: `/super-admin/schools?open=${x.id}`,
         })
       );
@@ -136,13 +136,13 @@ function useSuperAdminShell(): ShellConfig {
           id: `lock-${x.id}`,
           tone: "red",
           icon: "lock",
-          title: `${x.name} — Post-Grace Lockout`,
-          detail: `${usd(priceOf(x.plan))} unpaid · access locked`,
+          title: `${x.name} — Signed Out`,
+          detail: `${usd(x.monthlyFeePKR)} unpaid · access locked`,
           targetRoute: `/super-admin/schools?open=${x.id}`,
         })
       );
     return L.map((n) => ({ ...n, read: readIds.has(n.id) }));
-  }, [saSchools, saPlans, readIds]);
+  }, [saSchools, readIds]);
   // While a password change is forced the data APIs refuse every call: nothing to show in the bell, and links explain why.
   const [forced, setForced] = useState(false);
   useEffect(() => {

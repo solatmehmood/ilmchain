@@ -6,7 +6,6 @@ import {
   apiError,
   asTrimmedString,
   apiOk,
-  generateTempPassword,
   isValidEmail,
   isValidIsoDate,
   parseJsonBody,
@@ -15,7 +14,7 @@ import {
   isUuid,
 } from "@/lib/supabase/apiGuard";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { sendEmailAndLog } from "@/lib/services/notifyEmail";
+import { parentPortalOn, provisionGuardian, type GuardianLogin } from "@/lib/supabase/guardianLogin";
 import { MOCK_STUDENTS } from "@/lib/services/mockData";
 
 const ALLOWED_CONCESSIONS = new Set([
@@ -252,120 +251,17 @@ export async function POST(request: Request) {
     return apiError(stuErr?.message ?? "Failed to admit student.", 400);
   }
 
-  // Optional Guardian Account Provisioning with Sibling Deduplication
-  let guardianProvisioned: {
-    guardianId: string;
-    reusedExisting: boolean;
-    email: string;
-    tempPassword?: string;
-    emailStatus?: Awaited<ReturnType<typeof sendEmailAndLog>> | null;
-  } | null = null;
-
-  if (guardianEmail) {
-    const adminClient = createSupabaseAdminClient();
-    const { data: existingParent } = await adminClient
-      .from("profiles")
-      .select("id")
-      .eq("school_id", schoolId)
-      .eq("email", guardianEmail)
-      .eq("role", "parent")
-      .maybeSingle();
-
-    let parentId = existingParent?.id ?? null;
-    let createdNewAuthUser = false;
-    let generatedTempPassword: string | undefined;
-
-    if (!parentId) {
-      const tempPassword = generateTempPassword();
-      generatedTempPassword = tempPassword;
-      const { data: authUser, error: authErr } =
-        await adminClient.auth.admin.createUser({
-          email: guardianEmail,
-          password: tempPassword,
-          email_confirm: true,
-          user_metadata: { full_name: guardianName, role: "parent" },
-        });
-
-      if (authErr || !authUser.user) {
-        await guard.supabase.from("students").delete().eq("id", student.id);
-        return apiError(
-          `Guardian account creation failed: ${authErr?.message ?? "unknown"}`,
-          500
-        );
-      }
-
-      parentId = authUser.user.id;
-      createdNewAuthUser = true;
-
-      const { error: profErr } = await adminClient.from("profiles").insert({
-        id: parentId,
-        school_id: schoolId,
-        campus_id: campusId,
-        role: "parent",
-        full_name: guardianName.slice(0, 120),
-        email: guardianEmail,
-        phone: guardianPhone.slice(0, 40),
-        title: "Parent / Guardian",
-        must_change_password: true,
-        is_active: true,
-      });
-
-      if (profErr) {
-        await adminClient.auth.admin.deleteUser(parentId);
-        await guard.supabase.from("students").delete().eq("id", student.id);
-        return apiError(`Guardian profile creation failed: ${profErr.message}`, 500);
-      }
-    }
-
-    const { error: linkErr } = await adminClient
-      .from("parent_students")
-      .insert({
-        parent_id: parentId,
-        student_id: student.id,
-        school_id: schoolId,
-      });
-
-    if (linkErr) {
-      if (createdNewAuthUser) {
-        await adminClient.from("profiles").delete().eq("id", parentId);
-        await adminClient.auth.admin.deleteUser(parentId);
-      }
+  // Guardian login (siblings share one). Parent portal off: the contact details are saved, nothing is sent.
+  let guardianProvisioned: GuardianLogin | null = null;
+  if (guardianEmail && (await parentPortalOn(schoolId))) {
+    const res = await provisionGuardian({
+      schoolId, campusId, studentId: student.id, name: guardianName, email: guardianEmail, phone: guardianPhone,
+    });
+    if ("error" in res) {
       await guard.supabase.from("students").delete().eq("id", student.id);
-      return apiError(`Failed to link guardian to student: ${linkErr.message}`, 500);
+      return apiError(res.error, 500);
     }
-
-    let emailStatus: Awaited<ReturnType<typeof sendEmailAndLog>> | null = null;
-    if (createdNewAuthUser && generatedTempPassword) {
-      const { data: schoolRow } = await adminClient
-        .from("schools")
-        .select("name, slug")
-        .eq("id", schoolId)
-        .single();
-      const loginUrl = `${process.env.NEXT_PUBLIC_APP_URL || "https://ilmchain.com"}/${schoolRow?.slug ?? ""}/login`;
-      emailStatus = await sendEmailAndLog({
-        to: guardianEmail,
-        eventType: "credentials",
-        schoolId,
-        campusId,
-        schoolName: schoolRow?.name ?? "Ilmchain School",
-        payload: {
-          recipientName: guardianName,
-          roleLabel: "Parent / Guardian",
-          loginUrl,
-          email: guardianEmail,
-          tempPassword: generatedTempPassword,
-        },
-      });
-    }
-
-    guardianProvisioned = {
-      guardianId: parentId,
-      reusedExisting: !createdNewAuthUser,
-      email: guardianEmail,
-      ...(createdNewAuthUser && generatedTempPassword
-        ? { tempPassword: generatedTempPassword, emailStatus }
-        : {}),
-    };
+    guardianProvisioned = res.login;
   }
 
   // Optional first fee challan (the admit form's "Generate ... challan" checkbox).

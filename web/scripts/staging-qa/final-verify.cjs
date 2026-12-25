@@ -6,7 +6,7 @@ const path = require('path'); const L = require('./lib.cjs'), U = require('./use
   const h = { 'x-vercel-protection-bypass': L.env.VERCEL_AUTOMATION_BYPASS_SECRET || '' };
   for (const u of ['/robots.txt', '/design-system']) { const r = await fetch(g.app + u, { headers: h }); console.log(u, r.status, u === '/robots.txt' ? (await r.text()).replace(/\n/g, ' ').slice(0, 60) : ''); }
   const sa = await login('/login', { email: L.env.STAGING_SA_EMAIL, pw: L.env.STAGING_SA_PASSWORD });
-  for (const api of ['schools', 'plans', 'billing-rules']) {
+  for (const api of ['schools', 'billing-emails']) {
     await sa.route(`**/api/super-admin/${api}*`, r => r.fulfill({ status: 503, contentType: 'application/json', body: '{"ok":false,"error":"down"}' }));
     await sa.goto(g.app + '/super-admin', { waitUntil: 'networkidle' }); await sa.waitForTimeout(3000); const t = await sa.locator('#content').innerText();
     console.log('fail', api, 'guard', /Could Not Load/.test(t), 'figures', /PKR|Riverside|Beaconwood/.test(t)); await sa.unroute(`**/api/super-admin/${api}*`);

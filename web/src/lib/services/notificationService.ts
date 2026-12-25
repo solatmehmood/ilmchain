@@ -6,6 +6,10 @@ export type NotificationChannel = "email" | "whatsapp";
 export type NotificationEventType =
   | "credentials"
   | "billing_status"
+  | "billing_reminder"
+  | "billing_due"
+  | "billing_overdue"
+  | "billing_locked"
   | "password_reset"
   | "fee_voucher"
   | "payment_receipt"
@@ -352,15 +356,21 @@ function parseFromAddress(raw: string): { name: string; email: string; formatted
 export async function sendEmailNotification(params: {
   to: string;
   subject: string;
+  fromName?: string;
+  fromEmail?: string;
+  replyTo?: string;
   text: string;
   html: string;
 }): Promise<{ status: "sent" | "queued" | "failed"; provider: string; error?: string }> {
   if (isDryRunRecipient(params.to)) return { status: "queued", provider: "dry-run", error: "dry-run: not sent" };
-  const fromParsed = parseFromAddress(
+  const platform = parseFromAddress(
     process.env.NOTIFY_FROM_EMAIL?.trim() ||
       process.env.EMAIL_FROM?.trim() ||
       "Ilmchain <no-reply@ilmchain.com>"
   );
+  const fromName = params.fromName || platform.name;
+  const fromEmail = params.fromEmail || platform.email;
+  const fromParsed = { name: fromName, email: fromEmail, formatted: `${fromName} <${fromEmail}>` };
   const resendKey = process.env.RESEND_API_KEY?.trim();
   const brevoKey = process.env.BREVO_API_KEY?.trim();
 
@@ -375,6 +385,7 @@ export async function sendEmailNotification(params: {
         body: JSON.stringify({
           from: fromParsed.formatted,
           to: [params.to],
+          ...(params.replyTo ? { reply_to: params.replyTo } : {}),
           subject: params.subject,
           text: params.text,
           html: params.html,
@@ -405,6 +416,7 @@ export async function sendEmailNotification(params: {
         body: JSON.stringify({
           sender: { email: fromParsed.email, name: fromParsed.name },
           to: [{ email: params.to }],
+          ...(params.replyTo ? { replyTo: { email: params.replyTo } } : {}),
           subject: params.subject,
           textContent: params.text,
           htmlContent: params.html,

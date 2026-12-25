@@ -3,6 +3,7 @@
 /** School Admin · Students & Admissions — exact port of design P['ad-students'] + filterBar(), classSummary(), studentBodyHTML(). */
 
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { ParentLoginButton } from "@/components/admin/ParentLogins";
 import React, { useEffect, useMemo, useState } from "react";
 import { Upload } from "lucide-react";
 import { Icon } from "@/components/design/Icon";
@@ -269,6 +270,7 @@ export function StudentsAdmissionsView() {
               <Icon name="file" size={14} />
               PDF
             </button>
+            <ParentLoginButton refresh={S.length} />
             <button type="button" className="btn" data-write="" onClick={() => open({ kind: "import-students" })}>
               <Upload size={14} className="ic" />
               Import CSV

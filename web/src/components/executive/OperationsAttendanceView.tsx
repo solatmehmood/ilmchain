@@ -118,7 +118,7 @@ export function OperationsAttendanceView() {
         title="Attendance And Issues"
         sub={`Monitor daily student & staff attendance and resolve student, parent, and staff issues across ${schoolName}.`}
         actions={
-          <button type="button" className="btn" onClick={() => router.push("/executive")}>
+          <button type="button" className="btn" onClick={() => router.push("/owner")}>
             Back To Overview
           </button>
         }

@@ -2,23 +2,20 @@
 
 /* Design 'add-school' drawer (super-admin-locked.html) plus shared school form pieces. Opens in place on any page. */
 
+import { RESERVED_SLUG_LIST } from "@/lib/config/reservedSlugs";
 import React, { useEffect, useState } from "react";
-import type { Campus, EnabledRoles, FeatureKey, PlanTier, School } from "@/lib/types/domain";
+import type { Campus, EnabledRoles, FeatureKey, School } from "@/lib/types/domain";
 import { useSuperAdmin } from "@/lib/services/superAdminStore";
 import { getAppToday } from "@/lib/services/authService";
 import { useToast } from "@/components/ui/ToastProvider";
 import { Icon } from "@/components/design/Icon";
 import { DesignDrawer, DesignModal, Field, FormError } from "@/components/design/kit";
 import { addDays, fdate, usd } from "@/lib/design/charts";
+import { FEATURE_CATALOG } from "@/lib/services/superAdminStore";
 import { compressImageFile } from "@/lib/utils/imageCompression";
 import { initials } from "@/lib/design/markup";
 
 const TODAY = getAppToday();
-export const PLAN_LOCK: Record<PlanTier, FeatureKey[]> = {
-  Starter: ["expenses", "online", "testreports"],
-  Growth: [],
-  Enterprise: [],
-};
 export const PAYMENT_METHODS = ["Card", "Bank transfer", "Invoice (manual)"];
 export const COUNTRIES = ["Pakistan", "UAE", "Saudi Arabia", "Sri Lanka", "Bangladesh", "United Kingdom", "Other"];
 export function slugify(n: string) {
@@ -41,7 +38,7 @@ export function useSlugCheck() {
     if (!v) return "Choose a subdomain for the school portal.";
     if (!/^[a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9])$/.test(v))
       return "Subdomains use 3–48 lowercase letters, numbers or hyphens, and can’t start or end with a hyphen.";
-    if (["admin", "www", "app", "api", "mail", "help", "status", "login"].includes(v))
+    if (RESERVED_SLUG_LIST.includes(v))
       return `“${v}” is reserved by Ilmchain — choose another subdomain.`;
     if (S.some((s) => s.id !== id && s.slug === v) || deletedSchools.some((d) => d.school.slug === v))
       return `ilmchain.com/${v} is already taken.`;
@@ -211,14 +208,15 @@ const BLANK_ADD = {
   address: "",
   logoUrl: "",
   admin: "",
-  plan: "Growth" as PlanTier,
+  amount: "" as number | "",
+  cycle: "monthly" as "monthly" | "yearly",
   students: "" as number | "",
   method: "Card",
-  status: "Trial" as "Trial" | "Active" | "Grace",
+  status: "Trial" as "Trial" | "Active",
   campMode: "single",
   campCount: "" as number | "",
   roles: { group: true, admin: true, accountant: true, teacher: true, parent: true } as EnabledRoles,
-  allmods: true,
+  off: [] as FeatureKey[],
 };
 
 export function AddSchoolDrawer({
@@ -232,11 +230,9 @@ export function AddSchoolDrawer({
   onCreated?: (id: string) => void;
   onView?: (id: string) => void;
 }) {
-  const { plans, schools, schoolsLoaded, addSchool } = useSuperAdmin();
+  const { schools, schoolsLoaded, addSchool } = useSuperAdmin();
   const { toast } = useToast();
   const slugCheck = useSlugCheck();
-  const priceOf = (tier: PlanTier) => plans.find((p) => p.tier === tier)?.monthlyFeePKR ?? 0;
-  const capOf = (tier: PlanTier) => plans.find((p) => p.tier === tier)?.studentLimit ?? null;
   const [af, setAf] = useState(BLANK_ADD);
   const [addErr, setAddErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -275,14 +271,11 @@ export function AddSchoolDrawer({
     const slugErr = slugCheck(af.slug, null);
     if (slugErr) return setAddErr(slugErr);
     // Approx. students is optional: empty means "not provided"; a typed value is used exactly as typed or reported.
-    const planCap = capOf(af.plan);
     if (af.students !== "" && !(Number.isInteger(+af.students) && +af.students >= 0 && +af.students <= 1_000_000))
       return setAddErr("Students (approx.) must be a whole number from 0 to 1,000,000, or leave it empty.");
     const stuVal = af.students === "" ? undefined : +af.students;
-    if (stuVal !== undefined && planCap && stuVal > planCap)
-      return setAddErr(
-        `Students (${stuVal.toLocaleString("en-US")}) cannot exceed the ${planCap.toLocaleString("en-US")} student limit set for the ${af.plan} plan.`
-      );
+    if (af.amount === "" || !(Number.isInteger(+af.amount) && +af.amount >= 1 && +af.amount <= 100_000_000))
+      return setAddErr("Enter the amount the school pays, in whole rupees.");
     const nC = af.campMode === "multi" ? +af.campCount : 1;
     if (af.campMode === "multi" && af.campCount === "") return setAddErr("Enter the number of campuses, from 1 to 30.");
     if (!(Number.isInteger(nC) && nC >= 1 && nC <= 30)) return setAddErr("Number of campuses must be a whole number from 1 to 30.");
@@ -309,12 +302,7 @@ export function AddSchoolDrawer({
       staffCount: 0,
       features: {},
     }));
-    const base = {
-      fees: true, attendance: true, diary: true, exams: af.allmods, expenses: af.allmods, complaints: true,
-      siblings: true, online: true, testsched: true, testreports: true, ptm: true, guides: true,
-      campuses: true, students: af.roles.parent, syllabus: true, timetable: true,
-    } as School["features"];
-    PLAN_LOCK[af.plan].forEach((k) => (base[k] = false));
+    const base = Object.fromEntries(FEATURE_CATALOG.map((m) => [m.key, !af.off.includes(m.key)])) as School["features"];
     setBusy(true);
     setAddErr("");
     let created: School;
@@ -324,8 +312,8 @@ export function AddSchoolDrawer({
       slug: af.slug.trim(),
       city: af.city,
       principalEmail: af.admin,
-      plan: af.plan,
-      monthlyFeePKR: priceOf(af.plan),
+      monthlyFeePKR: +af.amount,
+      billingCycle: af.cycle,
       startTrial: isTrial,
       enabledRoles: { ...af.roles, admin: true, teacher: true },
       extra: {
@@ -344,8 +332,8 @@ export function AddSchoolDrawer({
             date: TODAY,
             text:
               (isTrial
-                ? `15-Day Free Trial started (ends ${fdate(trialEnd)}; auto-logout & login blocked after 15 days until plan purchased)`
-                : `School registered on ${af.plan} plan`) +
+                ? `15-Day Free Trial started (ends ${fdate(trialEnd)}; auto-logout & login blocked after 15 days until the school pays)`
+                : `School registered · ${usd(+af.amount)} ${af.cycle}`) +
               ` · Enabled roles: ${roleNames} · Onboarding email with principal credentials sent to ${af.admin.trim()}`,
             by: "Super Admin",
           },
@@ -361,7 +349,7 @@ export function AddSchoolDrawer({
     onClose();
     onCreated?.(created.id);
     toast(
-      `${af.name.trim()} created (${isTrial ? "15-Day Free Trial" : af.plan + " Plan"}).`,
+      `${af.name.trim()} created (${isTrial ? "15-Day Free Trial" : usd(+af.amount) + " " + af.cycle}).`,
       "ok",
       `Onboarding email with login credentials is being sent to ${af.admin.trim()}.`,
       { label: "View", icon: "arrow", onClick: () => onView?.(created.id) }
@@ -375,7 +363,7 @@ export function AddSchoolDrawer({
         open={open}
         onClose={requestClose}
         title="Add school"
-        sub="Create a new tenant on a monthly subscription."
+        sub="Add a school and set what it pays."
         foot={
           <>
             <button className="btn" onClick={requestClose}>
@@ -484,40 +472,24 @@ export function AddSchoolDrawer({
                 onChange={(e) => setAf({ ...af, admin: e.target.value })}
               />
             </Field>
-            <Field label="Plan">
-              <select
-                name="plan"
-                value={af.plan}
-                onChange={(e) => {
-                  const p = e.target.value as PlanTier;
-                  setAf({ ...af, plan: p });
-                }}
-              >
-                {plans.map((p) => (
-                  <option key={p.tier} value={p.tier}>
-                    {p.tier} — {usd(p.monthlyFeePKR)}/mo
-                  </option>
-                ))}
+            <Field label="Amount the school pays (PKR)" req>
+              <input type="number" name="amount" min="1" step="1" placeholder="e.g. 5000" value={af.amount}
+                onChange={(e) => setAf({ ...af, amount: e.target.value === "" ? "" : Number(e.target.value) })} />
+            </Field>
+            <Field label="Billing">
+              <select name="cycle" value={af.cycle} onChange={(e) => setAf({ ...af, cycle: e.target.value as "monthly" | "yearly" })}>
+                <option value="monthly">Monthly</option>
+                <option value="yearly">Yearly</option>
               </select>
             </Field>
-            <Field
-              label="Students (approx.)"
-              ic="users"
-              hint={
-                <span id="sg-stu-cap-hint">
-                  {capOf(af.plan)
-                    ? `Max ${capOf(af.plan)!.toLocaleString("en-US")} students allowed on ${af.plan} plan.`
-                    : "Unlimited students on this plan."}
-                </span>
-              }
-            >
+            <Field label="Students (approx.)" ic="users">
               <input
                 type="number"
                 name="students"
                 id="sg-add-students"
                 min="0"
                 step="1"
-                max={capOf(af.plan) ?? 1_000_000}
+                max={1_000_000}
                 placeholder="e.g. 800"
                 value={af.students}
                 onChange={(e) => setAf({ ...af, students: e.target.value === "" ? "" : Number(e.target.value) })}
@@ -534,16 +506,15 @@ export function AddSchoolDrawer({
             </Field>
             <Field
               label="Initial billing status"
-              hint="15-Day Trial expires after 15 days — users are auto-logged out and login is blocked until a plan is purchased."
+              hint="15-Day Trial expires after 15 days — users are auto-logged out and login is blocked until the school pays."
             >
               <select
                 name="status"
                 value={af.status}
-                onChange={(e) => setAf({ ...af, status: e.target.value as "Trial" | "Active" | "Grace" })}
+                onChange={(e) => setAf({ ...af, status: e.target.value as "Trial" | "Active" })}
               >
                 <option value="Trial">15-Day Free Trial</option>
                 <option value="Active">Active (Paid)</option>
-                <option value="Grace">Grace Period</option>
               </select>
             </Field>
             <div className="form-section">Campus Setup</div>
@@ -573,10 +544,19 @@ export function AddSchoolDrawer({
               </Field>
             </div>
             <RolesSection roles={af.roles} onChange={(r) => setAf({ ...af, roles: r })} />
-            <label className="check span2">
-              <input type="checkbox" name="allmods" checked={af.allmods} onChange={(e) => setAf({ ...af, allmods: e.target.checked })} />{" "}
-              Enable all modules (can be changed under Feature Toggles)
-            </label>
+            <div className="form-section">Features</div>
+            <div className="field span2">
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 8 }}>
+                {FEATURE_CATALOG.filter((m) => m.key !== "students" && m.key !== "campuses").map((m) => (
+                  <label key={m.key} className="check">
+                    <input type="checkbox" name={`mod_${m.key}`} checked={!af.off.includes(m.key)}
+                      onChange={(e) => setAf({ ...af, off: e.target.checked ? af.off.filter((k) => k !== m.key) : [...af.off, m.key] })} />{" "}
+                    {m.name}
+                  </label>
+                ))}
+              </div>
+              <span className="hint">Untick anything the school does not want. You can change this later under Feature Toggles.</span>
+            </div>
             <FormError msg={addErr} cls="span2" />
           </div>
         </form>

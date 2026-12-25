@@ -9,6 +9,8 @@ export async function GET() {
   const campusId = guard.profile.campus_id;
   if (!schoolId || !campusId) return apiError("Campus scope missing.", 403);
 
+  if (guard.profile.offModules.includes("attendance")) return apiOk({ byStudent: {} as Record<string, number> });
+
   const { data, error } = await guard.supabase.rpc("campus_attendance_summary", { p_school: schoolId, p_campus: campusId });
   if (error) return apiError("Could not load attendance.", 500);
   return apiOk({ byStudent: (data ?? {}) as Record<string, number> });

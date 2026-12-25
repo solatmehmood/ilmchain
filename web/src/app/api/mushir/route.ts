@@ -167,7 +167,7 @@ export async function POST(request: Request) {
   if (role === "superadmin") {
     const { data: schools, error } = await guard.supabase
       .from("schools")
-      .select("id, name, plan, status, monthly_fee_pkr")
+      .select("id, name, status, monthly_fee_pkr, billing_cycle")
       .is("deleted_at", null);
     if (error) return apiError(error.message, 500);
     const list = schools ?? [];
@@ -177,7 +177,7 @@ export async function POST(request: Request) {
     scopedContext.lockedSchools = list.filter((s) => s.status === "Locked").length;
     scopedContext.monthlyMrrPKR = list
       .filter((s) => s.status === "Active")
-      .reduce((sum, s) => sum + Number(s.monthly_fee_pkr ?? 0), 0);
+      .reduce((sum, s) => sum + Number(s.monthly_fee_pkr ?? 0) / (s.billing_cycle === "yearly" ? 12 : 1), 0);
   } else if (role === "group") {
     if (!schoolId) return apiError("No school scope assigned.", 403);
     const [campusesRes, studentsRes, issuesRes] = await Promise.all([

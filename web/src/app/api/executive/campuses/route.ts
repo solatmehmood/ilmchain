@@ -78,13 +78,6 @@ export async function POST(request: Request) {
     return apiError("Maximum limit of 30 campuses per school reached.", 400);
   }
 
-  // Plan campus limit (plan_configs.campus_limit; null = unlimited).
-  const admin = createSupabaseAdminClient();
-  const { data: sch } = await admin.from("schools").select("plan").eq("id", schoolId).single();
-  const { data: planCfg } = sch ? await admin.from("plan_configs").select("campus_limit").eq("tier", sch.plan).maybeSingle() : { data: null };
-  if (planCfg?.campus_limit != null && (count ?? 0) >= planCfg.campus_limit) {
-    return apiError(`Your ${sch!.plan} plan allows ${planCfg.campus_limit} campus${planCfg.campus_limit === 1 ? "" : "es"}. Upgrade your plan to add more.`, 403);
-  }
 
   const { data: campus, error } = await guard.supabase
     .from("campuses")

@@ -10,6 +10,7 @@ export type NavIconName =
   | "toggle"
   | "sliders"
   | "trash"
+  | "receipt"
   | "help"
   | "settings"
   | "building"
@@ -60,24 +61,24 @@ export const ROLE_NAV_ITEMS: Record<Role, NavItem[]> = {
     { id: "sa-overview", label: "Overview", shortLabel: "Overview", href: "/super-admin", icon: "home", group: "Super Admin" },
     { id: "sa-revenue", label: "Revenue And Growth", shortLabel: "Revenue", href: "/super-admin/revenue", icon: "chart", group: "Super Admin" },
     { id: "sa-schools", label: "Schools And Billing", shortLabel: "Schools", href: "/super-admin/schools", icon: "grid", group: "Super Admin" },
-    { id: "sa-plans", label: "Plans And Pricing", shortLabel: "Plans", href: "/super-admin/plans", icon: "box", group: "Super Admin" },
     { id: "sa-features", label: "Feature Toggles", shortLabel: "Features", href: "/super-admin/features", icon: "toggle", group: "Super Admin" },
+    { id: "sa-payments", label: "Payment History", shortLabel: "Payments", href: "/super-admin/payments", icon: "receipt", group: "Super Admin" },
     { id: "sa-billing", label: "Billing And Lockout Rules", shortLabel: "Lockout", href: "/super-admin/billing", icon: "sliders", group: "Super Admin" },
     { id: "sa-deleted", label: "Deleted Schools", shortLabel: "Deleted", href: "/super-admin/deleted", icon: "trash", group: "Super Admin" },
     { id: "sa-guides", label: "How To Use", shortLabel: "Guides", href: "/super-admin/guides", icon: "help", group: "Super Admin" },
     { id: "sa-settings", label: "Account Settings", shortLabel: "Settings", href: "/super-admin/settings", icon: "settings", group: "Super Admin" },
   ],
   group: [
-    { id: "gp-overview", label: "Overview", shortLabel: "Overview", href: "/executive", icon: "home", group: "School Owner" },
-    { id: "gp-campus", label: "Campus Selector", shortLabel: "Campuses", href: "/executive/campuses", icon: "building", featureKey: "campuses", group: "School Owner" },
-    { id: "gp-staff", label: "Staff Directory", shortLabel: "Staff", href: "/executive/staff", icon: "users", group: "School Owner" },
-    { id: "gp-finance", label: "Fees And Expenses", shortLabel: "Finance", href: "/executive/finance", icon: "wallet", featureKey: "fees", group: "School Owner" },
-    { id: "gp-ops", label: "Attendance And Issues", shortLabel: "Issues", href: "/executive/ops", icon: "alert", featureKey: "attendance", group: "School Owner" },
-    { id: "gp-complaints", label: "Complaints And Feedback", shortLabel: "Feedback", href: "/executive/complaints", icon: "message", featureKey: "complaints", group: "School Owner" },
-    { id: "gp-alumni", label: "Alumni", shortLabel: "Alumni", href: "/executive/alumni", icon: "award", featureKey: "campuses", group: "School Owner" },
-    { id: "gp-notices", label: "Announcements", shortLabel: "Notices", href: "/executive/notices", icon: "mail", featureKey: "ptm", group: "School Owner" },
-    { id: "gp-guides", label: "How To Use", shortLabel: "Guides", href: "/executive/guides", icon: "help", featureKey: "guides", group: "School Owner" },
-    { id: "gp-settings", label: "Account Settings", shortLabel: "Settings", href: "/executive/settings", icon: "settings", group: "School Owner" },
+    { id: "gp-overview", label: "Overview", shortLabel: "Overview", href: "/owner", icon: "home", group: "School Owner" },
+    { id: "gp-campus", label: "Campus Selector", shortLabel: "Campuses", href: "/owner/campuses", icon: "building", featureKey: "campuses", group: "School Owner" },
+    { id: "gp-staff", label: "Staff Directory", shortLabel: "Staff", href: "/owner/staff", icon: "users", group: "School Owner" },
+    { id: "gp-finance", label: "Fees And Expenses", shortLabel: "Finance", href: "/owner/finance", icon: "wallet", featureKey: "fees", group: "School Owner" },
+    { id: "gp-ops", label: "Attendance And Issues", shortLabel: "Issues", href: "/owner/ops", icon: "alert", featureKey: "attendance", group: "School Owner" },
+    { id: "gp-complaints", label: "Complaints And Feedback", shortLabel: "Feedback", href: "/owner/complaints", icon: "message", featureKey: "complaints", group: "School Owner" },
+    { id: "gp-alumni", label: "Alumni", shortLabel: "Alumni", href: "/owner/alumni", icon: "award", featureKey: "campuses", group: "School Owner" },
+    { id: "gp-notices", label: "Announcements", shortLabel: "Notices", href: "/owner/notices", icon: "mail", featureKey: "ptm", group: "School Owner" },
+    { id: "gp-guides", label: "How To Use", shortLabel: "Guides", href: "/owner/guides", icon: "help", featureKey: "guides", group: "School Owner" },
+    { id: "gp-settings", label: "Account Settings", shortLabel: "Settings", href: "/owner/settings", icon: "settings", group: "School Owner" },
   ],
   admin: [
     { id: "ad-overview", label: "Overview And Session", shortLabel: "Overview", href: "/admin", icon: "home", group: "School" },

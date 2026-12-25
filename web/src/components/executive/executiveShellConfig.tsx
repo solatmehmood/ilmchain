@@ -13,7 +13,6 @@ import { ROLE_NAV_ITEMS, type NavItem } from "@/lib/config/navigation";
 import { schoolBanner, schoolTicker } from "@/components/design/schoolChrome";
 import { getAppToday } from "@/lib/services/authService";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { useSuperAdmin } from "@/lib/services/superAdminStore";
 import { useExecutive, useGpCampuses } from "@/lib/services/executiveStore";
 import { Icon } from "@/components/design/Icon";
 import { QuickSearchBox, type QuickSearchItem } from "@/components/design/QuickSearch";
@@ -51,7 +50,6 @@ export function useExecutiveShell(): Omit<ShellFrameProps, "children"> {
   const pathname = usePathname();
   const router = useRouter();
   const { activeSchool } = useAuth();
-  const { billingRules } = useSuperAdmin();
   const { ui, setUi, readNotifs, markNotifsRead, sessionName } = useExecutive();
   const { C, V, sfeat } = useGpCampuses();
   const guard = useGuard();
@@ -62,7 +60,7 @@ export function useExecutiveShell(): Omit<ShellFrameProps, "children"> {
   const off = GROUP_NAV.filter((n) => !sfeat(n.f));
   const offNames = [...new Set(off.map((o) => MODULE_NAME[o.f]!))];
   const isActive = (p: NavItem) =>
-    p.href === "/executive" ? pathname === p.href : pathname === p.href || pathname.startsWith(`${p.href}/`);
+    p.href === "/owner" ? pathname === p.href : pathname === p.href || pathname.startsWith(`${p.href}/`);
 
   // Design notifications() for role group, capped at 6 (renderBell non-superadmin branch).
   const bellItems: ShellBellItem[] = useMemo(() => {
@@ -73,7 +71,7 @@ export function useExecutiveShell(): Omit<ShellFrameProps, "children"> {
       const ops = { gpOpsCamp: c.id, gpOpsTab: "all", gpOpsQ: "" };
       const go = (patch: Parameters<typeof setUi>[0]) => () => {
         setUi(patch);
-        router.push("/executive/ops");
+        router.push("/owner/ops");
       };
       if (o && sfeat("complaints"))
         L.push({ icon: "inbox", tone: "t-red", title: `${c.name} · ${o} open complaint${o > 1 ? "s" : ""}`, detail: "Awaiting a first response from the campus", onGo: go({ ...ops, gpOpsView: "issues", gpOpsStat: "open" }) });
@@ -92,7 +90,7 @@ export function useExecutiveShell(): Omit<ShellFrameProps, "children"> {
 
   // Design banner(): Grace / Locked tenant status (shared with every school role).
   const st = activeSchool?.status;
-  const banner = schoolBanner(activeSchool, billingRules.graceDays);
+  const banner = schoolBanner(activeSchool);
 
   // Design cmdkAll() for role group (Switch role entries are preview-only and not ported).
   const qs: QuickSearchItem[] = useMemo(() => {
@@ -101,9 +99,9 @@ export function useExecutiveShell(): Omit<ShellFrameProps, "children"> {
     (
       [
         ...(isSupabaseConfigured() ? [] : ([["Add a staff member", "user-plus", () => guard() && setStaffForm(true)]] as const)),
-        ["Open staff directory", "users", () => router.push("/executive/staff")],
-        ["Inspect a campus", "building", () => router.push("/executive/campuses")],
-        ["Compare all campuses", "layers", () => router.push("/executive")],
+        ["Open staff directory", "users", () => router.push("/owner/staff")],
+        ["Inspect a campus", "building", () => router.push("/owner/campuses")],
+        ["Compare all campuses", "layers", () => router.push("/owner")],
       ] as Array<[string, string, () => void]>
     ).forEach(([t, ic, run]) => it.push({ g: "Actions", ic, tone: "t-green", t, d: "Quick action", run }));
     C.forEach((c) =>
@@ -115,7 +113,7 @@ export function useExecutiveShell(): Omit<ShellFrameProps, "children"> {
         d: `${c.area} · ${c.head}`,
         run: () => {
           setUi({ gpCampus: c.id, gpCampusOpen: true, gpCampusSub: null });
-          router.push("/executive/campuses");
+          router.push("/owner/campuses");
         },
       })
     );
@@ -172,7 +170,7 @@ export function useExecutiveShell(): Omit<ShellFrameProps, "children"> {
         {off.length} page{off.length > 1 ? "s" : ""} hidden — {offNames.join(", ")} turned off by the platform admin.
       </div>
     ) : undefined,
-    settingsHref: "/executive/settings",
+    settingsHref: "/owner/settings",
     ticker,
     banner,
     locked: st === "Locked",

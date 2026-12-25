@@ -2,9 +2,12 @@
 
 Check here before debugging. Items are classified: **APP** (real, open), **DATA** (dummy-data limitation), **HARNESS** (QA tooling), **DOC** (stale text), **DECISION** (waiting on the user).
 
+## Super Admin (2026-12-25)
+High-priority bugs fixed and flat pricing built (branch `feat/flat-pricing`, local, not committed or deployed). Apply migration `202612280001_flat_pricing.sql` before deploying. Open: medium/low bugs under "Known bugs" in `docs/modules/super-admin.md`; `docs/qa-specs/superadmin` baselines still show the plan screens (re-baseline on a mock server).
+
 ## Product / backend
 - **APP** (production, 2026-12-15) Month pickers and defaults are fixed to the demo range (Executive finance `2026-12`, Parent overview Oct–Dec 2026, Accountant activity Dec 2026–Mar 2027). Derive from `getAppToday()` before January 2027.
-- **APP** (Supabase mode) SA-R0..R10 fixed 2026-12-13. Open: plan "included features" switches saved but not applied, no invoices table for DB schools.
+- **APP** (Supabase mode) SA-R0..R10 fixed 2026-12-13. Open: no invoices table for DB schools.
 - **FIXED 2026-12-14** (Supabase mode) Upcoming ticker (`schoolChrome.tsx`) no longer shows Beaconwood demo events on non-Beaconwood / brand-new schools; `TeacherFeatureGuard`, `ParentFeatureGuard`, and `ExecutiveFeatureGuard` added to match Admin/Accountant route-level feature gates.
 - **QA** `docs/qa-specs` baselines predate the current mock data for group, admin, accountant, teacher, parent (diffs identical before and after the 2026-12-13 fixes). Re-baseline after review. Settings and app-only baselines added 2026-12-13.
 - **APP** Layout defects found by `layout-audit.cjs` fixed 2026-12-13 (tab wrap and table tightening via `lib/design/fit.ts` + `design-fixes.css`). Phones keep sideways table scroll (intended).
@@ -53,7 +56,6 @@ Production build kills any dev server on the same `.next`.
 - Executive campus figures come from `campusStats` in `/api/executive/overview`.
 - Still not saved: SA invoices (no invoices table and nothing issues them), teacher written/practical split beyond the stored extras, parent complaint category/child (no columns).
 - Saved admin extras (events, deleted tests, family links, profile, session) are seen by School Admin only; other roles read their own tables.
-- Plan "included features" switches are remembered but still not applied to schools.
 - Production has fee figures for the current month only; earlier months show 0 in Executive month filters.
 
 ## 2026-12-15: Super Admin design deviations (approved by the owner, baselines not yet updated)
@@ -122,7 +124,7 @@ Seen 3+ times in mock mode: admin/accountant/teacher/parent login ends on `/exec
 See `docs/qa-launch-2026-12-18/REPORT.md` (section 12 = fixed vs still open). Rules learned: PostgREST caps one response at 1000 rows, so every campus-wide read must use `fetchAllRows` with a unique order; a failed count must never be returned as 0; RLS policies must wrap `sg_role()/sg_school_id()/sg_campus_id()/auth.uid()` in `(select ...)`.
 
 ## Staging E2E phase 1 fixes (2026-12-21, local, NOT yet deployed to staging)
-- Plan `campus_limit` is now enforced: `api/executive/campuses` POST (403 with upgrade message) and `api/super-admin/schools` POST (400 when campusCount > plan limit). Before, Starter could add a 2nd campus and Growth a 3rd. Re-test after `npm run deploy:staging`.
+- (Removed 2026-12-25 with plans) Plan `campus_limit` was enforced: `api/executive/campuses` POST (403 with upgrade message) and `api/super-admin/schools` POST (400 when campusCount > plan limit). Before, Starter could add a 2nd campus and Growth a 3rd. Re-test after `npm run deploy:staging`.
 - Single-campus schools get campus slug `main` (was `campus-1`); multi-campus stay `campus-N`.
 - Student names collapse repeated inner spaces (Add Student, CSV import).
 - CSV import: Import button disabled with a split-the-file message above 500 valid rows; cap-blocked import returns 400 (was 500).

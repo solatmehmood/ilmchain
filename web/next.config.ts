@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  // The School Owner portal was /executive; old bookmarks and links keep working.
+  async redirects() {
+    return [{ source: "/executive/:path*", destination: "/owner/:path*", permanent: false }];
+  },
   async headers() {
     return [
       // These routes answer with NextResponse directly, so the no-store header of apiOk does not reach them.

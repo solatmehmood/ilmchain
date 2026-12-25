@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { withBilling } from "@/lib/config/billing";
 import { createServerClient } from "@supabase/ssr";
 import type { Role } from "@/lib/types/domain";
 import { ROLE_HOME_ROUTE } from "@/lib/services/authService";
@@ -7,7 +8,7 @@ import { getAppToday } from "@/lib/config/demoDate";
 
 const PORTAL_PREFIX_ROLE: Array<{ prefix: string; role: Role }> = [
   { prefix: "/super-admin", role: "superadmin" },
-  { prefix: "/executive", role: "group" },
+  { prefix: "/owner", role: "group" },
   { prefix: "/admin", role: "admin" },
   { prefix: "/accountant", role: "accountant" },
   { prefix: "/teacher", role: "teacher" },
@@ -218,11 +219,12 @@ export async function middleware(request: NextRequest) {
 
   // Enforce automatic Force Sign-Out on deleted / suspended / expired-trial schools (non-superadmin)
   if (userRole !== "superadmin" && profile.school_id) {
-    const { data: school } = await supabase
+    const { data: stored } = await supabase
       .from("schools")
-      .select("slug, status, lockout_mode, trial_ends_at, deleted_at")
+      .select("slug, status, lockout_mode, trial_ends_at, next_invoice_date, deleted_at, enabled_roles")
       .eq("id", profile.school_id)
       .single();
+    const school = stored ? withBilling(stored, getAppToday()) : null;
 
     if (school) {
       if (school.slug && request.cookies.get(SCHOOL_COOKIE)?.value !== school.slug) {
@@ -242,13 +244,15 @@ export async function middleware(request: NextRequest) {
       const forceLocked =
         school.status === "Locked" && school.lockout_mode === "force_signout";
 
-      if (isDeleted || trialExpired || forceLocked) {
+      const roleOff = (school.enabled_roles as Record<string, unknown> | null)?.[userRole] === false;
+
+      if (isDeleted || trialExpired || forceLocked || roleOff) {
         await supabase.auth.signOut();
         const originUrl = request.nextUrl.clone();
         originUrl.pathname = `/${school.slug}/login`;
         originUrl.searchParams.set(
           "reason",
-          isDeleted ? "deleted" : trialExpired ? "trial_expired" : "locked"
+          isDeleted ? "deleted" : trialExpired ? "trial_expired" : roleOff ? "role_off" : "locked"
         );
         const redir = NextResponse.redirect(originUrl);
         redir.cookies.delete(MW_CACHE_COOKIE);
@@ -289,7 +293,7 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     "/super-admin/:path*",
-    "/executive/:path*",
+    "/owner/:path*",
     "/admin/:path*",
     "/accountant/:path*",
     "/teacher/:path*",

@@ -31,6 +31,7 @@ export function QuickSearch({ onAddSchool }: { onAddSchool: () => void }) {
     (
       [
         ["Add school", "plus", onAddSchool],
+        ["Payment history", "receipt", () => router.push("/super-admin/payments")],
         ["Billing And lockout rules", "sliders", () => router.push("/super-admin/billing")],
         ["Deleted schools", "trash", () => router.push("/super-admin/deleted")],
       ] as Array<[string, string, () => void]>
@@ -41,7 +42,7 @@ export function QuickSearch({ onAddSchool }: { onAddSchool: () => void }) {
         ic: "building",
         tone: "t-navy",
         t: s.name,
-        d: `ilmchain.com/${s.slug} · ${s.plan} · ${STATUS_LABEL[s.status]}`,
+        d: `ilmchain.com/${s.slug} · ${STATUS_LABEL[s.status]}`,
         run: () => router.push(`/super-admin/schools?open=${s.id}`),
       })
     );

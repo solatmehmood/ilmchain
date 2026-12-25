@@ -28,9 +28,14 @@ export async function sendEmailAndLog(params: {
   campusId?: string | null;
   schoolName: string;
   payload: Record<string, unknown>;
+  /** Text written by the Super Admin, used instead of the built-in template. */
+  custom?: { subject: string; text: string; fromName?: string; fromEmail?: string; replyTo?: string };
 }): Promise<EmailDelivery> {
-  const { subject, text, html } = renderNotificationTemplate(params.eventType, params.schoolName, params.payload);
-  const res = await sendEmailNotification({ to: params.to, subject, text, html });
+  const c = params.custom;
+  const { subject, text, html } = c
+    ? { subject: c.subject, text: c.text, html: `<p>${c.text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>")}</p>` }
+    : renderNotificationTemplate(params.eventType, params.schoolName, params.payload);
+  const res = await sendEmailNotification({ to: params.to, subject, text, html, fromName: c?.fromName, fromEmail: c?.fromEmail, replyTo: c?.replyTo });
   try {
     const admin = createSupabaseAdminClient();
     await admin.from("notification_logs").insert({

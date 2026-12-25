@@ -77,7 +77,7 @@ export function ExecutiveOverview() {
   const go = (href: string) => router.push(href);
   const inspect = (id: string) => {
     setUi({ gpCampus: id, gpCampusOpen: true, gpCampusSub: null, gpStuCls: "all" });
-    router.push("/executive/campuses");
+    router.push("/owner/campuses");
   };
 
   const short = C.map((c) => shortName(c.name));
@@ -177,37 +177,37 @@ export function ExecutiveOverview() {
       </div>
 
       <div className="stats stats-4">
-        <button type="button" className="sg-stat-click" onClick={() => go("/executive/campuses")} title="Open Campus Selector">
+        <button type="button" className="sg-stat-click" onClick={() => go("/owner/campuses")} title="Open Campus Selector">
           <GpStat label="Total campuses" value={<Tween k="gp-camp" val={C.length} />} sub={`${C.filter((c) => c.status === "Active").length} active · ${secs} sections`} />
         </button>
-        <button type="button" className="sg-stat-click" onClick={() => go("/executive/campuses")} title="View students by campus">
+        <button type="button" className="sg-stat-click" onClick={() => go("/owner/campuses")} title="View students by campus">
           <GpStat label="Total students" value={<Tween k="gp-stu" val={stu} />} sub={`Across ${C.length} ${C.length === 1 ? "campus" : "campuses"} · ${secs} sections`} />
         </button>
-        <button type="button" className="sg-stat-click" onClick={() => go("/executive/staff")} title="Open Staff Directory">
+        <button type="button" className="sg-stat-click" onClick={() => go("/owner/staff")} title="Open Staff Directory">
           <GpStat label="Total staff" value={<Tween k="gp-staff" val={staffTotal} />} sub="Admins, Accountants & Teachers" />
         </button>
         {sfeat("fees") ? (
-          <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpFinView: "fees", gpFinMon: thisMonth(), gpFinCamp: "all", gpFinType: "all" }); go("/executive/finance"); }} title="Open Fees & Expenses">
+          <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpFinView: "fees", gpFinMon: thisMonth(), gpFinCamp: "all", gpFinType: "all" }); go("/owner/finance"); }} title="Open Fees & Expenses">
             <GpStat label={`${curMonYear()} fee revenue`} value={usd(got)} sub={`${billed ? pctOf(got, billed) : 0}% of ${usd(billed)} billed this month`} />
           </button>
         ) : null}
         {sfeat("expenses") ? (
-          <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpFinView: "expenses", gpFinMon: thisMonth(), gpFinCamp: "all", gpFinType: "all" }); go("/executive/finance"); }} title="Open Current Month Expenses">
+          <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpFinView: "expenses", gpFinMon: thisMonth(), gpFinCamp: "all", gpFinType: "all" }); go("/owner/finance"); }} title="Open Current Month Expenses">
             <GpStat label={`${curMonYear()} expenses`} value={usd(curSpend)} sub={`Running ${usd(curOp)} · One-time ${usd(curCap)} · Session ${usd(totSpend)}`} />
           </button>
         ) : null}
         {sfeat("fees") ? (
-          <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpFinView: "fees", gpFinMon: thisMonth(), gpFinCamp: "all", gpFinType: "all" }); go("/executive/finance"); }} title={`View ${curMonYear()} Net Surplus`}>
+          <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpFinView: "fees", gpFinMon: thisMonth(), gpFinCamp: "all", gpFinType: "all" }); go("/owner/finance"); }} title={`View ${curMonYear()} Net Surplus`}>
             <GpStat label={`${curMonYear()} net surplus`} value={usd(got - curSpend - curPayroll)} sub={isSupabaseConfigured() ? `${curMon()} revenue minus expenses ${usd(curSpend)} and payroll ${usd(curPayroll)}` : `${curMon()} revenue minus ${curMon()} expenses`} />
           </button>
         ) : null}
         {sfeat("attendance") ? (
-          <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpOpsView: "students", gpOpsCamp: "all" }); go("/executive/ops"); }} title="Open Attendance & Issues">
+          <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpOpsView: "students", gpOpsCamp: "all" }); go("/owner/ops"); }} title="Open Attendance & Issues">
             <GpStat label="Attendance today" value={mk ? pctOf(pres, mk, 1) + "%" : "—"} sub={`${pres} of ${mk} present · ${un} unmarked`} />
           </button>
         ) : null}
         {sfeat("complaints") ? (
-          <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpOpsView: "issues", gpOpsTab: "all", gpOpsCamp: "all", gpOpsStat: "open", gpOpsQ: "" }); go("/executive/ops"); }} title="Open Attendance & Issues">
+          <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpOpsView: "issues", gpOpsTab: "all", gpOpsCamp: "all", gpOpsStat: "open", gpOpsQ: "" }); go("/owner/ops"); }} title="Open Attendance & Issues">
             <GpStat label="Open issues" value={<Tween k="gp-cf" val={openCf} />} sub={`Complaints & feedback across ${C.length} ${C.length === 1 ? "campus" : "campuses"}`} />
           </button>
         ) : null}
@@ -453,7 +453,7 @@ export function ExecutiveOverview() {
                   title={`Open ${c.name} staff`}
                   onClick={() => {
                     setUi({ gsCampus: c.id });
-                    router.push("/executive/staff");
+                    router.push("/owner/staff");
                   }}
                 >
                   <span className={`cp-code sm ${CTONE[i % 5]}`}>{c.code}</span>

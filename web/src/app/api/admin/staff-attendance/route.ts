@@ -38,6 +38,7 @@ export async function GET(request: Request) {
 
   const schoolId = guard.profile.school_id;
   if (!schoolId) return apiError("No school scope assigned.", 400);
+  if (guard.profile.offModules.includes("attendance")) return apiOk({ mode: "supabase", ...(month ? { month } : { date }), records: [] });
 
   if (guard.profile.role === "admin" && !guard.profile.campus_id) return apiError("Campus scope missing.", 403);
   const build = () => {
@@ -89,6 +90,7 @@ export async function POST(request: Request) {
     allowedRoles: ["admin"],
     allowMockRead: false,
     requireWritable: true,
+    feature: "attendance",
   });
   if (!guard.ok) return guard.response;
 

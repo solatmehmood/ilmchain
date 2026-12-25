@@ -12,7 +12,6 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React, { useMemo } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ROLE_NAV_ITEMS, type NavItem } from "@/lib/config/navigation";
-import { useSuperAdmin } from "@/lib/services/superAdminStore";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Icon } from "@/components/design/Icon";
 import { QuickSearchBox, type QuickSearchItem } from "@/components/design/QuickSearch";
@@ -52,7 +51,6 @@ export function useTeacherShell(): Omit<ShellFrameProps, "children"> {
   const pathname = usePathname();
   const router = useRouter();
   const { activeSchool } = useAuth();
-  const { billingRules } = useSuperAdmin();
   const { open, ui, readNotifs, markNotifsRead, tkPaused, setTkPaused } = useTcUi();
   const v = useTcView();
   const { feat } = v;
@@ -157,7 +155,7 @@ export function useTeacherShell(): Omit<ShellFrameProps, "children"> {
     ) : undefined,
     settingsHref: "/teacher/settings",
     ticker: schoolTicker(tkPaused, () => setTkPaused(!tkPaused), activeSchool),
-    banner: schoolBanner(activeSchool, billingRules.graceDays, { billing: !isSupabaseConfigured() }),
+    banner: schoolBanner(activeSchool, { billing: !isSupabaseConfigured() }),
     locked: activeSchool?.status === "Locked",
     extras: (
       <>

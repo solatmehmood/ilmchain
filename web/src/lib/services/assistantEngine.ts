@@ -105,7 +105,7 @@ export function resolveAssistantQuery(
         text: `Found ${watch.length} schools needing billing attention right now:`,
         bullets: watch.map(
           (s) =>
-            `${s.name} (${s.plan}) — ${s.status === "Trial" ? "15-Day Trial" : s.status} · ${formatPKR(s.monthlyFeePKR)}/mo`
+            `${s.name} — ${s.status === "Trial" ? "15-Day Trial" : s.status} · ${formatPKR(s.monthlyFeePKR)}/${s.billingCycle === "yearly" ? "yr" : "mo"}`
         ),
         links: [
           { label: "Open Schools & Billing", href: "/super-admin/schools" },
@@ -119,12 +119,11 @@ export function resolveAssistantQuery(
         text: `Current active directory run-rate is ${formatPKR(mrr)}/mo across ${MOCK_SCHOOLS.length} schools (December peak MRR: PKR 346,000).`,
         links: [
           { label: "Revenue & Growth", href: "/super-admin/revenue" },
-          { label: "Plans & Pricing", href: "/super-admin/plans" },
         ],
       };
     }
     return {
-      text: "You can onboard schools with a 15-Day Free Trial, manage plans, toggle features, or restore deleted schools directly from your Super Admin tools:",
+      text: "You can onboard schools with a 15-Day Free Trial, set prices, toggle features, or restore deleted schools directly from your Super Admin tools:",
       links: [
         { label: "Schools & Billing", href: "/super-admin/schools" },
         { label: "Feature Toggles", href: "/super-admin/features" },
@@ -143,27 +142,27 @@ export function resolveAssistantQuery(
           "Campus 2 — Clifton: 328 students · 91.8% attendance · PKR 4,310,000 collected",
           "Campus 3 — PECHS: 295 students · 93.2% attendance · PKR 3,980,000 collected",
         ],
-        links: [{ label: "Open 3-Level Campus Selector", href: "/executive/campuses" }],
+        links: [{ label: "Open 3-Level Campus Selector", href: "/owner/campuses" }],
       };
     }
     if (/(fee|finance|collect|pkr|money)/i.test(q)) {
       return {
         text: "Network-wide December collection stands at PKR 13,910,000 out of PKR 15,525,000 billed (90% collected; PKR 1,615,000 pending).",
-        links: [{ label: "Open Finance Summary", href: "/executive/finance" }],
+        links: [{ label: "Open Finance Summary", href: "/owner/finance" }],
       };
     }
     if (/(complaint|issue|feedback)/i.test(q)) {
       return {
         text: "There are 2 open/in-review items across your campuses (Gate 2 Dismissal Congestion at DHA and Science Lab Slot suggestion at Clifton).",
-        links: [{ label: "Open Complaints & Feedback", href: "/executive/complaints" }],
+        links: [{ label: "Open Complaints & Feedback", href: "/owner/complaints" }],
       };
     }
     return {
       text: "Here are quick shortcuts for your School Owner workspace:",
       links: [
-        { label: "Campus Selector", href: "/executive/campuses" },
-        { label: "Staff Directory", href: "/executive/staff" },
-        { label: "Notices & PTM", href: "/executive/notices" },
+        { label: "Campus Selector", href: "/owner/campuses" },
+        { label: "Staff Directory", href: "/owner/staff" },
+        { label: "Notices & PTM", href: "/owner/notices" },
       ],
     };
   }

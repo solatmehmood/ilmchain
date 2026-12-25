@@ -27,7 +27,7 @@ import type { Role } from "@/lib/types/domain";
 
 const PATH_PREFIX_TO_ROLE: Array<{ prefix: string; role: Role }> = [
   { prefix: "/super-admin", role: "superadmin" },
-  { prefix: "/executive", role: "group" },
+  { prefix: "/owner", role: "group" },
   { prefix: "/admin", role: "admin" },
   { prefix: "/accountant", role: "accountant" },
   { prefix: "/teacher", role: "teacher" },

@@ -63,7 +63,7 @@ Tailwind `AppShell` are not used by ported routes. Legacy routes `/parent/exams`
 
 ### Mock auth (what runs today)
 - `lib/services/authService.ts`: `AUTH_USERS` directory (profiles from `mockData.ts` + extra admins), `authenticateSuperAdmin`,
-  `authenticateSchoolUser`, role labels, `ROLE_HOME_ROUTE` (`/super-admin`, `/executive`, `/admin`, `/accountant`, `/teacher`, `/parent`).
+  `authenticateSchoolUser`, role labels, `ROLE_HOME_ROUTE` (`/super-admin`, `/owner`, `/admin`, `/accountant`, `/teacher`, `/parent`).
 - Session in `localStorage` key `ilmchain_auth_session_v1` (`AuthSession {user, loginOriginPath, keepSignedIn, signedInAt}`);
   tenant billing/branding overrides in `ilmchain_schools_state_v1`. `AuthProvider` (root layout) hydrates both, exposes `useAuth()`.
 - Credentials (verified in code 2026-12-12): Super Admin `owner@ilmchain.com` / `Ilmchain@2026` at `/login`.
@@ -85,7 +85,7 @@ Tailwind `AppShell` are not used by ported routes. Legacy routes `/parent/exams`
 
 ### Billing states (`BillingState`)
 `Trial` (15 days, then login blocked) · `Active` · `Grace` (full access + banner) · `Locked` with `LockoutMode` `blur` (read-only) or
-`force_signout` (blocked). Per-school `graceOverride`, `plan` (`Starter|Growth|Enterprise`), `enabledRoles`, `features` (14 `FeatureKey`s:
+`force_signout` (blocked). Per-school `graceOverride`, `billingCycle` (monthly or yearly; `monthlyFeePKR` is the amount per cycle; the `plan` field is unused), `enabledRoles`, `features` (14 `FeatureKey`s:
 campuses, students, siblings, attendance, online, diary, testsched, testreports, exams, fees, expenses, ptm, complaints, guides),
 campuses[] each with own `features`. Nav items carry an optional `featureKey` used to hide/mark modules.
 
@@ -103,7 +103,7 @@ redirect to `/<slug>/login?reason=deleted|trial_expired|locked`**; `must_change_
 
 | Store | Provider mounted by | Notes |
 |---|---|---|
-| `superAdminStore` | `(portal)/layout.tsx` (all portal routes) | schools (extra + deleted), plans, billing rules, revenue series, `FEATURE_CATALOG`; keys `ilmchain_sa_extra_schools_v1`, `_sa_deleted_v1`, `_sa_plans_v1`, `_sa_rules_v1` |
+| `superAdminStore` | `(portal)/layout.tsx` (all portal routes) | schools (extra + deleted), billing rules, revenue series, `FEATURE_CATALOG`; keys `ilmchain_sa_extra_schools_v1`, `_sa_deleted_v1`, `_sa_plans_v1`, `_sa_rules_v1` |
 | `shellStore` (`ShellProvider`) | root layout | bell notifications, background colour (`ilmchain_bg_color_v1`), video guides (`ilmchain_video_guides_v2`, 26 default guides vg-1xx SA, 15x group, 20x admin, 30x accountant, 40x teacher, 50x parent) |
 | `adminStore` | admin layout | classes/sections, staff, students, online logs, tests, expenses, assets, issues; keys `ilmchain_ad_discount_rules_v1`, `_ad_students_v1`, `_ad_staff_v1` |
 | `accountantStore` | accountant layout | class fee rules, monthly activities, challans, payments (`INITIAL_PAYMENTS` exported), discount rules (SAME key `ilmchain_ad_discount_rules_v1` as admin → they share), reminders |
@@ -188,8 +188,8 @@ Charts: `charts.ts` `SER` (#162B4D/#2563EB/#C9D8F5) are recoloured by attribute-
 
 | Role | Home | Pages (route) | Design ids | App-only |
 |---|---|---|---|---|
-| Super Admin | `/super-admin` | revenue, schools, plans, features, billing, deleted, guides, settings | `sa-*` | settings |
-| School Owner | `/executive` | campuses (selector + drill-down), staff, finance, ops, complaints, notices, guides, settings | `gp-*` | `complaints` (sidebar after Attendance And Issues), settings |
+| Super Admin | `/super-admin` | revenue, schools, features, billing, deleted, guides, settings | `sa-*` | settings |
+| School Owner | `/owner` | campuses (selector + drill-down), staff, finance, ops, complaints, notices, guides, settings | `gp-*` | `complaints` (sidebar after Attendance And Issues), settings |
 | School Admin | `/admin` | setup, students, siblings, attendance, online, test-schedule, test-reports, ptm, reports, expenses, complaints, guides, settings | `ad-*` | `attendance`, settings |
 | Accountant | `/accountant` | class-fees, challans, collections, defaulters, guides, settings | `ac-*` (`ac-classes` = class-fees) | `[...slug]` placeholder, settings |
 | Teacher | `/teacher` | attendance, diary, online, tests, exams (design t-marks), students, feedback, ptm, guides, settings | `t-*` | `students`; `ptm` newly created |
@@ -221,14 +221,14 @@ discount_rules, fee_structures, monthly_activities, fee_challans, fee_payments, 
 notices, issues, video_guides, notification_logs. Every operational row carries school_id + campus_id (+ session_id).
 `…0002_rls_and_guards.sql`: helper fns `sg_role()`, `sg_school_id()`, `sg_campus_id()`, `sg_is_superadmin()`, `sg_is_school_writable(school)`,
 `sg_parent_owns_student(student)`, `sg_can_access_campus(school, campus)`; RLS policies per table (select scoped, write by role); triggers
-`enforce_profile_guards` (self-edit cannot change role/school/campus) and `enforce_student_cap` (plan student limit).
+`enforce_profile_guards` (self-edit cannot change role/school/campus) and `enforce_student_cap` (skipped while `student_limit` is null).
 `…0003_storage_buckets.sql`: buckets + policies: logos (public read, tenant write), avatars (self write), student_photos (tenant read, admin write),
 receipts (tenant read, accountant write), video_guides (auth read, SA write).
 Zero cross-campus leakage is a requirement: every CRUD validates school_id + campus_id server-side AND via RLS.
 
 ## 10. API routes (`src/app/api`) and the guard
 
-Routes: `auth/{me,password,signout}`, `super-admin/{plans,schools,schools/[id]}`, `executive/{campuses,issues,notices,overview,staff}`,
+Routes: `auth/{me,password,signout}`, `super-admin/{schools,schools/[id]}`, `executive/{campuses,issues,notices,overview,staff}`,
 `admin/{classes,discount-rules,expenses-assets,students,whatsapp-config}`, `accountant/{activities,challans,payments}`,
 (Accountant, 2026-12-12: activities also has `DELETE ?id=`; challans POST takes `grades[]`, `apply_discounts`, `extra_label`, `extra_amount_pkr`; payments POST accepts `receipt_no`; discount-rules PATCH also allows `accountant`.)
 `teacher/{attendance,diary,exam-marks,online-classes,tests}`, `parent/{children,feedback}`, `notify`, `mushir`, `storage/upload`.

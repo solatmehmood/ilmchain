@@ -2,7 +2,7 @@
 
 Status: **ALL PAGES PORTED**; pre-production QA run 1 (2026-12-16) findings fixed locally, see `docs/progress/qa-executive-run1.md`. Data is dummy app data by user decision (layout-only parity; 08 Dec date and seeds kept). Handoff: `docs/progress/executive-principal.md`.
 Design: `design-preview/executive-principal-locked.html` (role `group`, `ui.page.group`). Final `P['…']` definitions are the spec.
-Routes: `/executive` (gp-overview), `/executive/campuses` (gp-campus), `/executive/staff` (gp-staff), `/executive/finance` (gp-finance), `/executive/ops` (gp-ops), `/executive/complaints` (app-only). `/executive/notices` (gp-notices), `/executive/guides` (gp-guides), `/executive/settings` (account-settings).
+Routes: `/owner` (gp-overview), `/owner/campuses` (gp-campus), `/owner/staff` (gp-staff), `/owner/finance` (gp-finance), `/owner/ops` (gp-ops), `/owner/complaints` (app-only). `/owner/notices` (gp-notices), `/owner/guides` (gp-guides), `/owner/settings` (account-settings).
 Login: `/beacons/login` → `principal@beacons.edu` / `Beacons@2026`.
 Demo "today": `DEMO_TODAY` (2026-12-08). The design uses 2026-12-04 (open question for the user).
 
@@ -29,20 +29,20 @@ Formulas: December fees = app billed/collected. Term attendance = app `attendanc
 | Element | Behaviour |
 |---|---|
 | Sidebar | Design NAV.group order: Overview, Campuses, Staff, Revenue And Expenses, Attendance And Issues, **Complaints And Feedback (app-only, user-approved)**, Announcements, How To Use. Feature-gated (`campuses`, `complaints`, `guides`). A side note lists hidden modules ("N page(s) hidden — … turned off by the platform admin."). Tenant pill: crest, school name, "{n} Campuses · Session {session}", globe `ilmchain.com/{slug}`. |
-| Bell | Per campus: open complaints (inbox, t-red) and unmarked sections (check, t-amber), max 6. A click sets `ui.gpCampus` and goes to `/executive/campuses` (it lands on L1, as in the design, because `gpCampusOpen` is not set). Read / Mark All Read (toast "All notifications marked as read."), empty "You’re all caught up.". |
+| Bell | Per campus: open complaints (inbox, t-red) and unmarked sections (check, t-amber), max 6. A click sets `ui.gpCampus` and goes to `/owner/campuses` (it lands on L1, as in the design, because `gpCampusOpen` is not set). Read / Mark All Read (toast "All notifications marked as read."), empty "You’re all caught up.". |
 | Ticker | `SCHOOL_TICKER_EVENTS`; duration max(28, n×9)s; the pause/play `tk-btn` toggles `ui.tkPaused`. |
 | Banner | Grace / Locked (school status). "Open billing" shows the info toast "Billing is managed by Ilmchain" (the design switches to the SA role instead; intentional). Locked → `body.is-locked`, and `useGuard()` blocks writes with the toast "Action blocked — read-only lockout". |
 | Bottom nav | Overview, Campuses, Staff + More. |
 | Ctrl/Cmd+K | Pages, 4 actions, campuses. |
-| Profile | Account Settings → `/executive/settings`; Logout. |
+| Profile | Account Settings → `/owner/settings`; Logout. |
 | Extras | Staff form drawer (quick action "Add staff"). |
 
 ## Overview (`executive/ExecutiveOverview.tsx`, design `gp-overview`)
 - Page head: greeting, crumbs, greet-date (week of session from `DEFAULT_SESSION`), **Export** → `ExportCampusesModal`, session select (toast), **New Announcement** → `NewAnnouncementModal`.
 - 8 clickable stats: campuses / students / staff / complaints count up; each links to the related page. Fee revenue opens Fees And Expenses on the Fees tab, expenses on the Expenses tab, Attendance today opens Attendance And Issues on the Students tab, Open issues opens it on the Issues tab with status "open" and other issue filters cleared (`ui.gpFinView`, `ui.gpOpsView`).
 - `gp-charts` grid-3: fee colChart, attendance `gp-bars` (tooltips), stacked expense colChart.
-- Performance Ranking table: **Inspect** → sets `ui` to that campus at L2 → `/executive/campuses`.
-- Org chart: a campus node sets `ui.gsCampus` and goes to `/executive/staff`.
+- Performance Ranking table: **Inspect** → sets `ui` to that campus at L2 → `/owner/campuses`.
+- Org chart: a campus node sets `ui.gsCampus` and goes to `/owner/staff`.
 - The design's unreturned `cmp`/`cards` blocks are intentionally not ported (the final definition does not render them).
 
 ## Campuses (`executive/CampusSelectorView.tsx`, design `gp-campus`)
@@ -60,7 +60,7 @@ Formulas: December fees = app billed/collected. Term attendance = app `attendanc
 - `RoleBadge` (gpKit) shows "Campus Admin" for the app role value "School Admin" (design badge text).
 
 ## Fees And Expenses (`executive/FinanceSummaryView.tsx`, design `gp-finance`)
-- Head: the only **Add Expense** → `AddExpenseModal` (default campus = campus filter), Back To Overview → `/executive`. No Export (design has none).
+- Head: the only **Add Expense** → `AddExpenseModal` (default campus = campus filter), Back To Overview → `/owner`. No Export (design has none).
 - Two tabs (owner, 2026-12-16), `ui.gpFinView`. Shared filter card: month (`ui.gpFinMon`; multiplier 1 / 0.92 Nov / 0.85 older), campus, Reset; expense type select on the Expenses tab only.
 - **Fees:** stats fee revenue, Pending fees, Net surplus (ignores the type filter), billed vs collected chart, Campus Fee Collection Summary for the selected month (**Inspect Campus** → gp-campus L2).
 - **Expenses:** stats total, Running costs, One-time purchases, stacked chart by campus, all expense records for the month (global 20-row pagination).
@@ -82,7 +82,7 @@ Formulas: December fees = app billed/collected. Term attendance = app `attendanc
 - Reuses `super-admin/SuperAdminGuidesView` with `viewer="group"` and a `GpHead` head: only group guides (`useShell().guides`), no role tabs, no Add / Edit / Remove (design `guideMgr()`), empty text "Try another topic.", player button "Open {module}" → module page. SA renders the same component with defaults (DOM unchanged).
 
 ## Account Settings (`executive/ExecutiveAccountView.tsx`, design `account-settings` with `canBrand`)
-- Personal Profile: upload/remove picture (compressed), name, phone, email (read-only: sign-in identity) → **Save Changes** (`updateProfileSelf`, toast "Account settings saved."); Cancel / Back To Overview → `/executive`.
+- Personal Profile: upload/remove picture (compressed), name, phone, email (read-only: sign-in identity) → **Save Changes** (`updateProfileSelf`, toast "Account settings saved."); Cancel / Back To Overview → `/owner`.
 - School Logo And Portal Accent Color: upload logo (`school-logo` compression) / Reset To Crest → `updateSchoolState(logoUrl)`; 4 presets + custom picker → `updateSchoolState(accentColor)` and `--school-accent` (feeds the branded `/<slug>/login`); hex values in `lib/design/markup.ts` `ACCENT_PRESETS`. Logout box → `signOut()`; shows `ilmchain.com/<slug>/login`.
 
 Overlays live in `executive/ExecutiveOverlays.tsx`. Shared bits (`GpStat` icon/tone map, `GpHead`, `ExportBtn`, `GpBadge`, `Person`, `Segx`, `pf` pluralFix, `amp` titleFix) live in `executive/gpKit.tsx`.
@@ -90,7 +90,7 @@ Overlays live in `executive/ExecutiveOverlays.tsx`. Shared bits (`GpStat` icon/t
 ## Known gaps / decisions
 - **App-only (user, 2026-12-11):** "New Announcement" button removed from Overview and Campuses page heads (redundant) — only on Announcements (`NoticesPtmView.tsx`). Smoke cases updated (`smoke-group.cjs`); `TARGET=design` will fail those 2 steps by design.
 - **App-only (user, 2026-12-11), ALL roles:** every modal opens as the right-side drawer (same DOM, style and animation as Add School). `kit.tsx` `ModalAsDrawerContext` (default `true`) → `DesignModal` renders `DesignDrawer`; the design's centre modal (`CentreModal`) only renders inside `<ModalAsDrawerContext.Provider value={false}>`. QA: smoke selectors use `:is(.modal,.drawer).open`; overlaydiff2 modal cases show `modal`/`m-*` vs `drawer`/`d-*` class diffs — expected, not GAP.
-- **Approved app-only page**: Complaints And Feedback (`/executive/complaints`) is kept in the sidebar after Attendance And Issues (user, 2026-12-10).
+- **Approved app-only page**: Complaints And Feedback (`/owner/complaints`) is kept in the sidebar after Attendance And Issues (user, 2026-12-10).
 - DATA differences (allowed): app campus names ("Campus 1 — DHA"), app student/fee/attendance numbers, seeded code/area/email/phone/opened/sections/weekly/results/tests/expenses/PTMs. Short chart labels strip "Campus N — ". Staff role value is "School Admin" (design "Campus Admin"; the label is the same). The students sub uses the design's non-live formula for every campus (the app has no per-class data in the executive store).
 - Campus-info edits are stored as executive overrides, not written back to AuthProvider schools.
 - Greet-date week/term comes from the app session config ("Week 19 of 43 · Term 2" vs design "Week 18 of 48 · Mid-Term").
@@ -145,7 +145,7 @@ Month labels and filters follow `getAppToday()` (`lib/config/months.ts`). Campus
 - Add Staff has no Status field (new staff are Active); Edit Staff keeps Status for On Leave.
 - Add Staff waits for the server in Supabase mode: success toast and drawer close only after the account is stored; a failure is shown in the form.
 - A 401 from any Executive API call shows one "Your session ended" message and signs the user out to their own login page (`SessionEndedError` in `executiveApi.ts`, `failed()` in `executiveStore.tsx`).
-- Campus page "Manage Staff" opens `/executive/staff` filtered to that campus (design opens the campus staff sub-page; owner changed the flow). The "Campus staff" stat card still opens the sub-page.
+- Campus page "Manage Staff" opens `/owner/staff` filtered to that campus (design opens the campus staff sub-page; owner changed the flow). The "Campus staff" stat card still opens the sub-page.
 - Trap: `qa-db.cjs restore` on the local DB signs out anyone testing on :3011 and erases what they created since the snapshot.
 
 ## 2026-12-17: School Name field (owner decision)
@@ -166,21 +166,21 @@ Staff Directory shows a **Salary** button on accountant rows. It opens `Accounta
 ## Alumni (app-only, Supabase mode, 2026-12-17)
 
 - The Principal has no promotion page or approval step (owner, 2026-12-17); promotion belongs to the School Admin.
-- `/executive/alumni`: passed-out and left students across all campuses.
+- `/owner/alumni`: passed-out and left students across all campuses.
 - The session label comes from the school's default `academic_sessions` row (`useLiveSessionName`); the Overview session menu lists only that session once it differs from the design's three.
 
 ## Bell notification targets (user, 2026-12-17)
 
 Clicking a bell item opens what it is about:
 
-- Open complaints: `/executive/ops`, Issues tab, that campus, open only.
-- Sections not marked: `/executive/ops`, Students tab, that campus.
+- Open complaints: `/owner/ops`, Issues tab, that campus, open only.
+- Sections not marked: `/owner/ops`, Students tab, that campus.
 
 ## Syllabus progress (added 2026-12-18)
 Overview card `SyllabusProgressCard`: per-campus completion (unweighted mean of class %), Term 2, gated by `sfeat("syllabus")`. Read-only; no nav item.
 
 ## Renamed to School Owner (2026-12-18)
-The role is shown as **School Owner** everywhere (login role chip, breadcrumbs, sidebar group, drawers, plans, How To Use, assistant text, marketing page). Only the label changed: db role `group`, `/executive/*` routes and the `Executive*` code names are unchanged. See `docs/KNOWN_ISSUES.md`.
+The role is shown as **School Owner** everywhere (login role chip, breadcrumbs, sidebar group, drawers, plans, How To Use, assistant text, marketing page). Only the label changed: db role `group`, `/owner/*` routes and the `Executive*` code names are unchanged. See `docs/KNOWN_ISSUES.md`.
 
 
 ## Launch accuracy fixes (2026-12-18, branch `fix/launch-accuracy`, QA `docs/qa-launch-2026-12-18/report-owner.md`)

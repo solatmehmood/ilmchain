@@ -7,18 +7,18 @@ import { useAuth } from "@/components/auth/AuthProvider";
 
 /** Route-level gate for modules the Super Admin switched OFF. The sidebar hides them; this stops deep links. */
 const PAGE_FEATURE: Record<string, string> = {
-  "/executive/campuses": "campuses",
-  "/executive/staff": "campuses",
-  "/executive/finance": "campuses",
-  "/executive/ops": "campuses",
-  "/executive/complaints": "complaints",
-  "/executive/notices": "campuses",
-  "/executive/alumni": "campuses",
-  "/executive/guides": "guides",
+  "/owner/campuses": "campuses",
+  "/owner/staff": "campuses",
+  "/owner/finance": "campuses",
+  "/owner/ops": "campuses",
+  "/owner/complaints": "complaints",
+  "/owner/notices": "campuses",
+  "/owner/alumni": "campuses",
+  "/owner/guides": "guides",
 };
 
 /** Pages whose figures come from the live counts: they wait for the data instead of showing zeros. */
-const STATS_PAGES = new Set(["/executive", "/executive/campuses", "/executive/finance", "/executive/ops", "/executive/staff"]);
+const STATS_PAGES = new Set(["/owner", "/owner/campuses", "/owner/finance", "/owner/ops", "/owner/staff"]);
 
 const LABELS: Record<string, string> = {
   campuses: "Multi-Campus Oversight",
@@ -37,7 +37,7 @@ export function ExecutiveFeatureGuard({ children }: { children: React.ReactNode 
   // After a refresh the school (and its feature switches) arrives a moment later; until then no switch is known to be off.
   if (!activeSchool) return <div className="empty-row">Loading…</div>;
   if (!key || sfeat(key)) {
-    const path = (pathname ?? "").replace(/\/$/, "") || "/executive";
+    const path = (pathname ?? "").replace(/\/$/, "") || "/owner";
     if (!STATS_PAGES.has(path) || statsStatus === "ready") return <>{children}</>;
     if (statsStatus === "loading") {
       return (
@@ -80,7 +80,7 @@ export function ExecutiveFeatureGuard({ children }: { children: React.ReactNode 
         <p className="sm muted" style={{ maxWidth: 460, margin: "0 auto 18px" }}>
           This module is disabled for your school. Ask the Super Admin to switch it on under Feature Toggles.
         </p>
-        <button type="button" className="btn btn-primary" onClick={() => router.push("/executive")}>
+        <button type="button" className="btn btn-primary" onClick={() => router.push("/owner")}>
           <Icon name="arrow" size={15} />
           Back To Overview
         </button>

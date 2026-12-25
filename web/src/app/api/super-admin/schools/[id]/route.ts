@@ -11,23 +11,24 @@ import {
   isValidEmail,
   isValidSlug,
 } from "@/lib/supabase/apiGuard";
+import { MAX_PROOF_CHARS, PAYMENT_METHODS_RECEIVED } from "@/lib/config/payments";
+import { appDate } from "@/lib/config/demoDate";
+import { dueDay, nextDue } from "@/lib/config/billing";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { FEATURE_KEYS, RESERVED_SLUGS, ROLE_KEYS, UUID_RE, saveSchoolExtra, type SchoolExtra } from "@/lib/supabase/schoolExtras";
 import { checkEmailDomain } from "@/lib/supabase/emailDomain";
 
-const ALLOWED_PLANS = new Set(["Starter", "Growth", "Enterprise"]);
 const ALLOWED_STATUSES = new Set(["Active", "Trial", "Grace", "Locked"]);
 const ALLOWED_LOCKOUT_MODES = new Set(["blur", "force_signout"]);
 
 const SCHOOL_SAFE_COLUMNS =
-  "id, slug, name, city, country, principal_email, plan, monthly_fee_pkr, student_limit, status, lockout_mode, accent_color, logo_url, assistant_name, enabled_roles, features, next_invoice_date, trial_ends_at, deleted_at, delete_reason, created_at, updated_at";
+  "id, slug, name, city, country, principal_email, plan, monthly_fee_pkr, billing_cycle, student_limit, status, lockout_mode, accent_color, logo_url, assistant_name, enabled_roles, features, next_invoice_date, trial_ends_at, deleted_at, delete_reason, created_at, updated_at";
 
 interface UpdateSchoolPayload {
   name?: unknown;
   city?: unknown;
-  plan?: unknown;
+  billing_cycle?: unknown;
   status?: unknown;
-  student_limit?: unknown;
   monthly_fee_pkr?: unknown;
   monthly_price_pkr?: unknown;
   lockout_mode?: unknown;
@@ -81,32 +82,25 @@ export async function PATCH(
   if (name.length > 120) return apiError("School name can be at most 120 characters.", 400);
   if (name) patch.name = name;
 
+  // Same rule as Add School: no two live schools share a name.
+  if (name) {
+    const { data: sameName } = await guard.supabase
+      .from("schools")
+      .select("id")
+      .is("deleted_at", null)
+      .neq("id", id)
+      .ilike("name", name.replace(/[\\%_]/g, "\\$&"))
+      .limit(1);
+    if (sameName?.length) return apiError("A school with this name already exists.", 409);
+  }
   const city = asTrimmedString(body.city);
   if (city.length > 80) return apiError("City can be at most 80 characters.", 400);
   if (city) patch.city = city;
-
-  if (body.plan !== undefined) {
-    const plan = asTrimmedString(body.plan);
-    if (!ALLOWED_PLANS.has(plan)) return apiError("Invalid plan.", 400);
-    patch.plan = plan;
-  }
 
   if (body.status !== undefined) {
     const status = asTrimmedString(body.status);
     if (!ALLOWED_STATUSES.has(status)) return apiError("Invalid status.", 400);
     patch.status = status;
-  }
-
-  if (body.student_limit !== undefined) {
-    if (body.student_limit === null) {
-      patch.student_limit = null;
-    } else {
-      const lim = parseBoundedInt(body.student_limit, 1, MAX_COUNT);
-      if (lim === null) {
-        return apiError(`Student limit must be a whole number from 1 to ${MAX_COUNT.toLocaleString("en-US")}, or empty for unlimited.`, 400);
-      }
-      patch.student_limit = lim;
-    }
   }
 
   const rawFee =
@@ -120,6 +114,16 @@ export async function PATCH(
     }
     if (price > MAX_FEE_PKR) return apiError("Monthly price is too large.", 400);
     patch.monthly_fee_pkr = Math.round(price);
+  }
+
+  if (body.billing_cycle !== undefined) {
+    const cycle = asTrimmedString(body.billing_cycle);
+    if (cycle !== "monthly" && cycle !== "yearly") return apiError("Billing must be monthly or yearly.", 400);
+    patch.billing_cycle = cycle;
+    // A new cycle restarts the due date from today.
+    const { data: cur } = await guard.supabase.from("schools").select("billing_cycle, next_invoice_date").eq("id", id).maybeSingle();
+    // Not while payment is overdue: that would unlock the school without a payment.
+    if (cur && cur.billing_cycle !== cycle && cur.next_invoice_date >= appDate()) patch.next_invoice_date = nextDue(appDate(), cycle);
   }
 
   if (body.lockout_mode !== undefined) {
@@ -143,7 +147,7 @@ export async function PATCH(
   if (body.features !== undefined) {
     const flags = parseFlagMap(body.features, FEATURE_KEYS, "features");
     if (typeof flags === "string") return apiError(flags, 400);
-    patch.features = { ...(current?.features as Record<string, boolean>), ...flags };
+    patch.features = { ...(current?.features as Record<string, boolean>), ...flags, students: true };
   }
 
   if (body.enabled_roles !== undefined) {
@@ -209,20 +213,6 @@ export async function PATCH(
     }
   }
 
-  // Student limit may never exceed the cap of the school's (new or current) plan; a null cap means unlimited.
-  if (typeof patch.student_limit === "number") {
-    let plan = patch.plan as string | undefined;
-    if (!plan) {
-      const { data: cur } = await guard.supabase.from("schools").select("plan").eq("id", id).maybeSingle();
-      if (!cur) return apiError("School not found.", 404);
-      plan = cur.plan as string;
-    }
-    const { data: cfg } = await guard.supabase.from("plan_configs").select("student_limit").eq("tier", plan).single();
-    if (cfg?.student_limit != null && patch.student_limit > cfg.student_limit) {
-      return apiError(`Student limit cannot exceed ${cfg.student_limit.toLocaleString("en-US")} on the ${plan} plan.`, 400);
-    }
-  }
-
   const extra: SchoolExtra = {};
   if (body.payment_method !== undefined) {
     const method = asTrimmedString(body.payment_method);
@@ -252,18 +242,19 @@ export async function PATCH(
       // Numbers only (a string such as "5" is rejected).
       const n = typeof body.expected_students === "number" ? parseBoundedInt(body.expected_students, 0, MAX_COUNT) : null;
       if (n === null) return apiError(`Students (approx.) must be a whole number from 0 to ${MAX_COUNT.toLocaleString("en-US")}.`, 400);
-      // Same cap as Add: the approximation cannot exceed the student limit of the school's (new or current) plan.
-      let plan = patch.plan as string | undefined;
-      if (!plan) {
-        const { data: cur } = await guard.supabase.from("schools").select("plan").eq("id", id).maybeSingle();
-        if (!cur) return apiError("School not found.", 404);
-        plan = cur.plan as string;
-      }
-      const { data: cfg } = await guard.supabase.from("plan_configs").select("student_limit").eq("tier", plan).single();
-      if (cfg?.student_limit != null && n > cfg.student_limit) {
-        return apiError(`Students (approx.) cannot exceed the ${cfg.student_limit.toLocaleString("en-US")} student limit of the ${plan} plan.`, 400);
-      }
       extra.expectedStudents = n;
+    }
+  }
+  if (patch.status === "Grace") {
+    const { data: cur } = await guard.supabase.from("schools").select("status").eq("id", id).maybeSingle();
+    if (cur && cur.status !== "Grace") extra.graceStartedAt = appDate();
+  }
+  // Leaving the trial starts paid billing: the first due date is one cycle from today.
+  if (patch.status === "Active") {
+    const { data: cur } = await guard.supabase.from("schools").select("status, billing_cycle").eq("id", id).maybeSingle();
+    if (cur?.status === "Trial") {
+      patch.trial_ends_at = null;
+      patch.next_invoice_date = nextDue(appDate(), (patch.billing_cycle as "monthly" | "yearly" | undefined) ?? cur.billing_cycle);
     }
   }
   if (Object.keys(extra).length) {
@@ -336,9 +327,56 @@ export async function POST(
 
   const { id } = await context.params;
   if (!UUID_RE.test(id)) return apiError("A valid school ID is required.", 400);
-  const body = await parseJsonBody<{ action?: unknown }>(request);
-  if (asTrimmedString(body?.action) !== "restore") {
-    return apiError("Unsupported action. Expected { action: 'restore' }.", 400);
+  const body = await parseJsonBody<{ action?: unknown; due?: unknown; amount_pkr?: unknown; method?: unknown; reference?: unknown; paid_on?: unknown; proof?: unknown }>(request);
+  const action = asTrimmedString(body?.action);
+  if (action === "mark_paid") {
+    const { data: cur, error: curErr } = await guard.supabase
+      .from("schools").select("name, status, billing_cycle, next_invoice_date, trial_ends_at").eq("id", id).is("deleted_at", null).maybeSingle();
+    if (curErr) return apiError(curErr.message, 500);
+    if (!cur) return apiError("School not found.", 404);
+    const due = dueDay(cur);
+    // The due date on screen must still be the stored one, so a repeated click cannot pay two cycles.
+    if (asTrimmedString(body?.due) !== due) return apiError("This payment is already recorded. Reload to see the new date.", 409);
+    const amount = Number(body?.amount_pkr);
+    const method = asTrimmedString(body?.method);
+    const reference = asTrimmedString(body?.reference);
+    const paidOn = asTrimmedString(body?.paid_on);
+    if (!Number.isInteger(amount) || amount < 1 || amount > MAX_FEE_PKR) return apiError("Enter the amount received, in whole rupees.", 400);
+    if (!(PAYMENT_METHODS_RECEIVED as readonly string[]).includes(method)) return apiError("Choose how it was paid.", 400);
+    if (reference.length > 80) return apiError("Transaction ID can be at most 80 characters.", 400);
+    if (!isValidIsoDate(paidOn) || paidOn > appDate()) return apiError("Enter the date it was paid (not in the future).", 400);
+    const proof = asTrimmedString(body?.proof);
+    if (proof && (proof.length > MAX_PROOF_CHARS || !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(proof)))
+      return apiError("The screenshot must be a PNG, JPG or WebP picture.", 400);
+    let next = nextDue(due, cur.billing_cycle);
+    if (next < appDate()) next = nextDue(appDate(), cur.billing_cycle);
+    const { data, error } = await guard.supabase
+      .from("schools")
+      .update({
+        next_invoice_date: next,
+        trial_ends_at: null,
+        status: cur.status === "Locked" ? "Locked" : "Active", // the Super Admin's own lock stays
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", id)
+      .eq("next_invoice_date", cur.next_invoice_date)
+      .select(SCHOOL_SAFE_COLUMNS)
+      .maybeSingle();
+    if (error) return apiError(error.message, 500);
+    if (!data) return apiError("This payment is already recorded. Reload to see the new date.", 409);
+    const { error: payErr } = await guard.supabase.from("school_payments").insert({
+      school_id: id, school_name: cur.name, amount_pkr: amount, method, reference: reference || null,
+      paid_on: paidOn, period_due: due, next_due: next, created_by: guard.profile?.id ?? null, proof: proof || null,
+    });
+    if (payErr) {
+      // No record, no payment: put the dates back.
+      await guard.supabase.from("schools").update({ next_invoice_date: cur.next_invoice_date, trial_ends_at: cur.trial_ends_at, status: cur.status }).eq("id", id);
+      return apiError("Could not save the payment record. Nothing was changed.", 500);
+    }
+    return apiOk({ school: data });
+  }
+  if (action !== "restore") {
+    return apiError("Unsupported action.", 400);
   }
 
   const { data, error } = await guard.supabase

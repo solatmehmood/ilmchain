@@ -2,16 +2,17 @@
 
 /* Exact DOM port of design-preview/super-admin-locked.html → P['sa-overview'] (final definition). */
 
+import { feeText, monthlyValue } from "@/lib/config/billing";
 import { monthWindow } from "@/lib/config/months";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { PlanTier, School, SchoolInvoice } from "@/lib/types/domain";
+import type { School, SchoolInvoice } from "@/lib/types/domain";
 import { useSuperAdmin } from "@/lib/services/superAdminStore";
 import { getAppToday } from "@/lib/services/authService";
 import { Icon } from "@/components/design/Icon";
-import { Badge, Chart, PageHead, PlanBadge, Stat, Tween } from "@/components/design/kit";
-import { studentsShown } from "@/components/super-admin/studentCount";
+import { Badge, Chart, PageHead, Stat, Tween } from "@/components/design/kit";
+import { enrolledOf } from "@/components/super-admin/studentCount";
 import { AddSchoolDrawer } from "@/components/super-admin/AddSchoolDrawer";
 import { SER, colChart, fdate, monthLabel as dMonthLabel, tipAttr, usd } from "@/lib/design/charts";
 
@@ -42,7 +43,7 @@ function invoicesFor(school: School): SchoolInvoice[] {
     id: `${school.id}-${period}`,
     period,
     issued: `${period}-01`,
-    amount: school.monthlyFeePKR,
+    amount: monthlyValue(school),
     paidOn:
       school.status === "Active" ||
       (school.status === "Grace" && index < FALLBACK_MONTHS.length - 1)
@@ -53,8 +54,8 @@ function invoicesFor(school: School): SchoolInvoice[] {
 
 export function SuperAdminOverview() {
   const router = useRouter();
-  const { schools, plans } = useSuperAdmin();
-  const [planFilter, setPlanFilter] = useState<"all" | PlanTier>("all");
+  const { schools } = useSuperAdmin();
+  const [planFilter, setPlanFilter] = useState<"all" | "monthly" | "yearly">("all");
   const [addOpen, setAddOpen] = useState(false);
 
   const metrics = useMemo(() => {
@@ -64,7 +65,7 @@ export function SuperAdminOverview() {
     const priced = (status: School["status"]) =>
       schools
         .filter((s) => s.status === status)
-        .reduce((acc, s) => acc + s.monthlyFeePKR, 0);
+        .reduce((acc, s) => acc + monthlyValue(s), 0);
 
     const activeValue = priced("Active");
     const graceValue = priced("Grace");
@@ -73,8 +74,7 @@ export function SuperAdminOverview() {
     const totalMonthly = activeMrr + lockedValue;
     const campuses = schools.reduce((acc, s) => acc + s.campuses.length, 0);
     const multiCampus = schools.filter((s) => s.campuses.length > 1).length;
-    const students = schools.reduce((acc, s) => acc + studentsShown(s).n, 0);
-    const studentsApprox = schools.some((s) => studentsShown(s).approx);
+    const students = schools.reduce((acc, s) => acc + enrolledOf(s), 0);
 
     const monthTotals = new Map<
       string,
@@ -119,14 +119,10 @@ export function SuperAdminOverview() {
       .filter((item) => item.daysLeft <= 7)
       .sort((a, b) => a.daysLeft - b.daysLeft);
 
-    // Design-preview nextBill(): next 1st-of-month on/after today.
-    const todayParts = getAppToday().split("-").map(Number);
-    const nextBillingCycle =
-      todayParts[2] >= 1
-        ? `${todayParts[1] === 12 ? todayParts[0] + 1 : todayParts[0]}-${String(
-            todayParts[1] === 12 ? 1 : todayParts[1] + 1
-          ).padStart(2, "0")}-01`
-        : `${todayParts[0]}-${String(todayParts[1]).padStart(2, "0")}-01`;
+    const nextBillingCycle = schools
+      .filter((x) => x.status !== "Trial" && x.status !== "Locked" && x.nextInvoiceDate >= getAppToday())
+      .map((x) => x.nextInvoiceDate)
+      .sort()[0];
 
     return {
       activeValue,
@@ -137,7 +133,6 @@ export function SuperAdminOverview() {
       campuses,
       multiCampus,
       students,
-      studentsApprox,
       months,
       invoiced,
       collected,
@@ -155,27 +150,19 @@ export function SuperAdminOverview() {
 
   const planRows = useMemo(
     () =>
-      (["Starter", "Growth", "Enterprise"] as PlanTier[]).map((tier) => {
-        // Same definition as the Total below: billing schools only (Active, Grace, Locked), trials excluded.
-        const list = schools.filter((s) => s.plan === tier && s.status !== "Trial");
-        const sum = list.reduce((acc, s) => acc + s.monthlyFeePKR, 0);
-        return {
-          tier,
-          count: list.length,
-          sum,
-          unit: plans.find((p) => p.tier === tier)?.monthlyFeePKR ?? list[0]?.monthlyFeePKR ?? 0,
-          share: metrics.totalMonthly
-            ? Math.round((sum / metrics.totalMonthly) * 100)
-            : 0,
-        };
+      (["monthly", "yearly"] as const).map((cycle) => {
+        // Same definition as the MRR card: Active and overdue schools; trials and locked ones are not counted.
+        const list = schools.filter((s) => (s.billingCycle ?? "monthly") === cycle && !s.onTrial && (s.status === "Active" || s.status === "Grace"));
+        const sum = list.reduce((acc, s) => acc + monthlyValue(s), 0);
+        return { cycle, count: list.length, sum, share: metrics.activeMrr ? Math.round((sum / metrics.activeMrr) * 100) : 0 };
       }),
-    [metrics.totalMonthly, plans, schools]
+    [metrics.activeMrr, schools]
   );
 
   const endingFiltered = useMemo(
     () =>
       metrics.endingSoon.filter(
-        (item) => planFilter === "all" || item.school.plan === planFilter
+        (item) => planFilter === "all" || (item.school.billingCycle ?? "monthly") === planFilter
       ),
     [metrics.endingSoon, planFilter]
   );
@@ -209,8 +196,10 @@ export function SuperAdminOverview() {
       <span>
         {item.school.name} —{" "}
         <strong>
-          {item.daysLeft <= 0
-            ? "Expired (Read-Only Lockout)"
+          {item.school.status === "Locked"
+            ? "Locked"
+            : item.daysLeft <= 0
+            ? "Payment overdue"
             : `${item.daysLeft} day${item.daysLeft === 1 ? "" : "s"} left · ends ${fdate(item.endsOn)}`}
         </strong>
       </span>
@@ -260,7 +249,7 @@ export function SuperAdminOverview() {
             icon="building"
             tone="navy"
             value={<Tween k="ov-schools" val={schools.length} />}
-            sub={`${metrics.campuses} campuses · ${metrics.activeCount} active · ${metrics.graceCount} grace · ${metrics.lockedCount} locked`}
+            sub={`${metrics.campuses} campuses · ${metrics.activeCount} active · ${metrics.graceCount} overdue · ${metrics.lockedCount} locked`}
           />
         </button>
         <button type="button" className="sg-stat-click" onClick={goSchools} title="View schools and campuses">
@@ -269,7 +258,7 @@ export function SuperAdminOverview() {
             icon="users"
             tone="blue"
             value={<Tween k="ov-stu" val={metrics.students} />}
-            sub={`across ${metrics.campuses} campuses · ${metrics.multiCampus} multi-campus group${metrics.multiCampus === 1 ? "" : "s"}${metrics.studentsApprox ? " · includes approx. figures until students are enrolled" : ""}`}
+            sub={`across ${metrics.campuses} campuses · ${metrics.multiCampus} multi-campus group${metrics.multiCampus === 1 ? "" : "s"}`}
           />
         </button>
         <button
@@ -345,7 +334,7 @@ export function SuperAdminOverview() {
                 </span>
                 <span>
                   <i style={{ background: "var(--amber)" }} />
-                  Grace ({metrics.graceCount}) · {usd(metrics.graceValue)}
+                  Overdue ({metrics.graceCount}) · {usd(metrics.graceValue)}
                 </span>
                 <span>
                   <i style={{ background: "var(--rose)" }} />
@@ -362,20 +351,17 @@ export function SuperAdminOverview() {
                 <span className="h-ic t-navy">
                   <Icon name="layers" size={15} />
                 </span>
-                Subscription Plans Breakdown
+                Billing Breakdown
               </h3>
-              <p>Billing schools (trials excluded) and monthly contract value by tier (PKR)</p>
+              <p>Paying schools (trials and locked excluded) and their value per month (PKR)</p>
             </div>
-            <button className="btn btn-sm" onClick={() => router.push("/super-admin/plans")}>
-              Edit Plans
-            </button>
           </div>
           <div className="card-body" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             {planRows.map((row) => (
-              <div key={row.tier}>
+              <div key={row.cycle}>
                 <div className="row-between" style={{ marginBottom: 6 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <PlanBadge plan={row.tier} /> <span className="sm muted">{usd(row.unit)}/mo</span>
+                    <span className="strong sm">{row.cycle === "yearly" ? "Yearly" : "Monthly"}</span>
                   </div>
                   <div className="sm">
                     <span className="strong">
@@ -389,8 +375,7 @@ export function SuperAdminOverview() {
                     style={{
                       height: "100%",
                       width: `${row.share}%`,
-                      background:
-                        row.tier === "Enterprise" ? "var(--navy)" : row.tier === "Growth" ? "var(--blue)" : "var(--emerald)",
+                      background: row.cycle === "yearly" ? "var(--navy)" : "var(--blue)",
                       borderRadius: 999,
                     }}
                   />
@@ -410,10 +395,10 @@ export function SuperAdminOverview() {
               }}
             >
               <span>
-                Next billing cycle: <strong>{fdate(metrics.nextBillingCycle)}</strong>
+                Next payment due: <strong>{metrics.nextBillingCycle ? fdate(metrics.nextBillingCycle) : "—"}</strong>
               </span>
               <span>
-                Total: <strong>{usd(metrics.totalMonthly)} / mo</strong>
+                Total: <strong>{usd(metrics.activeMrr)} / mo</strong>
               </span>
             </div>
           </div>
@@ -430,7 +415,7 @@ export function SuperAdminOverview() {
             </h3>
             <p>
               {endingFiltered.length} school{endingFiltered.length === 1 ? "" : "s"} expiring within 1 week or already in
-              grace / lockout
+              overdue or locked
             </p>
           </div>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -438,13 +423,12 @@ export function SuperAdminOverview() {
               className="input"
               style={{ width: "auto", height: 32 }}
               value={planFilter}
-              onChange={(e) => setPlanFilter(e.target.value as "all" | PlanTier)}
-              aria-label="Filter expiring schools by plan"
+              onChange={(e) => setPlanFilter(e.target.value as "all" | "monthly" | "yearly")}
+              aria-label="Filter expiring schools by billing"
             >
-              <option value="all">All Plans</option>
-              <option value="Starter">Starter</option>
-              <option value="Growth">Growth</option>
-              <option value="Enterprise">Enterprise</option>
+              <option value="all">All Billing</option>
+              <option value="monthly">Monthly</option>
+              <option value="yearly">Yearly</option>
             </select>
             <button className="btn btn-sm" onClick={goSchools}>
               Manage Billing
@@ -456,7 +440,7 @@ export function SuperAdminOverview() {
             <thead>
               <tr>
                 <th>School And Slug</th>
-                <th>Plan (PKR)</th>
+                <th>Amount (PKR)</th>
                 <th>Expiry Date</th>
                 <th>Time Left</th>
                 <th>Status</th>
@@ -472,14 +456,13 @@ export function SuperAdminOverview() {
                       <div className="mono sm muted">ilmchain.com/{x.slug}</div>
                     </td>
                     <td>
-                      <div className="strong">{usd(x.monthlyFeePKR)}/mo</div>
-                      <div style={{ marginTop: 3 }}>
-                        <PlanBadge plan={x.plan} />
-                      </div>
+                      <div className="strong">{feeText(x)}</div>
                     </td>
                     <td>{fdate(endsOn)}</td>
                     <td>
-                      {daysLeft <= 0 ? (
+                      {x.status === "Locked" ? (
+                        "—"
+                      ) : daysLeft <= 0 ? (
                         <span className="pill st-Locked" style={{ height: 24, fontSize: "11.5px" }}>
                           Expired
                         </span>

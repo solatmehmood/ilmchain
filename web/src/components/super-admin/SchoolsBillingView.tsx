@@ -6,10 +6,14 @@
  * editForm(), 'add-school' drawer and 'delete-school' modal.
  */
 
+import { MarkPaidForm } from "@/components/super-admin/MarkPaidForm";
+import { logoutDay } from "@/lib/config/billing";
+import { cycleLabel, feeText, monthlyValue } from "@/lib/config/billing";
+import { RESERVED_SLUG_LIST } from "@/lib/config/reservedSlugs";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { BillingState, Campus, EnabledRoles, FeatureKey, LockoutMode, PlanTier, School } from "@/lib/types/domain";
+import type { BillingState, Campus, EnabledRoles, FeatureKey, LockoutMode, School } from "@/lib/types/domain";
 import { FEATURE_CATALOG, useSuperAdmin } from "@/lib/services/superAdminStore";
 import { MOCK_SCHOOLS } from "@/lib/services/mockData";
 import { apiCampusUsage } from "@/lib/services/superAdminApi";
@@ -18,10 +22,10 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { downloadCSV } from "@/lib/utils/format";
 import { compressImageFile } from "@/lib/utils/imageCompression";
 import { Icon } from "@/components/design/Icon";
-import { Badge, DesignDrawer, DesignModal, Field, PageHead, PlanBadge, FormError, ModalAsDrawerContext } from "@/components/design/kit";
+import { Badge, DesignDrawer, DesignModal, Field, PageHead, FormError, ModalAsDrawerContext } from "@/components/design/kit";
 import { ConfirmPopup } from "@/components/design/ConfirmPopup";
-import { enrolledOf, studentsShown } from "@/components/super-admin/studentCount";
-import { AddSchoolDrawer, COUNTRIES, PAYMENT_METHODS, PLAN_LOCK, RolesSection, Segx, SlugField } from "@/components/super-admin/AddSchoolDrawer";
+import { enrolledOf } from "@/components/super-admin/studentCount";
+import { AddSchoolDrawer, COUNTRIES, PAYMENT_METHODS, RolesSection, Segx, SlugField } from "@/components/super-admin/AddSchoolDrawer";
 import { MOD_AFF, MOD_IC, affRoles } from "@/components/design/modIcons";
 import { DEMO_CREST_SVG, avatarTone, initials } from "@/lib/design/markup";
 import { addDays, daysBetween, fdate, monthLabel, usd } from "@/lib/design/charts";
@@ -32,35 +36,16 @@ const TOTAL_MODS = FEATURE_CATALOG.length;
 const STATUS_LABEL: Record<BillingState, string> = {
   Trial: "15-Day Trial",
   Active: "Active",
-  Grace: "Grace Period",
-  Locked: "Read-Only Lockout",
+  Grace: "Payment Overdue",
+  Locked: "Locked",
 };
 const STATUS_TONE: Record<BillingState, string> = { Trial: "blue", Active: "green", Grace: "amber", Locked: "red" };
-const ST: BillingState[] = ["Active", "Grace", "Locked"];
-const ST_IC: Record<string, string> = { Active: "check-circle", Grace: "clock", Locked: "lock" };
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const fshort = (iso: string) => {
   const [, m, d] = iso.split("-");
   return `${d} ${MON[+m - 1]}`;
 };
 const pad = (n: number) => String(n).padStart(2, "0");
-const ordinal = (n: number) => {
-  const sx = ["th", "st", "nd", "rd"], v = n % 100;
-  return n + (sx[(v - 20) % 10] || sx[v] || sx[0]);
-};
-const BILLING_DAY = 1;
-function nextBill(day = BILLING_DAY) {
-  const [y, m, d] = TODAY.split("-").map(Number);
-  let Y = y, M = m;
-  if (d >= day) {
-    M++;
-    if (M > 12) {
-      M = 1;
-      Y++;
-    }
-  }
-  return `${Y}-${pad(M)}-${pad(day)}`;
-}
 const modCount = (x: School) => FEATURE_CATALOG.filter((f) => x.features[f.key]).length;
 const studentsOf = enrolledOf;
 const campusModCount = (x: School, c: Campus) =>
@@ -97,31 +82,22 @@ function SchoolCrestCell({ x }: { x: School }) {
 
 export function SchoolsBillingView() {
   const router = useRouter();
-  const { schools, plans, billingRules, deletedSchools, editSchool, saveCampus, deleteCampus, softDeleteSchool, restoreSchool, resendCredentials, toggleSchoolFeature } =
+  const { schools, deletedSchools, editSchool, markSchoolPaid, saveCampus, deleteCampus, softDeleteSchool, restoreSchool, resendCredentials, toggleSchoolFeature } =
     useSuperAdmin();
   const { toast } = useToast();
 
-  const priceOf = (tier: PlanTier) => plans.find((p) => p.tier === tier)?.monthlyFeePKR ?? 0;
-  // Supabase: the school's own contract fee (what Overview sums); the plan list price is only the default for new schools.
-  const feeOf = (x: School) => (isSupabaseConfigured() && x.monthlyFeePKR > 0 ? x.monthlyFeePKR : priceOf(x.plan));
-  const capOf = (tier: PlanTier) => plans.find((p) => p.tier === tier)?.studentLimit ?? null;
-  const B = { grace: billingRules.graceDays, autoLock: billingRules.autoLock, readonly: billingRules.defaultLockoutMode === "blur" };
 
   const billInfo = (x: School) => {
     const unpaid = (x.invoices || []).filter((i) => !i.paidOn).sort((a, c) => a.issued.localeCompare(c.issued));
     const outstanding = unpaid.reduce((a, i) => a + i.amount, 0);
     const firstDue = unpaid.length ? unpaid[0].issued : null;
     const overdue = firstDue && firstDue < TODAY ? daysBetween(firstDue, TODAY) : 0;
-    const g = x.graceOverride?.days ?? B.grace;
-    let rec: BillingState = "Active";
-    if (overdue > 0) rec = overdue <= g ? "Grace" : B.autoLock ? "Locked" : "Grace";
-    return { unpaid, outstanding, firstDue, overdue, rec, lockOn: firstDue ? addDays(firstDue, g + 1) : null };
+    return { unpaid, outstanding, firstDue, overdue };
   };
 
   // ---------- filters ----------
   const [saQ, setSaQ] = useState("");
   const [saFilter, setSaFilter] = useState<"all" | BillingState>("all");
-  const [saPlan, setSaPlan] = useState<"all" | PlanTier>("all");
   const [saCampType, setSaCampType] = useState<"all" | "single" | "multi">("all");
   const searchRef = useRef<HTMLInputElement | null>(null);
 
@@ -160,12 +136,10 @@ export function SchoolsBillingView() {
   };
   const [statusAsk, setStatusAsk] = useState<{ id: string; v: BillingState } | null>(null);
   const [editStatusConfirm, setEditStatusConfirm] = useState<null | (() => void)>(null);
-  const [statusLockMode, setStatusLockMode] = useState<LockoutMode>("blur");
   const [statusNote, setStatusNote] = useState("");
   const [statusNotify, setStatusNotify] = useState(true);
   const [campusForm, setCampusForm] = useState<{ sid: string; cid: string | null } | null>(null);
   const openStatusAsk = (x: School, v: BillingState) => {
-    setStatusLockMode(x.lockoutMode || billingRules.defaultLockoutMode || "blur");
     setStatusNote("");
     setStatusNotify(true);
     setStatusAsk({ id: x.id, v });
@@ -188,7 +162,6 @@ export function SchoolsBillingView() {
     if (hlId) {
       setSaQ("");
       setSaFilter("all");
-      setSaPlan("all");
       setSaCampType("all");
       setHighlightId(hlId);
     }
@@ -217,23 +190,21 @@ export function SchoolsBillingView() {
     return S.filter(
       (x) =>
         (saFilter === "all" || x.status === saFilter) &&
-        (saPlan === "all" || x.plan === saPlan) &&
         (saCampType === "all" || (saCampType === "multi" ? x.campuses.length > 1 : x.campuses.length === 1)) &&
-        (!q || `${x.name} ${x.city} ${x.country} ${x.principalEmail} ${x.plan} ${x.slug}`.toLowerCase().includes(q))
+        (!q || `${x.name} ${x.city} ${x.country} ${x.principalEmail} ${x.slug}`.toLowerCase().includes(q))
     );
-  }, [S, saQ, saFilter, saPlan, saCampType]);
+  }, [S, saQ, saFilter, saCampType]);
 
   const reset = () => {
     setSaQ("");
     setSaFilter("all");
-    setSaPlan("all");
     setSaCampType("all");
   };
 
   const exportCsv = () => {
     downloadCSV("schools.csv", [
-      ["ID", "School", "City", "Country", "Address", "Plan", "Students", "Admin email", "Joining date", "Next invoice", "Status", "Modules on"],
-      ...S.map((x) => [x.id, x.name, x.city, x.country, x.address || "", x.plan, studentsShown(x).approx ? `${studentsShown(x).n} (approx.)` : studentsShown(x).n, x.principalEmail, x.createdAt || "", nextBill(), x.status, modCount(x)]),
+      ["ID", "School", "City", "Country", "Address", "Amount (PKR)", "Billing", "Students", "Admin email", "Joining date", "Next invoice", "Status", "Modules on"],
+      ...S.map((x) => [x.id, x.name, x.city, x.country, x.address || "", x.monthlyFeePKR, cycleLabel(x), enrolledOf(x), x.principalEmail, x.createdAt || "", x.nextInvoiceDate, x.status, modCount(x)]),
     ]);
     toast("Report exported", "ok", `schools.csv · ${S.length} row${S.length === 1 ? "" : "s"}`);
   };
@@ -249,7 +220,7 @@ export function SchoolsBillingView() {
     if (!v) return "Choose a subdomain for the school portal.";
     if (!/^[a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9])$/.test(v))
       return "Subdomains use 3–48 lowercase letters, numbers or hyphens, and can’t start or end with a hyphen.";
-    if (["admin", "www", "app", "api", "mail", "help", "status", "login"].includes(v))
+    if (RESERVED_SLUG_LIST.includes(v))
       return `“${v}” is reserved by Ilmchain — choose another subdomain.`;
     if (S.some((s) => s.id !== id && s.slug === v) || deletedSchools.some((d) => d.school.slug === v))
       return `ilmchain.com/${v} is already taken.`;
@@ -265,7 +236,8 @@ export function SchoolsBillingView() {
     address: string;
     logoUrl: string;
     admin: string;
-    plan: PlanTier;
+    amount: number | "";
+    cycle: "monthly" | "yearly";
     status: BillingState;
     lockoutMode: LockoutMode;
     students: number | "";
@@ -283,7 +255,8 @@ export function SchoolsBillingView() {
     address: x.address || "",
     logoUrl: x.logoUrl || "",
     admin: x.principalEmail,
-    plan: x.plan,
+    amount: x.monthlyFeePKR as number | "",
+    cycle: x.billingCycle ?? "monthly",
     status: x.status,
     lockoutMode: x.lockoutMode || "blur",
     // Supabase: the editable figure is the typed approximation; enrolled students are shown read-only.
@@ -304,7 +277,7 @@ export function SchoolsBillingView() {
       address: "Address",
       logoUrl: "School logo",
       admin: "Principal email",
-      plan: "Plan",
+      amount: "Amount", cycle: "Billing",
       status: "Billing status",
       lockoutMode: "Lockout mode",
       students: "Students (approx.)",
@@ -353,6 +326,8 @@ export function SchoolsBillingView() {
     const x = drSchool;
     if (!x || !ef) return "";
     if (!ef.name.trim() || !ef.city.trim()) return "School name and city are required.";
+    if (ef.amount === "" || !(Number.isInteger(+ef.amount) && +ef.amount >= 0 && +ef.amount <= 100_000_000))
+      return "Enter the amount the school pays, in whole rupees.";
     if (!/^\S+@\S+\.\S+$/.test(ef.admin.trim())) return "Enter a valid principal email address.";
     // Supabase: the approximation is optional (empty = not provided); mock mode keeps the required total.
     const stuEmpty = ef.students === "";
@@ -360,9 +335,6 @@ export function SchoolsBillingView() {
     if (!stuEmpty && !Number.isInteger(+ef.students)) return "Students (approx.) must be a whole number.";
     if (!stuEmpty && !(+ef.students >= 0 && +ef.students <= 1_000_000))
       return "Students (approx.) must be a whole number from 0 to 1,000,000.";
-    const planCap = capOf(ef.plan);
-    if (!stuEmpty && planCap && +ef.students > planCap)
-      return `Students (${(+ef.students).toLocaleString("en-US")}) cannot exceed the ${planCap.toLocaleString("en-US")} student limit set for the ${ef.plan} plan.`;
     if (S.some((s) => s.id !== x.id && s.name.toLowerCase() === ef.name.trim().toLowerCase()))
       return "Another school already uses this name.";
     return slugCheck(ef.slug, x.id);
@@ -380,24 +352,17 @@ export function SchoolsBillingView() {
       return;
     }
     const applyEditSave = async () => {
-      const features = { ...x.features, students: ef.roles.parent };
-      const off = PLAN_LOCK[ef.plan].filter((k) => features[k]);
-      off.forEach((k) => (features[k] = false));
-      // Upgrade: modules the old plan locked (always off there) and the new plan allows come back on; every other toggle stays as set.
-      if (ef.plan !== x.plan) PLAN_LOCK[x.plan].filter((k) => !PLAN_LOCK[ef.plan].includes(k)).forEach((k) => (features[k] = true));
+      const features = { ...x.features, students: true };
       const saved = editSchool(x.id, {
         name: ef.name.trim(),
         slug: ef.slug.trim(),
         city: ef.city.trim(),
         country: ef.country,
-        address: ef.address.trim() || undefined,
+        address: ef.address.trim(), // "" clears the stored address
         logoUrl: ef.logoUrl || undefined,
         principalEmail: ef.admin.trim(),
-        plan: ef.plan,
-        status: ef.status,
-        lockoutMode: ef.lockoutMode,
-        monthlyFeePKR: ef.plan === x.plan ? x.monthlyFeePKR : priceOf(ef.plan),
-        studentLimit: capOf(ef.plan),
+        monthlyFeePKR: +ef.amount,
+        billingCycle: ef.cycle,
         ...(isSupabaseConfigured()
           ? { expectedStudents: ef.students === "" ? undefined : +ef.students } // empty clears the stored value
           : { studentsCount: +ef.students }),
@@ -406,16 +371,6 @@ export function SchoolsBillingView() {
         features,
         activityLog: log(x, `Details updated · ${ch.map((c) => c.toLowerCase()).join(", ")}`),
       });
-      if (off.length)
-        setTimeout(
-          () =>
-            toast(
-              `${off.length} module${off.length > 1 ? "s" : ""} switched off`,
-              "warn",
-              `${off.map((k) => FEATURE_CATALOG.find((m) => m.key === k)?.name).join(", ")} ${off.length > 1 ? "are" : "is"} not included in the ${ef.plan} plan.`
-            ),
-          400
-        );
       setDr({ id: x.id, tab: dr?.tab ?? "billing", mode: "view" });
       if (await saved) toast("School details saved", "ok", `${ef.name.trim()} · ${ch.join(" · ")}`);
     };
@@ -481,28 +436,16 @@ export function SchoolsBillingView() {
     const noteClean = statusNote.trim();
     const patch: Partial<School> = {
       status: st,
-      ...(st === "Locked" ? { lockoutMode: statusLockMode } : {}),
       activityLog: log(
         x,
         `Billing status changed: ${STATUS_LABEL[prev]} → ${STATUS_LABEL[st]}${noteClean ? ` · ${noteClean}` : ""}`
       ),
     };
     editSchool(x.id, patch, { statusNote: noteClean || undefined, notifyPrincipal: statusNotify });
-    const bi = billInfo(x);
     const T: Record<string, [string, "ok" | "warn" | "locked", string]> = {
-      Active: ["Access restored", "ok", `${x.name} is Active again with full access to every enabled module.`],
-      Grace: [
-        "Grace period started",
-        "warn",
-        `${x.name} keeps full access with a payment warning banner${bi.lockOn && B.autoLock ? ` until ${fdate(addDays(bi.lockOn, -1))}` : ""}.`,
-      ],
-      Locked: [
-        statusLockMode === "blur" ? "Read-only lockout applied" : "Force sign-out lockout applied",
-        "locked",
-        statusLockMode === "blur"
-          ? `${x.name} can view records but can’t create or edit anything until billing is restored.`
-          : `All users at ${x.name} are signed out and blocked until billing is restored.`,
-      ],
+      Active: ["School unlocked", "ok", `${x.name} can sign in again unless a payment is overdue.`],
+      Grace: ["Payment overdue", "warn", `${x.name} has a payment overdue.`],
+      Locked: ["School locked", "locked", `All users at ${x.name} are signed out until you unlock it.`],
       Trial: ["Trial started", "ok", `${x.name} is on a 15-day trial.`],
     };
     const t = T[st];
@@ -533,13 +476,7 @@ export function SchoolsBillingView() {
 
   const toggleModule = (x: School, k: FeatureKey) => {
     const m = FEATURE_CATALOG.find((f) => f.key === k)!;
-    if (PLAN_LOCK[x.plan].includes(k) && !x.features[k]) {
-      toast(`${m.name} isn’t in the ${x.plan} plan`, "info", `Upgrade ${x.name} to Growth or Enterprise to switch it on.`, {
-        label: "Change Plan",
-        onClick: () => openEdit(x.id),
-      });
-      return;
-    }
+    if (k === "students" && x.features[k]) return toast(`${m.name} is required`, "info", "The school needs it to add students, so it cannot be switched off.");
     const v = !x.features[k];
     toggleSchoolFeature(x.id, k);
     const n = modCount(x) + (v ? 1 : -1);
@@ -622,19 +559,19 @@ export function SchoolsBillingView() {
     ink.style.width = on.offsetWidth + "px";
   });
 
-  const total = S.reduce((a, x) => a + feeOf(x), 0);
+  const total = S.reduce((a, x) => a + monthlyValue(x), 0);
 
   // ---------- render helpers ----------
+  const [payFor, setPayFor] = useState<School | null>(null);
+
   const row = (x: School) => {
     const b = billInfo(x),
-      cap = capOf(x.plan),
       locked = x.status === "Locked",
-      { n: stu, approx: stuApprox } = studentsShown(x),
-      use = cap ? Math.min(100, Math.round((stu / cap) * 100)) : null;
+      stu = enrolledOf(x);
     const note = locked ? (
       <span className="bill-note red">
         <Icon name="lock" size={12} />
-        {b.outstanding ? `${usd(b.outstanding)} unpaid` : "Locked manually"}
+        {x.manualLock ? "Locked by you" : "Payment overdue"}
       </span>
     ) : b.overdue ? (
       <span className="bill-note amber">
@@ -644,7 +581,7 @@ export function SchoolsBillingView() {
     ) : isSupabaseConfigured() ? (
       <span className={`bill-note ${x.status === "Active" ? "ok" : "amber"}`}>
         <Icon name={x.status === "Active" ? "check-circle" : "clock"} size={12} />
-        {x.status === "Grace" ? "Grace period" : x.status}
+        {x.status === "Grace" ? `Sign-out ${fdate(logoutDay(x.nextInvoiceDate))}` : x.status}
       </span>
     ) : (
       <span className="bill-note ok">
@@ -682,23 +619,11 @@ export function SchoolsBillingView() {
             </div>
           </div>
         </td>
-        <td className="plan-cell nw" data-label="Plan">
-          <PlanBadge plan={x.plan} />
-          <span style={{ marginTop: 4 }}>{usd(feeOf(x))} / month</span>
+        <td className="plan-cell nw" data-label="Fee">
+          <span className="num strong">{feeText(x)}</span>
         </td>
         <td className="nw" data-label="Students">
           <span className="num strong">{stu.toLocaleString("en-US")}</span>
-          {stuApprox ? <span className="muted sm"> approx.</span> : null}
-          {cap ? (
-            <>
-              <span className="muted sm"> / {cap.toLocaleString("en-US")}</span>
-              <span className={`use-bar ${use! >= 90 ? "hi" : ""}`} title={`${use}% of the plan limit`}>
-                <i style={{ width: `${use}%` }} />
-              </span>
-            </>
-          ) : (
-            <span className="cell-sub">No student limit</span>
-          )}
         </td>
         <td className="nw" data-label="Campuses">
           <span className="num strong">{x.campuses.length}</span>
@@ -709,7 +634,7 @@ export function SchoolsBillingView() {
         </td>
         <td className="nw" data-label="Next Invoice">
           <span className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
-            {fdate(nextBill())}
+            {fdate(x.nextInvoiceDate)}
           </span>
           {note}
         </td>
@@ -773,19 +698,8 @@ export function SchoolsBillingView() {
   };
   const billingPanel = (x: School) => {
     const b = billInfo(x);
-    const lockTxt = B.readonly
-      ? "School users can sign in and view records but can’t create or edit anything; parents keep view access."
-      : "Nobody at the school can sign in until access is restored.";
-    const help: Record<string, string> = {
-      Active: "Full access to every enabled module.",
-      Trial: "Full access during the 15-day free trial.",
-      Grace: `Full access with a warning banner for up to ${B.grace} days after the due date.`,
-      Locked: B.readonly ? "Records stay viewable. Creating and editing is blocked." : "Sign-in is suspended for all school users.",
-    };
-    const cap = capOf(x.plan);
-    const { n: stu, approx: stuApprox } = studentsShown(x);
+    const stu = enrolledOf(x);
     const inv = (x.invoices || []).slice().sort((a, c) => c.issued.localeCompare(a.issued));
-    const left = b.lockOn ? daysBetween(TODAY, b.lockOn) : null;
     return (
       <>
         {x.credentialsBounce ? (
@@ -808,25 +722,16 @@ export function SchoolsBillingView() {
           <div className="drawer-banner locked">
             <Icon name="lock" size={18} />
             <div>
-              <b>Read-only lockout is active</b>
-              {b.outstanding && b.lockOn ? `Locked since ${fdate(b.lockOn)} · ` : ""}
-              {b.unpaid.length
-                ? `${b.unpaid.length} unpaid invoice${b.unpaid.length > 1 ? "s" : ""} (${usd(b.outstanding)}). `
-                : ""}
-              {lockTxt}
+              <b>{x.manualLock ? "Locked by you" : "Signed out: payment overdue"}</b>
+              Nobody at the school can sign in {x.manualLock ? "until you unlock it." : "until the payment is marked paid."}
             </div>
           </div>
         ) : x.status === "Grace" ? (
           <div className="drawer-banner grace">
             <Icon name="clock" size={18} />
             <div>
-              <b>Grace period</b>
-              {b.overdue ? `${usd(b.outstanding)} overdue for ${b.overdue} day${b.overdue > 1 ? "s" : ""}. ` : ""}
-              {B.autoLock && left != null
-                ? left > 0
-                  ? `Read-only lockout on ${fdate(b.lockOn)} (in ${left} day${left > 1 ? "s" : ""}) unless payment is received.`
-                  : "Grace window has ended — lockout is due."
-                : "Full access continues; school users see a warning banner."}
+              <b>Payment overdue</b>
+              Due {fdate(x.nextInvoiceDate)}. Everyone is signed out on {fdate(logoutDay(x.nextInvoiceDate))} unless it is paid.
             </div>
           </div>
         ) : null}
@@ -834,41 +739,23 @@ export function SchoolsBillingView() {
           <div className="dsec-h">
             <span className="lbl-i">
               <Icon name="shield" size={13} />
-              Billing status
+              Payment
             </span>
           </div>
-          <Segx
-            cls="status-sw lg"
-            attrs={{ role: "group", "aria-label": `Billing status for ${x.name}` }}
-            opts={ST.map((v) => [
-              v,
-              <>
-                <Icon name={ST_IC[v]} size={14} />
-                {v}
-              </>,
-            ])}
-            cur={x.status}
-            onPick={(v) => {
-              if (v !== x.status) openStatusAsk(x, v as BillingState);
-            }}
-          />
-          <p className="sm muted mt-s">{help[x.status]}</p>
-          {b.rec !== x.status && x.status !== "Trial" ? (
-            <div className="rec-note">
-              <Icon name="info" size={14} />
-              <span>
-                Billing rules recommend <strong>{STATUS_LABEL[b.rec]}</strong>.
-              </span>
-              <button className="btn-link" onClick={() => openStatusAsk(x, b.rec)}>
-                Apply
-              </button>
-            </div>
-          ) : (
-            <div className="rec-note ok">
-              <Icon name="tick" size={14} />
-              <span>Matches the billing rules.</span>
-            </div>
-          )}
+          <p className="sm muted">
+            {x.onTrial ? "Free trial ends" : "Next payment due"} {fdate(x.nextInvoiceDate)}. Unpaid schools are signed out on{" "}
+            {fdate(logoutDay(x.nextInvoiceDate))}.
+          </p>
+          <div className="row mt-s" style={{ gap: 8 }}>
+            <button type="button" className="btn btn-sm btn-primary" data-act="mark-paid" onClick={() => setPayFor(x)}>
+              <Icon name="check-circle" size={14} />
+              Mark Paid
+            </button>
+            <button type="button" className="btn btn-sm" onClick={() => openStatusAsk(x, x.manualLock ? "Active" : "Locked")}>
+              <Icon name="lock" size={14} />
+              {x.manualLock ? "Unlock School" : "Lock School"}
+            </button>
+          </div>
         </section>
         <section className="dsec">
           <div className="dsec-h">
@@ -878,36 +765,22 @@ export function SchoolsBillingView() {
             </span>
           </div>
           <dl className="kv">
-            <dt>Plan</dt>
+            <dt>Amount</dt>
             <dd className="row" style={{ gap: 10 }}>
-              <strong>{x.plan}</strong>
+              <strong>{feeText(x)}</strong>
               <button className="btn-link sm" onClick={() => openEdit(x.id)}>
-                Change plan
+                Change price
               </button>
-            </dd>
-            <dt>Monthly price</dt>
-            <dd>
-              <strong>{usd(feeOf(x))}</strong>{" "}
-              <span className="muted">· {cap ? `up to ${cap} students` : "unlimited students"}</span>
             </dd>
             <dt>Students</dt>
             <dd>
               {stu.toLocaleString("en-US")}
-              {stuApprox ? <span className="muted"> approx.</span> : null}
-              {cap && stu > cap ? (
-                <>
-                  {" "}
-                  <span className="bill-note amber" style={{ display: "inline" }}>
-                    · over plan limit
-                  </span>
-                </>
-              ) : null}
             </dd>
             <dt>Billing cycle</dt>
-            <dd>Monthly · {ordinal(BILLING_DAY)} of each month</dd>
-            <dt>Next invoice</dt>
+            <dd>{cycleLabel(x)}</dd>
+            <dt>Next payment due</dt>
             <dd>
-              {fdate(nextBill())} · {usd(feeOf(x))}
+              {fdate(x.nextInvoiceDate)} · {usd(x.monthlyFeePKR)}
             </dd>
             <dt>Payment method</dt>
             <dd className="row" style={{ gap: 7 }}>
@@ -935,6 +808,7 @@ export function SchoolsBillingView() {
             </dd>
           </dl>
         </section>
+        {isSupabaseConfigured() ? null : (
         <section className="dsec">
           <div className="dsec-h">
             <span className="lbl-i">
@@ -977,12 +851,13 @@ export function SchoolsBillingView() {
                 })
               ) : (
                 <tr>
-                  <td className="muted">First invoice will be issued on {fdate(nextBill())}.</td>
+                  <td className="muted">First invoice will be issued on {fdate(x.nextInvoiceDate)}.</td>
                 </tr>
               )}
             </tbody>
           </table>
         </section>
+        )}
         <section className="dsec">
           <div className="dsec-h">
             <span className="lbl-i">
@@ -1024,24 +899,15 @@ export function SchoolsBillingView() {
         </div>
         <div className="card">
           {FEATURE_CATALOG.map((m) => {
-            const lock = PLAN_LOCK[x.plan].includes(m.key), on = !!x.features[m.key];
+            const on = !!x.features[m.key];
             return (
-              <div key={m.key} className={`module-row ${on ? "" : "off"} ${lock ? "plan-lock" : ""}`}>
+              <div key={m.key} className={`module-row ${on ? "" : "off"}`}>
                 <span className="m-ic t-blue">
                   <Icon name={MOD_IC[m.key] || "grid"} size={17} />
                 </span>
                 <div className="m-txt">
                   <div className="m-name">
                     {m.name}
-                    {lock ? (
-                      <>
-                        {" "}
-                        <span className="lock-chip">
-                          <Icon name="lock" size={11} />
-                          Not In {x.plan} Plan
-                        </span>
-                      </>
-                    ) : null}
                   </div>
                   <div className="m-desc">{m.desc}</div>
                   <div className="m-aff" title={MOD_AFF[m.key]}>
@@ -1058,7 +924,6 @@ export function SchoolsBillingView() {
                   className="switch"
                   role="switch"
                   aria-checked={on}
-                  aria-disabled={lock ? true : undefined}
                   aria-label={`${m.name} for ${x.name}`}
                   onClick={() => toggleModule(x, m.key)}
                 />
@@ -1252,79 +1117,16 @@ export function SchoolsBillingView() {
                 <input type="email" name="admin" value={ef.admin} maxLength={254} onChange={(e) => setEf({ ...ef, admin: e.target.value })} />
               </Field>
               <div className="form-section">Subscription</div>
-              <div className="field span2" id="plan-field">
-                <span className="lbl">Plan</span>
-                <input type="hidden" name="plan" value={ef.plan} />
-                <div className="plan-pick">
-                  {plans.map((p) => (
-                    <button
-                      key={p.tier}
-                      type="button"
-                      className={`rcard ${p.tier === ef.plan ? "on" : ""}`}
-                      onClick={() => setEf({ ...ef, plan: p.tier })}
-                    >
-                      <span className="rdot" />
-                      <span>
-                        <b>{p.tier}</b>
-                        <span className="rc-d">
-                          {usd(p.monthlyFeePKR)}/mo · {p.studentLimit ? `up to ${p.studentLimit}` : "unlimited"} students
-                        </span>
-                      </span>
-                    </button>
-                  ))}
-                </div>
-                <span className="hint">A new price applies from the next invoice on {fdate(nextBill())}.</span>
-              </div>
-              <div className="field span2" id="status-field">
-                <span className="lbl">Billing Status</span>
-                <div className="plan-pick">
-                  {(
-                    [
-                      ["Trial", "15-Day Trial", "clock", "Full access during 15-day evaluation period."],
-                      ["Active", "Active", "check-circle", "Full access to all enabled modules."],
-                      ["Grace", "Grace Period", "alert", `Full access with renewal warning for ${B.grace} days.`],
-                      ["Locked", "Read-Only Lockout", "lock", "Access restricted until payment is restored."],
-                    ] as Array<[BillingState, string, string, string]>
-                  ).map(([stKey, stTitle, stIc, stDesc]) => (
-                    <button
-                      key={stKey}
-                      type="button"
-                      className={`rcard ${ef.status === stKey ? "on" : ""}`}
-                      onClick={() => {
-                        setEf({ ...ef, status: stKey });
-                        setEditTouched(true);
-                      }}
-                    >
-                      <span className="rdot" />
-                      <span>
-                        <b style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                          <Icon name={stIc} size={13} />
-                          {stTitle}
-                        </b>
-                        <span className="rc-d">{stDesc}</span>
-                      </span>
-                    </button>
-                  ))}
-                </div>
-                {ef.status === "Locked" ? (
-                  <div className="mt-s">
-                    <span className="lbl" style={{ marginBottom: 6, display: "block" }}>
-                      Lockout Behaviour
-                    </span>
-                    <Segx
-                      opts={[
-                        ["blur", <><Icon name="eye" size={13} />Blur / Read-Only</>],
-                        ["force_signout", <><Icon name="lock" size={13} />Force Sign-Out</>],
-                      ]}
-                      cur={ef.lockoutMode}
-                      onPick={(v) => {
-                        setEf({ ...ef, lockoutMode: v as LockoutMode });
-                        setEditTouched(true);
-                      }}
-                    />
-                  </div>
-                ) : null}
-              </div>
+              <Field label="Amount the school pays (PKR)" req>
+                <input type="number" name="amount" min="0" step="1" value={ef.amount}
+                  onChange={(e) => setEf({ ...ef, amount: e.target.value === "" ? "" : Number(e.target.value) })} />
+              </Field>
+              <Field label="Billing">
+                <select name="cycle" value={ef.cycle} onChange={(e) => setEf({ ...ef, cycle: e.target.value as "monthly" | "yearly" })}>
+                  <option value="monthly">Monthly</option>
+                  <option value="yearly">Yearly</option>
+                </select>
+              </Field>
               <Field
                 label="Students (approx.)"
                 req={!isSupabaseConfigured()}
@@ -1332,9 +1134,6 @@ export function SchoolsBillingView() {
                 hint={
                   <>
                     {isSupabaseConfigured() ? `Enrolled: ${studentsOf(x).toLocaleString("en-US")}. ` : ""}
-                    {capOf(ef.plan)
-                      ? `Max ${capOf(ef.plan)!.toLocaleString("en-US")} students allowed on ${ef.plan} plan.`
-                      : "Unlimited students on this plan."}
                   </>
                 }
               >
@@ -1342,7 +1141,7 @@ export function SchoolsBillingView() {
                   type="number"
                   name="students"
                   min="0"
-                  max={capOf(ef.plan) ?? 1_000_000}
+                  max={1_000_000}
                   step="1"
                   placeholder="e.g. 800"
                   value={ef.students}
@@ -1406,7 +1205,7 @@ export function SchoolsBillingView() {
       title: x.name,
       sub: (
         <>
-          <span className="mono">ilmchain.com/{x.slug}</span> · {x.city}, {x.country} · {x.plan} plan · {x.campuses.length}{" "}
+          <span className="mono">ilmchain.com/{x.slug}</span> · {x.city}, {x.country} · {x.campuses.length}{" "}
           campus{x.campuses.length === 1 ? "" : "es"}
         </>
       ),
@@ -1462,20 +1261,13 @@ export function SchoolsBillingView() {
   const dc = drawerContent();
 
   const statusSchool = statusAsk ? S.find((s) => s.id === statusAsk.id) ?? null : null;
-  const statusWhat: Record<string, string> = {
-    Active: "Everyone at the school gets full access to every enabled module again.",
-    Grace: `School users keep full access but see a payment warning banner for up to ${B.grace} days.`,
-    Locked: B.readonly
-      ? "School users can sign in and view records, but creating and editing is blocked until you restore access."
-      : "Nobody at the school can sign in until you restore access.",
-  };
   const campusSchool = campusForm ? S.find((s) => s.id === campusForm.sid) ?? null : null;
 
   return (
     <>
       <PageHead
         title="Schools And Billing"
-        sub={`Manage ${S.length} registered schools, subscriptions, invoices, and monthly plans · First-Payment Anniversary billing · ${B.grace}-day grace window`}
+        sub={`Manage ${S.length} registered schools, subscriptions and invoices`}
         actions={
           <>
             <button className="btn" onClick={exportCsv}>
@@ -1509,24 +1301,12 @@ export function SchoolsBillingView() {
               ["all", <><Icon name="layers" size={13} />All</>, S.length],
               ["Trial", <><Icon name="clock" size={13} />15-Day Trial</>, cnt("Trial")],
               ["Active", <><Icon name="check-circle" size={13} />Active</>, cnt("Active")],
-              ["Grace", <><Icon name="clock" size={13} />Grace</>, cnt("Grace")],
+              ["Grace", <><Icon name="clock" size={13} />Overdue</>, cnt("Grace")],
               ["Locked", <><Icon name="lock" size={13} />Locked</>, cnt("Locked")],
             ]}
             cur={saFilter}
             onPick={(v) => setSaFilter(v as "all" | BillingState)}
           />
-          <select
-            className="input"
-            style={{ width: "auto", minWidth: 135, height: 34 }}
-            value={saPlan}
-            onChange={(e) => setSaPlan(e.target.value as "all" | PlanTier)}
-            aria-label="Filter by plan"
-          >
-            <option value="all">All Plans</option>
-            <option value="Starter">Starter Plan</option>
-            <option value="Growth">Growth Plan</option>
-            <option value="Enterprise">Enterprise Plan</option>
-          </select>
           <select
             className="input"
             style={{ width: "auto", minWidth: 140, height: 34 }}
@@ -1551,7 +1331,7 @@ export function SchoolsBillingView() {
             <thead>
               <tr>
                 <th>School</th>
-                <th>Plan</th>
+                <th>Fee</th>
                 <th>Students</th>
                 <th>Campuses</th>
                 <th>Joining Date</th>
@@ -1697,6 +1477,19 @@ export function SchoolsBillingView() {
           );
         })()}
       </ModalAsDrawerContext.Provider>
+
+      {payFor ? (
+        <MarkPaidForm
+          key={payFor.id}
+          school={payFor}
+          onClose={() => setPayFor(null)}
+          onSave={async (p) => {
+            const ok = await markSchoolPaid(payFor.id, p);
+            if (ok) toast("Payment recorded", "ok", `${payFor.name}: ${usd(p.amount_pkr)} saved to Payment History.`);
+            return ok;
+          }}
+        />
+      ) : null}
 
       {/* Billing status change — compact centered Yes / No confirmation popup */}
       <ModalAsDrawerContext.Provider value={false}>

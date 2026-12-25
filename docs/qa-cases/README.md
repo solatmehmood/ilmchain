@@ -32,7 +32,7 @@ Fixed fields so cases stay machine-readable and dedupable. IDs: `<ROLE>-<MODULE>
 ## Rules
 - A case describes one observable behaviour. Steps are exact enough for someone else to repeat them.
 - Only add a case if it found a bug, covers a flow or risk not yet in the file, or the user asked for it. No filler.
-- Never delete a case; mark it `obsolete` with a reason when the feature is removed.
+- Delete a case when its feature is removed (owner rule, 2026-12-25); git keeps the history. Keep every case one line where possible. See "Test cases and docs rule" in `CLAUDE.md`.
 - Data is dummy: cases must not depend on specific seed values except as stated in `preconditions`.
 
 ## Learning loop
