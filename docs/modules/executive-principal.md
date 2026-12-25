@@ -198,3 +198,5 @@ The role is shown as **School Owner** everywhere (login role chip, breadcrumbs, 
 
 ## Campus Code removed (owner, 2026-12-25)
 School Owner screens show no campus code: no badges, no Edit Campus field, no export column (differs from the locked design). `GpCampus.code` stays internal for mock sample ids. Super Admin Add Campus still has Short code (it makes the campus slug).
+
+Overview ranking (owner, 2026-12-25): more than 5 campuses shows 5 rows with a Top 5 / Needs Attention switch and View All Campuses. Syllabus progress shows the 5 campuses furthest behind, with Show All (no switch).

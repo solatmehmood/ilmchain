@@ -19,7 +19,7 @@ import { SER, colChart, fdate, tipAttr, tipHTML, usd } from "@/lib/design/charts
 import { avatarTone, initials } from "@/lib/design/markup";
 import { designToast } from "@/lib/design/toasts";
 import { pctOf, CTONE, campusScore, campusScoreTip, cvRate, cvSpend, cvToday } from "@/lib/services/executiveCampus";
-import { ExportBtn, GpStat, WEEKDAY, greet, kTick } from "@/components/executive/gpKit";
+import { ExportBtn, GpStat, Segx, WEEKDAY, greet, kTick } from "@/components/executive/gpKit";
 import { SyllabusProgressCard } from "@/components/executive/SyllabusProgressCard";
 import { ExportCampusesModal } from "@/components/executive/ExecutiveOverlays";
 
@@ -39,6 +39,7 @@ export function ExecutiveOverview() {
   const { C, V, sfeat } = useGpCampuses();
   const [exportOpen, setExportOpen] = useState(false);
   const [sessOpen, setSessOpen] = useState(false);
+  const [rankView, setRankView] = useState("top");
   const sessRef = useRef<HTMLDivElement | null>(null);
   const school = activeSchool?.name ?? "";
   const principal = session?.user.name ?? "";
@@ -96,6 +97,11 @@ export function ExecutiveOverview() {
     if (s.acad !== null && s.acad >= 78) strengths.push(`Academics ${s.acad}%`);
     return { c, idx, ...s, gaps, strengths };
   }).sort((a, b) => Number(a.noData) - Number(b.noData) || b.score - a.score);
+  // A long school shows 5 rows only: the best, or the weakest first (owner, 2026-12-25). Ranks stay school-wide.
+  const longRank = perfList.length > 5;
+  const ranked = perfList.map((p, rank) => ({ p, rank }));
+  const weakest = ranked.filter((x) => !x.p.noData).reverse();
+  const rankRows = !longRank ? ranked : (rankView === "attention" ? weakest : ranked).slice(0, 5);
   const scored = perfList.filter((p) => !p.noData);
 
   const ss = withLiveSession(DEFAULT_SESSION, useLiveSession());
@@ -359,6 +365,14 @@ export function ExecutiveOverview() {
             ) : null}
           </div>
         </div>
+        {longRank ? (
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", padding: "12px 18px 0" }}>
+            <Segx opts={[["top", "Top 5"], ["attention", "Needs Attention"]]} cur={rankView} onPick={setRankView} />
+            <button type="button" className="btn btn-sm" onClick={() => { setUi({ gpCampusOpen: false, gpCampusSub: null }); router.push("/owner/campuses"); }}>
+              View All {perfList.length} Campuses
+            </button>
+          </div>
+        ) : null}
         <div className="table-wrap">
           <table className="table">
             <thead>
@@ -372,7 +386,12 @@ export function ExecutiveOverview() {
               </tr>
             </thead>
             <tbody>
-              {perfList.map((p, rank) => (
+              {!rankRows.length ? (
+                <tr>
+                  <td colSpan={6} className="muted">No campus has attendance, fee or result data to compare yet.</td>
+                </tr>
+              ) : null}
+              {rankRows.map(({ p, rank }) => (
                 <tr key={p.c.id}>
                   <td>
                     <span className="strong mono">#{rank + 1}</span>
