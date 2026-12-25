@@ -805,3 +805,13 @@ PASS [preflight] app reachable with bypass: 200 (without: 302)
 FAIL [preflight] supabase auth settings: 504
 PASS [preflight] service key works: 200
 PASS [preflight] bundle supabase host(s): gopqygoeaywdxzyifbiw.supabase.co expected gopqygoeaywdxzyifbiw.supabase.co
+PASS [preflight] app reachable with bypass: 200 (without: 302)
+PASS [preflight] supabase auth settings: 200
+PASS [preflight] service key works: 200
+PASS [preflight] bundle supabase host(s): gopqygoeaywdxzyifbiw.supabase.co expected gopqygoeaywdxzyifbiw.supabase.co
+PASS [preflight] super admin landed on https://ilmchain-staging.vercel.app/super-admin
+PASS [preflight] no mock demo tenant visible
+PASS [preflight] API mode=supabase status=200 schools=6
+INFO [preflight] schools API ms: 353 353 284 268 248 316 (median 316)
+INFO [preflight] x-vercel-id: bom1::sin1::mlz6j-1798176212359-e65ae24baa21  (compare function region with DB region)
+PASS [preflight] console/page errors: 0 

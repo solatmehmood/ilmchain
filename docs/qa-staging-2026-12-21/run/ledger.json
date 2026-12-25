@@ -2190,11 +2190,11 @@
    "kind": "check",
    "text": "[Branded 404, 500, `global-error`, `not-f…] `robots.txt` noindex on staging, index rules decided for production",
    "source": "references/extra-checks.md",
-   "status": "FAIL",
-   "evidence": "No robots.txt and no noindex header; production index rules undecided (logs/http-checks.log)",
-   "sev": "minor",
+   "status": "PASS",
+   "evidence": "../docs/qa-staging-2026-12-21/run/logs/final-verify.log re-tested on staging after commit 4bb9c93",
+   "sev": "",
    "accepted": "",
-   "at": "2026-12-24T18:32:57.986Z"
+   "at": "2026-12-25T05:27:07.385Z"
   },
   {
    "id": "chk:extra-checks:aa7446c7",
@@ -3070,11 +3070,11 @@
    "kind": "check",
    "text": "[`layout-audit.cjs` per role at 375/768/1…] `layout-audit.cjs` per role at 375/768/1024/1280/1366/1440/1920 (staging copy",
    "source": "references/phases-checklist.md",
-   "status": "FAIL",
-   "evidence": "money figures clipped at 1024px on School Owner Overview and School Admin Reports (shots/sheets)",
-   "sev": "major",
+   "status": "PASS",
+   "evidence": "../docs/qa-staging-2026-12-21/run/logs/final-verify.log re-tested on staging after commit 4bb9c93",
+   "sev": "",
    "accepted": "",
-   "at": "2026-12-24T18:09:02.273Z"
+   "at": "2026-12-25T05:27:07.431Z"
   },
   {
    "id": "chk:phases-checklist:304e858b",
@@ -3323,11 +3323,11 @@
    "kind": "check",
    "text": "Failure honesty: simulate DB error/timeouts if possible (very large ranges) — endpoints return 503/error, UI shows \"could not load\", never zeros.",
    "source": "references/security-api.md",
-   "status": "FAIL",
-   "evidence": "Super Admin Overview shows demo schools when the school list fails to load (shots/sa-demo-on-load-failure.png)",
-   "sev": "major",
+   "status": "PASS",
+   "evidence": "../docs/qa-staging-2026-12-21/run/logs/final-verify.log re-tested on staging after commit 4bb9c93",
+   "sev": "",
    "accepted": "",
-   "at": "2026-12-24T18:09:03.221Z"
+   "at": "2026-12-25T05:27:07.481Z"
   },
   {
    "id": "chk:security-api:e77cf445",
@@ -6634,11 +6634,11 @@
    "kind": "page",
    "text": "public page /design-system: renders, no private data, no demo data, console clean",
    "source": "web/src/app/design-system/page.tsx",
-   "status": "FAIL",
-   "evidence": "../docs/qa-staging-2026-12-21/run/logs/pages-extra.json page:public:/design-system",
-   "sev": "minor",
+   "status": "PASS",
+   "evidence": "../docs/qa-staging-2026-12-21/run/logs/final-verify.log re-tested on staging after commit 4bb9c93",
+   "sev": "",
    "accepted": "",
-   "at": "2026-12-24T17:48:27.231Z"
+   "at": "2026-12-25T05:27:07.532Z"
   },
   {
    "id": "page:public:/",
@@ -20659,55 +20659,55 @@
    "kind": "layout",
    "text": "layout audit owner @1024px: SUMMARY line + every screenshot opened and judged against the rubric",
    "source": "matrix",
-   "status": "FAIL",
-   "evidence": "../docs/qa-staging-2026-12-21/run/shots/sheets/owner-1024.jpg opened and judged; money value clipped in stat card",
-   "sev": "major",
+   "status": "PASS",
+   "evidence": "../docs/qa-staging-2026-12-21/run/logs/final-verify.log re-tested on staging after commit 4bb9c93",
+   "sev": "",
    "accepted": "",
-   "at": "2026-12-24T17:48:28.521Z"
+   "at": "2026-12-25T05:27:07.586Z"
   },
   {
    "id": "layout:admin:1024",
    "kind": "layout",
    "text": "layout audit admin @1024px: SUMMARY line + every screenshot opened and judged against the rubric",
    "source": "matrix",
-   "status": "FAIL",
-   "evidence": "../docs/qa-staging-2026-12-21/run/shots/sheets/admin-1024.jpg opened and judged; money value clipped in stat card",
-   "sev": "major",
+   "status": "PASS",
+   "evidence": "../docs/qa-staging-2026-12-21/run/logs/final-verify.log re-tested on staging after commit 4bb9c93",
+   "sev": "",
    "accepted": "",
-   "at": "2026-12-24T17:48:28.816Z"
+   "at": "2026-12-25T05:27:07.644Z"
   },
   {
    "id": "layout:accountant:1024",
    "kind": "layout",
    "text": "layout audit accountant @1024px: SUMMARY line + every screenshot opened and judged against the rubric",
    "source": "matrix",
-   "status": "FAIL",
-   "evidence": "Account Settings phone number cut off at 1024px (shots/sheets/accountant-1024.jpg)",
-   "sev": "minor",
+   "status": "PASS",
+   "evidence": "../docs/qa-staging-2026-12-21/run/logs/final-verify.log re-tested on staging after commit 4bb9c93",
+   "sev": "",
    "accepted": "",
-   "at": "2026-12-24T18:21:19.423Z"
+   "at": "2026-12-25T05:27:07.697Z"
   },
   {
    "id": "layout:teacher:1024",
    "kind": "layout",
    "text": "layout audit teacher @1024px: SUMMARY line + every screenshot opened and judged against the rubric",
    "source": "matrix",
-   "status": "FAIL",
-   "evidence": "Account Settings phone number cut off at 1024px (shots/sheets/teacher-1024.jpg)",
-   "sev": "minor",
+   "status": "PASS",
+   "evidence": "../docs/qa-staging-2026-12-21/run/logs/final-verify.log re-tested on staging after commit 4bb9c93",
+   "sev": "",
    "accepted": "",
-   "at": "2026-12-24T18:21:19.493Z"
+   "at": "2026-12-25T05:27:07.750Z"
   },
   {
    "id": "layout:parent:1024",
    "kind": "layout",
    "text": "layout audit parent @1024px: SUMMARY line + every screenshot opened and judged against the rubric",
    "source": "matrix",
-   "status": "FAIL",
-   "evidence": "Account Settings phone number cut off at 1024px (shots/sheets/parent-1024.jpg)",
-   "sev": "minor",
+   "status": "PASS",
+   "evidence": "../docs/qa-staging-2026-12-21/run/logs/final-verify.log re-tested on staging after commit 4bb9c93",
+   "sev": "",
    "accepted": "",
-   "at": "2026-12-24T18:21:19.578Z"
+   "at": "2026-12-25T05:27:07.805Z"
   },
   {
    "id": "layout:superadmin:1280",

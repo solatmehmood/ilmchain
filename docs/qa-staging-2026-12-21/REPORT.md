@@ -44,7 +44,7 @@ Behaviour to know: signing out on one device ends every session of that user wit
 ## Test data added to staging (nothing deleted)
 Test schools tagged `QA-STG` / `stg-*`. In each of the three Roshan campuses: class `QA-STG-ISO` section Z, one student and one PKR 1,000 challan (these change Roshan totals).
 
-## Fixes after the run (2026-12-25, branch `fix/staging-qa-final`, local only: not committed, not deployed)
+## Fixes after the run (2026-12-25, branch `fix/staging-qa-final`, commit `4bb9c93`, deployed to staging)
 Fixed: demo schools on Super Admin load failure; money values cut off in stat cards (901px and up); profile phone field cut off (901-1180px); Promotion load failure message; `/design-system` returns 404 in Supabase mode; `robots.txt` and `noindex`; "1 campuses". Checked: `tsc`, `lint:tokens`, production build and a browser run against the local database (the single-campus wording was not exercised). Super Admin pages now show "Could Not Load Data" when schools, plans or billing rules fail. `noindex` applies to staging and localhost only. UI baselines (`docs/qa-specs`) not re-taken.
 Correction: portal pages already have per-role titles; only the public pages share the default title. Not changed.
-Not fixed: automatic lockout and billing reminders (needs owner decision), staging slowness (cause unknown). The findings above stay open until deployed to staging and re-tested.
+Not fixed: automatic lockout and billing reminders (needs owner decision), staging slowness (cause unknown). Re-tested on staging (`run/logs/final-verify.log`): load failure, clipping, phone field, `/design-system` and `robots.txt` pass. Ledger after re-test: rows 1905, OPEN 117, PASS 1593, FAIL 3 (major 2: lockout automation, slowness; 1 cosmetic: page titles), NOTRUN 87. Verdict PARTIAL.

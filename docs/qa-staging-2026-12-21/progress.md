@@ -50,4 +50,4 @@ Build d85ffdb. Staging slow/down on 2026-12-25; do not start browser sweeps unti
 Next: API-only tests on stg-run-1224 (locked writes, trial/billing, soft delete, parallel payments; notification_logs 22 of 25), then Roshan sweeps, walk:owner:A, walk:teacher:A.
 Uncommitted: report, scripts in web/scripts/staging-qa/, SKILLS.md, findings.md.
 
-Later 2026-12-25: fixes on branch fix/staging-qa-final (uncommitted, not deployed). Next: owner OK to commit and deploy to staging, then re-test the FAIL rows.
+Later 2026-12-25: commit 4bb9c93 deployed to staging and re-tested. Next: OPEN ledger rows (API tests on stg-run-1224, Roshan sweeps).

@@ -132,4 +132,4 @@ See `docs/qa-launch-2026-12-18/REPORT.md` (section 12 = fixed vs still open). Ru
 
 ## Staging QA 2026-12 (see `qa-staging-2026-12-21/REPORT.md`)
 - Open: automatic lockout/grace/billing reminders not built; staging slowness on 2026-12-25 unexplained.
-- Fixed on `fix/staging-qa-final`, not yet verified on staging: SA demo schools on load failure, clipped stat values and phone field, Promotion load error, public `/design-system`, no `robots.txt`.
+- Fixed and verified on staging (`4bb9c93`): SA demo schools on load failure, clipped stat values and phone field, Promotion load error, public `/design-system`, no `robots.txt`.
