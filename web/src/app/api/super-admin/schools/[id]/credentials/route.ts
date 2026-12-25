@@ -42,7 +42,7 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
     .eq("role", "group")
     .eq("email", String(school.principal_email).toLowerCase())
     .maybeSingle();
-  if (!prof) return apiError("The principal account was not found.", 404);
+  if (!prof) return apiError("The school owner account was not found.", 404);
 
   const tempPassword = generateTempPassword();
   const { error: pwErr } = await admin.auth.admin.updateUserById(prof.id, { password: tempPassword });
@@ -56,7 +56,7 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
     schoolName: school.name,
     payload: {
       recipientName: prof.full_name,
-      roleLabel: "Principal / School Admin",
+      roleLabel: "School Owner",
       loginUrl: `${process.env.NEXT_PUBLIC_APP_URL || "https://ilmchain.com"}/${school.slug}/login`,
       email: school.principal_email,
       tempPassword,

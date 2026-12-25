@@ -52,6 +52,7 @@ interface DbSchool {
   students?: DbCount[]; profiles?: DbCount[];
   credentials_bounce?: { reason: string; at: string } | null;
   grace_until?: string | null;
+  owner?: { name: string; phone: string } | null;
   extra?: { paymentMethod?: string; address?: string; expectedStudents?: number; graceOverride?: School["graceOverride"] | null } | null;
 }
 
@@ -64,6 +65,8 @@ export function dbSchoolToSchool(r: DbSchool): School {
     city: r.city,
     country: r.country,
     principalEmail: r.principal_email,
+    ownerName: r.owner?.name ?? "",
+    ownerPhone: r.owner?.phone ?? "",
     plan: r.plan,
     monthlyFeePKR: r.monthly_fee_pkr,
     billingCycle: r.billing_cycle ?? "monthly",
@@ -138,6 +141,8 @@ export async function apiCreateSchool(input: NewSchoolInput, school: School): Pr
     status: school.status,
     paymentMethod: school.paymentMethod,
     principalEmail: input.principalEmail,
+    principalName: school.ownerName,
+    principalPhone: school.ownerPhone,
     expectedStudents: school.expectedStudents,
     campusCount: Math.max(1, campuses.length),
     campusNames: campuses.map((c) => c.name),
@@ -224,6 +229,8 @@ export async function apiPatchSchool(id: string, patch: Partial<School>): Promis
   if (patch.address !== undefined) body.address = patch.address;
   if ("logoUrl" in patch) body.logo_url = patch.logoUrl ?? null;
   if (patch.principalEmail !== undefined) body.principal_email = patch.principalEmail;
+  if (patch.ownerName !== undefined) body.owner_name = patch.ownerName;
+  if (patch.ownerPhone !== undefined) body.owner_phone = patch.ownerPhone;
   // "in": clearing the field sends expectedStudents: undefined, which must reach the server as null.
   if ("expectedStudents" in patch) body.expected_students = patch.expectedStudents ?? null;
   if (patch.paymentMethod !== undefined) body.payment_method = patch.paymentMethod;

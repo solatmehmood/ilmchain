@@ -6,6 +6,7 @@
  * editForm(), 'add-school' drawer and 'delete-school' modal.
  */
 
+import { isValidPhone } from "@/lib/utils/phone";
 import { MarkPaidForm } from "@/components/super-admin/MarkPaidForm";
 import { logoutDay } from "@/lib/config/billing";
 import { cycleLabel, feeText, monthlyValue } from "@/lib/config/billing";
@@ -27,6 +28,7 @@ import { ConfirmPopup } from "@/components/design/ConfirmPopup";
 import { enrolledOf } from "@/components/super-admin/studentCount";
 import { AddSchoolDrawer, COUNTRIES, PAYMENT_METHODS, RolesSection, Segx, SlugField } from "@/components/super-admin/AddSchoolDrawer";
 import { MOD_AFF, MOD_IC, affRoles } from "@/components/design/modIcons";
+import { SchoolCrestCell } from "@/components/super-admin/SchoolCrest";
 import { DEMO_CREST_SVG, avatarTone, initials } from "@/lib/design/markup";
 import { addDays, daysBetween, fdate, monthLabel, usd } from "@/lib/design/charts";
 
@@ -61,24 +63,6 @@ function campusCode(c: Campus, i: number) {
 }
 
 type Dr = { id: string; tab: "billing" | "modules" | "campuses"; mode: "view" | "edit" };
-
-function SchoolCrestCell({ x }: { x: School }) {
-  if (x.logoUrl) {
-    return (
-      <span className="crest-logo" style={{ padding: 2 }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={x.logoUrl} alt={x.name} className="school-logo-img" />
-      </span>
-    );
-  }
-  if (x.id === DEMO_ID) return <span className="crest-logo" dangerouslySetInnerHTML={{ __html: DEMO_CREST_SVG }} />;
-  const ini = initials(x.name);
-  return (
-    <span className="crest" data-tone={avatarTone(ini)}>
-      {ini}
-    </span>
-  );
-}
 
 export function SchoolsBillingView() {
   const router = useRouter();
@@ -203,8 +187,8 @@ export function SchoolsBillingView() {
 
   const exportCsv = () => {
     downloadCSV("schools.csv", [
-      ["ID", "School", "City", "Country", "Address", "Amount (PKR)", "Billing", "Students", "Admin email", "Joining date", "Next invoice", "Status", "Modules on"],
-      ...S.map((x) => [x.id, x.name, x.city, x.country, x.address || "", x.monthlyFeePKR, cycleLabel(x), enrolledOf(x), x.principalEmail, x.createdAt || "", x.nextInvoiceDate, x.status, modCount(x)]),
+      ["ID", "School", "City", "Country", "Address", "Amount (PKR)", "Billing", "Students", "School owner email", "School owner name", "School owner phone", "Joining date", "Next invoice", "Status", "Modules on"],
+      ...S.map((x) => [x.id, x.name, x.city, x.country, x.address || "", x.monthlyFeePKR, cycleLabel(x), enrolledOf(x), x.principalEmail, x.ownerName || "", x.ownerPhone || "", x.createdAt || "", x.nextInvoiceDate, x.status, modCount(x)]),
     ]);
     toast("Report exported", "ok", `schools.csv · ${S.length} row${S.length === 1 ? "" : "s"}`);
   };
@@ -236,6 +220,8 @@ export function SchoolsBillingView() {
     address: string;
     logoUrl: string;
     admin: string;
+    ownerName: string;
+    ownerPhone: string;
     amount: number | "";
     cycle: "monthly" | "yearly";
     status: BillingState;
@@ -255,6 +241,8 @@ export function SchoolsBillingView() {
     address: x.address || "",
     logoUrl: x.logoUrl || "",
     admin: x.principalEmail,
+    ownerName: x.ownerName ?? "",
+    ownerPhone: x.ownerPhone ?? "",
     amount: x.monthlyFeePKR as number | "",
     cycle: x.billingCycle ?? "monthly",
     status: x.status,
@@ -276,7 +264,9 @@ export function SchoolsBillingView() {
       country: "Country",
       address: "Address",
       logoUrl: "School logo",
-      admin: "Principal email",
+      admin: "School owner email",
+      ownerName: "School owner name",
+      ownerPhone: "School owner phone",
       amount: "Amount", cycle: "Billing",
       status: "Billing status",
       lockoutMode: "Lockout mode",
@@ -328,7 +318,10 @@ export function SchoolsBillingView() {
     if (!ef.name.trim() || !ef.city.trim()) return "School name and city are required.";
     if (ef.amount === "" || !(Number.isInteger(+ef.amount) && +ef.amount >= 0 && +ef.amount <= 100_000_000))
       return "Enter the amount the school pays, in whole rupees.";
-    if (!/^\S+@\S+\.\S+$/.test(ef.admin.trim())) return "Enter a valid principal email address.";
+    if (!/^\S+@\S+\.\S+$/.test(ef.admin.trim())) return "Enter a valid school owner email address.";
+    // Schools created without these may stay empty; once entered they cannot be cleared.
+    if (!ef.ownerName.trim() && x.ownerName) return "Enter the school owner name.";
+    if ((!ef.ownerPhone.trim() && x.ownerPhone) || !isValidPhone(ef.ownerPhone.trim())) return "Enter a valid school owner phone number.";
     // Supabase: the approximation is optional (empty = not provided); mock mode keeps the required total.
     const stuEmpty = ef.students === "";
     if (stuEmpty && !isSupabaseConfigured()) return "Students (approx.) is required.";
@@ -361,6 +354,8 @@ export function SchoolsBillingView() {
         address: ef.address.trim(), // "" clears the stored address
         logoUrl: ef.logoUrl || undefined,
         principalEmail: ef.admin.trim(),
+        ...(ef.ownerName.trim() !== (x.ownerName ?? "") ? { ownerName: ef.ownerName.trim() } : {}),
+        ...(ef.ownerPhone.trim() !== (x.ownerPhone ?? "") ? { ownerPhone: ef.ownerPhone.trim() } : {}),
         monthlyFeePKR: +ef.amount,
         billingCycle: ef.cycle,
         ...(isSupabaseConfigured()
@@ -687,7 +682,7 @@ export function SchoolsBillingView() {
     setResending(true);
     try {
       const st = await resendCredentials(x.id);
-      if (st === "failed") toast("Credentials email could not be sent", "error", "Check the principal email address and try again.");
+      if (st === "failed") toast("Credentials email could not be sent", "error", "Check the school owner email address and try again.");
       else if (st === "queued") toast("Credentials email queued", "info", `Delivery to ${x.principalEmail} is pending.`);
       else toast("Credentials email sent", "ok", `A new temporary password was sent to ${x.principalEmail}.`);
     } catch (err) {
@@ -801,7 +796,11 @@ export function SchoolsBillingView() {
                 </dd>
               </>
             ) : null}
-            <dt>Admin contact</dt>
+            <dt>School owner</dt>
+            <dd>{x.ownerName || "—"}</dd>
+            <dt>School owner phone</dt>
+            <dd>{x.ownerPhone || "—"}</dd>
+            <dt>School owner email</dt>
             <dd className="row" style={{ gap: 7 }}>
               <Icon name="mail" size={14} />
               {x.principalEmail}
@@ -1107,8 +1106,14 @@ export function SchoolsBillingView() {
                   </div>
                 </div>
               </div>
+              <Field label="School Owner Name" req>
+                <input type="text" name="ownerName" maxLength={120} value={ef.ownerName} onChange={(e) => setEf({ ...ef, ownerName: e.target.value })} />
+              </Field>
+              <Field label="School Owner Phone" req>
+                <input type="tel" name="ownerPhone" maxLength={20} value={ef.ownerPhone} onChange={(e) => setEf({ ...ef, ownerPhone: e.target.value })} />
+              </Field>
               <Field
-                label="Principal Email"
+                label="School Owner Email"
                 req
                 cls="span2"
                 ic="mail"
@@ -1523,7 +1528,7 @@ export function SchoolsBillingView() {
                   {STATUS_LABEL[statusAsk.v]}?
                 </b>
                 <p className="sm muted mt-s" style={{ marginBottom: 0 }}>
-                  The principal ({statusSchool.principalEmail}) will be notified by email.
+                  The school owner ({statusSchool.principalEmail}) will be notified by email.
                 </p>
               </div>
             </div>
@@ -1567,7 +1572,7 @@ export function SchoolsBillingView() {
                   {STATUS_LABEL[ef.status]}?
                 </b>
                 <p className="sm muted mt-s" style={{ marginBottom: 0 }}>
-                  The principal ({drSchool.principalEmail}) will be notified by email.
+                  The school owner ({drSchool.principalEmail}) will be notified by email.
                 </p>
               </div>
             </div>
@@ -1579,7 +1584,7 @@ export function SchoolsBillingView() {
       <DesignModal
         open={Boolean(editEmailConfirm && drSchool && ef)}
         onClose={() => setEditEmailConfirm(null)}
-        title="Change Principal Email?"
+        title="Change School Owner Email?"
         sub={drSchool ? drSchool.name : undefined}
         width={420}
         foot={
@@ -1608,10 +1613,10 @@ export function SchoolsBillingView() {
             <Icon name="info" size={18} />
             <div>
               <b>
-                The principal sign-in email changes from {drSchool.principalEmail} to {ef.admin.trim()}.
+                The school owner sign-in email changes from {drSchool.principalEmail} to {ef.admin.trim()}.
               </b>
               <p className="sm muted mt-s" style={{ marginBottom: 0 }}>
-                The principal must sign in with the new address. No email is sent.
+                The school owner must sign in with the new address. No email is sent.
               </p>
             </div>
           </div>

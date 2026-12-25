@@ -113,8 +113,8 @@ export function renderNotificationTemplate(
 
   switch (eventType) {
     case "credentials": {
-      const name = str(payload, "recipientName", "Principal / Admin");
-      const role = str(payload, "roleLabel", "Principal / School Admin");
+      const name = str(payload, "recipientName", "School Owner");
+      const role = str(payload, "roleLabel", "School Owner");
       const loginUrl = str(payload, "loginUrl", "https://ilmchain.com/login");
       const email = str(payload, "email");
       const tempPassword = str(payload, "tempPassword", "(set via portal)");
@@ -122,7 +122,7 @@ export function renderNotificationTemplate(
       text =
         `Assalam-o-Alaikum ${name},\n\n` +
         `Thank you for choosing Ilmchain! We are delighted to welcome ${safeSchool} to the Ilmchain platform. Your ${role} account has been created and is ready to use.\n\n` +
-        `Principal / Admin Login Credentials:\n` +
+        `School Owner Login Credentials:\n` +
         `• Portal Login URL: ${loginUrl}\n` +
         `• Email: ${email}\n` +
         `• Temporary Password: ${tempPassword}\n\n` +
@@ -225,8 +225,8 @@ export function renderNotificationTemplate(
   let bodyHtml = `<p style="font-family:${FONT};font-size:14px;font-style:normal;font-weight:400;line-height:1.6;color:#1E293B;margin:0;white-space:pre-line">${escapeHtml(text)}</p>`;
 
   if (eventType === "credentials") {
-    const name = str(payload, "recipientName", "Principal / Admin");
-    const role = str(payload, "roleLabel", "Principal / School Admin");
+    const name = str(payload, "recipientName", "School Owner");
+    const role = str(payload, "roleLabel", "School Owner");
     const loginUrl = str(payload, "loginUrl", "https://ilmchain.com/login");
     const email = str(payload, "email");
     const tempPassword = str(payload, "tempPassword", "(set via portal)");
@@ -240,7 +240,7 @@ export function renderNotificationTemplate(
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;margin:0 0 16px">
         <tr>
           <td colspan="2" style="font-family:${FONT};font-size:13px;font-style:normal;font-weight:700;color:#0F172A;padding:12px 16px 8px;border-bottom:1px solid #E2E8F0">
-            Principal / Admin Login Credentials
+            School Owner Login Credentials
           </td>
         </tr>
         <tr>

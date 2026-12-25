@@ -375,7 +375,7 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
             slug: "main",
             name: "Main Campus",
             city: input.city.trim() || "Lahore",
-            headName: input.principalEmail.split("@")[0] || "Principal",
+            headName: input.principalEmail.split("@")[0] || "School Owner",
             studentsCount: 0,
             staffCount: 1,
             features: {},
@@ -418,8 +418,8 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
         const loginUrl = `${origin}/${full.slug}/login`;
         void apiSendOnboardingEmail({
           schoolName: full.name,
-          recipientName: `${full.name} Principal`,
-          roleLabel: "Principal / School Admin",
+          recipientName: `${full.name} School Owner`,
+          roleLabel: "School Owner",
           loginUrl,
           email: full.principalEmail,
           tempPassword,

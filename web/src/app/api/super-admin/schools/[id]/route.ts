@@ -1,3 +1,4 @@
+import { isValidPhone, PHONE_ERROR } from "@/lib/utils/phone";
 import {
   apiError,
   apiOk,
@@ -42,6 +43,8 @@ interface UpdateSchoolPayload {
   address?: unknown;
   logo_url?: unknown;
   principal_email?: unknown;
+  owner_name?: unknown;
+  owner_phone?: unknown;
   payment_method?: unknown;
   grace_override?: unknown;
   expected_students?: unknown;
@@ -138,7 +141,8 @@ export async function PATCH(
   }
 
   // Current row, needed to merge features / roles and to sync the principal login email.
-  const needsCurrent = body.features !== undefined || body.enabled_roles !== undefined || body.principal_email !== undefined;
+  const needsCurrent = body.features !== undefined || body.enabled_roles !== undefined || body.principal_email !== undefined ||
+    body.owner_name !== undefined || body.owner_phone !== undefined;
   const { data: current } = needsCurrent
     ? await guard.supabase.from("schools").select("features, enabled_roles, principal_email").eq("id", id).maybeSingle()
     : { data: null };
@@ -186,6 +190,18 @@ export async function PATCH(
       if (domainErr) return apiError(domainErr, 400);
     }
     patch.principal_email = email;
+  }
+
+  const owner: { full_name?: string; phone?: string } = {};
+  if (body.owner_name !== undefined) {
+    const name = asTrimmedString(body.owner_name);
+    if (!name || name.length > 120) return apiError("Enter the school owner name (up to 120 characters).", 400);
+    owner.full_name = name;
+  }
+  if (body.owner_phone !== undefined) {
+    const phone = asTrimmedString(body.owner_phone);
+    if (!isValidPhone(phone)) return apiError(PHONE_ERROR, 400);
+    owner.phone = phone;
   }
 
   if (body.slug !== undefined) {
@@ -255,6 +271,16 @@ export async function PATCH(
     if (cur?.status === "Trial") {
       patch.trial_ends_at = null;
       patch.next_invoice_date = nextDue(appDate(), (patch.billing_cycle as "monthly" | "yearly" | undefined) ?? cur.billing_cycle);
+    }
+  }
+  if (Object.keys(owner).length) {
+    // Before any email change below, so the account is still found by its old address.
+    const { error: ownerErr } = await createSupabaseAdminClient()
+      .from("profiles").update(owner).eq("school_id", id).eq("role", "group").eq("email", String(current?.principal_email ?? "").toLowerCase());
+    if (ownerErr) return apiError(ownerErr.message, 500);
+    if (Object.keys(patch).length <= 1 && !Object.keys(extra).length) {
+      const { data: row } = await guard.supabase.from("schools").select(SCHOOL_SAFE_COLUMNS).eq("id", id).single();
+      return apiOk({ school: row });
     }
   }
   if (Object.keys(extra).length) {

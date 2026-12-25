@@ -13,7 +13,7 @@ import { ConfirmPopup } from "@/components/design/ConfirmPopup";
 import { Badge, DesignModal, PageHead } from "@/components/design/kit";
 import { MOD_AFF, MOD_IC } from "@/components/design/modIcons";
 import { useRouter } from "next/navigation";
-import { avatarTone } from "@/lib/design/markup";
+import { SchoolCrestCell } from "@/components/super-admin/SchoolCrest";
 
 const STATUS_TONE: Record<School["status"], string> = { Trial: "blue", Active: "green", Grace: "amber", Locked: "red" };
 
@@ -28,15 +28,6 @@ const STATUS_LABEL: Record<School["status"], string> = {
 const CAMPUS_FEATURES = FEATURE_CATALOG.filter((f) => f.key !== "campuses");
 
 type Scope = "school" | string;
-
-const initials = (n: string) =>
-  n
-    .replace(/^(Mr\.|Ms\.|Mrs\.|Dr\.|Prof\.)\s*/, "")
-    .split(" ")
-    .map((x) => x[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
 
 function isOn(school: School, campus: Campus | null, key: FeatureKey) {
   if (!school.features[key]) return false;
@@ -237,16 +228,13 @@ export function FeatureTogglesView() {
             </div>
           </div>
           {schools.map((s) => {
-            const ini = initials(s.name);
             return (
               <button
                 key={s.id}
                 className={`school-item ${s.id === school.id ? "on" : ""}`}
                 onClick={() => pickSchool(s.id)}
               >
-                <span className="crest" data-tone={avatarTone(ini)}>
-                  {ini}
-                </span>
+                <SchoolCrestCell x={s} />
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span className="cell-title" style={{ display: "block", lineHeight: 1.3 }}>
                     {s.name}

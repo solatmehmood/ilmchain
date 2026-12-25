@@ -1,3 +1,4 @@
+import { isValidPhone, PHONE_ERROR } from "@/lib/utils/phone";
 import { appDate } from "@/lib/config/demoDate";
 import { nextDue } from "@/lib/config/billing";
 import {
@@ -23,6 +24,15 @@ const ALLOWED_STATUSES = new Set(["Active", "Trial", "Grace", "Locked"]);
 
 const SCHOOL_SAFE_COLUMNS =
   "id, slug, name, city, country, principal_email, plan, monthly_fee_pkr, billing_cycle, student_limit, status, lockout_mode, accent_color, logo_url, assistant_name, enabled_roles, features, next_invoice_date, trial_ends_at, deleted_at, delete_reason, created_at, updated_at";
+
+type OwnerRow = { school_id: string; email: string | null; full_name: string | null; phone: string | null };
+
+/** The School Owner account of a school. A placeholder name given at creation counts as not entered. */
+function ownerOf(s: { id: string; name: string; principal_email: string }, rows: OwnerRow[]) {
+  const o = rows.find((r) => r.school_id === s.id && r.email?.toLowerCase() === s.principal_email?.toLowerCase());
+  const placeholder = [`${s.name} Principal`, `${s.name} School Owner`];
+  return { name: o?.full_name && !placeholder.includes(o.full_name) ? o.full_name : "", phone: o?.phone ?? "" };
+}
 
 export async function GET(request: Request) {
   const guard = await requireApiAuth({
@@ -80,6 +90,9 @@ export async function GET(request: Request) {
 
   const ids = filtered.map((s) => s.id);
   const extras = await readSchoolExtras(ids);
+  const { data: ownerRows } = ids.length
+    ? await createSupabaseAdminClient().from("profiles").select("school_id, email, full_name, phone").eq("role", "group").in("school_id", ids)
+    : { data: [] };
   // A school whose latest credentials email bounced (see /api/webhooks/brevo) is flagged for the Super Admin.
   const { data: credLogs } = ids.length
     ? await guard.supabase
@@ -99,6 +112,7 @@ export async function GET(request: Request) {
       const bounced = c?.status === "failed" && String(c.error_message ?? "").startsWith("Bounced:");
       return {
         ...s,
+        owner: ownerOf(s, ownerRows ?? []),
         extra: extras.get(s.id) ?? null,
         credentials_bounce: bounced ? { reason: String(c!.error_message).slice("Bounced:".length).trim(), at: c!.created_at } : null,
       };
@@ -118,6 +132,7 @@ interface CreateSchoolPayload {
   status?: unknown;
   principalName?: unknown;
   principalEmail?: unknown;
+  principalPhone?: unknown;
   campusCount?: unknown;
   campusNames?: unknown;
   assistantName?: unknown;
@@ -172,7 +187,7 @@ export async function POST(request: Request) {
   const fee = parseBoundedInt(body.monthlyFeePKR, 1, MAX_FEE_PKR);
   const billingCycle = asTrimmedString(body.billingCycle) || "monthly";
   const status = asTrimmedString(body.status) || "Trial";
-  const principalName = asTrimmedString(body.principalName) || `${name} Principal`;
+  const principalName = asTrimmedString(body.principalName) || `${name} School Owner`;
   const principalEmail = asTrimmedString(body.principalEmail).toLowerCase();
   const campusCount = Number(body.campusCount ?? 1);
   const assistantName = asTrimmedString(body.assistantName) || "Mushir";
@@ -212,7 +227,7 @@ export async function POST(request: Request) {
     ["Country", country, 80],
     ["Address", body.address, 240],
     ["Assistant name", assistantName, 40],
-    ["Principal name", body.principalName, 120],
+    ["School owner name", body.principalName, 120],
     ["Payment method", body.paymentMethod, 80],
     ...campusNameList.map((v): [string, unknown, number] => ["Campus name", v, 120]),
   ];
@@ -228,8 +243,11 @@ export async function POST(request: Request) {
   if (RESERVED_SLUGS.has(slug)) {
     return apiError(`"${slug}" is reserved.`, 400);
   }
+  const principalPhone = asTrimmedString(body.principalPhone);
+  if (!isValidPhone(principalPhone)) return apiError(PHONE_ERROR, 400);
+
   if (!isValidEmail(principalEmail)) {
-    return apiError("A valid Principal Email is required.", 400);
+    return apiError("A valid School Owner Email is required.", 400);
   }
   // The four independent look-ups start together (each is a cross-region round trip); errors are still reported in the original order.
   const sameNameP = guard.supabase
@@ -368,7 +386,7 @@ export async function POST(request: Request) {
   if (authCreateErr || !authUser.user) {
     await rollbackSchool();
     return apiError(
-      `Principal account provisioning failed: ${authCreateErr?.message ?? "unknown"}`,
+      `School owner account provisioning failed: ${authCreateErr?.message ?? "unknown"}`,
       500
     );
   }
@@ -379,6 +397,7 @@ export async function POST(request: Request) {
     campus_id: null,
     role: "group",
     full_name: principalName.slice(0, 120),
+    phone: principalPhone,
     email: principalEmail,
     title: "School Owner",
     must_change_password: true,
@@ -388,7 +407,7 @@ export async function POST(request: Request) {
   if (profileErr) {
     await adminClient.auth.admin.deleteUser(authUser.user.id);
     await rollbackSchool();
-    return apiError(`Principal profile creation failed: ${profileErr.message}`, 500);
+    return apiError(`School owner profile creation failed: ${profileErr.message}`, 500);
   }
 
   const paymentMethod = asTrimmedString(body.paymentMethod);
@@ -409,7 +428,7 @@ export async function POST(request: Request) {
     schoolName: name,
     payload: {
       recipientName: principalName,
-      roleLabel: "Principal / School Admin",
+      roleLabel: "School Owner",
       loginUrl,
       email: principalEmail,
       tempPassword,

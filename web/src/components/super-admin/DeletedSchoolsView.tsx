@@ -2,6 +2,7 @@
 
 /* Exact DOM port of design-preview/super-admin-locked.html → P['sa-deleted']. */
 
+import { SchoolCrestCell } from "@/components/super-admin/SchoolCrest";
 import { feeText, monthlyValue } from "@/lib/config/billing";
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -10,7 +11,6 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { downloadCSV } from "@/lib/utils/format";
 import { Icon } from "@/components/design/Icon";
 import { DesignModal, EmptyState, ModalAsDrawerContext, PageHead, Stat, Tween } from "@/components/design/kit";
-import { avatarTone } from "@/lib/design/markup";
 import { addDays, fdate, usd } from "@/lib/design/charts";
 
 const RETENTION = 30;
@@ -25,15 +25,6 @@ const fshort = (iso: string) => {
   const [, m, d] = iso.split("-");
   return `${d} ${MON[+m - 1]}`;
 };
-const initials = (n: string) =>
-  n
-    .replace(/^(Mr\.|Ms\.|Mrs\.|Dr\.|Prof\.)\s*/, "")
-    .split(" ")
-    .map((x) => x[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-
 export function DeletedSchoolsView() {
   const router = useRouter();
   const { deletedSchools, restoreSchool, permanentlyDeleteSchool } = useSuperAdmin();
@@ -192,7 +183,6 @@ export function DeletedSchoolsView() {
                     const x = d.school;
                     const left = Math.max(0, d.daysLeftToRestore);
                     const pct = (left / RETENTION) * 100;
-                    const ini = initials(x.name);
                     return (
                       <tr
                         key={x.id}
@@ -201,9 +191,7 @@ export function DeletedSchoolsView() {
                       >
                         <td>
                           <div className="person">
-                            <span className="crest" data-tone={avatarTone(ini)}>
-                              {ini}
-                            </span>
+                            <SchoolCrestCell x={x} />
                             <div>
                               <div className="cell-title">{x.name}</div>
                               <div className="cell-sub">

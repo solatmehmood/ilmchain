@@ -73,7 +73,7 @@ Buttons: Schools And Billing, Add School (drawer in place), stat cards (link to 
 
 **Drawer, Campuses tab:** Add, Edit (name, area, principal; short code only on Add), Delete. Delete first counts students and staff: blocked while students exist; admins move to another campus; the last campus cannot be deleted. Deleting removes that campus's classes, fees and records permanently.
 
-**Edit drawer:** name, subdomain, city, country, address, logo, principal email (changes their login, after a confirm), amount, billing (Monthly / Yearly), approx. students, payment method, enabled roles. Save stays disabled until something changes; the footer shows why it is blocked. Closing with changes asks to discard.
+**Edit drawer:** name, subdomain, city, country, address, logo, owner email (changes their login, after a confirm), amount, billing (Monthly / Yearly), approx. students, payment method, enabled roles. Save stays disabled until something changes; the footer shows why it is blocked. Closing with changes asks to discard.
 
 **Delete school:** Yes/No popup with optional reason. Soft delete, toast with Undo.
 
@@ -81,7 +81,7 @@ Buttons: Schools And Billing, Add School (drawer in place), stat cards (link to 
 
 ## Add School (`AddSchoolDrawer.tsx`, `POST schools`)
 
-Fields: name (subdomain follows it), city, country, address, logo, principal email, amount, Monthly or Yearly, approx. students, payment method, status (Trial, Active, Grace), single or multi campus (up to 30), roles, and a checklist of features (all ticked).
+Fields: name (subdomain follows it), city, country, address, logo, owner email, amount, Monthly or Yearly, approx. students, payment method, status (Trial, Active, Grace), single or multi campus (up to 30), roles, and a checklist of features (all ticked).
 
 Server creates: school (the typed amount), campuses, academic session (April to March), discount rules, a School Owner account with a temporary password that must be changed, then emails the credentials. A failure creating campuses or the account removes the school; a failed email, or a failed save of payment method, address and approx. students, does not. Duplicate name or subdomain returns 409.
 
@@ -240,3 +240,4 @@ Revenue card "Net monthly trend" is labelled "MoM revenue change".
 The Revenue Ledger table was removed (owner, 2026-12-25); cards, chart, month report and CSV export remain.
 Overview Billing Breakdown (2026-12-25): rows show the billed amount per year or month; bars are each type's share of the monthly average; footer shows the next payment (amount, school, date) and the monthly average.
 AI Assistant (2026-12-25): switch `assistant` (on unless unticked). `ShellFrame` shows `IlmchainAssistant` on school portals; database mode answers through `/api/mushir` (own records; Google Gemini only if `GEMINI_API_KEY` is set).
+School Owner Name and Phone (2026-12-25): required in Add School; optional in Edit only while never entered. Stored on the owner's `profiles` row (`full_name`, `phone`); API `principalName`/`principalPhone` (create), `owner_name`/`owner_phone` (PATCH). Known: `/super-admin/schools?edit=<id>` on a full page load does not open Edit.

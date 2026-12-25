@@ -48,6 +48,7 @@ Type: **Smoke** runs after every change. **Regression** runs for the changed are
 | SA-ADD-12 | Regression | Click Create twice quickly | One school only | Pass |
 | SA-ADD-13 | Regression | Close a filled form | Asks to discard | Pass |
 | SA-ADD-14 | Regression | Upload a logo | Shows on the school's login page | Pass |
+| SA-ADD-15 | Regression | Add a school without, then with, School Owner Name and Phone | Refused without; saved on the owner account and shown in the school drawer | Pass |
 
 ## 4. Schools list
 | ID | Type | What to do | Expected | Result (2026-12-25) |
@@ -66,9 +67,10 @@ Type: **Smoke** runs after every change. **Regression** runs for the changed are
 | SA-EDIT-04 | Regression | Change the amount | Saved; totals update | Pass |
 | SA-EDIT-05 | Regression | Switch Monthly to Yearly | Saved; due date restarts from today | Pass |
 | SA-EDIT-06 | Regression | Turn Parent off, edit something else | Parent stays off | Pass |
-| SA-EDIT-07 | Regression | Change principal email | Old email cannot sign in; new one can | Pass |
+| SA-EDIT-07 | Regression | Change school owner email | Old email cannot sign in; new one can | Pass |
 | SA-EDIT-08 | Regression | Duplicate name or subdomain through the API | Refused | Pass |
 | SA-EDIT-09 | Regression | Resend credentials after a bounced email | New temporary password sent | Pass (part: email delivery not) |
+| SA-EDIT-11 | Regression | Change School Owner Name and Phone; enter an invalid phone through the API | Saved and shown in Edit; invalid phone refused | Pass |
 
 ## 6. Payment rule
 Rule: signed out after 5 full days unpaid (fixed). A free trial's end date is its due date. Email defaults: reminder 2 days before and overdue email 1 day after are on; due-day and signed-out emails are off; days and texts are editable.

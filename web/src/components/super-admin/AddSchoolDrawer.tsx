@@ -2,6 +2,7 @@
 
 /* Design 'add-school' drawer (super-admin-locked.html) plus shared school form pieces. Opens in place on any page. */
 
+import { isValidPhone } from "@/lib/utils/phone";
 import { RESERVED_SLUG_LIST } from "@/lib/config/reservedSlugs";
 import React, { useEffect, useState } from "react";
 import type { Campus, EnabledRoles, FeatureKey, School } from "@/lib/types/domain";
@@ -208,6 +209,8 @@ const BLANK_ADD = {
   address: "",
   logoUrl: "",
   admin: "",
+  ownerName: "",
+  ownerPhone: "",
   amount: "" as number | "",
   cycle: "monthly" as "monthly" | "yearly",
   students: "" as number | "",
@@ -265,9 +268,11 @@ export function AddSchoolDrawer({
     e.preventDefault();
     if (busy || !schoolsLoaded) return;
     if (!af.name.trim() || !af.city.trim() || !/^\S+@\S+\.\S+$/.test(af.admin))
-      return setAddErr("Enter a school name, city and a valid principal email.");
+      return setAddErr("Enter a school name, city and a valid school owner email.");
     if (schools.some((s) => s.name.toLowerCase() === af.name.trim().toLowerCase()))
       return setAddErr("Another school already uses this name.");
+    if (!af.ownerName.trim()) return setAddErr("Enter the school owner name.");
+    if (!af.ownerPhone.trim() || !isValidPhone(af.ownerPhone.trim())) return setAddErr("Enter a valid school owner phone number.");
     const slugErr = slugCheck(af.slug, null);
     if (slugErr) return setAddErr(slugErr);
     // Approx. students is optional: empty means "not provided"; a typed value is used exactly as typed or reported.
@@ -318,6 +323,8 @@ export function AddSchoolDrawer({
       enabledRoles: { ...af.roles, admin: true, teacher: true },
       extra: {
         country: af.country,
+        ownerName: af.ownerName.trim(),
+        ownerPhone: af.ownerPhone.trim(),
         address: af.address.trim() || undefined,
         logoUrl: af.logoUrl || undefined,
         studentsCount: stuVal ?? 0,
@@ -334,7 +341,7 @@ export function AddSchoolDrawer({
               (isTrial
                 ? `15-Day Free Trial started (ends ${fdate(trialEnd)}; auto-logout & login blocked after 15 days until the school pays)`
                 : `School registered · ${usd(+af.amount)} ${af.cycle}`) +
-              ` · Enabled roles: ${roleNames} · Onboarding email with principal credentials sent to ${af.admin.trim()}`,
+              ` · Enabled roles: ${roleNames} · Onboarding email with school owner credentials sent to ${af.admin.trim()}`,
             by: "Super Admin",
           },
         ],
@@ -456,8 +463,14 @@ export function AddSchoolDrawer({
               </div>
               <span className="hint">Optional. PNG, JPG or WebP — compressed automatically for login &amp; portal headers.</span>
             </div>
+            <Field label="School Owner Name" req>
+              <input type="text" name="ownerName" maxLength={120} placeholder="Full name" value={af.ownerName} onChange={(e) => setAf({ ...af, ownerName: e.target.value })} />
+            </Field>
+            <Field label="School Owner Phone" req>
+              <input type="tel" name="ownerPhone" maxLength={20} placeholder="+92 300 0000000" value={af.ownerPhone} onChange={(e) => setAf({ ...af, ownerPhone: e.target.value })} />
+            </Field>
             <Field
-              label="Principal Email"
+              label="School Owner Email"
               req
               cls="span2"
               ic="mail"
@@ -466,7 +479,7 @@ export function AddSchoolDrawer({
               <input
                 type="email"
                 name="admin"
-                placeholder="principal@school.edu"
+                placeholder="owner@school.edu"
                 maxLength={254}
                 value={af.admin}
                 onChange={(e) => setAf({ ...af, admin: e.target.value })}

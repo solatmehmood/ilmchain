@@ -74,6 +74,9 @@ export interface School {
   country: string;
   address?: string;
   principalEmail: string;
+  /** School Owner's name and phone, kept on their account. */
+  ownerName?: string;
+  ownerPhone?: string;
   plan: PlanTier;
   monthlyFeePKR: number;
   billingCycle?: "monthly" | "yearly";

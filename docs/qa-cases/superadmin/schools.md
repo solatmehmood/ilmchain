@@ -75,7 +75,7 @@
 - tags: ui|a11y   - status: fixed, awaiting QA (2026-12-15)
 - expected: `.d-head p .mono` inherits the header colour (contrast >= 4.5).
 
-### SUPERADMIN-SCHOOLS-PRINCIPAL-EMAIL · Edit principal email confirm + sync
+### SUPERADMIN-SCHOOLS-PRINCIPAL-EMAIL · Edit school owner email confirm + sync
 - tags: flow|security   - status: fixed, awaiting QA (2026-12-15)
 - expected: confirmation drawer before save; PATCH updates `schools.principal_email`, the group profile email and the auth user email; no email is sent; dead/null-MX domain 400.
 
@@ -113,7 +113,7 @@
 - role: superadmin   - page: /super-admin/schools   - tags: ui
 - severity: cosmetic   - status: fixed, awaiting QA (2026-12-15 round 2)   - found: 2026-12-15   - verified: -
 - steps: Edit drawer: Payment method; compare Add and Edit labels.
-- expected: icon right edge < text start (also 375px); both say "Principal Email".
+- expected: icon right edge < text start (also 375px); both say "School Owner Email".
 - regression: ux-checks TEXT-OVERLAP.
 
 ### SUPERADMIN-EDIT-OFFLINE-REVERT · Failed save reverts the local value (F9)

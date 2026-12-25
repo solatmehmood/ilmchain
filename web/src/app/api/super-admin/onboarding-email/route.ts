@@ -44,8 +44,8 @@ export async function POST(request: Request) {
   const email = asTrimmedString(body.email).toLowerCase();
   const loginUrl = asTrimmedString(body.loginUrl);
   const tempPassword = asTrimmedString(body.tempPassword);
-  const recipientName = asTrimmedString(body.recipientName) || `${schoolName} Principal`;
-  const roleLabel = asTrimmedString(body.roleLabel) || "Principal / School Admin";
+  const recipientName = asTrimmedString(body.recipientName) || `${schoolName} School Owner`;
+  const roleLabel = asTrimmedString(body.roleLabel) || "School Owner";
 
   if (!schoolName || !isValidEmail(email) || !loginUrl || !tempPassword) {
     return apiError("schoolName, valid email, loginUrl and tempPassword are required.", 400);
