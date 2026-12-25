@@ -56,9 +56,9 @@ export interface ColChartOpts {
 }
 
 /** Returns `<svg …>` markup (the design wraps it in `<div class="chart">`). */
-export function colChart(o: ColChartOpts): string {
+export function colChart(o: ColChartOpts & { w?: number }): string {
   const { labels, series, h = 220, fmt = (v: number) => String(v), tickFmt = shortNum, stacked = false, track = null, tips, aria, valueLabels, int = false, barColor, hitAttrs } = o;
-  const VW = 560, padL = 44, padR = 8, padT = 18, padB = 28, pw = VW - padL - padR, ph = h - padT - padB, n = labels.length;
+  const VW = o.w ?? 560, padL = 44, padR = 8, padT = 18, padB = 28, pw = VW - padL - padR, ph = h - padT - padB, n = labels.length;
   const totals = labels.map((_, i) => (stacked ? series.reduce((a, s) => a + s.data[i], 0) : Math.max(...series.map((s) => s.data[i]))));
   const rawTop = Math.max(1, ...totals, ...(track || [0]));
   const top = int ? Math.max(4, Math.ceil(rawTop / 4) * 4) : niceMax(rawTop);

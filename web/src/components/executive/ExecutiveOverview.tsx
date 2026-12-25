@@ -209,12 +209,12 @@ export function ExecutiveOverview() {
           </button>
         ) : null}
         {sfeat("attendance") ? (
-          <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpOpsView: "students", gpOpsCamp: "all" }); go("/owner/ops"); }} title="Open Attendance & Issues">
+          <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpOpsView: "students", gpOpsCamp: "all" }); go("/owner/ops"); }} title={isSupabaseConfigured() ? "Open Attendance" : "Open Attendance & Issues"}>
             <GpStat label="Attendance today" value={mk ? pctOf(pres, mk, 1) + "%" : "—"} sub={`${pres} of ${mk} present · ${un} unmarked`} />
           </button>
         ) : null}
         {sfeat("complaints") ? (
-          <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpOpsView: "issues", gpOpsTab: "all", gpOpsCamp: "all", gpOpsStat: "open", gpOpsQ: "" }); go("/owner/ops"); }} title="Open Attendance & Issues">
+          <button type="button" className="sg-stat-click" onClick={() => { if (isSupabaseConfigured()) { setUi({ cfType: "all", cfCamp: "all", cfStat: "open", cfQ: "" }); return go("/owner/complaints"); } setUi({ gpOpsView: "issues", gpOpsTab: "all", gpOpsCamp: "all", gpOpsStat: "open", gpOpsQ: "" }); go("/owner/ops"); }} title={isSupabaseConfigured() ? "Open Complaints And Feedback" : "Open Attendance & Issues"}>
             <GpStat label="Open issues" value={<Tween k="gp-cf" val={openCf} />} sub={`Complaints & feedback across ${C.length} ${C.length === 1 ? "campus" : "campuses"}`} />
           </button>
         ) : null}

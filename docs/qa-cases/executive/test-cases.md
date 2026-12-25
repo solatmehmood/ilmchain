@@ -17,3 +17,10 @@
 | SO-STAFF-07 | Regression | Staff Directory at 1440, 1280, 1024, 390 | No overflow or overlap; cards at 1200 and below | Pass 2026-12-25 |
 | SO-STAFF-08 | Regression | Filter campus and role, then Export | File holds only the filtered rows | Pass 2026-12-25 |
 | SO-STAFF-09 | Regression | Add a Teacher: pick a class, tick subjects, repeat for another class | Assignment saved as "5-A (English, Urdu) · 5-B (Science)"; no field for other roles | Pass 2026-12-25 |
+| SO-STU-01 | Regression | Students page: pick a class chip, search, Show More | Only that class listed, classes in school order, 25 rows per step; no overflow at 1440 and 390 | Pass 2026-12-25 |
+| SO-FIN-01 | Regression | Fees And Expenses: both tabs at 1440 and 390, change filters | Charts fill the card; tabs and filters in one bar; Reset only after a change; no rate for a campus with nothing billed | Pass 2026-12-25 (part: Reset not clicked) |
+| SO-ISS-01 | Regression | Open Attendance | Students and Staff lists only; issues not here | Pass 2026-12-25 |
+| SO-ISS-02 | Regression | Overview: click Open issues | Complaints And Feedback opens on Not Resolved | Pass 2026-12-25 |
+| SO-ISS-03 | Regression | Complaints And Feedback: search, status, type, campus | List follows the filters | Pass 2026-12-25 |
+| SO-ATT-01 | Regression | Attendance, Students: all campuses, then one campus, class chip, status filter | Campus summary; student list with that day and month so far; counts match the records | Pass 2026-12-25 (part: class chip and another date not clicked) |
+| SO-ATT-02 | Regression | Attendance, Staff: role chip, status filter, Export | Staff listed with that day's status; CSV holds the filtered rows | Pass 2026-12-25 (part: list only) |

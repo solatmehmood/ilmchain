@@ -78,7 +78,7 @@ export function useExecutiveShell(): Omit<ShellFrameProps, "children"> {
         router.push("/owner/ops");
       };
       if (o && sfeat("complaints"))
-        L.push({ icon: "inbox", tone: "t-red", title: `${c.name} · ${o} open complaint${o > 1 ? "s" : ""}`, detail: "Awaiting a first response from the campus", onGo: go({ ...ops, gpOpsView: "issues", gpOpsStat: "open" }) });
+        L.push({ icon: "inbox", tone: "t-red", title: `${c.name} · ${o} open complaint${o > 1 ? "s" : ""}`, detail: "Awaiting a first response from the campus", onGo: isSupabaseConfigured() ? () => { setUi({ cfType: "all", cfCamp: c.id, cfStat: "open", cfQ: "" }); router.push("/owner/complaints"); } : go({ ...ops, gpOpsView: "issues", gpOpsStat: "open" }) });
       const nm = isSupabaseConfigured() ? v.att.unmarked : v.att.secUn, nmUnit = isSupabaseConfigured() ? "student" : "section";
       if (nm && sfeat("attendance"))
         L.push({ icon: "check", tone: "t-amber", title: `${c.name} · ${nm} ${nmUnit}${nm > 1 ? "s" : ""} not marked`, detail: `Attendance for ${fdate(getAppToday())}`, onGo: go({ ...ops, gpOpsView: "students", gpOpsStat: "all" }) });

@@ -867,105 +867,78 @@ function useCampusDetail(campusId: string): { data: CampusDetail | null; error: 
   return state;
 }
 
+/** School order for class names: Nursery, KG, then One to Twelve, then section. */
+const CLASS_WORDS = ["playgroup", "nursery", "prep", "kg", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+export const classRank = (name: string) => {
+  const words = name.toLowerCase().split(/[^a-z0-9]+/);
+  const w = CLASS_WORDS.findIndex((x) => words.includes(x));
+  const n = Number(words.find((x) => /^\d+$/.test(x)));
+  return n ? CLASS_WORDS.indexOf("one") + n - 1 : w < 0 ? CLASS_WORDS.length : w;
+};
+const PAGE_SIZE = 25;
+
 export function LiveStudentsBody({ c }: { c: GpCampus }) {
   const { ui, setUi } = useExecutive();
   const { data, error } = useCampusDetail(c.id);
+  const [shown, setShown] = useState(PAGE_SIZE);
+  useEffect(() => setShown(PAGE_SIZE), [c.id, ui.gpStuCls, ui.gpStuQ]);
   if (error) return <EmptyState icon="alert" title="Could Not Load Students" text={error} />;
   if (!data) return <div className="empty-row">Loading students…</div>;
   if (!data.students.length) return <EmptyState icon="users" title="No Students Yet" text={`Students appear here once they are admitted at ${c.name}.`} />;
-  const classes = [...new Set(data.students.map((s) => s.class_name))].sort();
-  const fCls = classes.includes(ui.gpStuCls) ? ui.gpStuCls : "all";
+  const count = new Map<string, number>();
+  for (const s of data.students) count.set(s.class_name, (count.get(s.class_name) ?? 0) + 1);
+  const classes = [...count.keys()].sort((a, b) => classRank(a) - classRank(b) || a.localeCompare(b, undefined, { numeric: true }));
+  const fCls = count.has(ui.gpStuCls) ? ui.gpStuCls : "all";
   const q = ui.gpStuQ.trim().toLowerCase();
   const fs = data.students.filter((s) => (fCls === "all" || s.class_name === fCls) && (!q || `${s.full_name} ${s.admission_no} ${s.guardian_name} ${s.class_name}`.toLowerCase().includes(q)));
   return (
     <>
-      <div className="card mb">
-        <div className="card-head">
-          <div>
-            <h3>
-              <span className="h-ic t-navy">
-                <Icon name="grid" size={15} />
-              </span>
-              Classes — {c.name}
-            </h3>
-            <p>Click any class to filter its students</p>
-          </div>
-        </div>
-        <div className="table-wrap">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Class</th>
-                <th>Enrolled</th>
-                <th className="r">Focus</th>
-              </tr>
-            </thead>
-            <tbody>
-              {classes.map((cl) => (
-                <tr key={cl} className="clickable" onClick={() => setUi({ gpStuCls: cl })}>
-                  <td className="strong">{cl}</td>
-                  <td className="strong">{data.students.filter((s) => s.class_name === cl).length}</td>
-                  <td className="r">
-                    <button type="button" className="btn btn-sm">
-                      Filter Students
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <div className="stu-classes mb" role="group" aria-label="Filter by class">
+        {["all", ...classes].map((cl) => (
+          <button key={cl} type="button" className="stu-class" aria-pressed={fCls === cl} onClick={() => setUi({ gpStuCls: cl })}>
+            {cl === "all" ? "All" : cl}
+            <span>{cl === "all" ? data.students.length : count.get(cl)}</span>
+          </button>
+        ))}
       </div>
       <div className="card">
-        <div className="card-head" style={{ flexWrap: "wrap", gap: 10 }}>
-          <div>
-            <h3>
-              <span className="h-ic t-blue">
-                <Icon name="users" size={15} />
-              </span>
-              Students — {c.name}
-              {fCls !== "all" ? " · " + fCls : ""}
-            </h3>
-            <p>
-              Showing {fs.length} of {data.students.length}
-            </p>
-          </div>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <input type="search" className="input" style={{ width: 200, height: 32 }} placeholder="Search name or admission no." value={ui.gpStuQ} onChange={(e) => setUi({ gpStuQ: e.target.value })} aria-label="Search students" />
-            <select className="input" style={{ width: "auto", height: 32 }} value={fCls} onChange={(e) => setUi({ gpStuCls: e.target.value })} aria-label="Filter by class">
-              <option value="all">All Classes</option>
-              {classes.map((cl) => (
-                <option key={cl} value={cl}>
-                  {cl}
-                </option>
-              ))}
-            </select>
-          </div>
+        <div className="stu-bar">
+          <input type="search" className="input stu-search" placeholder="Search name or admission no." value={ui.gpStuQ} onChange={(e) => setUi({ gpStuQ: e.target.value })} aria-label="Search students" />
+          <span className="sm muted">
+            {fs.length} {fs.length === 1 ? "student" : "students"}
+          </span>
         </div>
         <div className="table-wrap">
-          <table className="table">
+          <table className="table stu-table">
             <thead>
               <tr>
-                <th>Admission No</th>
                 <th>Student</th>
-                <th>Class</th>
+                {fCls === "all" ? <th>Class</th> : null}
                 <th>Guardian</th>
               </tr>
             </thead>
             <tbody>
               {fs.length
-                ? fs.map((s) => (
+                ? fs.slice(0, shown).map((s) => (
                     <tr key={s.id}>
-                      <td className="mono">{s.admission_no}</td>
-                      <td className="strong">{s.full_name}</td>
-                      <td>{s.class_name}</td>
-                      <td>{s.guardian_name}</td>
+                      <td>
+                        <Person name={s.full_name} sub={s.admission_no} />
+                      </td>
+                      {fCls === "all" ? <td>{s.class_name}</td> : null}
+                      <td>{s.guardian_name || "—"}</td>
                     </tr>
                   ))
-                : tblEmpty(4, "No students match the selected filters.")}
+                : tblEmpty(fCls === "all" ? 3 : 2, "No students match your search.")}
             </tbody>
           </table>
         </div>
+        {fs.length > shown ? (
+          <div className="stu-more">
+            <button type="button" className="btn btn-sm" onClick={() => setShown(shown + PAGE_SIZE)}>
+              Show More ({fs.length - shown} left)
+            </button>
+          </div>
+        ) : null}
       </div>
     </>
   );
@@ -1180,7 +1153,7 @@ export function ResultsContent({ c, v, noCount }: { c: GpCampus; v: CampusView; 
           <PtmsBody c={c} v={v} noCount={noCount} />
         </div>
       ) : null}
-      {cfeat(c, "complaints") ? (
+      {cfeat(c, "complaints") && !isSupabaseConfigured() ? (
         <div className="mt">
           <ComplaintsBody c={c} v={v} cur={ui.gpCf} onPick={(x) => setUi({ gpCf: x })} noCount={noCount} />
         </div>

@@ -28,12 +28,18 @@ import {
   type StaffAttStatus,
 } from "@/lib/services/staffAttendance";
 import { GpBadge, GpHead, GpStat, Person, RoleBadge, Segx } from "@/components/executive/gpKit";
+import { AttendanceLive } from "@/components/executive/AttendanceLive";
 import { IssueDetailDrawer, useGuard } from "@/components/executive/ExecutiveOverlays";
 import { shortName } from "@/components/executive/ExecutiveOverview";
 
 const STAFF_RX = /teacher|staff|admin|accountant|faculty/i;
 
+/** Database mode shows attendance lists only; issues live on Complaints And Feedback (owner, 2026-12-25). The demo keeps the design. */
 export function OperationsAttendanceView() {
+  return isSupabaseConfigured() ? <AttendanceLive /> : <DesignOperationsView />;
+}
+
+function DesignOperationsView() {
   const router = useRouter();
   const { activeSchool } = useAuth();
   const { ui, setUi, issues, staff } = useExecutive();

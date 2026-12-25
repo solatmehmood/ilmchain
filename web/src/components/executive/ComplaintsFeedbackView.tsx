@@ -24,48 +24,52 @@ export function ComplaintsFeedbackView() {
   const { C } = useGpCampuses();
   const [activeId, setActiveId] = useState<string | null>(null);
   const campusName = (id: string, fallback: string) => C.find((c) => c.id === id)?.name ?? fallback;
-  const filtered = issues.filter((i) => (ui.cfType === "all" || i.type === ui.cfType) && (ui.cfCamp === "all" || i.campus_id === ui.cfCamp));
+  const q = ui.cfQ.trim().toLowerCase();
+  const filtered = issues.filter(
+    (i) =>
+      (ui.cfType === "all" || i.type === ui.cfType) &&
+      (ui.cfCamp === "all" || i.campus_id === ui.cfCamp) &&
+      (ui.cfStat === "all" || (ui.cfStat === "open" ? i.status !== "Resolved" : i.status === ui.cfStat)) &&
+      (!q || `${i.subject} ${i.reporterName} ${campusName(i.campus_id, i.campusName)}`.toLowerCase().includes(q))
+  );
   const n = (st: IssueStatus) => issues.filter((i) => i.status === st).length;
 
   return (
     <>
-      <GpHead title="Complaints And Feedback" sub="Review parent and staff complaints, suggestions, and feedback across all campuses." />
+      <GpHead title="Complaints And Feedback" sub="Issues, complaints, suggestions and feedback from every campus." />
       <div className="stats">
         <GpStat label="Open" value={n("Open")} sub="Awaiting a first response" />
         <GpStat label="In review" value={n("In Review")} sub="Being handled by the campus" />
         <GpStat label="Resolved" value={n("Resolved")} sub="Closed with a reply" />
       </div>
       <div className="card">
-        <div className="card-head" style={{ flexWrap: "wrap", gap: 10 }}>
-          <div>
-            <h3>
-              <span className="h-ic t-red">
-                <Icon name="inbox" size={15} />
-              </span>
-              Complaints And Feedback ({filtered.length} of {issues.length})
-            </h3>
-            <p>From parents and staff at every campus</p>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <Segx
-              opts={[
-                ["all", "All"],
-                ["Complaint", "Complaints"],
-                ["Suggestion", "Suggestions"],
-                ["Feedback", "Feedback"],
-              ]}
-              cur={ui.cfType}
-              onPick={(v) => setUi({ cfType: v })}
-            />
-            <select className="input" style={{ width: "auto", height: 34 }} value={ui.cfCamp} onChange={(e) => setUi({ cfCamp: e.target.value })} aria-label="Filter issues by campus">
-              <option value="all">All Campuses</option>
-              {C.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
+        <div className="cf-bar">
+          <Segx
+            opts={[
+              ["all", "All"],
+              ["Complaint", "Complaints"],
+              ["Suggestion", "Suggestions"],
+              ["Feedback", "Feedback"],
+            ]}
+            cur={ui.cfType}
+            onPick={(v) => setUi({ cfType: v })}
+          />
+          <span className="grow" />
+          <input type="search" className="input cf-search" placeholder="Search subject, name or campus" value={ui.cfQ} onChange={(e) => setUi({ cfQ: e.target.value })} aria-label="Search issues" />
+          <select className="input" style={{ width: "auto", height: 34 }} value={ui.cfStat} onChange={(e) => setUi({ cfStat: e.target.value })} aria-label="Filter issues by status">
+            <option value="all">All Statuses</option>
+            <option value="open">Not Resolved</option>
+            <option value="In Review">In Review</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+          <select className="input" style={{ width: "auto", height: 34 }} value={ui.cfCamp} onChange={(e) => setUi({ cfCamp: e.target.value })} aria-label="Filter issues by campus">
+            <option value="all">All Campuses</option>
+            {C.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="table-wrap">
           <table className="table">
@@ -112,7 +116,7 @@ export function ComplaintsFeedbackView() {
                       </td>
                     </tr>
                   ))
-                : tblEmpty(6, "No complaints or feedback match the selected filters.")}
+                : tblEmpty(6, "Nothing matches the selected filters.")}
             </tbody>
           </table>
         </div>

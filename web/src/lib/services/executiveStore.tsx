@@ -366,6 +366,9 @@ export interface ExecutiveUi {
   gpFinView: string;
   /** Open tab on Attendance And Issues: "students" | "staff" | "issues". */
   gpOpsView: string;
+  /** Complaints And Feedback status and search filters. */
+  cfStat: string;
+  cfQ: string;
   /** Attendance & Issues filters (design ui.gpOpsCamp / gpOpsStat / gpOpsTab / gpOpsQ). */
   gpOpsCamp: string;
   gpOpsStat: string;
@@ -387,7 +390,7 @@ const INITIAL_UI: ExecutiveUi = {
   gpTerm: "First Term", gpPageCamp: "", gpStuCls: "all", gpStuStand: "all", gpStuQ: "", gpStRole: "all", gpStQ: "",
   gpCampRevMon: thisMonth(), gpExp: "all", gpCf: "all", tkPaused: false, gsCampus: "all",
   gsQ: "", gsRole: "all", gpFinMon: thisMonth(), gpFinCamp: "all", gpFinType: "all", gpFinView: "fees", gpOpsView: "students",
-  gpOpsCamp: "all", gpOpsStat: "all", gpOpsTab: "all", gpOpsQ: "", cfType: "all", cfCamp: "all", gpNotScope: "all",
+  gpOpsCamp: "all", gpOpsStat: "all", gpOpsTab: "all", gpOpsQ: "", cfType: "all", cfCamp: "all", cfStat: "all", cfQ: "", gpNotScope: "all",
 };
 
 interface ExecutiveContextValue {

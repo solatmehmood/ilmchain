@@ -7,7 +7,7 @@
  */
 
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useExecutive, useGpCampuses } from "@/lib/services/executiveStore";
 import { Icon } from "@/components/design/Icon";
@@ -18,6 +18,26 @@ import { cvRate, pctOf } from "@/lib/services/executiveCampus";
 import { GpBadge, GpHead, GpStat, Segx, kTick } from "@/components/executive/gpKit";
 import { AddExpenseModal } from "@/components/executive/ExecutiveOverlays";
 import { shortName } from "@/components/executive/ExecutiveOverview";
+
+/** Draws a chart at the card's own width, so it fills the card and its text keeps one size. */
+function FitChart({ count, make }: { count: number; make: (w: number) => string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const watch = new ResizeObserver(() => setWidth(el.clientWidth));
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  // Database mode fills the card; the demo keeps the design's centred chart. Never under 80 units a campus, so names do not collide.
+  const live = isSupabaseConfigured();
+  return (
+    <div ref={ref} style={live ? undefined : { maxWidth: 640, margin: "0 auto" }}>
+      {width ? <Chart svg={make(live ? Math.max(width, count * 80) : 560)} /> : null}
+    </div>
+  );
+}
 
 export function FinanceSummaryView() {
   const router = useRouter();
@@ -70,24 +90,25 @@ export function FinanceSummaryView() {
                 Add Expense
               </button>
             ) : null}
-            <button type="button" className="btn" onClick={() => router.push("/owner")}>
-              Back To Overview
-            </button>
+            {isSupabaseConfigured() ? null : (
+              <button type="button" className="btn" onClick={() => router.push("/owner")}>
+                Back To Overview
+              </button>
+            )}
           </>
         }
       />
-      <div className="mb">
-        <Segx
-          opts={[
-            ["fees", "Fees"],
-            ...(expensesOn ? ([["expenses", "Expenses"]] as Array<[string, string]>) : []),
-          ]}
-          cur={view}
-          onPick={(x) => setUi({ gpFinView: x })}
-        />
-      </div>
       <div className="card mb" style={{ padding: "12px 18px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <Segx
+            opts={[
+              ["fees", "Fees"],
+              ...(expensesOn ? ([["expenses", "Expenses"]] as Array<[string, string]>) : []),
+            ]}
+            cur={view}
+            onPick={(x) => setUi({ gpFinView: x })}
+          />
+          <span className="grow" />
           <CalendarFilter
             type="month"
             value={fMon}
@@ -110,10 +131,11 @@ export function FinanceSummaryView() {
               <option value="CapEx">One-time purchases (furniture, computers, vehicles)</option>
             </select>
           ) : null}
-          <span className="grow" />
-          <button type="button" className="btn btn-sm" onClick={() => setUi({ gpFinMon: thisMon, gpFinCamp: "all", gpFinType: "all" })}>
-            Reset
-          </button>
+          {fMon !== thisMon || fCamp !== "all" || fType !== "all" ? (
+            <button type="button" className="btn btn-sm" onClick={() => setUi({ gpFinMon: thisMon, gpFinCamp: "all", gpFinType: "all" })}>
+              Reset
+            </button>
+          ) : null}
         </div>
       </div>
       {view === "fees" ? (
@@ -154,10 +176,12 @@ export function FinanceSummaryView() {
           </div>
         </div>
         <div className="card-body">
-          <div style={{ maxWidth: 640, margin: "0 auto" }}>
-            <Chart
-              svg={colChart({
-                h: 190,
+          <FitChart
+            count={shortLabels.length}
+            make={(w) =>
+              colChart({
+                w,
+                h: isSupabaseConfigured() ? 230 : 190,
                 labels: shortLabels,
                 series: [
                   { name: "Billed", color: SER.b, data: billedC },
@@ -167,9 +191,9 @@ export function FinanceSummaryView() {
                 tickFmt: kTick,
                 tips: (i) => tipAttr(`${items[i]!.c.name} · ${monLbl}`, [[SER.b, "Billed", usd(billedC[i]!)], [SER.a, "Collected", usd(gotC[i]!)], ["", "Rate", cvRate(items[i]!.v) + "%"]]),
                 aria: `${monLbl} fee revenue by campus`,
-              })}
-            />
-          </div>
+              })
+            }
+          />
         </div>
       </div>
       <div className="card mb">
@@ -204,7 +228,7 @@ export function FinanceSummaryView() {
                   <td>{usd(billedC[i]!)}</td>
                   <td className="strong">{usd(gotC[i]!)}</td>
                   <td>
-                    <GpBadge t={cvRate(x.v) + "%"} kind={cvRate(x.v) >= 85 ? "green" : "amber"} />
+                    {billedC[i] ? <GpBadge t={cvRate(x.v) + "%"} kind={cvRate(x.v) >= 85 ? "green" : "amber"} /> : "—"}
                   </td>
                   <td className="r">
                     <button type="button" className="btn btn-sm" onClick={() => inspect(x.c.id)}>
@@ -243,10 +267,12 @@ export function FinanceSummaryView() {
           </div>
         </div>
         <div className="card-body">
-          <div style={{ maxWidth: 640, margin: "0 auto" }}>
-            <Chart
-              svg={colChart({
-                h: 190,
+          <FitChart
+            count={shortLabels.length}
+            make={(w) =>
+              colChart({
+                w,
+                h: isSupabaseConfigured() ? 230 : 190,
                 labels: shortLabels,
                 series: [
                   { name: "Running costs", color: SER.a, data: campOpEx },
@@ -257,9 +283,9 @@ export function FinanceSummaryView() {
                 tickFmt: kTick,
                 tips: (i) => tipAttr(`${items[i]!.c.name} · ${monLbl}`, [[SER.a, "Running costs", usd(campOpEx[i]!)], [SER.b, "One-time purchases", usd(campCapEx[i]!)], ["", "Total", usd(campOpEx[i]! + campCapEx[i]!)]]),
                 aria: `${monLbl} expenses by campus`,
-              })}
-            />
-          </div>
+              })
+            }
+          />
         </div>
       </div>
       <div className="card mb">

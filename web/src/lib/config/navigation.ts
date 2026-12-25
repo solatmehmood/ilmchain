@@ -1,3 +1,4 @@
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import type { FeatureKey, Role } from "@/lib/types/domain";
 
 // Icon names follow the design-preview sidebar glyph set (design-preview/*-locked.html NAV[role].icon).
@@ -75,7 +76,7 @@ export const ROLE_NAV_ITEMS: Record<Role, NavItem[]> = {
     { id: "gp-results", label: "Results", shortLabel: "Results", href: "/owner/results", icon: "chart", featureKey: "campuses", group: "School Owner" },
     { id: "gp-staff", label: "Staff Directory", shortLabel: "Staff", href: "/owner/staff", icon: "users", group: "School Owner" },
     { id: "gp-finance", label: "Fees And Expenses", shortLabel: "Finance", href: "/owner/finance", icon: "wallet", featureKey: "fees", group: "School Owner" },
-    { id: "gp-ops", label: "Attendance And Issues", shortLabel: "Issues", href: "/owner/ops", icon: "alert", featureKey: "attendance", group: "School Owner" },
+    { id: "gp-ops", label: isSupabaseConfigured() ? "Attendance" : "Attendance And Issues", shortLabel: isSupabaseConfigured() ? "Attendance" : "Issues", href: "/owner/ops", icon: isSupabaseConfigured() ? "check" : "alert", featureKey: "attendance", group: "School Owner" },
     { id: "gp-complaints", label: "Complaints And Feedback", shortLabel: "Feedback", href: "/owner/complaints", icon: "message", featureKey: "complaints", group: "School Owner" },
     { id: "gp-alumni", label: "Alumni", shortLabel: "Alumni", href: "/owner/alumni", icon: "award", featureKey: "campuses", group: "School Owner" },
     { id: "gp-notices", label: "Announcements", shortLabel: "Notices", href: "/owner/notices", icon: "mail", featureKey: "ptm", group: "School Owner" },

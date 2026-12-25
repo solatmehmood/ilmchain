@@ -19,29 +19,31 @@ export function CampusPageView({ kind }: { kind: "students" | "results" }) {
   return (
     <>
       <GpHead
-        title={students ? "Students And Classes" : "Results And Reports"}
-        sub={students ? "Classes, class progress and student records of one campus." : "Exam results, test reports, meetings and complaints of one campus."}
+        title={students ? "Students" : "Results And Reports"}
+        sub={students ? "Student records by campus and class." : "Exam results, test reports and meetings of one campus."}
         actions={
-          <button type="button" className="btn" onClick={() => router.push("/owner")}>
-            Back To Overview
-          </button>
+          <>
+            {c ? (
+              <SearchSelect
+                compact
+                opts={C.map((x) => [x.id, x.name] as [string, string])}
+                value={c.id}
+                onChange={(val) => setUi({ gpPageCamp: val, gpStuCls: "all" })}
+                aria-label="Filter by campus"
+              />
+            ) : null}
+            {students ? null : (
+              <button type="button" className="btn" onClick={() => router.push("/owner")}>
+                Back To Overview
+              </button>
+            )}
+          </>
         }
       />
       {c && v ? (
-        <>
-          <div className="mb" style={{ display: "flex", justifyContent: "flex-end" }}>
-            <SearchSelect
-              compact
-              opts={C.map((x) => [x.id, x.name] as [string, string])}
-              value={c.id}
-              onChange={(val) => setUi({ gpPageCamp: val, gpStuCls: "all" })}
-              aria-label="Filter by campus"
-            />
-          </div>
-          <div className="gp-body" key={c.id}>
-            {students ? <LiveStudentsBody c={c} /> : <ResultsContent c={c} v={v} noCount />}
-          </div>
-        </>
+        <div className="gp-body" key={c.id}>
+          {students ? <LiveStudentsBody c={c} /> : <ResultsContent c={c} v={v} noCount />}
+        </div>
       ) : null}
     </>
   );
