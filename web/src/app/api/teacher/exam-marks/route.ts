@@ -57,6 +57,7 @@ export async function GET(request: Request) {
 
   const schoolId = guard.profile.school_id;
   if (!schoolId) return apiError("No school scope assigned.", 400);
+  if (guard.profile.offModules.includes("exams")) return apiOk({ mode: "supabase", marks: [] });
 
   // A teacher has no direct read on students, which the embed needs; school and campus are filtered below.
   const readDb = guard.profile.role === "teacher" ? createSupabaseAdminClient() : guard.supabase;

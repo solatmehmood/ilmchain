@@ -74,7 +74,7 @@ export function dbSchoolToSchool(r: DbSchool): School {
     logoUrl: r.logo_url ?? undefined,
     assistantName: r.assistant_name,
     enabledRoles: r.enabled_roles,
-    features: r.features,
+    features: { ...r.features, assistant: r.features.assistant ?? true },
     createdAt: r.created_at.slice(0, 10),
     // For a trial the next payment is due when it ends.
     nextInvoiceDate: dueDay(r),

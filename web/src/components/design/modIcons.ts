@@ -18,6 +18,7 @@ export const MOD_IC: Record<FeatureKey, string> = {
   guides: "help",
   syllabus: "book",
   timetable: "calendar",
+  assistant: "message",
 };
 
 /** Design MODULES[].aff — which roles/pages use each module. */
@@ -38,6 +39,7 @@ export const MOD_AFF: Record<FeatureKey, string> = {
   students: "Parent: all pages",
   syllabus: "Campus Admin: Syllabus · Teacher: Syllabus · Parent: Syllabus",
   timetable: "Campus Admin: Timetable · Teacher: Timetable · Parent: Timetable",
+  assistant: "Chat button on every school portal",
 };
 
 /** Design affChips(m): unique role names before ":" in the aff string. */

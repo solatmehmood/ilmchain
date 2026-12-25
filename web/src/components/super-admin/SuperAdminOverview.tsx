@@ -5,13 +5,16 @@
 import { feeText, monthlyValue } from "@/lib/config/billing";
 import { monthWindow } from "@/lib/config/months";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { apiFetchPayments } from "@/lib/services/superAdminApi";
+import { liveInvoices, type SchoolPayment } from "@/lib/config/payments";
+import { fromDbId } from "@/lib/supabase/idMap";
 import { useRouter } from "next/navigation";
 import type { School, SchoolInvoice } from "@/lib/types/domain";
 import { useSuperAdmin } from "@/lib/services/superAdminStore";
 import { getAppToday } from "@/lib/services/authService";
 import { Icon } from "@/components/design/Icon";
-import { Badge, Chart, PageHead, Stat, Tween } from "@/components/design/kit";
+import { Badge, Chart, DesignModal, PageHead, Stat, Tween } from "@/components/design/kit";
 import { enrolledOf } from "@/components/super-admin/studentCount";
 import { AddSchoolDrawer } from "@/components/super-admin/AddSchoolDrawer";
 import { SER, colChart, fdate, monthLabel as dMonthLabel, tipAttr, usd } from "@/lib/design/charts";
@@ -35,10 +38,11 @@ function daysUntil(iso: string): number {
   );
 }
 
-function invoicesFor(school: School): SchoolInvoice[] {
+function invoicesFor(school: School, payments: SchoolPayment[]): SchoolInvoice[] {
+  // Database mode: recorded payments plus what overdue or locked schools owe.
+  if (isSupabaseConfigured()) return liveInvoices(school, payments);
   if (school.invoices?.length) return school.invoices;
-  // No invoice table yet: production shows no invoices rather than invented history.
-  if (school.status === "Trial" || isSupabaseConfigured()) return [];
+  if (school.status === "Trial") return [];
   return FALLBACK_MONTHS.map((period, index) => ({
     id: `${school.id}-${period}`,
     period,
@@ -54,9 +58,16 @@ function invoicesFor(school: School): SchoolInvoice[] {
 
 export function SuperAdminOverview() {
   const router = useRouter();
+  const [dueOpen, setDueOpen] = useState(false);
   const { schools } = useSuperAdmin();
   const [planFilter, setPlanFilter] = useState<"all" | "monthly" | "yearly">("all");
   const [addOpen, setAddOpen] = useState(false);
+
+  const [payments, setPayments] = useState<SchoolPayment[]>([]);
+  useEffect(() => {
+    // The graph stays empty if this fails; Revenue And Growth reports the error.
+    if (isSupabaseConfigured()) apiFetchPayments().then(setPayments).catch(() => undefined);
+  }, []);
 
   const metrics = useMemo(() => {
     const countByStatus = (status: School["status"]) =>
@@ -84,7 +95,7 @@ export function SuperAdminOverview() {
     let unpaidCount = 0;
 
     for (const school of schools) {
-      for (const invoice of invoicesFor(school)) {
+      for (const invoice of invoicesFor(school, payments)) {
         const current = monthTotals.get(invoice.period) ?? {
           invoiced: 0,
           collected: 0,
@@ -98,6 +109,13 @@ export function SuperAdminOverview() {
         }
         monthTotals.set(invoice.period, current);
       }
+    }
+
+    // Money from a school no longer listed still counts, so totals match Payment History.
+    for (const p of payments.filter((x) => !schools.some((s) => x.school_id && fromDbId(x.school_id) === s.id))) {
+      const month = p.paid_on.slice(0, 7);
+      const current = monthTotals.get(month) ?? { invoiced: 0, collected: 0 };
+      monthTotals.set(month, { invoiced: current.invoiced + p.amount_pkr, collected: current.collected + p.amount_pkr });
     }
 
     const allMonths = Array.from(monthTotals.keys()).sort();
@@ -124,7 +142,14 @@ export function SuperAdminOverview() {
       .map((x) => x.nextInvoiceDate)
       .sort()[0];
 
+    const nextDueSchools = schools.filter((x) => x.status !== "Trial" && x.status !== "Locked" && x.nextInvoiceDate === nextBillingCycle);
+    const nextDueAmount = nextDueSchools.reduce((a, x) => a + x.monthlyFeePKR, 0);
+    const nextDueWho = nextDueSchools.length === 1 ? nextDueSchools[0].name : `${nextDueSchools.length} schools`;
+
     return {
+      nextDueAmount,
+      nextDueWho,
+      nextDueSchools,
       activeValue,
       graceValue,
       activeMrr,
@@ -146,7 +171,7 @@ export function SuperAdminOverview() {
       graceCount: countByStatus("Grace"),
       lockedCount: countByStatus("Locked"),
     };
-  }, [schools]);
+  }, [schools, payments]);
 
   const planRows = useMemo(
     () =>
@@ -154,7 +179,8 @@ export function SuperAdminOverview() {
         // Same definition as the MRR card: Active and overdue schools; trials and locked ones are not counted.
         const list = schools.filter((s) => (s.billingCycle ?? "monthly") === cycle && !s.onTrial && (s.status === "Active" || s.status === "Grace"));
         const sum = list.reduce((acc, s) => acc + monthlyValue(s), 0);
-        return { cycle, count: list.length, sum, share: metrics.activeMrr ? Math.round((sum / metrics.activeMrr) * 100) : 0 };
+        const billed = list.reduce((a, x) => a + x.monthlyFeePKR, 0);
+        return { cycle, count: list.length, sum, billed, share: metrics.activeMrr ? Math.round((sum / metrics.activeMrr) * 100) : 0 };
       }),
     [metrics.activeMrr, schools]
   );
@@ -272,7 +298,7 @@ export function SuperAdminOverview() {
             icon="wallet"
             tone="green"
             value={<Tween k="ov-mrr" val={metrics.activeMrr} fmt="usd" />}
-            sub={`${usd(metrics.activeMrr * 12)}/yr · ${metrics.collectionRate === null ? "No invoices yet" : `${metrics.collectionRate}% collection rate`}`}
+            sub={`${usd(metrics.activeMrr * 12)}/yr · ${metrics.collectionRate === null ? "No payments yet" : `${metrics.collectionRate}% collection rate`}`}
           />
         </button>
         <button
@@ -300,7 +326,7 @@ export function SuperAdminOverview() {
                 </span>
                 Billing And Revenue Progress
               </h3>
-              <p>Invoiced vs. collected in PKR ({metrics.collectionRate === null ? "No invoices yet" : `${metrics.collectionRate}% collected`})</p>
+              <p>Invoiced vs. collected in PKR ({metrics.collectionRate === null ? "No payments yet" : `${metrics.collectionRate}% collected`})</p>
             </div>
             <div className="ch-legend">
               <span>
@@ -314,7 +340,7 @@ export function SuperAdminOverview() {
             </div>
           </div>
           <div className="card-body">
-            {metrics.totalInvoiced > 0 ? <Chart svg={chartSvg} /> : <div className="empty-row">No invoices yet.</div>}
+            {metrics.totalInvoiced > 0 ? <Chart svg={chartSvg} /> : <div className="empty-row">No payments recorded yet.</div>}
             <div className="mix-wrap">
               <div className="row-between">
                 <span className="sm strong">School status distribution</span>
@@ -353,7 +379,7 @@ export function SuperAdminOverview() {
                 </span>
                 Billing Breakdown
               </h3>
-              <p>Paying schools (trials and locked excluded) and their value per month (PKR)</p>
+              <p>What paying schools are billed (trials and locked excluded)</p>
             </div>
           </div>
           <div className="card-body" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -367,7 +393,7 @@ export function SuperAdminOverview() {
                     <span className="strong">
                       {row.count} school{row.count === 1 ? "" : "s"}
                     </span>{" "}
-                    <span className="muted">({usd(row.sum)})</span>
+                    <span className="muted">({usd(row.billed)} / {row.cycle === "yearly" ? "year" : "month"})</span>
                   </div>
                 </div>
                 <div style={{ height: 8, borderRadius: 999, background: "var(--fill)", overflow: "hidden" }}>
@@ -390,15 +416,32 @@ export function SuperAdminOverview() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
+                flexWrap: "wrap",
+                gap: 8,
                 fontSize: "12.5px",
                 color: "var(--text-2)",
               }}
             >
               <span>
-                Next payment due: <strong>{metrics.nextBillingCycle ? fdate(metrics.nextBillingCycle) : "—"}</strong>
+                Next payment:{" "}
+                <strong>
+                  {!metrics.nextBillingCycle ? (
+                    "—"
+                  ) : metrics.nextDueSchools.length > 1 ? (
+                    <>
+                      {usd(metrics.nextDueAmount)} ·{" "}
+                      <button type="button" className="btn-link" onClick={() => setDueOpen(true)}>
+                        {metrics.nextDueWho}
+                      </button>{" "}
+                      · {fdate(metrics.nextBillingCycle)}
+                    </>
+                  ) : (
+                    `${usd(metrics.nextDueAmount)} · ${metrics.nextDueWho} · ${fdate(metrics.nextBillingCycle)}`
+                  )}
+                </strong>
               </span>
               <span>
-                Total: <strong>{usd(metrics.activeMrr)} / mo</strong>
+                Monthly average: <strong>{usd(metrics.activeMrr)}</strong>
               </span>
             </div>
           </div>
@@ -499,6 +542,21 @@ export function SuperAdminOverview() {
           </table>
         </div>
       </div>
+      <DesignModal
+        open={dueOpen}
+        onClose={() => setDueOpen(false)}
+        title="Next Payment"
+        sub={metrics.nextBillingCycle ? `${usd(metrics.nextDueAmount)} due on ${fdate(metrics.nextBillingCycle)}` : ""}
+      >
+        {metrics.nextDueSchools.map((x) => (
+          <div key={x.id} className="row-between" style={{ padding: "10px 0", borderBottom: "1px solid var(--border)" }}>
+            <button type="button" className="btn-link" onClick={() => router.push(`/super-admin/schools?open=${x.id}`)}>
+              {x.name}
+            </button>
+            <span className="strong">{usd(x.monthlyFeePKR)}</span>
+          </div>
+        ))}
+      </DesignModal>
       <AddSchoolDrawer
         open={addOpen}
         onClose={() => setAddOpen(false)}

@@ -15,6 +15,7 @@ import type { NavItem } from "@/lib/config/navigation";
 import { ROLE_HOME_ROUTE, DEMO_TODAY } from "@/lib/services/authService";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { IlmchainAssistant } from "@/components/shared/IlmchainAssistant";
 import { Icon } from "@/components/design/Icon";
 import { DesignDrawer } from "@/components/design/kit";
 import { BRAND_MARK_SVG, BRAND_NAME, avatarTone, dateChipLabel } from "@/lib/design/markup";
@@ -543,6 +544,7 @@ export function ShellFrame({
       </main>
 
       {extras}
+      {role !== "superadmin" && activeSchool && activeSchool.features.assistant !== false ? <IlmchainAssistant /> : null}
       <DesignDrawer open={notice !== null} onClose={() => setNotice(null)} title={notice?.title ?? ""} icon="bell" sub={notice?.detail} noAutofocus>
         <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{notice?.body}</p>
       </DesignDrawer>

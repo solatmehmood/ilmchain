@@ -109,6 +109,7 @@ export async function POST(request: Request) {
       "parent",
     ],
     allowMockRead: true,
+    feature: "assistant",
   });
   if (!guard.ok) return guard.response;
 

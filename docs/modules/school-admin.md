@@ -206,3 +206,5 @@ The page holds this month's challans plus unpaid arrears only. School Reports to
 
 ## Load states (2026-12-22, Supabase mode)
 While the first load runs the portal shows loading placeholders; if it fails with nothing loaded, pages (except settings) show "Could Not Load Your Data" with Try Again, never zero figures. Guard: `components/admin/AdminFeatureGuard.tsx`.
+
+Exams And Results follows the Examinations switch (2026-12-25): hidden in the menu, guarded page, marks read returns empty.

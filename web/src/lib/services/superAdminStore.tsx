@@ -84,6 +84,7 @@ export const FEATURE_CATALOG: FeatureMeta[] = [
   { key: "campuses", name: "Multi-Campus Oversight", desc: "All Campuses overview, side-by-side comparison and a Campus Selector for the group leadership.", minPlan: "Enterprise" },
   { key: "syllabus", name: "Syllabus Tracking", desc: "Units and topics per class subject; teachers tick topics covered and admins see completion.", minPlan: "Starter" },
   { key: "timetable", name: "Timetable", desc: "Weekly class timetable with teacher clash detection, a teacher day view and a parent week view.", minPlan: "Starter" },
+  { key: "assistant", name: "AI Assistant", desc: "Chat helper on every school portal that answers from the signed-in user's own records.", minPlan: "Starter" },
   { key: "students", name: "Students & Admissions", desc: "Student directory, class enrollments, and admission records.", minPlan: "Starter" },
 ];
 
@@ -362,6 +363,7 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
           guides: true,
           syllabus: true,
           timetable: true,
+          assistant: true,
         },
         createdAt: appDate(),
         nextInvoiceDate: input.startTrial ? "2026-12-23" : "2027-01-08",

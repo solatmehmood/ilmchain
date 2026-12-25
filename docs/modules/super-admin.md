@@ -238,3 +238,5 @@ Not yet tried live: resend credentials, trial expiry, guide video upload, pictur
 
 Revenue card "Net monthly trend" is labelled "MoM revenue change".
 The Revenue Ledger table was removed (owner, 2026-12-25); cards, chart, month report and CSV export remain.
+Overview Billing Breakdown (2026-12-25): rows show the billed amount per year or month; bars are each type's share of the monthly average; footer shows the next payment (amount, school, date) and the monthly average.
+AI Assistant (2026-12-25): switch `assistant` (on unless unticked). `ShellFrame` shows `IlmchainAssistant` on school portals; database mode answers through `/api/mushir` (own records; Google Gemini only if `GEMINI_API_KEY` is set).

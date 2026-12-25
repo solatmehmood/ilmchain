@@ -93,7 +93,7 @@ export const ROLE_NAV_ITEMS: Record<Role, NavItem[]> = {
     { id: "ad-online", label: "Online Classes", shortLabel: "Online", href: "/admin/online", icon: "video", featureKey: "online", group: "Academics", badge: { text: "2 live", tone: "red" } },
     { id: "ad-tests", label: "Tests And Exams", shortLabel: "Tests", href: "/admin/test-schedule", icon: "clip", featureKey: "testsched", group: "Academics" },
     { id: "ad-test-reports", label: "Test Reports", shortLabel: "Reports", href: "/admin/test-reports", icon: "chart", featureKey: "testreports", group: "Academics" },
-    { id: "ad-exams", label: "Exams And Results", shortLabel: "Exams", href: "/admin/exams", icon: "award", group: "Academics" },
+    { id: "ad-exams", label: "Exams And Results", shortLabel: "Exams", href: "/admin/exams", icon: "award", featureKey: "exams", group: "Academics" },
     { id: "ad-ptm", label: "Parent Meetings (PTM)", shortLabel: "PTM", href: "/admin/ptm", icon: "calendar", featureKey: "ptm", group: "Academics" },
     { id: "ad-reports", label: "School Reports", shortLabel: "Ops", href: "/admin/reports", icon: "file", group: "Operations" },
     { id: "ad-expenses", label: "Expenses And Assets", shortLabel: "Expenses", href: "/admin/expenses", icon: "briefcase", featureKey: "expenses", group: "Operations" },

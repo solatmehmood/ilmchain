@@ -27,6 +27,9 @@ Type: **Smoke** runs after every change. **Regression** runs for the changed are
 | SA-OVW-05 | Regression | Click each card and button | Opens the matching page or drawer | Pass |
 | SA-OVW-09 | Regression | Lock a school by hand | Labelled Locked (not Expired or overdue) in the alert strip and ending table | Pass |
 | SA-OVW-06 | Regression | No schools at all | Empty states, no errors | Pass |
+| SA-OVW-10 | Regression | One yearly (70,000) and one monthly (5,000) school: read Billing Breakdown | 70,000 / year, 5,000 / month; next payment is only the nearest school's fee; average 10,833 | Pass |
+| SA-OVW-11 | Regression | Several schools due on the same nearest date; click "N schools" | Drawer lists each with its fee and the total; a name opens that school | Pass |
+| SA-OVW-12 | Regression | Record a payment, open Overview | Billing And Revenue Progress shows it as invoiced and collected | Pass |
 
 ## 3. Add School
 | ID | Type | What to do | Expected | Result (2026-12-25) |
@@ -102,6 +105,8 @@ Rule: signed out after 5 full days unpaid (fixed). A free trial's end date is it
 | SA-FEAT-06 | Regression | Parent off: School Admin admits a student with a parent email | Saved; no login, no email | Pass |
 | SA-FEAT-07 | Regression | Parent on again: "Send Parent Logins" | Logins emailed; siblings share one; button disappears | Pass |
 | SA-FEAT-08 | Regression | Parent off: link siblings with a shared login ticked | Linked; no login, no email | Pass |
+| SA-FEAT-10 | Regression | Turn Examinations off, sign in as School Admin, open Exams And Results by menu and address | Not in the menu; page shows turned off; exam marks API empty | Pass |
+| SA-FEAT-11 | Regression | Feature Toggles lists AI Assistant; School Admin asks it a question; switch it off | Answer uses the school's own records; off removes the button and the API refuses | Pass (part: School Admin, desktop) |
 
 ## 8. Campuses
 | ID | Type | What to do | Expected | Result (2026-12-25) |

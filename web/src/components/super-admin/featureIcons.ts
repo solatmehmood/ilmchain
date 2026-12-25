@@ -1,6 +1,6 @@
 import {
   Award,
-  BarChart2,
+  BarChart2, MessageCircle,
   BookOpen,
   Briefcase,
   Calendar,
@@ -35,4 +35,5 @@ export const FEATURE_ICON: Record<FeatureKey, LucideIcon> = {
   guides: HelpCircle,
   syllabus: BookOpen,
   timetable: Calendar,
+  assistant: MessageCircle,
 };

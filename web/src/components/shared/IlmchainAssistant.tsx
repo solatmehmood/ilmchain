@@ -1,5 +1,6 @@
 "use client";
 
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -118,17 +119,19 @@ export function IlmchainAssistant() {
     setInput("");
     setTyping(true);
 
-    window.setTimeout(() => {
-      const reply = resolveAssistantQuery(role, query, activeSchool);
-      const botMsg: ChatMessage = {
-        id: `a-${Date.now()}`,
-        sender: "assistant",
-        text: reply.text,
-        reply,
-      };
-      setMessages((prev) => [...prev, botMsg]);
+    const answer = (reply: AssistantReply) => {
+      setMessages((prev) => [...prev, { id: `a-${Date.now()}`, sender: "assistant", text: reply.text, reply }]);
       setTyping(false);
-    }, 320);
+    };
+    if (!isSupabaseConfigured()) {
+      window.setTimeout(() => answer(resolveAssistantQuery(role, query, activeSchool)), 320);
+      return;
+    }
+    // Database mode: the server answers from the signed-in user's own records, never from demo data.
+    void fetch("/api/mushir", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: query }) })
+      .then(async (r) => (r.ok ? ((await r.json()) as { reply?: string }).reply : undefined))
+      .catch(() => undefined)
+      .then((text) => answer({ text: text ?? "I could not answer just now. Please try again." }));
   };
 
   const handleReset = () => {

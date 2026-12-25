@@ -28,7 +28,7 @@ let saId; const made=[]; const users=[]; let keep, t0;
   const q1=()=>page.locator('body').innerText().then(t=>t.replace(/\s+/g,' '));
   const dl=async(btn)=>{const [d]=await Promise.all([page.waitForEvent('download',{timeout:15000}),page.locator(btn).first().click()]); return fs.readFileSync(await d.path(),'utf8');};
   let E;
-  await step('rev',async()=>{ E=await mk('rv'); const p=await api('POST','/api/super-admin/payments',{schoolId:E.row.id,amount_pkr:777000,method:'Cash',reference:'QA-REV-'+stamp,paid_on:today,proof:null});
+  await step('rev',async()=>{ E=await mk('rv'); const p=await api('POST',`/api/super-admin/schools/${E.row.id}`,{action:'mark_paid',due:(E.row.trial_ends_at||E.row.next_invoice_date),amount_pkr:777000,method:'Cash',reference:'QA-REV-'+stamp,paid_on:today,proof:null});
     await go('/super-admin/revenue'); const t=await q1(); const csv=await dl('button:has-text("Export Report")').catch(e=>''); 
     rec('SA-REV-02',p.s<300&&csv.includes(E.name)&&csv.includes('777000')&&!/No payments recorded/.test(t),{s:p.s,j:p.j,csv:csv.slice(0,150)});
     await page.selectOption('select[aria-label="Filter payment status"]','unpaid'); await sleep(800); const u=await q1(); await page.selectOption('select[aria-label="Filter payment status"]','paid'); await sleep(800); const pd=await q1();
@@ -59,6 +59,8 @@ let saId; const made=[]; const users=[]; let keep, t0;
   for(const s of made){ await L.sb.from('school_payments').delete().eq('school_name',s.name); await L.sb.from('school_payments').delete().eq('school_id',s.id); const ps=(await L.sb.from('profiles').select('id').eq('school_id',s.id)).data||[]; for(const p of ps) users.push(p.id); await L.sb.from('schools').delete().eq('id',s.id); }
   await L.sb.from('school_payments').delete().like('school_name',`QA-Run %${stamp}%`);
   for(const u of [saId,...users]) if(u) await L.sb.auth.admin.deleteUser(u).catch(()=>{});
+  for(const u of [saId,...users]) if(u) await L.sb.from('profiles').delete().eq('id',u);
+  for(const s of made) await L.sb.from('platform_settings').delete().like('key',`%${s.id}%`);
   if(t0) await L.sb.from('notification_logs').delete().like('event_type','billing_%').gte('created_at',t0);
   console.log('cleanup left =',(await L.sb.from('schools').select('id').like('name',`QA-Run %${stamp}%`)).data.length);
 });

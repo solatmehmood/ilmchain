@@ -8,7 +8,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React, { useEffect, useMemo, useState } from "react";
 import { apiFetchPayments } from "@/lib/services/superAdminApi";
 import { fromDbId } from "@/lib/supabase/idMap";
-import type { SchoolPayment } from "@/lib/config/payments";
+import { liveInvoices, type SchoolPayment } from "@/lib/config/payments";
 import type { School, SchoolInvoice } from "@/lib/types/domain";
 import { useSuperAdmin } from "@/lib/services/superAdminStore";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -18,18 +18,6 @@ import { CalendarFilter, Chart, PageHead, Stat, Tween } from "@/components/desig
 import { fdate, lineChart, monthLabel, usd } from "@/lib/design/charts";
 
 const FALLBACK_MONTHS = monthWindow(-5, 0);
-
-/** Live rows are real money: each recorded payment, plus the amount an overdue or locked school still owes. */
-function liveInvoices(school: School, payments: SchoolPayment[]): SchoolInvoice[] {
-  const rows: SchoolInvoice[] = payments
-    .filter((p) => p.school_id && fromDbId(p.school_id) === school.id)
-    .map((p) => ({ id: p.id, period: p.paid_on.slice(0, 7), issued: p.period_due, amount: p.amount_pkr, paidOn: p.paid_on }));
-  if ((school.status === "Grace" || school.status === "Locked") && school.nextInvoiceDate) {
-    const period = school.nextInvoiceDate.slice(0, 7);
-    rows.push({ id: `${school.id}-due`, period, issued: school.nextInvoiceDate, amount: school.monthlyFeePKR });
-  }
-  return rows;
-}
 
 function invoicesFor(school: School, payments: SchoolPayment[]): SchoolInvoice[] {
   if (isSupabaseConfigured()) return liveInvoices(school, payments);

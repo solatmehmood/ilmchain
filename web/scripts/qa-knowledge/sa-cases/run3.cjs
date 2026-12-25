@@ -96,6 +96,8 @@ let saId; const made=[]; const users=[]; let keep, t0, gKeep;
   await L.sb.from('school_payments').delete().like('school_name',`QA-Run %${stamp}%`);
   if(gKeep!==undefined){ if(gKeep) await L.sb.from('platform_settings').upsert(gKeep); else await L.sb.from('platform_settings').delete().eq('key','guides'); }
   for(const u of [saId,...users]) if(u) await L.sb.auth.admin.deleteUser(u).catch(()=>{});
+  for(const u of [saId,...users]) if(u) await L.sb.from('profiles').delete().eq('id',u);
+  for(const s of made) await L.sb.from('platform_settings').delete().like('key',`%${s.id}%`);
   if(t0) await L.sb.from('notification_logs').delete().like('event_type','billing_%').gte('created_at',t0);
   console.log('cleanup left =',(await L.sb.from('schools').select('id').like('name',`QA-Run %${stamp}%`)).data.length);
 });

@@ -55,6 +55,7 @@ const ALL_FEATURES_ON: Record<FeatureKey, boolean> = {
   guides: true,
   syllabus: true,
   timetable: true,
+  assistant: true,
 };
 
 export const MOCK_SCHOOLS: School[] = [

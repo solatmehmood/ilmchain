@@ -167,6 +167,9 @@ Route group `web/src/app/(portal)/parent/*` (role `parent`, login `/beacons/logi
 Shell config `components/parent/parentShellConfig.tsx`, CSS `styles/design-parent.css`, kit `parent/pcKit.tsx`, UI state + view model `parent/pcUi.tsx`, overlays `parent/ParentOverlays.tsx`, inline hex `lib/design/pcMarkup.ts`.
 New routes `/parent/tests`, `/parent/complaints`, `/parent/ptm`; legacy `/parent/exams|feedback|attendance` redirect. Knowledge base: `docs/modules/parent.md`. QA: `ROLE=parent`.
 
+## AI Assistant (user, 2026-12-25)
+Floating chat on every school portal with a Feature Toggles switch `assistant`, on by default. Database mode answers only via `/api/mushir`, never demo data.
+
 ## One control style (user, 2026-12-25)
 Dropdowns, calendars and upload buttons look the same everywhere. Upload: `label.btn.btn-sm` with the `upload` icon and a hidden file input.
 

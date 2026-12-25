@@ -34,7 +34,8 @@ export type FeatureKey =
   | "complaints"
   | "guides"
   | "syllabus"
-  | "timetable";
+  | "timetable"
+  | "assistant";
 
 export interface EnabledRoles {
   admin: true; // Required
