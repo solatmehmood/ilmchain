@@ -637,7 +637,7 @@ export function StaffCredentialsDrawer() {
               </button>
             </div>
             <span className="hint">
-              The staff member is asked to change this password at first sign-in. It is not stored anywhere and cannot be shown again.
+              The staff member can change this password in Account Settings. It is not stored anywhere and cannot be shown again.
             </span>
           </div>
           <div className="span2">

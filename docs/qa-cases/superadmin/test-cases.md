@@ -9,11 +9,14 @@ Type: **Smoke** runs after every change. **Regression** runs for the changed are
 |---|---|---|---|---|
 | SA-AUTH-01 | Smoke | Sign in with the right password | Overview opens | Pass |
 | SA-AUTH-02 | Smoke | Sign in with a wrong password | Error inside the login card | Pass |
-| SA-AUTH-03 | Security | First sign-in with a temporary password | Only Settings works until the password is changed | Pass |
+| SA-AUTH-03 | Security | First sign-in with a temporary password | Overview opens; no forced change (owner, 2026-12-25) | Pass |
 | SA-AUTH-04 | Smoke | Log out, then press Back | Login page; no data shown | Pass |
 | SA-AUTH-05 | Security | A school user or a visitor opens a Super Admin page | Refused | Pass |
 | SA-AUTH-06 | Security | The same users call each Super Admin API | 401 or 403, nothing changes | Pass (part: main APIs only) |
 | SA-AUTH-07 | Security | Forgot password | Reset email arrives; new password works | Pass (part: email delivery not) |
+| SA-AUTH-08 | Security | Create two schools and resend credentials | Every temporary password is different | Pass |
+| SA-AUTH-09 | Smoke | Forgot password, set a new one, sign in | Overview opens | Pass |
+| SA-AUTH-10 | Regression | School Owner uploads, then removes, a profile picture | Top bar shows it, also after reload; initials after removal | Pass |
 
 ## 2. Overview
 | ID | Type | What to do | Expected | Result (2026-12-25) |
@@ -44,7 +47,7 @@ Type: **Smoke** runs after every change. **Regression** runs for the changed are
 | SA-ADD-08 | Regression | Name or subdomain already used | Refused with a message | Pass |
 | SA-ADD-09 | Security | Reserved subdomain (`teacher`, `owner`, `admin`) | Refused | Pass |
 | SA-ADD-10 | Regression | Email with a domain that cannot receive mail | Refused | Pass |
-| SA-ADD-11 | Smoke | Principal signs in with the emailed password | Works; must change password | Pass |
+| SA-ADD-11 | Smoke | Principal signs in with the emailed password | Overview opens; changing the password is optional | Pass |
 | SA-ADD-12 | Regression | Click Create twice quickly | One school only | Pass |
 | SA-ADD-13 | Regression | Close a filled form | Asks to discard | Pass |
 | SA-ADD-14 | Regression | Upload a logo | Shows on the school's login page | Pass |

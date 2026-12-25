@@ -126,7 +126,7 @@ export function renderNotificationTemplate(
         `• Portal Login URL: ${loginUrl}\n` +
         `• Email: ${email}\n` +
         `• Temporary Password: ${tempPassword}\n\n` +
-        `For your security, please sign in using the link above and change your password on your first login.\n\n` +
+        `Sign in using the link above. You can change your password any time in Account Settings.\n\n` +
         `Thank you for partnering with us,\nThe Ilmchain Team`;
       break;
     }
@@ -257,7 +257,7 @@ export function renderNotificationTemplate(
         </tr>
       </table>
       <p style="font-family:${FONT};font-size:14px;font-style:normal;font-weight:400;line-height:1.6;color:#1E293B;margin:0 0 14px">
-        For your security, please sign in using the link above and change your password on your first login.
+        Sign in using the link above. You can change your password any time in Account Settings.
       </p>
       <p style="font-family:${FONT};font-size:14px;font-style:normal;font-weight:400;line-height:1.6;color:#1E293B;margin:0">
         Thank you for partnering with us,<br />

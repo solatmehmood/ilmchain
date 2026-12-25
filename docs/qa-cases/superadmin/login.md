@@ -22,10 +22,6 @@
 - severity: cosmetic   - status: fixed, awaiting QA (2026-12-15)   - found: 2026-12-15
 - steps: logged out, open /super-admin/revenue. Expected: after login return to /super-admin/revenue. Actual: redirect to /login, then role home.
 
-### SUPERADMIN-LOGIN-LANDING · Forced-password user lands on Settings with the right toast
-- tags: flow   - status: fixed, awaiting QA (2026-12-15)
-- expected: forced user -> `<home>/settings?forcePasswordChange=1`, toast "Set a new password to continue."; normal Super Admin still lands on Overview. All 6 roles share `authenticateWithSupabase`.
-
 ### SUPERADMIN-LOGIN-NEXT-SAFETY · `?next=` open-redirect guards
 - tags: security   - status: fixed, awaiting QA (2026-12-15)
 - expected: `//evil.com`, `https://evil.com`, `/\evil.com`, `/admin/...` (other portal) and `/super-admin/../admin` all land on the role home; `/super-admin/plans` lands there; forced users ignore `next`.
@@ -33,7 +29,3 @@
 ### RUN2 2026-12-15 status update
 - Cases above marked "fixed, awaiting QA" were re-run in run 2: status verified (evidence in docs/progress/qa-superadmin-run2.md). Exceptions: see F-numbers there.
 
-## SA-LOG-R4-01 Forced school admin / Executive makes data calls before the password change
-- tags: api, regression, status: verified 2026-12-16 (run 5)
-- steps (production build; dev hides it): sign in as a school admin (and an School Owner) with `must_change_password`; watch network + console on the change-password page, then hard reload.
-- expected: 0 responses >= 400, 0 console errors; data loads normally after the password is changed. Regression: `QA_EXTRA_ONLY=sa5-fixes.cjs npm run qa:run` (prod build, DB snapshot/restore).

@@ -3,10 +3,6 @@
 - severity: cosmetic   - status: fixed, awaiting QA (2026-12-15)   - found: 2026-12-15   - verified: -
 - expected: both cards same left/right edge (284..924 at 1440); Back To Overview right edge = card right edge.
 
-### SUPERADMIN-SETTINGS-FORCED-BACK · No Back/Cancel when password change is forced
-- tags: flow   - status: fixed, awaiting QA (2026-12-15)
-- steps: sign in as a forced user (throwaway). expected: Back To Overview and Cancel hidden; page head shows "Set a new password to continue."; profile card still saves.
-
 ### SUPERADMIN-SETTINGS-PROFILE-TOAST · Exactly one toast on profile save
 - tags: ui|flow|regression   - status: fixed, awaiting QA (2026-12-15)
 - expected: one "Profile updated." (detail "Your name, phone and picture are saved.") for every role; API failure shows exactly one error and no success. Also `PATCH /api/auth/me` rejects `javascript:`/`http:` avatars (400) and stores whole `data:image/(png|jpeg|webp)` URLs up to 200k chars.
@@ -17,13 +13,6 @@
 ### SUPERADMIN-SETTINGS-OTHER-ROLES-LAYOUT (F1) · same S2/S3 defects on the 5 school roles
 - tags: ui|layout|flow   - severity: minor   - status: open   - found: 2026-12-15
 - steps: forced user of admin/accountant/teacher/parent/executive -> /settings; expected: cards same width/edge, no Back To Overview when forced. actual: 480 vs 640 cards touching, Executive scattered (x=284/853/284), Back shown and dead when forced.
-
-### SUPERADMIN-FORCED-NO-403 · Forced password page makes no failing requests (F5)
-- role: superadmin   - page: /super-admin/settings?forcePasswordChange=1   - tags: ui, api
-- severity: minor   - status: fixed, awaiting QA (2026-12-15 round 2)   - found: 2026-12-15   - verified: -
-- steps: Sign in as a forced SA, watch network and console; click a sidebar link.
-- expected: no 4xx responses, no console errors, bell empty, one toast "Set a new password to continue." per click.
-- regression: after the password change the portal loads data (hard navigation).
 
 ## SA-SET-R4-01 Settings phone accepts non-phone text
 - role: superadmin   - page: /super-admin/settings   - tags: ui, regression   - status: verified 2026-12-16 (run 5)

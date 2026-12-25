@@ -140,13 +140,6 @@ export async function middleware(request: NextRequest) {
           homeUrl.pathname = homeRoute;
           return NextResponse.redirect(homeUrl);
         }
-        const settingsRoute = `${homeRoute}/settings`;
-        if (cached.mcp && pathname !== settingsRoute) {
-          const pwdUrl = request.nextUrl.clone();
-          pwdUrl.pathname = settingsRoute;
-          pwdUrl.searchParams.set("forcePasswordChange", "1");
-          return NextResponse.redirect(pwdUrl);
-        }
         return response;
       }
     }
@@ -168,12 +161,7 @@ export async function middleware(request: NextRequest) {
       if (loginProfile?.is_active) {
         const homeRoute = ROLE_HOME_ROUTE[loginProfile.role as Role];
         const destUrl = request.nextUrl.clone();
-        if (loginProfile.must_change_password) {
-          destUrl.pathname = `${homeRoute}/settings`;
-          destUrl.searchParams.set("forcePasswordChange", "1");
-        } else {
-          destUrl.pathname = homeRoute;
-        }
+        destUrl.pathname = homeRoute;
         return NextResponse.redirect(destUrl);
       }
     }
@@ -259,15 +247,6 @@ export async function middleware(request: NextRequest) {
         return redir;
       }
     }
-  }
-
-  // Enforce mandatory password rotation before accessing other portal routes
-  const settingsRoute = `${homeRoute}/settings`;
-  if (profile.must_change_password && pathname !== settingsRoute) {
-    const pwdUrl = request.nextUrl.clone();
-    pwdUrl.pathname = settingsRoute;
-    pwdUrl.searchParams.set("forcePasswordChange", "1");
-    return NextResponse.redirect(pwdUrl);
   }
 
   // Stamp short-lived verified cache cookie so subsequent sidebar clicks don't block on Supabase

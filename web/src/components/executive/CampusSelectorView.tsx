@@ -243,12 +243,14 @@ export function CampusSelectorView() {
   const addStaff = () => guard() && setStaffForm({ cid: c.id });
   // Database mode: a campus card opens its sidebar page with this campus already selected in the filter.
   const openCard = (k: Sub) => {
-    if (!isSupabaseConfigured() || k === "students" || k === "attendance" || k === "results") return openSub(k);
+    if (!isSupabaseConfigured() || k === "students" || k === "results") return openSub(k);
     const fin = { gpFinMon: thisMonth(), gpFinCamp: c.id, gpFinType: "all" };
+    const ops = { gpOpsCamp: c.id, gpOpsStat: "all", gpOpsTab: "all", gpOpsQ: "" };
     const to = {
       staff: ["/owner/staff", { gsCampus: c.id, gsQ: "", gsRole: "all" }],
       fees: ["/owner/finance", { ...fin, gpFinView: "fees" }],
       expenses: ["/owner/finance", { ...fin, gpFinView: "expenses" }],
+      attendance: ["/owner/ops", { ...ops, gpOpsView: "students" }],
     } as const;
     setUi(to[k][1]);
     router.push(to[k][0]);
@@ -462,7 +464,7 @@ export function CampusSelectorView() {
             </div>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
               {SUBS.map(([k, l]) => (
-                <button key={k} type="button" className={`btn btn-sm ${sub === k ? "btn-primary" : ""}`} onClick={() => openSub(k)}>
+                <button key={k} type="button" className={`btn btn-sm ${sub === k ? "btn-primary" : ""}`} onClick={() => openCard(k)}>
                   {l}
                 </button>
               ))}

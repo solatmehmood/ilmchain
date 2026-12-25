@@ -257,7 +257,7 @@ export async function requireApiAuth(options: {
   const cacheKey = `${userId}:${String(claimsData.claims.session_id ?? "")}`;
   const cached = GUARD_CACHE.get(cacheKey);
   let profile: (VerifiedApiProfile & { schoolRow: GuardSchool | null }) | null = null;
-  if (!requireWritable && cached && cached.exp > Date.now() && !cached.value.must_change_password) {
+  if (!requireWritable && cached && cached.exp > Date.now()) {
     profile = cached.value;
   } else {
     const lookup = () =>
@@ -308,15 +308,6 @@ export async function requireApiAuth(options: {
   }
 
   // Enforce mandatory password rotation on all API routes unless explicitly exempted
-  if (!allowPendingPasswordChange && profile.must_change_password) {
-    return {
-      ok: false,
-      response: apiError(
-        "Password rotation required: change your temporary password via /api/auth/password first.",
-        403
-      ),
-    };
-  }
 
   // Enforce school-level lockout / deleted / expired-trial checks for all non-superadmin requests
   if (role !== "superadmin") {

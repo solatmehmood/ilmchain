@@ -18,12 +18,6 @@
 - expected: "No notifications"; no Beaconwood/Northfield text ever; "Loading schools..." until data.
 - regression: renewal/grace/lock items still appear for schools in those states.
 
-### SUPERADMIN-SHELL-FORCED-403 · Forced-password session makes no failing API call
-- tags: security, console, regression   - severity: minor   - status: fixed, awaiting QA (2026-12-16 round 3)   - found: 2026-12-16
-- steps: log in as a user with must_change_password (SA, or admin of a school); watch the network on the landing page.
-- expected: 0 responses >= 400 and 0 console errors. actual: 1x `GET /api/super-admin/guides` 403 + console error right after login (SA and school admin). Cause: `shellStore.tsx` guard reads `?forcePasswordChange=1` from the URL, which is not yet set when the effect fires right after sign-in; it should use the session's must-change flag.
-- automation: `sa3-forced.cjs`
-
 ### SUPERADMIN-FEATURES-OFF-CONTRAST · OFF feature cards meet 4.5:1
 - tags: contrast   - severity: minor   - status: fixed, awaiting QA (2026-12-16 round 3)   - found: 2026-12-16
 - actual: muted rgb(94,107,100) on cream rgb(250,248,243) = 3.36:1 for 4 texts on the OFF cards ("OFF", descriptions). automation: `qa:ux` ROLE=superadmin with a school that has a module off.

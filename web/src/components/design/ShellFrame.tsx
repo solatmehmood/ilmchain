@@ -421,7 +421,12 @@ export function ShellFrame({
               title="Account menu"
             >
               <span className="avatar" data-tone={avatarTone(ini)}>
-                {ini}
+                {session.user.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={session.user.avatarUrl} alt="" style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }} />
+                ) : (
+                  ini
+                )}
               </span>
               <span className="who">
                 <b>{person}</b>

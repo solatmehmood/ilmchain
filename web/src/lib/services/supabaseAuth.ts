@@ -55,7 +55,7 @@ export async function fetchOwnProfileState(): Promise<{ user: UserProfile; mustC
     .eq("id", auth.user.id)
     .single();
   if (!data || !(data as ProfileRow).is_active) return null;
-  return { user: profileRowToUser(data as ProfileRow), mustChange: Boolean((data as ProfileRow).must_change_password) };
+  return { user: profileRowToUser(data as ProfileRow), mustChange: false }; // Changing the password is optional (owner, 2026-12-25).
 }
 
 /** Forced first sign-in lands on Settings, matching what the middleware would do next. */

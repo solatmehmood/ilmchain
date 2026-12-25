@@ -31,7 +31,7 @@ Every school gets all features; any can be unticked in Add School or switched of
 - On load the store reads schools, deleted schools and billing rules. If they never load, every page except Settings and Guides shows "Could Not Load Data" with Try Again (`LoadGuard.tsx`).
 - Edits update the screen first; on failure the error is toasted and data is restored from the server. Add School waits for the server.
 - **Not saved to the database:** invoices and the activity log. Supabase mode therefore has no invoices.
-- While a password change is forced, no data loads, the bell is empty and sidebar links show "Set a new password to continue."
+- No forced password change (owner, 2026-12-25): sign-in opens Overview; Change Password in Account Settings is optional. The top bar shows the profile picture.
 
 ## Shell (`components/design/DesignShell.tsx`)
 
@@ -139,7 +139,7 @@ Offline or unreachable: "Could Not Reach The Server. Nothing was saved."
 
 ## Approved differences from the design
 
-Single Export button, Students (approx.) field, payment method in Edit, no Back button during a forced password change, bell marks read on close, modals as right-side drawers, the Change Password card, "Read-Only Lockout" wording with a disabled Automatic Lockout switch, "trials excluded" on the plan breakdown.
+Single Export button, Students (approx.) field, payment method in Edit, bell marks read on close, modals as right-side drawers, the Change Password card, "Read-Only Lockout" wording with a disabled Automatic Lockout switch, "trials excluded" on the plan breakdown.
 
 ## Product intent (`ILMCHAIN_BIBLE.md`) that the app does not meet
 

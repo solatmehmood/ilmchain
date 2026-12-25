@@ -25,9 +25,9 @@ Allowed differences only:
 1. **Data** — app mock/store data instead of the design's seed data (user decision 2026-12-10).
 2. **Preview-only chrome** — `#sg-preview-role-nav` select and "Switch role" quick-search entries are never ported.
 3. **No SMS** wording anywhere (email + WhatsApp only).
-4. App-only needs, each approved by the user (e.g. SA Change Password card for `forcePasswordChange`).
+4. App-only needs, each approved by the user (e.g. the Change Password card in every role's Account Settings).
 5. **All modals open as the right-side drawer** in every role (user, 2026-12-11) — `kit.tsx` `ModalAsDrawerContext` default `true`; `DesignModal` renders `DesignDrawer`. Port design modals with `DesignModal`; never hand-build a centre modal.
-6. **Visual fixes over the design** live only in `web/src/styles/design-fixes.css` (imported last by every portal layout): school/person columns left-aligned (supersedes the earlier centre alignment, BUG-024), plan badge spacing, feature tile icon alignment, Peak High/Low pill, school tables fitted to laptop widths; tab bars that do not fit wrap, and tables that would scroll on laptops tighten (`lib/design/fit.ts`, run by `ShellFrame`, sets `data-wrap` / `data-tight`). Also app-only: forced first sign-in shows `design/ChangePasswordCard.tsx` on the settings page; Revenue graph covers 6 months. School Admin at 901-1320px (QA 2026-12-17): tables that still overflow tighten further (smaller text, no avatars, button icons or pill dots) and the test week grid narrows without its class-code chip. All roles, staging QA 2026-12-25: from 901px money in stat cards wraps instead of being cut off; at 901-1180px the Super Admin and School Owner phone and email fields stack (rule keyed on `#sg-prof-phone`, shared by profile forms).
+6. **Visual fixes over the design** live only in `web/src/styles/design-fixes.css` (imported last by every portal layout): school/person columns left-aligned (supersedes the earlier centre alignment, BUG-024), plan badge spacing, feature tile icon alignment, Peak High/Low pill, school tables fitted to laptop widths; tab bars that do not fit wrap, and tables that would scroll on laptops tighten (`lib/design/fit.ts`, run by `ShellFrame`, sets `data-wrap` / `data-tight`). Also app-only: Revenue graph covers 6 months. School Admin at 901-1320px (QA 2026-12-17): tables that still overflow tighten further (smaller text, no avatars, button icons or pill dots) and the test week grid narrows without its class-code chip. All roles, staging QA 2026-12-25: from 901px money in stat cards wraps instead of being cut off; at 901-1180px the Super Admin and School Owner phone and email fields stack (rule keyed on `#sg-prof-phone`, shared by profile forms).
 
 7. User-approved (2026-12-16): at 641-900px the sidebar is a closed overlay drawer (all roles); SA Schools rows are cards at 901-1300px; SA campus drawer has no email, phone or status fields.
 
@@ -169,6 +169,9 @@ New routes `/parent/tests`, `/parent/complaints`, `/parent/ptm`; legacy `/parent
 
 ## AI Assistant (user, 2026-12-25)
 Floating chat on every school portal with a Feature Toggles switch `assistant`, on by default. Database mode answers only via `/api/mushir`, never demo data.
+
+## Sign-in passwords (user, 2026-12-25)
+Every new account gets its own random temporary password. No forced change: first sign-in and sign-in after a reset open Overview; changing it is optional (the `must_change_password` column is ignored).
 
 ## One control style (user, 2026-12-25)
 Dropdowns, calendars and upload buttons look the same everywhere. Upload: `label.btn.btn-sm` with the `upload` icon and a hidden file input.

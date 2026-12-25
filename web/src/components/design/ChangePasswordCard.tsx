@@ -1,6 +1,6 @@
 "use client";
 
-/** App-only Change Password card (not in the locked design): SA always; other roles on forced first sign-in. */
+/** App-only Change Password card (not in the locked design): every role's Account Settings; changing is optional. */
 
 import React, { useState } from "react";
 import { Icon } from "@/components/design/Icon";

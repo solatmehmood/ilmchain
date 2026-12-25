@@ -165,7 +165,7 @@ export async function POST(request: Request) {
         email,
         phone: phone.slice(0, 40),
         title: "Parent / Guardian",
-        must_change_password: true,
+        must_change_password: false,
         is_active: true,
       });
       if (profErr) {

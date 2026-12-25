@@ -114,7 +114,6 @@ Report: `docs/progress/qa-parent-run1.md`. Migration `202612220001_issue_categor
 - **Fees**: the banner shows the campus bank from the database ("Pay at <bank>, account title…") or "Pay at the school office."; the hard-coded 1Link / Meezan text is mock-only.
 - **Overview**: week and term come from the school's own session (`/api/academic-session` now returns term and dates; hook `useLiveSession`).
 - **API** `GET /api/parent/children`: returns no challans/payments (fees), marks (exams), diary, online classes, tests (testsched) when the module is off, and nothing at all when the Parent Portal is off. `GET /api/parent/feedback` returns an empty list when complaints is off.
-- **Forced first sign-in**: the settings page fires no API calls (no 403s): `usePcView` and `ParentProvider` skip them while `mustChangePassword`.
 - **Settings** (shared `ExecutiveAccountView`, also used by Admin, Accountant, Teacher): phone is validated for Parent too; without a brand card the Change Password card sits beside the profile card (page fills its width).
 - **CSS** (`design-fixes.css`): weekend calendar days are readable; long unbroken words in table cells wrap.
 - Not changed on purpose: the Parent Meeting stat counters were correct (the QA reading was a count-up animation).

@@ -47,7 +47,7 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
   const tempPassword = generateTempPassword();
   const { error: pwErr } = await admin.auth.admin.updateUserById(prof.id, { password: tempPassword });
   if (pwErr) return apiError("Could not reset the temporary password.", 500);
-  await admin.from("profiles").update({ must_change_password: true }).eq("id", prof.id);
+  await admin.from("profiles").update({ must_change_password: false }).eq("id", prof.id);
 
   const emailStatus = await sendEmailAndLog({
     to: school.principal_email,

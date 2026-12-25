@@ -2718,7 +2718,7 @@ function StaffCreds() {
               <Icon name="lock" size={13} /> Copy
             </button>
           </div>
-          <span className="hint">Change is required at first sign-in; it cannot be shown again.</span>
+          <span className="hint">It can be changed in Account Settings; it cannot be shown again.</span>
         </div>
         <div className="span2">
           <span

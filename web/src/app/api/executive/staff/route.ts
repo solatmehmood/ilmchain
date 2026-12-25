@@ -176,7 +176,7 @@ export async function POST(request: Request) {
       phone,
       title: asTrimmedString(body.title) || defaultTitle,
       assignment: asTrimmedString(body.assignment).slice(0, 120),
-      must_change_password: true,
+      must_change_password: false,
       is_active: true,
     })
     .select("id, school_id, campus_id, role, full_name, email, phone, title, assignment, is_active")
@@ -210,7 +210,7 @@ export async function POST(request: Request) {
       onboarding: {
         email,
         tempPassword,
-        mustChangePassword: true,
+        mustChangePassword: false,
         emailStatus,
       },
     },

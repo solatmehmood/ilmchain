@@ -230,7 +230,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         ...session.user,
         name: cleanName,
         phone: cleanPhone,
-        avatarUrl: patch.avatarUrl ?? session.user.avatarUrl,
+        avatarUrl: "avatarUrl" in patch ? patch.avatarUrl : session.user.avatarUrl,
         role: session.user.role,
         school_id: session.user.school_id,
         campus_id: session.user.campus_id,

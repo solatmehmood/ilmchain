@@ -400,7 +400,7 @@ export async function POST(request: Request) {
     phone: principalPhone,
     email: principalEmail,
     title: "School Owner",
-    must_change_password: true,
+    must_change_password: false,
     is_active: true,
   });
 
@@ -443,7 +443,7 @@ export async function POST(request: Request) {
         loginUrl,
         principalEmail,
         tempPassword,
-        mustChangePassword: true,
+        mustChangePassword: false,
         emailStatus,
       },
     },
