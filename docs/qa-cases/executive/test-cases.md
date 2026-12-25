@@ -38,3 +38,12 @@
 | SO-STU-02 | Regression | Students: search a roll number | Roll numbers shown, no admission numbers; that roll number found | Pass 2026-12-25 |
 | SO-STU-03 | Regression | Students: choose a campus with no students | "No Students Yet" and the campus filter stays | Pass 2026-12-25 |
 | SO-ATT-04 | Regression | Attendance, Students, one campus | Roll numbers, no admission numbers, page buttons instead of Show More | Pass 2026-12-25 |
+| SO-CALC-01 | Regression | Overview cards | Current students only (no alumni), active staff without the owner, this month's billed / collected / expenses / surplus, today's attendance, unresolved issues match the database | Pass 2026-12-25 |
+| SO-CALC-02 | Regression | Campus list, campus view, ranking score | Students, attendance, revenue, expenses and score match the database | Pass 2026-12-25 |
+| SO-CALC-03 | Regression | Students, Staff Directory counts and CSV | Campus, class and role counts match; alumni not counted | Pass 2026-12-25 |
+| SO-CALC-04 | Regression | Fees And Expenses | Billed, collected, pending, collection % per campus, running and one-time totals match | Pass 2026-12-25 |
+| SO-CALC-05 | Regression | Attendance | Present / absent / late counts and each student's month (83 of DHA) match | Pass 2026-12-25 |
+| SO-CALC-06 | Regression | Results | Average, subject averages, grade counts (on the rounded average), test figures match | Pass 2026-12-25 (part: DHA campus) |
+| SO-CALC-07 | Regression | Results > pass rate card | Percentage of students who passed every subject, agreeing with the line under it | Pass 2026-12-25 |
+| SO-CALC-08 | Regression | Results > grade pie with a student below 40% | That student is counted under Grade E | Pass 2026-12-25 |
+| SO-CALC-09 | Regression | Complaints, Alumni, Announcements, syllabus cards | Totals match the database | Pass 2026-12-25 |

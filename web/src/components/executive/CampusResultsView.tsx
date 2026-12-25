@@ -214,7 +214,7 @@ function Board({ rows, students, tabs, by, cls, setCls, picked, setPicked, class
       {filters}
       <div className="stats stats-4">
         <GpStat noCount label="Overall average" value={`${total.avg}%`} sub={`Grade ${gpGrade(total.avg)}`} />
-        <GpStat noCount label="Pass rate" value={`${total.pass}%`} sub={`${passedAll} of ${perStudent.length} students passed every subject`} />
+        <GpStat noCount label="Pass rate" value={`${Math.round((passedAll / perStudent.length) * 100)}%`} sub={`${passedAll} of ${perStudent.length} students passed every subject`} />
         <GpStat noCount label="Strongest subject" value={subjects[0]!.subject} sub={`${subjects[0]!.avg}% average`} />
         <GpStat noCount label="Needs support" value={subjects.length > 1 ? low.subject : "—"} sub={subjects.length > 1 ? `${low.avg}% average` : "Only one subject here"} />
       </div>
@@ -340,7 +340,7 @@ function ChartCard({ title, sub, children }: { title: string; sub: string; child
   );
 }
 
-const GRADES: Array<[string, string]> = [["A+", "var(--navy)"], ["A", "var(--green)"], ["B", "var(--blue)"], ["C", "var(--amber)"], ["D", "var(--muted)"], ["F", "var(--red)"]];
+const GRADES: Array<[string, string]> = [["A+", "var(--navy)"], ["A", "var(--green)"], ["B", "var(--blue)"], ["C", "var(--amber)"], ["D", "var(--muted)"], ["E", "var(--red)"]];
 
 /** Not the kit's <Chart>: its `.chart svg` rule stretches a pie to the card width. */
 const Donut = ({ html }: { html: string }) => <div dangerouslySetInnerHTML={{ __html: html }} />;

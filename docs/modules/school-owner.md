@@ -75,7 +75,7 @@ Tabs Students / Staff, date, campus; **Export** follows everything chosen. View 
 | Tests | class, type, campus | Same as Exams, by test type |
 | Meetings | class, status, campus | Count cards and meeting list; **Join** on online meetings with a link |
 
-**View** on a student: every subject across all terms or types. A chosen class also lists unmarked students as "Not marked". Pass mark 40. Tabs follow the campus features.
+**View** on a student: every subject across all terms or types. A chosen class also lists unmarked students as "Not marked". Pass mark 40. Pass rate = students who passed every subject; lowest grade is E. Tabs follow the campus features.
 Sources: `GET /api/executive/campus-detail` (`exam_marks`, `tests`, `test_marks`, `platform_settings` `ptms:<school>:<campus>`, no student ids).
 
 ### Complaints And Feedback (`ComplaintsFeedbackView.tsx`)
