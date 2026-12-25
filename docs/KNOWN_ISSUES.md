@@ -37,7 +37,6 @@ Production build kills any dev server on the same `.next`.
 - **DOC** Brand is Ilmchain; many older notes (`ILMCHAIN_BIBLE.md`, `MEMORY.md`, `skills/*.md`, SQL comments, `sg-*` ids) say SkolGrid. Same product.
 - **DOC** `MEMORY.md` (repo root) is an older running log with SkolGrid-era phase text ("no backend yet"); the true current status is in `CLAUDE.md` + `docs/WORKFLOW.md §7`.
 - **DOC** Some old notes use the path `/home/user-0067/Desktop/skolgrid`; the folder was renamed to `/home/user-0067/Desktop/ilmchain`.
-- **DOC** `docs/modules/executive-principal.md` still says Account Settings "not ported yet" in one table row (ported later; `ExecutiveAccountView.tsx` exists). Trust the code.
 - **DOC** `skills/qa-and-regression.md` holds old BUG-xxx matrices (SA-LOG-xx, EP-MOD-xx …) from the pre-port locked HTML designs — historical reference, not the current verification method.
 
 ## Traps when changing code

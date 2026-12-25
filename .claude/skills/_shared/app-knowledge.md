@@ -15,7 +15,7 @@ Route-level FeatureGuards are active on all 5 school roles (`AdminFeatureGuard`,
 | Role key | Role | Login URL | Email / password | Home |
 |---|---|---|---|---|
 | superadmin | Super Admin | `/login` | `owner@ilmchain.com` / `Ilmchain@2026` | `/super-admin` |
-| group | Executive Principal | `/beacons/login` | `principal@beacons.edu` / `Beacons@2026` | `/executive` |
+| group | School Owner | `/beacons/login` | `principal@beacons.edu` / `Beacons@2026` | `/owner` |
 | admin | School Admin | `/beacons/login` | `admin.c1@beacons.edu` (campus 2: `admin.c2@beacons.edu`) / `Beacons@2026` | `/admin` |
 | accountant | Accountant | `/beacons/login` | `accounts.c1@beacons.edu` / `Beacons@2026` | `/accountant` |
 | teacher | Teacher | `/beacons/login` | `sarah.ahmed@beacons.edu` / `Beacons@2026` | `/teacher` |
@@ -96,7 +96,7 @@ Evidence goes under `/tmp/ilmchain-qa/<role>/` (diffs, logs, screenshots).
 
 ## 11. Where to read more (by question)
 - How does X work: `docs/ARCHITECTURE.md`. How is work done: `docs/WORKFLOW.md`. How to verify: `docs/QA_PLAYBOOK.md`. Open items/traps: `docs/KNOWN_ISSUES.md`.
-- Per page buttons -> behaviour -> file/store function, toasts, gaps: `docs/modules/<super-admin|executive-principal|school-admin|accountant|teacher|parent>.md`. History: `docs/progress/<role>.md`.
+- Per page buttons -> behaviour -> file/store function, toasts, gaps: `docs/modules/<super-admin|school-owner|school-admin|accountant|teacher|parent>.md`. History: `docs/progress/<role>.md`.
 - Product/security spec: `ILMCHAIN_BIBLE.md`. Locked UI spec: `design-preview/<role>-locked.html`. DB: `supabase/migrations/*.sql`.
 - Old BUG matrices (historical, not current method): `skills/qa-and-regression.md`.
 

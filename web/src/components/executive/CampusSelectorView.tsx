@@ -884,9 +884,23 @@ export const classRank = (name: string) => {
 export function LiveStudentsBody({ c, campusPick }: { c: GpCampus; campusPick?: React.ReactNode }) {
   const { ui, setUi } = useExecutive();
   const { data, error } = useCampusDetail(c.id);
-  if (error) return <EmptyState icon="alert" title="Could Not Load Students" text={error} />;
-  if (!data) return <div className="empty-row">Loading students…</div>;
-  if (!data.students.length) return <EmptyState icon="users" title="No Students Yet" text={`Students appear here once they are admitted at ${c.name}.`} />;
+  // The campus filter stays on screen in every state, or an empty campus would leave no way back.
+  const only = (child: React.ReactNode) => (
+    <>
+      {campusPick ? (
+        <div className="card mb">
+          <div className="stu-bar">
+            <span className="grow" />
+            {campusPick}
+          </div>
+        </div>
+      ) : null}
+      {child}
+    </>
+  );
+  if (error) return only(<EmptyState icon="alert" title="Could Not Load Students" text={error} />);
+  if (!data) return only(<div className="empty-row">Loading students…</div>);
+  if (!data.students.length) return only(<EmptyState icon="users" title="No Students Yet" text={`Students appear here once they are admitted at ${c.name}.`} />);
   const count = new Map<string, number>();
   for (const s of data.students) count.set(s.class_name, (count.get(s.class_name) ?? 0) + 1);
   const classes = [...count.keys()].sort((a, b) => classRank(a) - classRank(b) || a.localeCompare(b, undefined, { numeric: true }));

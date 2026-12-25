@@ -1,7 +1,7 @@
 # School Admin port — progress / handoff
 **Pre-production QA run 1 (2026-12-16): FAIL, 3 blockers, report only. Fixes wait for owner confirmation: `docs/progress/qa-admin-run1.md`.** 
 
-Any session or agent resuming: read this file, then CLAUDE.md, then `.claude/agents/senior-*.md`, then `docs/modules/executive-principal.md` (latest reference port).
+Any session or agent resuming: read this file, then CLAUDE.md, then `.claude/agents/senior-*.md`, then `docs/modules/school-owner.md` (latest reference port).
 Agents MUST update this file at every checkpoint.
 
 ## Scope

@@ -31,7 +31,7 @@ Allowed differences only:
 
 7. User-approved (2026-12-16): at 641-900px the sidebar is a closed overlay drawer (all roles); SA Schools rows are cards at 901-1300px; SA campus drawer has no email, phone or status fields.
 
-8. User-approved (2026-12-16), Executive declutter: no stat cards on Campus Selector, no School Admins strip on Staff Directory, tabs on Fees And Expenses and Attendance And Issues, no defaulters sample; OpEx/CapEx displayed as "Running costs" / "One-time purchases" (Executive + School Admin); Executive Add Staff has no Status field (Edit keeps it) and campus "Manage Staff" opens Staff Directory filtered to that campus. See `docs/modules/executive-principal.md`.
+8. User-approved (2026-12-16), Executive declutter: no stat cards on Campus Selector, no School Admins strip on Staff Directory, tabs on Fees And Expenses and Attendance And Issues, no defaulters sample; OpEx/CapEx displayed as "Running costs" / "One-time purchases" (Executive + School Admin); Executive Add Staff has no Status field (Edit keeps it) and campus "Manage Staff" opens Staff Directory filtered to that campus. See `docs/modules/school-owner.md`.
 
 9. School Admin in Supabase mode only (QA run 1 fixes, 2026-12-16; mock mode keeps the design): no "absence alerts sent to parents" clause on Attendance; Online Classes shows the stored attendee count only (no per-student log, log export, host join status or "auto-attendance" wording) and opens on the All tab; list pages show CSV + PDF without the design Export button; database ids display as short references; no "asset tag will be assigned" line. A failed live sign-in shows its error inside the shared login card (all roles). See `docs/modules/school-admin.md`.
 9. User-approved (2026-12-17): the profile menu's Logout subtitle reads "Sign out of <school name>" for every school role ("Ilmchain" for Super Admin), in the shared `design/ShellFrame.tsx`.
@@ -90,7 +90,7 @@ Route group `web/src/app/(portal)/owner/*` (role `group`, login `/beacons/login`
 Shell config `components/executive/executiveShellConfig.tsx` (via `DesignShell` `ROLE_SHELL` + shared `design/ShellFrame.tsx`),
 override CSS `styles/design-executive.css`, kit extension `executive/gpKit.tsx`, overlays `executive/ExecutiveOverlays.tsx`,
 view model `lib/services/executiveCampus.ts`, store `lib/services/executiveStore.tsx`. Guides reuse `SuperAdminGuidesView` (`viewer`/`head` props).
-Full knowledge base: `docs/modules/executive-principal.md`. QA: `ROLE=group` on every `web/scripts/design-qa/` script.
+Full knowledge base: `docs/modules/school-owner.md`. QA: `ROLE=group` on every `web/scripts/design-qa/` script.
 
 App-only since 2026-12-25 (user, database mode): every campus card opens a sidebar page filtered to that campus, incl. new `/owner/students` and `/owner/results`; School Owner screens show no campus code.
 Page URL is `/owner` since 2026-12-25 (user); `/executive/*` redirects. Component, style and API names keep `executive`. A school without an uploaded logo shows a neutral book crest in Supabase mode (mock keeps the design crest).

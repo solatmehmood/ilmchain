@@ -8,7 +8,7 @@
 | `QA_PLAYBOOK.md` | how to verify: logins, scripts, DATA vs GAP rules, flakes, design bugs, regression map |
 | `DEPLOYMENT.md` | deploying `web/` to Vercel: root dir, env vars, branches, troubleshooting |
 | `KNOWN_ISSUES.md` | open items, traps, stale docs — check before debugging |
-| `modules/<role>.md` | per-role knowledge: every page's buttons → behaviour → file/store function, toasts, intentional diffs, troubleshooting. Roles: super-admin, executive-principal, school-admin, accountant, teacher, parent |
+| `modules/<role>.md` | per-role knowledge: every page's buttons → behaviour → file/store function, toasts, intentional diffs, troubleshooting. Roles: super-admin, school-owner, school-admin, accountant, teacher, parent |
 | `progress/<role>.md` | per-role handoff log (plan, decisions, status log newest first, next action) |
 | `progress/backend.md` | Supabase wiring plan: phases, per-role API/store map, seed-users script |
 | `../web/scripts/design-qa/README.md` | exact QA commands per role |
