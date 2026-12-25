@@ -343,6 +343,8 @@ export interface ExecutiveUi {
   gpCampPerf: string;
   gpTerm: string;
   gpStuCls: string;
+  /** Campus shown on the Students and Results pages. */
+  gpPageCamp: string;
   gpStuStand: string;
   gpStuQ: string;
   gpStRole: string;
@@ -382,7 +384,7 @@ const UNDO_WINDOW_MS = 10_000;
 const NO_OVERRIDES: Record<string, Partial<GpCampus>> = {};
 const INITIAL_UI: ExecutiveUi = {
   gpCampusOpen: false, gpCampus: null, gpCampusSub: null, gpCampQ: "", gpCampSt: "all", gpCampPerf: "all",
-  gpTerm: "First Term", gpStuCls: "all", gpStuStand: "all", gpStuQ: "", gpStRole: "all", gpStQ: "",
+  gpTerm: "First Term", gpPageCamp: "", gpStuCls: "all", gpStuStand: "all", gpStuQ: "", gpStRole: "all", gpStQ: "",
   gpCampRevMon: thisMonth(), gpExp: "all", gpCf: "all", tkPaused: false, gsCampus: "all",
   gsQ: "", gsRole: "all", gpFinMon: thisMonth(), gpFinCamp: "all", gpFinType: "all", gpFinView: "fees", gpOpsView: "students",
   gpOpsCamp: "all", gpOpsStat: "all", gpOpsTab: "all", gpOpsQ: "", cfType: "all", cfCamp: "all", gpNotScope: "all",

@@ -92,7 +92,7 @@ export function CampusSelectorView() {
       (it) =>
         (stF === "all" || it.x.status === stF) &&
         (perfF === "all" || it.standing === perfF) &&
-        (!q || `${it.x.name} ${it.x.code} ${it.x.area} ${it.x.head}`.toLowerCase().includes(q))
+        (!q || `${it.x.name} ${it.x.area} ${it.x.head}`.toLowerCase().includes(q))
     );
     return (
       <>
@@ -164,7 +164,6 @@ export function CampusSelectorView() {
                     <tr key={it.x.id} className="clickable" onClick={() => explore(it.x.id)}>
                       <td>
                         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                          <span className={`cp-code sm ${CTONE[it.idx % 5]}`}>{it.x.code}</span>
                           <div>
                             <div className="strong">{it.x.name}</div>
                             <div className="sm muted">
@@ -243,10 +242,12 @@ export function CampusSelectorView() {
   const addStaff = () => guard() && setStaffForm({ cid: c.id });
   // Database mode: a campus card opens its sidebar page with this campus already selected in the filter.
   const openCard = (k: Sub) => {
-    if (!isSupabaseConfigured() || k === "students" || k === "results") return openSub(k);
+    if (!isSupabaseConfigured()) return openSub(k);
     const fin = { gpFinMon: thisMonth(), gpFinCamp: c.id, gpFinType: "all" };
     const ops = { gpOpsCamp: c.id, gpOpsStat: "all", gpOpsTab: "all", gpOpsQ: "" };
     const to = {
+      students: ["/owner/students", { gpPageCamp: c.id, gpStuCls: "all" }],
+      results: ["/owner/results", { gpPageCamp: c.id }],
       staff: ["/owner/staff", { gsCampus: c.id, gsQ: "", gsRole: "all" }],
       fees: ["/owner/finance", { ...fin, gpFinView: "fees" }],
       expenses: ["/owner/finance", { ...fin, gpFinView: "expenses" }],
@@ -284,7 +285,7 @@ export function CampusSelectorView() {
                 </span>
                 {c.name} Staff ({rows.length} of {list.length})
               </h3>
-              <p>{isSupabaseConfigured() ? `Staff of ${c.code}. Teachers and accountants are managed by the School Admin.` : `Strictly scoped to ${c.code} — add, edit, or remove any staff member`}</p>
+              <p>{isSupabaseConfigured() ? `Staff of ${c.name}. Teachers and accountants are managed by the School Admin.` : `Strictly scoped to ${c.name} — add, edit, or remove any staff member`}</p>
             </div>
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
               <input type="search" className="input" style={{ width: 170, height: 32 }} placeholder="Search staff" value={ui.gpStQ} onChange={(e) => setUi({ gpStQ: e.target.value })} aria-label="Search campus staff" />
@@ -428,26 +429,7 @@ export function CampusSelectorView() {
         </>
       );
     } else if (sub === "results") {
-      body = (
-        <>
-          {cfeat(c, "exams") ? <ResultsBody c={c} v={v} /> : null}
-          {cfeat(c, "testreports") ? (
-            <div className="mt">
-              <TestsBody v={v} noCount={noCount} />
-            </div>
-          ) : null}
-          {cfeat(c, "ptm") ? (
-            <div className="mt">
-              <PtmsBody c={c} v={v} noCount={noCount} />
-            </div>
-          ) : null}
-          {cfeat(c, "complaints") ? (
-            <div className="mt">
-              <ComplaintsBody c={c} v={v} cur={ui.gpCf} onPick={(x) => setUi({ gpCf: x })} noCount={noCount} />
-            </div>
-          ) : null}
-        </>
-      );
+      body = <ResultsContent c={c} v={v} noCount={noCount} />;
     }
     const SUBS: Array<[Sub, string]> = [["students", "Students"], ["staff", "Staff"], ["fees", "Revenue"], ["expenses", "Expenses"], ["attendance", "Attendance"], ["results", "Results And Issues"]];
     return (
@@ -509,7 +491,7 @@ export function CampusSelectorView() {
             <select className="input" style={{ width: "auto", minWidth: 210, height: 34, fontWeight: 600 }} value={c.id} onChange={(e) => explore(e.target.value)} aria-label="Switch campus">
               {allC.map((x) => (
                 <option key={x.id} value={x.id}>
-                  {x.code} — {x.name}
+                  {x.name}
                 </option>
               ))}
             </select>
@@ -529,7 +511,6 @@ export function CampusSelectorView() {
         </div>
       </div>
       <div className="card gp-hero">
-        <span className={`cp-code lg ${CTONE[i % 5]}`}>{c.code}</span>
         <div className="gh-t">
           <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
             <h2>{c.name}</h2>
@@ -888,7 +869,7 @@ function useCampusDetail(campusId: string): { data: CampusDetail | null; error: 
   return state;
 }
 
-function LiveStudentsBody({ c }: { c: GpCampus }) {
+export function LiveStudentsBody({ c }: { c: GpCampus }) {
   const { ui, setUi } = useExecutive();
   const { data, error } = useCampusDetail(c.id);
   if (error) return <EmptyState icon="alert" title="Could Not Load Students" text={error} />;
@@ -1180,6 +1161,32 @@ function OnlineBody({ c }: { c: GpCampus }) {
           </table>
         </div>
       </div>
+    </>
+  );
+}
+
+/** Results, tests, PTMs and complaints of one campus (campus view and the Results page). */
+export function ResultsContent({ c, v, noCount }: { c: GpCampus; v: CampusView; noCount: boolean }) {
+  const { ui, setUi } = useExecutive();
+  const { cfeat } = useGpCampuses();
+  return (
+    <>
+      {cfeat(c, "exams") ? <ResultsBody c={c} v={v} /> : null}
+      {cfeat(c, "testreports") ? (
+        <div className="mt">
+          <TestsBody v={v} noCount={noCount} />
+        </div>
+      ) : null}
+      {cfeat(c, "ptm") ? (
+        <div className="mt">
+          <PtmsBody c={c} v={v} noCount={noCount} />
+        </div>
+      ) : null}
+      {cfeat(c, "complaints") ? (
+        <div className="mt">
+          <ComplaintsBody c={c} v={v} cur={ui.gpCf} onPick={(x) => setUi({ gpCf: x })} noCount={noCount} />
+        </div>
+      ) : null}
     </>
   );
 }

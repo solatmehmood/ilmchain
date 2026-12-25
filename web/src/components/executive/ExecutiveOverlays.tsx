@@ -227,7 +227,7 @@ export function AddExpenseModal({ open, onClose, defaultCid }: { open: boolean; 
           <select className="sg-input" id="sg-exp-camp" value={cid} onChange={(e) => setCid(e.target.value)}>
             {C.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.code} — {c.name}
+                {c.name}
               </option>
             ))}
           </select>
@@ -285,7 +285,7 @@ export function AddExpenseModal({ open, onClose, defaultCid }: { open: boolean; 
 /* ---------- Edit Campus Information (sgEditCampusInfo / sgSaveCampusInfo) ---------- */
 export function EditCampusModal({ open, onClose, campus }: { open: boolean; onClose: () => void; campus: GpCampus | null }) {
   const { staff, updateCampusInfo } = useExecutive();
-  const [v, setV] = useState({ name: "", code: "", area: "", status: "Active", email: "", phone: "", head: "" });
+  const [v, setV] = useState({ name: "", area: "", status: "Active", email: "", phone: "", head: "" });
   // Fee-collection account printed on this campus's vouchers (database mode). null = still loading.
   const [bank, setBank] = useState<{ name: string; title: string; accountNo: string } | null>(null);
   const campusId = campus?.id;
@@ -302,15 +302,15 @@ export function EditCampusModal({ open, onClose, campus }: { open: boolean; onCl
   }, [open, campusId]);
   useEffect(() => {
     if (!open || !campus) return;
-    setV({ name: campus.name, code: campus.code, area: campus.area, status: campus.status, email: campus.email, phone: campus.phone, head: campus.head });
+    setV({ name: campus.name, area: campus.area, status: campus.status, email: campus.email, phone: campus.phone, head: campus.head });
   }, [open, campus]);
   if (!campus) return null;
   const people = staff.filter((s) => s.campus_id === campus.id);
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setV((o) => ({ ...o, [k]: e.target.value }));
   const save = async () => {
-    const name = v.name.trim(), code = v.code.trim().toUpperCase();
-    if (!name || !code) {
-      designToast("Campus name and code are required.", "error");
+    const name = v.name.trim();
+    if (!name) {
+      designToast("Campus name is required.", "error");
       return;
     }
     if (bank) {
@@ -323,7 +323,6 @@ export function EditCampusModal({ open, onClose, campus }: { open: boolean; onCl
     }
     updateCampusInfo(campus.id, {
       name,
-      code,
       area: v.area.trim(),
       status: v.status as GpCampus["status"],
       email: v.email.trim(),
@@ -331,7 +330,7 @@ export function EditCampusModal({ open, onClose, campus }: { open: boolean; onCl
       head: v.head.trim() || campus.head,
     });
     onClose();
-    designToast("Campus information updated.", "ok", `${name} (${code}) saved.`);
+    designToast("Campus information updated.", "ok", `${name} saved.`);
   };
   return (
     <DesignModal
@@ -352,15 +351,9 @@ export function EditCampusModal({ open, onClose, campus }: { open: boolean; onCl
         </>
       }
     >
-      <div className="sg-grid-2" style={{ marginBottom: 14 }}>
-        <div className="sg-field" style={{ margin: 0 }}>
-          <label htmlFor="sg-ec-name">Campus Name</label>
-          <input className="sg-input" id="sg-ec-name" type="text" value={v.name} onChange={set("name")} />
-        </div>
-        <div className="sg-field" style={{ margin: 0 }}>
-          <label htmlFor="sg-ec-code">Campus Code</label>
-          <input className="sg-input" id="sg-ec-code" type="text" value={v.code} onChange={set("code")} />
-        </div>
+      <div className="sg-field" style={{ margin: "0 0 14px" }}>
+        <label htmlFor="sg-ec-name">Campus Name</label>
+        <input className="sg-input" id="sg-ec-name" type="text" value={v.name} onChange={set("name")} />
       </div>
       <div className="sg-grid-2" style={{ marginBottom: 14 }}>
         <div className="sg-field" style={{ margin: 0 }}>
@@ -769,10 +762,10 @@ export function ExportCampusesModal({ open, onClose }: { open: boolean; onClose:
       l: "Campus Summary",
       h: "One row per campus with every key metric",
       rows: () => [
-        ["Campus", "Code", "Campus Principal", "Students", "Sections", "Staff", "Attendance Today %", "Term Attendance %", "December Billed", "December Collected", "Collection Rate %", "Overdue Students", "Open Complaints"],
+        ["Campus", "Campus Principal", "Students", "Sections", "Staff", "Attendance Today %", "Term Attendance %", "December Billed", "December Collected", "Collection Rate %", "Overdue Students", "Open Complaints"],
         ...C.map((c, i) => {
           const v = V[i]!;
-          return [c.name, c.code, c.head, v.students, v.sections, v.staff, cvToday(v) ?? "", v.att.term ?? "", v.fees.billed, v.fees.collected, v.fees.billed ? cvRate(v) : "", v.fees.overdue, cvOpen(v)];
+          return [c.name, c.head, v.students, v.sections, v.staff, cvToday(v) ?? "", v.att.term ?? "", v.fees.billed, v.fees.collected, v.fees.billed ? cvRate(v) : "", v.fees.overdue, cvOpen(v)];
         }),
       ],
       file: "campus-summary-2026-12.csv",
@@ -1076,7 +1069,7 @@ export function IssueDetailDrawer({ open, onClose, issueId, toExec }: { open: bo
         <div className="sg-boundary-item">
           <span>Campus</span>
           <b>
-            {c?.name ?? k.campusName} ({c?.code ?? ""})
+            {c?.name ?? k.campusName}
           </b>
         </div>
       </div>

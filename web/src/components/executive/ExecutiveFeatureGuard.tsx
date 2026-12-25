@@ -9,6 +9,8 @@ import { useAuth } from "@/components/auth/AuthProvider";
 const PAGE_FEATURE: Record<string, string> = {
   "/owner/campuses": "campuses",
   "/owner/staff": "campuses",
+  "/owner/students": "students",
+  "/owner/results": "campuses",
   "/owner/finance": "campuses",
   "/owner/ops": "campuses",
   "/owner/complaints": "complaints",
@@ -18,7 +20,7 @@ const PAGE_FEATURE: Record<string, string> = {
 };
 
 /** Pages whose figures come from the live counts: they wait for the data instead of showing zeros. */
-const STATS_PAGES = new Set(["/owner", "/owner/campuses", "/owner/finance", "/owner/ops", "/owner/staff"]);
+const STATS_PAGES = new Set(["/owner", "/owner/campuses", "/owner/finance", "/owner/ops", "/owner/staff", "/owner/students", "/owner/results"]);
 
 const LABELS: Record<string, string> = {
   campuses: "Multi-Campus Oversight",

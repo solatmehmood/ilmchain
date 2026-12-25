@@ -92,6 +92,7 @@ override CSS `styles/design-executive.css`, kit extension `executive/gpKit.tsx`,
 view model `lib/services/executiveCampus.ts`, store `lib/services/executiveStore.tsx`. Guides reuse `SuperAdminGuidesView` (`viewer`/`head` props).
 Full knowledge base: `docs/modules/executive-principal.md`. QA: `ROLE=group` on every `web/scripts/design-qa/` script.
 
+App-only since 2026-12-25 (user, database mode): every campus card opens a sidebar page filtered to that campus, incl. new `/owner/students` and `/owner/results`; School Owner screens show no campus code.
 Page URL is `/owner` since 2026-12-25 (user); `/executive/*` redirects. Component, style and API names keep `executive`. A school without an uploaded logo shows a neutral book crest in Supabase mode (mock keeps the design crest).
 
 ## School Admin module (DONE 2026-12-11)

@@ -71,6 +71,8 @@ export const ROLE_NAV_ITEMS: Record<Role, NavItem[]> = {
   group: [
     { id: "gp-overview", label: "Overview", shortLabel: "Overview", href: "/owner", icon: "home", group: "School Owner" },
     { id: "gp-campus", label: "Campus Selector", shortLabel: "Campuses", href: "/owner/campuses", icon: "building", featureKey: "campuses", group: "School Owner" },
+    { id: "gp-students", label: "Students", shortLabel: "Students", href: "/owner/students", icon: "book", featureKey: "students", group: "School Owner" },
+    { id: "gp-results", label: "Results", shortLabel: "Results", href: "/owner/results", icon: "chart", featureKey: "campuses", group: "School Owner" },
     { id: "gp-staff", label: "Staff Directory", shortLabel: "Staff", href: "/owner/staff", icon: "users", group: "School Owner" },
     { id: "gp-finance", label: "Fees And Expenses", shortLabel: "Finance", href: "/owner/finance", icon: "wallet", featureKey: "fees", group: "School Owner" },
     { id: "gp-ops", label: "Attendance And Issues", shortLabel: "Issues", href: "/owner/ops", icon: "alert", featureKey: "attendance", group: "School Owner" },

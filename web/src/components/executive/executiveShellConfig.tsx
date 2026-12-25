@@ -31,8 +31,10 @@ const GROUP_NAV: Array<{ id: string; f: string }> = [
   { id: "gp-overview", f: "campuses" },
   { id: "gp-campus", f: "campuses" },
   { id: "gp-staff", f: "campuses" },
+  { id: "gp-students", f: "students" },
   { id: "gp-finance", f: "campuses" },
   { id: "gp-ops", f: "campuses" },
+  { id: "gp-results", f: "campuses" },
   { id: "gp-complaints", f: "complaints" },
   { id: "gp-alumni", f: "campuses" },
   { id: "gp-notices", f: "campuses" },
@@ -58,6 +60,8 @@ export function useExecutiveShell(): Omit<ShellFrameProps, "children"> {
   const all = ROLE_NAV_ITEMS.group;
   const pages: NavItem[] = GROUP_NAV.filter((n) => sfeat(n.f)).map((n) => all.find((p) => p.id === n.id)!).filter(Boolean);
   const off = GROUP_NAV.filter((n) => !sfeat(n.f));
+  // Students and Results read the database; the demo keeps the design's campus views.
+  if (!isSupabaseConfigured()) for (let i = pages.length - 1; i >= 0; i--) if (pages[i]!.id === "gp-students" || pages[i]!.id === "gp-results") pages.splice(i, 1);
   const offNames = [...new Set(off.map((o) => MODULE_NAME[o.f]!))];
   const isActive = (p: NavItem) =>
     p.href === "/owner" ? pathname === p.href : pathname === p.href || pathname.startsWith(`${p.href}/`);
@@ -127,7 +131,7 @@ export function useExecutiveShell(): Omit<ShellFrameProps, "children"> {
     roleLabel: "School Owner",
     initialsOf: initials,
     pages,
-    appOnlyNavIds: ["gp-complaints", "gp-alumni"],
+    appOnlyNavIds: ["gp-students", "gp-results", "gp-complaints", "gp-alumni"],
     isActive,
     onNav: (p) => {
       // Design A.nav: opening Campus Selector from the menu resets it to the directory.

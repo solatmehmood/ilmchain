@@ -379,7 +379,6 @@ export function ExecutiveOverview() {
                   </td>
                   <td>
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <span className={`cp-code sm ${CTONE[p.idx % 5]}`}>{p.c.code}</span>
                       <div style={{ minWidth: 130 }}>
                         <div className="strong">{p.c.name}</div>
                         <div className="sm muted">{p.c.head}</div>
@@ -456,7 +455,6 @@ export function ExecutiveOverview() {
                     router.push("/owner/staff");
                   }}
                 >
-                  <span className={`cp-code sm ${CTONE[i % 5]}`}>{c.code}</span>
                   <span className="o-t">
                     <b>{c.name}</b>
                     <span>School Admin · {c.head}</span>

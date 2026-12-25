@@ -59,7 +59,6 @@ export function StaffDirectoryView() {
         <div className="card-head">
           <div>
             <h3>
-              <span className={`h-ic ${CTONE[C.indexOf(c) % 5]} gs-code`}>{c.code}</span>
               {c.name}
             </h3>
             <p>
