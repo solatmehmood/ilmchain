@@ -18,7 +18,7 @@ import { t12 } from "@/components/admin/adDerive";
 import { CLASS_CODE } from "@/components/admin/AdminOverview";
 import type { CampusTest } from "@/lib/services/adminStore";
 
-export const TEST_KINDS = ["Quiz", "Class Test", "Unit Test", "Monthly Test", "Practical", "Mid-Term Exam", "Final Exam"];
+export const TEST_KINDS = ["Quiz", "Class Test", "Daily Test", "Weekly Test", "Unit Test", "Monthly Test", "Practical", "Mid-Term Exam", "Final Exam"];
 /** Select option that reveals a free-text type ("Send-Up Exam", "Pre-Board", …). */
 export const OTHER_KIND = "Other";
 const dow = (iso: string) => new Date(`${iso}T00:00:00`).getDay();

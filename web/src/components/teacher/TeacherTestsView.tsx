@@ -2,7 +2,10 @@
 
 /** Exact port of design P['t-tests'] (teacher-locked.html ~9988) + A['t-ts-*'] handlers. */
 
-import React from "react";
+import { TestMarksDrawer } from "@/components/design/TestMarksDrawer";
+import { useTeacher } from "@/lib/services/teacherStore";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import React, { useState } from "react";
 import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
 import { fdate } from "@/lib/design/charts";
@@ -22,6 +25,8 @@ export function TeacherTestsView() {
   const up = filteredAll.filter((t) => !t.done), done = filteredAll.filter((t) => t.done);
   const list = ui.tTs === "upcoming" ? up : ui.tTs === "completed" ? done.slice().reverse() : filteredAll;
   const hasFilter = fCls !== "all" || activeSub !== "all" || !!fQ;
+  const [marks, setMarks] = useState<{ id: string; title: string; sub: string } | null>(null);
+  const { reload } = useTeacher();
   const avgOf = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
 
   /** Design t-ts-csv / t-ts-pdf list (filters use the raw ui sub value). */
@@ -177,6 +182,19 @@ export function TeacherTestsView() {
                           <Icon name={t.done || !t.mine ? "eye" : "edit"} size={13} />
                           {t.done || !t.mine ? "View" : "Edit"}
                         </button>
+                        {isSupabaseConfigured() && t.mine && t.date <= v.today ? (
+                          <button
+                            type="button"
+                            className="btn btn-sm"
+                            style={{ marginLeft: 6 }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setMarks({ id: t.id, title: `${t.subject} ${t.kind}`, sub: `${t.cls} · ${fdate(t.date)}` });
+                            }}
+                          >
+                            Marks
+                          </button>
+                        ) : null}
                       </td>
                     </tr>
                   ))
@@ -185,6 +203,7 @@ export function TeacherTestsView() {
           </table>
         </div>
       </div>
+      <TestMarksDrawer testId={marks?.id ?? null} title={marks?.title ?? ""} sub={marks?.sub ?? ""} onClose={() => setMarks(null)} onSaved={() => void reload()} />
     </>
   );
 }

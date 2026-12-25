@@ -407,7 +407,7 @@ function DesignOperationsView() {
         <div className="toolbar" style={{ flexWrap: "wrap", gap: 10, borderBottom: "1px solid var(--border)" }}>
           <div className="search" style={{ flex: 1, minWidth: 190 }}>
             <Icon name="search" size={15} />
-            <input type="search" placeholder="Search issue, ID, or campus" value={ui.gpOpsQ} onChange={(e) => setUi({ gpOpsQ: e.target.value })} aria-label="Search issues" />
+            <input type="search" placeholder="Search issues" value={ui.gpOpsQ} onChange={(e) => setUi({ gpOpsQ: e.target.value })} aria-label="Search issues" />
           </div>
           <SearchSelect
             compact

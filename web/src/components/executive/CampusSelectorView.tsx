@@ -840,13 +840,18 @@ function StudentsBody({ c, v }: { c: GpCampus; v: CampusView; noCount: boolean }
 }
 
 /* ---- Supabase mode: the campus's own records (the two bodies above/below are demo data) ---- */
-interface CampusDetail {
-  students: Array<{ id: string; admission_no: string; full_name: string; class_name: string; guardian_name: string }>;
+export interface CampusDetail {
+  students: Array<{ id: string; admission_no: string; full_name: string; class_name: string; guardian_name: string; roll_no: number | null }>;
   diary: Array<{ id: string; class_name: string; subject: string; title: string; created_at: string; teacher: string }>;
   online: Array<{ id: string; class_name: string; subject: string; class_date: string; class_time: string; platform: string; attendees_count: number; status: string }>;
+  tests: Array<{ id: string; class_name: string; subject: string; title: string; test_type: string | null; test_date: string; avg_score: number | null; pass_pct: number | null; total_marks: number; status: string }>;
+  exams: Array<{ sid: string; cls: string; term: string; subject: string; entries: number; sum: number; passed: number }>;
+  examStudents: Record<string, { name: string; roll: number | null; cls: string; active: boolean }>;
+  testRows: CampusDetail["exams"];
+  ptms: Array<{ id: string; date: string; start: string; cls: string; teacher: string; mode: string; agenda: string; status: string; link?: string }>;
 }
 
-function useCampusDetail(campusId: string): { data: CampusDetail | null; error: string } {
+export function useCampusDetail(campusId: string): { data: CampusDetail | null; error: string } {
   const [state, setState] = useState<{ data: CampusDetail | null; error: string }>({ data: null, error: "" });
   useEffect(() => {
     let on = true;
@@ -875,13 +880,10 @@ export const classRank = (name: string) => {
   const n = Number(words.find((x) => /^\d+$/.test(x)));
   return n ? CLASS_WORDS.indexOf("one") + n - 1 : w < 0 ? CLASS_WORDS.length : w;
 };
-const PAGE_SIZE = 25;
 
-export function LiveStudentsBody({ c }: { c: GpCampus }) {
+export function LiveStudentsBody({ c, campusPick }: { c: GpCampus; campusPick?: React.ReactNode }) {
   const { ui, setUi } = useExecutive();
   const { data, error } = useCampusDetail(c.id);
-  const [shown, setShown] = useState(PAGE_SIZE);
-  useEffect(() => setShown(PAGE_SIZE), [c.id, ui.gpStuCls, ui.gpStuQ]);
   if (error) return <EmptyState icon="alert" title="Could Not Load Students" text={error} />;
   if (!data) return <div className="empty-row">Loading students…</div>;
   if (!data.students.length) return <EmptyState icon="users" title="No Students Yet" text={`Students appear here once they are admitted at ${c.name}.`} />;
@@ -890,23 +892,25 @@ export function LiveStudentsBody({ c }: { c: GpCampus }) {
   const classes = [...count.keys()].sort((a, b) => classRank(a) - classRank(b) || a.localeCompare(b, undefined, { numeric: true }));
   const fCls = count.has(ui.gpStuCls) ? ui.gpStuCls : "all";
   const q = ui.gpStuQ.trim().toLowerCase();
-  const fs = data.students.filter((s) => (fCls === "all" || s.class_name === fCls) && (!q || `${s.full_name} ${s.admission_no} ${s.guardian_name} ${s.class_name}`.toLowerCase().includes(q)));
+  const fs = data.students.filter((s) => (fCls === "all" || s.class_name === fCls) && (!q || (String(s.roll_no) === q || `${s.full_name} ${s.guardian_name} ${s.class_name}`.toLowerCase().includes(q))));
   return (
     <>
-      <div className="stu-classes mb" role="group" aria-label="Filter by class">
-        {["all", ...classes].map((cl) => (
-          <button key={cl} type="button" className="stu-class" aria-pressed={fCls === cl} onClick={() => setUi({ gpStuCls: cl })}>
-            {cl === "all" ? "All" : cl}
-            <span>{cl === "all" ? data.students.length : count.get(cl)}</span>
-          </button>
-        ))}
-      </div>
       <div className="card">
         <div className="stu-bar">
-          <input type="search" className="input stu-search" placeholder="Search name or admission no." value={ui.gpStuQ} onChange={(e) => setUi({ gpStuQ: e.target.value })} aria-label="Search students" />
+          <input type="search" className="input stu-search" placeholder="Name or roll no." value={ui.gpStuQ} onChange={(e) => setUi({ gpStuQ: e.target.value })} aria-label="Search students" />
           <span className="sm muted">
             {fs.length} {fs.length === 1 ? "student" : "students"}
           </span>
+          <span className="grow" />
+          <select className="input" style={{ width: "auto", height: 34 }} value={fCls} onChange={(e) => setUi({ gpStuCls: e.target.value })} aria-label="Filter by class">
+            <option value="all">All Classes</option>
+            {classes.map((cl) => (
+              <option key={cl} value={cl}>
+                {cl} ({count.get(cl)})
+              </option>
+            ))}
+          </select>
+          {campusPick}
         </div>
         <div className="table-wrap">
           <table className="table stu-table">
@@ -919,10 +923,10 @@ export function LiveStudentsBody({ c }: { c: GpCampus }) {
             </thead>
             <tbody>
               {fs.length
-                ? fs.slice(0, shown).map((s) => (
+                ? fs.map((s) => (
                     <tr key={s.id}>
                       <td>
-                        <Person name={s.full_name} sub={s.admission_no} />
+                        <Person name={s.full_name} sub={`Roll No. ${s.roll_no ?? "—"}`} />
                       </td>
                       {fCls === "all" ? <td>{s.class_name}</td> : null}
                       <td>{s.guardian_name || "—"}</td>
@@ -932,13 +936,6 @@ export function LiveStudentsBody({ c }: { c: GpCampus }) {
             </tbody>
           </table>
         </div>
-        {fs.length > shown ? (
-          <div className="stu-more">
-            <button type="button" className="btn btn-sm" onClick={() => setShown(shown + PAGE_SIZE)}>
-              Show More ({fs.length - shown} left)
-            </button>
-          </div>
-        ) : null}
       </div>
     </>
   );

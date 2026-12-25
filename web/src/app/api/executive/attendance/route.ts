@@ -18,11 +18,11 @@ export async function GET(request: Request) {
 
   const db = guard.supabase;
   const sessionId = (await currentSessionId(db, schoolId)) ?? "00000000-0000-0000-0000-000000000000";
-  type Student = { id: string; campus_id: string; admission_no: string; full_name: string; class_name: string };
+  type Student = { id: string; campus_id: string; admission_no: string; full_name: string; class_name: string; roll_no: number | null };
   type Mark = { student_id: string; campus_id: string; att_date: string; status: string };
   const [students, marks] = await Promise.all([
     fetchAllRows<Student>((from, to) => {
-      let q = db.from("students").select("id, campus_id, admission_no, full_name, class_name").eq("school_id", schoolId).eq("is_active", true);
+      let q = db.from("students").select("id, campus_id, admission_no, full_name, class_name, roll_no").eq("school_id", schoolId).eq("is_active", true);
       if (campusId) q = q.eq("campus_id", campusId);
       return q.order("class_name").order("roll_no").order("id").range(from, to);
     }),

@@ -25,25 +25,20 @@ export function ComplaintsFeedbackView() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const campusName = (id: string, fallback: string) => C.find((c) => c.id === id)?.name ?? fallback;
   const q = ui.cfQ.trim().toLowerCase();
-  const filtered = issues.filter(
+  // The cards count what the type and campus filters show; status and search narrow the list only.
+  const scoped = issues.filter((i) => (ui.cfType === "all" || i.type === ui.cfType) && (ui.cfCamp === "all" || i.campus_id === ui.cfCamp));
+  const filtered = scoped.filter(
     (i) =>
-      (ui.cfType === "all" || i.type === ui.cfType) &&
-      (ui.cfCamp === "all" || i.campus_id === ui.cfCamp) &&
       (ui.cfStat === "all" || (ui.cfStat === "open" ? i.status !== "Resolved" : i.status === ui.cfStat)) &&
       (!q || `${i.subject} ${i.reporterName} ${campusName(i.campus_id, i.campusName)}`.toLowerCase().includes(q))
   );
-  const n = (st: IssueStatus) => issues.filter((i) => i.status === st).length;
+  const n = (st: IssueStatus) => scoped.filter((i) => i.status === st).length;
 
   return (
     <>
       <GpHead title="Complaints And Feedback" sub="Issues, complaints, suggestions and feedback from every campus." />
-      <div className="stats">
-        <GpStat label="Open" value={n("Open")} sub="Awaiting a first response" />
-        <GpStat label="In review" value={n("In Review")} sub="Being handled by the campus" />
-        <GpStat label="Resolved" value={n("Resolved")} sub="Closed with a reply" />
-      </div>
-      <div className="card">
-        <div className="cf-bar">
+      <div className="card mb">
+        <div className="cf-bar" style={{ borderBottom: 0 }}>
           <Segx
             opts={[
               ["all", "All"],
@@ -55,7 +50,6 @@ export function ComplaintsFeedbackView() {
             onPick={(v) => setUi({ cfType: v })}
           />
           <span className="grow" />
-          <input type="search" className="input cf-search" placeholder="Search subject, name or campus" value={ui.cfQ} onChange={(e) => setUi({ cfQ: e.target.value })} aria-label="Search issues" />
           <select className="input" style={{ width: "auto", height: 34 }} value={ui.cfStat} onChange={(e) => setUi({ cfStat: e.target.value })} aria-label="Filter issues by status">
             <option value="all">All Statuses</option>
             <option value="open">Not Resolved</option>
@@ -71,16 +65,28 @@ export function ComplaintsFeedbackView() {
             ))}
           </select>
         </div>
+      </div>
+      <div className="stats stats-4">
+        <GpStat label="Total" value={scoped.length} sub="Everything received" />
+        <GpStat label="Open" value={n("Open")} sub="Awaiting a first response" />
+        <GpStat label="In review" value={n("In Review")} sub="Being handled by the campus" />
+        <GpStat label="Resolved" value={n("Resolved")} sub="Closed with a reply" />
+      </div>
+      <div className="card">
+        <div className="cf-bar">
+          <input type="search" className="input cf-search" placeholder="Search issues" value={ui.cfQ} onChange={(e) => setUi({ cfQ: e.target.value })} aria-label="Search issues" />
+          <span className="grow" />
+          <span className="sm muted">{filtered.length} shown</span>
+        </div>
         <div className="table-wrap">
           <table className="table">
             <thead>
               <tr>
-                <th>Type</th>
                 <th>Subject</th>
                 <th>Reporter</th>
                 <th>Date</th>
                 <th>Status</th>
-                <th className="r">Details</th>
+                <th />
               </tr>
             </thead>
             <tbody>
@@ -88,14 +94,14 @@ export function ComplaintsFeedbackView() {
                 ? filtered.map((i) => (
                     <tr key={i.id} className="clickable" onClick={() => setActiveId(i.id)}>
                       <td>
-                        <GpBadge t={i.type} kind={TYPE_KIND[i.type]} />
+                        <div className="strong">{i.subject}</div>
+                        <div className="sm muted">
+                          {i.type} · {campusName(i.campus_id, i.campusName)}
+                        </div>
                       </td>
                       <td>
-                        <div className="strong">{i.subject}</div>
-                        <div className="sm muted">{campusName(i.campus_id, i.campusName)}</div>
-                      </td>
-                      <td className="sm">
-                        {i.reporterName} · {i.reporterRole}
+                        {i.reporterName}
+                        <div className="sm muted">{i.reporterRole}</div>
                       </td>
                       <td className="nw">{fdate(i.date)}</td>
                       <td>
@@ -110,13 +116,12 @@ export function ComplaintsFeedbackView() {
                             setActiveId(i.id);
                           }}
                         >
-                          <Icon name="eye" size={13} />
-                          Open
+                          View
                         </button>
                       </td>
                     </tr>
                   ))
-                : tblEmpty(6, "Nothing matches the selected filters.")}
+                : tblEmpty(5, "Nothing matches the selected filters.")}
             </tbody>
           </table>
         </div>

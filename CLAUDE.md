@@ -217,5 +217,7 @@ Full handoff, commands and rules: `docs/progress/backend.md`. Deploy notes: `doc
 - Default mode stays mock unless `NEXT_PUBLIC_BACKEND=supabase` is set; `feat/supabase-backend` is **Conditional GO for Soft Launch / Pilot** once merged to `main` with Vercel env vars + clean Production Supabase DB + verified custom-domain `EMAIL_FROM`. Remaining DB gaps: see "Remaining gaps" above.
 - Staging E2E fixes (2026-12-22, branch `fix/staging-qa-findings`): apply migration `202612260001_anon_function_hardening.sql` to staging/prod before deploying. (The plan campus limit added there was removed by flat pricing, 2026-12-25.) Teachers read attendance and exam marks of their own classes only. State: `docs/qa-staging-2026-12-21/progress.md`.
 
+- School Owner QA (2026-12-25, `fix/school-owner-qa`): apply migrations `202612320001_owner_sets_any_staff_salary.sql` and `202612330001_test_marks.sql` to staging/prod before deploying.
+
 ## School Owner staff access (user, 2026-12-25)
 Database mode: the School Owner can add, edit, delete and pay any staff member; Staff Directory Export follows the filters.

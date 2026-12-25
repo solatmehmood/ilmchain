@@ -12,7 +12,7 @@ export async function GET() {
     fetchAllRows((from, to) => {
       let q = db
         .from("students")
-        .select("id, admission_no, full_name, class_name, campus_id, session_id, status, left_on, guardian_name, guardian_phone")
+        .select("id, admission_no, roll_no, full_name, class_name, campus_id, session_id, status, left_on, guardian_name, guardian_phone")
         .eq("school_id", schoolId)
         .in("status", ["passed_out", "left"]);
       if (role !== "group") q = q.eq("campus_id", campusId!);

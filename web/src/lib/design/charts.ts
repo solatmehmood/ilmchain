@@ -144,6 +144,23 @@ export function lineChart(
     <rect class="ch-ov" data-line="${id}" x="${padL}" y="${padT}" width="${pw}" height="${ph}"/></svg>`;
 }
 
+/** Design donutChart(). Colours go through `style` so theme variables work. */
+export function donutChart(segs: Array<{ name: string; value: number; color: string }>, center: string | number, sub: string, aria: string, size = 148): string {
+  const tot = segs.reduce((a, x) => a + x.value, 0) || 1, r = 54, C = 2 * Math.PI * r, gap = segs.filter((x) => x.value).length > 1 ? 3 : 0;
+  let acc = 0;
+  const arcs = segs
+    .map((x, i) => {
+      if (!x.value) return "";
+      const len = (x.value / tot) * C, dash = Math.max(0.01, len - gap);
+      const el = `<circle class="dn-arc" cx="70" cy="70" r="${r}" style="stroke:${x.color};animation-delay:${i * 90}ms" stroke-dasharray="${dash} ${C - dash}" stroke-dashoffset="${-acc}" ${tipAttr(x.name, [[x.color, "Count", String(x.value)], ["", "Share", Math.round((x.value / tot) * 100) + "%"]])}/>`;
+      acc += len;
+      return el;
+    })
+    .join("");
+  const legend = segs.map((x) => `<div class="dn-row"><i style="background:${x.color}"></i><span>${esc(x.name)}</span><b>${x.value}</b><small>${Math.round((x.value / tot) * 100)}%</small></div>`).join("");
+  return `<div class="donut"><svg viewBox="0 0 140 140" width="${size}" height="${size}" role="img" aria-label="${esc(aria)}"><circle cx="70" cy="70" r="${r}" class="dn-track"/><g transform="rotate(-90 70 70)">${arcs}</g><text x="70" y="68" text-anchor="middle" class="dn-c">${esc(center)}</text><text x="70" y="86" text-anchor="middle" class="dn-s">${esc(sub)}</text></svg><div class="dn-legend">${legend}</div></div>`;
+}
+
 /** Design chart tooltip behaviour (pointermove on [data-tip] / [data-line]). Returns cleanup. */
 export function installChartTips(): () => void {
   const chartTip = () => {

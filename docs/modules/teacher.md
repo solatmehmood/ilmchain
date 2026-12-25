@@ -162,3 +162,5 @@ Source: `docs/qa-launch-2026-12-18/report-teacher.md`.
 
 ## Load states (2026-12-22, Supabase mode)
 While the first load runs the portal shows loading placeholders; if it fails with nothing loaded, pages (except settings) show "Could Not Load Your Data" with Try Again, never zero figures. Guard: `components/teacher/TeacherFeatureGuard.tsx`.
+
+Test marks (owner, 2026-12-25, database mode): Tests And Exams has a Marks button on own tests from the test day; saving sets the test average, pass rate and status (`api/teacher/test-marks`, table `test_marks`). Test types include Daily Test and Weekly Test.

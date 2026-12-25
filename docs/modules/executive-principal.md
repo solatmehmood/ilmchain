@@ -207,10 +207,16 @@ Staff (owner, 2026-12-25, database mode): the School Owner adds, edits and delet
 
 Assignment (owner, 2026-12-25, database mode): for a Teacher the Owner picks a class and ticks subjects (`TeachingPicker.tsx`, format in `lib/services/teaching.ts`, shared with School Admin). Other roles have no field. It is the directory label only; it does not change the timetable.
 
-Students page (owner, 2026-12-25): class chips with counts filter one student list (Class column only under All) (search, 25 rows per step); replaces the class table and class dropdown.
+Students page (owner, 2026-12-25): class chips with counts filter one student list (Class column only under All; long lists use the shared page buttons) (search, 25 rows per step); replaces the class table and class dropdown.
 
 Fees And Expenses (owner, 2026-12-25, database mode): charts use the card width (`FitChart`), tabs and filters share one bar, no Back To Overview button.
 
 Issues (owner, 2026-12-25, database mode): `/owner/ops` is "Attendance" only; issues, complaints and feedback are one list on `/owner/complaints` (bell and Overview card open it). Results no longer repeats complaints.
 
 Attendance (owner, 2026-12-25, database mode): `AttendanceLive.tsx` replaces the graphs with lists. Students: campus summary, then per student that day and the month so far (`/api/executive/attendance`). Staff: that day's status with role and status filters.
+
+Fees tab (owner, 2026-12-25, database mode): the campus summary table is removed; the graph carries each campus's collection %. Students campus filter is the standard `select.input`.
+Results page (owner, 2026-12-25, database mode): `executive/CampusResultsView.tsx`, tabs Exams / Tests / Meetings. Exams: class and term filters, Student Results table with search, View drawer (all terms). Marks, tests and meetings come from `GET /api/executive/campus-detail` (`tests` table, current session; `platform_settings` `ptms:<school>:<campus>`, no student ids).
+Attendance: one Export in the page header, both tabs, follows the filters.
+Page order, every School Owner page with filters (owner, 2026-12-25): heading; one bar (tabs left, filters right, campus last); cards; charts; list. Students are shown by roll number, not admission number. Test marks per student: table `test_marks` (migration `202612330001_test_marks.sql`), API `teacher/test-marks`, drawer `design/TestMarksDrawer.tsx`.
+Alumni (`executive/OwnerAlumniView.tsx`) and Announcements (database mode) use the same page order.

@@ -20,7 +20,7 @@ import { AddExpenseModal } from "@/components/executive/ExecutiveOverlays";
 import { shortName } from "@/components/executive/ExecutiveOverview";
 
 /** Draws a chart at the card's own width, so it fills the card and its text keeps one size. */
-function FitChart({ count, make }: { count: number; make: (w: number) => string }) {
+export function FitChart({ count, make }: { count: number; make: (w: number) => string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   useEffect(() => {
@@ -162,7 +162,7 @@ export function FinanceSummaryView() {
               </span>
               {monLbl} Fee Revenue By Campus
             </h3>
-            <p>Billed vs. collected in PKR</p>
+            <p>{isSupabaseConfigured() ? "Billed vs. collected in PKR, with the share collected" : "Billed vs. collected in PKR"}</p>
           </div>
           <div className="ch-legend">
             <span>
@@ -187,6 +187,7 @@ export function FinanceSummaryView() {
                   { name: "Billed", color: SER.b, data: billedC },
                   { name: "Collected", color: SER.a, data: gotC },
                 ],
+                valueLabels: (i, j) => (isSupabaseConfigured() && j === 0 && billedC[i] ? `${pctOf(gotC[i]!, billedC[i]!)}%` : null),
                 fmt: usd,
                 tickFmt: kTick,
                 tips: (i) => tipAttr(`${items[i]!.c.name} · ${monLbl}`, [[SER.b, "Billed", usd(billedC[i]!)], [SER.a, "Collected", usd(gotC[i]!)], ["", "Rate", cvRate(items[i]!.v) + "%"]]),
@@ -196,6 +197,8 @@ export function FinanceSummaryView() {
           />
         </div>
       </div>
+      {/* Database mode: the graph already shows billed, collected and the rate, so no summary table (owner, 2026-12-25). */}
+      {isSupabaseConfigured() ? null : (
       <div className="card mb">
         <div className="card-head">
           <div>
@@ -241,6 +244,7 @@ export function FinanceSummaryView() {
           </table>
         </div>
       </div>
+      )}
         </>
       ) : (
         <>

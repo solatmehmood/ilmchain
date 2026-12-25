@@ -159,6 +159,33 @@ export function StaffDirectoryView() {
           </>
         }
       />
+      {/* Database mode: tabs left, filters right, campus last, above the cards: the order every School Owner page uses (owner, 2026-12-25). */}
+      {isSupabaseConfigured() ? (
+        <div className="card mb">
+          <div className="cf-bar" style={{ borderBottom: 0 }}>
+            <Segx
+              opts={[
+                ["all", "All Roles"],
+                ["School Admin", "School Admins"],
+                ["Accountant", "Accountants"],
+                ["Teacher", "Teachers"],
+              ]}
+              cur={ui.gsRole}
+              onPick={(v) => setUi({ gsRole: v })}
+            />
+            <span className="grow" />
+            <input type="search" className="input cf-search" value={ui.gsQ} placeholder="Search staff" aria-label="Search staff" onChange={(e) => setUi({ gsQ: e.target.value })} />
+            <select className="input" style={{ width: "auto", height: 34 }} aria-label="Filter by campus" value={ui.gsCampus} onChange={(e) => setUi({ gsCampus: e.target.value })}>
+              <option value="all">All Campuses</option>
+              {C.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      ) : null}
       <div className="stats">
         <GpStat label="Total staff" value={<Tween k="gs-all" val={all.length} />} sub={`Across ${C.length} ${C.length === 1 ? "campus" : "campuses"}`} />
         <GpStat
@@ -169,6 +196,8 @@ export function StaffDirectoryView() {
         <GpStat label="Teachers" value={<Tween k="gs-t" val={n("Teacher")} />} sub={`${all.filter((x) => x.s.role === "Teacher" && x.s.status !== "Active").length} on leave`} />
         <GpStat label="Accountants" value={<Tween k="gs-a" val={n("Accountant")} />} sub="Fees and cashier desks" />
       </div>
+      {isSupabaseConfigured() ? null : (
+        <>
       <div className="gp-sec">
         <span className="h-ic t-blue">
           <Icon name="users" size={14} />
@@ -179,7 +208,7 @@ export function StaffDirectoryView() {
       <div className="card gs-bar">
         <label className="gs-search">
           <Icon name="search" size={15} />
-          <input type="search" value={ui.gsQ} placeholder="Search name, email or class…" aria-label="Search staff" onChange={(e) => setUi({ gsQ: e.target.value })} />
+          <input type="search" value={ui.gsQ} placeholder="Search staff" aria-label="Search staff" onChange={(e) => setUi({ gsQ: e.target.value })} />
         </label>
         <label className="gs-sel">
           <select name="gscampus" aria-label="Filter by campus" value={ui.gsCampus} onChange={(e) => setUi({ gsCampus: e.target.value })}>
@@ -202,6 +231,8 @@ export function StaffDirectoryView() {
           onPick={(v) => setUi({ gsRole: v })}
         />
       </div>
+        </>
+      )}
       <div id="gs-blocks">
         {blocks.length ? (
           blocks

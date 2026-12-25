@@ -189,6 +189,8 @@ interface TeacherContextValue {
   /** Database mode: the first load failed, so there is nothing truthful to show. */
   loadFailed: boolean;
   classTeacherOf: string[];
+  /** Database mode: fetch again after a write made outside this store. */
+  reload: () => Promise<void>;
   students: Student[];
   attendance: Record<string, AttendanceStatus>;
   attendanceByDate: Record<string, Record<string, AttendanceStatus>>;
@@ -519,6 +521,7 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
       loading,
       loadFailed,
       classTeacherOf,
+      reload: syncFromDb,
       students,
       markSheets,
       saveMarks,
@@ -553,6 +556,7 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
       loading,
       loadFailed,
       classTeacherOf,
+      syncFromDb,
       markAllPresent,
       markSheets,
       saveMarks,

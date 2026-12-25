@@ -3,19 +3,27 @@
 /* App-only (owner, 2026-12-25): Students and Results pages with a campus filter, opened from the campus cards. */
 
 import React from "react";
-import { useRouter } from "next/navigation";
-import { SearchSelect } from "@/components/design/SearchSelect";
 import { useExecutive, useGpCampuses } from "@/lib/services/executiveStore";
 import { GpHead } from "@/components/executive/gpKit";
 import { LiveStudentsBody, ResultsContent } from "@/components/executive/CampusSelectorView";
+import { CampusResultsView } from "@/components/executive/CampusResultsView";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export function CampusPageView({ kind }: { kind: "students" | "results" }) {
-  const router = useRouter();
   const { ui, setUi } = useExecutive();
   const { C, V } = useGpCampuses();
   const i = Math.max(0, C.findIndex((x) => x.id === ui.gpPageCamp));
   const c = C[i], v = V[i];
   const students = kind === "students";
+  const campusPick = c ? (
+    <select className="input" style={{ width: "auto", height: 34 }} value={c.id} onChange={(e) => setUi({ gpPageCamp: e.target.value, gpStuCls: "all" })} aria-label="Filter by campus">
+      {C.map((x) => (
+        <option key={x.id} value={x.id}>
+          {x.name}
+        </option>
+      ))}
+    </select>
+  ) : null;
   return (
     <>
       <GpHead
@@ -23,26 +31,13 @@ export function CampusPageView({ kind }: { kind: "students" | "results" }) {
         sub={students ? "Student records by campus and class." : "Exam results, test reports and meetings of one campus."}
         actions={
           <>
-            {c ? (
-              <SearchSelect
-                compact
-                opts={C.map((x) => [x.id, x.name] as [string, string])}
-                value={c.id}
-                onChange={(val) => setUi({ gpPageCamp: val, gpStuCls: "all" })}
-                aria-label="Filter by campus"
-              />
-            ) : null}
-            {students ? null : (
-              <button type="button" className="btn" onClick={() => router.push("/owner")}>
-                Back To Overview
-              </button>
-            )}
+            {isSupabaseConfigured() ? null : campusPick}
           </>
         }
       />
       {c && v ? (
         <div className="gp-body" key={c.id}>
-          {students ? <LiveStudentsBody c={c} /> : <ResultsContent c={c} v={v} noCount />}
+          {students ? <LiveStudentsBody c={c} campusPick={isSupabaseConfigured() ? campusPick : null} /> : isSupabaseConfigured() ? <CampusResultsView c={c} campusPick={campusPick} /> : <ResultsContent c={c} v={v} noCount />}
         </div>
       ) : null}
     </>
