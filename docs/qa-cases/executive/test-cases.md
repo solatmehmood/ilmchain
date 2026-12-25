@@ -47,3 +47,13 @@
 | SO-CALC-07 | Regression | Results > pass rate card | Percentage of students who passed every subject, agreeing with the line under it | Pass 2026-12-25 |
 | SO-CALC-08 | Regression | Results > grade pie with a student below 40% | That student is counted under Grade E | Pass 2026-12-25 |
 | SO-CALC-09 | Regression | Complaints, Alumni, Announcements, syllabus cards | Totals match the database | Pass 2026-12-25 |
+| SO-CAMP-03 | Regression | Campus Selector > Add Campus | Empty form refused; campus saved and listed; same name again refused | Pass 2026-12-26 |
+| SO-CAMP-04 | Regression | Edit Campus Info: name, phone, area, bank account | Saved and still shown after reload | Pass 2026-12-26 |
+| SO-STAFF-11 | Regression | Staff Directory > Replace > promote a teacher | Teacher becomes School Admin; previous admin stays as Teacher | Pass 2026-12-26 (part: promote path) |
+| SO-ANN-02 | Regression | New Announcement: empty, all campuses, one campus | Empty refused; each stored for its campuses and listed | Pass 2026-12-26 |
+| SO-ISS-06 | Regression | Complaint > View: Resolved without reply, then with reply | First refused; then status and reply saved | Pass 2026-12-26 |
+| SO-SET-01 | Regression | Account Settings: name, phone | Saved after reload; email read only | Pass 2026-12-26 |
+| SO-SET-02 | Regression | School Name: blank, then new name | Blank refused; new name saved and shown in sidebar | Pass 2026-12-26 |
+| SO-SET-03 | Regression | Accent colour, logo upload, Reset To Crest | Colour and logo saved; reset removes the logo | Pass 2026-12-26 |
+| SO-SEC-01 | Security | Owner calls the APIs with another school's ids (read, edit, delete, notify) | Nothing returned or changed; same calls work on own school | Pass 2026-12-26 |
+| SO-SEC-02 | Security | School Admin, Accountant, Teacher, Parent, signed out: Owner APIs and /owner | Refused; Owner page not shown | Pass 2026-12-26 |
