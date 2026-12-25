@@ -36,7 +36,7 @@ Demo "today": `DEMO_TODAY` (`lib/services/authService.ts`, 2026-12-08) drives da
 - **Subscription Plans Breakdown (R3-04)**: rows count billing schools only (Active, Grace, Locked), the same definition as its Total; the card subtitle says "trials excluded" (an approved difference from the design text).
 
 ## Revenue And Growth (`RevenueGrowthView.tsx`)
-- **Export Report (CSV)** / **Export CSV** → `ilmchain-revenue-report.csv` (zipped by `downloadCSV`).
+- **Export Report (CSV)** / **Export CSV** → `ilmchain-revenue-report.csv` (plain `.csv`).
 - Filters: single calendar month/year picker (`input[type="month"]` for any month of any year; empty shows recent 6 months), plan, payment status; **Reset Filters**.
 - High/Low line chart (avg target line, hover crosshair), Month-By-Month report, ledger (top 5).
 
@@ -87,7 +87,6 @@ Demo "today": `DEMO_TODAY` (`lib/services/authService.ts`, 2026-12-08) drives da
 ## Known gaps / decisions
 - Default is mock. With `NEXT_PUBLIC_BACKEND=supabase` the UI calls `/api/super-admin/*`. SA-R0..R10 fixed 2026-12-13 (`docs/qa-report.md`): password change via `design/ChangePasswordCard.tsx`; payment method and grace exceptions in `platform_settings` key `school_extra:<id>` (`lib/supabase/schoolExtras.ts`); guide videos in private bucket `video-guides` (mp4/webm, 50MB) via `api/super-admin/guides/upload`; campus feature overrides persisted; student count read-only. In Supabase mode these stay local despite a success toast: grace Exceptions, Edit details (subdomain, admin email, country, payment method), campus feature overrides, uploaded guide video, Change Password.
 - "Parent Portal" (design) vs "Students & Admissions" (app `students` key) — awaiting user decision.
-- CSV downloads zipped (policy) vs design plain CSV.
 
 ## Troubleshooting map
 | Symptom | Look at |

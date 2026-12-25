@@ -56,7 +56,7 @@ Toasts: design DOM, tones ok/info/warn/err, optional actions (Undo/View). Button
 Theme: Ilmchain forest green / ivory / brass via `styles/ilmchain-palette.css`; per-role CSS `design-<role>.css`; generated `theme-ilmchain*.css`. No raw hex in `src/components` (`npm run lint:tokens`).
 Hard content rules: NO "SMS" wording anywhere (email + WhatsApp only); no preview role switcher; no "Switch role" quick-search entries; brand text "Ilmchain".
 Data rule: app data is dummy. Never reseed or change data to make a check pass; classify data-dependent diffs as DATA.
-CSV exports are zipped (policy), so a `.zip` download is expected, not a bug. Toast text on export e.g. "<Attendance|Daily Diary|Online Classes|Tests And Exams|Exam Marks|Feedback|Parent Meetings> CSV downloaded."
+CSV exports download as plain `.csv`; a `.zip` download is a bug. Toast text on export e.g. "<Attendance|Daily Diary|Online Classes|Tests And Exams|Exam Marks|Feedback|Parent Meetings> CSV downloaded."
 
 ## 7. Intentional differences / do NOT report as bugs
 - Parent voucher "Record payment" not ported (cross-family data leak in design).

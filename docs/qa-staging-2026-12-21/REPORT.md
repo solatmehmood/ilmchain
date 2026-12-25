@@ -22,6 +22,11 @@ Target: https://ilmchain-staging.vercel.app, build `d85ffdb`, Supabase project `
 
 Behaviour to know: signing out on one device ends every session of that user within about 8 s.
 
+## Later tests (2026-12-25)
+`run/logs/state-tests.log`, 48/48 pass: billing and trial states, all write routes refused when locked or deleted, soft delete and restore, parallel challan generation and payments.
+New finding (minor, from code, not fixed): `lib/services/superAdminApi.ts` counts the 30-day restore window of a deleted school from the fixed date 2026-12-08, so the days left are wrong in Supabase mode.
+The list below was written before these tests.
+
 ## Not tested
 - **Testable but not run:** all OPEN rows (billing and trial transitions for all roles, school soft delete and restore, locked-school write routes, parallel payments and challan generation, several business-rule checklist rows, button sweeps for the Roshan campuses), plus NOTRUN rows for: reload and two-tab editing, refund and payment proof, meeting request approve or decline, payroll slip, some data creation paths, plan limits on this build, idle sessions, teacher and parent in DHA and Johar (need throwaway logins), the Al-Hira owner Attendance page and teacher Syllabus page sweeps.
 - **Needs the owner or production access:** e-mail delivery, webhook, clock-dependent checks, dashboard, backups, DNS.

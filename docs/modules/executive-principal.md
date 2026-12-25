@@ -95,7 +95,7 @@ Overlays live in `executive/ExecutiveOverlays.tsx`. Shared bits (`GpStat` icon/t
 - Campus-info edits are stored as executive overrides, not written back to AuthProvider schools.
 - Greet-date week/term comes from the app session config ("Week 19 of 43 · Term 2" vs design "Week 18 of 48 · Mid-Term").
 - "Open billing" banner button → toast (no role switch in the app).
-- CSV exports are zipped (app policy).
+- CSV exports are plain `.csv`.
 - No SMS wording (project rule).
 - The old app Finance page CSV/PDF export buttons were dropped (design gp-finance has no export).
 - Account settings email is read-only (design allows editing; the app's sign-in email is the identity, same decision as SA).

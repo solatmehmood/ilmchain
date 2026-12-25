@@ -68,7 +68,7 @@ Display derivations (app data never changed): diary type Homework / no due / by 
 
 ## Intentional differences
 - No SMS: diary checkbox "Notify parents by app and WhatsApp" (design "app and SMS").
-- Design CSV buttons call an undefined `downloadCSV` (design bug): app downloads (zip policy) + shows the handler's toast.
+- Design CSV buttons call an undefined `downloadCSV` (design bug): app downloads plain `.csv` + shows the handler's toast.
 - Completed test drawer: Highest / Lowest / Passed show "—" (app tests carry only the class average).
 
 ## Troubleshooting

@@ -793,11 +793,11 @@
    "kind": "check",
    "text": "Set `trial_ends_at` to yesterday / today / tomorrow / null: owner, admin, accountant, teacher, parent login (page redirect reason `trial_expired`), existing logged-in session mid-use (`AuthProvider` auto sign-out toast, ",
    "source": "references/business-rules.md",
-   "status": "OPEN",
-   "evidence": "",
+   "status": "NOTRUN",
+   "evidence": "API tested for owner, admin, accountant, teacher (state-tests.log); parent login and page redirect reason not tested",
    "sev": "",
    "accepted": "",
-   "at": ""
+   "at": "2026-12-25T05:41:40.910Z"
   },
   {
    "id": "chk:business-rules:3f112ecc",
@@ -815,11 +815,11 @@
    "kind": "check",
    "text": "[Trial → Active (Super Admin Change Billi…] Trial → Active (Super Admin Change Billing Status): access returns for every role without re-login problems",
    "source": "references/business-rules.md",
-   "status": "OPEN",
-   "evidence": "",
+   "status": "PASS",
+   "evidence": "../docs/qa-staging-2026-12-21/run/logs/state-tests.log on stg-run-1224",
    "sev": "",
    "accepted": "",
-   "at": ""
+   "at": "2026-12-25T05:41:39.892Z"
   },
   {
    "id": "chk:business-rules:97d571af",
@@ -859,11 +859,11 @@
    "kind": "check",
    "text": "Active school with an old `trial_ends_at` is never blocked (only `status === 'Trial'` expires).",
    "source": "references/business-rules.md",
-   "status": "OPEN",
-   "evidence": "",
+   "status": "PASS",
+   "evidence": "../docs/qa-staging-2026-12-21/run/logs/state-tests.log on stg-run-1224",
    "sev": "",
    "accepted": "",
-   "at": ""
+   "at": "2026-12-25T05:41:39.965Z"
   },
   {
    "id": "chk:business-rules:329834fd",
@@ -881,22 +881,22 @@
    "kind": "check",
    "text": "Every transition by Super Admin (all 12 ordered pairs): resulting access per role, banner text, `lockout_mode` (blur vs force_signout), billing-status e-mail triggered exactly once with correct previous/new status and su",
    "source": "references/business-rules.md",
-   "status": "OPEN",
-   "evidence": "",
+   "status": "NOTRUN",
+   "evidence": "main states tested by API (state-tests.log); not all 12 ordered pairs, banner text not checked",
    "sev": "",
    "accepted": "",
-   "at": ""
+   "at": "2026-12-25T05:41:40.985Z"
   },
   {
    "id": "chk:business-rules:d8b31b45",
    "kind": "check",
    "text": "[Grace: full access; banner shows \"full a…] Grace: full access",
    "source": "references/business-rules.md",
-   "status": "OPEN",
-   "evidence": "",
+   "status": "PASS",
+   "evidence": "../docs/qa-staging-2026-12-21/run/logs/state-tests.log on stg-run-1224",
    "sev": "",
    "accepted": "",
-   "at": ""
+   "at": "2026-12-25T05:41:40.540Z"
   },
   {
    "id": "chk:business-rules:4d72ef6b",
@@ -947,11 +947,11 @@
    "kind": "check",
    "text": "[Locked + blur: reads allowed; every writ…] every write API 403 (`requireWritable` routes: sample all write routes)",
    "source": "references/business-rules.md",
-   "status": "OPEN",
-   "evidence": "",
+   "status": "PASS",
+   "evidence": "../docs/qa-staging-2026-12-21/run/logs/state-tests.log on stg-run-1224",
    "sev": "",
    "accepted": "",
-   "at": ""
+   "at": "2026-12-25T05:41:40.030Z"
   },
   {
    "id": "chk:business-rules:dbc11144",
@@ -1035,44 +1035,44 @@
    "kind": "check",
    "text": "[Deleted school (soft delete): every role…] Deleted school (soft delete): every role refused",
    "source": "references/business-rules.md",
-   "status": "OPEN",
-   "evidence": "",
+   "status": "PASS",
+   "evidence": "../docs/qa-staging-2026-12-21/run/logs/state-tests.log on stg-run-1224",
    "sev": "",
    "accepted": "",
-   "at": ""
+   "at": "2026-12-25T05:41:40.103Z"
   },
   {
    "id": "chk:business-rules:4b2d977b",
    "kind": "check",
    "text": "[Deleted school (soft delete): every role…] Deleted page lists",
    "source": "references/business-rules.md",
-   "status": "OPEN",
-   "evidence": "",
+   "status": "PASS",
+   "evidence": "../docs/qa-staging-2026-12-21/run/logs/state-tests.log on stg-run-1224",
    "sev": "",
    "accepted": "",
-   "at": ""
+   "at": "2026-12-25T05:41:40.172Z"
   },
   {
    "id": "chk:business-rules:728a3e5d",
    "kind": "check",
    "text": "[Deleted school (soft delete): every role…] restore returns access and data",
    "source": "references/business-rules.md",
-   "status": "OPEN",
-   "evidence": "",
+   "status": "PASS",
+   "evidence": "../docs/qa-staging-2026-12-21/run/logs/state-tests.log on stg-run-1224",
    "sev": "",
    "accepted": "",
-   "at": ""
+   "at": "2026-12-25T05:41:40.236Z"
   },
   {
    "id": "chk:business-rules:4324de30",
    "kind": "check",
    "text": "[Deleted school (soft delete): every role…] `delete_reason`",
    "source": "references/business-rules.md",
-   "status": "OPEN",
-   "evidence": "",
+   "status": "PASS",
+   "evidence": "../docs/qa-staging-2026-12-21/run/logs/state-tests.log on stg-run-1224",
    "sev": "",
    "accepted": "",
-   "at": ""
+   "at": "2026-12-25T05:41:40.299Z"
   },
   {
    "id": "chk:business-rules:dca0901b",
@@ -1189,22 +1189,22 @@
    "kind": "check",
    "text": "[Billing Rules validation: grace 1–30 who…] Billing Rules validation: grace 1–30 whole days, trial 1–90, lockout mode enum, booleans",
    "source": "references/business-rules.md",
-   "status": "OPEN",
-   "evidence": "",
+   "status": "PASS",
+   "evidence": "../docs/qa-staging-2026-12-21/run/logs/state-tests.log on stg-run-1224",
    "sev": "",
    "accepted": "",
-   "at": ""
+   "at": "2026-12-25T05:41:40.377Z"
   },
   {
    "id": "chk:business-rules:a4959925",
    "kind": "check",
    "text": "[Billing Rules validation: grace 1–30 who…] invalid → 400 with clean text",
    "source": "references/business-rules.md",
-   "status": "OPEN",
-   "evidence": "",
+   "status": "PASS",
+   "evidence": "../docs/qa-staging-2026-12-21/run/logs/state-tests.log on stg-run-1224",
    "sev": "",
    "accepted": "",
-   "at": ""
+   "at": "2026-12-25T05:41:40.462Z"
   },
   {
    "id": "chk:business-rules:d6469744",
@@ -1530,11 +1530,11 @@
    "kind": "check",
    "text": "[Challan generation: month/campus/class; …] challan numbering collisions under parallel generate.",
    "source": "references/business-rules.md",
-   "status": "OPEN",
-   "evidence": "",
+   "status": "PASS",
+   "evidence": "../docs/qa-staging-2026-12-21/run/logs/state-tests.log",
    "sev": "",
    "accepted": "",
-   "at": ""
+   "at": "2026-12-25T05:41:40.693Z"
   },
   {
    "id": "chk:business-rules:f5ac1191",
@@ -1695,11 +1695,11 @@
    "kind": "check",
    "text": "[Receipts: unique `receipt_no`, sums per …] 5 parallel on one challan = 1 accepted + 4 rejected, never over-paid",
    "source": "references/calculations.md",
-   "status": "OPEN",
-   "evidence": "",
+   "status": "PASS",
+   "evidence": "../docs/qa-staging-2026-12-21/run/logs/state-tests.log",
    "sev": "",
    "accepted": "",
-   "at": ""
+   "at": "2026-12-25T05:41:40.616Z"
   },
   {
    "id": "chk:calculations:6ae0b81d",
@@ -3279,22 +3279,22 @@
    "kind": "check",
    "text": "[Idempotency/concurrency: same POST twice…] Idempotency/concurrency: same POST twice",
    "source": "references/security-api.md",
-   "status": "OPEN",
-   "evidence": "",
+   "status": "PASS",
+   "evidence": "../docs/qa-staging-2026-12-21/run/logs/state-tests.log",
    "sev": "",
    "accepted": "",
-   "at": ""
+   "at": "2026-12-25T05:41:40.766Z"
   },
   {
    "id": "chk:security-api:5fd51e03",
    "kind": "check",
    "text": "[Idempotency/concurrency: same POST twice…] `Promise.all` ×5/×20 on payments, challan generate, receipt/challan numbers (no 409 storms, no duplicates), student admit with same admission no, school create with same slug/name.",
    "source": "references/security-api.md",
-   "status": "OPEN",
-   "evidence": "",
+   "status": "PASS",
+   "evidence": "../docs/qa-staging-2026-12-21/run/logs/state-tests.log",
    "sev": "",
    "accepted": "",
-   "at": ""
+   "at": "2026-12-25T05:41:40.843Z"
   },
   {
    "id": "chk:security-api:fffca98a",

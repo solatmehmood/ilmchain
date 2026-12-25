@@ -209,8 +209,7 @@ School ticker (calendar strip under topbar): `SCHOOL_TICKER_EVENTS` in navigatio
   online-class/PTM links, notices/events, absence alerts. `/api/notify` is the entry.
 - `assistantEngine.ts` + `shared/IlmchainAssistant.tsx`: role-scoped AI assistant "Mushir" (name customizable per school via `School.assistantName`), quick prompts per role,
   `resolveAssistantQuery`. Planned backend `/api/mushir` (Gemini). Scoped to role+school+campus+session; respects lockout + feature toggle.
-- `lib/utils/format.ts`: `formatPKR`, `formatDate`, `formatMonth`, `getGreeting`, `getInitials`, `downloadCSV(filename, rows, compressed=true)` — **zips by default
-  (user decision; design downloads plain CSV)**, neutralises formula injection (`=+-@` prefix → `'`), falls back to plain CSV; `exportPrintPDF(title, subtitle, headers, rows, metaLine)`
+- `lib/utils/format.ts`: `formatPKR`, `formatDate`, `formatMonth`, `getGreeting`, `getInitials`, `downloadCSV(filename, rows)` — plain `.csv` download (user decision 2026-12-25), neutralises formula injection (`=+-@` prefix → `'`); `exportPrintPDF(title, subtitle, headers, rows, metaLine)`
   opens a print view (default meta "Beaconwood Academy · Session 2026–27").
 - `imageCompression.ts`: presets + `compressImageFile` (logos/avatars/student photos).
 

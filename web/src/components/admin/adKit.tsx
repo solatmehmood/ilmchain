@@ -161,7 +161,7 @@ export const headIc = (t: string): [string, string] => {
   return m ? [m[1], m[2]] : ["layers", "t-blue"];
 };
 
-/** Design dlCSV(name, rows): download + "Report exported" toast (app CSV policy: zipped). */
+/** Design dlCSV(name, rows): download + "Report exported" toast. */
 export function dlCSV(name: string, rows: Array<Array<string | number>>) {
   downloadCSV(name, rows);
   designToast("Report exported", "ok", `${name} · ${rows.length - 1} row${rows.length === 2 ? "" : "s"}`);

@@ -45,7 +45,7 @@ Also: realtime/consistency when two roles act on the same record at once (admin 
 - `layout-audit.cjs` per role at 375/768/1024/1280/1366/1440/**1920** (staging copy; finish with a `SUMMARY` line). Open **every** screenshot with the Read tool and answer the rubric (alignment, legibility/contrast ≥ 4.5:1, duplicates, completeness, consistency, polish). Also capture drawers, menus, tabs, empty/error/loading, print views. `web/issues/` cases each named PASS/FAIL.
 - Known 375px fixes to re-check: report card Percentage column, attendance register, promotion table, Overview pills.
 - `ux-checks.cjs` (duplicates, contrast, opacity, unequal cards, floating actions, form parity, prefilled defaults, bell read-state, ENUM-ZERO).
-- Exports/print: CSV (zip policy; student import sample is plain CSV), PDF content/headers/encoding (Urdu text), result card, challan, receipt, report card.
+- Exports/print: CSV (plain `.csv`, never zipped), PDF content/headers/encoding (Urdu text), result card, challan, receipt, report card.
 - A11y: labels, accessible names, focus ring, `aria` on tabs/drawers, Tab trapped inside open drawer, keyboard-only flow.
 - Network: Slow 3G and offline mid-submit (clear error, no silent loss, retry safe), refresh mid-flow, session expiry mid-action (one message, return to login with `?next=`).
 - Performance at seed volume: median/p95 of every API route and page load per role; any > 2 s noted, > 8 s = major; compare to function-region finding.

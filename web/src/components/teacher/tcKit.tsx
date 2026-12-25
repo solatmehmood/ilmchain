@@ -149,7 +149,7 @@ export function exportDef(k: string, v: TcView, ui: TcUiState): { title?: string
   };
 }
 
-/** Design sg*CSV(): downloadCSV + custom toast (app CSV policy: zipped). */
+/** Design sg*CSV(): downloadCSV + custom toast. */
 export function tcCSV(file: string, rows: Array<Array<string | number>>, msg: string) {
   downloadCSV(file, rows);
   designToast(pf(msg), "ok");

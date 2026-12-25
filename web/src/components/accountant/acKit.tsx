@@ -186,7 +186,7 @@ export function runExport(k: "acfeed" | "acclass" | "challans" | "payments" | "d
   return dlCSV("accounts-activity.csv", [["Date", "Type", "Activity", "Details", "By"], ...acFeed(v, log).map((x) => [x.date, x.k, x.t, x.d, x.by || ""])]);
 }
 
-/** Design sg*CSV(): plain CSV download + custom toast (app CSV policy: zipped). */
+/** Design sg*CSV(): plain CSV download + custom toast. */
 export function sgCSV(file: string, rows: Array<Array<string | number>>, msg: string) {
   downloadCSV(file, rows);
   designToast(msg, "ok");

@@ -51,115 +51,9 @@ export function getInitials(name: string): string {
     .join("");
 }
 
-// Pure-TS CRC32 + minimal single-file DEFLATE ZIP builder (zero dependencies)
-const CRC32_TABLE = (() => {
-  const table = new Uint32Array(256);
-  for (let i = 0; i < 256; i++) {
-    let c = i;
-    for (let k = 0; k < 8; k++) {
-      c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    }
-    table[i] = c >>> 0;
-  }
-  return table;
-})();
-
-function crc32(bytes: Uint8Array): number {
-  let crc = 0xffffffff;
-  for (let i = 0; i < bytes.length; i++) {
-    crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
-  }
-  return (crc ^ 0xffffffff) >>> 0;
-}
-
-async function buildCompressedZip(
-  entryName: string,
-  rawBytes: Uint8Array
-): Promise<Uint8Array> {
-  const nameBytes = new TextEncoder().encode(entryName);
-  const checksum = crc32(rawBytes);
-  let method = 0; // 0 = store, 8 = deflate
-  let compressedBytes = rawBytes;
-
-  if (typeof CompressionStream !== "undefined") {
-    try {
-      const stream = new CompressionStream("deflate-raw");
-      const writer = stream.writable.getWriter();
-      const copy = new Uint8Array(rawBytes.byteLength);
-      copy.set(rawBytes);
-      void writer.write(copy);
-      void writer.close();
-      const buf = await new Response(stream.readable).arrayBuffer();
-      compressedBytes = new Uint8Array(buf);
-      method = 8;
-    } catch {
-      method = 0;
-      compressedBytes = rawBytes;
-    }
-  }
-
-  const localHeader = new Uint8Array(30 + nameBytes.length);
-  const lh = new DataView(localHeader.buffer);
-  lh.setUint32(0, 0x04034b50, true);
-  lh.setUint16(4, 20, true);
-  lh.setUint16(6, 0, true);
-  lh.setUint16(8, method, true);
-  lh.setUint16(10, 0, true);
-  lh.setUint16(12, 0, true);
-  lh.setUint32(14, checksum, true);
-  lh.setUint32(18, compressedBytes.length, true);
-  lh.setUint32(22, rawBytes.length, true);
-  lh.setUint16(26, nameBytes.length, true);
-  lh.setUint16(28, 0, true);
-  localHeader.set(nameBytes, 30);
-
-  const centralHeader = new Uint8Array(46 + nameBytes.length);
-  const ch = new DataView(centralHeader.buffer);
-  ch.setUint32(0, 0x02014b50, true);
-  ch.setUint16(4, 20, true);
-  ch.setUint16(6, 20, true);
-  ch.setUint16(8, 0, true);
-  ch.setUint16(10, method, true);
-  ch.setUint16(12, 0, true);
-  ch.setUint16(14, 0, true);
-  ch.setUint32(16, checksum, true);
-  ch.setUint32(20, compressedBytes.length, true);
-  ch.setUint32(24, rawBytes.length, true);
-  ch.setUint16(28, nameBytes.length, true);
-  ch.setUint16(30, 0, true);
-  ch.setUint16(32, 0, true);
-  ch.setUint16(34, 0, true);
-  ch.setUint16(36, 0, true);
-  ch.setUint32(38, 0, true);
-  ch.setUint32(42, 0, true);
-  centralHeader.set(nameBytes, 46);
-
-  const centralOffset = localHeader.length + compressedBytes.length;
-  const eocd = new Uint8Array(22);
-  const ev = new DataView(eocd.buffer);
-  ev.setUint32(0, 0x06054b50, true);
-  ev.setUint16(4, 0, true);
-  ev.setUint16(6, 0, true);
-  ev.setUint16(8, 1, true);
-  ev.setUint16(10, 1, true);
-  ev.setUint32(12, centralHeader.length, true);
-  ev.setUint32(16, centralOffset, true);
-  ev.setUint16(20, 0, true);
-
-  const out = new Uint8Array(
-    localHeader.length + compressedBytes.length + centralHeader.length + eocd.length
-  );
-  out.set(localHeader, 0);
-  out.set(compressedBytes, localHeader.length);
-  out.set(centralHeader, centralOffset);
-  out.set(eocd, centralOffset + centralHeader.length);
-  return out;
-}
-
 export function downloadCSV(
   filename: string,
-  rows: Array<Array<string | number>>,
-  compressed: boolean = true
+  rows: Array<Array<string | number>>
 ): void {
   const escapeCell = (val: string | number) => {
     let str = String(val ?? "");
@@ -170,35 +64,13 @@ export function downloadCSV(
     return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
   };
   const csv = rows.map((r) => r.map(escapeCell).join(",")).join("\n");
-  const csvBytes = new TextEncoder().encode(csv);
 
-  const triggerDownload = (blob: Blob, downloadName: string) => {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = downloadName;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  if (!compressed) {
-    triggerDownload(new Blob([csvBytes], { type: "text/csv;charset=utf-8;" }), filename);
-    return;
-  }
-
-  const zipName = filename.toLowerCase().endsWith(".zip")
-    ? filename
-    : `${filename.replace(/\.csv$/i, "")}.zip`;
-
-  void buildCompressedZip(filename, csvBytes)
-    .then((zipBytes) => {
-      const copy = new Uint8Array(zipBytes.byteLength);
-      copy.set(zipBytes);
-      triggerDownload(new Blob([copy], { type: "application/zip" }), zipName);
-    })
-    .catch(() => {
-      triggerDownload(new Blob([csvBytes], { type: "text/csv;charset=utf-8;" }), filename);
-    });
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 export function exportPrintPDF(

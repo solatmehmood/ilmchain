@@ -12,7 +12,7 @@ Check here before debugging. Items are classified: **APP** (real, open), **DATA*
 - **APP** (2026-12-14) Supabase wiring is merged into `main`; mock stays the default without `NEXT_PUBLIC_BACKEND=supabase`. Demo deploy OK. Production blockers: own Supabase project with no demo users, no first-super-admin bootstrap script, `supabase/cloud-setup.sql` lacks `platform_settings` and staff payroll (run `supabase/migrations/*.sql` in order).
 - **APP** In **mock mode** (without `NEXT_PUBLIC_BACKEND=supabase`), many writes are session-only (lost on reload). In **Supabase mode**, core writes persist to DB; remaining partial/unpersisted items are SA plan "included features" & DB `invoices` table, Accountant fee reminders, and Teacher/Parent PTMs.
 - **FIXED 2026-12-12** `favicon.ico` added at `web/src/app/favicon.ico`; pages now load it from `/favicon.ico` (200) and the console is clean.
-- **APP** CSV exports are zipped (`downloadCSV` compression policy, user decision); design downloads plain CSV.
+- CSV exports download as plain `.csv`, like the design (user decision 2026-12-25; replaces the earlier zip policy).
 - **APP** Legacy Tailwind `AppShell`, legacy `components/parent/Parent{Attendance,Exams,Feedback}View.tsx`, `ChildSwitcher.tsx` still in the tree (unused by ported routes). Safe cleanup candidates only after the user agrees.
 - **APP** Admin session term options are hardcoded "Term 1/2/3" (`AdminOverlays.tsx` ~1029); the design shows seed terms "First Term/Mid-Term/Final Term" (classified DATA).
 - **APP** `NoticesPtmView.tsx` contains the word SMS in a code comment only (UI is clean).

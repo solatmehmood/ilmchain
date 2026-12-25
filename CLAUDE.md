@@ -187,6 +187,6 @@ Full handoff, commands and rules: `docs/progress/backend.md`. Deploy notes: `doc
 - `favicon.ico` added (`web/src/app/favicon.ico`) — the console 404 on every page is resolved (2026-12-12).
 - SA `smoke.cjs` step "cmdk quick search" times out after the 375px mobile step; manual check at 1440 + 375 works (opens `?open=sch-2` drawer) — harness timing, not app.
 - App `students` module shows "Students & Admissions" where the design shows "Parent Portal" (awaiting user decision).
-- CSV exports are zipped (`downloadCSV` compression policy); design downloads plain CSV. Exception (user, 2026-12-17): the student import sample downloads as plain CSV.
+- CSV exports download as plain `.csv` (user, 2026-12-25; replaces the earlier zip policy).
 - Default mode stays mock unless `NEXT_PUBLIC_BACKEND=supabase` is set; `feat/supabase-backend` is **Conditional GO for Soft Launch / Pilot** once merged to `main` with Vercel env vars + clean Production Supabase DB + verified custom-domain `EMAIL_FROM`. Remaining DB gaps: see "Remaining gaps" above.
 - Staging E2E fixes (2026-12-22, branch `fix/staging-qa-findings`): apply migration `202612260001_anon_function_hardening.sql` to staging/prod before deploying. Plan campus limit is now enforced; teachers read attendance and exam marks of their own classes only. State: `docs/qa-staging-2026-12-21/progress.md`.

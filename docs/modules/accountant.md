@@ -44,7 +44,7 @@ Login: `/beacons/login` → `accounts.c1@beacons.edu` / `Beacons@2026`. Demo tod
 
 ## Known gaps (intentional)
 - Modals render as right-side drawers (user rule) → `.m-*` vs `.d-*`.
-- Reminder/SMS wording → "WhatsApp and email". CSV exports zipped (app policy). Per-class generate uses `generateBulkChallans` by grade (no per-student store action). `acLog` session-only. Issued date = month-01.
+- Reminder/SMS wording → "WhatsApp and email". CSV exports are plain `.csv`. Per-class generate uses `generateBulkChallans` by grade (no per-student store action). `acLog` session-only. Issued date = month-01.
 
 ## Fee reminders
 - Class Fees and Defaulters both use `lib/services/feeReminder.ts`. Supabase mode: real email via `/api/notify`, toast states sent / queued / failed / no guardian email, max 25 per batch. Mock Defaulters keeps the design toast.

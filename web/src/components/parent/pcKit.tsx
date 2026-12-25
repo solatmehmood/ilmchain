@@ -221,7 +221,7 @@ export function PcExport({ v, k }: { v: PcView; k: "childatt" | "pfees" | "diary
   return <AdExportBtn onClick={() => run(k)} />;
 }
 
-/** Design sg*CSV(): downloadCSV + custom toast (app CSV policy: zipped). */
+/** Design sg*CSV(): downloadCSV + custom toast. */
 export function pcCSV(file: string, rows: Array<Array<string | number>>, msg: string) {
   downloadCSV(file, rows);
   designToast(pf(msg), "ok");
