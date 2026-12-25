@@ -130,7 +130,9 @@ Rule: signed out after 5 full days unpaid (fixed). A free trial's end date is it
 | SA-RULE-04 | Regression | Days 0, 15 or 2.5, bad address, empty subject | Refused; nothing saved | Pass |
 | SA-RULE-05 | Security | A school user calls the email settings API | Refused | Pass |
 | SA-REV-01 | Regression | Expected subscription with monthly and yearly schools | Yearly counted as one twelfth | Pass |
-| SA-REV-02 | Regression | Export with no invoices | "Nothing to export" | Pass |
+| SA-REV-02 | Regression | Export with nothing recorded or owed | "Nothing to export" | Not run |
+| SA-REV-03 | Regression | Record a payment, open Revenue And Growth, export; switch Paid / Unpaid | MoM change, graph and CSV include it; no ledger table | Not run |
+| SA-UI-07 | Regression | Upload buttons (Mark Paid, logo, picture) and School search box | Same button style with upload icon; no "/" badge | Not run |
 | SA-GUIDE-01 | Regression | Add, edit, remove a link guide; the role sees it | Correct role only | Pass |
 | SA-GUIDE-02 | Regression | Upload a video over 50 MB or a wrong type | Refused | Pass |
 | SA-SET-01 | Regression | Change name, phone, picture; reload | Persists | Pass |

@@ -1,3 +1,4 @@
+import { oversightOff } from "@/lib/supabase/schoolFeatures";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import {
   apiError,
@@ -22,6 +23,8 @@ export async function GET() {
 
   const schoolId = guard.profile.school_id;
   if (!schoolId) return apiError("No school scope assigned.", 400);
+
+  if (await oversightOff(guard.supabase, schoolId, guard.profile.offModules)) return apiOk({ mode: "supabase", campuses: [] });
 
   const { data, error } = await guard.supabase
     .from("campuses")

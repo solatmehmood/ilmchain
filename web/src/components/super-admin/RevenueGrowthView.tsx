@@ -5,21 +5,36 @@
 import { cycleLabel, monthlyValue } from "@/lib/config/billing";
 import { monthWindow } from "@/lib/config/months";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { apiFetchPayments } from "@/lib/services/superAdminApi";
+import { fromDbId } from "@/lib/supabase/idMap";
+import type { SchoolPayment } from "@/lib/config/payments";
 import type { School, SchoolInvoice } from "@/lib/types/domain";
 import { useSuperAdmin } from "@/lib/services/superAdminStore";
 import { useToast } from "@/components/ui/ToastProvider";
 import { downloadCSV } from "@/lib/utils/format";
 import { Icon } from "@/components/design/Icon";
-import { Badge, CalendarFilter, Chart, PageHead, Stat, Tween } from "@/components/design/kit";
+import { CalendarFilter, Chart, PageHead, Stat, Tween } from "@/components/design/kit";
 import { fdate, lineChart, monthLabel, usd } from "@/lib/design/charts";
 
 const FALLBACK_MONTHS = monthWindow(-5, 0);
 
-function invoicesFor(school: School): SchoolInvoice[] {
+/** Live rows are real money: each recorded payment, plus the amount an overdue or locked school still owes. */
+function liveInvoices(school: School, payments: SchoolPayment[]): SchoolInvoice[] {
+  const rows: SchoolInvoice[] = payments
+    .filter((p) => p.school_id && fromDbId(p.school_id) === school.id)
+    .map((p) => ({ id: p.id, period: p.paid_on.slice(0, 7), issued: p.period_due, amount: p.amount_pkr, paidOn: p.paid_on }));
+  if ((school.status === "Grace" || school.status === "Locked") && school.nextInvoiceDate) {
+    const period = school.nextInvoiceDate.slice(0, 7);
+    rows.push({ id: `${school.id}-due`, period, issued: school.nextInvoiceDate, amount: school.monthlyFeePKR });
+  }
+  return rows;
+}
+
+function invoicesFor(school: School, payments: SchoolPayment[]): SchoolInvoice[] {
+  if (isSupabaseConfigured()) return liveInvoices(school, payments);
   if (school.invoices?.length) return school.invoices;
-  // No invoice table yet: production shows no invoices rather than invented history.
-  if (school.status === "Trial" || isSupabaseConfigured()) return [];
+  if (school.status === "Trial") return [];
   return FALLBACK_MONTHS.map((period, i) => ({
     id: `${school.id}-${period}`,
     period,
@@ -63,13 +78,19 @@ export function RevenueGrowthView() {
   const [fMonth, setMonth] = useState<string>("");
   const [fStat, setStat] = useState<PayStat>("all");
 
+  const [payments, setPayments] = useState<SchoolPayment[]>([]);
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    apiFetchPayments().then(setPayments).catch(() => toast("Could not load payments.", "error"));
+  }, [toast]);
+
   const d = useMemo(() => {
-    const allMonths = [...new Set(S.flatMap((x) => invoicesFor(x).map((i) => i.period)))].sort().slice(-6);
+    const allMonths = [...new Set(S.flatMap((x) => invoicesFor(x, payments).map((i) => i.period)))].sort().slice(-6);
     const activeMonths = fMonth ? [fMonth] : allMonths;
     const filteredSchools = S;
     const ledger: LedgerRow[] = [];
     filteredSchools.forEach((x) => {
-      invoicesFor(x).forEach((i) => {
+      invoicesFor(x, payments).forEach((i) => {
         if (!activeMonths.includes(i.period)) return;
         const isPaid = !!i.paidOn;
         if (fStat === "paid" && !isPaid) return;
@@ -84,6 +105,12 @@ export function RevenueGrowthView() {
           status: isPaid ? "Paid" : x.status === "Locked" ? "Locked" : "Overdue",
         });
       });
+    });
+    const gone = payments.filter((p) => !S.some((x) => p.school_id && fromDbId(p.school_id) === x.id));
+    gone.forEach((p) => {
+      const period = p.paid_on.slice(0, 7);
+      if (fStat === "unpaid" || (fMonth && period !== fMonth)) return;
+      ledger.push({ school: p.school_name, slug: "", cycle: "", period, amount: p.amount_pkr, paidOn: p.paid_on, status: "Paid" });
     });
     ledger.sort((a, b) => b.period.localeCompare(a.period));
 
@@ -105,12 +132,16 @@ export function RevenueGrowthView() {
     ]);
     const invoicePeriodTotals = new Map<string, { invoiced: number; collected: number }>();
     filteredSchools.forEach((x) => {
-      invoicesFor(x).forEach((i) => {
+      invoicesFor(x, payments).forEach((i) => {
         const cur = invoicePeriodTotals.get(i.period) ?? { invoiced: 0, collected: 0 };
         cur.invoiced += i.amount;
         if (i.paidOn) cur.collected += i.amount;
         invoicePeriodTotals.set(i.period, cur);
       });
+    });
+    gone.forEach((p) => {
+      const cur = invoicePeriodTotals.get(p.paid_on.slice(0, 7)) ?? { invoiced: 0, collected: 0 };
+      invoicePeriodTotals.set(p.paid_on.slice(0, 7), { invoiced: cur.invoiced + p.amount_pkr, collected: cur.collected + p.amount_pkr });
     });
     const windowMonths = fMonth ? sixMonthsEndingAt(fMonth) : FALLBACK_MONTHS;
     const hist = windowMonths.map((period) => {
@@ -169,11 +200,11 @@ export function RevenueGrowthView() {
       hist, noData, maxItem, minItem, delta, trendState, trendSub, chartSvg,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [S, fMonth, fStat]);
+  }, [S, payments, fMonth, fStat]);
 
   const exportCsv = () => {
     if (!d.ledger.length) {
-      toast("Nothing to export", "info", isSupabaseConfigured() ? "Invoices are not issued yet." : "No revenue rows match the current filters.");
+      toast("Nothing to export", "info", isSupabaseConfigured() ? "No payments recorded yet." : "No revenue rows match the current filters.");
       return;
     }
     downloadCSV("ilmchain-revenue-report.csv", [
@@ -224,7 +255,7 @@ export function RevenueGrowthView() {
           />
         )}
         <Stat
-          label="Net monthly trend"
+          label="MoM revenue change"
           icon="chart"
           tone="blue"
           value={(d.delta >= 0 ? "+" : "-") + usd(Math.abs(d.delta))}
@@ -235,7 +266,7 @@ export function RevenueGrowthView() {
           icon="clock"
           tone="amber"
           value={<Tween k="rev-due" val={d.totalDue} fmt="usd" />}
-          sub={live ? "Invoices are not issued yet" : `${unpaidN} unpaid invoice${unpaidN === 1 ? "" : "s"}`}
+          sub={`${unpaidN} unpaid ${live ? "school" : "invoice"}${unpaidN === 1 ? "" : "s"}`}
         />
         <Stat
           label="At-risk (locked)"
@@ -295,7 +326,7 @@ export function RevenueGrowthView() {
             )}
           </div>
           <div className="card-body">
-            {d.noData ? <div className="empty-row">{live ? "Invoices are not issued yet." : "No invoices yet."}</div> : <Chart id="ln-rev" svg={d.chartSvg} />}
+            {d.noData ? <div className="empty-row">{live ? "No payments recorded yet." : "No invoices yet."}</div> : <Chart id="ln-rev" svg={d.chartSvg} />}
           </div>
         </div>
         <div className="card">
@@ -316,7 +347,7 @@ export function RevenueGrowthView() {
             )}
           </div>
           <div className="card-body" style={{ paddingTop: 4 }}>
-            {d.noData ? <div className="empty-row">{live ? "Invoices are not issued yet." : "No invoices yet."}</div> : null}
+            {d.noData ? <div className="empty-row">{live ? "No payments recorded yet." : "No invoices yet."}</div> : null}
             {(d.noData ? [] : d.hist)
               .map((h, idx) => {
                 const prev = idx > 0 ? d.hist[idx - 1].collected : h.collected;
@@ -367,62 +398,6 @@ export function RevenueGrowthView() {
               })
               .reverse()}
           </div>
-        </div>
-      </div>
-      <div className="card">
-        <div className="card-head">
-          <div>
-            <h3>
-              <span className="h-ic t-navy">
-                <Icon name="wallet" size={15} />
-              </span>
-              Revenue Ledger
-            </h3>
-            <p>
-              Showing {Math.min(d.ledger.length, 5)} of {d.ledger.length} matching invoice records (PKR)
-            </p>
-          </div>
-        </div>
-        <div className="table-wrap">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>School</th>
-                <th>Month</th>
-                <th>Billing</th>
-                <th>Amount (PKR)</th>
-                <th>Paid On</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {d.ledger.length ? (
-                d.ledger.slice(0, 5).map((r, i) => (
-                  <tr key={`${r.slug}-${r.period}-${i}`}>
-                    <td>
-                      <div className="strong">{r.school}</div>
-                      <div className="mono sm muted">ilmchain.com/{r.slug}</div>
-                    </td>
-                    <td>{monthLabel(r.period)}</td>
-                    <td>
-                      {r.cycle}
-                    </td>
-                    <td className="strong">{usd(r.amount)}</td>
-                    <td>{r.paidOn ? fdate(r.paidOn) : <span className="muted">—</span>}</td>
-                    <td>
-                      <Badge>{r.status === "Paid" ? "Active" : r.status === "Locked" ? "Locked" : "Grace"}</Badge>
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={6} className="empty-row">
-                    {live ? "Invoices are not issued yet." : "No revenue records match the selected filters."}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
         </div>
       </div>
     </>

@@ -64,10 +64,10 @@ const DEFAULT_VIDEO_GUIDES: VideoGuide[] = [
     role: "superadmin",
     module: "sa-billing",
     category: "sa-billing",
-    title: "Grace periods and read-only lockout",
-    summary: "How to move a school to Grace or Locked, and how to restore access.",
+    title: "Payments, billing emails and lockout",
+    summary: "Record a payment, set up billing emails and see when a school is signed out.",
     duration: "04:05",
-    steps: ["Review the billing rules", "Set grace days and reminders", "Apply rules to all schools", "Restore a school after payment"],
+    steps: ["Open Billing And Lockout Rules and set up the emails", "A school is signed out after 5 full days unpaid", "Record the money with Mark Paid on Schools And Billing", "Check it on Payment History"],
     updatedAt: "22 Nov 2026",
   },
   {

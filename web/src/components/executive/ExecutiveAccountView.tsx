@@ -170,6 +170,7 @@ export function ExecutiveAccountView({
                 <div className="sm muted">{roleLabel} · {session.user.email}</div>
                 <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
                   <label className="btn btn-sm" style={{ cursor: "pointer" }}>
+                    <Icon name="upload" size={13} />
                     Upload Picture
                     <input type="file" accept="image/*" hidden onChange={onAvatar} />
                   </label>
@@ -234,6 +235,7 @@ export function ExecutiveAccountView({
                 <div className="sm muted">Default school crest shown if no custom logo is uploaded</div>
                 <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
                   <label className="btn btn-sm" style={{ cursor: "pointer" }}>
+                    <Icon name="upload" size={13} />
                     Upload School Logo
                     <input type="file" accept="image/*" hidden onChange={onLogo} />
                   </label>

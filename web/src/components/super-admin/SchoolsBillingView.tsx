@@ -1288,13 +1288,11 @@ export function SchoolsBillingView() {
             <input
               ref={searchRef}
               type="search"
-              className="has-kbd"
               placeholder="Search schools…"
               value={saQ}
               onChange={(e) => setSaQ(e.target.value)}
               aria-label="Search schools"
             />
-            <span className="kbd">/</span>
           </div>
           <Segx
             opts={[

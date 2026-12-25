@@ -89,7 +89,7 @@ The drawer stays open with the server message on failure. Closing a dirty form a
 
 ## Revenue And Growth (`RevenueGrowthView.tsx`)
 
-Supabase mode: "Expected monthly subscription" (contract fees of Active and Grace; trials shown apart), trend, unpaid, at-risk (monthly value of Locked). Chart, report and ledger read "Invoices are not issued yet." Month and status filters; Export toasts "Nothing to export" when empty. Mock mode shows demo history.
+Supabase mode: "Expected monthly subscription" (contract fees of Active and Grace; trials shown apart), trend, unpaid, at-risk (monthly value of Locked). Chart, month report and export use recorded payments plus what overdue or locked schools owe (none yet: "No payments recorded yet."). Month and status filters; Export toasts "Nothing to export" when empty. Mock mode shows demo history.
 
 ## Feature Toggles (`FeatureTogglesView.tsx`)
 
@@ -207,7 +207,7 @@ Cases with results (run 2026-12-25, not yet reviewed by the owner): `docs/qa-cas
 
 ## Module switches (server)
 
-`requireApiAuth` reads school and campus switches into `profile.offModules`; `feature:` refuses, open reads return empty. `AuthProvider` merges the user's campus switches into `activeSchool.features`, which hides the pages. A user with no `campus_id` gets school switches only. Owner `notices` and `campuses` APIs are not gated. Built-in How To Use guides still describe plans and grace periods.
+`requireApiAuth` reads school and campus switches into `profile.offModules`; `feature:` refuses, open reads return empty. `AuthProvider` merges the user's campus switches into `activeSchool.features`, which hides the pages. A user with no `campus_id` gets school switches only. Owner `notices` and `campuses` APIs are not gated.
 
 ## Fixed by the case run (2026-12-25, local)
 
@@ -233,3 +233,8 @@ Not yet tried live: resend credentials, trial expiry, guide video upload, pictur
 | Wrong icon | `components/design/icons.ts` |
 | Undo does nothing | stale refs in `superAdminStore.tsx` |
 | Old page in dev | restart `npm run dev` after a build |
+
+## Approved wording (owner, 2026-12-25)
+
+Revenue card "Net monthly trend" is labelled "MoM revenue change".
+The Revenue Ledger table was removed (owner, 2026-12-25); cards, chart, month report and CSV export remain.

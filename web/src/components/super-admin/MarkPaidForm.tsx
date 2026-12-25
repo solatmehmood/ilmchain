@@ -83,15 +83,24 @@ export function MarkPaidForm({ school, onClose, onSave }: { school: School; onCl
         </Field>
         <div className="field span2">
           <span className="lbl">Screenshot</span>
-          <input type="file" name="proof" accept="image/png,image/jpeg,image/webp" aria-label="Payment screenshot" onChange={(e) => void pick(e)} />
-          {proof ? (
-            <>
-              <img src={proof} alt="Payment screenshot" style={{ maxWidth: "100%", maxHeight: 220, marginTop: 8, borderRadius: 8 }} />
-              <button type="button" className="btn-link sm" onClick={() => setProof(null)}>
+          <div className="row" style={{ gap: 8 }}>
+            <label className="btn btn-sm" style={{ cursor: "pointer" }}>
+              <Icon name="upload" size={13} />
+              {proof ? "Change Screenshot" : "Upload Screenshot"}
+              <input type="file" name="proof" accept="image/png,image/jpeg,image/webp" aria-label="Payment screenshot" hidden onChange={(e) => void pick(e)} />
+            </label>
+            {proof ? (
+              <button type="button" className="btn btn-sm" onClick={() => setProof(null)}>
+                <Icon name="x" size={13} />
                 Remove
               </button>
-            </>
+            ) : null}
+          </div>
+          {proof ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={proof} alt="Payment screenshot" style={{ maxWidth: "100%", maxHeight: 220, marginTop: 8, borderRadius: 8, alignSelf: "flex-start" }} />
           ) : null}
+          <span className="hint">Optional. PNG, JPG or WebP.</span>
         </div>
         <FormError msg={err} />
       </form>

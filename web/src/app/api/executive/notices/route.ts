@@ -1,3 +1,4 @@
+import { oversightOff } from "@/lib/supabase/schoolFeatures";
 import { appDate } from "@/lib/config/demoDate";
 import {
   apiError,
@@ -39,6 +40,8 @@ export async function GET() {
 
   const schoolId = guard.profile.school_id;
   if (!schoolId) return apiError("No school scope assigned.", 400);
+
+  if (guard.profile.role === "group" && (await oversightOff(guard.supabase, schoolId, guard.profile.offModules))) return apiOk({ mode: "supabase", notices: [] });
 
   let query = guard.supabase
     .from("notices")

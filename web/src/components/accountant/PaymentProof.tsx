@@ -32,7 +32,7 @@ export function ProofPicker({ file, onPick, onError }: { file: File | null; onPi
   return (
     <div className="proof-pick" style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
       <label className="btn btn-sm" style={{ cursor: "pointer" }}>
-        <Icon name="image" size={14} />
+        <Icon name="upload" size={14} />
         {file ? "Change file" : "Choose screenshot"}
         <input
           ref={input}
@@ -121,7 +121,7 @@ export function ProofPanel({ receiptId }: { receiptId: string }) {
           </button>
         ) : null}
         <button type="button" className="btn btn-sm" disabled={busy} onClick={() => picker.current?.click()}>
-          <Icon name="image" size={14} />
+          <Icon name="upload" size={14} />
           {has ? "Replace" : "Add proof"}
         </button>
         {has ? (

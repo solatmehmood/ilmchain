@@ -2,6 +2,7 @@ export const PAYMENT_METHODS_RECEIVED = ["Bank Transfer", "Mobile Wallet", "Cash
 
 export interface SchoolPayment {
   id: string;
+  school_id: string | null;
   school_name: string;
   amount_pkr: number;
   method: string;

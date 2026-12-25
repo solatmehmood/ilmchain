@@ -167,6 +167,9 @@ Route group `web/src/app/(portal)/parent/*` (role `parent`, login `/beacons/logi
 Shell config `components/parent/parentShellConfig.tsx`, CSS `styles/design-parent.css`, kit `parent/pcKit.tsx`, UI state + view model `parent/pcUi.tsx`, overlays `parent/ParentOverlays.tsx`, inline hex `lib/design/pcMarkup.ts`.
 New routes `/parent/tests`, `/parent/complaints`, `/parent/ptm`; legacy `/parent/exams|feedback|attendance` redirect. Knowledge base: `docs/modules/parent.md`. QA: `ROLE=parent`.
 
+## One control style (user, 2026-12-25)
+Dropdowns, calendars and upload buttons look the same everywhere. Upload: `label.btn.btn-sm` with the `upload` icon and a hidden file input.
+
 ## Ilmchain colour theme (user, 2026-12-11) — ALL ported roles (SA, Executive, Admin, Accountant, Teacher, Parent) + login pages
 
 Landing-page palette (forest green / ivory / brass) applied over the locked design without editing `design.css` (an approved difference from the locked design).
@@ -190,6 +193,7 @@ Flag `NEXT_PUBLIC_BACKEND=supabase` (+ keys in `web/.env.local` / Vercel env) sw
 Full handoff, commands and rules: `docs/progress/backend.md`. Deploy notes: `docs/DEPLOYMENT.md`.
 
 ## Known open items
+- Super Admin (2026-12-25, `feat/flat-pricing`): changes after commit `a5721a4` are uncommitted; apply migration `202612310001_guide_text_flat_pricing.sql` too. Revenue uses recorded payments; no ledger table; card "MoM revenue change". Tests: `web/scripts/qa-knowledge/sa-cases/run.sh smoke|full` (local only; full takes over 10 minutes, run in background; `extra.cjs` never run yet). All roles are finalised locally before staging (owner).
 - Staging QA full-run fixes (2026-12-23, branch `fix/staging-qa-findings`): migration `202612270001_session_alive.sql` is on staging (2026-12-23), apply to prod before deploying (signed-out and password-changed sessions stop at once; the API guard tolerates its absence). User-approved app-only changes (Supabase mode): student "Edit details", section capacity enforced, sections with students cannot be deleted, lockout rules screen says lockout is manual ("Read-Only Lockout").
 - Market-launch QA fixes (2026-12-18, local, branch `fix/launch-accuracy`, uncommitted): apply migrations `202612250001_rls_initplan_part2.sql` and `202612250002_avatar_url_text.sql` to staging/prod before deploying (RLS speed-up, avatar column). Report and per-role v1/v2: `docs/qa-launch-2026-12-18/`. Seeded test school `qa-alnoor` (693 students) is kept on the local DB.
 - Parent QA run 1 fixes (2026-12-18, local, branch `fix/parent-qa-run1`): apply migration `202612220001_issue_category_child.sql` to staging/prod before deploying. Details: `docs/progress/qa-parent-run1.md`, `docs/modules/parent.md`.
