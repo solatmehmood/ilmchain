@@ -107,6 +107,16 @@ export async function PATCH(request: Request) {
     patch.official_response = nextResponse.trim().slice(0, 2000);
   }
 
+  const { data: current } = await guard.supabase.from("issues").select("status, official_response").eq("id", body.id).eq("school_id", schoolId).maybeSingle();
+  // A resolved issue is closed to the School Admin.
+  if (guard.profile.role === "admin" && current?.status === "Resolved") return apiError("This issue is resolved and can no longer be changed.", 409);
+  // A status change that resends the same text keeps the original author.
+  if (patch.official_response && patch.official_response !== current?.official_response) {
+    patch.responded_by_name = guard.profile.full_name;
+    patch.responded_by_role = guard.profile.role === "group" ? "School Owner" : "School Admin";
+    patch.responded_at = new Date().toISOString();
+  }
+
   let query = guard.supabase
     .from("issues")
     .update(patch)

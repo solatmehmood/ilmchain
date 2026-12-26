@@ -149,3 +149,12 @@ Source: `docs/qa-launch-2026-12-18/report-parent.md`.
 
 ## Load states (2026-12-22, Supabase mode)
 While the first load runs the portal shows loading placeholders; if it fails with nothing loaded, pages (except settings) show "Could Not Load Your Data" with Try Again, never zero figures. Guard: `components/parent/ParentFeatureGuard.tsx`.
+
+## 2026-12-26 (owner)
+No PDF buttons; where a page had CSV it remains. Older PDF mentions above are obsolete.
+
+## Timetable (2026-12-26)
+Child's own class only, same `WeekBoard` as School Admin (current week, today highlighted), then today's tests and homework. Calendar events persist only in the School Admin's own `/api/ui-state`, so holidays do not reach parents.
+
+## Syllabus percentage (2026-12-26)
+A class percentage is covered topics over total topics (`ScheduleStore.coverage`), not the average of subject percentages.

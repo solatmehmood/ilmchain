@@ -11,6 +11,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { sendEmailAndLog } from "@/lib/services/notifyEmail";
 import { parentPortalOn } from "@/lib/supabase/guardianLogin";
 import { schoolModuleOn } from "@/lib/supabase/schoolFeatures";
+import { gradeRank } from "@/lib/utils/gradeRank";
 import { UUID_RE } from "@/lib/supabase/schoolExtras";
 import { PHONE_ERROR, isValidPhone } from "@/lib/utils/phone";
 
@@ -29,6 +30,7 @@ interface Payload {
   student_ids?: unknown;
   family_id?: unknown;
   portal?: unknown;
+  sibling_discount?: unknown;
   parent?: { name?: unknown; phone?: unknown; email?: unknown };
   assign?: unknown;
   keep?: unknown;
@@ -128,6 +130,30 @@ export async function POST(request: Request) {
   const editing = Boolean(familyId);
   if (!familyId) familyId = `FAM-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 
+  /** Younger children get the campus sibling discount from their next voucher; an existing concession is kept. */
+  const discountYounger = async () => {
+    if (body.sibling_discount !== true) return true;
+    const [{ data: rule, error: ruleErr }, { data: kids, error: kidsErr }] = await Promise.all([
+      db.from("discount_rules").select("sibling_second_child_pct").eq("campus_id", campusId).maybeSingle(),
+      db.from("students").select("id, full_name, class_name, concession_type").in("id", ids),
+    ]);
+    if (ruleErr || kidsErr) return false;
+    const pct = Number(rule?.sibling_second_child_pct ?? 0);
+    const younger = (kids ?? [])
+      .sort((a, b) => gradeRank(b.class_name) - gradeRank(a.class_name) || a.full_name.localeCompare(b.full_name))
+      .slice(1)
+      .filter((k) => (k.concession_type ?? "None") === "None")
+      .map((k) => k.id);
+    if (!pct || !younger.length) return true;
+    const { error } = await db
+      .from("students")
+      .update({ concession_type: "Sibling", concession_value: pct, concession_unit: "pct" })
+      .eq("school_id", schoolId)
+      .eq("campus_id", campusId)
+      .in("id", younger);
+    return !error;
+  };
+
   let login: { email: string; created: boolean; tempPassword?: string; emailStatus?: unknown } | null = null;
   // Parent portal off: the children are linked as siblings, but no login is made or sent.
   if (body.portal === true && (await parentPortalOn(schoolId))) {
@@ -222,6 +248,7 @@ export async function POST(request: Request) {
     if (!(await setFamily(dropped, null))) return apiError("Could not save the family links.", 500);
   }
   if (!(await setFamily(ids, familyId))) return apiError("Could not save the family links.", 500);
+  if (!(await discountYounger())) return apiError("Siblings linked, but the sibling discount could not be applied.", 500);
 
   return apiOk({ family_id: familyId, login }, 201);
 }

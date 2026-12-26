@@ -3,7 +3,7 @@
 /**
  * Teacher building blocks — design head() for role teacher, stat() with the runtime teacher STAT_META,
  * DT / ocBadge / platIc / kindCls, the EXPORTS for injectExport() (att / marks / diary / mycf / ptm /
- * online / tests) and the sg*CSV / sg*PDF helpers. Re-uses the School Admin + Accountant kits.
+ * online / tests) and the sg*CSV helpers. Re-uses the School Admin + Accountant kits.
  */
 
 import React from "react";
@@ -13,7 +13,7 @@ import { AdHead, dlCSV } from "@/components/admin/adKit";
 import { amp, fshort, pf } from "@/components/executive/gpKit";
 import { fdate, monthLabel } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
-import { downloadCSV, exportPrintPDF } from "@/lib/utils/format";
+import { downloadCSV } from "@/lib/utils/format";
 import { t12 } from "@/components/admin/adDerive";
 import { SUBJECTS, att2label, gradeFor, pad, type MarkCell, type TcPtm, type TcUiState, type TcView } from "@/components/teacher/tcUi";
 
@@ -153,11 +153,5 @@ export function exportDef(k: string, v: TcView, ui: TcUiState): { title?: string
 export function tcCSV(file: string, rows: Array<Array<string | number>>, msg: string) {
   downloadCSV(file, rows);
   designToast(pf(msg), "ok");
-}
-/** Design sgExportPDF(): printable report window + toast. */
-export function tcPDF(v: TcView, title: string, subtitle: string, headers: string[], rows: Array<Array<string | number>>) {
-  exportPrintPDF(title, subtitle, headers, rows, `${v.school} · ${v.campusName} · Session ${v.sess.name} · Generated ${fdate(v.today)}`);
-  designToast(`${title} PDF opened — choose "Save as PDF".`, "ok");
-}
-export { dlCSV };
+}export { dlCSV };
 export const tFmt = { t12, fshort };

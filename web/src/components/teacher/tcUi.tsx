@@ -7,6 +7,7 @@
  * Design writes without an app store action live in session-only `ext` (never persisted).
  */
 
+import { replyAuthor } from "@/lib/utils/replyAuthor";
 import { useLiveSession, withLiveSession } from "@/lib/supabase/useLiveSessionName";
 import { useSharedPtms } from "@/lib/services/useSharedPtms";
 import { usePersistedState } from "@/lib/services/usePersistedState";
@@ -269,7 +270,8 @@ export function useTcView() {
     /* teaching assignments (design teachOf): the app's classes; class teacher of the class named in the profile title;
        subjects = subjects of the teacher's own diary / tests for that class */
     const ctName = (session?.user as { title?: string } | undefined)?.title?.match(/^(.+?) \(Class Teacher\)/)?.[1] ?? "";
-    const clsList = [...new Set(students.map((s) => s.cls))];
+    // A class teacher keeps their class even before it has students (new section, or the entry class after a new year).
+    const clsList = [...new Set([...students.map((s) => s.cls), ...st.classTeacherOf])];
     const myTeach = clsList
       .map((cls) => ({
         cls,
@@ -350,7 +352,8 @@ export function useTcView() {
     const adminName = isSupabaseConfigured() ? "School Admin" : (MOCK_PROFILES.admin?.name ?? "School Admin");
     const complaints: TcCf[] = st.feedback.map((f) => ({
       id: f.id, source: "Teacher", type: f.type, from: TEACHER, category: ext.cfMeta[`${f.date}|${f.subject}`]?.category ?? "General", subject: f.subject, body: f.detail, date: f.date, status: f.status,
-      thread: f.response ? [{ by: adminName, role: "School Admin", date: f.date, text: f.response }] : [],
+      // Demo replies carry no author; in the database an old reply has none either.
+      thread: f.response ? [{ ...(isSupabaseConfigured() ? replyAuthor(f.replyBy, f.replyRole) : { by: adminName, role: "School Admin" }), date: f.replyAt ?? (isSupabaseConfigured() ? "" : f.date), text: f.response }] : [],
     }));
 
     /* exam marks: the app's single score per student = the default Mid-Term sheet of the student's class

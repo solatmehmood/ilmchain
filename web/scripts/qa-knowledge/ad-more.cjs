@@ -54,7 +54,7 @@ const step = async (name, fn) => { if (process.env.STEPS && !new RegExp(process.
   });
   await step('import CSV', async () => {
     await go('students');
-    await p.locator('#content button', { hasText: 'Import CSV' }).click(); await p.waitForTimeout(800);
+    await p.locator('#content button', { hasText: 'Import Students' }).click(); await p.waitForTimeout(800);
     const csv = ['Name,Class,Guardian,Phone,Email', 'QA-Test Imported One,Class One-A,QA-Test IG,+92 300 5556677,qa-test-import1@ilmchain.test', '=1+2 QA-Test Formula,Class One-A,QA-Test IG2,+92 300 5556678,qa-test-import2@ilmchain.test', 'QA-Test Bad Class,Nope-Z,QA-Test IG3,+92 300 5556679,'].join('\n');
     await p.locator('input[type=file]').last().setInputFiles({ name: 'qa.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
     await p.waitForTimeout(1500);

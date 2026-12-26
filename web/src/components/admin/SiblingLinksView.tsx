@@ -3,20 +3,19 @@
 /** School Admin · Sibling Links — exact port of design P['ad-siblings'] + famCard(). Families = app students grouped by familyId. */
 
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import React from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/design/Icon";
 import { Tween } from "@/components/design/kit";
 import { fdate } from "@/lib/design/charts";
 import { avatarTone, initials } from "@/lib/design/markup";
 import { designToast } from "@/lib/design/toasts";
-import { AdExportBtn, AdHead, AdStat, StatClick, dlCSV } from "@/components/admin/adKit";
+import { AdHead, AdStat, Person, Segx, StatClick, dlCSV } from "@/components/admin/adKit";
 import { useAdminUi, useAdminView } from "@/components/admin/adminUi";
 import { famSuggestions, families } from "@/components/admin/adDerive";
 import type { AdminStudent } from "@/lib/services/adminStore";
+import { gradeRank } from "@/lib/utils/gradeRank";
 
-const GRADES = ["Nursery", "Prep", "Class One", "Class Two", "Class Three"];
-const gradeOf = (cls: string) => GRADES.findIndex((g) => cls.startsWith(g));
 const pad = (n: number) => String(n).padStart(2, "0");
 const sch = (s: AdminStudent) => (s.concessionType && s.concessionType !== "None" ? s.concessionType : s.discount !== "None" ? s.discount.replace(/\s*\d+%$/, "") : "None");
 
@@ -46,7 +45,7 @@ export function SiblingLinksView() {
   const { students } = v;
   const parentOn = true;
   const F = families(students).map((f) => {
-    const kids = f.kids.slice().sort((a, b) => gradeOf(b.className) - gradeOf(a.className) || a.name.localeCompare(b.name));
+    const kids = f.kids.slice().sort((a, b) => gradeRank(b.className) - gradeRank(a.className) || a.name.localeCompare(b.name));
     const first = f.kids[0]!;
     const since = f.kids.map((k) => k.admittedMonth).sort()[0] ?? v.sess.startDate.slice(0, 7);
     return { id: f.id, kids, parent: first.guardianName, relation: "Guardian", phone: first.guardianPhone, email: first.guardianEmail || "—", portal: parentOn, since: since >= v.sess.startDate.slice(0, 7) ? v.sess.startDate : `${since}-01` };
@@ -56,8 +55,18 @@ export function SiblingLinksView() {
   const famQ = ui.famQ || "";
   const q = famQ.trim().toLowerCase();
   const list = F.filter((f) => !q || `${f.id} ${f.parent} ${f.email} ${f.kids.map((k) => `${k.name} ${k.className}`).join(" ")}`.toLowerCase().includes(q));
+  // Review and linked families are separate tabs (owner, 2026-12-26); review opens first while it has rows.
+  const [picked, setTab] = useState("");
   const sib = students.filter((s) => sch(s) === "Sibling"), orphan = sib.filter((s) => !s.familyId);
 
+  const review = sugg.length + orphan.length;
+  const tab = picked || (review ? "review" : "families");
+  // Suggestions match on guardian name and phone.
+  const phonesOf = (kids: AdminStudent[]) => {
+    const all = [...new Set(kids.map((k) => k.guardianPhone).filter(Boolean))];
+    if (!all.length) return "No phone on record";
+    return all.length === 1 && kids.every((k) => k.guardianPhone) ? `${all[0]} · same phone` : all.join(", ");
+  };
   const unlink = (fid: string, k: AdminStudent) => {
     if (!guard()) return;
     const fam = F.find((f) => f.id === fid);
@@ -85,7 +94,7 @@ export function SiblingLinksView() {
   const exportFams = () =>
     dlCSV("sibling-families.csv", [
       ["Family", "Parent", "Relation", "Phone", "Email", "Portal login", "Children", "Classes"],
-      ...F.map((f) => [f.id, f.parent, f.relation, f.phone, f.email, f.portal ? "Yes" : "No", f.kids.map((k) => k.name).join("; "), f.kids.map((k) => k.className).join("; ")]),
+      ...list.map((f) => [f.id, f.parent, f.relation, f.phone, f.email, f.portal ? "Yes" : "No", f.kids.map((k) => k.name).join("; "), f.kids.map((k) => k.className).join("; ")]),
     ]);
 
   return (
@@ -97,7 +106,10 @@ export function SiblingLinksView() {
         sub="Link brothers and sisters under one parent account, so a family sees every child with a single login."
         actions={
           <>
-            <AdExportBtn onClick={exportFams} />
+            <button type="button" className="btn" onClick={exportFams}>
+              <Icon name="download" size={14} />
+              Export Families
+            </button>
             <button type="button" className="btn btn-primary" onClick={() => open({ kind: "add-family" })}>
               <Icon name="link" size={15} />
               Link siblings
@@ -110,7 +122,7 @@ export function SiblingLinksView() {
           title=""
           onClick={() => {
             setUi({ famQ: "" });
-            document.getElementById("fam-grid")?.scrollIntoView({ behavior: "smooth" });
+            setTab("families");
           }}
         >
           <AdStat label="Linked families" value={<Tween k="fam-n" val={F.length} />} sub={`${F.filter((f) => f.portal).length} with a shared portal login`} />
@@ -127,57 +139,84 @@ export function SiblingLinksView() {
         >
           <AdStat label="Sibling discounts" value={<Tween k="fam-d" val={sib.length} />} sub={`${v.discountRules.siblingSecondChildPct}% off tuition${orphan.length ? ` · ${orphan.length} not linked` : ""}`} />
         </StatClick>
-        <StatClick title="" onClick={() => document.querySelector(".fam-sugg")?.scrollIntoView({ behavior: "smooth" })}>
-          <AdStat label="Suggested links" value={<Tween k="fam-s" val={sugg.length} />} sub={sugg.length ? "Same guardian on separate records" : "Nothing to review"} />
+        <StatClick title="" onClick={() => setTab("review")}>
+          <AdStat label="Suggested links" value={<Tween k="fam-s" val={sugg.length} />} sub={sugg.length ? "Same guardian and phone on separate records" : "Nothing to review"} />
         </StatClick>
       </div>
-      {sugg.length || orphan.length ? (
-        <div className="card mb fam-sugg">
-          <div className="card-head">
-            <div>
-              <h3>
-                <span className="h-ic t-amber">
-                  <Icon name="info" size={15} />
-                </span>
-                Needs review
-              </h3>
-              <p>Records that look like siblings, and discounts without a linked sibling</p>
-            </div>
-          </div>
-          {sugg.map((g) => (
-            <div className="fs-row" key={g.ids.join(",")}>
-              <div className="fs-kids">
-                {g.kids.map((k) => (
-                  <KidChip key={k.id} k={k} lbl={k.name} />
+      <div className="mb mt">
+        <Segx
+          cur={tab}
+          onPick={setTab}
+          opts={[
+            ["review", <><Icon name="info" size={13} />Needs Review</>, review],
+            ["families", <><Icon name="link" size={13} />Linked Families</>, F.length],
+          ]}
+        />
+      </div>
+      {tab === "review" ? (
+        <div className="card fam-sugg">
+          <div className="table-wrap">
+            <table className="table fam-review">
+              <thead>
+                <tr>
+                  <th>Guardian</th>
+                  <th>Children</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {sugg.map((g) => (
+                  <tr key={g.ids.join(",")}>
+                    <td>
+                      <Person
+                        name={g.kids[0]?.guardianName || "Guardian"}
+                        sub={phonesOf(g.kids)}
+                      />
+                    </td>
+                    <td>
+                      <div className="fam-names">
+                        {g.kids.map((k) => (
+                          <span key={k.id}>
+                            {k.name} <small className="muted">{k.className}</small>
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                    <td className="r">
+                      <button type="button" className="btn btn-sm" onClick={() => open({ kind: "add-family", ids: g.ids })}>
+                        <Icon name="link" size={14} />
+                        Link
+                      </button>
+                    </td>
+                  </tr>
                 ))}
-              </div>
-              <span className="fs-why">
-                <Icon name="users" size={13} />
-                {g.reason}
-              </span>
-              <button type="button" className="btn btn-sm" onClick={() => open({ kind: "add-family", ids: g.ids })}>
-                <Icon name="link" size={14} />
-                Link
-              </button>
-            </div>
-          ))}
-          {orphan.map((s) => (
-            <div className="fs-row" key={s.id}>
-              <div className="fs-kids">
-                <KidChip k={s} lbl={s.name} />
-              </div>
-              <span className="fs-why warn">
-                <Icon name="alert" size={13} />
-                Gets a sibling discount but has no linked sibling
-              </span>
-              <button className="btn btn-sm" onClick={() => open({ kind: "add-family", ids: [s.id] })}>
-                <Icon name="link" size={14} />
-                Find sibling
-              </button>
-            </div>
-          ))}
+                {orphan.map((o) => (
+                  <tr key={o.id}>
+                    <td>
+                      <Person name={o.guardianName} sub="Sibling discount, no sibling linked" />
+                    </td>
+                    <td>{`${o.name} (${o.className})`}</td>
+                    <td className="r">
+                      <button type="button" className="btn btn-sm" onClick={() => open({ kind: "add-family", ids: [o.id] })}>
+                        <Icon name="link" size={14} />
+                        Find Sibling
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {!review ? (
+                  <tr>
+                    <td colSpan={3}>
+                      <div className="empty-row">Nothing to review.</div>
+                    </td>
+                  </tr>
+                ) : null}
+              </tbody>
+            </table>
+          </div>
         </div>
-      ) : null}
+      ) : (
+        <>
       <div className="card mb">
         <div className="toolbar">
           <div className="search">
@@ -248,9 +287,11 @@ export function SiblingLinksView() {
             </div>
           ))
         ) : (
-          <div className="empty-row">No linked families match your search.</div>
+          <div className="empty-row">{q ? "No linked families match your search." : "No families are linked yet."}</div>
         )}
       </div>
+        </>
+      )}
     </>
   );
 }

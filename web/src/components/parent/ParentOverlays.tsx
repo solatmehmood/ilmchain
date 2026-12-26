@@ -219,7 +219,7 @@ function FbView({ id, open, onClose }: OP & { id: string }) {
                 <Av name={m.by} />
                 <b>{m.by}</b>
                 <span>
-                  {m.role} · {fdate(m.date)}
+                  {[m.role, m.date ? fdate(m.date) : ""].filter(Boolean).join(" · ")}
                 </span>
               </div>
               <div className="msg-body">{m.text}</div>
@@ -539,7 +539,7 @@ function ExportModal({ open, onClose }: OP) {
           <CancelBtn onClick={onClose} />
           <button className="btn btn-primary" onClick={go}>
             <Icon name="download" size={15} />
-            Download CSV
+            Export
           </button>
         </>
       }

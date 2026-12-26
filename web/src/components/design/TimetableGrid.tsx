@@ -49,20 +49,31 @@ export function TimetableGrid({
           </tr>
         </thead>
         <tbody>
-          {periods.map((p) => (
+          {(timeOf
+            // Only the periods this class uses, in the order of its own times.
+            ? periods.filter((p) => days.some((d) => !timeOf(p, classId, d).skip))
+                .map((p) => ({ p, at: days.map((d) => timeOf(p, classId, d)).find((e) => !e.skip)!.start }))
+                .sort((a, b) => a.at.localeCompare(b.at)).map((x) => x.p)
+            : periods
+          ).map((p, i, list) => {
+            const label = p.isBreak ? p.label || "Break" : /^P\d+$|^$/.test(p.label) && timeOf ? `Lesson ${list.slice(0, i + 1).filter((x) => !x.isBreak).length}` : p.label || `P${p.position}`;
+            // The row shows this class's own time when it is the same on every day it runs.
+            const eff0 = timeOf ? days.map((d) => timeOf(p, classId, d)).filter((e) => !e.skip) : [];
+            const row = eff0.length && eff0.every((e) => e.start === eff0[0].start && e.end === eff0[0].end) ? eff0[0] : p;
+            return (
             <tr key={p.id} style={p.isBreak ? { background: "var(--fill)" } : undefined}>
               <td>
-                <div className="cell-title">{p.label || `P${p.position}`}</div>
-                <div className="cell-sub num">{p.start}–{p.end}</div>
+                <div className="cell-title">{label}</div>
+                <div className="cell-sub num">{row.start}–{row.end}</div>
               </td>
               {p.isBreak ? (
-                timeOf && days.some((d) => { const e = timeOf(p, classId, d); return e.skip || e.start !== p.start || e.end !== p.end; }) ? (
+                timeOf && days.some((d) => { const e = timeOf(p, classId, d); return e.skip || e.start !== row.start || e.end !== row.end; }) ? (
                   days.map((d) => {
                     const e = timeOf(p, classId, d);
-                    return <td key={d} className="muted" style={{ textAlign: "center" }}>{e.skip ? "—" : <>Break<div className="cell-sub num">{e.start}–{e.end}</div></>}</td>;
+                    return <td key={d} className="muted" style={{ textAlign: "center" }}>{e.skip ? "—" : <>{p.label || "Break"}<div className="cell-sub num">{e.start}–{e.end}</div></>}</td>;
                   })
                 ) : (
-                  <td colSpan={days.length} className="muted" style={{ textAlign: "center" }}>Break</td>
+                  <td colSpan={days.length} className="muted" style={{ textAlign: "center" }}>{p.label || "Break"}</td>
                 )
               ) : (
                 days.map((d) => {
@@ -70,7 +81,7 @@ export function TimetableGrid({
                   const cs = slot ? subjectOf(slot.classSubjectId) : undefined;
                   const mine = !!highlightTeacherId && cs?.teacherId === highlightTeacherId;
                   const eff = timeOf?.(p, classId, d);
-                  const differs = !!eff && (eff.start !== p.start || eff.end !== p.end);
+                  const differs = !!eff && (eff.start !== row.start || eff.end !== row.end);
                   if (eff?.skip) {
                     return (
                       <td key={d} className="muted sm" style={n_isToday(d, todayDay) ? { background: "var(--fill)", textAlign: "center" } : { textAlign: "center" }} aria-label={`${DAYS.find((x) => x.n === d)?.long} ${p.label || `P${p.position}`}: no period`}>
@@ -99,7 +110,8 @@ export function TimetableGrid({
                 })
               )}
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
     </div>

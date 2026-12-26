@@ -15,6 +15,7 @@ interface UpsertSalaryPayload {
   working_days_per_month?: number;
   bank_name?: string;
   bank_account?: string;
+  deduction_type?: string;
 }
 
 export async function PATCH(request: Request) {
@@ -76,6 +77,8 @@ export async function PATCH(request: Request) {
         working_days_per_month: workingDays,
         bank_name: bankName,
         bank_account: bankAccount,
+        // Left out by older callers: the stored type stays.
+        ...(body.deduction_type === undefined ? {} : { deduction_type: defaultDed ? String(body.deduction_type).trim().slice(0, 80) || null : null }),
         updated_at: new Date().toISOString(),
       },
       { onConflict: "school_id,staff_id" }

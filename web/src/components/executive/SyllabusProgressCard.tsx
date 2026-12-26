@@ -3,18 +3,17 @@
 import React, { useState } from "react";
 import { Icon } from "@/components/design/Icon";
 import { SCHEDULE_TERM } from "@/lib/services/scheduleSeed";
-import { rollup } from "@/lib/services/schedule";
 import { useSchedule } from "@/lib/services/scheduleStore";
 
-/** Executive overview · syllabus completion per campus (unweighted mean of its classes), read-only. */
+/** Executive overview · syllabus completion per campus (covered topics over all topics), read-only. */
 export function SyllabusProgressCard({ campuses }: { campuses: Array<{ id: string; name: string }> }) {
   const S = useSchedule();
   const [all, setAll] = useState(false);
   const rows = campuses.map((c) => {
     const classes = S.classes.filter((k) => k.campusId === c.id);
-    return { ...c, classes: classes.length, pct: rollup(classes.map((k) => S.classCompletion(k.id, SCHEDULE_TERM))) };
+    return { ...c, classes: classes.length, pct: S.coverage(classes.map((k) => k.id), SCHEDULE_TERM) };
   });
-  const overall = rollup(rows.map((r) => r.pct));
+  const overall = S.coverage(S.classes.filter((k) => campuses.some((c) => c.id === k.campusId)).map((k) => k.id), SCHEDULE_TERM);
   // Many campuses: only the 5 furthest behind until Show All is pressed (owner, 2026-12-25).
   const long = rows.length > 5;
   const behind = [...rows].sort((a, b) => (a.pct ?? 101) - (b.pct ?? 101));

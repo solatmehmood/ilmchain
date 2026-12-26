@@ -28,7 +28,9 @@ export function TeacherTimetableView() {
     return ta.localeCompare(tb);
   });
   const mineAll = S.slots.filter((s) => refs.find((r) => r.id === s.classSubjectId)?.teacherId === me);
-  const teaching = S.periods.filter((p) => !p.isBreak);
+  // Classes keep their own timings, so the week's rows are the distinct times this teacher actually teaches.
+  const at = (s: (typeof mineAll)[number]) => { const t = S.timeOf(periodOf(s.periodId)!, s.classId, s.day); return `${t.start}–${t.end}`; };
+  const times = [...new Set(mineAll.filter((s) => periodOf(s.periodId)).map(at))].sort();
 
   return (
     <>
@@ -43,7 +45,7 @@ export function TeacherTimetableView() {
         </div>
         <div className="table-wrap">
           <table className="table">
-            <thead><tr><th>Period</th><th>Class</th><th>Subject</th><th /></tr></thead>
+            <thead><tr><th>Time</th><th>Class</th><th>Subject</th><th /></tr></thead>
             <tbody>
               {mineToday.length ? mineToday.map((s) => {
                 const p = periodOf(s.periodId);
@@ -51,7 +53,7 @@ export function TeacherTimetableView() {
                 const cs = S.classSubjects.find((x) => x.id === s.classSubjectId);
                 return (
                   <tr key={s.classId + s.periodId}>
-                    <td><div className="cell-title">{p?.label}</div><div className="cell-sub num">{t?.start}–{t?.end}</div></td>
+                    <td><div className="cell-title num">{t?.start}–{t?.end}</div></td>
                     <td>{S.className(s.classId)}</td>
                     <td>{cs?.subject}</td>
                     <td style={{ textAlign: "right" }}>
@@ -66,24 +68,24 @@ export function TeacherTimetableView() {
         </div>
       </div>
       <div className="card mb">
-        <div className="card-head"><div><h3><span className="h-ic t-navy"><Icon name="calendar" size={15} /></span>My week</h3><p>Every class you teach, by period.</p></div></div>
+        <div className="card-head"><div><h3><span className="h-ic t-navy"><Icon name="calendar" size={15} /></span>My week</h3><p>Every class you teach, by time.</p></div></div>
         <div className="table-wrap">
           <table className="table tt-grid" aria-label="My weekly timetable">
-            <thead><tr><th style={{ width: 120 }}>Period</th>{DAYS.map((d) => <th key={d.n}>{d.long}</th>)}</tr></thead>
+            <thead><tr><th style={{ width: 120 }}>Time</th>{DAYS.map((d) => <th key={d.n}>{d.long}</th>)}</tr></thead>
             <tbody>
-              {S.periods.map((p) => (
-                <tr key={p.id} style={p.isBreak ? { background: "var(--fill)" } : undefined}>
-                  <td><div className="cell-title">{p.label}</div><div className="cell-sub num">{p.start}–{p.end}</div></td>
-                  {p.isBreak ? <td colSpan={DAYS.length} className="muted" style={{ textAlign: "center" }}>Break</td> : DAYS.map((d) => {
-                    const s = mineAll.find((x) => x.day === d.n && x.periodId === p.id);
-                    const cs = s ? S.classSubjects.find((x) => x.id === s.classSubjectId) : undefined;
-                    return <td key={d.n} style={d.n === schoolDayOf(v.today) ? { background: "var(--fill)" } : undefined}>{s && cs ? <><div className="cell-title">{S.className(s.classId)}</div>{(() => { const t = S.timeOf(p, s.classId, s.day); return t.start !== p.start || t.end !== p.end ? <div className="cell-sub num">{t.start}–{t.end}</div> : null; })()}<div className="cell-sub">{cs.subject}</div></> : <span className="muted sm">—</span>}</td>;
+              {times.map((time) => (
+                <tr key={time}>
+                  <td><div className="cell-title num">{time}</div></td>
+                  {DAYS.map((d) => {
+                    const x = mineAll.find((o) => o.day === d.n && periodOf(o.periodId) && at(o) === time);
+                    const cs = x ? S.classSubjects.find((c) => c.id === x.classSubjectId) : undefined;
+                    return <td key={d.n} style={d.n === schoolDayOf(v.today) ? { background: "var(--fill)" } : undefined}>{x && cs ? <><div className="cell-title">{S.className(x.classId)}</div><div className="cell-sub">{cs.subject}</div></> : <span className="muted sm">—</span>}</td>;
                   })}
                 </tr>
               ))}
             </tbody>
           </table>
-          {!teaching.length ? <div className="muted" style={{ padding: 18, textAlign: "center" }}>The school has not set up periods yet.</div> : null}
+          {!times.length ? <div className="muted" style={{ padding: 18, textAlign: "center" }}>No lessons are assigned to you yet.</div> : null}
         </div>
       </div>
     </>

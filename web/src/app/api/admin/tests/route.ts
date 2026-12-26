@@ -1,4 +1,5 @@
 import { currentSessionId } from "@/lib/supabase/currentSession";
+import { movedSlotError, takenSlotError } from "@/lib/supabase/testSlot";
 import { UUID_RE } from "@/lib/supabase/schoolExtras";
 import { schoolModuleOn } from "@/lib/supabase/schoolFeatures";
 import {
@@ -118,6 +119,10 @@ export async function POST(request: Request) {
     .maybeSingle();
   if (!session?.id) return apiError("No academic session is configured for this school.", 400);
 
+  const slot = details as { start_time?: string; duration_min?: number };
+  const taken = await takenSlotError(guard.supabase, { schoolId, campusId, className: className.slice(0, 40), date: date, time: slot.start_time, dur: slot.duration_min });
+  if (taken) return apiError(taken, 409);
+
   const { data, error } = await guard.supabase
     .from("tests")
     .insert({
@@ -189,6 +194,9 @@ export async function PATCH(request: Request) {
     patch.total_marks = marks;
   }
   if (Object.keys(patch).length === 0) return apiError("Nothing to update.", 400);
+
+  const moved = await movedSlotError(guard.supabase, { schoolId, campusId, id: id }, patch);
+  if (moved) return apiError(moved, 409);
 
   const { data, error } = await guard.supabase
     .from("tests")

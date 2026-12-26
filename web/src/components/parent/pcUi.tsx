@@ -8,6 +8,7 @@
  * docs/progress/parent.md ("Derivations"); PTMs do not exist in the app (empty state).
  */
 
+import { replyAuthor } from "@/lib/utils/replyAuthor";
 import { useLiveSession, withLiveSession } from "@/lib/supabase/useLiveSessionName";
 import { useSharedPtms } from "@/lib/services/useSharedPtms";
 import type { AdPtm } from "@/components/admin/adminUi";
@@ -251,7 +252,7 @@ export function usePcView() {
     /* complaints / feedback (reply → one-message thread; category defaults to "General") */
     const complaints: PcCf[] = st.messages.map((m) => ({
       id: m.id, type: m.type === "Complaint" ? "Complaint" : "Feedback", category: m.category ?? "General", subject: m.subject, body: m.message, date: m.date, status: m.status,
-      thread: m.reply ? [{ by: "Administration", role: "Admin", date: m.date, text: m.reply }] : [],
+      thread: m.reply ? [{ ...(isSupabaseConfigured() ? replyAuthor(m.replyBy, m.replyRole) : { by: "Administration", role: "Admin" }), date: m.replyAt ?? (isSupabaseConfigured() ? "" : m.date), text: m.reply }] : [],
       rel: `Parent · ${(m.childId ? stu(m.childId) : child)?.name ?? ""}, ${(m.childId ? stu(m.childId) : child)?.className ?? ""}`,
     }));
 

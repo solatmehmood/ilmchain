@@ -3,7 +3,7 @@
 /**
  * Accountant building blocks — design head() for role accountant, the list derivations shared by
  * pages + exports (chList / collList / defaulterGroups / acFeed / acClassRows), EXPORTS for the
- * injectExport() "Export" button, and the sg*CSV / sg*PDF helpers. Re-uses the School Admin kit
+ * injectExport() "Export" button, and the sg*CSV helpers. Re-uses the School Admin kit
  * (AdStat with the runtime STAT_META, StatClick, CardHead, dlCSV, money).
  */
 
@@ -11,7 +11,7 @@ import React from "react";
 import { AdHead, dlCSV, money } from "@/components/admin/adKit";
 import { addDays, daysBetween, fdate, monthLabel } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
-import { downloadCSV, exportPrintPDF } from "@/lib/utils/format";
+import { downloadCSV } from "@/lib/utils/format";
 import { cBal, cTotal, feeSt, issuedOf, isOverdue, pad2, type AcLogItem, type AcUiState, type AcView } from "@/components/accountant/acUi";
 import type { FeeChallan, Student } from "@/lib/types/domain";
 
@@ -117,17 +117,20 @@ export function acFeed(v: AcView, log: AcLogItem[]): FeedItem[] {
 }
 
 /** Design acClassRows(classes, month): per-student rows + class summary block. */
-export function acClassRows(v: AcView, classes: string[], month: string) {
+/** `only`: student ids left by the screen filters; the class summary is then left out, as it covers everyone. */
+export function acClassRows(v: AcView, classes: string[], month: string, only?: Set<string>) {
   const rows: Array<Array<string | number>> = [["Class", "Roll", "Admission no.", "Student", "Guardian", "Phone", "Discount", "Voucher", "Due date", "Amount", "Paid", "Balance", "Status"]];
   const sum: number[][] = [];
   classes.forEach((cl) => {
     const f = v.clsFee(cl, month);
     f.kids.forEach((s, i) => {
       const c = f.ch[i];
+      if (only && !only.has(s.id)) return;
       rows.push([cl, pad2(s.roll), s.id, s.name, s.guardianName, s.guardianPhone, s.discount, c?.id || "Not generated", c?.dueDate || "", c ? cTotal(c) : "", c?.paid ?? "", c ? cBal(c) : "", feeSt(c)]);
     });
     sum.push([f.kids.length, f.issued, f.billed, f.got, f.bal, Math.round(f.rate * 10) / 10, f.overdue]);
   });
+  if (only) return rows;
   rows.push([], [`Summary · ${monthLabel(month)}`], ["Class", "Students", "Vouchers issued", "Billed", "Collected", "Still due", "Collected %", "Overdue"]);
   sum.forEach((r, i) => rows.push([classes[i]!, ...r]));
   if (classes.length > 1) {
@@ -190,9 +193,4 @@ export function runExport(k: "acfeed" | "acclass" | "challans" | "payments" | "d
 export function sgCSV(file: string, rows: Array<Array<string | number>>, msg: string) {
   downloadCSV(file, rows);
   designToast(msg, "ok");
-}
-/** Design sgExportPDF(): printable report window + toast. */
-export function sgPDF(v: AcView, title: string, subtitle: string, headers: string[], rows: Array<Array<string | number>>) {
-  exportPrintPDF(title, subtitle, headers, rows, `${v.school} · ${v.campusName} · Session ${v.sess.name} · Generated ${fdate(v.today)}`);
-  designToast(`${title} PDF opened — choose "Save as PDF".`, "ok");
 }

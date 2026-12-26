@@ -8,6 +8,7 @@
  * Level/campus/sub state lives in the executive store `ui` (design global `ui`).
  */
 
+import { Select } from "@/components/design/Select";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { AddCampusDrawer } from "@/components/executive/AddCampusDrawer";
 import { curMon, curMonth, curMonYear, thisMonth } from "@/lib/config/months";
@@ -127,17 +128,17 @@ export function CampusSelectorView() {
                 <Icon name="search" size={15} />
                 <input type="search" placeholder="Search campus" value={ui.gpCampQ} onChange={(e) => setUi({ gpCampQ: e.target.value })} aria-label="Search campuses" />
               </div>
-              <select className="input" style={{ width: "auto", height: 34 }} value={perfF} onChange={(e) => setUi({ gpCampPerf: e.target.value })} aria-label="Filter campus performance">
+              <Select className="input" style={{ width: "auto", height: 34 }} value={perfF} onChange={(e) => setUi({ gpCampPerf: e.target.value })} aria-label="Filter campus performance">
                 <option value="all">All Performance</option>
                 <option value="well">Performing Well</option>
                 <option value="steady">Steady</option>
                 <option value="attention">Needs Attention</option>
-              </select>
-              <select className="input" style={{ width: "auto", height: 34 }} value={stF} onChange={(e) => setUi({ gpCampSt: e.target.value })} aria-label="Filter campus status">
+              </Select>
+              <Select className="input" style={{ width: "auto", height: 34 }} value={stF} onChange={(e) => setUi({ gpCampSt: e.target.value })} aria-label="Filter campus status">
                 <option value="all">All Statuses</option>
                 <option value="Active">Active</option>
                 <option value="Setting Up">Setting Up</option>
-              </select>
+              </Select>
               {q || perfF !== "all" || stF !== "all" ? (
                 <button type="button" className="btn btn-sm" onClick={() => setUi({ gpCampQ: "", gpCampPerf: "all", gpCampSt: "all" })}>
                   Reset
@@ -293,12 +294,12 @@ export function CampusSelectorView() {
             </div>
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
               <input type="search" className="input" style={{ width: 170, height: 32 }} placeholder="Search staff" value={ui.gpStQ} onChange={(e) => setUi({ gpStQ: e.target.value })} aria-label="Search campus staff" />
-              <select className="input" style={{ width: "auto", height: 32 }} value={ui.gpStRole} onChange={(e) => setUi({ gpStRole: e.target.value })} aria-label="Filter staff role">
+              <Select className="input" style={{ width: "auto", height: 32 }} value={ui.gpStRole} onChange={(e) => setUi({ gpStRole: e.target.value })} aria-label="Filter staff role">
                 <option value="all">All Roles</option>
                 <option value="School Admin">School Admin</option>
                 <option value="Accountant">Accountant</option>
                 <option value="Teacher">Teacher</option>
-              </select>
+              </Select>
               <button type="button" className="btn btn-sm btn-primary" data-write="" onClick={addStaff}>
                 <Icon name="plus" size={14} />
                 Add Staff
@@ -325,7 +326,7 @@ export function CampusSelectorView() {
                           <Person name={s.name} sub={s.email} />
                         </td>
                         <td>
-                          {isSupabaseConfigured() ? <GpBadge t={s.role} kind="gray" /> : <select
+                          {isSupabaseConfigured() ? <GpBadge t={s.role} kind="gray" /> : <Select
                             className="input"
                             style={{ width: "auto", height: 30, fontSize: 12, padding: "0 8px", fontWeight: 600 }}
                             value={s.role}
@@ -335,7 +336,7 @@ export function CampusSelectorView() {
                             <option value="School Admin">School Admin</option>
                             <option value="Accountant">Accountant</option>
                             <option value="Teacher">Teacher</option>
-                          </select>}
+                          </Select>}
                         </td>
                         <td>{s.assignment || "—"}</td>
                         <td className="sm muted">{s.phone || s.email || "—"}</td>
@@ -490,21 +491,21 @@ export function CampusSelectorView() {
             <button type="button" className="btn btn-sm" onClick={() => setUi({ gpCampusOpen: false, gpCampusSub: null })}>
               ← All Campuses
             </button>
-            <select className="input" style={{ width: "auto", minWidth: 210, height: 34, fontWeight: 600 }} value={c.id} onChange={(e) => explore(e.target.value)} aria-label="Switch campus">
+            <Select className="input" style={{ width: "auto", minWidth: 210, height: 34, fontWeight: 600 }} value={c.id} onChange={(e) => explore(e.target.value)} aria-label="Switch campus">
               {allC.map((x) => (
                 <option key={x.id} value={x.id}>
                   {x.name}
                 </option>
               ))}
-            </select>
+            </Select>
             {isSupabaseConfigured() && !terms.length ? null : (
-              <select className="input" style={{ width: "auto", height: 34 }} value={isSupabaseConfigured() ? term!.term : ui.gpTerm || "First Term"} onChange={(e) => setUi({ gpTerm: e.target.value })} aria-label="Filter academic term">
+              <Select className="input" style={{ width: "auto", height: 34 }} value={isSupabaseConfigured() ? term!.term : ui.gpTerm || "First Term"} onChange={(e) => setUi({ gpTerm: e.target.value })} aria-label="Filter academic term">
                 {(isSupabaseConfigured() ? terms.map((t) => t.term) : ["First Term", "Mid-Term"]).map((t) => (
                   <option key={t} value={t}>
                     Session {sessionName} · {t}
                   </option>
                 ))}
-              </select>
+              </Select>
             )}
           </div>
           <span
@@ -774,19 +775,19 @@ function StudentsBody({ c, v }: { c: GpCampus; v: CampusView; noCount: boolean }
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <input type="search" className="input" style={{ width: 165, height: 32 }} placeholder="Search student" value={ui.gpStuQ} onChange={(e) => setUi({ gpStuQ: e.target.value })} aria-label="Search students" />
-            <select className="input" style={{ width: "auto", height: 32 }} value={fCls} onChange={(e) => setUi({ gpStuCls: e.target.value })} aria-label="Filter by class">
+            <Select className="input" style={{ width: "auto", height: 32 }} value={fCls} onChange={(e) => setUi({ gpStuCls: e.target.value })} aria-label="Filter by class">
               <option value="all">All Classes</option>
               {clsList.map((cl) => (
                 <option key={cl.name} value={cl.name}>
                   {cl.name}
                 </option>
               ))}
-            </select>
-            <select className="input" style={{ width: "auto", height: 32 }} value={fStand} onChange={(e) => setUi({ gpStuStand: e.target.value })} aria-label="Filter student standing">
+            </Select>
+            <Select className="input" style={{ width: "auto", height: 32 }} value={fStand} onChange={(e) => setUi({ gpStuStand: e.target.value })} aria-label="Filter student standing">
               <option value="all">All Standings</option>
               <option value="risk">At Risk Only</option>
               <option value="ok">On Track Only</option>
-            </select>
+            </Select>
             {fCls !== "all" || fStand !== "all" || q ? (
               <button type="button" className="btn btn-sm" onClick={() => setUi({ gpStuCls: "all", gpStuStand: "all", gpStuQ: "" })}>
                 Reset
@@ -928,14 +929,14 @@ export function LiveStudentsBody({ c, campusPick }: { c: GpCampus; campusPick?: 
             {fs.length} {fs.length === 1 ? "student" : "students"}
           </span>
           <span className="grow" />
-          <select className="input" style={{ width: "auto", height: 34 }} value={fCls} onChange={(e) => setUi({ gpStuCls: e.target.value })} aria-label="Filter by class">
+          <Select className="input" style={{ width: "auto", height: 34 }} value={fCls} onChange={(e) => setUi({ gpStuCls: e.target.value })} aria-label="Filter by class">
             <option value="all">All Classes</option>
             {classes.map((cl) => (
               <option key={cl} value={cl}>
                 {cl} ({count.get(cl)})
               </option>
             ))}
-          </select>
+          </Select>
           {campusPick}
         </div>
         <div className="table-wrap">

@@ -151,6 +151,9 @@ export async function apiFetchParent(): Promise<ParentData> {
     message: str(x.detail),
     status: str(x.status) as ParentMessage["status"],
     reply: x.official_response ? str(x.official_response) : undefined,
+    replyBy: x.responded_by_name ? str(x.responded_by_name) : undefined,
+    replyRole: x.responded_by_role ? str(x.responded_by_role) : undefined,
+    replyAt: x.responded_at ? appDate(new Date(str(x.responded_at))) : undefined,
     category: x.category ? str(x.category) : undefined,
     childId: x.about_student_id ? idToAdm.get(str(x.about_student_id)) : undefined,
   }));

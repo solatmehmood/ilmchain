@@ -1,6 +1,6 @@
 "use client";
 
-/** School Admin Overview — exact port of design P['ad-overview'] (school-admin-locked.html). */
+/** School Admin Overview. App-only layout since 2026-12-26 (owner): KPI cards and charts; upcoming events run in the top ticker. */
 
 import { sessionWeek } from "@/lib/config/demoDate";
 import { apiFetchStudentAttendance } from "@/lib/services/adminApi";
@@ -9,7 +9,7 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/design/Icon";
 import { Chart, Tween } from "@/components/design/kit";
-import { colChart, daysBetween, fdate, monthLabel, SER, tipAttr, tipHTML, usd } from "@/lib/design/charts";
+import { colChart, daysBetween, donutChart, fdate, monthLabel, SER, tipAttr, usd } from "@/lib/design/charts";
 import { AdHead, AdStat, CardHead, StatClick, WEEKDAY, greet, kTick } from "@/components/admin/adKit";
 import { useAdminUi, useAdminView, type AdEvent } from "@/components/admin/adminUi";
 import { famSuggestions, testClashDays } from "@/components/admin/adDerive";
@@ -33,6 +33,11 @@ export const CLASS_CODE: Record<string, string> = {
 };
 export const GRADE_KEYS = Object.keys(CLASS_CODE);
 const EV_META: Record<string, [string, string]> = { Exam: ["award", "t-amber"], Event: ["users", "t-blue"], Holiday: ["sun", "t-green"], Academic: ["book", "t-navy"] };
+/** "2026-12" back `n` months, oldest first. */
+const lastMonths = (ym: string, n: number) => {
+  const [y, m] = ym.split("-").map(Number);
+  return Array.from({ length: n }, (_, i) => new Date(Date.UTC(y!, m! - n + i, 1)).toISOString().slice(0, 7));
+};
 const dow = (iso: string) => new Date(`${iso}T00:00:00`).getDay();
 const gradeNum = (g: string) => {
   const idx = GRADE_KEYS.indexOf(g);
@@ -88,25 +93,32 @@ export function AdminOverview() {
   const go = (p: string) => router.push(p);
 
   // Today's register (Supabase mode): admission no. -> present or late.
-  const [marks, setMarks] = React.useState<Record<string, boolean>>({});
+  const [marks, setMarks] = React.useState<Record<string, "Present" | "Absent" | "Late">>({});
   React.useEffect(() => {
     if (!isSupabaseConfigured()) return;
     let alive = true;
     apiFetchStudentAttendance(today)
       .then((rows) => {
-        if (alive) setMarks(Object.fromEntries(rows.map((r) => [r.admissionNo, r.status !== "Absent"])));
+        if (alive) setMarks(Object.fromEntries(rows.map((r) => [r.admissionNo, r.status])));
       })
       .catch(() => {});
     return () => {
       alive = false;
     };
   }, [today]);
+  // Supabase mode loads only recent challans up front; the trend needs six months.
+  const { ensureChallansSince, challanEpoch } = v;
+  const trendMonths = lastMonths(today.slice(0, 7), 6);
+  const trendFrom = trendMonths[0]!;
+  React.useEffect(() => {
+    void ensureChallansSince(trendFrom);
+  }, [trendFrom, ensureChallansSince, challanEpoch]);
   const section = (label: string) => {
     const m = S.filter((s) => s.className === label && s.id in marks);
-    return { marked: m.length, pct: m.length ? Math.round((m.filter((s) => marks[s.id]).length / m.length) * 100) : null };
+    return { marked: m.length, pct: m.length ? Math.round((m.filter((s) => marks[s.id] !== "Absent").length / m.length) * 100) : null };
   };
   const todays = S.filter((s) => s.id in marks);
-  const todayPct = todays.length ? `${Math.round((todays.filter((s) => marks[s.id]).length / todays.length) * 100)}%` : "—";
+  const todayPct = todays.length ? `${Math.round((todays.filter((s) => marks[s.id] !== "Absent").length / todays.length) * 100)}%` : "—";
 
   const { wk, totWk } = sessionWeek(sess.startDate, sess.endDate, today);
   const activeStaff = isSupabaseConfigured() ? staff.filter((s) => s.status !== "Inactive") : staff;
@@ -118,13 +130,13 @@ export function AdminOverview() {
     <StatClick key="stu" title="Open Students & Admissions" onClick={() => go("/admin/students")}>
       <AdStat label="Students enrolled" value={<Tween k="ad-stu" val={S.length} />} sub={`${cls.length} sections · ${Math.round((S.length / Math.max(1, seats)) * 100)}% of ${seats} seats`} />
     </StatClick>,
-    <StatClick key="staff" title="Open School Setup & Staff" onClick={() => go("/admin/setup")}>
+    <StatClick key="staff" title="Open Staff" onClick={() => go("/admin/staff")}>
       <AdStat label="Staff" value={<Tween k="ad-staff" val={activeStaff.length} />} sub={`${teachers} teachers · ${activeStaff.length - teachers} admin & accounts`} />
     </StatClick>,
   ];
   if (feat("attendance"))
     stats.push(
-      <StatClick key="att" title="Open Attendance & School Reports" onClick={() => go("/admin/reports")}>
+      <StatClick key="att" title="Open Attendance" onClick={() => go("/admin/attendance")}>
         <AdStat label="Attendance today" value={todayPct} sub={`${v.classLabels.filter((c) => section(c).marked > 0).length}/${cls.length} sections marked`} />
       </StatClick>
     );
@@ -138,22 +150,7 @@ export function AdminOverview() {
       </StatClick>
     );
   }
-  if (feat("expenses")) {
-    const m = v.expenses.filter((x) => x.date.startsWith(today.slice(0, 7)));
-    stats.push(
-      <StatClick key="exp" title="Open Expenses & Assets" onClick={() => go("/admin/expenses")}>
-        <AdStat label="Spend this month" value={usd(m.reduce((a, x) => a + x.amountPKR, 0))} sub={`${m.length} records · ${monthLabel(today.slice(0, 7))}`} />
-      </StatClick>
-    );
-  }
   const C = v.issues, openN = C.filter((c) => c.status === "Open").length;
-  if (feat("complaints"))
-    stats.push(
-      <StatClick key="cmp" title="Open Complaints & Feedback" onClick={() => go("/admin/complaints")}>
-        <AdStat label="Open complaints & feedback" value={<Tween k="ad-open" val={C.filter((c) => c.status !== "Resolved").length} />} sub={`${openN} awaiting first response`} />
-      </StatClick>
-    );
-
   const sorted = classes.slice().sort((a, b) => gradeNum(a.grade) - gradeNum(b.grade) || a.section.localeCompare(b.section));
   const cl = sorted.map(v.classLabel);
   const enr = cl.map((k) => S.filter((s) => s.className === k).length);
@@ -161,79 +158,182 @@ export function AdminOverview() {
   const startMonth = sess.startDate.slice(0, 7);
   const newAdm = cl.map((k) => S.filter((s) => s.className === k && s.admittedMonth >= startMonth).length);
 
-  const enrolCard = (
+  const chartCard = (icon: string, tone: string, title: string, sub: string, body: React.ReactNode, right?: React.ReactNode) => (
     <div className="card">
-      <div className="card-head">
-        <div>
-          <h3>
-            <span className="h-ic t-blue">
-              <Icon name="grid" size={15} />
-            </span>
-            Enrolment by section
-          </h3>
-          <p>Students vs. seat capacity · {sess.name}</p>
-        </div>
-        <div className="ch-legend">
-          <span>
-            <i style={{ background: SER.a }} />
-            Returning
-          </span>
-          <span>
-            <i style={{ background: SER.b }} />
-            New
-          </span>
-        </div>
-      </div>
-      <div className="card-body">
-        <div className="cap-rows">
-          {sorted.map((c, i) => {
-            const ret = enr[i]! - newAdm[i]!;
-            const tipVal = tipHTML(cl[i]!, [
-              [SER.a, "Returning", String(ret)],
-              [SER.b, "New this session", String(newAdm[i])],
-              ["", "Seats", `${enr[i]} / ${cap[i]}`],
-              ["", "Seats free", String(Math.max(0, cap[i]! - enr[i]!))],
-            ]);
-            return (
-              <div className="cap-row" key={c.id} data-tip={tipVal}>
-                <div className="cap-top">
-                  <span className="cls-ic">
-                    {CLASS_CODE[c.grade] || c.grade.slice(0, 2).toUpperCase()}
-                    {c.section}
-                  </span>
-                  <b>{cl[i]}</b>
-                  <span className="cap-n">
-                    <strong>{enr[i]}</strong> / {cap[i]}
-                  </span>
-                </div>
-                <div className="cap-bar">
-                  <span style={{ width: `${(ret / cap[i]!) * 100}%`, background: SER.a }} />
-                  <span style={{ width: `${(newAdm[i]! / cap[i]!) * 100}%`, background: SER.b }} />
-                </div>
-                <div className="cap-sub">
-                  {newAdm[i]} new · {Math.max(0, cap[i]! - enr[i]!)} seats free
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      <CardHead icon={icon} tone={tone} title={title} sub={sub} right={right} />
+      <div className="card-body">{body}</div>
     </div>
   );
+  const legend = (a: string, b: string) => (
+    <div className="ch-legend">
+      <span>
+        <i style={{ background: SER.a }} />
+        {a}
+      </span>
+      <span>
+        <i style={{ background: SER.b }} />
+        {b}
+      </span>
+    </div>
+  );
+  const donut = (segs: Array<{ name: string; value: number; color: string }>, center: string | number, sub: string, aria: string, empty: string) =>
+    segs.some((x) => x.value) ? <div dangerouslySetInnerHTML={{ __html: donutChart(segs, center, sub, aria) }} /> : <div className="empty-row">{empty}</div>;
 
-  let rightChart: React.ReactNode;
+  const enrolCard = chartCard(
+    "grid",
+    "t-blue",
+    "Enrolment by section",
+    `Returning and new students · ${sess.name}`,
+    <Chart
+      svg={colChart({
+        labels: sorted.map((c) => `${CLASS_CODE[c.grade] || c.grade.slice(0, 2).toUpperCase()}${c.section}`),
+        series: [
+          { name: "Returning", color: SER.a, data: enr.map((n, i) => n - newAdm[i]!) },
+          { name: "New", color: SER.b, data: newAdm },
+        ],
+        stacked: true,
+        int: true,
+        tickFmt: (n: number) => String(n),
+        fmt: (n: number) => String(n),
+        tips: (i) =>
+          tipAttr(cl[i]!, [
+            [SER.a, "Returning", String(enr[i]! - newAdm[i]!)],
+            [SER.b, "New this session", String(newAdm[i])],
+            ["", "Seats", `${enr[i]} / ${cap[i]}`],
+          ]),
+        aria: "Students by section",
+      })}
+    />,
+    legend("Returning", "New")
+  );
+
+  let feeTrend: React.ReactNode = null, feeStatus: React.ReactNode = null;
+  if (feat("fees")) {
+    const sum = trendMonths.map((m) => {
+      const list = v.challans.filter((c) => c.month === m);
+      const billed = list.reduce((a, c) => a + cTotal(c), 0), got = list.reduce((a, c) => a + Math.min(c.paid, cTotal(c)), 0);
+      return { billed, got, due: Math.max(0, billed - got) };
+    });
+    const first = Math.max(0, sum.findIndex((x) => x.billed));
+    const shown = sum.slice(first), mos = trendMonths.slice(first);
+    feeTrend = chartCard(
+      "wallet",
+      "t-green",
+      "Fee collection",
+      "Last 6 months · PKR",
+      <Chart
+        svg={colChart({
+          w: 760,
+          labels: mos.map((m) => MON[+m.slice(5) - 1]!),
+          series: [
+            { name: "Collected", color: SER.a, data: shown.map((x) => x.got) },
+            { name: "Outstanding", color: SER.b, data: shown.map((x) => x.due) },
+          ],
+          stacked: true,
+          ...(shown.some((x) => x.billed) ? { tickFmt: kTick } : { int: true, tickFmt: (n: number) => String(n) }),
+          fmt: usd,
+          tips: (i) => tipAttr(monthLabel(mos[i]!), [[SER.a, "Collected", usd(shown[i]!.got)], [SER.b, "Outstanding", usd(shown[i]!.due)], ["", "Billed", usd(shown[i]!.billed)]]),
+          aria: "Fees collected and outstanding by month",
+        })}
+      />,
+      legend("Collected", "Outstanding")
+    );
+    const now = v.challans.filter((c) => c.month === today.slice(0, 7));
+    const paid = now.filter((c) => c.paid >= cTotal(c)).length;
+    const od = now.filter((c) => c.paid < cTotal(c) && c.dueDate < today).length;
+    const part = now.filter((c) => c.paid > 0 && c.paid < cTotal(c) && c.dueDate >= today).length;
+    feeStatus = chartCard(
+      "card",
+      "t-blue",
+      "Fee challans",
+      monthLabel(today.slice(0, 7)),
+      donut(
+        [
+          { name: "Paid", value: paid, color: "var(--green)" },
+          { name: "Partly paid", value: part, color: "var(--amber)" },
+          { name: "Not paid", value: now.length - paid - part - od, color: "var(--border-2)" },
+          { name: "Overdue", value: od, color: "var(--red)" },
+        ],
+        now.length,
+        "challans",
+        "Fee challans by status",
+        "No challans issued this month."
+      )
+    );
+  }
+
+  const attendanceCard = feat("attendance")
+    ? chartCard(
+        "check",
+        "t-green",
+        "Attendance today",
+        fdate(today),
+        donut(
+          todays.length
+            ? [
+                { name: "Present", value: todays.filter((s) => marks[s.id] === "Present").length, color: "var(--green)" },
+                { name: "Late", value: todays.filter((s) => marks[s.id] === "Late").length, color: "var(--amber)" },
+                { name: "Absent", value: todays.filter((s) => marks[s.id] === "Absent").length, color: "var(--red)" },
+                { name: "Not marked", value: S.length - todays.length, color: "var(--border)" },
+              ]
+            : [],
+          todayPct,
+          "present",
+          "Student attendance today",
+          "Attendance is not marked yet today."
+        )
+      )
+    : null;
+  const genderCard = chartCard(
+    "users",
+    "t-navy",
+    "Students",
+    "By gender",
+    donut(
+      [
+        { name: "Boys", value: S.filter((s) => s.gender === "Male").length, color: "var(--ic-chart-a)" },
+        { name: "Girls", value: S.filter((s) => s.gender === "Female").length, color: "var(--ic-chart-b)" },
+        { name: "Not set", value: S.filter((s) => s.gender !== "Male" && s.gender !== "Female").length, color: "var(--border)" },
+      ],
+      S.length,
+      "students",
+      "Students by gender",
+      "No students yet."
+    )
+  );
+  const complaintCard = feat("complaints")
+    ? chartCard(
+        "inbox",
+        "t-amber",
+        "Complaints",
+        "Complaints and feedback by status",
+        donut(
+          [
+            { name: "Open", value: openN, color: "var(--red)" },
+            { name: "In progress", value: C.filter((c) => c.status !== "Open" && c.status !== "Resolved").length, color: "var(--amber)" },
+            { name: "Resolved", value: C.filter((c) => c.status === "Resolved").length, color: "var(--green)" },
+          ],
+          C.length,
+          "total",
+          "Complaints by status",
+          "No complaints or feedback yet."
+        )
+      )
+    : null;
+
+  let spendCard: React.ReactNode = null;
   if (feat("expenses")) {
     // App expenses are operating costs (OpEx); asset purchases carry no date, so CapEx per month is 0.
     const months = [...new Set(v.expenses.map((x) => x.date.slice(0, 7)))].sort();
     const op = months.map((m) => v.expenses.filter((x) => x.date.startsWith(m)).reduce((a, x) => a + x.amountPKR, 0));
     const cx = months.map(() => 0);
-    rightChart = (
+    spendCard = (
       <div className="card">
         <CardHead
           icon="receipt"
           tone="t-amber"
           title="Spending by month"
-          sub="Running costs and one-time purchases · PKR"
+          sub={`This month ${usd(v.expenses.filter((x) => x.date.startsWith(today.slice(0, 7))).reduce((a, x) => a + x.amountPKR, 0))}`}
           right={
             <div className="ch-legend">
               <span>
@@ -266,25 +366,6 @@ export function AdminOverview() {
         </div>
       </div>
     );
-  } else {
-    rightChart = (
-      <div className="card">
-        <CardHead icon="check" tone="t-green" title="Today’s attendance by section" sub={`${fdate(today)} · present or late`} />
-        <div className="card-body">
-          {cls.map((c) => (
-            <div className="ins-row" key={c}>
-              <span className="ins-l">{c}</span>
-              <span className="bar">
-                <span style={{ width: section(c).pct === null ? 0 : `${section(c).pct}%` }} />
-              </span>
-              <span className="ins-v">
-                {section(c).pct === null ? <span className="badge b-amber">Not marked</span> : `${section(c).pct}%`}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
   }
 
   // Design attentionItems() on app data.
@@ -292,20 +373,22 @@ export function AdminOverview() {
   if (feat("complaints") && openN)
     att.push({ pg: "/admin/complaints", ic: "inbox", tone: "t-red", t: `${openN} complaint${openN > 1 ? "s" : ""} or feedback awaiting a reply`, d: "Parents and teachers are waiting for a first response" });
   if (feat("fees")) {
-    const od = v.challans.filter((c) => c.status === "Overdue");
+    // Students with overdue fees: current students only, as on the Students page this item opens. Money totals keep every challan.
+    const activeIds = new Set(S.map((x) => x.id));
+    const od = v.challans.filter((c) => activeIds.has(c.student_id) && c.paid < cTotal(c) && c.dueDate < today);
     const n = new Set(od.map((c) => c.student_id)).size;
     if (n) att.push({ pg: "/admin/students", ic: "wallet", tone: "t-red", t: `${n} student${n > 1 ? "s" : ""} with overdue fees`, d: `${usd(od.reduce((a, c) => a + Math.max(0, cTotal(c) - c.paid), 0))} outstanding` });
   }
   if (feat("testsched")) {
     const c = testClashDays(v.tests).length;
-    if (c) att.push({ pg: "/admin/test-schedule", ic: "clip", tone: "t-amber", t: `${c} test clash${c > 1 ? "es" : ""} to resolve`, d: "Same class has two tests on one day" });
+    if (c) att.push({ pg: "/admin/test-schedule", ic: "clip", tone: "t-amber", t: `${c} test clash${c > 1 ? "es" : ""} to resolve`, d: "Same class has two tests at the same time" });
   }
   if (feat("siblings")) {
     const g = famSuggestions(S).length;
     if (g) att.push({ pg: "/admin/siblings", ic: "link", tone: "t-amber", t: `${g} possible sibling link${g > 1 ? "s" : ""}`, d: "Same guardian on separate student records" });
   }
   const nt = classes.filter((c) => !c.teacher || c.teacher === "Unassigned").length;
-  if (nt) att.push({ pg: "/admin/setup", ic: "grid", tone: "t-amber", t: `${nt} section${nt > 1 ? "s" : ""} without a class teacher`, d: "Assign a teacher in School Setup" });
+  if (nt) att.push({ pg: "/admin/setup?tab=classes", ic: "grid", tone: "t-amber", t: `${nt} section${nt > 1 ? "s" : ""} without a class teacher`, d: "Assign a teacher in School Setup" });
 
   return (
     <>
@@ -328,17 +411,14 @@ export function AdminOverview() {
             </button>
             <button type="button" className="btn btn-primary" onClick={() => open({ kind: "add-student" })}>
               <Icon name="user-plus" size={14} />
-              Admit Student
+              Add Student
             </button>
           </>
         }
       />
-      <div className="stats ad-kpi-grid mb">{stats}</div>
-      <div className="grid-2 mb">
-        {enrolCard}
-        {rightChart}
-      </div>
-      <div className="grid-2">
+      <div className="stats ad-kpi-4 mb">{stats}</div>
+      <div className="ad-ov-main mb">
+        {feeTrend}
         <div className="card">
           <CardHead
             icon="alert"
@@ -370,22 +450,16 @@ export function AdminOverview() {
             )}
           </div>
         </div>
-        <div className="card">
-          <CardHead
-            icon="calendar"
-            tone="t-blue"
-            title="Upcoming school calendar"
-            sub="Next exams, PTMs, and campus events"
-            right={
-              <button type="button" className="btn btn-sm" onClick={() => go("/admin/setup")}>
-                Manage
-              </button>
-            }
-          />
-          <div>
-            <UpcomingList events={v.events} today={today} />
-          </div>
-        </div>
+      </div>
+      <div className="ad-ov-donuts mb">
+        {feeStatus}
+        {attendanceCard}
+        {genderCard}
+        {complaintCard}
+      </div>
+      <div className="grid-2 ad-ov-charts">
+        {enrolCard}
+        {spendCard}
       </div>
     </>
   );

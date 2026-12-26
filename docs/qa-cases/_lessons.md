@@ -149,3 +149,10 @@ Report: `docs/progress/qa-teacher-run1.md` (FAIL: 4 blockers, 11 majors, 15 mino
 - `qa-db.cjs restore` leaves `platform_settings` keys `ptms:<qa school>:<campus>`; delete them by hand.
 - Wrap `layout-audit.cjs` with a `Module.prototype.require` patch (`pa-audit.cjs`) to sign in as a fixture user: the audit clears the roles cache per role.
 - Metrics: 22 findings (7 major), 72 API/RLS checks, 60 layout screens, 0 console errors.
+
+## 2026-12-26, School Admin run 2
+- Try a write as another campus's admin straight against the database API, with a child row that points at this campus's parent row (found F17). Cross-school reads alone miss it.
+- Call create APIs with only the fields the API says are required, then check every link column (found an admission without `class_id`).
+- Fixtures made by a script must look like UI-made rows, or count checks fail for the wrong reason.
+- Open screenshots, not only overflow checks: a sticky bar covering a title and two screens disagreeing on a count were found only that way or by comparing screens.
+- Lists page at 20 rows: a row beyond that exists but is hidden, so search before clicking it.

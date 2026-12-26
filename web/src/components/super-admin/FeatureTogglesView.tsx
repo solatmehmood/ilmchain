@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/design/Select";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { Campus, FeatureKey, School } from "@/lib/types/domain";
 import {
@@ -201,7 +202,7 @@ export function FeatureTogglesView() {
         sub="Enable or disable Ilmchain modules per school or campus. Changes apply instantly."
       />
       <label className="ft-mob">
-        <select
+        <Select
           name="ftschool"
           value={school.id}
           onChange={(e) => pickSchool(e.target.value)}
@@ -212,7 +213,7 @@ export function FeatureTogglesView() {
               {s.name} · {onCount(s)}/{total} ON
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       <div className="sg-ft-layout">
         <div className="card sg-ft-schools">
@@ -344,7 +345,7 @@ export function FeatureTogglesView() {
                   );
                 })()
               ) : null}
-              <select
+              <Select
                 className={`scope-sel ${school.campuses.length <= 3 ? "mob-only" : ""}`}
                 value={scope}
                 onChange={(e) => setScope(e.target.value)}
@@ -356,7 +357,7 @@ export function FeatureTogglesView() {
                     {c.name}
                   </option>
                 ))}
-              </select>
+              </Select>
               <span className="scope-hint">
                 {campus
                   ? "Campus override · a module must be ON for the whole school first."
@@ -374,7 +375,7 @@ export function FeatureTogglesView() {
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Search modules"
             />
-            <select
+            <Select
               className="input"
               style={{ width: "auto", minWidth: 125, height: 34 }}
               value={stateFilter}
@@ -384,7 +385,7 @@ export function FeatureTogglesView() {
               <option value="all">All States</option>
               <option value="on">ON Only</option>
               <option value="off">OFF Only</option>
-            </select>
+            </Select>
             <span className="grow" />
             <button type="button" className="btn btn-sm" onClick={resetFilters}>
               Reset

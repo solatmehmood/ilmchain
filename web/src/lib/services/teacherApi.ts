@@ -1,3 +1,4 @@
+import { appDate } from "@/lib/config/demoDate";
 import type { Student } from "@/lib/types/domain";
 import { getAppToday } from "@/lib/config/demoDate";
 import { mapStudentRows } from "./adminApi";
@@ -141,6 +142,9 @@ export async function apiFetchTeacher(userId: string): Promise<TeacherSnapshot> 
     detail: str(x.detail),
     status: str(x.status) as TeacherFeedbackItem["status"],
     response: x.official_response ? str(x.official_response) : undefined,
+    replyBy: x.responded_by_name ? str(x.responded_by_name) : undefined,
+    replyRole: x.responded_by_role ? str(x.responded_by_role) : undefined,
+    replyAt: x.responded_at ? appDate(new Date(str(x.responded_at))) : undefined,
   }));
 
   const classTeacherOf = rows(cl.classes)

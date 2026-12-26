@@ -3,6 +3,7 @@
  * the app's admin store data. No data is created here — only computed views.
  */
 
+import { sameTime } from "@/lib/utils/paperSlot";
 import { appTime } from "@/lib/config/demoDate";
 import { ocState } from "@/lib/utils/onlineClassState";
 import type { AdminStudent, CampusTest, OnlineClassLog } from "@/lib/services/adminStore";
@@ -17,6 +18,7 @@ export function nowHHMM(): string {
 }
 /** App online classes carry no duration; the design default class length is used. */
 export const OC_DUR = 40;
+export const ocDur = (o: OnlineClassLog) => o.durationMin ?? OC_DUR;
 
 export const toMin = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3, 5);
 export const t12 = (t: string) => {
@@ -35,7 +37,7 @@ export const to24 = (t: string) => {
 
 /** Design ocStatus(). */
 export function ocStatus(o: OnlineClassLog, today: string): "Scheduled" | "Live" | "Ended" {
-  return ocState(o.date, to24(o.time), OC_DUR, today, nowHHMM());
+  return ocState(o.date, to24(o.time), ocDur(o), today, nowHHMM());
 }
 export const liveOnline = (list: OnlineClassLog[], today: string) => list.filter((o) => ocStatus(o, today) === "Live");
 
@@ -43,7 +45,9 @@ export const liveOnline = (list: OnlineClassLog[], today: string) => list.filter
 export function testClashDays(tests: CampusTest[]): CampusTest[][] {
   const by: Record<string, CampusTest[]> = {};
   tests.filter((t) => t.status !== "Completed").forEach((t) => (by[`${t.className}|${t.date}`] ||= []).push(t));
-  return Object.values(by).filter((a) => a.length > 1);
+  // Same rule as Tests And Exams: two papers clash only when their times overlap.
+  const slot = (t: CampusTest) => ({ time: t.startTime, dur: t.durationMin });
+  return Object.values(by).filter((a) => a.some((t, i) => a.some((x, j) => j > i && sameTime(slot(t), slot(x)))));
 }
 
 /** Families = students grouped by app familyId. */
@@ -56,13 +60,17 @@ export function families(students: AdminStudent[]) {
 /** Design famSuggestions(): unlinked students sharing one guardian. */
 export function famSuggestions(students: AdminStudent[]) {
   const g: Record<string, AdminStudent[]> = {};
-  students.filter((s) => !s.familyId).forEach((s) => (g[s.guardianName.toLowerCase()] ||= []).push(s));
+  // Same guardian name and same phone (owner, 2026-12-26): a name alone matches unrelated families.
+  students.filter((s) => !s.familyId).forEach((s) => {
+    const phone = (s.guardianPhone ?? "").replace(/\D/g, "");
+    if (phone) (g[`${s.guardianName.trim().toLowerCase()}|${phone}`] ||= []).push(s);
+  });
   return Object.values(g)
     .filter((a) => a.length > 1)
     .map((a) => ({
       ids: a.map((s) => s.id),
       kids: a,
-      reason: `Same guardian · ${a[0]!.guardianName}${new Set(a.map((s) => s.guardianPhone)).size === 1 ? " · same phone" : ""}`,
+      reason: `Same guardian · ${a[0]!.guardianName} · same phone`,
     }));
 }
 

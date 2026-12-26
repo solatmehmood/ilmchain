@@ -8,10 +8,9 @@
 import { designToast } from "@/lib/design/toasts";
 import React, { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/design/Icon";
-import { EmptyState } from "@/components/design/kit";
-import { fdate, monthLabel } from "@/lib/design/charts";
-import { exportPrintPDF } from "@/lib/utils/format";
-import { AdBadge, AdHead, AdStat, CardHead, DateWrap, Person, Segx, dlCSV, money } from "@/components/admin/adKit";
+import { Chart, EmptyState } from "@/components/design/kit";
+import { colChart, donutChart, fdate, monthLabel, SER, tipAttr, usd } from "@/lib/design/charts";
+import { AdBadge, AdHead, AdStat, CardHead, DateWrap, Person, Segx, dlCSV, kTick, money } from "@/components/admin/adKit";
 import { useAdminUi, useAdminView } from "@/components/admin/adminUi";
 import { cTotal } from "@/components/admin/AdminOverview";
 import { cBal } from "@/components/admin/StudentsAdmissionsView";
@@ -44,7 +43,13 @@ export function OperationalReportsView() {
   })();
 
   const rpPer = U.rpPer || cur;
-  const inPer = (d: string) => rpPer === "session" || String(d || "").startsWith(rpPer);
+  // Full session means this session's months only, whatever else is loaded.
+  const inPer = (d: string) => {
+    const m = String(d || "").slice(0, 7);
+    return rpPer === "session" ? m >= v.sess.startDate.slice(0, 7) && m <= v.sess.endDate.slice(0, 7) : m === rpPer;
+  };
+  // The attendance register is read one month at a time.
+  const attMonth = rpPer === "session" ? cur : rpPer;
   const perLbl = rpPer === "session" ? `Full Session (${v.sess.name})` : monthLabel(rpPer);
   const stu = (id: string) => students.find((s) => s.id === id);
   // Supabase mode loads only recent challans up front; a longer report period tops up the older months.
@@ -76,10 +81,9 @@ export function OperationalReportsView() {
   const attendanceOn = feat("attendance");
   useEffect(() => {
     if (!backend || !attendanceOn) return;
-    const targetMonth = rpPer === "session" ? cur : rpPer;
     let alive = true;
     setAttLoading(true);
-    apiFetchStudentAttendanceMonth(targetMonth)
+    apiFetchStudentAttendanceMonth(attMonth)
       .then((rows) => {
         if (alive) setAttRows(rows);
       })
@@ -94,7 +98,7 @@ export function OperationalReportsView() {
     return () => {
       alive = false;
     };
-  }, [backend, attendanceOn, rpPer, cur]);
+  }, [backend, attendanceOn, attMonth]);
 
   /* 1. Attendance summary by class */
   const attSummary = useMemo(() => {
@@ -171,8 +175,8 @@ export function OperationalReportsView() {
   const byC: Record<string, { billed: number; got: number; bal: number; def: Set<string> }> = {};
   ch.forEach((c) => {
     const s = stu(c.student_id);
-    if (!s) return;
-    const o = (byC[s.className] ||= { billed: 0, got: 0, bal: 0, def: new Set() });
+    // Money of students who have left still counts, so cards, chart and Accountant figures agree.
+    const o = (byC[s?.className ?? "Left school"] ||= { billed: 0, got: 0, bal: 0, def: new Set() });
     o.billed += cTotal(c);
     o.got += Math.min(c.paid, cTotal(c));
     o.bal += cBal(c);
@@ -198,7 +202,6 @@ export function OperationalReportsView() {
   const ex = v.expenses.filter((x) => inPer(x.date));
   const opex = ex.reduce((a, x) => a + x.amountPKR, 0);
   const assetTotal = v.assets.reduce((a, x) => a + x.qty * x.valuePKR, 0);
-  const combinedSpend = opex + assetTotal;
   const catMap: Record<string, { type: "OpEx" | "Asset"; amt: number; n: number }> = {};
   ex.forEach((x) => {
     const o = (catMap[x.category] ||= { type: "OpEx", amt: 0, n: 0 });
@@ -249,30 +252,128 @@ export function OperationalReportsView() {
     return [];
   };
 
-  const exportCsv = (k: string) => {
-    const kinds = k === "all" ? enabledTabs.map((t) => t.id) : [k];
-    const rows =
-      k === "all"
-        ? kinds.flatMap((x, i) => [...(i ? [[]] : []), [`${x.toUpperCase()} · ${perLbl}`], ...rpRows(x)])
-        : rpRows(k);
-    dlCSV(`school-${k}-report-${rpPer}.csv`, rows);
+  const exportCsv = () => dlCSV(`school-${tab}-report-${tab === "attendance" ? attMonth : rpPer}.csv`, rpRows(tab));
+
+  // Figures for the open report only.
+  const ready = v.dataStatus === "ready";
+  const cash = (n: number) => (ready ? money(n) : "—");
+  const figures: Record<ReportTab, Array<[label: string, value: string, sub: string]>> = {
+    fees: [
+      ["Billed", cash(totalBilled), perLbl],
+      ["Collected", cash(totalCollected), collectionRate !== null ? `${collectionRate}% of billed` : "Nothing billed"],
+      ["Outstanding", cash(totalOutstanding), "Still to be paid"],
+      ["Defaulters", String(defs.length), "Students with overdue challans"],
+    ],
+    attendance: [
+      ["Attendance rate", r1(attSummary.overallPct), attLoading ? "Loading register…" : monthLabel(attMonth)],
+      ["Absent", String(attSummary.totalAbsent), monthLabel(attMonth)],
+      ["Late", String(attSummary.totalLate), monthLabel(attMonth)],
+      ["Below 85%", String(attSummary.totalLow), "Students to follow up"],
+    ],
+    expenses: [
+      ["Running costs", cash(opex), perLbl],
+      ["Campus assets", cash(assetTotal), `${v.assets.length} asset group${v.assets.length === 1 ? "" : "s"}`],
+      ["Expense records", String(ex.length), perLbl],
+    ],
+    complaints: [
+      ["Received", String(C.length), perLbl],
+      ["Resolved", String(resolvedCount), resRate !== null ? `${resRate}% of received` : "Nothing received"],
+      ["Still open", String(openCount), "Waiting for a reply"],
+    ],
   };
 
-  const exportPdf = (kind: string, title: string) => {
-    if (kind === "all") {
-      let all: Array<Array<string | number>> = [];
-      enabledTabs.forEach((t) => {
-        const d = rpRows(t.id);
-        if (d.length) all = all.concat([[`${t.label.toUpperCase()} SUMMARY`]], d, [[]]);
-      });
-      exportPrintPDF(title, perLbl, [""], all);
-      return;
-    }
-    const d = rpRows(kind);
-    exportPrintPDF(title, perLbl, (d[0] ?? []).map(String), d.slice(1));
-  };
+  /* Charts: one over time or by group, one share-of-total, for the open report. */
+  type ChartDef = { icon: string; tone: string; title: string; sub: string; svg: string | null; empty: string; legend?: string[] };
+  const chart = (c: ChartDef) => (
+    <div className="card">
+      <CardHead icon={c.icon} tone={c.tone} title={c.title} sub={c.sub} />
+      <div className="card-body">
+        {c.svg === null ? (
+          <div className="empty-row">{c.empty}</div>
+        ) : (
+          <>
+            <Chart svg={c.svg} />
+            {c.legend ? (
+              <div className="ch-legend">
+                {c.legend.map((name, i) => (
+                  <span key={name}>
+                    <i style={{ background: i ? SER.b : SER.a }} />
+                    {name}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+          </>
+        )}
+      </div>
+    </div>
+  );
+  const columns = (labels: string[], names: string[], data: number[][], fmt: (n: number) => string, tick: (n: number) => string, int: boolean, aria: string) =>
+    data.some((d) => d.some(Boolean))
+      ? colChart({
+          w: 760,
+          labels,
+          series: names.map((name, i) => ({ name, color: i ? SER.b : SER.a, data: data[i]! })),
+          stacked: true,
+          int,
+          tickFmt: tick,
+          fmt,
+          tips: (i) => tipAttr(labels[i]!, names.map((name, k): [string, string, string] => [k ? SER.b : SER.a, name, fmt(data[k]![i]!)])),
+          aria,
+        })
+      : null;
+  const TINTS = [SER.a, SER.b, "var(--amber)", "var(--rose)", "var(--border-2)"];
+  const share = (segs: Array<[name: string, value: number, color?: string]>, center: string | number, sub: string, aria: string, fmt?: (n: number) => string) =>
+    segs.some(([, value]) => value)
+      ? donutChart(segs.map(([name, value, color], i) => ({ name, value, color: color ?? TINTS[i]! })), center, sub, aria, 148, fmt)
+      : null;
 
-  const customMo = rpPer !== "session" ? rpPer : "";
+  const grades = [...new Set(feeRows.map(([c]) => c.split("-")[0]!.trim()))];
+  const gradeSum = (key: "got" | "bal") => grades.map((g) => feeRows.filter(([c]) => c.split("-")[0]!.trim() === g).reduce((a, [, o]) => a + o[key], 0));
+  const paidN = ch.filter((c) => cBal(c) <= 0).length;
+  const overdueN = ch.filter(isOverdue).length;
+  const partN = ch.filter((c) => cBal(c) > 0 && c.paid > 0 && !isOverdue(c)).length;
+
+  const dayMap: Record<string, { ok: number; total: number }> = {};
+  const known = new Set(students.flatMap((s) => [s.id, s.dbId]));
+  for (const r of attRows) {
+    if (!known.has(r.admissionNo) && !known.has(r.studentId)) continue;
+    const d = (dayMap[r.date] ||= { ok: 0, total: 0 });
+    d.total++;
+    if (r.status !== "Absent") d.ok++;
+  }
+  const days = Object.keys(dayMap).sort();
+  const marksOf = (k: "present" | "late" | "leave" | "absent") => attSummary.rows.reduce((a, x) => a + x[k], 0);
+
+  const sixMonths: string[] = [];
+  for (let m = attMonth; sixMonths.length < 6; ) {
+    sixMonths.unshift(m);
+    const [y, n] = m.split("-").map(Number) as [number, number];
+    m = n === 1 ? `${y - 1}-12` : `${y}-${String(n - 1).padStart(2, "0")}`;
+  }
+  const spend = sixMonths.map((m) => v.expenses.filter((x) => x.date.startsWith(m)).reduce((a, x) => a + x.amountPKR, 0));
+  const topCats = expenseCats.slice(0, 4).map(([name, o]): [string, number] => [name, o.amt]);
+  const otherCats = expenseCats.slice(4).reduce((a, [, o]) => a + o.amt, 0);
+
+  const count = (n: number) => String(n);
+  const charts: Record<ReportTab, { main: ChartDef; split: ChartDef }> = {
+    fees: {
+      main: { icon: "chart", tone: "t-green", title: "Collection by Class", sub: `${perLbl} · PKR`, empty: "No fee challans in this period.", legend: ["Collected", "Outstanding"], svg: columns(grades.map((g) => g.replace(/^Class /, "")), ["Collected", "Outstanding"], [gradeSum("got"), gradeSum("bal")], usd, kTick, false, "Fees collected and outstanding by class") },
+      split: { icon: "card", tone: "t-blue", title: "Challan Status", sub: perLbl, empty: "No fee challans in this period.", svg: share([["Paid", paidN, "var(--green)"], ["Partly paid", partN, "var(--amber)"], ["Not yet due", ch.length - paidN - partN - overdueN, "var(--border-2)"], ["Overdue", overdueN, "var(--rose)"]], ch.length, "challans", "Fee challans by status") },
+    },
+    attendance: {
+      main: { icon: "chart", tone: "t-green", title: "Daily Attendance", sub: `${monthLabel(attMonth)} · % present or late`, empty: "No attendance marked in this month.", svg: columns(days.map((d) => String(+d.slice(8))), ["Attendance"], [days.map((d) => Math.round((dayMap[d]!.ok / dayMap[d]!.total) * 100))], (n) => `${n}%`, (n) => `${n}%`, true, "Attendance percentage by day") },
+      split: { icon: "check", tone: "t-blue", title: "Attendance Split", sub: monthLabel(attMonth), empty: "No attendance marked in this month.", svg: share([["Present", marksOf("present"), "var(--green)"], ["Late", marksOf("late"), "var(--amber)"], ["Leave", marksOf("leave"), "var(--border-2)"], ["Absent", marksOf("absent"), "var(--rose)"]], r1(attSummary.overallPct), "attendance", "Attendance marks by status") },
+    },
+    expenses: {
+      main: { icon: "chart", tone: "t-amber", title: "Running Costs Trend", sub: `6 months to ${monthLabel(attMonth)} · PKR`, empty: "No expenses in these months.", svg: columns(sixMonths.map((m) => monthLabel(m)), ["Running costs"], [spend], usd, kTick, false, "Running costs by month") },
+      split: { icon: "receipt", tone: "t-blue", title: "By Category", sub: perLbl, empty: "No expenses in this period.", svg: share([...topCats, ...(otherCats ? [["Other", otherCats] as [string, number]] : [])], expenseCats.length, expenseCats.length === 1 ? "category" : "categories", "Running costs by category", kTick) },
+    },
+    complaints: {
+      main: { icon: "chart", tone: "t-blue", title: "By Type", sub: perLbl, empty: "Nothing received in this period.", legend: ["Resolved", "Still open"], svg: columns(kCat.map(([c]) => c), ["Resolved", "Still open"], [kCat.map(([, o]) => o.res), kCat.map(([, o]) => o.open)], count, count, true, "Complaints and feedback by type") },
+      split: { icon: "inbox", tone: "t-red", title: "By Status", sub: perLbl, empty: "Nothing received in this period.", svg: share([["Resolved", resolvedCount, "var(--green)"], ["In review", C.filter((c) => c.status === "In Review").length, "var(--amber)"], ["Open", openCount - C.filter((c) => c.status === "In Review").length, "var(--rose)"]], C.length, "received", "Complaints by status") },
+    },
+  };
 
   return (
     <>
@@ -280,50 +381,14 @@ export function OperationalReportsView() {
         school={v.school}
         campus={v.campusName}
         title="School Reports"
-        sub={`Consolidated campus performance across fees, attendance, spending, and feedback for ${perLbl}.`}
+        sub="Fees, attendance, spending and feedback."
         actions={
-          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <button type="button" className="btn" onClick={() => exportPdf("all", "School Reports — Full Summary")}>
-              <Icon name="file" size={14} />
-              Export All PDF
-            </button>
-            <button type="button" className="btn btn-primary" onClick={() => exportCsv("all")}>
-              <Icon name="download" size={14} />
-              Export All CSV
-            </button>
-          </div>
+          <button type="button" className="btn" disabled={!enabledTabs.length} onClick={exportCsv}>
+            <Icon name="download" size={14} />
+            Export
+          </button>
         }
       />
-
-      {/* Executive Summary KPI Strip */}
-      <div className="stats stats-4">
-        <AdStat
-          label="Collected"
-          value={v.dataStatus === "ready" ? money(totalCollected) : "—"}
-          sub={v.dataStatus !== "ready" ? (v.dataStatus === "loading" ? "Loading…" : "Could not load") : collectionRate !== null ? `${collectionRate}% of ${money(totalBilled)} billed` : "No challans in period"}
-        />
-        <AdStat
-          label="Average attendance"
-          value={r1(attSummary.overallPct)}
-          sub={
-            attLoading
-              ? "Loading monthly register…"
-              : attSummary.totalLow
-                ? `${attSummary.totalLow} student${attSummary.totalLow === 1 ? "" : "s"} below 85%`
-                : `Across ${v.classLabels.length} sections`
-          }
-        />
-        <AdStat
-          label="Spend this month"
-          value={money(opex)}
-          sub={`${ex.length} expense${ex.length === 1 ? "" : "s"} · ${money(assetTotal)} assets`}
-        />
-        <AdStat
-          label="Resolved"
-          value={resRate !== null ? `${resRate}%` : "—"}
-          sub={`${resolvedCount} of ${C.length} resolved · ${openCount} open`}
-        />
-      </div>
 
       {!enabledTabs.length ? (
         <EmptyState
@@ -333,34 +398,29 @@ export function OperationalReportsView() {
         />
       ) : (
         <>
-          {/* Unified Navigation & Period Filter Bar */}
-          <div className="card mb">
-            <div className="toolbar" style={{ flexWrap: "wrap", gap: 10 }}>
-              <Segx
-                cur={tab}
-                onPick={(x) => setActiveTab(x as ReportTab)}
-                opts={enabledTabs.map((t) => [t.id, t.label])}
-              />
-              <span className="grow" />
-              <Segx
-                cur={[cur, prev, "session"].includes(rpPer) ? rpPer : ""}
-                onPick={(x) => setUi({ rpPer: x })}
-                opts={[
-                  [cur, monthLabel(cur)],
-                  [prev, monthLabel(prev)],
-                  ["session", "Full Session"],
-                ]}
-              />
-              <DateWrap
-                type="month"
-                title="Select any report month"
-                ariaLabel="Select report month"
-                width={142}
-                value={customMo}
-                label={customMo ? monthLabel(customMo) : "Pick Month"}
-                onChange={(x) => setUi({ rpPer: x || "session" })}
-              />
-            </div>
+          <div className="pg-tabs">
+            <Segx cur={tab} onPick={(x) => setActiveTab(x as ReportTab)} opts={enabledTabs.map((t) => [t.id, t.label])} />
+          </div>
+          <div className="pg-filters mb">
+            <DateWrap
+              type="month"
+              title="Pick the report month and year"
+              ariaLabel="Report month"
+              width={200}
+              value={rpPer === "session" ? "" : rpPer}
+              label={rpPer === "session" ? "Full session" : monthLabel(rpPer)}
+              onChange={(x) => setUi({ rpPer: x || "session" })}
+            />
+          </div>
+          <div className="stats mb">
+            {figures[tab].map(([label, value, sub]) => (
+              <AdStat key={label} label={label} value={value} sub={sub} />
+            ))}
+          </div>
+
+          <div className="ad-ov-main mb">
+            {chart(charts[tab].main)}
+            {chart(charts[tab].split)}
           </div>
 
           {/* Active Report Section */}
@@ -371,19 +431,7 @@ export function OperationalReportsView() {
                   icon="wallet"
                   tone="t-blue"
                   title="Fee Collection by Class"
-                  sub={`${perLbl} · Billed ${money(totalBilled)} · Collected ${money(totalCollected)} · Outstanding ${money(totalOutstanding)}`}
-                  right={
-                    <div style={{ display: "flex", gap: 6 }}>
-                      <button type="button" className="btn btn-sm" onClick={() => exportCsv("fees")}>
-                        <Icon name="download" size={14} />
-                        CSV
-                      </button>
-                      <button type="button" className="btn btn-sm" onClick={() => exportPdf("fees", "Fee Collection Report")}>
-                        <Icon name="file" size={14} />
-                        PDF
-                      </button>
-                    </div>
-                  }
+                  sub={perLbl}
                 />
                 <div className="table-wrap">
                   <table className="table">
@@ -393,7 +441,7 @@ export function OperationalReportsView() {
                         <th className="r">Billed</th>
                         <th className="r">Collected</th>
                         <th className="r">Outstanding</th>
-                        <th className="r">Collection %</th>
+                        <th>Collection Rate</th>
                         <th className="r">Defaulters</th>
                       </tr>
                     </thead>
@@ -407,8 +455,13 @@ export function OperationalReportsView() {
                               <td className="r mono">{money(o.billed)}</td>
                               <td className="r mono">{money(o.got)}</td>
                               <td className="r mono">{money(o.bal)}</td>
-                              <td className="r">
-                                <AdBadge t={`${rate}%`} kind={rate >= 85 ? "green" : rate >= 60 ? "amber" : "red"} />
+                              <td>
+                                <div className="rp-bar">
+                                  <span className="trk">
+                                    <span style={{ width: `${rate}%`, background: rate >= 85 ? "var(--emerald)" : rate >= 60 ? "var(--amber)" : "var(--rose)" }} />
+                                  </span>
+                                  <b>{rate}%</b>
+                                </div>
                               </td>
                               <td className="r mono">
                                 {o.def.size ? <AdBadge t={String(o.def.size)} kind="red" /> : "0"}
@@ -465,11 +518,9 @@ export function OperationalReportsView() {
                             <td className="r">
                               <button
                                 type="button"
-                                className="btn btn-sm"
+                                className="btn btn-sm btn-ghost" title="View profile" aria-label="View profile"
                                 onClick={() => open({ kind: "student", id: d.s.id })}
-                              >
-                                View Profile
-                              </button>
+                              ><Icon name="eye" size={14} /></button>
                             </td>
                           </tr>
                         ))
@@ -491,19 +542,7 @@ export function OperationalReportsView() {
                 icon="check"
                 tone="t-green"
                 title="Class Attendance Summary"
-                sub={`${rpPer === "session" ? `${monthLabel(cur)} snapshot` : perLbl} · ${attSummary.totalAbsent} absent · ${attSummary.totalLate} late · ${attSummary.totalLow} below 85%`}
-                right={
-                  <div style={{ display: "flex", gap: 6 }}>
-                    <button type="button" className="btn btn-sm" onClick={() => exportCsv("attendance")}>
-                      <Icon name="download" size={14} />
-                      CSV
-                    </button>
-                    <button type="button" className="btn btn-sm" onClick={() => exportPdf("attendance", "Attendance Report")}>
-                      <Icon name="file" size={14} />
-                      PDF
-                    </button>
-                  </div>
-                }
+                sub={monthLabel(attMonth)}
               />
               <div className="table-wrap">
                 <table className="table">
@@ -570,32 +609,8 @@ export function OperationalReportsView() {
                   icon="receipt"
                   tone="t-amber"
                   title="Operating Expenses by Category"
-                  sub={`${ex.length} expense record${ex.length === 1 ? "" : "s"} in ${perLbl} · Operating ${money(opex)} · Campus Assets ${money(assetTotal)}`}
-                  right={
-                    <div style={{ display: "flex", gap: 6 }}>
-                      <button type="button" className="btn btn-sm" onClick={() => exportCsv("expenses")}>
-                        <Icon name="download" size={14} />
-                        CSV
-                      </button>
-                      <button type="button" className="btn btn-sm" onClick={() => exportPdf("expenses", "Expenses Report")}>
-                        <Icon name="file" size={14} />
-                        PDF
-                      </button>
-                    </div>
-                  }
+                  sub={perLbl}
                 />
-                {combinedSpend > 0 ? (
-                  <div className="card-body" style={{ paddingBottom: 4 }}>
-                    <div className="rp-split">
-                      <span className="op" style={{ flex: opex || 0.0001 }}>
-                        {Math.round((opex / combinedSpend) * 100)}% Running costs ({money(opex)})
-                      </span>
-                      <span className="cx" style={{ flex: assetTotal || 0.0001 }}>
-                        {Math.round((assetTotal / combinedSpend) * 100)}% Assets ({money(assetTotal)})
-                      </span>
-                    </div>
-                  </div>
-                ) : null}
                 <div className="table-wrap">
                   <table className="table">
                     <thead>
@@ -633,7 +648,7 @@ export function OperationalReportsView() {
                   icon="box"
                   tone="t-navy"
                   title="Campus Asset Register"
-                  sub={`${v.assets.length} tracked asset group${v.assets.length === 1 ? "" : "s"} · Total Valuation ${money(assetTotal)}`}
+                  sub="Everything registered for this campus"
                 />
                 <div className="table-wrap">
                   <table className="table">
@@ -680,66 +695,6 @@ export function OperationalReportsView() {
             </div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              <div className="card">
-                <CardHead
-                  icon="inbox"
-                  tone="t-red"
-                  title="Complaints & Feedback Summary"
-                  sub={`${C.length} received in ${perLbl} · ${resolvedCount} resolved · ${openCount} still open`}
-                  right={
-                    <div style={{ display: "flex", gap: 6 }}>
-                      <button type="button" className="btn btn-sm" onClick={() => exportCsv("complaints")}>
-                        <Icon name="download" size={14} />
-                        CSV
-                      </button>
-                      <button type="button" className="btn btn-sm" onClick={() => exportPdf("complaints", "Complaints Report")}>
-                        <Icon name="file" size={14} />
-                        PDF
-                      </button>
-                    </div>
-                  }
-                />
-                <div className="table-wrap">
-                  <table className="table">
-                    <thead>
-                      <tr>
-                        <th>Type</th>
-                        <th className="r">Received</th>
-                        <th className="r">Resolved</th>
-                        <th className="r">Still Open</th>
-                        <th className="r">Resolution Rate</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {kCat.length ? (
-                        kCat.map(([c, o]) => {
-                          const rate = o.n ? Math.round((o.res / o.n) * 100) : 0;
-                          return (
-                            <tr key={c}>
-                              <td className="strong">{c}</td>
-                              <td className="r mono">{o.n}</td>
-                              <td className="r mono">{o.res}</td>
-                              <td className="r mono">
-                                {o.open ? <AdBadge t={String(o.open)} kind="red" /> : "0"}
-                              </td>
-                              <td className="r">
-                                <AdBadge t={`${rate}%`} kind={rate >= 80 ? "green" : rate >= 50 ? "amber" : "red"} />
-                              </td>
-                            </tr>
-                          );
-                        })
-                      ) : (
-                        <tr>
-                          <td colSpan={5}>
-                            <div className="empty-row">No complaints or feedback received in {perLbl}.</div>
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
               {C.length ? (
                 <div className="card">
                   <CardHead
@@ -778,11 +733,9 @@ export function OperationalReportsView() {
                             <td className="r">
                               <button
                                 type="button"
-                                className="btn btn-sm"
+                                className="btn btn-sm btn-ghost" title="Review" aria-label="Review"
                                 onClick={() => open({ kind: "complaint", id: item.id })}
-                              >
-                                Review
-                              </button>
+                              ><Icon name="eye" size={14} /></button>
                             </td>
                           </tr>
                         ))}

@@ -53,3 +53,7 @@
   --ic-chart-b:#C9A24B;     /* series 2 */
   --ic-chart-dim:#E8DDC2;   /* unselected bar */
 }
+
+/* Pie slices set their colour in `style`, which the theme's [stroke=…] rules miss: match the legend. */
+.dn-arc[style*="#162B4D" i]{stroke:var(--ic-chart-a) !important}
+.dn-arc[style*="#2563EB" i]{stroke:var(--ic-chart-b) !important}

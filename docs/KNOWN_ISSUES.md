@@ -134,3 +134,15 @@ See `docs/qa-launch-2026-12-18/REPORT.md` (section 12 = fixed vs still open). Ru
 ## Staging QA 2026-12 (see `qa-staging-2026-12-21/REPORT.md`)
 - Open: automatic lockout/grace/billing reminders not built; staging slowness on 2026-12-25 unexplained.
 - Fixed and verified on staging (`4bb9c93`): SA demo schools on load failure, clipped stat values and phone field, Promotion load error, public `/design-system`, no `robots.txt`.
+
+## School Admin QA run 2 (2026-12-26), open
+- School Owner Campus Results shows "Passed" for a part-marked student (School Admin shows "Incomplete").
+- "Could Not Load Your Data" appeared a few times on a heavily loaded local machine with `ERR_NETWORK_CHANGED` and no server error; cause not proven.
+- Email delivery not tested (owner tests by hand).
+- Promotion: a class where no student has a saved decision loses its "Goes to" choice on reload.
+
+## School Admin QA run 2, open (2026-12-27)
+- Question for owner: Start New Year copies sections and class fees, not subjects, subject teachers or timetables.
+- Promotion: a class's "goes to" choice is lost on reload while no student of that class has a saved decision.
+- `POST /api/admin/class-subjects` does not check that the class belongs to the running session (only a crafted request can reach it).
+- At 820px the Students, Results and Parent Meetings tables scroll sideways.

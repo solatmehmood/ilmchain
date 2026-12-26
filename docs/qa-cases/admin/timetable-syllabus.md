@@ -62,30 +62,30 @@ Automation: `web/scripts/qa-knowledge/schedule-ui-check.cjs` (mock, :3010) and `
 
 ### ADM-SYLL-001 · Syllabus tree and percentages
 - role: admin  - page: /admin/syllabus  - tags: ui
-- severity: major  - status: verified  - found: 2026-12-18  - verified: 2026-12-18
-- steps: 1. Open Syllabus (Nursery-A, Term 2).
-- expected: one card per subject with a progress bar, units and topics, covered topics struck through with date; stat cards show campus and class %.
+- severity: major  - status: open  - found: 2026-12-18  - verified: -
+- steps: 1. Open Syllabus (Nursery-A, Term 2). 2. Open a subject, then a unit.
+- expected: four figure cards; one progress row per subject; one line per unit, opening numbered topics with covered date or Pending.
 - automation: ADM-SYLL-001
 
 ### ADM-SYLL-002 · Add / edit / delete a topic
 - role: admin  - page: /admin/syllabus  - tags: form, validation
-- severity: major  - status: verified  - found: 2026-12-18  - verified: 2026-12-18
-- steps: 1. Add topic with empty title -> error. 2. Add "QA topic" -> appears, % drops. 3. Edit it -> new title. 4. Delete -> confirm popup -> removed.
+- severity: major  - status: open  - found: 2026-12-18  - verified: -
+- steps: 1. Add topic with empty title -> error. 2. Add "QA topic" -> appears, % drops. 3. Edit Topics, edit it -> new title. 4. Delete -> confirm popup -> removed.
 - expected: as listed; toasts "Topic added." / "Topic updated." / "Topic deleted."
 - automation: ADM-SYLL-002
 
 ### ADM-SYLL-003 · Empty subject shows no percentage
 - role: admin  - page: /admin/syllabus  - tags: edge
-- severity: minor  - status: verified  - found: 2026-12-18  - verified: 2026-12-18
+- severity: minor  - status: open  - found: 2026-12-18  - verified: -
 - steps: 1. Select Prep-A, add a subject with no topics (via Setup) and open Syllabus.
-- expected: "No topics yet", progress 0 bar, no "NaN%".
+- expected: "No topics" row, 0 bar, no "NaN%".
 - automation: ADM-SYLL-003
 
 ### ADM-SYLL-004 · Tick uses a date drawer and cannot be future-dated
 - role: admin  - page: /admin/syllabus  - tags: form, validation
-- severity: major  - status: verified  - found: 2026-12-18  - verified: 2026-12-18
-- steps: 1. Tick an unticked topic. 2. Inspect the date field.
-- expected: drawer "Mark as covered" with today (2026-12-08) and `max` = today; saving ticks and raises %.
+- severity: major  - status: open  - found: 2026-12-18  - verified: -
+- steps: 1. Admin: open a unit (no Mark Covered). 2. Teacher: Mark Covered on a pending topic; inspect the date field.
+- expected: Admin cannot mark; Teacher gets drawer "Mark as covered", today and `max` = today; saving raises %; Undo lowers it.
 - automation: ADM-SYLL-004
 
 ### ADM-SCHED-009 · Feature switch hides the pages

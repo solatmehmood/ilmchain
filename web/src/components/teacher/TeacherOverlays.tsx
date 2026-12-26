@@ -7,6 +7,7 @@
  * where an action exists; everything else is session-only `ext` (never persisted, never seeded).
  */
 
+import { sameTime } from "@/lib/utils/paperSlot";
 import { TopicPicker } from "@/components/schedule/TopicPicker";
 import React, { useEffect, useState } from "react";
 import { CharCount, DesignDrawer, DesignModal, Field, FormError, overLimitMsg } from "@/components/design/kit";
@@ -287,7 +288,7 @@ function FbView({ id, open, onClose }: OP & { id: string }) {
                 <Av name={m.by} />
                 <b>{m.by}</b>
                 <span>
-                  {m.role} · {fdate(m.date)}
+                  {[m.role, m.date ? fdate(m.date) : ""].filter(Boolean).join(" · ")}
                 </span>
               </div>
               <div className="msg-body">{m.text}</div>
@@ -772,6 +773,9 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
     if (v.live && (!Number.isInteger(+f.marks) || +f.marks > 1000)) return setErr("Total marks must be a whole number between 1 and 1000.");
     if (f.date < minDate) return setErr("Tests can only be scheduled from today onwards.");
     if ([0, 6].includes(dow(f.date))) return setErr(`${fdate(f.date)} is a ${WEEKDAY[dow(f.date)]} — pick a school day.`);
+    const moved = !t || f.cls !== t.cls || f.date !== t.date || f.time !== t.time || +f.dur !== t.dur;
+    const other = moved ? v.tests.find((x) => x.id !== t?.id && x.cls === f.cls && x.date === f.date && sameTime({ time: f.time, dur: +f.dur }, x)) : undefined;
+    if (other) return setErr(`${f.cls} already has a paper at that time on ${fdate(f.date)} (${other.subject} ${other.kind.toLowerCase()}). Choose another time.`);
     if (v.live && (!Number.isInteger(+f.dur) || +f.dur < 10 || +f.dur > 180)) return setErr("Duration must be a whole number of minutes between 10 and 180.");
     const kind = f.kind.trim(), details = { testType: kind, startTime: f.time, durationMin: +f.dur > 0 ? Math.round(+f.dur) : 20, topics: f.topics.trim() };
     const vals: Partial<TcTest> = { cls: f.cls, subject: f.subject, kind, title: f.title.trim(), topics: f.topics.trim(), date: f.date, time: f.time, dur: +f.dur || 20, marks: +f.marks, teacher: v.TEACHER };
@@ -782,10 +786,8 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
       v.store.addTest({ date: f.date, className: f.cls, subject: f.subject, title: vals.title!, totalMarks: +f.marks, ...details });
       setExt((e) => ({ ...e, testMeta: { ...e.testMeta, [`${f.date}|${f.cls}|${f.subject}|${vals.title}`]: { kind, time: f.time, dur: vals.dur, topics: vals.topics } } }));
     }
-    const clash = v.tests.filter((x) => !x.done && x.id !== t?.id && x.cls === f.cls && x.date === f.date);
     onClose();
-    if (clash.length) designToast(t ? "Saved — but it clashes" : "Scheduled — but it clashes", "warn", `${f.cls} also has ${clash.map((x) => `${x.subject} ${x.kind.toLowerCase()}`).join(" and ")} on ${fdate(f.date)}.`);
-    else designToast(t ? "Test updated" : "Test scheduled", "ok", `${f.subject} ${f.kind.toLowerCase()} · ${f.cls} · ${WEEKDAY[dow(f.date)]}, ${fdate(f.date)} at ${t12(f.time)}.`);
+    designToast(t ? "Test updated" : "Test scheduled", "ok", `${f.subject} ${f.kind.toLowerCase()} · ${f.cls} · ${WEEKDAY[dow(f.date)]}, ${fdate(f.date)} at ${t12(f.time)}.`);
   };
   return (
     <DesignDrawer
@@ -1002,7 +1004,7 @@ function ExportModal({ k, open, onClose }: OP & { k: "att" | "marks" }) {
           <CancelBtn onClick={onClose} />
           <button className="btn btn-primary" onClick={go}>
             <Icon name="download" size={15} />
-            Download CSV
+            Export
           </button>
         </>
       }

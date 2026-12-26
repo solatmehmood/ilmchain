@@ -6,7 +6,7 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/design/Icon";
 import { REMARK, gradeFor, gradeKind, pad, usePcUi, usePcView } from "@/components/parent/pcUi";
-import { ChildBar, PcBadge, PcHead, PcStat, Seg, StatClick, pcPDF, printEl } from "@/components/parent/pcKit";
+import { ChildBar, PcBadge, PcHead, PcStat, Seg, StatClick, printEl } from "@/components/parent/pcKit";
 
 export function ParentReportCardView() {
   const { ui, setUi } = usePcUi();
@@ -21,13 +21,6 @@ export function ParentReportCardView() {
   const pct = max ? (tot / max) * 100 : 0;
   const { pos, of } = v.posOf(s, term);
   const toggle = (x: string) => setUi((u) => ({ pRepF: u.pRepF === x ? "all" : x }));
-  const pdf = () =>
-    pcPDF(v, `Report Card · ${s.name}`, `${term} · ${s.className} · Roll ${pad(s.roll)}`, v.live ? ["Subject", "Marks", "Out of", "Percentage", "Grade", "Remarks"] : ["Subject", "Written / 70", "Practical / 30", "Total / 100", "Grade", "Remarks"],
-      rowsAll.map((x) =>
-        v.live
-          ? [x.sub, x.r ? x.r.o : "—", x.r ? x.r.max : "—", x.r ? x.r.pct.toFixed(1) + "%" : "—", x.r ? x.r.g : "Pending", x.r ? x.r.remark || "—" : "Awaiting results"]
-          : [x.sub, x.r ? x.m!.w : "—" , x.r ? x.m!.p : "—", x.r ? x.r.t : "—", x.r ? x.r.g : "Pending", x.r ? REMARK[x.r.g]! : "Awaiting results"]
-      ));
 
   return (
     <>
@@ -37,10 +30,6 @@ export function ParentReportCardView() {
         sub={`${s.name} · ${s.className}`}
         actions={
           <>
-            <button type="button" className="btn btn-sm" onClick={pdf}>
-              <Icon name="file" size={14} />
-              Download PDF
-            </button>
             <button type="button" className="btn btn-sm btn-primary" onClick={() => printEl("report-doc")}>
               <Icon name="printer" size={14} />
               Print

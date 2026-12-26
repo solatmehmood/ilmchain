@@ -23,13 +23,8 @@ const MOCK_PAYMENTS = [
   },
 ];
 
-const ALLOWED_METHODS = new Set([
-  "Bank Transfer",
-  "Cash",
-  "Online (1Link)",
-  "Card",
-  "Cheque",
-]);
+/** New fee payments: cash or 1Link only (user, 2026-12-26). Older records keep their method. */
+const ALLOWED_METHODS = new Set(["Cash", "Online (1Link)"]);
 
 export async function GET(request: Request) {
   const guard = await requireApiAuth({
@@ -115,7 +110,7 @@ export async function POST(request: Request) {
 
   if (!ALLOWED_METHODS.has(method)) {
     return apiError(
-      "Invalid payment method. Use Bank Transfer, Cash, Online (1Link), Card, or Cheque.",
+      "Invalid payment method. Use Cash or Online (1Link).",
       400
     );
   }

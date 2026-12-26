@@ -212,7 +212,10 @@ function AdminPanel({ data, head, run, busy }: PanelProps) {
 
   const [map, setMap] = useState<Record<string, string>>(() => {
     const m: Record<string, string> = {};
-    for (const c of fromClasses) m[c] = data.items.find((i) => i.from_class === c && i.action === "promote")?.to_class ?? suggestNext(c, classNames);
+    for (const c of fromClasses) {
+      const of = data.items.filter((i) => i.from_class === c);
+      m[c] = of.find((i) => i.action === "promote")?.to_class ?? (of.some((i) => i.action === "pass_out") ? PASS_OUT : suggestNext(c, classNames));
+    }
     return m;
   });
   /** Only the students the admin changed by hand; everyone else follows the class map. */
@@ -335,6 +338,20 @@ function AdminPanel({ data, head, run, busy }: PanelProps) {
         <>
           {cls === null ? (
             <div className="card">
+              <div className="card-head">
+                <div>
+                  <h3>
+                    <span className="h-ic t-green">
+                      <Icon name="grid" size={15} />
+                    </span>
+                    Class plan
+                  </h3>
+                  <p>
+                    {all.length} students in {fromClasses.length} classes
+                    {editable && undecided ? ` · ${undecided} still to decide (no Final Term marks)` : ""}
+                  </p>
+                </div>
+              </div>
               <div className="table-wrap">
                 <table className="table promo-cls">
                   <thead>
@@ -343,7 +360,7 @@ function AdminPanel({ data, head, run, busy }: PanelProps) {
                       <th>Students</th>
                       <th>Goes to</th>
                       <th>Status</th>
-                      <th>Actions</th>
+                      <th></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -370,8 +387,8 @@ function AdminPanel({ data, head, run, busy }: PanelProps) {
                           <td className="nw">
                             <div className="promo-acts">
                               <button type="button" className="btn btn-sm" onClick={() => openClass(c)}>
-                                <Icon name="eye" size={13} />
-                                Open
+                                <Icon name="users" size={13} />
+                                Review Students
                               </button>
                             </div>
                           </td>
@@ -415,14 +432,25 @@ function AdminPanel({ data, head, run, busy }: PanelProps) {
               <span className="grow" />
               <span className="sm muted">Passing: {PASS_PERCENT}% in Final Term</span>
             </div>
-            {editable && selected.length ? (
+            {editable && shown.length ? (
               <div className="t-att-tb1 promo-bar promo-bulk">
-                <b>{selected.length} selected</b>
-                {(Object.keys(ACTION_LABEL) as Action[]).map((k) => (
-                  <button key={k} type="button" className="btn btn-sm" onClick={() => bulk(k)}>
-                    {ACTION_LABEL[k]}
-                  </button>
-                ))}
+                <label className="promo-all">
+                  <input type="checkbox" className="promo-cb" checked={selected.length === shown.length} onChange={(e) => setPicked(e.target.checked ? new Set(shown.map((x) => x.s.id)) : new Set())} />
+                  Select all {shown.length} students
+                </label>
+                <span className="grow" />
+                {selected.length ? (
+                  <>
+                    <b>{selected.length} selected</b>
+                    {(Object.keys(ACTION_LABEL) as Action[]).map((k) => (
+                      <button key={k} type="button" className="btn btn-sm" onClick={() => bulk(k)}>
+                        {ACTION_LABEL[k]}
+                      </button>
+                    ))}
+                  </>
+                ) : (
+                  <span className="sm muted">Select students to set one decision for all of them</span>
+                )}
               </div>
             ) : null}
             {shown.length ? (
@@ -431,9 +459,7 @@ function AdminPanel({ data, head, run, busy }: PanelProps) {
                   <thead>
                     <tr>
                       {editable ? (
-                        <th>
-                          <input type="checkbox" className="promo-cb" aria-label="Select all students" checked={selected.length === shown.length} onChange={(e) => setPicked(e.target.checked ? new Set(shown.map((x) => x.s.id)) : new Set())} />
-                        </th>
+                        <th />
                       ) : null}
                       <th>Student</th>
                       <th>Final %</th>

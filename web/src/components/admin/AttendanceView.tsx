@@ -556,26 +556,10 @@ export function AttendanceView() {
         }
         actions={
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <Segx
-              cur={tab}
-              onPick={(x) => setTab(x as "students" | "staff")}
-              opts={[
-                ["students", "Students", v.students.length],
-                ["staff", "Staff", regStaff.length],
-              ]}
-            />
-            <Segx
-              cur={mode}
-              onPick={(x) => setMode(x as "daily" | "monthly")}
-              opts={[
-                ["daily", "Daily Register"],
-                ["monthly", "Monthly Track"],
-              ]}
-            />
             {mode === "daily" && tab === "staff" ? (
               <button type="button" className="btn" onClick={exportStaffCsv}>
                 <Icon name="download" size={14} />
-                Export CSV
+                Export
               </button>
             ) : mode === "monthly" && tab === "staff" ? (
               <button type="button" className="btn" onClick={exportStaffMonthlyCsv}>
@@ -592,6 +576,25 @@ export function AttendanceView() {
         }
       />
 
+      <div className="att-switch mb">
+        <Segx
+          cur={tab}
+          onPick={(x) => setTab(x as "students" | "staff")}
+          opts={[
+            ["students", <><Icon name="users" size={13} />Students</>, v.students.length],
+            ["staff", <><Icon name="user" size={13} />Staff</>, regStaff.length],
+          ]}
+        />
+        <Segx
+          cur={mode}
+          onPick={(x) => setMode(x as "daily" | "monthly")}
+          opts={[
+            ["daily", "Daily Register"],
+            ["monthly", "Monthly Track"],
+          ]}
+        />
+      </div>
+
       {tab === "students" && mode === "daily" ? (
         <div className="card">
           <div className="toolbar" style={{ flexWrap: "wrap", gap: 8 }}>
@@ -605,6 +608,7 @@ export function AttendanceView() {
             />
             <DateWrap
               type="date"
+              max={v.today}
               title="Attendance date"
               ariaLabel="Attendance date"
               width={148}
@@ -612,15 +616,6 @@ export function AttendanceView() {
               label={fdate(date)}
               onChange={(x) => setDate(x || v.today)}
             />
-            <button
-              type="button"
-              className="btn btn-sm"
-              data-write=""
-              onClick={() => set(Object.fromEntries(kids.map((s) => [s.id, "P" as Mk])))}
-            >
-              <Icon name="tick" size={14} />
-              Mark all present
-            </button>
             <div className="search">
               <Icon name="search" size={15} />
               <input
@@ -631,26 +626,30 @@ export function AttendanceView() {
                 aria-label="Search student"
               />
             </div>
+            <span className="grow" />
+            <button
+              type="button"
+              className="btn btn-sm"
+              data-write=""
+              onClick={() => set(Object.fromEntries(kids.map((s) => [s.id, "P" as Mk])))}
+            >
+              <Icon name="tick" size={14} />
+              Mark all present
+            </button>
+          </div>
+          <div className="toolbar att-filter">
             <Segx
               cur={f}
               onPick={setF}
               opts={[
-                ["all", "All"],
-                ["P", "Present"],
-                ["A", "Absent"],
-                ["L", "Late"],
-                ["Lv", "Leave"],
-                ["none", "Unmarked"],
+                ["all", "All", kids.length],
+                ["P", "Present", cnt.P],
+                ["A", "Absent", cnt.A],
+                ["L", "Late", cnt.L],
+                ["Lv", "Leave", cnt.Lv],
+                ["none", "Unmarked", unmarked],
               ]}
             />
-            <span className="grow" />
-            <span className="row sm" style={{ gap: 6 }}>
-              <AdBadge t={`Present ${cnt.P}`} kind="green" />
-              <AdBadge t={`Absent ${cnt.A}`} kind="red" />
-              <AdBadge t={`Late ${cnt.L}`} kind="amber" />
-              <AdBadge t={`Leave ${cnt.Lv}`} kind="blue" />
-              {unmarked ? <AdBadge t={`Unmarked ${unmarked}`} kind="gray" /> : null}
-            </span>
           </div>
           {dw === 0 || dw === 6 ? (
             <div className="sm sec row" style={{ padding: "10px 16px", borderBottom: "1px solid var(--border)" }}>
@@ -697,7 +696,7 @@ export function AttendanceView() {
                           ))}
                         </div>
                       </td>
-                      <td className="r sec">—</td>
+                      <td className="r sec">{s.attendancePct == null ? "—" : `${s.attendancePct}%`}</td>
                     </tr>
                   ))
                 ) : (
@@ -775,6 +774,7 @@ export function AttendanceView() {
             <div className="toolbar" style={{ flexWrap: "wrap", gap: 8 }}>
               <DateWrap
                 type="month"
+                max={v.today.slice(0, 7)}
                 title="Attendance month"
                 ariaLabel="Attendance month"
                 width={156}
@@ -925,6 +925,7 @@ export function AttendanceView() {
             <div className="toolbar" style={{ flexWrap: "wrap", gap: 8 }}>
               <DateWrap
                 type="date"
+              max={v.today}
                 title="Staff attendance date"
                 ariaLabel="Staff attendance date"
                 width={156}
@@ -944,10 +945,6 @@ export function AttendanceView() {
                 onChange={setStaffRole}
                 aria-label="Filter staff by role"
               />
-              <button type="button" className="btn btn-sm" data-write="" onClick={markAllStaffPresent}>
-                <Icon name="tick" size={14} />
-                Mark all present
-              </button>
               <div className="search">
                 <Icon name="search" size={15} />
                 <input
@@ -958,6 +955,13 @@ export function AttendanceView() {
                   aria-label="Search staff"
                 />
               </div>
+              <span className="grow" />
+              <button type="button" className="btn btn-sm" data-write="" onClick={markAllStaffPresent}>
+                <Icon name="tick" size={14} />
+                Mark all present
+              </button>
+            </div>
+            <div className="toolbar att-filter">
               <Segx
                 cur={staffF}
                 onPick={setStaffF}
@@ -1062,7 +1066,7 @@ export function AttendanceView() {
                 </span>
               ) : (
                 <span className="muted">
-                  Showing {date === v.today ? "today’s default register" : `register for ${fdate(date)}`} — click Save to confirm.
+                  {backend ? `No staff attendance saved for ${date === v.today ? "today" : fdate(date)} yet.` : `Showing ${date === v.today ? "today’s default register" : `register for ${fdate(date)}`} — click Save to confirm.`}
                 </span>
               )}
               <span className="row">
@@ -1117,6 +1121,7 @@ export function AttendanceView() {
             <div className="toolbar" style={{ flexWrap: "wrap", gap: 8 }}>
               <DateWrap
                 type="month"
+                max={v.today.slice(0, 7)}
                 title="Payroll month"
                 ariaLabel="Payroll month"
                 width={156}

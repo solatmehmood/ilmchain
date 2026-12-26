@@ -1,4 +1,5 @@
 import { currentSessionId } from "@/lib/supabase/currentSession";
+import { movedSlotError, takenSlotError } from "@/lib/supabase/testSlot";
 import {
   apiError,
   apiOk,
@@ -146,6 +147,10 @@ export async function POST(request: Request) {
   const notMine = await teacherClassError(guard.supabase, guard.profile, session.id, className);
   if (notMine) return apiError(notMine, 403);
 
+  const slot = details as { start_time?: string; duration_min?: number };
+  const taken = await takenSlotError(guard.supabase, { schoolId, campusId, className: className.slice(0, 60), date: testDate, time: slot.start_time, dur: slot.duration_min });
+  if (taken) return apiError(taken, 409);
+
   const { data, error } = await guard.supabase
     .from("tests")
     .insert({
@@ -268,6 +273,9 @@ export async function PATCH(request: Request) {
     const notMine = await teacherClassError(guard.supabase, guard.profile, session.id, patch.class_name);
     if (notMine) return apiError(notMine, 403);
   }
+
+  const moved = await movedSlotError(guard.supabase, { schoolId, campusId, id: body.id }, patch);
+  if (moved) return apiError(moved, 409);
 
   let update = guard.supabase.from("tests").update(patch).eq("id", body.id).eq("school_id", schoolId).eq("campus_id", campusId);
   if (guard.profile.role === "teacher") update = update.eq("created_by", guard.profile.id);

@@ -1,19 +1,21 @@
 "use client";
 
 /** Syllabus tree shared by Admin (edit), Teacher (edit + tick own subjects) and Parent (read-only).
- *  Per class subject: completion bar, units, topics with covered date. Drawers use the shared DesignDrawer. */
+ *  One progress row per subject; click it for its chapters and topics. Drawers use the shared DesignDrawer. */
 
 import React, { useState } from "react";
 import { Icon } from "@/components/design/Icon";
 import { ConfirmPopup } from "@/components/design/ConfirmPopup";
 import { DesignDrawer, Field, FormError } from "@/components/design/kit";
+import { AdStat } from "@/components/admin/adKit";
 import { FI } from "@/components/admin/AdminOverlays";
 import { designToast } from "@/lib/design/toasts";
 import { getAppToday } from "@/lib/config/demoDate";
+import { fdate } from "@/lib/design/charts";
 import { useSchedule } from "@/lib/services/scheduleStore";
 import type { ClassSubject, SyllabusTopic } from "@/lib/types/domain";
 
-export function SyllabusPanel({ subjects, term, canEdit, canTick, upcomingTopics }: {
+export function SyllabusPanel({ subjects, term, canEdit, canTick, upcomingTopics, campusPct }: {
   subjects: ClassSubject[];
   term: string;
   /** May add/edit/delete topics of this subject. */
@@ -22,6 +24,8 @@ export function SyllabusPanel({ subjects, term, canEdit, canTick, upcomingTopics
   canTick: (s: ClassSubject) => boolean;
   /** Parent view: text of upcoming tests' topics; matching topic titles get an "In upcoming test" badge. */
   upcomingTopics?: string[];
+  /** Admin view: whole-campus completion, shown beside the class figure. */
+  campusPct?: number | null;
 }) {
   const S = useSchedule();
   const [topic, setTopic] = useState<{ cs: ClassSubject; t?: SyllabusTopic } | null>(null);
@@ -31,6 +35,13 @@ export function SyllabusPanel({ subjects, term, canEdit, canTick, upcomingTopics
   const [err, setErr] = useState("");
   const done = new Map(S.progress.map((p) => [p.topicId, p]));
   const today = getAppToday();
+  /** The open subject row; "" when all are closed. */
+  const [picked, setPicked] = useState("");
+  /** Edit and delete icons stay hidden until asked for. */
+  const [editing, setEditing] = useState(false);
+  const termTopics = S.topics.filter((t) => t.term === term && subjects.some((x) => x.id === t.classSubjectId));
+  const allDone = termTopics.filter((t) => done.has(t.id)).length;
+  const allLeft = termTopics.length - allDone;
 
   const openTopic = (cs: ClassSubject, t?: SyllabusTopic) => {
     const last = S.topics.filter((x) => x.classSubjectId === cs.id && x.term === term).at(-1);
@@ -61,54 +72,93 @@ export function SyllabusPanel({ subjects, term, canEdit, canTick, upcomingTopics
 
   return (
     <>
-      {subjects.map((cs) => {
-        const topics = S.topics.filter((t) => t.classSubjectId === cs.id && t.term === term).sort((a, b) => a.position - b.position);
-        const pct = S.subjectCompletion(cs.id, term);
-        const units = [...new Set(topics.map((t) => t.unit))];
-        return (
-          <div className="card mb" key={cs.id}>
-            <div className="card-head">
-              <div>
-                <h3>{cs.subject}</h3>
-                <p>{S.teacherName(cs.teacherId)} · {pct === null ? "No topics yet" : `${pct}% covered`}</p>
-              </div>
-              {canEdit(cs) ? (
-                <button type="button" className="btn btn-sm" onClick={() => openTopic(cs)}>
-                  <Icon name="plus" size={14} />
-                  Add topic
-                </button>
-              ) : null}
-            </div>
-            <div style={{ padding: "0 18px 4px" }}>
-              <div role="progressbar" aria-valuenow={pct ?? 0} aria-valuemin={0} aria-valuemax={100} aria-label={`${cs.subject} syllabus covered`} style={{ height: 6, borderRadius: 999, background: "var(--fill)", overflow: "hidden" }}>
-                <div style={{ height: "100%", width: `${pct ?? 0}%`, background: "var(--emerald)", borderRadius: 999 }} />
-              </div>
-            </div>
-            {topics.length ? units.map((u) => (
-              <div key={u || "none"} style={{ padding: "10px 18px" }}>
-                {u ? <div className="sm muted" style={{ fontWeight: 600, marginBottom: 6 }}>{u}</div> : null}
-                {topics.filter((t) => t.unit === u).map((t) => {
-                  const p = done.get(t.id);
-                  return (
-                    <div key={t.id} className="row" style={{ gap: 10, padding: "6px 0", alignItems: "center" }}>
-                      <input type="checkbox" checked={!!p} disabled={!canTick(cs)} aria-label={`${t.title} covered`} onChange={() => (p ? void untick(t) : (setErr(""), setTick({ t, date: today, note: "" })))} />
-                      <span style={{ flex: 1, textDecoration: p ? "line-through" : undefined, color: p ? "var(--muted)" : undefined }}>{t.title}</span>
-                      {!p && upcomingTopics?.some((x) => x.toLowerCase().includes(t.title.toLowerCase())) ? <span className="chip">In upcoming test</span> : null}
-                      {p ? <span className="sm muted num">{p.coveredOn}</span> : null}
-                      {canEdit(cs) ? (
-                        <>
-                          <button type="button" className="btn btn-sm" aria-label={`Edit ${t.title}`} onClick={() => openTopic(cs, t)}><Icon name="edit" size={13} /></button>
-                          <button type="button" className="btn btn-sm" aria-label={`Delete ${t.title}`} onClick={() => setDel(t)}><Icon name="trash" size={13} /></button>
-                        </>
+      <div className="stats mb sy-stats">
+        <AdStat label="Syllabus covered" value={allDone + allLeft ? `${Math.round((allDone / (allDone + allLeft)) * 100)}%` : "—"} sub={term} noCount />
+        <AdStat label="Topics covered" value={allDone} sub={`of ${allDone + allLeft} topics`} noCount />
+        <AdStat label="Topics pending" value={allLeft} sub={allLeft ? "still to be taught" : "nothing left"} noCount />
+        {campusPct === undefined ? (
+          <AdStat label="Subjects" value={subjects.length} sub="in this class" noCount />
+        ) : (
+          <AdStat label="Whole campus" value={campusPct === null ? "—" : `${campusPct}%`} sub="all classes" noCount />
+        )}
+      </div>
+
+      <div className="card mb sy-acc">
+        {subjects.map((cs) => {
+          const topics = S.topics.filter((t) => t.classSubjectId === cs.id && t.term === term).sort((a, b) => a.position - b.position);
+          const covered = topics.filter((t) => done.has(t.id)).length;
+          const pct = topics.length ? Math.round((covered / topics.length) * 100) : 0;
+          const chapters = [...new Set(topics.map((t) => t.unit))];
+          const open = cs.id === picked;
+          return (
+            <div key={cs.id} className={open ? "sy-item open" : "sy-item"}>
+              <button type="button" className="sy-row" aria-expanded={open} onClick={() => setPicked(open ? "" : cs.id)}>
+                <span className="sy-name"><b>{cs.subject}</b><small>{S.teacherName(cs.teacherId)}</small></span>
+                <span className="sy-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${cs.subject} syllabus covered`}><i style={{ width: `${pct}%` }} /></span>
+                <span className="sy-count num">{topics.length ? `${covered} of ${topics.length} topics` : "No topics"}</span>
+                <span className="sy-pct num">{topics.length ? `${pct}%` : "—"}</span>
+                <span className="sy-chev" aria-hidden="true" />
+              </button>
+              {open ? (
+                <div className="sy-body">
+                  {canEdit(cs) ? (
+                    <div className="sy-foot">
+                      <button type="button" className="btn btn-sm" onClick={() => openTopic(cs)}>
+                        <Icon name="plus" size={14} />
+                        Add Topic
+                      </button>
+                      {topics.length ? (
+                        <button type="button" className="btn btn-sm" aria-pressed={editing} onClick={() => setEditing(!editing)}>
+                          <Icon name={editing ? "check" : "edit"} size={14} />
+                          {editing ? "Done" : "Edit Topics"}
+                        </button>
                       ) : null}
                     </div>
-                  );
-                })}
-              </div>
-            )) : <div className="muted" style={{ padding: "12px 18px" }}>No topics for {term} yet.</div>}
-          </div>
-        );
-      })}
+                  ) : null}
+                  {topics.length ? <div className="sy-grid">{chapters.map((u, i) => {
+                    const list = topics.filter((t) => t.unit === u);
+                    const n = list.filter((t) => done.has(t.id)).length;
+                    return (
+                      <details className="sy-chapter" name={`sy-${cs.id}`} key={u || "none"}>
+                        <summary className="sy-chead">
+                          <span className="sy-no num">{i + 1}</span>
+                          <h4>{u || "General"}</h4>
+                          <span className="sy-mini" aria-hidden="true"><i style={{ width: `${Math.round((n / list.length) * 100)}%` }} /></span>
+                          <small className={n === list.length ? "num done" : n ? "num part" : "num none"}>{n === list.length ? "Completed" : n ? `${n} of ${list.length} covered` : "Not started"}</small>
+                        </summary>
+                        <ul>
+                          {list.map((t, k) => {
+                            const p = done.get(t.id);
+                            return (
+                              <li key={t.id} className={p ? "done" : ""}>
+                                <span className="sy-idx num">{i + 1}.{k + 1}</span>
+                                <span className="sy-title">{t.title}</span>
+                                {!p && upcomingTopics?.some((x) => x.toLowerCase().includes(t.title.toLowerCase())) ? <span className="chip">In upcoming test</span> : null}
+                                {editing && canEdit(cs) ? (
+                                  <span className="sy-acts">
+                                    <button type="button" aria-label={`Edit ${t.title}`} onClick={() => openTopic(cs, t)}><Icon name="edit" size={14} /></button>
+                                    <button type="button" aria-label={`Delete ${t.title}`} onClick={() => setDel(t)}><Icon name="trash" size={14} /></button>
+                                  </span>
+                                ) : null}
+                                {canTick(cs) ? (
+                                  <button type="button" className="sy-tick" aria-label={p ? `Mark ${t.title} not covered` : `Mark ${t.title} covered`} onClick={() => (p ? void untick(t) : (setErr(""), setTick({ t, date: today, note: "" })))}>
+                                    {p ? "Undo" : "Mark Covered"}
+                                  </button>
+                                ) : null}
+                                <span className="sy-when num">{p ? fdate(p.coveredOn) : "Pending"}</span>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </details>
+                    );
+                  })}</div> : <div className="empty-row">No topics for {term} yet.</div>}
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
 
       <DesignDrawer open={!!topic} onClose={() => setTopic(null)} title={topic?.t ? "Edit topic" : "Add topic"} icon="book" sub={topic ? `${topic.cs.subject} · ${term}` : undefined}
         foot={<button type="button" className="btn btn-primary" onClick={saveTopic}>Save</button>}>

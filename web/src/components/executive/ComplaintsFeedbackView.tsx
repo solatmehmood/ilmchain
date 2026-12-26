@@ -7,6 +7,7 @@
  * toast "Updated issue status to …".
  */
 
+import { Select } from "@/components/design/Select";
 import React, { useEffect, useState } from "react";
 import { useExecutive, useGpCampuses, type ExecutiveIssue, type IssueStatus } from "@/lib/services/executiveStore";
 import { Icon } from "@/components/design/Icon";
@@ -50,20 +51,20 @@ export function ComplaintsFeedbackView() {
             onPick={(v) => setUi({ cfType: v })}
           />
           <span className="grow" />
-          <select className="input" style={{ width: "auto", height: 34 }} value={ui.cfStat} onChange={(e) => setUi({ cfStat: e.target.value })} aria-label="Filter issues by status">
+          <Select className="input" style={{ width: "auto", height: 34 }} value={ui.cfStat} onChange={(e) => setUi({ cfStat: e.target.value })} aria-label="Filter issues by status">
             <option value="all">All Statuses</option>
             <option value="open">Not Resolved</option>
             <option value="In Review">In Review</option>
             <option value="Resolved">Resolved</option>
-          </select>
-          <select className="input" style={{ width: "auto", height: 34 }} value={ui.cfCamp} onChange={(e) => setUi({ cfCamp: e.target.value })} aria-label="Filter issues by campus">
+          </Select>
+          <Select className="input" style={{ width: "auto", height: 34 }} value={ui.cfCamp} onChange={(e) => setUi({ cfCamp: e.target.value })} aria-label="Filter issues by campus">
             <option value="all">All Campuses</option>
             {C.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       </div>
       <div className="stats stats-4">
@@ -194,11 +195,11 @@ function ComplaintDrawer({ issue, campus, onClose }: { issue: ExecutiveIssue | n
       </div>
       <div className="sg-field">
         <label htmlFor="sg-issue-status">Status</label>
-        <select className="sg-input" id="sg-issue-status" value={st} onChange={(e) => setSt(e.target.value as IssueStatus)}>
+        <Select className="sg-input" id="sg-issue-status" value={st} onChange={(e) => setSt(e.target.value as IssueStatus)}>
           <option value="Open">Open</option>
           <option value="In Review">In Review</option>
           <option value="Resolved">Resolved</option>
-        </select>
+        </Select>
       </div>
       <div className="sg-field">
         <label htmlFor="sg-issue-response">Response</label>

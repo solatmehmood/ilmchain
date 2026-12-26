@@ -291,7 +291,7 @@ export function resolveAssistantQuery(
         "Ayaan Malik (Class One-A): PKR 16,600 due by 10 Dec 2026",
         "Zoya Malik (Nursery-A): PKR 12,900 due by 10 Dec 2026",
       ],
-      links: [{ label: "Open Fees & Challans (PDF)", href: "/parent/fees" }],
+      links: [{ label: "Open Fees & Challans", href: "/parent/fees" }],
     };
   }
   if (/(homework|diary)/i.test(q)) {
@@ -303,7 +303,7 @@ export function resolveAssistantQuery(
   if (/(report|grade|marks|result|exam)/i.test(q)) {
     return {
       text: "Ayaan Malik's Term 2 Overall Result is 87% (Grade A). Zoya Malik's Term 2 Overall Result is 93% (Grade A+).",
-      links: [{ label: "Open Report Card (PDF)", href: "/parent/report-card" }],
+      links: [{ label: "Open Report Card", href: "/parent/report-card" }],
     };
   }
   return {

@@ -91,7 +91,7 @@ export function colChart(o: ColChartOpts & { w?: number }): string {
         const v = s.data[i], x = gx - (k * bw + (k - 1) * 2) / 2 + j * (bw + 2);
         marks += `<path class="ch-bar" ${tip} fill="${barColor ? barColor(i, j) : s.color}" d="${barPath(x, y(v), bw, padT + ph - y(v))}" style="animation-delay:${i * 50 + j * 30}ms"/>`;
         const vl = valueLabels ? valueLabels(i, j) : null;
-        if (vl) marks += `<text class="ch-label" x="${x + bw / 2}" y="${y(v) - 6}" text-anchor="middle">${vl}</text>`;
+        if (vl) marks += `<text class="ch-label" x="${x + bw / 2}" y="${y(totals[i]) - 6}" text-anchor="middle">${vl}</text>`;
       });
     }
     marks += `<rect class="ch-hit" ${tip} ${hitAttrs ? hitAttrs(i) : ""} x="${padL + gw * i}" y="${padT}" width="${gw}" height="${ph}"/>`;
@@ -145,19 +145,19 @@ export function lineChart(
 }
 
 /** Design donutChart(). Colours go through `style` so theme variables work. */
-export function donutChart(segs: Array<{ name: string; value: number; color: string }>, center: string | number, sub: string, aria: string, size = 148): string {
+export function donutChart(segs: Array<{ name: string; value: number; color: string }>, center: string | number, sub: string, aria: string, size = 148, fmt: (n: number) => string = String): string {
   const tot = segs.reduce((a, x) => a + x.value, 0) || 1, r = 54, C = 2 * Math.PI * r, gap = segs.filter((x) => x.value).length > 1 ? 3 : 0;
   let acc = 0;
   const arcs = segs
     .map((x, i) => {
       if (!x.value) return "";
       const len = (x.value / tot) * C, dash = Math.max(0.01, len - gap);
-      const el = `<circle class="dn-arc" cx="70" cy="70" r="${r}" style="stroke:${x.color};animation-delay:${i * 90}ms" stroke-dasharray="${dash} ${C - dash}" stroke-dashoffset="${-acc}" ${tipAttr(x.name, [[x.color, "Count", String(x.value)], ["", "Share", Math.round((x.value / tot) * 100) + "%"]])}/>`;
+      const el = `<circle class="dn-arc" cx="70" cy="70" r="${r}" style="stroke:${x.color};animation-delay:${i * 90}ms" stroke-dasharray="${dash} ${C - dash}" stroke-dashoffset="${-acc}" ${tipAttr(x.name, [[x.color, fmt === String ? "Count" : "Amount", fmt(x.value)], ["", "Share", Math.round((x.value / tot) * 100) + "%"]])}/>`;
       acc += len;
       return el;
     })
     .join("");
-  const legend = segs.map((x) => `<div class="dn-row"><i style="background:${x.color}"></i><span>${esc(x.name)}</span><b>${x.value}</b><small>${Math.round((x.value / tot) * 100)}%</small></div>`).join("");
+  const legend = segs.map((x) => `<div class="dn-row"><i style="background:${x.color}"></i><span>${esc(x.name)}</span><b>${fmt(x.value)}</b><small>${Math.round((x.value / tot) * 100)}%</small></div>`).join("");
   return `<div class="donut"><svg viewBox="0 0 140 140" width="${size}" height="${size}" role="img" aria-label="${esc(aria)}"><circle cx="70" cy="70" r="${r}" class="dn-track"/><g transform="rotate(-90 70 70)">${arcs}</g><text x="70" y="68" text-anchor="middle" class="dn-c">${esc(center)}</text><text x="70" y="86" text-anchor="middle" class="dn-s">${esc(sub)}</text></svg><div class="dn-legend">${legend}</div></div>`;
 }
 

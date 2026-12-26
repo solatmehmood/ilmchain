@@ -6,7 +6,7 @@ Backend: Supabase (`supabase/migrations`), API routes in `web/src/app/api/*`. Pr
 ## Knowledge base (read before working — user wants full app knowledge, no minor detail missed)
 
 `docs/README.md` indexes everything: `docs/ARCHITECTURE.md` (how the app works), `docs/WORKFLOW.md` (procedure, decisions, pitfalls),
-`docs/QA_PLAYBOOK.md` (verification), `docs/KNOWN_ISSUES.md` (open items/traps), `docs/modules/<role>.md` (per role), `docs/progress/<role>.md` (handoff).
+`docs/QA_REGRESSION_GUIDE.md` (read before any QA: steps to follow for every role, what connects to what), `docs/QA_PLAYBOOK.md` (verification), `docs/KNOWN_ISSUES.md` (open items/traps), `docs/modules/<role>.md` (per role), `docs/progress/<role>.md` (handoff).
 Any change that alters behaviour, shared code, decisions or QA method must update the matching doc in the same task.
 
 ## Skills index
@@ -49,6 +49,20 @@ Allowed differences only:
 15. User-approved (2026-12-25): no subscription plans or size limits; each school has an agreed amount billed monthly or yearly, gets all features (any can be unticked), and Students And Admissions is always on. Replaces the design's Plans And Pricing page, plan badges and plan locks (branch `feat/flat-pricing`, migration `202612280001_flat_pricing.sql`).
 
 16. User-approved (2026-12-25): one payment rule: signed out after 5 full days unpaid; no grace settings or read-only mode. Billing emails are set up on Billing And Lockout Rules (on/off, text, sender; reminder defaults to 2 days before). Super Admin records payment with Mark Paid (amount, method, screenshot), listed on Payment History (month and school filters, migration `202612300001_school_payments.sql`) (migration `202612290001_payment_due_lockout.sql`, daily job needs `CRON_SECRET`).
+
+17. User-approved (2026-12-26), School Admin: the admission button, drawer title and quick search all read "Add Student"; CSV only, no PDF button in any role (Parent Report Card and Fees therefore have no download). School Admin Overview is app-only: KPI cards, bar and donut charts, no calendar card; upcoming calendar entries and tests scroll in the top ticker. Staff have their own app-only page `/admin/staff` (no longer on School Setup). School Setup is split into four tabs (Campus And Calendar, Classes, Subjects, Discounts). Students And Admissions has Students / Class Summary tabs and buttons "Export Students" / "Import Students"; Sibling Links has Needs Review / Linked Families tabs. School Admin sets class fees (tuition, activity, computer lab) in the section drawer, with or without an Accountant; no separate Edit Fee button. School Admin Timetable (2026-12-26): every class has its own subjects, breaks, times and school days; School Admin and Parent share one current-week board (`schedule/WeekBoard.tsx`). Test Reports and Exams And Results are one page, **Results** (`/admin/exams`, tabs Tests / Exams, 2026-12-26). A class cannot have two papers at overlapping times, nor two classes in the same classroom.
+
+18. User-approved (2026-12-26): Accountant Overview is app-only: 4 stat cards, billed/collected and staff payroll charts (6 months), voucher status and dues-by-class pies, Needs attention; no class grid, recent payments or header buttons.
+19. User-approved (2026-12-26): Accountant Class Fees is app-only: head, filter row, cards, table; fewer columns (no Vouchers/Roll/Discount/Action columns).
+20. User-approved (2026-12-26): Accountant Fees And Challans is app-only: head, tabs, cards, filter row, table; status is a dropdown; no Month column or totals footer; Add Activity Charge only on the structure tab.
+21. User-approved (2026-12-26): Accountant Class Fees is merged into Fees And Challans (no tabs; the challan list opens only from Overview and bell clicks; a Fee rules button on the class list opens that screen and each class sheet has Edit fee; class list shows the monthly fee; class sheet has Bulk vouchers); `/accountant/class-fees` redirects there.
+
+22. User-approved (2026-12-26): fee payments are Cash or Online (1Link) only (no cheque, card or bank transfer); older records keep their method. Payroll methods unchanged.
+23. User-approved (2026-12-26): Record Payment has no amount or payment-date fields: ticked months are paid in full, dated today; no part payment or back-dating.
+24. User-approved (2026-12-26): Staff Payroll has a Salary rules tab (free absent days plus user-added rules: every N late/absent/leave days cut days, PKR, % of a day's pay or % of basic) and a deduction type per salary; the Pay drawer locks the Salary Structure figures. Both modes. Apply migration `202612370001_salary_rules.sql` to staging/prod before deploying (saving a salary fails without it).
+
+## Export rule (user, 2026-12-26)
+Every download button reads **Export** (never "CSV"); it downloads CSV. One export button per view. Every Export / CSV button exports what the screen filters show: pass the same list the table renders, via `exportList()` in `web/src/lib/design/exportList.ts` for new exports.
 
 ## Architecture decision (user-approved 2026-12-10) — shared shell for all roles
 
@@ -100,7 +114,7 @@ Page URL is `/owner` since 2026-12-25 (user); `/executive/*` redirects. Componen
 Route group `web/src/app/(portal)/admin/*` (role `admin`, login `/beacons/login` · `admin.c1@beacons.edu` / `Beacons@2026`).
 Shell config `components/admin/adminShellConfig.tsx` (`ShellFrame` opt-ins `navGroups`, `shortLabels`), override CSS `styles/design-admin.css`,
 kit `admin/adKit.tsx`, UI state + session-only writes `admin/adminUi.tsx`, derivations `admin/adDerive.ts`, overlays `admin/AdminOverlays.tsx`.
-App-only page: `/admin/attendance`. Full knowledge base: `docs/modules/school-admin.md`. QA: `ROLE=admin`.
+App-only pages: `/admin/attendance`, `/admin/staff`. Full knowledge base: `docs/modules/school-admin.md`. QA: `ROLE=admin`.
 
 ## Accountant module (DONE 2026-12-11)
 
@@ -175,7 +189,7 @@ Floating chat on every school portal with a Feature Toggles switch `assistant`, 
 Every new account gets its own random temporary password. No forced change: first sign-in and sign-in after a reset open Overview; changing it is optional (the `must_change_password` column is ignored).
 
 ## One control style (user, 2026-12-25)
-Dropdowns, calendars and upload buttons look the same everywhere. Upload: `label.btn.btn-sm` with the `upload` icon and a hidden file input.
+Dropdowns, calendars and upload buttons look the same everywhere. Every dropdown is searchable and a second click closes it (user, 2026-12-26): use `design/Select.tsx` (same props as `<select>`) or `SearchSelect`, never a native `<select>` (except inside `CalendarFilter`). Upload: `label.btn.btn-sm` with the `upload` icon and a hidden file input.
 
 ## Ilmchain colour theme (user, 2026-12-11) — ALL ported roles (SA, Executive, Admin, Accountant, Teacher, Parent) + login pages
 
@@ -218,6 +232,11 @@ Full handoff, commands and rules: `docs/progress/backend.md`. Deploy notes: `doc
 - Staging E2E fixes (2026-12-22, branch `fix/staging-qa-findings`): apply migration `202612260001_anon_function_hardening.sql` to staging/prod before deploying. (The plan campus limit added there was removed by flat pricing, 2026-12-25.) Teachers read attendance and exam marks of their own classes only. State: `docs/qa-staging-2026-12-21/progress.md`.
 
 - School Owner QA (2026-12-25, `fix/school-owner-qa`): apply migrations `202612320001_owner_sets_any_staff_salary.sql` and `202612330001_test_marks.sql` to staging/prod before deploying.
+
+- Issue reply author (2026-12-26): apply migration `202612340001_issue_reply_author.sql` to staging/prod before deploying (replying fails without it).
+
+- School Admin QA run 2 (2026-12-26, local, branch `fix/admin-qa-changes`): apply migrations `202612350001_syllabus_topic_campus.sql` and `202612360001_row_reference_scope.sql` to staging/prod before deploying. Cases and runners: `docs/qa-cases/admin/test-cases.md`, `web/scripts/qa-knowledge/ad-cases/`.
+- Owner rules (2026-12-26): class fee is per grade; sibling suggestions need same guardian name and phone; syllabus percentages are covered topics over total topics; a part-marked result shows "Incomplete".
 
 ## School Owner staff access (user, 2026-12-25)
 Database mode: the School Owner can add, edit, delete and pay any staff member; Staff Directory Export follows the filters.

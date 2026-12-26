@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilmchain">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071F18"/>
+      <stop offset=".5" stop-color="#0F3D2E"/>
+      <stop offset="1" stop-color="#134A39"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx=".18" cy=".18" r=".55">
+      <stop offset="0" stop-color="#C9A24B" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#C9A24B" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx=".82" cy=".8" r=".6">
+      <stop offset="0" stop-color="#8FD9B6" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#8FD9B6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx=".5" cy=".5" r=".72">
+      <stop offset=".55" stop-color="#04140F" stop-opacity="0"/>
+      <stop offset="1" stop-color="#04140F" stop-opacity=".55"/>
+    </radialGradient>
+    <linearGradient id="markArc" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F5F1E8"/>
+      <stop offset="1" stop-color="#D7E7DC"/>
+    </linearGradient>
+    <pattern id="iso" width="64" height="32" patternUnits="userSpaceOnUse">
+      <path d="M0 16 L32 0 L64 16 L32 32 Z" fill="none" stroke="#F5F1E8" stroke-opacity=".055" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <rect width="1600" height="1000" fill="url(#iso)"/>
+  <rect width="1600" height="1000" fill="url(#glowA)"/>
+  <rect width="1600" height="1000" fill="url(#glowB)"/>
+
+  <!-- Ilmchain monogram watermark -->
+  <g transform="translate(1000 245) scale(6.6)" opacity=".15">
+    <path d="M47 17 A21 21 0 1 0 47 47" fill="none" stroke="url(#markArc)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M32 29 V45" stroke="#C9A24B" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="32" cy="19.5" r="4.5" fill="#C9A24B"/>
+  </g>
+
+  <!-- Isometric campus blocks -->
+  <g>
+    <g transform="translate(170 760)" opacity=".55">
+      <polygon points="0,0 56,-32 112,0 56,32" fill="#C9A24B" fill-opacity=".16"/>
+      <polygon points="0,0 56,32 56,96 0,64" fill="#071F18" fill-opacity=".35"/>
+      <polygon points="112,0 56,32 56,96 112,64" fill="#0A2B20" fill-opacity=".45"/>
+    </g>
+    <g transform="translate(1310 790) scale(.78)" opacity=".4">
+      <polygon points="0,0 56,-32 112,0 56,32" fill="#C9A24B" fill-opacity=".14"/>
+      <polygon points="0,0 56,32 56,96 0,64" fill="#071F18" fill-opacity=".35"/>
+      <polygon points="112,0 56,32 56,96 112,64" fill="#0A2B20" fill-opacity=".45"/>
+    </g>
+    <g transform="translate(420 860) scale(.55)" opacity=".3">
+      <polygon points="0,0 56,-32 112,0 56,32" fill="#8FD9B6" fill-opacity=".18"/>
+      <polygon points="0,0 56,32 56,96 0,64" fill="#071F18" fill-opacity=".3"/>
+      <polygon points="112,0 56,32 56,96 112,64" fill="#0A2B20" fill-opacity=".4"/>
+    </g>
+  </g>
+
+  <rect width="1600" height="1000" fill="url(#vignette)"/>
+</svg>

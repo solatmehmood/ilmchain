@@ -8,10 +8,10 @@ import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
 import { Badge } from "@/components/design/kit";
 import { fdate, monthLabel } from "@/lib/design/charts";
-import { AcHead, AdExportBtn, AdStat, DateWrap, StatClick, collList, money, pf, runExport, sgCSV, sgPDF } from "@/components/accountant/acKit";
-import { cBal, feeSt, useAcUi, useAcView } from "@/components/accountant/acUi";
+import { AcHead, AdStat, DateWrap, StatClick, collList, money, pf, sgCSV } from "@/components/accountant/acKit";
+import { cBal, cTotal, feeSt, useAcUi, useAcView } from "@/components/accountant/acUi";
 
-const METHODS = ["Cash", "Bank Transfer", "Online (1Link)", "Card", "Cheque"];
+const METHODS = ["Cash", "Online (1Link)"];
 
 export function CollectionsView() {
   const router = useRouter();
@@ -19,14 +19,21 @@ export function CollectionsView() {
   const { ui, setUi, open, log } = useAcUi();
   const pay = v.payments.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
   const sum = (arr: typeof pay) => arr.reduce((a, p) => a + p.amount, 0);
-  const out = v.challans.reduce((a, c) => a + cBal(c), 0);
   const list = collList(v, ui);
   const collMo = ui.collM && ui.collM !== "all" ? ui.collM : "";
   const hasCollF = !!collMo || ui.collMeth !== "all" || ui.collCls !== "all" || !!ui.collQ.trim();
-  const monthLong = new Date(`${v.today.slice(0, 7)}-01T00:00:00`).toLocaleString("en-US", { month: "long" });
-  const curM = v.today.slice(0, 7), cm = v.challans.filter((c) => c.month === curM), openCm = cm.filter((c) => cBal(c) > 0);
-  const older = v.challans.filter((c) => c.month < curM && cBal(c) > 0);
-  const tp = pay.filter((p) => p.date === v.today), mp = pay.filter((p) => p.date.startsWith(curM));
+  // Cards follow the filters: vouchers by month, class and search; "Students paid" follows the receipt list.
+  const q = ui.collQ.trim().toLowerCase();
+  const vouchers = v.challans.filter((c) => {
+    const s = v.stu(c.student_id);
+    return (!collMo || c.month === collMo) && (ui.collCls === "all" || s?.className === ui.collCls) && (!q || `${c.id} ${s?.name ?? ""}`.toLowerCase().includes(q));
+  });
+  const billed = vouchers.reduce((a, c) => a + cTotal(c), 0), balance = vouchers.reduce((a, c) => a + cBal(c), 0);
+  // With a method picked, "Collected" counts only that method; billed and balance have no method.
+  const ids = new Set(vouchers.map((c) => c.id));
+  const meth = ui.collMeth === "all" ? "" : ui.collMeth;
+  const collected = meth ? sum(pay.filter((p) => ids.has(p.challan_id) && p.method === meth)) : billed - balance;
+  const scope = `${ui.collCls === "all" ? "All classes" : ui.collCls} · ${collMo ? monthLabel(collMo) : "all months"}`;
   const selMonth = (m: string) => setUi({ collM: m || "all" });
   const csv = () =>
     sgCSV(
@@ -37,28 +44,18 @@ export function CollectionsView() {
       })],
       `Collections exported (${list.length} receipts).`
     );
-  const pdf = () =>
-    sgPDF(v, "Collections & Receipts Report", `${collMo ? monthLabel(collMo) : "All Months"} · ${list.length} receipts`, ["Receipt", "Date", "Student", "Class", "Challan", "Method", "Amount"], list.map((p) => {
-      const s = v.stu(p.student_id);
-      return [p.id, fdate(p.date), s?.name ?? "", s?.className ?? "", p.challan_id, p.method, money(p.amount)];
-    }));
 
   return (
     <>
       <AcHead
         v={v}
         title="Collections And Receipts"
-        sub="Record full or partial payments against challans and issue printable receipts."
+        sub="Fee payments received and their receipts."
         actions={
           <>
-            <AdExportBtn onClick={() => runExport("payments", v, ui, log)} />
             <button type="button" className="btn" onClick={csv}>
               <Icon name="download" size={14} />
-              CSV
-            </button>
-            <button type="button" className="btn" onClick={pdf}>
-              <Icon name="file" size={14} />
-              PDF
+              Export
             </button>
             <button type="button" className="btn btn-primary" onClick={() => open({ kind: "pay" })}>
               <Icon name="wallet" size={14} />
@@ -68,21 +65,14 @@ export function CollectionsView() {
         }
       />
       <div className="stats mb">
-        <StatClick onClick={() => selMonth(curM)}>
-          <AdStat label="Collected today" value={money(sum(tp))} sub={pf(`${tp.length} receipts · ${fdate(v.today)}`)} />
-        </StatClick>
-        <StatClick onClick={() => selMonth(curM)}>
-          <AdStat label={`Collected in ${monthLong}`} value={money(sum(mp))} sub={pf(`${mp.length} receipts`)} />
-        </StatClick>
-        <StatClick onClick={() => router.push("/accountant/challans")}>
-          <AdStat label={`Outstanding (${monthLong.slice(0, 3)})`} value={money(cm.reduce((a, c) => a + cBal(c), 0))} sub={pf(`${openCm.length} of ${cm.length} vouchers unpaid`)} />
-        </StatClick>
+        <AdStat label="Total billed" value={money(billed)} sub={scope} />
+        <AdStat label={meth ? `Collected · ${meth}` : "Collected"} value={money(collected)} sub={billed ? `${Math.round((collected / billed) * 100)}% of billed` : "Nothing billed"} />
         <StatClick onClick={() => router.push("/accountant/defaulters")}>
-          <AdStat label="Outstanding (all months)" value={money(out)} sub={`${v.challans.filter((c) => cBal(c) > 0).length} open · ${money(older.reduce((a, c) => a + cBal(c), 0))} older`} />
+          <AdStat label="Balance due" value={money(balance)} sub={pf(`${vouchers.filter((c) => cBal(c) > 0).length} vouchers unpaid`)} />
         </StatClick>
+        <AdStat label="Students paid" value={new Set(list.map((p) => p.student_id)).size} sub={pf(`${list.length} receipts${meth ? ` · ${meth}` : ""}`)} />
       </div>
-      <div className="card">
-        <div className="toolbar" style={{ flexWrap: "wrap", gap: 8 }}>
+      <div className="pg-filters mb">
           <div className="search">
             <Icon name="search" size={15} />
             <input type="search" placeholder="Search receipts…" value={ui.collQ} onChange={(e) => setUi({ collQ: e.target.value })} aria-label="Search receipts" />
@@ -110,23 +100,18 @@ export function CollectionsView() {
               Reset
             </button>
           ) : null}
-          <span className="grow" />
-          <span className="sm muted">
-            {pf(`${list.length} receipts`)} · <b className="strong">{money(list.reduce((a, p) => a + p.amount, 0))}</b>
-          </span>
-        </div>
+      </div>
+      <div className="card">
         <div className="table-wrap">
-          <table className="table">
+          <table className="table ac-ch ac-coll">
             <thead>
               <tr>
                 <th>Receipt</th>
-                <th>Date</th>
                 <th>Student</th>
                 <th>Challan</th>
                 <th>Method</th>
                 <th>Amount</th>
                 <th>Challan Status</th>
-                <th>Action</th>
               </tr>
             </thead>
             <tbody>
@@ -136,8 +121,19 @@ export function CollectionsView() {
                   const st = c ? feeSt(c) : "Due";
                   return (
                     <tr className="clickable" key={p.id} onClick={() => open({ kind: "receipt", id: p.id })}>
-                      <td className="mono nw strong">{p.id}</td>
-                      <td className="nw">{fdate(p.date)}</td>
+                      <td className="nw">
+                        <button
+                          type="button"
+                          className="btn-link mono"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            open({ kind: "receipt", id: p.id });
+                          }}
+                        >
+                          {p.id}
+                        </button>
+                        <div className="cell-sub">{fdate(p.date)}</div>
+                      </td>
                       <td>
                         <div className="cell-title nw">{s?.name}</div>
                         <div className="cell-sub">{s?.className}</div>
@@ -155,24 +151,12 @@ export function CollectionsView() {
                       <td>
                         <Badge>{st}</Badge>
                       </td>
-                      <td>
-                        <button
-                          className="btn btn-sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            open({ kind: "receipt", id: p.id });
-                          }}
-                        >
-                          <Icon name="eye" size={13} />
-                          Receipt
-                        </button>
-                      </td>
                     </tr>
                   );
                 })
               ) : (
                 <tr>
-                  <td colSpan={8}>
+                  <td colSpan={6}>
                     <div className="empty-row">No receipts match these filters.</div>
                   </td>
                 </tr>

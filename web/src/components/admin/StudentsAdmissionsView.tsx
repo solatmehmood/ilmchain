@@ -11,7 +11,6 @@ import { SearchSelect } from "@/components/design/SearchSelect";
 import { DEFAULT_PAGE_SIZE } from "@/components/design/TablePagination";
 import { Tween } from "@/components/design/kit";
 import { fdate, monthLabel, usd } from "@/lib/design/charts";
-import { exportPrintPDF } from "@/lib/utils/format";
 import { designToast } from "@/lib/design/toasts";
 import { initials, avatarTone } from "@/lib/design/markup";
 import { downloadCSV } from "@/lib/utils/format";
@@ -85,6 +84,7 @@ export function StudentsAdmissionsView() {
 
   const list = studentList(), scope = studentList({ ignoreSearch: true });
   const [page, setPage] = useState(1);
+  const [tab, setTab] = useState("list");
   useEffect(() => {
     setPage(1);
   }, [ui.stuCls, ui.stuGender, ui.stuFee, ui.stuAdm, ui.stuSch, ui.stuAtt, ui.stuMonth, ui.stuQ]);
@@ -121,6 +121,7 @@ export function StudentsAdmissionsView() {
     } else if (mode === "low-att") p.stuAtt = "low";
     else if (mode === "overdue") p.stuFee = "Overdue";
     setUi(p);
+    setTab("list");
     setTimeout(() => document.getElementById("stu-list-card")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   };
 
@@ -132,13 +133,6 @@ export function StudentsAdmissionsView() {
     ]);
     designToast(`Student report exported (${list.length} students).`, "ok");
   };
-  const exportPDF = () =>
-    exportPrintPDF(
-      "Students And Admissions Report",
-      `${list.length} students · ${ui.stuCls === "all" ? "All classes" : ui.stuCls}${ui.stuMonth ? ` · ${monthLabel(ui.stuMonth)}` : ""}`,
-      ["Student ID", "Name", "Class", "Gender", "Admitted", "Guardian", "Phone", "Fee Status", "Attendance"],
-      list.map((s) => [s.id, s.name, s.className, genderOf(s), s.admittedOn ? fdate(s.admittedOn) : s.admittedMonth, s.guardianName, s.guardianPhone, feeState(s), pct(s) === null ? "—" : `${pct(s)}%`])
-    );
   // Design EXPORTS.students (Export modal: filtered vs all). App CSV policy applies.
   const exportModal = () => open({ kind: "export-students" });
   void dlCSV;
@@ -174,7 +168,10 @@ export function StudentsAdmissionsView() {
       <tr
         key={key ?? "all"}
         className={`${key ? "clickable" : ""} ${key && ui.stuCls === key ? "sel" : ""} ${key ? "" : "cs-total"}`}
-        onClick={key ? () => setUi({ stuCls: ui.stuCls === key ? "all" : key }) : undefined}
+        onClick={key ? () => {
+          setUi({ stuCls: ui.stuCls === key ? "all" : key });
+          setTab("list");
+        } : undefined}
       >
         <td>{sub}</td>
         <td className="r">
@@ -258,22 +255,17 @@ export function StudentsAdmissionsView() {
         school={v.school}
         campus={v.campusName}
         title="Students And Admissions"
-        sub="Every enrolled student, monthly admissions, class-wise breakdown, attendance, fee standing, and exportable reports."
+        sub={`Admissions, attendance and fee standing for every student at ${v.campusName}.`}
         actions={
           <>
-            {isSupabaseConfigured() ? null : <AdExportBtn onClick={exportModal} />}
             <button type="button" className="btn" onClick={exportCSV}>
               <Icon name="download" size={14} />
-              CSV
-            </button>
-            <button type="button" className="btn" onClick={exportPDF}>
-              <Icon name="file" size={14} />
-              PDF
+              Export
             </button>
             <ParentLoginButton refresh={S.length} />
             <button type="button" className="btn" data-write="" onClick={() => open({ kind: "import-students" })}>
               <Upload size={14} className="ic" />
-              Import CSV
+              Import Students
             </button>
             <button type="button" className="btn btn-primary" data-write="" onClick={() => open({ kind: "add-student" })}>
               <Icon name="user-plus" size={15} />
@@ -282,7 +274,25 @@ export function StudentsAdmissionsView() {
           </>
         }
       />
-      <div className="card filterbar mb">
+      <div className="stats mb">
+        <StatClick title="Show all enrolled students" onClick={() => cardFilter("all")}>
+          <AdStat label="Students enrolled" value={ready ? <Tween k="st-n" val={scope.length} /> : "—"} sub={ready ? (activeFilters ? `${scopeLbl} · filtered` : scopeLbl) : notReady} />
+        </StatClick>
+        <StatClick title={`Filter students enrolled in ${monthLabel(activeMo)}`} onClick={() => cardFilter("month")}>
+          <AdStat label={`Enrolled (${monthLabel(activeMo)})`} value={ready ? <Tween k="st-new" val={enrolledInMo} /> : "—"} sub={ready ? `${newSess} new this session · click to filter` : notReady} />
+        </StatClick>
+        {feat("attendance") ? (
+          <StatClick title="Filter students with attendance below 85%" onClick={() => cardFilter("low-att")}>
+            <AdStat label="Average attendance" value={ready ? `${avg}%` : "—"} sub={ready ? `${pcts.filter((x) => x < 85).length} below 85% · click to filter` : notReady} />
+          </StatClick>
+        ) : null}
+        {feat("fees") ? (
+          <StatClick title="Filter students with overdue fees" onClick={() => cardFilter("overdue")}>
+            <AdStat label="Overdue fees" value={ready ? <Tween k="st-od" val={scope.filter(overdue).length} /> : "—"} sub={ready ? `${usd(odAmt(scope))} outstanding` : notReady} />
+          </StatClick>
+        ) : null}
+      </div>
+      <div className="card filterbar stu-filters mb">
         <div className="fb-row">
           <span className="fb-title">
             <Icon name="sliders" size={15} />
@@ -307,6 +317,7 @@ export function StudentsAdmissionsView() {
           {feat("fees") ? fsel("stuFee", "Fee status", "wallet", [["all", "Any fee status"], ["Paid", "Paid"], ["Partial", "Partial"], ["Due", "Due"], ["Overdue", "Overdue"]]) : null}
           {feat("attendance") ? fsel("stuAtt", "Attendance", "check", [["all", "Any attendance"], ["low", "Below 85%"], ["mid", "85–95%"], ["high", "95% and above"]]) : null}
           {fsel("stuAdm", "Admission", "user-plus", [["all", "All admissions"], ["month", `Enrolled this month (${monthLabel(thisMonth)})`], ["new", "New this session"]])}
+          {fsel("stuSch", "Concession", "award", [["all", "Any concession"], ["yes", "With concession"]])}
           <DateWrap
             type="month"
             title="Filter by specific admission month"
@@ -316,7 +327,6 @@ export function StudentsAdmissionsView() {
             label={ui.stuMonth ? monthLabel(ui.stuMonth) : "Select Month"}
             onChange={(x) => setUi(x ? { stuMonth: x, stuAdm: "all" } : { stuMonth: "" })}
           />
-          {fsel("stuSch", "Concession", "award", [["all", "Any concession"], ["yes", "With concession"]])}
           <span className="grow" />
           {activeFilters ? (
             <button
@@ -329,24 +339,17 @@ export function StudentsAdmissionsView() {
           ) : null}
         </div>
       </div>
-      <div className="stats">
-        <StatClick title="Show all enrolled students" onClick={() => cardFilter("all")}>
-          <AdStat label="Students enrolled" value={ready ? <Tween k="st-n" val={scope.length} /> : "—"} sub={ready ? (activeFilters ? `${scopeLbl} · filtered` : scopeLbl) : notReady} />
-        </StatClick>
-        <StatClick title={`Filter students enrolled in ${monthLabel(activeMo)}`} onClick={() => cardFilter("month")}>
-          <AdStat label={`Enrolled (${monthLabel(activeMo)})`} value={ready ? <Tween k="st-new" val={enrolledInMo} /> : "—"} sub={ready ? `${newSess} new this session · click to filter` : notReady} />
-        </StatClick>
-        {feat("attendance") ? (
-          <StatClick title="Filter students with attendance below 85%" onClick={() => cardFilter("low-att")}>
-            <AdStat label="Average attendance" value={ready ? `${avg}%` : "—"} sub={ready ? `${pcts.filter((x) => x < 85).length} below 85% · click to filter` : notReady} />
-          </StatClick>
-        ) : null}
-        {feat("fees") ? (
-          <StatClick title="Filter students with overdue fees" onClick={() => cardFilter("overdue")}>
-            <AdStat label="Overdue fees" value={ready ? <Tween k="st-od" val={scope.filter(overdue).length} /> : "—"} sub={ready ? `${usd(odAmt(scope))} outstanding` : notReady} />
-          </StatClick>
-        ) : null}
+      <div className="mb">
+        <Segx
+          cur={tab}
+          onPick={setTab}
+          opts={[
+            ["list", <><Icon name="users" size={13} />Students</>, list.length],
+            ["summary", <><Icon name="grid" size={13} />Class Summary</>, classes.length],
+          ]}
+        />
       </div>
+      {tab === "summary" ? (
       <div className="card mb">
         <div className="card-head">
           <div>
@@ -425,6 +428,7 @@ export function StudentsAdmissionsView() {
           </table>
         </div>
       </div>
+      ) : (
       <div className="card mb" id="stu-list-card">
         <div className="toolbar">
           <div className="search">
@@ -491,7 +495,7 @@ export function StudentsAdmissionsView() {
           </div>
         ) : (
           <div className="table-wrap">
-            <table className="table" data-paginated="true">
+            <table className="table stu-table" data-paginated="true">
               <thead>
                 <tr>
                   <th>Student</th>
@@ -608,6 +612,7 @@ export function StudentsAdmissionsView() {
           </div>
         ) : null}
       </div>
+      )}
     </>
   );
 }

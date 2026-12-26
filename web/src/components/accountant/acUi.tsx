@@ -19,7 +19,7 @@ import type { FeeChallan, FeePayment, Student } from "@/lib/types/domain";
 
 /** Overlays opened from anywhere (pages, toasts, quick search). */
 export type AcOverlay =
-  | { kind: "pay"; id?: string }
+  | { kind: "pay"; id?: string; all?: boolean }
   | { kind: "receipt"; id: string }
   | { kind: "voucher"; id: string }
   | { kind: "customize"; id: string }
@@ -44,7 +44,7 @@ const UI0 = {
   acSt: "all",
   acQ: "",
   acClsQ: "",
-  chTab: "challans",
+  chTab: "classes",
   chMonth: getAppToday().slice(0, 7),
   chCls: "all",
   chStatus: "all",

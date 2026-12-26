@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const L = require('./sa-lib.cjs');
 const X = JSON.parse(fs.readFileSync(path.join(L.OUT, 'ad.json'), 'utf8'));
 const { chromium } = require(L.PW);
-const CASES = [['', 'Admit Student'], ['setup', 'Edit Profile'], ['setup', 'Edit Session'], ['setup', 'Add Event'], ['setup', 'Add Section'], ['setup', 'Add Subject'], ['setup', 'Edit Rules'], ['setup', 'Add Staff'], ['students', 'Import CSV'], ['siblings', 'Link Siblings'], ['test-schedule', 'Schedule Test'], ['ptm', 'Schedule PTM'], ['expenses', 'Record Expense'], ['complaints', 'View / Reply']];
+const CASES = [['', 'Add Student'], ['setup', 'Edit Profile'], ['setup', 'Edit Session'], ['setup', 'Add Event'], ['setup', 'Add Section'], ['setup', 'Add Subject'], ['setup', 'Edit Rules'], ['setup', 'Add Staff'], ['students', 'Import Students'], ['siblings', 'Link Siblings'], ['test-schedule', 'Schedule Test'], ['ptm', 'Schedule PTM'], ['expenses', 'Record Expense'], ['complaints', 'View / Reply']];
 (async () => {
   const br = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
   const p = await (await br.newContext({ viewport: { width: 1440, height: 1000 } })).newPage();

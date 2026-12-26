@@ -110,6 +110,10 @@ export interface ExecutiveIssue {
   date: string;
   status: IssueStatus;
   response: string;
+  /** Reply author and date; empty on replies saved before they were recorded. */
+  responseBy?: string;
+  responseRole?: string;
+  responseAt?: string;
 }
 
 const INITIAL_CAMPUS_STATS: CampusFinanceSummary[] = [

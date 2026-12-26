@@ -7,7 +7,7 @@ import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
 import { fdate } from "@/lib/design/charts";
 import { useTcUi, useTcView } from "@/components/teacher/tcUi";
-import { Segx, StatClick, TcBadge, TcHead, TcStat, tcCSV, tcPDF } from "@/components/teacher/tcKit";
+import { Segx, StatClick, TcBadge, TcHead, TcStat, tcCSV } from "@/components/teacher/tcKit";
 
 export function TeacherFeedbackView() {
   const { ui, setUi, open } = useTcUi();
@@ -24,11 +24,9 @@ export function TeacherFeedbackView() {
 
   const csv = () => {
     const rows: Array<Array<string | number>> = [["ID", "Date", "Type", "Category", "Subject", "Status", "Replies"]];
-    mine.forEach((c) => rows.push([c.id, c.date, c.type, c.category, c.subject, c.status, c.thread.length]));
+    list.forEach((c) => rows.push([c.id, c.date, c.type, c.category, c.subject, c.status, c.thread.length]));
     tcCSV(`teacher-feedback-${v.today}.csv`, rows, "Feedback CSV downloaded.");
   };
-  const pdf = () =>
-    tcPDF(v, "Teacher Feedback Submissions", `${mine.length} submissions · ${v.TEACHER}`, ["ID", "Date", "Category", "Subject", "Status", "Replies"], mine.map((c) => [c.id, fdate(c.date), c.category, c.subject, c.status, c.thread.length]));
 
   return (
     <>
@@ -40,11 +38,7 @@ export function TeacherFeedbackView() {
           <>
             <button type="button" className="btn" onClick={csv}>
               <Icon name="download" size={14} />
-              Export CSV
-            </button>
-            <button type="button" className="btn" onClick={pdf}>
-              <Icon name="file" size={14} />
-              Export PDF
+              Export
             </button>
             <button type="button" className="btn btn-primary" onClick={() => open({ kind: "add-feedback" })}>
               <Icon name="plus" size={14} />

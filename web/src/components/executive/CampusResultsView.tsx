@@ -2,6 +2,7 @@
 
 /* App-only (owner, 2026-12-25, database mode): one campus's results, split into Exams, Tests and Meetings. */
 
+import { Select } from "@/components/design/Select";
 import React, { createContext, useContext, useState } from "react";
 import { useGpCampuses } from "@/lib/services/executiveStore";
 import { avgOf, gpGrade, type GpCampus } from "@/lib/services/executiveCampus";
@@ -36,14 +37,14 @@ const byClass = (a: string, b: string) => classRank(a) - classRank(b) || a.local
 /** The same select every School Owner filter uses. */
 function Pick({ label, value, onPick, all, opts }: { label: string; value: string; onPick: (v: string) => void; all?: string; opts: string[] }) {
   return (
-    <select className="input" style={{ width: "auto", height: 34 }} value={value} onChange={(e) => onPick(e.target.value)} aria-label={label}>
+    <Select className="input" style={{ width: "auto", height: 34 }} value={value} onChange={(e) => onPick(e.target.value)} aria-label={label}>
       {all ? <option value="all">{all}</option> : null}
       {opts.map((o) => (
         <option key={o} value={o}>
           {o}
         </option>
       ))}
-    </select>
+    </Select>
   );
 }
 

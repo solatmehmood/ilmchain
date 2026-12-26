@@ -5,6 +5,8 @@ import "@/styles/design-parent.css";
 import "@/styles/theme-ilmchain.css";
 import "@/styles/theme-ilmchain-parent.css";
 import "@/styles/ilmchain-palette.css";
+import "@/styles/timetable.css";
+import "@/styles/syllabus.css";
 import "@/styles/design-fixes.css";
 import { ParentProvider } from "@/lib/services/parentStore";
 import { ParentUiProvider } from "@/components/parent/pcUi";

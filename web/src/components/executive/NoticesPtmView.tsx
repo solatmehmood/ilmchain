@@ -6,6 +6,7 @@
  * NewAnnouncementModal (design sgOpenAddNotice), which writes to the executive store.
  */
 
+import { Select } from "@/components/design/Select";
 import React, { useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useExecutive, useGpCampuses } from "@/lib/services/executiveStore";
@@ -58,7 +59,7 @@ export function NoticesPtmView() {
               onPick={setWhen}
             />
             <span className="grow" />
-            <select className="input" style={{ width: "auto", height: 34 }} value={fScope} onChange={(e) => setUi({ gpNotScope: e.target.value })} aria-label="Filter announcements by campus">
+            <Select className="input" style={{ width: "auto", height: 34 }} value={fScope} onChange={(e) => setUi({ gpNotScope: e.target.value })} aria-label="Filter announcements by campus">
               <option value="all">All Campuses</option>
               <option value="All Campuses">Sent To Every Campus</option>
               {C.map((c) => (
@@ -66,7 +67,7 @@ export function NoticesPtmView() {
                   {c.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
         <div className="stats">
@@ -152,7 +153,7 @@ export function NoticesPtmView() {
             </h3>
             <p>Notices shown in campus portals and delivered via email</p>
           </div>
-          <select className="input" style={{ width: "auto", height: 34 }} value={fScope} onChange={(e) => setUi({ gpNotScope: e.target.value })} aria-label="Filter announcements by scope">
+          <Select className="input" style={{ width: "auto", height: 34 }} value={fScope} onChange={(e) => setUi({ gpNotScope: e.target.value })} aria-label="Filter announcements by scope">
             <option value="all">All Scopes</option>
             <option value="All Campuses">All Campuses Only</option>
             {C.map((c) => (
@@ -160,7 +161,7 @@ export function NoticesPtmView() {
                 {c.name}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div className="table-wrap">
           <table className="table">

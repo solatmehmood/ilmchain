@@ -3,90 +3,14 @@
  "page": "ac-overview",
  "route": "/accountant",
  "viewport": "mobile",
- "count": 33,
+ "count": 28,
  "elements": [
   {
    "region": "content",
-   "key": "content|button|Export|",
-   "tag": "button",
-   "cls": "btn",
-   "label": "Export",
-   "icon": "svg",
-   "attrs": {},
-   "style": {
-    "color": "rgb(89, 76, 47)",
-    "backgroundColor": "rgb(255, 255, 255)",
-    "fontSize": "13.5px",
-    "fontWeight": "600",
-    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
-    "borderRadius": "8px",
-    "borderTopWidth": "1px",
-    "borderTopColor": "rgb(214, 206, 188)",
-    "paddingTop": "0px",
-    "paddingRight": "14px",
-    "height": "36px",
-    "opacity": "1",
-    "boxShadow": "rgba(39, 32, 17, 0.05) 0px 1px 2px 0px"
-   }
-  },
-  {
-   "region": "content",
-   "key": "content|button|Bulk Challans|",
-   "tag": "button",
-   "cls": "btn",
-   "label": "Bulk Challans",
-   "icon": "svg",
-   "attrs": {
-    "type": "button"
-   },
-   "style": {
-    "color": "rgb(89, 76, 47)",
-    "backgroundColor": "rgb(255, 255, 255)",
-    "fontSize": "13.5px",
-    "fontWeight": "600",
-    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
-    "borderRadius": "8px",
-    "borderTopWidth": "1px",
-    "borderTopColor": "rgb(214, 206, 188)",
-    "paddingTop": "0px",
-    "paddingRight": "14px",
-    "height": "36px",
-    "opacity": "1",
-    "boxShadow": "rgba(39, 32, 17, 0.05) 0px 1px 2px 0px"
-   }
-  },
-  {
-   "region": "content",
-   "key": "content|button|Record Payment|",
-   "tag": "button",
-   "cls": "btn btn-primary",
-   "label": "Record Payment",
-   "icon": "svg",
-   "attrs": {
-    "type": "button"
-   },
-   "style": {
-    "color": "rgb(255, 255, 255)",
-    "backgroundColor": "rgb(15, 61, 46)",
-    "fontSize": "13.5px",
-    "fontWeight": "600",
-    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
-    "borderRadius": "8px",
-    "borderTopWidth": "1px",
-    "borderTopColor": "rgb(15, 61, 46)",
-    "paddingTop": "0px",
-    "paddingRight": "14px",
-    "height": "36px",
-    "opacity": "1",
-    "boxShadow": "rgba(39, 32, 17, 0.12) 0px 1px 2px 0px, rgba(0, 0, 0, 0.15) 0px -1px 0px 0px inset"
-   }
-  },
-  {
-   "region": "content",
-   "key": "content|button|Collected This Month PKR 22,400 2 payments · PKR 0 today|",
+   "key": "content|button|Collected This Month PKR 469,357 376 payments dated Dec 2026|",
    "tag": "button",
    "cls": "sg-stat-click",
-   "label": "Collected This Month PKR 22,400 2 payments · PKR 0 today",
+   "label": "Collected This Month PKR 469,357 376 payments dated Dec 2026",
    "icon": "svg",
    "attrs": {
     "type": "button",
@@ -110,10 +34,10 @@
   },
   {
    "region": "content",
-   "key": "content|button|Outstanding Balance PKR 35,500 3 open vouchers|",
+   "key": "content|button|Outstanding Balance PKR 23,702 Past due on 18 vouchers|",
    "tag": "button",
    "cls": "sg-stat-click",
-   "label": "Outstanding Balance PKR 35,500 3 open vouchers",
+   "label": "Outstanding Balance PKR 23,702 Past due on 18 vouchers",
    "icon": "svg",
    "attrs": {
     "type": "button",
@@ -137,10 +61,10 @@
   },
   {
    "region": "content",
-   "key": "content|button|Dec Collection Rate 39% PKR 22,400 of PKR 57,900 billed|",
+   "key": "content|button|Dec Collection Rate 77% PKR 546,875 of PKR 610,800 paid on D|",
    "tag": "button",
    "cls": "sg-stat-click",
-   "label": "Dec Collection Rate 39% PKR 22,400 of PKR 57,900 billed",
+   "label": "Dec Collection Rate 77% PKR 546,875 of PKR 610,800 paid on D",
    "icon": "svg",
    "attrs": {
     "type": "button",
@@ -157,17 +81,17 @@
     "borderTopColor": "rgb(20, 35, 29)",
     "paddingTop": "0px",
     "paddingRight": "0px",
-    "height": "141.75px",
+    "height": "160.5px",
     "opacity": "1",
     "boxShadow": "none"
    }
   },
   {
    "region": "content",
-   "key": "content|button|Overdue Students 1 1 overdue voucher|",
+   "key": "content|button|Overdue Students 17 With a balance past the due date|",
    "tag": "button",
    "cls": "sg-stat-click",
-   "label": "Overdue Students 1 1 overdue voucher",
+   "label": "Overdue Students 17 With a balance past the due date",
    "icon": "svg",
    "attrs": {
     "type": "button",
@@ -191,54 +115,6 @@
   },
   {
    "region": "content",
-   "key": "content|button|NA Nursery-A 0% collected PKR 0 of PKR 11,400 · PKR 11,400 d|",
-   "tag": "button",
-   "cls": "ac-cls",
-   "label": "NA Nursery-A 0% collected PKR 0 of PKR 11,400 · PKR 11,400 d",
-   "icon": "",
-   "attrs": {},
-   "style": {
-    "color": "rgb(20, 35, 29)",
-    "backgroundColor": "rgba(0, 0, 0, 0)",
-    "fontSize": "14px",
-    "fontWeight": "400",
-    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
-    "borderRadius": "12px",
-    "borderTopWidth": "0px",
-    "borderTopColor": "rgb(20, 35, 29)",
-    "paddingTop": "10px",
-    "paddingRight": "12px",
-    "height": "108.5px",
-    "opacity": "1",
-    "boxShadow": "none"
-   }
-  },
-  {
-   "region": "content",
-   "key": "content|button|1A Class One-A 48% collected PKR 22,400 of PKR 46,500 · PKR |",
-   "tag": "button",
-   "cls": "ac-cls",
-   "label": "1A Class One-A 48% collected PKR 22,400 of PKR 46,500 · PKR ",
-   "icon": "",
-   "attrs": {},
-   "style": {
-    "color": "rgb(20, 35, 29)",
-    "backgroundColor": "rgba(0, 0, 0, 0)",
-    "fontSize": "14px",
-    "fontWeight": "400",
-    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
-    "borderRadius": "12px",
-    "borderTopWidth": "0px",
-    "borderTopColor": "rgb(20, 35, 29)",
-    "paddingTop": "10px",
-    "paddingRight": "12px",
-    "height": "108.5px",
-    "opacity": "1",
-    "boxShadow": "none"
-   }
-  },
-  {
-   "region": "content",
    "key": "content|button|Open|",
    "tag": "button",
    "cls": "btn btn-sm",
@@ -295,32 +171,6 @@
    "tag": "button",
    "cls": "btn btn-sm",
    "label": "Open",
-   "icon": "",
-   "attrs": {
-    "type": "button"
-   },
-   "style": {
-    "color": "rgb(89, 76, 47)",
-    "backgroundColor": "rgb(255, 255, 255)",
-    "fontSize": "13px",
-    "fontWeight": "600",
-    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
-    "borderRadius": "8px",
-    "borderTopWidth": "1px",
-    "borderTopColor": "rgb(214, 206, 188)",
-    "paddingTop": "0px",
-    "paddingRight": "12px",
-    "height": "32px",
-    "opacity": "1",
-    "boxShadow": "rgba(39, 32, 17, 0.05) 0px 1px 2px 0px"
-   }
-  },
-  {
-   "region": "content",
-   "key": "content|button|View All|",
-   "tag": "button",
-   "cls": "btn btn-sm",
-   "label": "View All",
    "icon": "",
    "attrs": {
     "type": "button"
@@ -369,13 +219,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Overview|",
-   "tag": "button",
+   "key": "sidebar|a|Overview|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Overview",
    "icon": "svg",
    "attrs": {
-    "title": "Overview"
+    "title": "Overview",
+    "href": "/accountant"
    },
    "style": {
     "color": "rgb(255, 255, 255)",
@@ -395,13 +246,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Class Fees|",
-   "tag": "button",
+   "key": "sidebar|a|Class Fees|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Class Fees",
    "icon": "svg",
    "attrs": {
-    "title": "Class Fees"
+    "title": "Class Fees",
+    "href": "/accountant/class-fees"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -421,13 +273,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Fees And Challans|",
-   "tag": "button",
+   "key": "sidebar|a|Fees And Challans|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Fees And Challans",
    "icon": "svg",
    "attrs": {
-    "title": "Fees And Challans"
+    "title": "Fees And Challans",
+    "href": "/accountant/challans"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -447,13 +300,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Collections And Receipts|",
-   "tag": "button",
+   "key": "sidebar|a|Collections And Receipts|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "Collections And Receipts",
    "icon": "svg",
    "attrs": {
-    "title": "Collections And Receipts"
+    "title": "Collections And Receipts",
+    "href": "/accountant/collections"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -473,13 +327,14 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|Defaulters List 1|",
-   "tag": "button",
+   "key": "sidebar|a|Defaulters List 18|",
+   "tag": "a",
    "cls": "nav-item",
-   "label": "Defaulters List 1",
+   "label": "Defaulters List 18",
    "icon": "svg",
    "attrs": {
-    "title": "Defaulters List"
+    "title": "Defaulters List",
+    "href": "/accountant/defaulters"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -499,13 +354,41 @@
   },
   {
    "region": "sidebar",
-   "key": "sidebar|button|How To Use|",
-   "tag": "button",
+   "key": "sidebar|a|Staff Payroll 8|",
+   "tag": "a",
+   "cls": "nav-item",
+   "label": "Staff Payroll 8",
+   "icon": "svg",
+   "attrs": {
+    "title": "Staff Payroll",
+    "href": "/accountant/payroll"
+   },
+   "style": {
+    "color": "rgb(228, 219, 200)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "fontSize": "13.5px",
+    "fontWeight": "500",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+    "borderRadius": "8px",
+    "borderTopWidth": "0px",
+    "borderTopColor": "rgb(228, 219, 200)",
+    "paddingTop": "0px",
+    "paddingRight": "6px",
+    "height": "46px",
+    "opacity": "1",
+    "boxShadow": "none"
+   }
+  },
+  {
+   "region": "sidebar",
+   "key": "sidebar|a|How To Use|",
+   "tag": "a",
    "cls": "nav-item",
    "label": "How To Use",
    "icon": "svg",
    "attrs": {
-    "title": "How To Use"
+    "title": "How To Use",
+    "href": "/accountant/guides"
    },
    "style": {
     "color": "rgb(228, 219, 200)",
@@ -738,12 +621,14 @@
   },
   {
    "region": "bnav",
-   "key": "bnav|button|Overview|",
-   "tag": "button",
+   "key": "bnav|a|Overview|",
+   "tag": "a",
    "cls": "bn-it",
    "label": "Overview",
    "icon": "svg",
-   "attrs": {},
+   "attrs": {
+    "href": "/accountant"
+   },
    "style": {
     "color": "rgb(20, 35, 29)",
     "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -762,21 +647,23 @@
   },
   {
    "region": "bnav",
-   "key": "bnav|button|Classes|",
-   "tag": "button",
+   "key": "bnav|a|Classes|",
+   "tag": "a",
    "cls": "bn-it",
    "label": "Classes",
    "icon": "svg",
-   "attrs": {},
+   "attrs": {
+    "href": "/accountant/class-fees"
+   },
    "style": {
-    "color": "rgb(118, 131, 124)",
+    "color": "rgb(94, 107, 100)",
     "backgroundColor": "rgba(0, 0, 0, 0)",
     "fontSize": "14px",
     "fontWeight": "400",
     "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
     "borderRadius": "12px",
     "borderTopWidth": "0px",
-    "borderTopColor": "rgb(118, 131, 124)",
+    "borderTopColor": "rgb(94, 107, 100)",
     "paddingTop": "0px",
     "paddingRight": "0px",
     "height": "51px",
@@ -786,21 +673,23 @@
   },
   {
    "region": "bnav",
-   "key": "bnav|button|Payments|",
-   "tag": "button",
+   "key": "bnav|a|Payments|",
+   "tag": "a",
    "cls": "bn-it",
    "label": "Payments",
    "icon": "svg",
-   "attrs": {},
+   "attrs": {
+    "href": "/accountant/collections"
+   },
    "style": {
-    "color": "rgb(118, 131, 124)",
+    "color": "rgb(94, 107, 100)",
     "backgroundColor": "rgba(0, 0, 0, 0)",
     "fontSize": "14px",
     "fontWeight": "400",
     "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
     "borderRadius": "12px",
     "borderTopWidth": "0px",
-    "borderTopColor": "rgb(118, 131, 124)",
+    "borderTopColor": "rgb(94, 107, 100)",
     "paddingTop": "0px",
     "paddingRight": "0px",
     "height": "51px",
@@ -819,14 +708,14 @@
     "aria-label": "All pages"
    },
    "style": {
-    "color": "rgb(118, 131, 124)",
+    "color": "rgb(94, 107, 100)",
     "backgroundColor": "rgba(0, 0, 0, 0)",
     "fontSize": "14px",
     "fontWeight": "400",
     "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
     "borderRadius": "12px",
     "borderTopWidth": "0px",
-    "borderTopColor": "rgb(118, 131, 124)",
+    "borderTopColor": "rgb(94, 107, 100)",
     "paddingTop": "0px",
     "paddingRight": "0px",
     "height": "51px",

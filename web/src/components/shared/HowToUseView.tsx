@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/design/Select";
 import React, { useMemo, useState } from "react";
 import {
   Film,
@@ -458,7 +459,7 @@ export function HowToUseView() {
                 >
                   Target Role
                 </label>
-                <select
+                <Select
                   id="sg-guide-role"
                   value={targetRole}
                   onChange={(e) => {
@@ -473,7 +474,7 @@ export function HowToUseView() {
                   <option value="accountant">Accountant</option>
                   <option value="teacher">Teacher</option>
                   <option value="parent">Parent / Student</option>
-                </select>
+                </Select>
               </div>
               <div>
                 <label
@@ -482,7 +483,7 @@ export function HowToUseView() {
                 >
                   Module
                 </label>
-                <select
+                <Select
                   id="sg-guide-module"
                   value={guideModule || guidePages(targetRole)[0]?.id}
                   onChange={(e) => setGuideModule(e.target.value)}
@@ -493,7 +494,7 @@ export function HowToUseView() {
                       {n.label}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             </div>
 

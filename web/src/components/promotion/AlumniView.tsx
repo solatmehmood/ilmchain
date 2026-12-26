@@ -6,6 +6,8 @@ import React, { useEffect, useState } from "react";
 import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
 import { Badge, PageHead } from "@/components/design/kit";
+import { AdStat, Person, Segx } from "@/components/admin/adKit";
+import { exportList } from "@/lib/design/exportList";
 import { ConfirmPopup } from "@/components/design/ConfirmPopup";
 import { designToast } from "@/lib/design/toasts";
 import { fdate } from "@/lib/design/charts";
@@ -19,7 +21,7 @@ export function AlumniView({ role }: { role: "admin" | "group" }) {
   const live = isSupabaseConfigured();
   const [rows, setRows] = useState<Alumnus[] | null>(null);
   const [error, setError] = useState("");
-  const [tab, setTab] = useState<"passed_out" | "left">("passed_out");
+  const [tab, setTab] = useState("all");
   const [q, setQ] = useState("");
   const [session, setSession] = useState("all");
   const [back, setBack] = useState<Alumnus | null>(null);
@@ -46,35 +48,57 @@ export function AlumniView({ role }: { role: "admin" | "group" }) {
   const sessions = [...new Set(all.map((a) => a.session).filter(Boolean))].sort().reverse();
   const needle = q.trim().toLowerCase();
   const scoped = all.filter((a) => (session === "all" || a.session === session) && (!needle || `${a.full_name} ${a.admission_no} ${a.guardian_name} ${a.class_name}`.toLowerCase().includes(needle)));
-  const shown = scoped.filter((a) => a.status === tab);
+  const shown = scoped.filter((a) => tab === "all" || a.status === tab);
+  const exportAlumni = () =>
+    exportList("alumni.csv", ["Student", "Admission no.", "Last class", "Session", "Guardian", "Phone", "Left on", "Status"], shown, (a) => [a.full_name, a.admission_no, a.class_name, a.session, a.guardian_name, a.guardian_phone ?? "", a.left_on ?? "", a.status === "passed_out" ? "Passed Out" : "Left School"]);
   const n = (k: Alumnus["status"]) => scoped.filter((a) => a.status === k).length;
   const message = !live ? "Alumni works with the live database." : error || (rows === null ? "Loading…" : "");
 
   return (
     <>
-      <PageHead crumb={activeSchool?.name ?? "School"} role={role === "group" ? "School Owner" : "School Admin"} title="Alumni" sub={role === "group" ? "Students who passed out or left, across all campuses." : "Students who passed out or left this campus."} />
+      <PageHead crumb={activeSchool?.name ?? "School"} role={role === "group" ? "School Owner" : "School Admin"} title="Alumni" sub={role === "group" ? "Students who passed out or left, across all campuses." : "Students who passed out or left this campus."} actions={
+        <button type="button" className="btn" onClick={exportAlumni}>
+          <Icon name="download" size={14} />
+          Export Alumni
+        </button>
+      } />
+      <div className="card mb">
+        <div className="toolbar" style={{ borderBottom: 0 }}>
+          <Segx
+            cur={tab}
+            onPick={setTab}
+            opts={[
+              ["all", "All"],
+              ["passed_out", "Passed Out"],
+              ["left", "Left School"],
+            ]}
+          />
+          <span className="grow" />
+          <SearchSelect compact aria-label="Filter by session" opts={[["all", "All Sessions"], ...sessions]} value={session} onChange={setSession} />
+        </div>
+      </div>
+      <div className="stats ad-kpi-4 mb">
+        <AdStat label="Total alumni" value={scoped.length} sub="Passed out and left" />
+        <AdStat label="Passed out" value={n("passed_out")} sub="Completed their studies here" />
+        <AdStat label="Left school" value={n("left")} sub="Left before finishing" />
+        <AdStat label="Sessions" value={new Set(scoped.map((a) => a.session).filter(Boolean)).size} sub="With alumni records" />
+      </div>
       <div className="card">
         {message ? (
           <div className="empty-row">{message}</div>
         ) : (
           <>
-            <div className="t-att-tb1 promo-bar">
-              <div className="promo-acts">
-                {([["passed_out", "Passed Out"], ["left", "Left School"]] as const).map(([k, label]) => (
-                  <button key={k} type="button" className={`btn btn-sm ${tab === k ? "btn-primary" : ""}`} aria-pressed={tab === k} onClick={() => setTab(k)}>
-                    {label} ({n(k)})
-                  </button>
-                ))}
-              </div>
-              <SearchSelect compact aria-label="Filter by session" opts={[["all", "All Sessions"], ...sessions]} value={session} onChange={setSession} />
+            <div className="toolbar">
               <div className="search">
                 <Icon name="search" size={15} />
-                <input type="search" placeholder="Search name, admission no or guardian…" aria-label="Search alumni" value={q} onChange={(e) => setQ(e.target.value)} />
+                <input type="search" placeholder="Search alumni" aria-label="Search alumni" value={q} onChange={(e) => setQ(e.target.value)} />
               </div>
+              <span className="grow" />
+              <span className="sm muted">{shown.length} shown</span>
             </div>
             {shown.length ? (
               <div className="table-wrap">
-                <table className="table">
+                <table className="table alumni-t">
                   <thead>
                     <tr>
                       <th>Student</th>
@@ -91,8 +115,7 @@ export function AlumniView({ role }: { role: "admin" | "group" }) {
                     {shown.map((a) => (
                       <tr key={a.id}>
                         <td>
-                          <div className="cell-title">{a.full_name}</div>
-                          <div className="cell-sub">{a.admission_no}</div>
+                          <Person name={a.full_name} sub={a.admission_no} />
                         </td>
                         <td className="nw">{a.class_name}</td>
                         <td className="nw">{a.session}</td>

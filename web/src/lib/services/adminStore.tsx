@@ -114,6 +114,8 @@ export interface OnlineClassLog {
   attendees: number;
   status: "Completed" | "Scheduled";
   meetingUrl?: string;
+  /** Scheduled length in minutes; absent in mock data. */
+  durationMin?: number;
 }
 
 export interface CampusTest {
@@ -180,6 +182,10 @@ export interface CampusIssue {
   date: string;
   status: "Open" | "In Review" | "Resolved";
   response: string;
+  /** Reply author and date; empty on replies saved before they were recorded. */
+  responseBy?: string;
+  responseRole?: string;
+  responseAt?: string;
 }
 
 const INITIAL_DISCOUNT_RULES: DiscountRuleConfig = {
@@ -296,7 +302,7 @@ interface AdminContextValue {
   /** Supabase mode: the school's academic session row. */
   academicSession: AcademicSessionData | null;
   saveSession: (s: { term: string; startDate: string; endDate: string }) => Promise<boolean>;
-  linkFamily: (input: { studentIds: string[]; familyId?: string; portal: boolean; parent: { name: string; phone: string; email: string } }) => Promise<boolean>;
+  linkFamily: (input: { studentIds: string[]; familyId?: string; portal: boolean; siblingDiscount?: boolean; parent: { name: string; phone: string; email: string } }) => Promise<boolean>;
   /** Resolves to the parent access the change removed (for Undo), or false when it failed. */
   assignFamilies: (assign: Record<string, string | null>, opts?: { keep?: string[]; restore?: FamilyGrant[] }) => Promise<FamilyGrant[] | false>;
   /** Supabase mode: Undo for deleteStaffMember within the undo window. */
@@ -309,7 +315,7 @@ interface AdminContextValue {
   updateDiscountRules: (patch: Partial<DiscountRuleConfig>, nextLateFine?: number) => Promise<boolean>;
   updateClassFee: (classId: string, monthlyFeePKR: number) => Promise<boolean>;
   updateClassFeeParts: (classId: string, parts: { tuition: number; activity: number; computer: number }) => Promise<boolean>;
-  addClass: (input: { grade: string; section: string; room: string; capacity: number; teacher?: string; teacherId?: string | null; monthlyFeePKR?: number }) => Promise<boolean>;
+  addClass: (input: { grade: string; section: string; room: string; capacity: number; teacher?: string; teacherId?: string | null; monthlyFeePKR?: number; feeParts?: { tuition: number; activity: number; computer: number } }) => Promise<boolean>;
   updateClass: (classId: string, patch: { room?: string; capacity?: number; teacher?: string; teacherId?: string | null }) => Promise<boolean>;
   deleteClass: (classId: string) => Promise<{ ok: boolean; error?: string }>;
   /** Credentials of the staff member just created (shown once, then cleared). */
@@ -549,7 +555,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   );
 
   const addClass = useCallback(
-    (input: { grade: string; section: string; room: string; capacity: number; teacher?: string; teacherId?: string | null; monthlyFeePKR?: number }) => {
+    (input: { grade: string; section: string; room: string; capacity: number; teacher?: string; teacherId?: string | null; monthlyFeePKR?: number; feeParts?: { tuition: number; activity: number; computer: number } }) => {
       if (backend) return writeThrough(() => apiCreateClass(input), true);
       setClasses((prev) => [
         ...prev,
@@ -563,7 +569,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           teacherId: input.teacherId ?? undefined,
           room: input.room,
           capacity: input.capacity,
-          monthlyFeePKR: input.monthlyFeePKR ?? prev.find((c) => c.grade === input.grade)?.monthlyFeePKR ?? 0,
+          monthlyFeePKR: (input.feeParts ? input.feeParts.tuition + input.feeParts.activity + input.feeParts.computer : input.monthlyFeePKR) ?? prev.find((c) => c.grade === input.grade)?.monthlyFeePKR ?? 0,
         },
       ]);
       return Promise.resolve(true);
@@ -1076,7 +1082,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   );
 
   const linkFamily = useCallback(
-    (input: { studentIds: string[]; familyId?: string; portal: boolean; parent: { name: string; phone: string; email: string } }) =>
+    (input: { studentIds: string[]; familyId?: string; portal: boolean; siblingDiscount?: boolean; parent: { name: string; phone: string; email: string } }) =>
       writeThrough(async () => {
         const res = await apiLinkFamily(input);
         if (res.login?.created && res.login.tempPassword) {

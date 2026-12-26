@@ -7,7 +7,7 @@ import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
 import { fdate } from "@/lib/design/charts";
 import { useTcUi, useTcView } from "@/components/teacher/tcUi";
-import { StatClick, TcBadge, TcHead, TcStat, diaryVisible, fshort, tcCSV, tcPDF } from "@/components/teacher/tcKit";
+import { StatClick, TcBadge, TcHead, TcStat, diaryVisible, fshort, tcCSV } from "@/components/teacher/tcKit";
 
 /** Design seg(action, opts, cur): `.seg` tab strip (not titleFixed). */
 export function Seg({ opts, cur, onPick }: { opts: Array<[string, string]>; cur: string; onPick: (v: string) => void }) {
@@ -39,10 +39,6 @@ export function DailyDiaryView() {
     list.forEach((e) => rows.push([e.date, e.type, e.cls, e.subject || "—", e.title, e.body, e.due || "—", e.by]));
     tcCSV(`daily-diary-${v.today}.csv`, rows, "Daily Diary CSV downloaded.");
   };
-  const pdf = () => {
-    const rows = list.map((e) => [fdate(e.date), e.type, e.cls, e.subject || "—", e.title, e.due ? fshort(e.due) : "—", e.by]);
-    tcPDF(v, "Daily Diary & Notices", `${list.length} entries · ${ui.diaryCls === "all" ? "All assigned classes" : ui.diaryCls}`, ["Date", "Type", "Class", "Subject", "Title", "Due", "By"], rows);
-  };
 
   return (
     <>
@@ -54,11 +50,7 @@ export function DailyDiaryView() {
           <>
             <button type="button" className="btn" onClick={csv}>
               <Icon name="download" size={14} />
-              Export CSV
-            </button>
-            <button type="button" className="btn" onClick={pdf}>
-              <Icon name="file" size={14} />
-              Export PDF
+              Export
             </button>
             <button type="button" className="btn btn-primary" onClick={() => open({ kind: "add-diary" })}>
               <Icon name="plus" size={14} />

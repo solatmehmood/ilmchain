@@ -1,3 +1,4 @@
+import { appDate } from "@/lib/config/demoDate";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isValidIsoDate } from "@/lib/supabase/apiGuard";
 
@@ -21,6 +22,7 @@ export function studentDetails(body: {
   const dob = text(body.date_of_birth);
   if (dob) {
     if (!isValidIsoDate(dob)) return "Date of birth must be a valid date.";
+    if (dob > appDate(new Date())) return "Date of birth cannot be in the future.";
     out.date_of_birth = dob;
   }
   const relation = text(body.guardian_relation);

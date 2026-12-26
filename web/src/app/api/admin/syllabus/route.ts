@@ -27,6 +27,9 @@ export async function POST(request: Request) {
   if (!isUuid(body.classSubjectId)) return apiError("classSubjectId is required.", 400);
   const sessionId = await currentSessionId(guard.supabase, schoolId);
   if (!sessionId) return apiError("No active academic session.", 409);
+  // The row policy only sees the new topic's campus, so the subject itself must be one the caller can read.
+  const { data: subject } = await guard.supabase.from("class_subjects").select("id").eq("id", body.classSubjectId).eq("school_id", schoolId).eq("campus_id", campusId).maybeSingle();
+  if (!subject) return apiError("Subject not found on your campus.", 404);
   const { data, error } = await guard.supabase
     .from("syllabus_topics")
     .insert({ school_id: schoolId, campus_id: campusId, session_id: sessionId, class_subject_id: body.classSubjectId, ...fields })

@@ -1,467 +1,361 @@
 "use client";
 
-/**
- * School Admin · Test Reports — exact port of design P['ad-test-reports'] + trByTest / trBySubject / trByStudent.
- * App tests hold only class-level results (avgScore, passPct); per-student scores are not in the store,
- * so student cells use the design's "no score" branch ("—").
- */
+/** School Admin · Results, Tests tab: the same layout as the Exams tab (user, 2026-12-26). */
 
-import { gradeFor, passPct } from "@/lib/config/passMark";
-import React from "react";
+import { ResultCardBody } from "@/components/admin/ResultCardBody";
+import React, { useEffect, useState } from "react";
 import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
-import { Chart, Tween } from "@/components/design/kit";
-import { SER, colChart, fdate, lineChart, tipAttr } from "@/lib/design/charts";
-import { exportPrintPDF } from "@/lib/utils/format";
-import { avatarTone, initials } from "@/lib/design/markup";
-import { AdHead, AdStat, CardHead, Person, Segx, StatClick, WEEKDAY, dlCSV, fshort } from "@/components/admin/adKit";
-import { useAdminUi, useAdminView } from "@/components/admin/adminUi";
+import { DesignDrawer } from "@/components/design/kit";
+import { AdBadge, AdHead, AdStat, Person, Segx, dlCSV, fshort } from "@/components/admin/adKit";
+import { useAdminView } from "@/components/admin/adminUi";
 import { useTests, type TsView } from "@/components/admin/TestScheduleView";
+import { fdate } from "@/lib/design/charts";
+import { designToast } from "@/lib/design/toasts";
+import { gradeFor, passPct } from "@/lib/config/passMark";
+import { printResultCards, type PrintableResultCard } from "@/lib/utils/resultCardPrint";
 
-const dow = (iso: string) => new Date(`${iso}T00:00:00`).getDay();
+const PAGE_SIZE = 25;
 const kindCls = (k: string) => (/exam/i.test(k) ? "k-exam" : k === "Quiz" ? "k-quiz" : k === "Practical" ? "k-prac" : "k-unit");
-const trGrade = gradeFor;
 const r1 = (v: number | null) => (v == null ? "—" : `${Math.round(v * 10) / 10}%`);
 const mean = (a: Array<number | null>) => {
   const v = a.filter((x): x is number => x != null);
   return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null;
 };
 const pad = (n: number) => String(n).padStart(2, "0");
-const BOX: React.CSSProperties = { padding: "10px 12px", border: "1px solid var(--border)", borderRadius: 10, textAlign: "center", background: "var(--fill-2)" };
-const SBOX: React.CSSProperties = { padding: "8px 14px", border: "1px solid var(--border)", borderRadius: 10, textAlign: "center", background: "var(--fill-2)" };
+const ordinal = (n: number) => `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] ?? "th"}`;
+const gradeTone = (g: string) => (g === "A+" || g === "A" || g === "B" ? "green" : g === "C" || g === "D" ? "amber" : g === "—" ? "gray" : "red");
 
-const passedOf = (t: TsView, n: number) => (t.passPct != null ? Math.round((t.passPct / 100) * n) : 0);
+/** Saved marks per test: `{ testId: { studentId: obtained } }`. Demo tests have none. */
+function useTestMarks(ids: string[]) {
+  const [marks, setMarks] = useState<Record<string, Record<string, number>>>({});
+  const key = ids.join(",");
+  useEffect(() => {
+    let live = true;
+    ids.forEach((id) => {
+      fetch(`/api/teacher/test-marks?testId=${encodeURIComponent(id)}`, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (!live || !d?.students) return;
+          const rows = (d.students as Array<{ id: string; obtained: number | null }>).filter((m) => m.obtained !== null);
+          setMarks((all) => ({ ...all, [id]: Object.fromEntries(rows.map((m) => [m.id, m.obtained!])) }));
+        })
+        .catch(() => {});
+    });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return marks;
+}
 
-export function TestReportsView() {
-  const { ui: U, setUi } = useAdminUi();
+export function TestReportsView({ tabs, testId }: { tabs?: React.ReactNode; testId?: string | null } = {}) {
   const v = useAdminView();
   const T = useTests();
-  const ui = { trTab: U.trTab || "test", trCls: U.trCls || (v.classLabels.includes("Class One-A") ? "Class One-A" : v.classLabels[0] ?? ""), trSub: U.trSub || "all", trTest: U.trTest || "", trStu: U.trStu || "" };
+  const [view, setView] = useState("results");
+  const [cls, setCls] = useState("all");
+  const [test, setTest] = useState("all");
+  const [q, setQ] = useState("");
+  const [page, setPage] = useState(1);
+  const [viewId, setViewId] = useState<string | null>(null);
+
+  // Arriving from a test's "Open test report": filter to that test once the data has it.
+  const wanted = testId ? T.find((x) => x.id === testId) : undefined;
+  const wantedClass = wanted?.className;
+  useEffect(() => {
+    if (!wantedClass || !testId) return;
+    setView("results");
+    setCls(wantedClass);
+    setTest(testId);
+  }, [testId, wantedClass]);
+
   // A test dated in the future cannot have results yet, so it stays out of the reports.
-  const done = T.filter((t) => t.done && t.date <= v.today);
-  const tests = done.filter((t) => t.className === ui.trCls && (ui.trSub === "all" || t.subject === ui.trSub)).sort((a, b) => a.date.localeCompare(b.date));
-  const kids = v.students.filter((s) => s.className === ui.trCls);
-  const avg = mean(tests.map((t) => t.avg));
-  // Same count as the "Passed x/y" box of a test (rounded head count), summed over the tests that have a pass rate.
-  const rated = tests.filter((x) => x.passPct != null);
-  const passAll = rated.length && kids.length ? (rated.reduce((a, x) => a + passedOf(x, kids.length), 0) / (rated.length * kids.length)) * 100 : null;
-  const subs = [...new Set(tests.map((t) => t.subject))];
-  const subAvg = subs.map((s) => [s, mean(tests.filter((t) => t.subject === s).map((t) => t.avg)) ?? 0] as [string, number]).sort((a, b) => b[1] - a[1]);
-  const t = tests.find((x) => x.id === ui.trTest) ?? tests[tests.length - 1];
-  const k = kids.find((x) => x.id === ui.trStu) ?? kids[0];
-  const allSubs = [...new Set(done.map((x) => x.subject))];
+  const done = T.filter((t) => t.done && t.date <= v.today).sort((a, b) => b.date.localeCompare(a.date));
+  const inScope = done.filter((t) => (cls === "all" || t.className === cls));
+  const tests = inScope.filter((t) => test === "all" || t.id === test);
+  const marks = useTestMarks(done.map((t) => t.id));
+  const testName = (t: TsView) => `${t.subject} ${t.kind.toLowerCase()} · ${fshort(t.date)}`;
 
-  const exportCSV = () =>
-    dlCSV(`test-report-${ui.trCls}.csv`, [
-      ["Student", "Admission no.", ...tests.map((x) => `${x.date} ${x.subject} ${x.kind} (/${x.totalMarks})`), "Average %"],
-      ...kids.map((s) => [s.name, s.id, ...tests.map(() => "—"), "—"]),
+  const all = v.students.map((s) => {
+    const papers = tests.filter((t) => t.className === s.className).map((t) => ({ t, got: marks[t.id]?.[s.id] ?? null }));
+    const sat = papers.filter((p) => p.got !== null);
+    const obtained = sat.reduce((a, p) => a + p.got!, 0), total = sat.reduce((a, p) => a + p.t.totalMarks, 0);
+    const pct = total ? Math.round((obtained / total) * 1000) / 10 : null;
+    const passed = pct === null ? null : pct >= passPct() && sat.every((p) => (p.got! / p.t.totalMarks) * 100 >= passPct());
+    return { s, papers, sat: sat.length, obtained, total, pct, grade: pct === null ? "—" : gradeFor(pct), passed };
+  });
+  type Row = (typeof all)[number];
+  const ranked = (r: Row) => all.filter((x) => x.s.className === r.s.className && x.pct !== null);
+  const position = (r: Row) => (r.pct === null ? "—" : `${ordinal(ranked(r).filter((x) => x.pct! > r.pct!).length + 1)} / ${ranked(r).length}`);
+  const classes = new Set(tests.map((t) => t.className));
+  const needle = q.trim().toLowerCase();
+  const rows = all
+    .filter((r) => (cls === "all" ? classes.has(r.s.className) : r.s.className === cls))
+    .filter((r) => !needle || `${r.s.name} ${r.s.id} ${pad(r.s.roll)}`.toLowerCase().includes(needle))
+    .sort((a, b) => a.s.className.localeCompare(b.s.className) || a.s.roll - b.s.roll);
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const at = Math.min(page, pages);
+  const pageRows = rows.slice((at - 1) * PAGE_SIZE, at * PAGE_SIZE);
+
+  const evaluated = rows.filter((r) => r.pct !== null);
+  // Without saved marks (demo data) the class figures come from each test's own average and pass rate.
+  const avg = mean(evaluated.map((r) => r.pct)) ?? mean(tests.map((t) => t.avg));
+  const passRate = evaluated.length ? (evaluated.filter((r) => r.passed).length / evaluated.length) * 100 : mean(tests.map((t) => t.passPct ?? null));
+
+  const card = (r: Row): PrintableResultCard => ({
+    schoolName: v.school,
+    campusName: v.campusName,
+    campusAddress: v.profile.address,
+    campusPhone: v.profile.phone,
+    logoUrl: v.profile.logo,
+    sessionName: v.sess.name,
+    term: "Tests",
+    issuedDate: fdate(v.today),
+    studentName: r.s.name,
+    admissionNo: r.s.id,
+    className: r.s.className,
+    rollNo: pad(r.s.roll),
+    guardianName: r.s.guardianName,
+    classTeacher: v.classes.find((c) => v.classLabel(c) === r.s.className)?.teacher || undefined,
+    subjects: r.papers.map((p) => ({ subject: testName(p.t), obtained: p.got, total: p.t.totalMarks, grade: p.got === null ? "—" : gradeFor((p.got / p.t.totalMarks) * 100), remark: "" })),
+    totalObtained: r.obtained,
+    totalMax: r.total,
+    percentage: r.pct,
+    overallGrade: r.grade,
+    overallRemark: r.pct === null ? "Awaiting test marks" : "",
+    passed: r.passed,
+    positionLabel: position(r),
+  });
+  const print = (list: Row[]) => {
+    if (!list.length) return designToast("No students to print.", "warn");
+    if (!printResultCards(list.map(card), "Test Result Cards")) designToast("Pop-up blocked — allow pop-ups to print result cards.", "warn");
+  };
+  const exportCSV = () => {
+    dlCSV(`test-results-${cls === "all" ? "all-classes" : cls}.csv`, [
+      ["Roll", "Admission No.", "Student", "Class", "Tests", "Obtained", "Total", "Percentage", "Grade", "Position", "Result"],
+      ...rows.map((r) => [pad(r.s.roll), r.s.id, r.s.name, r.s.className, `${r.sat}/${r.papers.length}`, r.total ? r.obtained : "", r.total || "", r1(r.pct), r.grade, position(r), r.passed === null ? "Pending" : r.passed ? "Passed" : "Needs Improvement"]),
     ]);
-  const exportPDF = () =>
-    exportPrintPDF(
-      "Test Report",
-      `${ui.trCls} · ${tests.length} marked tests`,
-      ["Date", "Subject", "Type", "Title", "Marks", "Class avg", "Pass rate"],
-      tests.map((x) => [fdate(x.date), x.subject, x.kind, x.title, x.totalMarks, r1(x.avg), x.passPct != null ? `${x.passPct}%` : "—"])
-    );
+  };
 
-  let body: React.ReactNode;
-  if (!tests.length || !t)
-    body = (
-      <div className="card">
-        <div className="empty-row">
-          {ui.trCls ? (
-            <>
-              No marked tests for {ui.trCls}
-              {ui.trSub !== "all" ? ` in ${ui.trSub}` : ""} yet.
-            </>
-          ) : (
-            "No classes yet. Add a class in School Setup, then marked tests will show here."
-          )}
-        </div>
-      </div>
-    );
-  else if (ui.trTab === "test") body = <ByTest tests={tests} t={t} kids={kids} onPick={(id) => setUi({ trTest: id })} onStu={(id) => setUi({ trTab: "student", trStu: id })} />;
-  else if (ui.trTab === "subject") body = <BySubject tests={tests} subAvg={subAvg} done={done} classes={v.classLabels} trCls={ui.trCls} />;
-  else body = k ? <ByStudent tests={tests} k={k} kids={kids} onStu={(id) => setUi({ trStu: id })} /> : null;
+  const viewed = viewId ? all.find((r) => r.s.id === viewId) : undefined;
+  const reset = () => {
+    setPage(1);
+  };
 
   return (
     <>
       <AdHead
         school={v.school}
         campus={v.campusName}
-        title="Test Reports"
-        sub="Test-by-test and subject-wise scores, class averages, and student performance trends."
+        title="Results"
+        sub="Test marks, progress and result cards."
         actions={
-          <>
-            <button className="btn" onClick={exportCSV}>
-              <Icon name="download" size={15} />
-              Export CSV
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <button type="button" className="btn" onClick={exportCSV}>
+              <Icon name="download" size={14} />
+              Export
             </button>
-            <button type="button" className="btn" onClick={exportPDF}>
-              <Icon name="file" size={15} />
-              Export PDF
+            <button type="button" className="btn btn-primary" disabled={!rows.length} onClick={() => print(rows)}>
+              <Icon name="printer" size={14} />
+              Bulk Print Cards ({rows.length})
             </button>
-          </>
+          </div>
         }
       />
-      <div className="card mb">
-        <div className="toolbar" style={{ flexWrap: "wrap", gap: 10 }}>
-          <Segx
-            cur={ui.trTab}
-            onPick={(x) => setUi({ trTab: x })}
-            opts={[
-              ["test", <><Icon name="clip" size={13} />By test</>],
-              ["subject", <><Icon name="layers" size={13} />By subject</>],
-              ["student", <><Icon name="trend" size={13} />Student trend</>],
-            ]}
-          />
-          <SearchSelect
-            name="cls"
-            compact
-            opts={v.classLabels}
-            value={ui.trCls}
-            onChange={(val) => setUi({ trCls: val, trTest: "", trStu: "" })}
-            aria-label="Class"
-          />
-          <SearchSelect
-            name="sub"
-            compact
-            opts={[["all", "All subjects"], ...allSubs]}
-            value={ui.trSub}
-            onChange={(val) => setUi({ trSub: val, trTest: "" })}
-            aria-label="Subject"
-          />
-          <span className="grow" />
-          <span className="sm muted">
-            {tests.length} marked test{tests.length === 1 ? "" : "s"} · {kids.length} students
-          </span>
-        </div>
+      {tabs}
+      <div className="pg-filters mb">
+        <SearchSelect compact opts={[["all", "All classes"], ...v.classLabels.map((c): [string, string] => [c, c])]} value={cls} onChange={(x) => { setCls(x); setTest("all"); reset(); }} aria-label="Filter by class" />
+        <SearchSelect compact opts={[["all", "All tests"], ...inScope.map((t): [string, string] => [t.id, cls === "all" ? `${testName(t)} · ${t.className}` : testName(t)])]} value={test} onChange={(x) => { setTest(x); reset(); }} aria-label="Filter by test" />
+        {view === "results" ? (
+          <>
+            <div className="search">
+              <Icon name="search" size={15} />
+              <input type="search" placeholder="Search student…" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} aria-label="Search student" />
+            </div>
+          </>
+        ) : null}
       </div>
       <div className="stats mb">
-        <StatClick onClick={() => setUi({ trTab: "test" })}>
-          <AdStat label="Tests marked" value={<Tween k="tr-n" val={tests.length} />} sub={`${ui.trCls}${ui.trSub !== "all" ? ` · ${ui.trSub}` : ""}`} />
-        </StatClick>
-        <StatClick onClick={() => setUi({ trTab: "subject" })}>
-          <AdStat label="Class average" value={r1(avg)} sub={avg != null ? `Grade ${trGrade(avg)} overall` : "—"} />
-        </StatClick>
-        <StatClick onClick={() => setUi({ trTab: "test" })}>
-          <AdStat label="Pass rate" value={passAll != null ? `${Math.round(passAll)}%` : "—"} sub={`Scores of ${passPct()}% or more`} />
-        </StatClick>
-        <StatClick onClick={() => setUi({ trTab: "subject" })}>
-          <AdStat
-            label="Strongest subject"
-            value={subAvg[0] ? subAvg[0][0] : "—"}
-            sub={subAvg[0] ? `Average ${r1(subAvg[0][1])}${subAvg.length > 1 ? ` · weakest ${subAvg[subAvg.length - 1]![0]}` : ""}` : "—"}
-          />
-        </StatClick>
+        <AdStat label="Students evaluated" value={`${evaluated.length} / ${rows.length}`} sub="With test marks entered" />
+        <AdStat label="Class average" value={r1(avg)} sub={cls === "all" ? "Across all campus classes" : `Average in ${cls}`} />
+        <AdStat label="Pass rate" value={passRate == null ? "—" : `${Math.round(passRate * 10) / 10}%`} sub={`${passPct()}% minimum per test`} />
       </div>
-      {body}
-    </>
-  );
-}
+      <div className="pg-tabs">
+        <Segx
+          cur={view}
+          onPick={setView}
+          opts={[
+            ["results", "Student Results", rows.length],
+            ["progress", "Test Progress", tests.length],
+          ]}
+        />
+      </div>
 
-function ByTest({ tests, t, kids, onPick, onStu }: { tests: TsView[]; t: TsView; kids: ReturnType<typeof useAdminView>["students"]; onPick: (id: string) => void; onStu: (id: string) => void }) {
-  const bins: Array<[string, number, number]> = [["<50", 0, 50], ["50–59", 50, 60], ["60–69", 60, 70], ["70–79", 70, 80], ["80–89", 80, 90], ["90+", 90, 101]];
-  const cnt = bins.map(() => 0);
-  const passed = passedOf(t, kids.length);
-  return (
-    <>
-      <div className="card mb">
-        <div className="card-head" style={{ flexWrap: "wrap", gap: 10 }}>
-          <div>
-            <h3>
-              <span className="h-ic t-blue">
-                <Icon name="clip" size={15} />
-              </span>
-              Select marked test
-            </h3>
-            <p>Click any test below to view its score distribution and student ranking</p>
-          </div>
-          <span className="sm muted">
-            {tests.length} test{tests.length === 1 ? "" : "s"} · newest first
-          </span>
-        </div>
-        <div className="card-body" style={{ padding: "12px 16px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(220px,1fr))", gap: 10 }}>
-            {tests
-              .slice()
-              .reverse()
-              .map((x) => {
-                const a = Math.round(x.avg), on = x.id === t.id;
-                return (
-                  <button
-                    type="button"
-                    key={x.id}
-                    onClick={() => onPick(x.id)}
-                    style={{
-                      textAlign: "left", padding: "11px 13px", borderRadius: 10, border: `1.5px solid ${on ? "var(--navy)" : "var(--border)"}`,
-                      background: on ? "var(--blue-bg)" : "var(--surface)", cursor: "pointer", display: "flex", flexDirection: "column", gap: 5, transition: "border-color .15s,background .15s",
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, width: "100%" }}>
-                      <span className={`kind ${kindCls(x.kind)}`}>{x.kind}</span>
-                      <span className="strong num" style={{ fontSize: 13, color: a >= 80 ? "var(--emerald)" : a < 60 ? "var(--rose)" : "var(--navy)" }}>
-                        {a}% avg
-                      </span>
-                    </div>
-                    <div className="strong" style={{ fontSize: "13.5px", color: "var(--text)" }}>
-                      {x.subject}
-                    </div>
-                    <div className="sm muted" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                      {x.title} · {fshort(x.date)}
-                    </div>
-                  </button>
-                );
-              })}
-          </div>
-        </div>
-      </div>
-      <div className="grid-2">
+      {view === "results" ? (
         <div className="card">
-          <CardHead icon="award" tone="t-navy" title={`${t.subject} · ${t.title}`} sub={`${t.kind} · ${WEEKDAY[dow(t.date)]}, ${fdate(t.date)} · out of ${t.totalMarks} · ${t.teacher}`} />
-          <div className="card-body">
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4,minmax(0,1fr))", gap: 10, marginBottom: 16 }}>
-              <div style={BOX}>
-                <div className="strong num" style={{ fontSize: 16, color: "var(--navy)" }}>
-                  {r1(t.avg)}
-                </div>
-                <div className="sm muted">Class avg</div>
-              </div>
-              <div style={BOX}>
-                <div className="strong num" style={{ fontSize: 16, color: "var(--emerald)" }}>
-                  —
-                </div>
-                <div className="sm muted">Highest</div>
-              </div>
-              <div style={BOX}>
-                <div className="strong num" style={{ fontSize: 16, color: "var(--rose)" }}>
-                  —
-                </div>
-                <div className="sm muted">Lowest</div>
-              </div>
-              <div style={BOX}>
-                <div className="strong num" style={{ fontSize: 16, color: "var(--text)" }}>
-                  {passed}/{kids.length}
-                </div>
-                <div className="sm muted">Passed</div>
-              </div>
-            </div>
-            <Chart
-              svg={colChart({
-                labels: bins.map((b) => b[0]),
-                series: [{ name: "Students", color: SER.a, data: cnt }],
-                h: 190,
-                int: true,
-                tickFmt: (x) => String(Math.round(x)),
-                tips: (i) => tipAttr(`Scored ${bins[i]![0]}%`, [[SER.a, "Students", String(cnt[i])]]),
-                valueLabels: (i) => (cnt[i] ? String(cnt[i]) : ""),
-                aria: "Score distribution",
-              })}
-            />
-          </div>
-        </div>
-        <div className="card">
-          <CardHead icon="list" tone="t-amber" title="Student results ranking" sub="Click any student to open their performance trend" />
           <div className="table-wrap">
-            <table className="table compact">
+            <table className="table res-table" data-paginated="true">
               <thead>
                 <tr>
-                  <th>#</th>
+                  <th style={{ width: 60 }}>Roll</th>
                   <th>Student</th>
-                  <th>Score</th>
-                  <th>%</th>
+                  <th>Class</th>
+                  <th className="r">Tests</th>
+                  <th className="r">Marks</th>
+                  <th className="r">Percentage</th>
                   <th>Grade</th>
-                  <th>vs Avg</th>
+                  <th>Position</th>
+                  <th>Result</th>
+                  <th className="r">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {kids.map((s) => (
-                  <tr className="click" key={s.id} onClick={() => onStu(s.id)}>
-                    <td className="num muted">—</td>
-                    <td>
-                      <Person name={s.name} sub={`Roll ${pad(s.roll)}`} />
+                {pageRows.length ? (
+                  pageRows.map((r) => (
+                    <tr key={r.s.id}>
+                      <td className="mono">{pad(r.s.roll)}</td>
+                      <td>
+                        <Person name={r.s.name} sub={r.s.id} />
+                      </td>
+                      <td className="sm">{r.s.className}</td>
+                      <td className="r mono">{r.sat}/{r.papers.length}</td>
+                      <td className="r mono">{r.total ? `${r.obtained}/${r.total}` : "—"}</td>
+                      <td className="r mono">{r1(r.pct)}</td>
+                      <td>
+                        <AdBadge t={r.grade} kind={gradeTone(r.grade)} />
+                      </td>
+                      <td className="sm">{position(r)}</td>
+                      <td>
+                        <AdBadge t={r.passed === null ? "Pending" : r.passed ? "Passed" : "Needs Support"} kind={r.passed === null ? "gray" : r.passed ? "green" : "red"} />
+                      </td>
+                      <td className="r">
+                        <span className="row" style={{ gap: 6, justifyContent: "flex-end" }}>
+                          <button type="button" className="btn btn-sm btn-ghost" title="View result card" aria-label={`View result card for ${r.s.name}`} onClick={() => setViewId(r.s.id)}>
+                            <Icon name="eye" size={14} />
+                          </button>
+                        </span>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={10}>
+                      <div className="empty-row">{done.length ? "No students match this filter." : "No completed tests yet."}</div>
                     </td>
-                    <td className="num">
-                      <span className="muted">—</span>
-                    </td>
-                    <td className="num">—</td>
-                    <td>—</td>
-                    <td className="num">—</td>
                   </tr>
-                ))}
+                )}
+              </tbody>
+            </table>
+          </div>
+          <div className="card-foot">
+            <span className="sm muted">{rows.length ? `Showing ${(at - 1) * PAGE_SIZE + 1}–${Math.min(at * PAGE_SIZE, rows.length)} of ${rows.length} students` : "0 students"}</span>
+            {pages > 1 ? (
+              <span className="row" style={{ gap: 6 }}>
+                <button type="button" className="btn btn-sm" disabled={at <= 1} onClick={() => setPage(at - 1)}>
+                  Prev
+                </button>
+                <span className="sm muted">
+                  Page {at} of {pages}
+                </span>
+                <button type="button" className="btn btn-sm" disabled={at >= pages} onClick={() => setPage(at + 1)}>
+                  Next
+                </button>
+              </span>
+            ) : null}
+          </div>
+        </div>
+      ) : (
+        <div className="card">
+          <div className="table-wrap">
+            <table className="table res-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Class</th>
+                  <th>Subject</th>
+                  <th>Type</th>
+                  <th className="r">Students Marked</th>
+                  <th className="r">Class Avg</th>
+                  <th className="r">Pass Rate</th>
+                  <th className="r">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tests.length ? (
+                  tests.map((t) => {
+                    const size = v.students.filter((s) => s.className === t.className).length;
+                    return (
+                      <tr key={t.id}>
+                        <td>{fdate(t.date)}</td>
+                        <td>{t.className}</td>
+                        <td>
+                          <div className="cell-title">{t.subject}</div>
+                          <div className="cell-sub">{t.title}</div>
+                        </td>
+                        <td>
+                          <span className={`kind ${kindCls(t.kind)}`}>{t.kind}</span>
+                        </td>
+                        <td className="r mono">{marks[t.id] ? `${Object.keys(marks[t.id]!).length}/${size}` : "—"}</td>
+                        <td className="r mono">{r1(t.avg)}</td>
+                        <td className="r mono">{t.passPct == null ? "—" : `${t.passPct}%`}</td>
+                        <td className="r">
+                          <span className="row" style={{ gap: 6, justifyContent: "flex-end" }}>
+                            <button type="button" className="btn btn-sm btn-ghost" title="View results" aria-label={`View results of ${testName(t)}`} onClick={() => { setCls(t.className); setTest(t.id); setView("results"); reset(); }}>
+                              <Icon name="eye" size={14} />
+                            </button>
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr>
+                    <td colSpan={8}>
+                      <div className="empty-row">No completed tests yet.</div>
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
         </div>
-      </div>
-    </>
-  );
-}
+      )}
 
-function BySubject({ tests, subAvg, done, classes, trCls }: { tests: TsView[]; subAvg: Array<[string, number]>; done: TsView[]; classes: string[]; trCls: string }) {
-  const pts = tests.map((t) => ({ l: fshort(t.date), full: `${t.subject} · ${t.title} · ${fdate(t.date)}`, v: Math.round(t.avg * 10) / 10, name: "Class average" }));
-  const subs = [...new Set(done.map((t) => t.subject))];
-  const cell = (c: string, s: string) => mean(done.filter((t) => t.className === c && t.subject === s).map((t) => t.avg));
-  return (
-    <>
-      <div className="grid-2 mb">
-        <div className="card">
-          <CardHead icon="layers" tone="t-blue" title="Subject averages" sub={`${trCls} · all marked tests`} />
-          <div className="card-body">
-            <Chart
-              svg={colChart({
-                labels: subAvg.map((s) => s[0].replace("Computer Science", "Computer").replace("Social Studies", "Social St.")),
-                series: [{ name: "Average", color: SER.a, data: subAvg.map((s) => Math.round(s[1])) }],
-                h: 220,
-                fmt: (x) => `${x}%`,
-                tickFmt: (x) => `${Math.round(x)}%`,
-                tips: (i) => tipAttr(subAvg[i]![0], [[SER.a, "Class average", r1(subAvg[i]![1])], ["", "Tests", String(tests.filter((t) => t.subject === subAvg[i]![0]).length)]]),
-                valueLabels: (i) => `${Math.round(subAvg[i]![1])}%`,
-                aria: "Average score by subject",
-              })}
-            />
-          </div>
-        </div>
-        <div className="card">
-          <CardHead icon="trend" tone="t-navy" title="Class average over time" sub="Each point is one test" />
-          <div className="card-body">
-            {pts.length > 1 ? (
-              <Chart
-                svg={lineChart("tr-avg", {
-                  pts,
-                  min: Math.min(50, Math.floor(Math.min(...pts.map((p) => p.v)) / 10) * 10),
-                  max: 100,
-                  fmt: (x) => `${x}%`,
-                  tickFmt: (x) => `${Math.round(x)}%`,
-                  target: 70,
-                  targetLabel: "Goal",
-                  aria: "Class average by test",
-                })}
-              />
-            ) : (
-              <div className="empty-row">Needs at least two tests.</div>
-            )}
-          </div>
-        </div>
-      </div>
-      <div className="card">
-        <CardHead icon="grid" tone="t-amber" title="Subject × class comparison" sub="Average score in every marked test · all classes" />
-        <div className="table-wrap">
-          <table className="table heat">
-            <thead>
-              <tr>
-                <th>Subject</th>
-                {classes.map((c) => (
-                  <th key={c}>{c}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {subs.map((s) => (
-                <tr key={s}>
-                  <td className="strong">{s}</td>
-                  {classes.map((c) => {
-                    const x = cell(c, s);
-                    return (
-                      <td className="num" key={c}>
-                        <span className="heat-c" style={{ ["--h" as string]: x == null ? 0 : Math.max(0, (x - 50) / 50) }}>
-                          {r1(x)}
-                        </span>
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </>
-  );
-}
-
-function ByStudent({ tests, k, kids, onStu }: { tests: TsView[]; k: ReturnType<typeof useAdminView>["students"][number]; kids: ReturnType<typeof useAdminView>["students"]; onStu: (id: string) => void }) {
-  const cls = mean(tests.map((t) => t.avg));
-  const subs = [...new Set(tests.map((t) => t.subject))].map((s) => [s, mean(tests.filter((t) => t.subject === s).map((t) => t.avg))] as [string, number | null]);
-  const sibs = k.familyId ? kids.filter((x) => x.familyId === k.familyId && x.id !== k.id) : [];
-  const ini = initials(k.name);
-  return (
-    <>
-      <div className="card mb" style={{ padding: "18px 20px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
-          <span className="avatar lg" data-tone={avatarTone(ini)}>
-            {ini}
-          </span>
-          <div>
-            <div style={{ fontSize: 16, fontWeight: 700, color: "var(--text)" }}>{k.name}</div>
-            <div className="sm muted">
-              {k.id} · {k.className} · Roll {pad(k.roll)}
-              {sibs.length ? ` · sibling of ${sibs.map((x) => x.name.split(" ")[0]).join(", ")}` : ""}
-            </div>
-          </div>
-          <SearchSelect
-            name="stu"
-            compact
-            opts={kids.map((s) => [s.id, s.name] as [string, string])}
-            value={k.id}
-            onChange={onStu}
-            aria-label="Choose student"
+      {viewed ? (
+        <DesignDrawer
+          open
+          onClose={() => setViewId(null)}
+          title="Student Test Card"
+          icon="award"
+          sub={`${viewed.sat} of ${viewed.papers.length} tests marked`}
+          foot={
+            <>
+              <button type="button" className="btn" onClick={() => setViewId(null)}>
+                <Icon name="x" size={15} />
+                Close
+              </button>
+              <button type="button" className="btn btn-primary" onClick={() => print([viewed])}>
+                <Icon name="printer" size={15} />
+                Print Result Card
+              </button>
+            </>
+          }
+        >
+          <ResultCardBody
+            name={viewed.s.name}
+            meta={`${viewed.s.id} · ${viewed.s.className} · Roll ${pad(viewed.s.roll)}`}
+            passed={viewed.passed}
+            figures={[
+              ["Marks", viewed.total ? `${viewed.obtained} / ${viewed.total}` : "—"],
+              ["Percentage", r1(viewed.pct)],
+              ["Grade", viewed.grade],
+              ["Position", position(viewed)],
+            ]}
+            rows={viewed.papers.map((p) => ({ key: p.t.id, title: p.t.subject, sub: `${p.t.kind} · ${fdate(p.t.date)}`, obtained: p.got, total: p.t.totalMarks, grade: p.got === null ? "—" : gradeFor((p.got / p.t.totalMarks) * 100) }))}
           />
-        </div>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <div style={{ ...SBOX, minWidth: 105 }}>
-            <div className="strong num" style={{ fontSize: "15.5px", color: "var(--navy)" }}>
-              —
-            </div>
-            <div className="sm muted">Avg · Grade —</div>
-          </div>
-          <div style={{ ...SBOX, minWidth: 95 }}>
-            <div className="strong num" style={{ fontSize: "15.5px", color: "var(--text)" }}>
-              #— / {kids.length}
-            </div>
-            <div className="sm muted">Class rank</div>
-          </div>
-          <div style={{ ...SBOX, minWidth: 105 }}>
-            <div className="strong num" style={{ fontSize: "15.5px", color: "var(--rose)" }}>
-              —
-            </div>
-            <div className="sm muted">vs Class avg</div>
-          </div>
-        </div>
-      </div>
-      <div className="grid-2">
-        <div className="card">
-          <CardHead icon="trend" tone="t-blue" title="Score trend" sub={`Percentage in each test · class average ${r1(cls)}`} />
-          <div className="card-body">
-            <div className="empty-row">Needs at least two tests.</div>
-          </div>
-        </div>
-        <div className="card">
-          <CardHead icon="layers" tone="t-amber" title="By subject" sub="Student average vs class average" />
-          <div className="card-body tr-subs">
-            {subs.map(([s, c]) => (
-              <div className="trs-row" key={s}>
-                <span className="trs-n">{s}</span>
-                <span className="trs-bar">
-                  <span className="me" style={{ width: "0%" }} />
-                  <i className="cl" style={{ left: `${c ?? 0}%` }} title={`Class average ${r1(c)}`} />
-                </span>
-                <span className="trs-v">—</span>
-              </div>
-            ))}
-            <div className="trs-leg">
-              <span>
-                <i className="me" />
-                {k.name.split(" ")[0]}
-              </span>
-              <span>
-                <i className="cl" />
-                Class average
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
+        </DesignDrawer>
+      ) : null}
     </>
   );
 }

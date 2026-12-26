@@ -103,7 +103,7 @@ export async function loadScheduleSnapshot(supabase: SupabaseClient, profile: Ve
     classes: classRows.map((c) => ({ id: c.id as string, label: c.label as string, campusId: c.campus_id as string })),
     teachers,
     classSubjects: (cs.data ?? []).map((r: Row) => ({ id: r.id as string, classId: r.class_id as string, subject: r.subject as string, teacherId: (r.teacher_id as string) ?? null, teacherName: nameOf.get(r.teacher_id as string) })),
-    periods: (per.data ?? []).map((r: Row) => ({ id: r.id as string, position: r.position as number, label: r.label as string, start: hhmm(r.start_time), end: hhmm(r.end_time), isBreak: !!r.is_break })),
+    periods: (per.data ?? []).map((r: Row) => ({ id: r.id as string, position: r.position as number, label: r.label as string, start: hhmm(r.start_time), end: hhmm(r.end_time), isBreak: !!r.is_break, campusId: r.campus_id as string })),
     periodTimes: (pt.data ?? []).map((r: Row) => ({ id: r.id as string, periodId: r.period_id as string, classId: (r.class_id as string) ?? null, day: (r.day as number) ?? null, start: hhmm(r.start_time), end: hhmm(r.end_time), skip: !!r.skip })),
     slots: (slt.data ?? []).map((r: Row) => ({ id: r.id as string, classId: r.class_id as string, day: r.day as number, periodId: r.period_id as string, classSubjectId: r.class_subject_id as string })),
     topics: (top.data ?? []).map((r: Row) => ({ id: r.id as string, classSubjectId: r.class_subject_id as string, term: r.term as string, unit: r.unit as string, title: r.title as string, position: r.position as number })),

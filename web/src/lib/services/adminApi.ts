@@ -294,6 +294,9 @@ export async function apiFetchAdmin(): Promise<AdminSnapshot> {
     date: str(x.created_at).slice(0, 10),
     status: str(x.status) as CampusIssue["status"],
     response: str(x.official_response),
+    responseBy: str(x.responded_by_name) || undefined,
+    responseRole: str(x.responded_by_role) || undefined,
+    responseAt: x.responded_at ? appDate(new Date(str(x.responded_at))) : undefined,
   }));
 
   const staff: CampusStaffMember[] = (st.staff as Row[])
@@ -338,6 +341,7 @@ export async function apiFetchAdmin(): Promise<AdminSnapshot> {
     date: str(x.class_date),
     time: str(x.class_time),
     className: str(x.class_name),
+    durationMin: x.duration_min == null ? undefined : num(x.duration_min),
     subject: str(x.subject),
     teacher: staffById.get(str(x.teacher_id)) || "Teacher",
     platform: str(x.platform) === "Google Meet" ? "Google Meet" : "Zoom",
@@ -375,11 +379,13 @@ export async function apiLinkFamily(input: {
   studentIds: string[];
   familyId?: string;
   portal: boolean;
+  siblingDiscount?: boolean;
   parent: { name: string; phone: string; email: string };
 }): Promise<{ familyId: string; login: FamilyLogin | null }> {
   const j = await call("POST", "/api/admin/families", {
     student_ids: input.studentIds,
     family_id: input.familyId,
+    sibling_discount: input.siblingDiscount,
     portal: input.portal,
     parent: input.parent,
   });
@@ -431,6 +437,7 @@ export async function apiCreateClass(input: {
   capacity: number;
   teacherId?: string | null;
   monthlyFeePKR?: number;
+  feeParts?: { tuition: number; activity: number; computer: number };
 }): Promise<void> {
   const body: Record<string, unknown> = {
     grade: input.grade,
@@ -442,6 +449,7 @@ export async function apiCreateClass(input: {
   if (input.monthlyFeePKR !== undefined && input.monthlyFeePKR > 0) {
     body.tuition_pkr = Math.max(0, Math.round(input.monthlyFeePKR));
   }
+  if (input.feeParts) Object.assign(body, { tuition_pkr: input.feeParts.tuition, activity_pkr: input.feeParts.activity, computer_pkr: input.feeParts.computer });
   await call("POST", "/api/admin/classes", body);
 }
 

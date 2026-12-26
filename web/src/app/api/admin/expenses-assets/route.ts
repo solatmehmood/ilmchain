@@ -177,6 +177,7 @@ export async function POST(request: Request) {
     }
     const purchased = asTrimmedString(body.purchase_date);
     if (purchased && !isValidIsoDate(purchased)) return apiError("purchase_date must be YYYY-MM-DD.", 400);
+    if (purchased && purchased > appDate()) return apiError("The date cannot be in the future.", 400);
 
     const { data, error } = await guard.supabase
       .from("assets")
@@ -216,6 +217,7 @@ export async function POST(request: Request) {
   }
   if (!ALLOWED_EXPENSE_STATUSES.has(status)) return apiError("Invalid expense status.", 400);
   if (!isValidIsoDate(expenseDate)) return apiError("expense_date must be YYYY-MM-DD.", 400);
+  if (guard.profile.role === "admin" && expenseDate > appDate()) return apiError("The date cannot be in the future.", 400);
   if (!/^\d{4}-\d{2}$/.test(expenseMonth)) return apiError("expense_month must be YYYY-MM.", 400);
 
   const { data: session, error: sessErr } = await guard.supabase

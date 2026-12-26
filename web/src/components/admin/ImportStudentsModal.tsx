@@ -93,7 +93,7 @@ export function ImportStudentsModal({ open, onClose }: { open: boolean; onClose:
       open={open}
       onClose={handleClose}
       title="Import Students From CSV"
-      sub={`${v.campusName} · Upload a CSV spreadsheet to admit students in bulk (up to 500 rows)`}
+      sub={`${v.campusName} · Upload a CSV spreadsheet to add students in bulk (up to 500 rows)`}
       width={720}
       foot={
         <>

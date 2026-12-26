@@ -1,0 +1,40 @@
+/* Weekly timetable board (School Admin and Parent). */
+.wk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--border);border-radius:0 0 var(--r,14px) var(--r,14px);overflow:hidden}
+.wk-day{display:flex;flex-direction:column;gap:6px;min-width:0;padding:0 8px 12px;background:var(--surface)}
+.wk-day header{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 -8px 8px;padding:14px 8px 12px;border-bottom:1px solid var(--border);text-align:center}
+.wk-day header b{font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.wk-day header span{font-size:15px;font-weight:700}
+.wk-day header small{font-size:11px;color:var(--muted)}
+.wk-day.now{background:color-mix(in srgb,var(--emerald) 4%,var(--surface))}
+.wk-day.now header{box-shadow:inset 0 3px 0 var(--emerald)}
+.wk-day.now header b,.wk-day.now header span{color:var(--emerald)}
+.wk-lesson{--wk:var(--navy);position:relative;display:grid;gap:2px;width:100%;text-align:left;padding:10px 10px 10px 16px;border:0;border-radius:10px;background:color-mix(in srgb,var(--wk) 8%,var(--surface));color:inherit;font:inherit}
+.wk-lesson::before{content:"";position:absolute;left:7px;top:11px;bottom:11px;width:3px;border-radius:3px;background:var(--wk)}
+.wk-lesson b{font-size:13.5px;line-height:1.3}
+.wk-lesson span{font-size:11.5px;color:var(--muted)}
+.wk-lesson .wk-time{order:3;margin-top:4px;font-size:11px}
+.wk-lesson.empty{background:none;border:1px dashed var(--border-2)}
+.wk-lesson.empty::before{display:none}
+.wk-c1{--wk:var(--emerald)}
+.wk-c2{--wk:var(--gold)}
+.wk-c3{--wk:var(--blue)}
+.wk-c4{--wk:var(--rose)}
+.wk-c5{--wk:var(--amber)}
+.wk-break{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:5px 0;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);background:repeating-linear-gradient(135deg,var(--fill) 0 6px,transparent 6px 12px);border-radius:8px}
+.wk-break .num{font-weight:500;letter-spacing:0;text-transform:none}
+.wk-picker{display:flex;gap:4px;overflow-x:auto;padding:6px;border:1px solid var(--border);border-radius:14px;background:var(--surface);scrollbar-width:thin}
+.wk-picker button{flex:none;padding:7px 13px;border:0;border-radius:9px;background:none;color:inherit;font:inherit;font-weight:600;font-size:13px;white-space:nowrap;cursor:pointer}
+.wk-picker button:hover{background:var(--fill)}
+.wk-picker button.on{background:var(--navy);color:var(--surface)}
+.wk-picker button i{display:inline-block;width:6px;height:6px;margin-right:7px;border-radius:50%;background:var(--border-2);vertical-align:1px}
+.wk-picker button i.full{background:var(--emerald)}
+.wk-picker button i.part{background:var(--amber)}
+.tt-fill{margin-top:14px}
+#tt-rows .tt-row{grid-template-columns:minmax(0,1fr) 128px 128px auto}
+#tt-rows .input{height:40px;min-width:0;width:100%;padding:0 8px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+@media (max-width:640px){
+.wk{grid-template-columns:1fr}
+#tt-rows .tt-row{grid-template-columns:1fr 1fr auto}
+#tt-rows .tt-row>:first-child{grid-column:1/-1}
+}
+.tt-one{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center}

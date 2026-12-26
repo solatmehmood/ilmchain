@@ -6,6 +6,7 @@
  * the chart and the Issues Center with tabs, filters and the School Owner reply drawer (sgOpenIssueDetail).
  */
 
+import { Select } from "@/components/design/Select";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -222,7 +223,7 @@ function DesignOperationsView() {
               ariaLabel="Staff attendance date"
               onChange={(val) => val && setStaffDate(val)}
             />
-            <select
+            <Select
               className="input"
               style={{ width: "auto", height: 34 }}
               value={staffRole}
@@ -233,10 +234,10 @@ function DesignOperationsView() {
               <option value="School Admin">School Admin</option>
               <option value="Accountant">Accountant</option>
               <option value="Teacher">Teacher</option>
-            </select>
+            </Select>
             <button type="button" className="btn btn-sm" onClick={exportStaffCsv}>
               <Icon name="download" size={13} />
-              Export CSV
+              Export
             </button>
           </div>
         </div>

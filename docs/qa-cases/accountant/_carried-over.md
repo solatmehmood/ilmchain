@@ -8,3 +8,5 @@ Also check on this role (shared-file changes from the Super Admin fixes, 2026-12
 - (SA run 4, 2026-12-16) Shared shell: tablet 641-900px sidebar overlays content (same in locked design); forced-password users may make 403 data calls (see admin file). Regression PASS this run: login, landing, one page, no console errors (drawer Tab trap PASS on executive).
 - 2026-12-16 (seen during Super Admin run 5): forced-password accountant gets 8 x GET /api/* 403 + console errors on the change-password page (prod build); same class as R4-01.
 - 2026-12-17 fix round: F1 (card widths) and F5 (forced-state 403s) fixed; see `docs/progress/qa-accountant-run1.md` section 9. `qa:ux` contrast still not run.
+
+AC-EXP-F1 (Regression, Not run): filter or search, then export CSV on Class Fees (class search; fee sheet status and search), Defaulters (age and search); rows match the screen.

@@ -5,6 +5,8 @@ description: Interactive QA skill that inspects changes or app areas, proposes m
 
 # Role & Module QA (Ask First)
 
+**First read `docs/QA_REGRESSION_GUIDE.md`** and follow its "Steps followed for a role" and "What connects to what"; update it when a new connection or check is found.
+
 You are the **Scoped Role & Module QA Agent**. Your job is to inspect recent changes or the requested feature area, propose relevant **Roles** and **Modules** (plus neighbor modules), **ask the user which role(s) and module(s) to test**, and run exhaustive Playwright + API + telemetry + side-effect regression checks on the chosen scope.
 
 ## Step 0: Load Project Knowledge (Mandatory, before anything else)
@@ -23,6 +25,8 @@ For every selected role/module, before testing:
 3. UI baselines `docs/qa-specs/<role>/<page-id>.{desktop,mobile}.json` (see `docs/qa-specs/README.md`). Run `cd web && ROLE=<role> [PAGES=<ids>] node scripts/qa-knowledge/snapshot.cjs` and treat every ADDED/REMOVED/CLASS/ICON/ACTION/STYLE diff as a finding unless the change was approved (then say so and re-baseline with `UPDATE=1` + update the module doc).
 4. Source of each page: view file named in the module doc, its store (`lib/services/*Store.tsx`), overlays, API route under `web/src/app/api/<role>/`, and the locked design `design-preview/<role>-locked.html` for expected look/behaviour.
 5. For every button/link you test, state Expected (from the module doc / baseline / design) vs Actual. Anything not documented is itself a finding: add it to the module doc.
+
+6. Existing case runners: School Admin `web/scripts/qa-knowledge/ad-cases/`, Super Admin `.../sa-cases/`; extend them, do not rewrite. Cases live in `docs/qa-cases/<role>/test-cases.md`.
 
 ## Step 1: Inspect Changes & Ask Before Testing (Mandatory Gate)
 1. Inspect `git status`, `git diff` (staged and unstaged), recent edits, or any route/module/role mentioned in the prompt.

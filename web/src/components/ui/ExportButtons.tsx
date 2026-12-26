@@ -6,22 +6,15 @@ import { Button } from "./Button";
 
 export interface ExportButtonsProps {
   onCSV?: () => void;
-  onPDF?: () => void;
 }
 
-export function ExportButtons({ onCSV, onPDF }: ExportButtonsProps) {
+export function ExportButtons({ onCSV }: ExportButtonsProps) {
   return (
     <div className="inline-flex items-center gap-2">
       {onCSV ? (
         <Button variant="secondary" onClick={onCSV}>
           <Download className="h-3.5 w-3.5" />
-          CSV
-        </Button>
-      ) : null}
-      {onPDF ? (
-        <Button variant="secondary" onClick={onPDF}>
-          <FileText className="h-3.5 w-3.5" />
-          PDF
+          Export
         </Button>
       ) : null}
     </div>

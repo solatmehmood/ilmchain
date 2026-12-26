@@ -267,7 +267,7 @@ export async function POST(request: Request) {
         cType === "None"
           ? 0
           : cUnit === "pct"
-            ? Math.min(base, Math.round((base * cVal) / 100))
+            ? Math.min(base, Math.round((fee.tuition * cVal) / 100))
             : Math.min(base, Math.round(cVal));
       return [{
         school_id: schoolId,

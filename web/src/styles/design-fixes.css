@@ -811,3 +811,22 @@ body:has(a.nav-item[href="/owner"]) #content table[data-campus-dir] td:first-chi
 .cf-bar input.input.cf-search { width: 240px; max-width: 100%; height: 34px; }
 @media (max-width: 640px) { .cf-bar input.input.cf-search { width: 100%; } }
 .att-link { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--navy); font-weight: 600; cursor: pointer; }
+
+/* Shared Select: keep the show/hide classes the design gave its native dropdowns. */
+.ss-wrap.mob-only{display:none}
+@media (max-width:760px){.ss-wrap.mob-only{display:flex}.ss-wrap.scope-sel{width:100%}}
+.ss-wrap.scope-sel{width:auto}
+@media (max-width:760px){.ss-wrap.scope-sel{width:100%}.gp-sel .ss-wrap{width:100%}}
+
+/* Pill tabs (user, 2026-12-26): wrap a Segx in .seg-pills. */
+#content .pg-filters>.seg-pills{width:auto !important;height:auto;max-width:100%}
+#content .seg-pills .segx{display:flex;flex-wrap:wrap;gap:8px;padding:0;border:0;background:none !important;box-shadow:none}
+#content .seg-pills .segx-thumb{display:none}
+#content .seg-pills .segx button{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font-size:13px;font-weight:600}
+#content .seg-pills .segx button:hover{border-color:var(--ic-forest)}
+#content .seg-pills .segx button.on{background:var(--ic-forest) !important;border-color:var(--ic-forest);color:var(--surface) !important}
+#content .seg-pills .segx button.on .segx-c{background:var(--surface);color:var(--ic-forest)}
+
+/* Phones: the role sheets set overflow-x:hidden, which turns .main into a scroll container and pushes the
+   sticky ticker over the page title. clip hides sideways overflow without doing that (2026-12-26). */
+@media (max-width:640px){html,body,.main,.content{overflow-x:clip}}

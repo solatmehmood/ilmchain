@@ -19,3 +19,6 @@ Also check on this role (shared-file changes from the Super Admin fixes, 2026-12
 
 ## Status after the run 1 fixes (2026-12-18)
 - F1 and F5: fixed (no Back To Overview while forced; 0 responses with 403 on the forced page).
+
+TC-EXP-F1 (Regression, Not run): filter or search, then export CSV on Tests And Exams, Online Classes, Feedback; rows match the screen.
+- TC-CLS-01 | Regression | Class teacher of a class with no students opens Tests And Exams and Overview | Class named, its tests listed | Pass 2026-12-27

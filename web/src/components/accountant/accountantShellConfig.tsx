@@ -25,7 +25,6 @@ import { AccountantOverlayHost } from "@/components/accountant/AccountantOverlay
 /** Design NAV.accountant order (`f` = design feature gate; app feature keys use the same names). App id ac-class-fees = design ac-classes. */
 const AC_NAV: Array<{ id: string; f?: string }> = [
   { id: "ac-overview", f: "fees" },
-  { id: "ac-class-fees", f: "fees" },
   { id: "ac-challans", f: "fees" },
   { id: "ac-collections", f: "fees" },
   { id: "ac-defaulters", f: "fees" },
@@ -34,7 +33,7 @@ const AC_NAV: Array<{ id: string; f?: string }> = [
 ];
 const MODULE_NAME: Record<string, string> = { fees: "Fees & Challans", guides: "How to Use Guides" };
 /** Design BNAV.accountant. */
-const AC_BNAV = ["ac-overview", "ac-class-fees", "ac-collections"];
+const AC_BNAV = ["ac-overview", "ac-challans", "ac-collections"];
 
 export function useAccountantShell(): Omit<ShellFrameProps, "children"> {
   const pathname = usePathname();
@@ -53,13 +52,19 @@ export function useAccountantShell(): Omit<ShellFrameProps, "children"> {
   const isActive = (p: NavItem) =>
     p.href === "/accountant" ? pathname === p.href : pathname === p.href || pathname.startsWith(`${p.href}/`);
 
+  // The challan list and fee rules are drill-downs: leaving the page returns it to the class list.
+  React.useEffect(() => {
+    if (pathname !== "/accountant/challans") setUi({ chTab: "classes" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+
   // Design NAV_COUNT for role accountant.
   const odStudents = new Set(v.challans.filter((c) => isOverdue(c)).map((c) => c.student_id)).size;
   const noVoucher = v.students.filter((s) => !v.challans.some((c) => c.student_id === s.id && c.month === v.curMonth)).length;
   const pendingPayroll = v.payrollSlips.filter((p) => p.month === v.curMonth && p.status !== "Paid").length;
   const navCount: Record<string, [number | string, string]> = {
     "ac-defaulters": [odStudents, "red"],
-    "ac-class-fees": [noVoucher, "amber"],
+    "ac-challans": [noVoucher, "amber"],
     ...(pendingPayroll ? { "ac-payroll": [pendingPayroll, "amber"] as [number, string] } : {}),
   };
 

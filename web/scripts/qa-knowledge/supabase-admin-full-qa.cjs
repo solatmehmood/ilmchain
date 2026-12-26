@@ -482,7 +482,7 @@ async function cleanup() {
   }
 
   // Bulk import modal opens cleanly
-  const importBtn = p.locator('button:has-text("Import CSV"), button:has-text("Bulk Import")').first();
+  const importBtn = p.locator('button:has-text("Import Students"), button:has-text("Bulk Import")').first();
   if ((await importBtn.count()) > 0) {
     await importBtn.click();
     await sleep(400);

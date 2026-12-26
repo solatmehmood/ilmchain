@@ -103,6 +103,7 @@ export async function POST(request: Request) {
   }
 
   const date = body.date as string;
+  if (date > appDate()) return apiError("Attendance cannot be marked for a future date.", 400);
   const rows: Array<Record<string, unknown>> = [];
 
   for (const e of body.entries) {

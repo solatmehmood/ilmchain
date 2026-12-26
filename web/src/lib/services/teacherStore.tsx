@@ -75,6 +75,9 @@ export interface TeacherFeedbackItem {
   detail: string;
   status: "Open" | "In Review" | "Resolved";
   response?: string;
+  replyBy?: string;
+  replyRole?: string;
+  replyAt?: string;
 }
 
 const TEACHER_STUDENTS: Student[] = DEMO_STUDENTS.filter(

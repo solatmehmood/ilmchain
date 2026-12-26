@@ -2,6 +2,7 @@
 
 /* Database mode (owner, 2026-12-25): who was present, student by student and staff member by staff member. */
 
+import { Select } from "@/components/design/Select";
 import React, { useEffect, useRef, useState } from "react";
 import { useExecutive, useGpCampuses } from "@/lib/services/executiveStore";
 import { CalendarFilter, EmptyState } from "@/components/design/kit";
@@ -58,12 +59,12 @@ function Bar({ q, onQ, status, onStatus, statuses, count }: { q: string; onQ: (v
   return (
     <div className="cf-bar">
       <input type="search" className="input cf-search" placeholder="Search name" value={q} onChange={(e) => onQ(e.target.value)} aria-label="Search by name" />
-      <select className="input" style={{ width: "auto", height: 34 }} value={status} onChange={(e) => onStatus(e.target.value)} aria-label="Filter by status">
+      <Select className="input" style={{ width: "auto", height: 34 }} value={status} onChange={(e) => onStatus(e.target.value)} aria-label="Filter by status">
         <option value="all">All Statuses</option>
         {statuses.map((s) => (
           <option key={s}>{s}</option>
         ))}
-      </select>
+      </Select>
       <span className="grow" />
       <span className="sm muted">{count}</span>
     </div>
@@ -284,14 +285,14 @@ export function AttendanceLive() {
           />
           <span className="grow" />
           <CalendarFilter type="date" value={date} max={getAppToday()} clearable={false} minWidth={168} ariaLabel="Attendance date" onChange={(v) => v && setDate(v)} />
-          <select className="input" style={{ width: "auto", height: 34 }} value={campus} onChange={(e) => setUi({ gpOpsCamp: e.target.value })} aria-label="Filter by campus">
+          <Select className="input" style={{ width: "auto", height: 34 }} value={campus} onChange={(e) => setUi({ gpOpsCamp: e.target.value })} aria-label="Filter by campus">
             <option value="all">All Campuses</option>
             {C.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       </div>
       {view === "students" ? <StudentsTab campus={campus} date={date} exportRef={exportRef} /> : <StaffTab campus={campus} date={date} exportRef={exportRef} />}

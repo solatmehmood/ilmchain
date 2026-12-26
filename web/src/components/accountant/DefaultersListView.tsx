@@ -5,16 +5,17 @@
 import React, { useState } from "react";
 import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
-import { daysBetween, fdate, monthLabel } from "@/lib/design/charts";
+import { Segx } from "@/components/super-admin/AddSchoolDrawer";
+import { fdate, monthLabel } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
 import { reminderSummary, sendFeeReminder } from "@/lib/services/feeReminder";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { AcHead, AdExportBtn, AdStat, StatClick, defaulterGroups, money, pf, runExport, sgCSV, sgPDF } from "@/components/accountant/acKit";
+import { AcHead, AdStat, StatClick, defaulterGroups, money, pf, sgCSV } from "@/components/accountant/acKit";
 import { cBal, cStatus, isOverdue, useAcUi, useAcView } from "@/components/accountant/acUi";
 
 export function DefaultersListView() {
   const v = useAcView();
-  const { ui, setUi, open, guard, log, acLog } = useAcUi();
+  const { ui, setUi, open, guard, acLog } = useAcUi();
   const [q, setQ] = useState("");
   const allGroups = defaulterGroups(v, ui);
   const fAge = ui.defAge;
@@ -27,13 +28,14 @@ export function DefaultersListView() {
       .toLowerCase()
       .includes(ql);
   const shown = groups.filter(matchesQ);
-  const overdue = v.challans.filter((c) => isOverdue(c));
+  // Cards follow class and search; the age filter is what they set, so each card adds up the students that filter shows (by oldest due).
+  const matched = allGroups.filter(matchesQ);
+  const owed = (g: (typeof groups)[number]) => g.list.filter((c) => isOverdue(c));
+  const overdue = matched.flatMap(owed);
   const bucket = (lo: number, hi: number) =>
-    overdue
-      .filter((c) => {
-        const d = daysBetween(c.dueDate, v.today);
-        return d >= lo && d <= hi;
-      })
+    matched
+      .filter((g) => g.days >= lo && g.days <= hi)
+      .flatMap(owed)
       .reduce((a, c) => a + cBal(c), 0);
   // Supabase mode sends real email and reports the outcome; mock mode keeps the design's demo wording.
   const sendTo = (g: { s: { name: string; guardianEmail?: string }; bal: number; oldest: { dueDate: string } }) =>
@@ -75,28 +77,21 @@ export function DefaultersListView() {
   const csv = () =>
     sgCSV(
       `ilmchain-defaulters-${v.today}.csv`,
-      [["Student ID", "Student", "Class", "Guardian", "Phone", "Pending Challans", "Oldest Due", "Days Overdue", "Outstanding (PKR)"], ...allGroups.map((g) => [g.s.id, g.s.name, g.s.className, g.s.guardianName, g.s.guardianPhone, g.list.length, g.oldest.dueDate, g.days, g.bal])],
-      pf(`Defaulters list exported (${allGroups.length} students).`)
+      [["Student ID", "Student", "Class", "Guardian", "Phone", "Pending Challans", "Oldest Due", "Days Overdue", "Outstanding (PKR)"], ...shown.map((g) => [g.s.id, g.s.name, g.s.className, g.s.guardianName, g.s.guardianPhone, g.list.length, g.oldest.dueDate, g.days, g.bal])],
+      pf(`Defaulters list exported (${shown.length} students).`)
     );
-  const pdf = () =>
-    sgPDF(v, "Fee Defaulters Report", `${allGroups.length} students · Total ${money(allGroups.reduce((a, g) => a + g.bal, 0))}`, ["Student", "Class", "Guardian", "Phone", "Oldest Due", "Days Overdue", "Outstanding"], allGroups.map((g) => [g.s.name, g.s.className, g.s.guardianName, g.s.guardianPhone, fdate(g.oldest.dueDate), `${g.days}d`, money(g.bal)]));
 
   return (
     <>
       <AcHead
         v={v}
         title="Defaulters List"
-        sub="Students with pending or overdue balances. Send reminders, export lists, or collect payment directly."
+        sub="Students who owe fees. Remind the guardian or collect the payment."
         actions={
           <>
-            <AdExportBtn onClick={() => runExport("defaulters", v, ui, log)} />
             <button type="button" className="btn" onClick={csv}>
               <Icon name="download" size={14} />
-              CSV
-            </button>
-            <button type="button" className="btn" onClick={pdf}>
-              <Icon name="file" size={14} />
-              PDF
+              Export
             </button>
             {shown.length ? (
               <button type="button" className="btn btn-primary" onClick={remindAll}>
@@ -112,26 +107,18 @@ export function DefaultersListView() {
           <AdStat label="Total overdue" value={money(overdue.reduce((a, c) => a + cBal(c), 0))} sub={pf(`${new Set(overdue.map((c) => c.student_id)).size} students`)} />
         </StatClick>
         <StatClick onClick={() => setUi({ defAge: "1-30", defMode: "overdue" })}>
-          <AdStat label="1–30 days" value={money(bucket(1, 30))} sub="Recently overdue · click to filter" />
+          <AdStat label="1–30 days" value={money(bucket(1, 30))} sub="Recently overdue" />
         </StatClick>
         <StatClick onClick={() => setUi({ defAge: "31-60", defMode: "overdue" })}>
-          <AdStat label="31–60 days" value={money(bucket(31, 60))} sub="Follow up by phone · click to filter" />
+          <AdStat label="31–60 days" value={money(bucket(31, 60))} sub="Follow up by phone" />
         </StatClick>
         <StatClick onClick={() => setUi({ defAge: "61+", defMode: "overdue" })}>
-          <AdStat label="61+ days" value={money(bucket(61, 9999))} sub="Escalate to principal · click to filter" />
+          <AdStat label="61+ days" value={money(bucket(61, 9999))} sub="Escalate to principal" />
         </StatClick>
       </div>
-      <div className="card">
-        <div className="toolbar" style={{ flexWrap: "wrap", gap: 8 }}>
-          <div className="seg" role="tablist">
-            {[
-              ["overdue", "Overdue only"],
-              ["all", "All pending"],
-            ].map(([k, l]) => (
-              <button type="button" role="tab" key={k} aria-selected={ui.defMode === k} className={ui.defMode === k ? "on" : ""} onClick={() => setUi({ defMode: k! })}>
-                {l}
-              </button>
-            ))}
+      <div className="pg-filters mb">
+          <div className="seg-pills">
+            <Segx cur={ui.defMode} onPick={(x) => setUi({ defMode: x })} opts={[["overdue", "Overdue only"], ["all", "All pending"]]} />
           </div>
           <SearchSelect
             name="cls"
@@ -143,7 +130,7 @@ export function DefaultersListView() {
           />
           <div className="search">
             <Icon name="search" size={15} />
-            <input type="search" placeholder="Search student or guardian…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search defaulters" />
+            <input type="search" placeholder="Search name…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search defaulters" />
           </div>
           {fAge !== "all" || ui.defCls !== "all" ? (
             <button type="button" className="btn btn-sm btn-ghost" onClick={() => setUi({ defAge: "all", defCls: "all" })}>
@@ -151,86 +138,59 @@ export function DefaultersListView() {
               Reset
             </button>
           ) : null}
-          <span className="grow" />
-          <span className="sm muted">
-            {pf(`${groups.length} students`)} · <strong>{money(groups.reduce((a, g) => a + g.bal, 0))}</strong>
-          </span>
-        </div>
+      </div>
+      <div className="card">
         <div className="table-wrap">
-          <table className="table sg-tight">
+          <table className="table ac-ch ac-def">
             <thead>
               <tr>
                 <th>Student</th>
                 <th>Guardian</th>
-                <th>Pending Challans</th>
-                <th>Oldest Due</th>
-                <th>Outstanding</th>
-                <th>Last Reminder</th>
+                <th>Oldest due</th>
+                <th>Balance Due</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              {groups.length ? (
-                groups.map((g) => {
-                  const last = v.payments.filter((p) => p.student_id === g.s.id).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))[0];
-                  const chips = g.list.map((c) => `${monthLabel(c.month)} · ${cStatus(c)}`);
+              {shown.length ? (
+                shown.map((g) => {
                   const rem = v.remindedIds[g.s.id];
                   return (
-                    <tr key={g.s.id} hidden={!matchesQ(g)}>
+                    <tr key={g.s.id}>
                       <td>
                         <div className="cell-title nw">{g.s.name}</div>
-                        <div className="cell-sub nw">
-                          {g.s.className} · {g.s.id}
-                        </div>
+                        <div className="cell-sub nw">{g.s.className}</div>
                       </td>
                       <td>
                         <div className="nw">{g.s.guardianName}</div>
                         <div className="cell-sub nw">{g.s.guardianPhone}</div>
                       </td>
-                      <td>
-                        {chips.map((t, i) => (
-                          <span className="chip" key={i} style={{ margin: "1px 4px 1px 0" }}>
-                            {t}
-                          </span>
-                        ))}
-                      </td>
                       <td className="nw">
                         {fdate(g.oldest.dueDate)}
-                        {g.days > 0 ? <span className="overdue-tag">{g.days} days overdue</span> : <span className="cell-sub">Not yet due</span>}
+                        <div className="cell-sub">{g.days > 0 ? <span className="overdue-tag">{g.days} days overdue</span> : "Not yet due"}</div>
                       </td>
-                      <td className="r nw strong">{money(g.bal)}</td>
-                      <td className="nw sec">
-                        {rem ? (
-                          <>
-                            <Icon name="tick" size={14} style={{ display: "inline", verticalAlign: -2, color: "var(--green-tx)" }} /> {rem}
-                          </>
-                        ) : (
-                          <span className="muted">Not sent</span>
-                        )}
+                      <td className="nw">
+                        <b className="strong">{money(g.bal)}</b>
+                        <div className="cell-sub">{g.list.map((c) => monthLabel(c.month)).join(", ")}</div>
                       </td>
-                      <td className="r nw">
+                      <td className="nw">
                         <button type="button" className="btn btn-sm" onClick={() => remind(g.s.id)}>
-                          <Icon name="bell" size={14} />
+                          <Icon name={rem ? "tick" : "bell"} size={14} />
                           Remind
                         </button>{" "}
-                        <button type="button" className="btn btn-sm" onClick={() => open({ kind: "pay", id: g.oldest.id })}>
+                        <button type="button" className="btn btn-sm btn-primary" onClick={() => open({ kind: "pay", id: g.oldest.id, all: true })}>
                           <Icon name="wallet" size={14} />
                           Collect
-                        </button>{" "}
-                        {last ? (
-                          <button className="btn btn-sm btn-ghost" onClick={() => open({ kind: "receipt", id: last.id })}>
-                            <Icon name="receipt" size={14} />
-                            Last receipt
-                          </button>
-                        ) : null}
+                        </button>
+                        {rem ? <div className="cell-sub">Reminded {rem}</div> : null}
                       </td>
                     </tr>
                   );
                 })
               ) : (
                 <tr>
-                  <td colSpan={7}>
-                    <div className="empty-row">No defaulters for this filter. All balances are clear.</div>
+                  <td colSpan={5}>
+                    <div className="empty-row">No defaulters for this filter.</div>
                   </td>
                 </tr>
               )}

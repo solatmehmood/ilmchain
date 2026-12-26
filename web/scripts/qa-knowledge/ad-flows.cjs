@@ -54,7 +54,7 @@ const step = async (name, fn) => { if (process.env.STEPS && !new RegExp(process.
     await fill('phone', '+92 300 7654321');
     await fill('email', 'qa-test-admit@ilmchain.test');
     await fill('address', 'QA-Test House 9, Lahore');
-    await submit('Admit student');
+    await submit('Add Student');
     const r = (await sb.from('students').select('*').eq('full_name', 'QA-Test Admitted One')).data;
     obs(`DB rows ${r.length}: ${JSON.stringify(r[0] || null)}`);
     if (r[0]) obs('challans for new student: ' + JSON.stringify((await sb.from('fee_challans').select('billing_month,tuition_pkr,status').eq('student_id', r[0].id)).data));
@@ -65,16 +65,16 @@ const step = async (name, fn) => { if (process.env.STEPS && !new RegExp(process.
   await step('admit student: invalid phone / double click', async () => {
     await go('students'); await open('Add Student');
     await fill('name', 'QA-Test Bad Phone'); await fill('guardian', 'x'); await fill('phone', 'abcdef');
-    await submit('Admit student');
+    await submit('Add Student');
     obs('DB after phone "abcdef": ' + JSON.stringify((await sb.from('students').select('guardian_phone,guardian_name').eq('full_name', 'QA-Test Bad Phone')).data));
     await go('students'); await open('Add Student');
     await fill('name', 'QA-Test Double Click'); await fill('guardian', 'QA-Test G'); await fill('phone', '+92 300 1230000');
-    await clearT(); await p.locator('button:visible', { hasText: 'Admit student' }).last().dblclick(); await p.waitForTimeout(4000);
+    await clearT(); await p.locator('button:visible', { hasText: 'Add Student' }).last().dblclick(); await p.waitForTimeout(4000);
     obs('toasts ' + await toasts());
     obs('DB rows after double click: ' + (await sb.from('students').select('id').eq('full_name', 'QA-Test Double Click')).data.length);
   });
   await step('import CSV', async () => {
-    await go('students'); await open('Import CSV');
+    await go('students'); await open('Import Students');
     const [dl] = await Promise.all([p.waitForEvent('download'), p.locator('button:visible', { hasText: 'Download Sample CSV' }).last().click()]);
     const f = path.join(L.OUT, dl.suggestedFilename()); await dl.saveAs(f);
     const raw = fs.readFileSync(f);

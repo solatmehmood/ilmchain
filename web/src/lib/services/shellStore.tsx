@@ -131,7 +131,7 @@ const DEFAULT_VIDEO_GUIDES: VideoGuide[] = [
     role: "admin",
     module: "ad-students",
     category: "ad-students",
-    title: "Admit a new student",
+    title: "Add a new student",
     summary: "Add a student with class, guardian and discount — the right fees follow automatically.",
     duration: "03:45",
     steps: ["Open Students & Admissions", "Click + Add Student", "Fill student and guardian details", "Choose class and discount, then save"],

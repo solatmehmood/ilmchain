@@ -6,6 +6,7 @@
  * editForm(), 'add-school' drawer and 'delete-school' modal.
  */
 
+import { Select } from "@/components/design/Select";
 import { isValidPhone } from "@/lib/utils/phone";
 import { MarkPaidForm } from "@/components/super-admin/MarkPaidForm";
 import { logoutDay } from "@/lib/config/billing";
@@ -188,9 +189,9 @@ export function SchoolsBillingView() {
   const exportCsv = () => {
     downloadCSV("schools.csv", [
       ["ID", "School", "City", "Country", "Address", "Amount (PKR)", "Billing", "Students", "School owner email", "School owner name", "School owner phone", "Joining date", "Next invoice", "Status", "Modules on"],
-      ...S.map((x) => [x.id, x.name, x.city, x.country, x.address || "", x.monthlyFeePKR, cycleLabel(x), enrolledOf(x), x.principalEmail, x.ownerName || "", x.ownerPhone || "", x.createdAt || "", x.nextInvoiceDate, x.status, modCount(x)]),
+      ...list.map((x) => [x.id, x.name, x.city, x.country, x.address || "", x.monthlyFeePKR, cycleLabel(x), enrolledOf(x), x.principalEmail, x.ownerName || "", x.ownerPhone || "", x.createdAt || "", x.nextInvoiceDate, x.status, modCount(x)]),
     ]);
-    toast("Report exported", "ok", `schools.csv · ${S.length} row${S.length === 1 ? "" : "s"}`);
+    toast("Report exported", "ok", `schools.csv · ${list.length} row${list.length === 1 ? "" : "s"}`);
   };
   const goFeatures = (id: string) => router.push(`/super-admin/features?school=${id}`);
   const log = (x: School, text: string) => [{ date: TODAY, text, by: "Super Admin" }, ...(x.activityLog || [])];
@@ -1044,13 +1045,13 @@ export function SchoolsBillingView() {
                 <input type="text" name="city" value={ef.city} maxLength={80} onChange={(e) => setEf({ ...ef, city: e.target.value })} />
               </Field>
               <Field label="Country">
-                <select name="country" value={ef.country} onChange={(e) => setEf({ ...ef, country: e.target.value })}>
+                <Select name="country" value={ef.country} onChange={(e) => setEf({ ...ef, country: e.target.value })}>
                   {(COUNTRIES.includes(ef.country) ? COUNTRIES : [ef.country, ...COUNTRIES]).map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
                   ))}
-                </select>
+                </Select>
               </Field>
               <Field label="School Address" cls="span2" ic="pin">
                 <input
@@ -1127,10 +1128,10 @@ export function SchoolsBillingView() {
                   onChange={(e) => setEf({ ...ef, amount: e.target.value === "" ? "" : Number(e.target.value) })} />
               </Field>
               <Field label="Billing">
-                <select name="cycle" value={ef.cycle} onChange={(e) => setEf({ ...ef, cycle: e.target.value as "monthly" | "yearly" })}>
+                <Select name="cycle" value={ef.cycle} onChange={(e) => setEf({ ...ef, cycle: e.target.value as "monthly" | "yearly" })}>
                   <option value="monthly">Monthly</option>
                   <option value="yearly">Yearly</option>
-                </select>
+                </Select>
               </Field>
               <Field
                 label="Students (approx.)"
@@ -1154,14 +1155,14 @@ export function SchoolsBillingView() {
                 />
               </Field>
               <Field label="Payment method" ic="card">
-                <select name="method" value={ef.method} onChange={(e) => setEf({ ...ef, method: e.target.value })}>
+                <Select name="method" value={ef.method} onChange={(e) => setEf({ ...ef, method: e.target.value })}>
                   {ef.method ? null : <option value="">Not set</option>}
                   {(PAYMENT_METHODS.includes(ef.method) || !ef.method ? PAYMENT_METHODS : [ef.method, ...PAYMENT_METHODS]).map((m) => (
                     <option key={m} value={m}>
                       {m}
                     </option>
                   ))}
-                </select>
+                </Select>
               </Field>
               <RolesSection roles={ef.roles} onChange={(r) => setEf({ ...ef, roles: r })} />
               <FormError msg={editErr} cls="span2" />
@@ -1310,7 +1311,7 @@ export function SchoolsBillingView() {
             cur={saFilter}
             onPick={(v) => setSaFilter(v as "all" | BillingState)}
           />
-          <select
+          <Select
             className="input"
             style={{ width: "auto", minWidth: 140, height: 34 }}
             value={saCampType}
@@ -1320,7 +1321,7 @@ export function SchoolsBillingView() {
             <option value="all">All Campuses</option>
             <option value="single">Single Campus</option>
             <option value="multi">Multi-Campus</option>
-          </select>
+          </Select>
           <span className="grow" />
           <span className="sm muted" id="sa-count">
             {list.length} of {S.length} schools
@@ -1422,7 +1423,7 @@ export function SchoolsBillingView() {
               </div>
               <div className="field mt">
                 <span className="lbl">Reason (optional)</span>
-                <select name="reason" value={delReason} onChange={(e) => setDelReason(e.target.value)}>
+                <Select name="reason" value={delReason} onChange={(e) => setDelReason(e.target.value)}>
                   <option value="">No reason given</option>
                   {[
                     "Contract ended",
@@ -1436,7 +1437,7 @@ export function SchoolsBillingView() {
                       {r}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             </form>
           ) : null}

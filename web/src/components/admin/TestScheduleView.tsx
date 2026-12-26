@@ -2,6 +2,7 @@
 
 /** School Admin · Master Test Schedule — exact port of design P['ad-tests'] + tsWeekGrid() + tsListRows(). */
 
+import { sameTime } from "@/lib/utils/paperSlot";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { shortRef } from "@/lib/utils/shortRef";
 import React from "react";
@@ -9,13 +10,12 @@ import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
 import { Tween } from "@/components/design/kit";
 import { addDays, daysBetween, fdate } from "@/lib/design/charts";
-import { exportPrintPDF, downloadCSV } from "@/lib/utils/format";
+import { downloadCSV } from "@/lib/utils/format";
 import { designToast } from "@/lib/design/toasts";
-import { AdExportBtn, AdHead, AdStat, DateWrap, Segx, StatClick, WEEKDAY, dlCSV, fshort } from "@/components/admin/adKit";
+import { AdHead, AdStat, DateWrap, Segx, StatClick, WEEKDAY, fshort } from "@/components/admin/adKit";
 import { useAdminUi, useAdminView } from "@/components/admin/adminUi";
 import { DT } from "@/components/admin/OnlineClassesView";
 import { t12 } from "@/components/admin/adDerive";
-import { CLASS_CODE } from "@/components/admin/AdminOverview";
 import type { CampusTest } from "@/lib/services/adminStore";
 
 export const TEST_KINDS = ["Quiz", "Class Test", "Daily Test", "Weekly Test", "Unit Test", "Monthly Test", "Practical", "Mid-Term Exam", "Final Exam"];
@@ -51,58 +51,55 @@ export function TestScheduleView() {
   const { open, ui: U, setUi } = useAdminUi();
   const v = useAdminView();
   const { today } = v;
-  const T = useTests();
+  const all = useTests();
+  // Exams have their own tab; quizzes, class tests and practicals share the other. Clashes look at both.
+  const tab = U.tsTab === "exams" ? "exams" : "tests";
+  const inTab = (kind: string) => /exam/i.test(kind) === (tab === "exams");
+  const T = all.filter((t) => inTab(t.kind));
   const ui = {
     tsView: U.tsView || "week", tsWeek: U.tsWeek || wkStart(today), tsCls: U.tsCls || "all", tsSub: U.tsSub || "all", tsList: U.tsList || "upcoming",
-    tsKind: U.tsKind || "all", tsTeacher: U.tsTeacher || "all", tsDate: U.tsDate || "", tsQ: U.tsQ || "",
+     tsKind: U.tsKind || "all", tsDate: U.tsDate || "",
   };
   const up = T.filter((t) => !t.done);
-  const byDay: Record<string, TsView[]> = {}, byWk: Record<string, TsView[]> = {};
-  up.forEach((t) => {
+  const upAll = all.filter((t) => !t.done);
+  const byDay: Record<string, TsView[]> = {};
+  upAll.forEach((t) => {
     (byDay[`${t.className}|${t.date}`] ||= []).push(t);
-    (byWk[`${t.className}|${wkStart(t.date)}`] ||= []).push(t);
   });
-  const C = {
-    days: Object.values(byDay).filter((a) => a.length > 1),
-    weeks: Object.entries(byWk).filter(([, a]) => a.length >= 4).map(([k, a]) => ({ cls: k.split("|")[0]!, week: k.split("|")[1]!, n: a.length })),
-  };
-  const isClash = (t: TsView) => !t.done && T.filter((x) => !x.done && x.className === t.className && x.date === t.date).length > 1;
+  const isClash = (t: TsView) => !t.done && upAll.some((x) => x.id !== t.id && x.className === t.className && x.date === t.date && sameTime(t, x));
+  // Days on which a class is double booked (only older entries; new ones are refused on save).
+  const clashDays = Object.values(byDay).filter((a) => a.some(isClash)).length;
   const ws = wkStart(today), wkEnd = addDays(ws, 11);
   const n14 = up.filter((t) => t.date <= addDays(today, 14)).length;
   const thisWk = up.filter((t) => t.date >= today && t.date <= addDays(ws, 4)).length;
   const nextWk = up.filter((t) => t.date >= addDays(ws, 7) && t.date <= wkEnd).length;
   const subs = [...new Set(T.map((t) => t.subject))].sort();
-  const teachers = [...new Set(T.map((t) => t.teacher))].sort();
-  const q = ui.tsQ.trim().toLowerCase();
   const tsFilter = (t: TsView) =>
     (ui.tsCls === "all" || t.className === ui.tsCls) &&
     (ui.tsSub === "all" || t.subject === ui.tsSub) &&
     (ui.tsKind === "all" || t.kind === ui.tsKind) &&
-    (ui.tsTeacher === "all" || t.teacher === ui.tsTeacher) &&
-    (!ui.tsDate || t.date === ui.tsDate) &&
-    (!q || `${t.id} ${t.className} ${t.subject} ${t.title} ${t.teacher} ${t.kind}`.toLowerCase().includes(q));
-  const hasFilter = ui.tsCls !== "all" || ui.tsSub !== "all" || ui.tsKind !== "all" || ui.tsTeacher !== "all" || !!ui.tsDate || !!q;
+    (!ui.tsDate || ui.tsView !== "list" || t.date === ui.tsDate);
+  const hasFilter = ui.tsCls !== "all" || ui.tsSub !== "all" || ui.tsKind !== "all" || !!ui.tsDate;
   const listFilter = (t: TsView) => ui.tsList === "all" || (ui.tsList === "upcoming") !== t.done;
-  const matched = T.filter((t) => tsFilter(t) && (ui.tsView === "week" || listFilter(t))).length;
-  const scrollAlerts = () => document.querySelector(".ts-alerts")?.scrollIntoView({ behavior: "smooth" });
+  const month = ui.tsWeek.slice(0, 7);
+  const first = `${month}-01`;
+  const gridStart = wkStart(first);
+  const cells = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i)).filter((d, i) => i < 35 || d.startsWith(month));
+  const monthName = new Date(`${first}T00:00:00`).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  const sunday = T.some((t) => t.date.startsWith(month) && dow(t.date) === 0 && tsFilter(t));
+  const goMonth = (step: number) => setUi({ tsWeek: addDays(first, step < 0 ? -1 : 32).slice(0, 7) + "-01" });
   const openT = (t: TsView) => open({ kind: "test", id: t.id });
 
-  const csvRows = () => T.filter((t) => tsFilter(t) && listFilter(t)).map((t) => [t.id, t.date, t12(t.time), t.dur, t.className, t.subject, t.kind, t.title, t.teacher, t.totalMarks, t.done ? "Completed" : "Upcoming", ...(isSupabaseConfigured() ? [t.topics ?? ""] : [])]);
+  // Month view: the shown month, done and upcoming alike. List view: its tab.
+  const shownTests = () => T.filter((t) => tsFilter(t) && (ui.tsView === "list" ? listFilter(t) : t.date.startsWith(month)));
+  const matched = shownTests().length;
+  const kinds = [...new Set([...TEST_KINDS.filter(inTab), ...T.map((t) => t.kind)])];
+  const csvRows = () => shownTests().map((t) => [t.id, t.date, t12(t.time), t.dur, t.className, t.subject, t.kind, t.title, t.teacher, t.totalMarks, t.done ? "Completed" : "Upcoming", ...(isSupabaseConfigured() ? [t.topics ?? ""] : [])]);
   const exportCSV = () => {
     const rows = csvRows();
     downloadCSV(`ilmchain-test-schedule-${ui.tsDate || today}.csv`, [["Test ID", "Date", "Time", "Duration (min)", "Class", "Subject", "Type", "Title", "Teacher", "Marks", "Status", ...(isSupabaseConfigured() ? ["Topics"] : [])], ...rows]);
     designToast(`Test schedule exported (${rows.length} tests).`, "ok");
   };
-  const exportPDF = () =>
-    exportPrintPDF("Tests And Exams Schedule", `${csvRows().length} tests`, ["Test ID", "Date", "Time", "Class", "Subject", "Type", "Title", "Teacher", "Marks", "Status"], csvRows().map((r) => [shortRef(String(r[0])), fdate(String(r[1])), r[2]!, r[4]!, r[5]!, r[6]!, r[7]!, r[8]!, r[9]!, r[10]!]));
-  const exportAll = () =>
-    dlCSV("test-schedule.csv", [
-      ["ID", "Date", "Time", "Class", "Subject", "Type", "Title", "Topics", "Teacher", "Marks", "Status", "Class average %"],
-      ...T.map((t) => [t.id, t.date, t.time, t.className, t.subject, t.kind, t.title, t.topics ?? "", t.teacher, t.totalMarks, t.done ? "Completed" : "Upcoming", t.done ? Math.round(t.avg) : ""]),
-    ]);
-
-  const days = [0, 1, 2, 3, 4].map((i) => addDays(ui.tsWeek, i));
-  const gridCls = v.classLabels.filter((c) => ui.tsCls === "all" || c === ui.tsCls);
   const listRows = T.filter((t) => tsFilter(t) && listFilter(t)).sort((a, b) =>
     ui.tsList === "done" ? (b.date + b.time).localeCompare(a.date + a.time) : (a.date + a.time).localeCompare(b.date + b.time)
   );
@@ -113,17 +110,12 @@ export function TestScheduleView() {
         school={v.school}
         campus={v.campusName}
         title="Tests And Exams"
-        sub="Every upcoming and completed test across classes, subjects, and teachers — with automatic clash detection."
+        sub="Tests and exams for every class."
         actions={
           <>
-            {isSupabaseConfigured() ? null : <AdExportBtn onClick={exportAll} />}
             <button type="button" className="btn" onClick={exportCSV}>
               <Icon name="download" size={14} />
-              CSV
-            </button>
-            <button type="button" className="btn" onClick={exportPDF}>
-              <Icon name="file" size={14} />
-              PDF
+              Export
             </button>
             <button type="button" className="btn btn-primary" onClick={() => open({ kind: "add-test" })}>
               <Icon name="plus" size={15} />
@@ -132,209 +124,129 @@ export function TestScheduleView() {
           </>
         }
       />
+      <div className="pg-tabs">
+        <Segx
+          cur={tab}
+          onPick={(x) => setUi({ tsTab: x, tsKind: "all" })}
+          opts={[
+            ["tests", "Tests"],
+            ["exams", "Exams"],
+          ]}
+        />
+      </div>
+      <div className="pg-filters mb">
+        <SearchSelect
+          name="cls"
+          compact
+          opts={[["all", "All classes"], ...v.classLabels]}
+          value={ui.tsCls}
+          onChange={(val) => setUi({ tsCls: val })}
+          aria-label="Filter by class"
+        />
+        <SearchSelect
+          name="sub"
+          compact
+          opts={[["all", "All subjects"], ...subs]}
+          value={ui.tsSub}
+          onChange={(val) => setUi({ tsSub: val })}
+          aria-label="Filter by subject"
+        />
+        <SearchSelect
+          compact
+          opts={[["all", "All types"], ...kinds]}
+          value={ui.tsKind}
+          onChange={(val) => setUi({ tsKind: val })}
+          aria-label="Filter by test type"
+        />
+        {ui.tsView === "list" ? (
+          <DateWrap type="date" title="Filter by exact test date" ariaLabel="Filter by exact test date" width={148} value={ui.tsDate} label={ui.tsDate ? fdate(ui.tsDate) : "Select Date"} onChange={(x) => setUi({ tsDate: x })} />
+        ) : null}
+        {hasFilter ? (
+          <button type="button" className="btn btn-sm btn-ghost" onClick={() => setUi({ tsCls: "all", tsSub: "all", tsKind: "all", tsDate: "" })}>
+            <Icon name="x" size={13} />
+            Reset
+          </button>
+        ) : null}
+      </div>
       <div className="stats mb">
         <StatClick onClick={() => setUi({ tsView: "list", tsList: "upcoming" })}>
-          <AdStat label="Upcoming tests (14 days)" value={<Tween k="ts-n" val={n14} />} sub={`${up.length} scheduled in total`} />
+          <AdStat label={`Upcoming ${tab} (14 days)`} value={<Tween k="ts-n" val={n14} />} sub={`${up.length} scheduled in total`} />
         </StatClick>
         <StatClick onClick={() => setUi({ tsView: "week", tsWeek: ws })}>
           <AdStat label="This week / next week" value={`${thisWk} / ${nextWk}`} sub={`Week of ${fshort(ws)} and ${fshort(addDays(ws, 7))}`} />
         </StatClick>
-        <StatClick onClick={scrollAlerts}>
-          <AdStat label="Schedule clashes" value={<Tween k="ts-c" val={C.days.length} />} sub={C.days.length ? "Same class, same day" : "No overlaps"} />
-        </StatClick>
-        <StatClick onClick={scrollAlerts}>
-          <AdStat label="Heavy weeks" value={<Tween k="ts-h" val={C.weeks.length} />} sub={C.weeks.length ? "4 or more tests for one class" : "Load is balanced"} />
+        <StatClick onClick={() => setUi({ tsView: "list", tsList: "upcoming" })}>
+          <AdStat label="Schedule clashes" value={<Tween k="ts-c" val={clashDays} />} sub={clashDays ? "Same class, same time" : "No overlaps"} />
         </StatClick>
       </div>
-      {C.days.length || C.weeks.length ? (
-        <div className="card mb ts-alerts">
-          <div className="card-head">
-            <div>
-              <h3>
-                <span className="h-ic t-red">
-                  <Icon name="alert" size={15} />
-                </span>
-                Overlaps to review
-              </h3>
-              <p>Move one test so a class never sits two papers on the same day</p>
-            </div>
-          </div>
-          {C.days.map((a) => (
-            <div className="ta-row" key={a[0]!.className + a[0]!.date}>
-              <span className="ta-ic">
-                <Icon name="alert" size={15} />
-              </span>
-              <div className="ta-t">
-                <b>
-                  {a[0]!.className} · {WEEKDAY[dow(a[0]!.date)]}, {fdate(a[0]!.date)}
-                </b>
-                <span>{a.map((t) => `${t.subject} ${t.kind.toLowerCase()} (${t12(t.time)})`).join(" and ")}</span>
-              </div>
-              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                {a.map((t) => (
-                  <button className="btn btn-sm" key={t.id} onClick={() => openT(t)}>
-                    <Icon name="edit" size={13} />
-                    {t.subject}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
-          {C.weeks.map((w) => (
-            <div className="ta-row warn" key={w.cls + w.week}>
-              <span className="ta-ic">
-                <Icon name="clock" size={15} />
-              </span>
-              <div className="ta-t">
-                <b>
-                  {w.cls} · week of {fdate(w.week)}
-                </b>
-                <span>{w.n} tests in five school days — consider spreading them out</span>
-              </div>
-              <button className="btn btn-sm" onClick={() => setUi({ tsView: "week", tsWeek: w.week })}>
-                <Icon name="calendar" size={13} />
-                View week
-              </button>
-            </div>
-          ))}
-        </div>
-      ) : null}
       <div className="card">
-        <div className="toolbar" style={{ flexWrap: "wrap", gap: 10, borderBottom: "1px solid var(--border)" }}>
-          <Segx
-            cur={ui.tsView}
-            onPick={(x) => setUi({ tsView: x })}
-            opts={[
-              ["week", <><Icon name="grid" size={13} />Week</>],
-              ["list", <><Icon name="list" size={13} />List</>],
-            ]}
-          />
-          {ui.tsView === "week" ? (
+      <div className="pg-tabs ts-bar">
+          {ui.tsView !== "list" ? (
             <div className="wk-nav">
-              <button className="icon-btn" onClick={() => setUi({ tsWeek: addDays(ui.tsWeek, -7) })} aria-label="Previous week">
+              <button className="icon-btn" onClick={() => goMonth(-1)} aria-label="Previous month">
                 <Icon name="chevron" size={16} />
               </button>
-              <b>
-                {fshort(ui.tsWeek)} – {fdate(addDays(ui.tsWeek, 4))}
-              </b>
-              <button className="icon-btn nx" onClick={() => setUi({ tsWeek: addDays(ui.tsWeek, 7) })} aria-label="Next week">
+              <DateWrap type="month" title="Pick a month" ariaLabel="Pick a month" width={180} value={month} label={monthName} onChange={(x) => setUi({ tsWeek: x ? `${x}-01` : today })} />
+              <button className="icon-btn nx" onClick={() => goMonth(1)} aria-label="Next month">
                 <Icon name="chevron" size={16} />
               </button>
-              {ui.tsWeek !== ws ? (
-                <button className="btn btn-sm" onClick={() => setUi({ tsWeek: ws })}>
-                  This week
+              {month !== today.slice(0, 7) ? (
+                <button className="btn btn-sm" onClick={() => setUi({ tsWeek: today })}>
+                  Today
                 </button>
               ) : null}
             </div>
           ) : (
             <Segx cur={ui.tsList} onPick={(x) => setUi({ tsList: x })} opts={[["upcoming", "Upcoming"], ["done", "Completed"], ["all", "All"]]} />
           )}
-          <span className="grow" />
-          <span className="ts-legend">
-            <i className="k-exam" />
-            Exam
-            <i className="k-quiz" />
-            Quiz
-            <i className="k-unit" />
-            Class / unit test
-            <i className="k-prac" />
-            Practical
+          <span className="sm muted cal-count">
+            {matched} {tab === "exams" ? "exam" : "test"}{matched === 1 ? "" : "s"}
           </span>
-        </div>
-        <div className="toolbar" style={{ flexWrap: "wrap", gap: 8, background: "var(--fill-2)" }}>
-          <SearchSelect
-            name="cls"
-            compact
-            opts={[["all", "All classes"], ...v.classLabels]}
-            value={ui.tsCls}
-            onChange={(val) => setUi({ tsCls: val })}
-            aria-label="Filter by class"
+          <Segx
+            cur={ui.tsView}
+            onPick={(x) => setUi({ tsView: x })}
+            opts={[
+              ["week", <><Icon name="calendar" size={13} />Calendar</>],
+              ["list", <><Icon name="list" size={13} />List</>],
+            ]}
           />
-          <SearchSelect
-            name="sub"
-            compact
-            opts={[["all", "All subjects"], ...subs]}
-            value={ui.tsSub}
-            onChange={(val) => setUi({ tsSub: val })}
-            aria-label="Filter by subject"
-          />
-          <SearchSelect
-            compact
-            opts={[["all", "All types"], ...new Set([...TEST_KINDS, ...T.map((x) => x.kind)])]}
-            value={ui.tsKind}
-            onChange={(val) => setUi({ tsKind: val })}
-            aria-label="Filter by test type"
-          />
-          <SearchSelect
-            compact
-            opts={[["all", "All teachers"], ...teachers]}
-            value={ui.tsTeacher}
-            onChange={(val) => setUi({ tsTeacher: val })}
-            aria-label="Filter by teacher"
-          />
-          <DateWrap type="date" title="Filter by exact test date" ariaLabel="Filter by exact test date" width={148} value={ui.tsDate} label={ui.tsDate ? fdate(ui.tsDate) : "Select Date"} onChange={(x) => setUi({ tsDate: x })} />
-          <div className="search">
-            <Icon name="search" size={15} />
-            <input type="search" placeholder="Search tests…" value={ui.tsQ} onChange={(e) => setUi({ tsQ: e.target.value })} aria-label="Search tests" />
-          </div>
-          {hasFilter ? (
-            <button type="button" className="btn btn-sm btn-ghost" onClick={() => setUi({ tsCls: "all", tsSub: "all", tsKind: "all", tsTeacher: "all", tsDate: "", tsQ: "" })}>
-              <Icon name="x" size={13} />
-              Reset
-            </button>
-          ) : null}
-          <span className="grow" />
-          <span className="sm muted">
-            {matched} test{matched === 1 ? "" : "s"}
-          </span>
-        </div>
+      </div>
         {ui.tsView === "week" ? (
-          <div className="card-body ts-wrap">
-            <div className="ts-grid" style={{ ["--d" as string]: 5 }}>
-              <div className="tg-h tg-corner">Class</div>
-              {days.map((d) => (
-                <div className={`tg-h ${d === today ? "today" : ""}`} key={d}>
-                  <b>{WEEKDAY[dow(d)]!.slice(0, 3)}</b>
-                  <span>{fshort(d)}</span>
-                </div>
-              ))}
-              {gridCls.map((c) => (
-                <React.Fragment key={c}>
-                  <div className="tg-cls">
-                    <span className="cls-ic">
-                      {CLASS_CODE[c.split("-")[0]!] || ""}
-                      {c.split("-")[1] || ""}
-                    </span>
-                    <b>{c}</b>
+          <>
+                      <div className="cal" style={{ ["--d" as string]: sunday ? 7 : 6 }}>
+              {[1, 2, 3, 4, 5, 6, ...(sunday ? [0] : [])].map((n) => <div className="cal-head" key={n}>{WEEKDAY[n]!.slice(0, 3)}</div>)}
+              {cells.filter((d) => sunday || dow(d) !== 0).map((d) => {
+                if (!d.startsWith(month)) return <div className="cal-day out" key={d} />;
+                const list = shownTests().filter((t) => t.date === d).sort((x, y) => x.time.localeCompare(y.time) || x.className.localeCompare(y.className));
+                return (
+                  <div className={`cal-day${d === today ? " now" : ""}${list.length ? "" : " free"}`} key={d}>
+                    <span className="cal-no num">{+d.slice(8)}<i>{WEEKDAY[dow(d)]!.slice(0, 3)}</i></span>
+                    {list.slice(0, 3).map((t) => (
+                      <button type="button" className={`cal-test ${kindCls(t.kind)}${t.done ? " done" : ""}`} key={t.id} title={`${t.kind} · ${t.title} · ${t12(t.time)}`} onClick={() => openT(t)}>
+                        <b>{t.subject}</b>
+                        <span>{t.className.replace("Class ", "")}</span>
+                      </button>
+                    ))}
+                    {list.length > 3 ? (
+                      <button type="button" className="cal-more" onClick={() => setUi({ tsView: "list", tsList: "all", tsDate: d })}>+{list.length - 3} more</button>
+                    ) : null}
                   </div>
-                  {days.map((d) => {
-                    const ts = T.filter((t) => t.className === c && t.date === d && tsFilter(t)).sort((a, b) => a.time.localeCompare(b.time));
-                    const clash = ts.filter((t) => !t.done).length > 1;
-                    return (
-                      <div className={`tg-cell ${clash ? "clash" : ""} ${d < today ? "past" : ""}`} key={d}>
-                        {clash ? (
-                          <span className="tg-flag">
-                            <Icon name="alert" size={11} />
-                            Clash
-                          </span>
-                        ) : null}
-                        {ts.map((t) => (
-                          <button className={`ts-chip ${kindCls(t.kind)} ${t.done ? "done" : ""}`} key={t.id} onClick={() => openT(t)}>
-                            <span className="tc-k">
-                              {t.kind} · {t12(t.time)}
-                            </span>
-                            <b>{t.subject}</b>
-                            <small>{t.title}</small>
-                            {t.done ? <span className="tc-avg">Avg {Math.round(t.avg)}%</span> : null}
-                          </button>
-                        ))}
-                      </div>
-                    );
-                  })}
-                </React.Fragment>
-              ))}
+                );
+              })}
             </div>
-          </div>
+            {tab === "tests" ? (
+              <div className="ts-foot">
+            <span className="ts-legend">
+              <i className="k-quiz" />
+              Quiz
+              <i className="k-unit" />
+              Class / unit test
+              <i className="k-prac" />
+              Practical
+            </span>
+              </div>
+            ) : null}
+</>
         ) : (
           <div className="table-wrap">
             <table className="table">

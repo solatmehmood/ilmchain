@@ -260,6 +260,8 @@ export interface StaffSalaryConfig {
   baseSalary: number;
   allowances: number;
   defaultDeduction: number;
+  /** What the default deduction is for (mock mode; no database column yet). */
+  deductionType?: string;
   workingDaysPerMonth: number;
   bankName: string;
   bankAccount: string;
@@ -333,6 +335,7 @@ export interface TimetablePeriod {
   start: string; // HH:MM
   end: string; // HH:MM
   isBreak: boolean;
+  campusId?: string;
 }
 
 export interface TimetableSlot {

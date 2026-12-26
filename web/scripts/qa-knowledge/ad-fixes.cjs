@@ -149,7 +149,7 @@ const step = async (name, fn) => {
     await fill('name', 'QA-Test Full Fields'); await p.locator('.drawer:visible').getByText('Male', { exact: true }).click();
     await fill('dob', '2019-03-04'); await fill('guardian', 'QA-Test Mother'); await pick('Relation', 'Mother');
     await fill('phone', '+92 300 7778899'); await fill('address', 'QA-Test Street 9');
-    const t = await submit('Admit student', 4500);
+    const t = await submit('Add Student', 4500);
     const r = must(await sb.from('students').select('*').eq('full_name', 'QA-Test Full Fields'))[0];
     ok('M10 gender stored', r?.gender === 'Male', JSON.stringify(r));
     ok('M10 date of birth stored', r?.date_of_birth === '2019-03-04');
@@ -278,7 +278,7 @@ const step = async (name, fn) => {
     must(await sb.from('schools').update({ name: orig }).eq('id', S));
   });
   await step('D2 sample CSV is a plain CSV', async () => {
-    await go('students'); await open('Import CSV');
+    await go('students'); await open('Import Students');
     const [d] = await Promise.all([p.waitForEvent('download'), p.locator('button:visible', { hasText: 'Download Sample CSV' }).first().click()]);
     const file = path.join(L.OUT, d.suggestedFilename()); await d.saveAs(file);
     const head = fs.readFileSync(file);
@@ -456,7 +456,7 @@ const step = async (name, fn) => {
     for (const s of ['students', 'online', 'test-schedule', 'expenses', 'complaints']) {
       await go(s);
       const b = (await p.locator('#content .page-head .page-actions button').allInnerTexts()).map(x => x.trim());
-      ok(`m10 /admin/${s} CSV + PDF, no third Export`, b.includes('CSV') && b.includes('PDF') && !b.includes('Export'), b.join(', '));
+      ok(`m10 /admin/${s} CSV only, no PDF or Export`, b.includes('CSV') && !b.includes('PDF') && !b.includes('Export'), b.join(', '));
     }
   });
   await step('m12 + m14 empty school', async () => {

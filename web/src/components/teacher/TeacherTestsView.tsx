@@ -10,7 +10,7 @@ import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
 import { fdate } from "@/lib/design/charts";
 import { useTcUi, useTcView, dow } from "@/components/teacher/tcUi";
-import { DT, Segx, StatClick, TcBadge, TcHead, TcStat, WEEKDAY, fshort, t12, tblEmpty, tcCSV, tcPDF } from "@/components/teacher/tcKit";
+import { DT, Segx, StatClick, TcBadge, TcHead, TcStat, WEEKDAY, fshort, t12, tblEmpty, tcCSV } from "@/components/teacher/tcKit";
 
 export function TeacherTestsView() {
   const { ui, setUi, open } = useTcUi();
@@ -30,19 +30,10 @@ export function TeacherTestsView() {
   const avgOf = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
 
   /** Design t-ts-csv / t-ts-pdf list (filters use the raw ui sub value). */
-  const exportList = () => {
-    const fSub = ui.tTsSub || "all";
-    const all = v.tests.filter((t) => mine.includes(t.cls) && (fCls === "all" || t.cls === fCls) && (fSub === "all" || t.subject === fSub) && (!fQ || `${t.title} ${t.subject} ${t.kind} ${t.cls}`.toLowerCase().includes(fQ)));
-    return ui.tTs === "upcoming" ? all.filter((t) => !t.done) : ui.tTs === "completed" ? all.filter((t) => t.done) : all;
-  };
   const csv = () => {
     const rows: Array<Array<string | number>> = [["Date", "Class", "Subject", "Type", "Title", "Time", "Marks", "Status"]];
-    exportList().forEach((t) => rows.push([t.date, t.cls, t.subject, t.kind, t.title, t12(t.time), t.marks, t.done ? `Completed (${Math.round(t.avg)}%)` : "Scheduled"]));
+    list.forEach((t) => rows.push([t.date, t.cls, t.subject, t.kind, t.title, t12(t.time), t.marks, t.done ? `Completed (${Math.round(t.avg)}%)` : "Scheduled"]));
     tcCSV(`teacher-tests-${v.today}.csv`, rows, "Tests And Exams CSV downloaded.");
-  };
-  const pdf = () => {
-    const l = exportList(), fSub = ui.tTsSub || "all";
-    tcPDF(v, "Teacher Tests And Exams", `${l.length} tests · ${fCls === "all" ? "All Classes" : fCls}${fSub !== "all" ? " · " + fSub : ""}`, ["Date", "Class", "Subject", "Type", "Title", "Time", "Marks", "Status"], l.map((t) => [fdate(t.date), t.cls, t.subject, t.kind, t.title, t12(t.time), t.marks, t.done ? `Avg ${Math.round(t.avg)}%` : "Scheduled"]));
   };
 
   return (
@@ -55,11 +46,7 @@ export function TeacherTestsView() {
           <>
             <button type="button" className="btn" onClick={csv}>
               <Icon name="download" size={14} />
-              Export CSV
-            </button>
-            <button type="button" className="btn" onClick={pdf}>
-              <Icon name="file" size={14} />
-              Export PDF
+              Export
             </button>
             <button type="button" className="btn btn-primary" onClick={() => open({ kind: "add-test" })}>
               <Icon name="plus" size={14} />

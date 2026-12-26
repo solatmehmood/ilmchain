@@ -1,6 +1,10 @@
-import React from "react";
-import { ExamsResultsView } from "@/components/admin/ExamsResultsView";
+import React, { Suspense } from "react";
+import { ResultsView } from "@/components/admin/ResultsView";
 
 export default function AdminExamsPage() {
-  return <ExamsResultsView />;
+  return (
+    <Suspense>
+      <ResultsView />
+    </Suspense>
+  );
 }

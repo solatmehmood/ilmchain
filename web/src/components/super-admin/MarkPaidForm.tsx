@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/design/Select";
 import React, { useState } from "react";
 import { DesignModal, Field, FormError } from "@/components/design/kit";
 import { Icon } from "@/components/design/Icon";
@@ -69,11 +70,11 @@ export function MarkPaidForm({ school, onClose, onSave }: { school: School; onCl
           <input type="number" name="amount" min="1" step="1" value={amount} onChange={(e) => setAmount(e.target.value)} />
         </Field>
         <Field label="Method" req>
-          <select name="method" value={method} onChange={(e) => setMethod(e.target.value)}>
+          <Select name="method" value={method} onChange={(e) => setMethod(e.target.value)}>
             {PAYMENT_METHODS_RECEIVED.map((m) => (
               <option key={m}>{m}</option>
             ))}
-          </select>
+          </Select>
         </Field>
         <Field label="Transaction ID">
           <input type="text" name="reference" maxLength={80} value={reference} onChange={(e) => setReference(e.target.value)} />

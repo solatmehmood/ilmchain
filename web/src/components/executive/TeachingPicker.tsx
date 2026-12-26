@@ -2,6 +2,7 @@
 
 /** Database mode: pick a class, then tick every subject the teacher takes in it (owner, 2026-12-25). */
 
+import { Select } from "@/components/design/Select";
 import React, { useEffect, useState } from "react";
 import { Icon } from "@/components/design/Icon";
 import { Field } from "@/components/design/kit";
@@ -52,11 +53,11 @@ export function TeachingPicker({ campusId, value, onChange }: { campusId: string
       ) : (
         <>
           <Field label="Class">
-            <select name="teachClass" id="sg-tp-class" value={cls} onChange={(e) => setCls(e.target.value)}>
+            <Select name="teachClass" id="sg-tp-class" value={cls} onChange={(e) => setCls(e.target.value)}>
               {list.classes.map((c) => (
                 <option key={c}>{c}</option>
               ))}
-            </select>
+            </Select>
           </Field>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }} role="group" aria-label={`Subjects in ${cls}`}>
             {list.subjects.map((sub) => {

@@ -41,7 +41,7 @@ const ONLY = process.env.GROUPS ? process.env.GROUPS.split(',') : null; // e.g. 
 
   // ---- ad-overview
   grp = 'overview';
-  await step('overview: Admit Student opens drawer', async()=>{ await go('ad-overview'); await click('#content button:has-text("Admit Student")'); await ov('Admit A Student'); });
+  await step('overview: Add Student opens drawer', async()=>{ await go('ad-overview'); await click('#content button:has-text("Add Student")'); await ov('Add Student'); });
   await step('overview: School Setup button → ad-setup', async()=>{ await go('ad-overview'); await click('#content button:has-text("School Setup") >> nth=0'); await onPage('ad-setup'); });
   await step('overview: stat → Students', async()=>{ await go('ad-overview'); await click('#content .sg-stat-click:has-text("Students Enrolled") >> nth=0'); await onPage('ad-students'); });
   await step('overview: stat → Complaints', async()=>{ await go('ad-overview'); await click('#content .sg-stat-click:has-text("Complaints") >> nth=0'); await onPage('ad-complaints'); });
@@ -63,7 +63,7 @@ const ONLY = process.env.GROUPS ? process.env.GROUPS.split(',') : null; // e.g. 
   // ---- ad-students
   grp = 'students';
   await step('students: Export modal → CSV toast', async()=>{ await go('ad-students'); await clearToasts(); await click('.page-actions button:has-text("Export")'); await ov('Export Students'); await click(`${OV} button:has-text("Download CSV")`); await toast(/Exported/); });
-  await step('students: Add Student drawer', async()=>{ await go('ad-students'); await click('.page-actions button:has-text("Add Student")'); await ov('Admit A Student'); });
+  await step('students: Add Student drawer', async()=>{ await go('ad-students'); await click('.page-actions button:has-text("Add Student")'); await ov('Add Student'); });
   await step('students: class segments', async()=>{ await go('ad-students'); for (const t of ['Nursery','Prep','Class One','All Classes']) { await click(`#content button:has-text("${t}") >> nth=0`); await p.waitForTimeout(250); } });
   await step('students: overdue stat filter', async()=>{ await go('ad-students'); await click('#content .sg-stat-click:has-text("Overdue") >> nth=0'); await p.waitForTimeout(300); });
   await step('students: gender select + search', async()=>{ await go('ad-students'); const s = p.locator('#content select').first(); await s.selectOption({index:1}); await p.fill('#content input[placeholder*="Search"] >> nth=0','Zoya'); await p.waitForTimeout(400); });

@@ -15,7 +15,6 @@ const PAGE_FEATURE: Record<string, string> = {
   "/admin/timetable": "timetable",
   "/admin/syllabus": "syllabus",
   "/admin/test-schedule": "testsched",
-  "/admin/test-reports": "testreports",
   "/admin/exams": "exams",
   "/admin/ptm": "ptm",
   "/admin/expenses": "expenses",
@@ -75,7 +74,8 @@ export function AdminFeatureGuard({ children }: { children: React.ReactNode }) {
     }
   }
 
-  if (!key || feat(key)) return <>{children}</>;
+  // Results serves both tests and exams.
+  if (!key || feat(key) || (key === "exams" && feat("testreports"))) return <>{children}</>;
 
   return (
     <div className="card" data-feature-off={key}>

@@ -7,7 +7,7 @@ import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
 import { addDays, fdate } from "@/lib/design/charts";
 import { useTcUi, useTcView, type TcPtm } from "@/components/teacher/tcUi";
-import { Segx, StatClick, TcBadge, TcHead, TcStat, fshort, ptmFiltered, ptmKids, t12, tcCSV, tcPDF } from "@/components/teacher/tcKit";
+import { Segx, StatClick, TcBadge, TcHead, TcStat, fshort, ptmFiltered, ptmKids, t12, tcCSV } from "@/components/teacher/tcKit";
 
 const PTM_K: Record<string, string> = { Upcoming: "blue", Completed: "green", Cancelled: "gray" };
 
@@ -35,14 +35,6 @@ export function TeacherPtmView() {
     });
     tcCSV(`parent-meetings-${TODAY}.csv`, rows, "Parent Meetings CSV downloaded.");
   };
-  const pdf = () =>
-    tcPDF(
-      v,
-      "Parent Meetings",
-      `${list.length} meetings · ${v.TEACHER}`,
-      ["Date", "Time", "Class", "Students", "Agenda", "Format", "Status"],
-      list.map((p) => [fdate(p.date), `${t12(p.start)}–${t12(p.end)}`, p.cls, ptmKids(v, p).map((k) => k.name).join(", ") || "All families", p.agenda, p.mode === "Online" ? "Online" : p.venue || "In-person", p.status])
-    );
 
   return (
     <>
@@ -54,11 +46,7 @@ export function TeacherPtmView() {
           <>
             <button type="button" className="btn" onClick={csv}>
               <Icon name="download" size={14} />
-              Export CSV
-            </button>
-            <button type="button" className="btn" onClick={pdf}>
-              <Icon name="file" size={14} />
-              Export PDF
+              Export
             </button>
             <button type="button" className="btn btn-primary" onClick={() => open({ kind: "ptm" })}>
               <Icon name="plus" size={14} />

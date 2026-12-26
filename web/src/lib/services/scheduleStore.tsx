@@ -7,7 +7,7 @@ import { designToast } from "@/lib/design/toasts";
 import { getAppToday } from "@/lib/config/demoDate";
 import type { ClassSubject, SyllabusTopic, TimetablePeriod, TimetableSlot, TopicProgress } from "@/lib/types/domain";
 import type { ScheduleClass, ScheduleTeacher } from "@/lib/supabase/scheduleServer";
-import { SLOT_ERROR_TEXT, TIMES_ERROR_TEXT, completionPct, effectiveTime, findSlotError, findTimesError, rollup, type PeriodTime } from "@/lib/services/schedule";
+import { SLOT_ERROR_TEXT, TIMES_ERROR_TEXT, completionPct, effectiveTime, findSlotError, findTimesError, type PeriodTime } from "@/lib/services/schedule";
 import * as api from "@/lib/services/scheduleApi";
 import { SEED_CLASSES, SEED_CLASS_SUBJECTS, SEED_PERIODS, SEED_PERIOD_TIMES, SEED_PROGRESS, SEED_SLOTS, SEED_TEACHERS, SEED_TOPICS } from "@/lib/services/scheduleSeed";
 
@@ -35,7 +35,12 @@ const SEED: Data = { classes: SEED_CLASSES, teachers: SEED_TEACHERS, classSubjec
 
 type Result = { ok: boolean; error?: string };
 
+export type ClassDayRow = { periodId?: string; label: string; isBreak: boolean; start: string; end: string; subjectId: string };
+
 export interface ScheduleContextValue extends Data {
+  /** Saves one class's own day: its lessons and breaks with their times, the subject of each lesson, the school week and an optional short Friday.
+   *  Other classes are not touched. Returns an error message, or null when saved. */
+  saveClassTimetable: (input: { classId: string; rows: ClassDayRow[]; saturday: boolean; fridayEnd: string; changed: boolean[] }) => Promise<string | null>;
   loaded: boolean;
   reload: () => Promise<void>;
   className: (classId: string) => string;
@@ -60,6 +65,7 @@ export interface ScheduleContextValue extends Data {
   subjectCompletion: (classSubjectId: string, term?: string) => number | null;
   classCompletion: (classId: string, term?: string) => number | null;
   campusCompletion: (term?: string) => number | null;
+  coverage: (classIds: string[], term?: string) => number | null;
 }
 
 const Ctx = createContext<ScheduleContextValue | null>(null);
@@ -197,6 +203,93 @@ export function ScheduleProvider({ children }: { children: React.ReactNode }) {
     return commit((x) => ({ ...x, periodTimes: proposed }), () => api.apiSavePeriodTimes({ classId: input.classId, day: input.day, rows: input.rows, copyToClassIds: copy }));
   }, [commit]);
 
+  const saveClassTimetable: ScheduleContextValue["saveClassTimetable"] = useCallback(async ({ classId, rows, saturday, fridayEnd, changed }) => {
+    const d = dataRef.current;
+    // Each row sits in a stored period. Rows without one reuse a free period of the same kind, else a new one is made.
+    const taken = new Set(rows.map((r) => r.periodId).filter(Boolean) as string[]);
+    let position = d.periods.reduce((n, p) => Math.max(n, p.position), 0);
+    const made: TimetablePeriod[] = [];
+    const placed = rows.map((r) => {
+      let id = r.periodId;
+      if (!id) {
+        const free = d.periods.find((p) => !taken.has(p.id) && p.isBreak === r.isBreak && (!r.isBreak || p.label === r.label));
+        if (free) id = free.id;
+        else {
+          position += 1;
+          // The shared default time is a late placeholder that never overlaps; each class sets its real time.
+          const slot = `23:${String(position * 2).padStart(2, "0")}`;
+          id = uid("per");
+          made.push({ id, position, label: r.isBreak ? r.label : `P${position}`, start: slot, end: `23:${String(position * 2 + 1).padStart(2, "0")}`, isBreak: r.isBreak });
+        }
+        taken.add(id);
+      }
+      return { ...r, periodId: id };
+    });
+    if (position > 20) return "A campus can hold 20 different periods and breaks. Reuse the same break names.";
+
+    const week = saturday ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5];
+    const offFriday = (r: ClassDayRow) => !!fridayEnd && r.end > fridayEnd;
+    const periods = [...d.periods, ...made];
+    const classRows = periods.map((p) => {
+      const r = placed.find((x) => x.periodId === p.id);
+      return r ? { periodId: p.id, start: r.start, end: r.end, skip: false } : { periodId: p.id, start: p.start, end: p.end, skip: true };
+    });
+    const friday = fridayEnd ? classRows.map((c) => ({ ...c, skip: c.skip || c.end > fridayEnd })) : [];
+    const saturdayOff = saturday ? [] : classRows.map((c) => ({ ...c, skip: true }));
+    const shared = [
+      ...d.periodTimes.filter((t) => t.classId === null && t.day === null).map((t) => ({ periodId: t.periodId, start: t.start, end: t.end, skip: t.skip })),
+      ...made.map((p) => ({ periodId: p.id, start: p.start, end: p.end, skip: true })),
+    ];
+
+    // Slots to drop (period no longer used that day) and to write (new row or changed subject; single-day edits are kept).
+    const mine = d.slots.filter((s) => s.classId === classId);
+    const drop = mine.filter((s) => {
+      const r = placed.find((x) => x.periodId === s.periodId);
+      return !r || r.isBreak || !week.includes(s.day) || (s.day === 5 && offFriday(r)) || (changed[placed.indexOf(r)] && !r.subjectId);
+    });
+    const write = placed.flatMap((r, i) => {
+      if (r.isBreak || !r.subjectId) return [];
+      const fresh = !mine.some((s) => s.periodId === r.periodId);
+      return week.filter((day) => !(day === 5 && offFriday(r)))
+        .filter((day) => fresh || changed[i] || (day === 6 && !mine.some((s) => s.day === 6)))
+        .map((day) => ({ classId, day, periodId: r.periodId, classSubjectId: r.subjectId }));
+    });
+
+    // Check the whole result before writing anything.
+    const scoped = (c: string | null, day: number | null, list: typeof classRows): PeriodTime[] => list.map((x) => ({ ...x, id: uid("pt"), classId: c, day }));
+    const times: PeriodTime[] = [
+      ...d.periodTimes.filter((t) => !(t.classId === classId && (t.day === null || t.day >= 5)) && !(t.classId === null && t.day === null)),
+      ...scoped(null, null, shared), ...scoped(classId, null, classRows), ...scoped(classId, 5, friday), ...scoped(classId, 6, saturdayOff),
+    ];
+    const kept = d.slots.filter((s) => !drop.includes(s) && !write.some((w) => w.classId === s.classId && w.day === s.day && w.periodId === s.periodId));
+    const slots = [...kept, ...write.map((w) => ({ ...w, id: uid("slot") }))];
+    const refs = d.classSubjects.map((x) => ({ id: x.id, classId: x.classId, subject: x.subject, teacherId: x.teacherId }));
+    const bad = findTimesError(periods, times, d.classes.map((c) => c.id), slots, refs);
+    if (bad) return TIMES_ERROR_TEXT[bad];
+
+    const res = await commit(
+      (x) => ({ ...x, periods, periodTimes: times, slots }),
+      async () => {
+        for (const s of drop) await api.apiDeleteSlot(s.id);
+        for (const day of [5, 6]) await api.apiSavePeriodTimes({ classId, day, rows: [] });
+        const real = new Map<string, string>();
+        for (const p of made) {
+          const out = await api.apiSavePeriod({ position: p.position, label: p.label, start: p.start, end: p.end, isBreak: p.isBreak });
+          real.set(p.id, out.id as string);
+        }
+        const swap = <T extends { periodId: string }>(list: T[]) => list.map((r) => ({ ...r, periodId: real.get(r.periodId) ?? r.periodId }));
+        if (made.length) await api.apiSavePeriodTimes({ classId: null, day: null, rows: swap(shared) });
+        await api.apiSavePeriodTimes({ classId, day: null, rows: swap(classRows) });
+        if (friday.length) await api.apiSavePeriodTimes({ classId, day: 5, rows: swap(friday) });
+        if (saturdayOff.length) await api.apiSavePeriodTimes({ classId, day: 6, rows: swap(saturdayOff) });
+        for (const w of swap(write)) await api.apiSaveSlot(w);
+      }
+    );
+    if (res.ok) return null;
+    if (backend) { void reload(); return `${res.error} The timetable may be only partly saved; check it and save again.`; }
+    return res.error ?? "Could not save.";
+  }, [backend, commit, reload]);
+
   const saveTopic: ScheduleContextValue["saveTopic"] = useCallback(async (t) => {
     if (!t.title.trim()) return { ok: false, error: "Enter a topic title." };
     return commit((d) => {
@@ -225,15 +318,20 @@ export function ScheduleProvider({ children }: { children: React.ReactNode }) {
     const done = new Set(data.progress.map((p) => p.topicId));
     return completionPct(topics.length, topics.filter((t) => done.has(t.id)).length);
   }, [data.topics, data.progress]);
-  const classCompletion = useCallback((classId: string, term?: string) =>
-    rollup(data.classSubjects.filter((s) => s.classId === classId).map((s) => subjectCompletion(s.id, term))), [data.classSubjects, subjectCompletion]);
-  const campusCompletion = useCallback((term?: string) =>
-    rollup(data.classes.map((c) => classCompletion(c.id, term))), [data.classes, classCompletion]);
+  /** Covered topics over all topics of these classes, so class and campus figures agree. */
+  const coverage = useCallback((classIds: string[], term?: string) => {
+    const subjectIds = new Set(data.classSubjects.filter((s) => classIds.includes(s.classId)).map((s) => s.id));
+    const topics = data.topics.filter((t) => subjectIds.has(t.classSubjectId) && (!term || t.term === term));
+    const done = new Set(data.progress.map((p) => p.topicId));
+    return completionPct(topics.length, topics.filter((t) => done.has(t.id)).length);
+  }, [data.classSubjects, data.topics, data.progress]);
+  const classCompletion = useCallback((classId: string, term?: string) => coverage([classId], term), [coverage]);
+  const campusCompletion = useCallback((term?: string) => coverage(data.classes.map((c) => c.id), term), [coverage, data.classes]);
 
   const value = useMemo<ScheduleContextValue>(() => ({
-    ...data, loaded, reload, className, teacherName, subjectsOfClass, saveClassSubject, removeClassSubject, savePeriod, removePeriod, timeOf, savePeriodTimes, placeSlot, removeSlot,
-    saveTopic, removeTopic, markTopic, unmarkTopic, subjectCompletion, classCompletion, campusCompletion,
-  }), [data, loaded, reload, className, teacherName, subjectsOfClass, saveClassSubject, removeClassSubject, savePeriod, removePeriod, timeOf, savePeriodTimes, placeSlot, removeSlot, saveTopic, removeTopic, markTopic, unmarkTopic, subjectCompletion, classCompletion, campusCompletion]);
+    ...data, loaded, reload, className, teacherName, subjectsOfClass, saveClassSubject, removeClassSubject, savePeriod, removePeriod, timeOf, savePeriodTimes, placeSlot, saveClassTimetable, removeSlot,
+    saveTopic, removeTopic, markTopic, unmarkTopic, subjectCompletion, classCompletion, campusCompletion, coverage,
+  }), [data, loaded, reload, className, teacherName, subjectsOfClass, saveClassSubject, removeClassSubject, savePeriod, removePeriod, timeOf, savePeriodTimes, placeSlot, removeSlot, saveTopic, removeTopic, markTopic, unmarkTopic, subjectCompletion, classCompletion, campusCompletion, coverage]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

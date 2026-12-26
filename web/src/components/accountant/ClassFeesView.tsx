@@ -1,26 +1,25 @@
 "use client";
 
 /**
- * Accountant Class Fees — exact port of design P['ac-classes'] (accountant-locked.html):
- * directory of all classes (ui.acView 'directory') and the per-class fee sheet (ui.acView 'sheet').
+ * Accountant Class Fees. App-only layout since 2026-12-26 (user): head, filter row, cards, table.
+ * Directory of all classes (ui.acView 'directory') and the per-class fee sheet (ui.acView 'sheet').
  */
 
 import React from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/design/Icon";
-import { SearchSelect } from "@/components/design/SearchSelect";
 import { Badge, Tween } from "@/components/design/kit";
 import { fdate, monthLabel } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
 import { reminderSummary, sendFeeReminder } from "@/lib/services/feeReminder";
-import { AcHead, AdExportBtn, AdStat, DateWrap, Person, Segx, StatClick, fshort, money, pf, runExport, sgCSV, sgPDF, acClassRows } from "@/components/accountant/acKit";
+import { AcHead, AdExportBtn, AdStat, DateWrap, Person, Segx, StatClick, fshort, money, pf, sgCSV, acClassRows } from "@/components/accountant/acKit";
 import { cBal, cTotal, FEE_K, feeSt, pad2, useAcUi, useAcView, useSubmit } from "@/components/accountant/acUi";
 import { dlCSV } from "@/components/admin/adKit";
 
 export function ClassFeesView() {
   const router = useRouter();
   const v = useAcView();
-  const { ui, setUi, open, guard, log, acLog } = useAcUi();
+  const { ui, setUi, open, guard, acLog } = useAcUi();
   const [genBusy, runGen] = useSubmit();
   const cls = v.classLabels;
   const acCls = cls.includes(ui.acCls) ? ui.acCls : cls[0] ?? "";
@@ -29,7 +28,10 @@ export function ClassFeesView() {
   const monthPicker = (
     <DateWrap type="month" title="Select any voucher month" ariaLabel="Voucher month" width={148} value={month} label={monthLabel(month)} onChange={(x) => setUi({ acMonth: x || v.curMonth, acSt: "all" })} />
   );
-  const exportBtn = <AdExportBtn onClick={() => runExport("acclass", v, ui, log)} />;
+  const feeOf = (c: string) => {
+    const x = v.classFees.find((r) => r.grade === c.split("-")[0]);
+    return x ? money(x.tuition + x.activity + x.computer) : "—";
+  };
   const openSheet = (c: string) => setUi({ acCls: c, acView: "sheet", acSt: "all" });
 
   if (ui.acView !== "sheet") {
@@ -39,74 +41,64 @@ export function ClassFeesView() {
     const dirCSV = () =>
       sgCSV(
         `ilmchain-class-fees-${month}.csv`,
-        [["Class", "Students", "Vouchers", "Billed (PKR)", "Collected (PKR)", "Balance Due (PKR)", "Collection %", "Overdue"], ...allStats.map((x) => [x.cls, x.kids.length, `${x.issued}/${x.kids.length}`, x.billed, x.got, x.bal, `${Math.round(x.rate)}%`, x.overdue])],
+        [["Class", "Students", "Vouchers", "Billed (PKR)", "Collected (PKR)", "Balance Due (PKR)", "Collection %", "Overdue"], ...filteredCls.map((x) => [x.cls, x.kids.length, `${x.issued}/${x.kids.length}`, x.billed, x.got, x.bal, `${Math.round(x.rate)}%`, x.overdue])],
         "All-classes fee summary exported (CSV)."
       );
-    const dirPDF = () =>
-      sgPDF(v, "All Classes Fee Summary", `${monthLabel(month)} · ${cls.length} classes`, ["Class", "Students", "Vouchers", "Billed", "Collected", "Balance Due", "Collection %", "Overdue"], allStats.map((x) => [x.cls, x.kids.length, `${x.issued}/${x.kids.length}`, money(x.billed), money(x.got), money(x.bal), `${Math.round(x.rate)}%`, x.overdue]));
+    const exportBtn = <AdExportBtn onClick={() => dlCSV(`class-fees-${month}.csv`, acClassRows(v, filteredCls.map((x) => x.cls), month))} />;
     return (
       <>
         <AcHead
           v={v}
-          title="Class Fees"
-          sub={pf(`Overview of all ${cls.length} classes for ${monthLabel(month)} — click any class to manage student vouchers and collections.`)}
+          title="Fees And Challans"
+          sub="Select a class to see its students and vouchers."
           actions={
             <>
-              {exportBtn}
-              {monthPicker}
+              <button type="button" className="btn" onClick={() => setUi({ chTab: "structure" })}>
+                <Icon name="sliders" size={14} />
+                Fee rules
+              </button>
               <button type="button" className="btn" onClick={dirCSV}>
                 <Icon name="download" size={14} />
-                CSV
-              </button>
-              <button type="button" className="btn" onClick={dirPDF}>
-                <Icon name="file" size={14} />
-                PDF
+                Export
               </button>
             </>
           }
         />
         <div className="stats mb">
           <StatClick onClick={() => setUi({ acClsQ: "" })}>
-            <AdStat label="Total billed" value={money(totBilled)} sub={pf(`${cls.length} classes · ${monthLabel(month)}`)} />
+            <AdStat label="Total billed" value={money(totBilled)} sub={pf(`${cls.length} classes`)} />
           </StatClick>
           <StatClick onClick={() => router.push("/accountant/collections")}>
-            <AdStat label="Total collected" value={money(totGot)} sub={`${totBilled ? Math.round((totGot / totBilled) * 100) : 0}% collected overall`} />
+            <AdStat label="Total collected" value={money(totGot)} sub={`${totBilled ? Math.round((totGot / totBilled) * 100) : 0}% of billed`} />
           </StatClick>
-          <StatClick onClick={() => router.push("/accountant/challans")}>
-            <AdStat label="Total due" value={money(totBal)} sub="Pending across all classes" />
+          <StatClick onClick={() => setUi({ chTab: "challans", chMonth: month, chStatus: "all", chCls: "all", chQ: "" })}>
+            <AdStat label="Total due" value={money(totBal)} sub="Not yet paid" />
           </StatClick>
           <StatClick onClick={() => router.push("/accountant/defaulters")}>
-            <AdStat label="Overdue students" value={<Tween k="ac-all-od" val={totOd} />} sub={totOd ? "Click to open Defaulters" : "None overdue"} />
+            <AdStat label="Overdue students" value={<Tween k="ac-all-od" val={totOd} />} sub={totOd ? "Past the due date" : "None overdue"} />
           </StatClick>
         </div>
-        <div className="card">
-          <div className="toolbar" style={{ flexWrap: "wrap", gap: 10 }}>
-            <div className="search">
-              <Icon name="search" size={15} />
-              <input type="search" placeholder="Search class or section…" value={ui.acClsQ} onChange={(e) => setUi({ acClsQ: e.target.value })} aria-label="Search classes" />
-            </div>
-            {clsQ ? (
-              <button type="button" className="btn btn-sm btn-ghost" onClick={() => setUi({ acClsQ: "" })}>
-                <Icon name="x" size={13} />
-                Clear
-              </button>
-            ) : null}
-            <span className="grow" />
-            <span className="sm muted">{pf(`${filteredCls.length} of ${cls.length} classes · ${monthLabel(month)}`)}</span>
+        <div className="pg-filters mb">
+          {monthPicker}
+          <div className="search">
+            <Icon name="search" size={15} />
+            <input type="search" placeholder="Search class…" value={ui.acClsQ} onChange={(e) => setUi({ acClsQ: e.target.value })} aria-label="Search classes" />
           </div>
+        </div>
+        <div className="card">
           <div className="table-wrap">
-            <table className="table">
+            <table className="table ac-cf-dir">
               <thead>
                 <tr>
                   <th>Class</th>
                   <th>Students</th>
-                  <th>Vouchers</th>
+                  <th>Monthly fee</th>
                   <th>Billed</th>
                   <th>Collected</th>
                   <th>Balance Due</th>
                   <th>Progress</th>
                   <th>Overdue</th>
-                  <th>Action</th>
+                  <th aria-label="Open" />
                 </tr>
               </thead>
               <tbody>
@@ -114,10 +106,11 @@ export function ClassFeesView() {
                   filteredCls.map((x) => (
                     <tr className="click" key={x.cls} onClick={() => openSheet(x.cls)}>
                       <td className="strong">{x.cls}</td>
-                      <td className="num">{x.kids.length}</td>
                       <td className="num">
-                        {x.issued}/{x.kids.length}
+                        {x.kids.length}
+                        {x.issued < x.kids.length ? <div className="cell-sub">{x.kids.length - x.issued} without voucher</div> : null}
                       </td>
+                      <td className="num">{feeOf(x.cls)}</td>
                       <td className="num">{money(x.billed)}</td>
                       <td className="num" style={{ color: "var(--emerald)" }}>
                         {money(x.got)}
@@ -143,13 +136,15 @@ export function ClassFeesView() {
                       <td>
                         <button
                           type="button"
-                          className="btn btn-sm"
+                          className="icon-btn"
+                          title={`Open ${x.cls}`}
+                          aria-label={`Open ${x.cls}`}
                           onClick={(e) => {
                             e.stopPropagation();
                             openSheet(x.cls);
                           }}
                         >
-                          Open <Icon name="arrow" size={13} />
+                          <Icon name="arrow" size={15} />
                         </button>
                       </td>
                     </tr>
@@ -172,11 +167,11 @@ export function ClassFeesView() {
   /* ---------- fee sheet ---------- */
   const f = v.clsFee(acCls, month), missing = f.kids.length - f.issued;
   const cnt = (st: string) => f.kids.filter((_, i) => feeSt(f.ch[i]) === st).length;
-  const unpaid = f.ch.filter((c) => c && cBal(c) > 0).length;
   const q = ui.acQ.trim().toLowerCase();
   const rows = f.kids
     .map((s, i) => ({ s, c: f.ch[i], st: feeSt(f.ch[i]) }))
     .filter((r) => (ui.acSt === "all" || r.st === ui.acSt) && (!q || `${r.s.name} ${r.s.id} ${r.s.guardianName} ${r.c?.id || ""}`.toLowerCase().includes(q)));
+  const sheetCSV = () => dlCSV(`class-fees-${acCls}-${month}.csv`, acClassRows(v, [acCls], month, ui.acSt === "all" && !q ? undefined : new Set(rows.map((r) => r.s.id))));
   const sendReminderEmail = (s: { name: string; guardianEmail?: string }, c: typeof f.ch[number]) =>
     c
       ? sendFeeReminder(s.guardianEmail, "fee_voucher", { studentName: s.name, billingMonth: monthLabel(month), amountPKR: Math.round(cBal(c)), dueDate: c.dueDate, challanNo: c.id })
@@ -192,17 +187,16 @@ export function ClassFeesView() {
     const sum = reminderSummary([status]);
     designToast(sum.text, sum.ok ? "ok" : "warn", `${s.guardianName} · ${s.name}`);
   };
+  const unpaid = f.kids.map((s, i) => ({ s, c: f.ch[i] })).filter(({ c }) => c && cBal(c) > 0);
   const remindClass = async () => {
     if (!guard()) return;
-    const un = f.kids
-      .map((s, i) => ({ s, c: f.ch[i] }))
-      .filter(({ c }) => c && cBal(c) > 0)
-      .slice(0, 25);
-    const statuses = await Promise.all(un.map(({ s, c }) => sendReminderEmail(s, c)));
-    un.forEach(({ s }, i) => (statuses[i] === "sent" || statuses[i] === "queued") && v.markReminded(s.id));
+    // Every unpaid voucher in the class, sent in batches of 25.
+    const statuses: Awaited<ReturnType<typeof sendReminderEmail>>[] = [];
+    for (let i = 0; i < unpaid.length; i += 25) statuses.push(...(await Promise.all(unpaid.slice(i, i + 25).map(({ s, c }) => sendReminderEmail(s, c)))));
+    unpaid.forEach(({ s }, i) => (statuses[i] === "sent" || statuses[i] === "queued") && v.markReminded(s.id));
     const sum = reminderSummary(statuses);
-    acLog("remind", `${un.length} payment reminders processed · ${acCls}`, `${monthLabel(month)} vouchers · email delivery`);
-    designToast(sum.text, sum.ok ? "ok" : "warn", `${acCls} · ${monthLabel(month)} · ${un.length} unpaid voucher${un.length === 1 ? "" : "s"}`);
+    acLog("remind", `${unpaid.length} payment reminders processed · ${acCls}`, `${monthLabel(month)} vouchers · email delivery`);
+    designToast(sum.text, sum.ok ? "ok" : "warn", `${acCls} · ${monthLabel(month)} · ${unpaid.length} unpaid voucher${unpaid.length === 1 ? "" : "s"}`);
   };
   const genOne = (sid: string) => {
     if (!guard()) return;
@@ -215,55 +209,46 @@ export function ClassFeesView() {
       designToast("Voucher generated", "ok", `${s.name} · ${monthLabel(month)} · due ${fdate(dueDate)}.`);
     });
   };
-  const clsPDF = () =>
-    sgPDF(v, `Class Fee Sheet · ${acCls}`, pf(`${monthLabel(month)} · ${f.kids.length} students`), ["Roll", "Student", "Voucher", "Amount", "Paid", "Balance", "Status"], f.kids.map((s, i) => {
-      const c = f.ch[i];
-      return [pad2(s.roll), s.name, c ? c.id : "—", c ? money(cTotal(c)) : "—", c ? money(c.paid) : "—", c ? money(cBal(c)) : "—", feeSt(c)];
-    }));
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8, flexWrap: "wrap" }}>
-            <button type="button" className="btn btn-sm" onClick={() => setUi({ acView: "directory" })}>
-              ← All Classes
-            </button>
-            <SearchSelect
-              compact
-              style={{ minWidth: 190, fontWeight: 600 }}
-              opts={allStats.map((x) => [x.cls, `${x.cls} (${Math.round(x.rate)}%)`] as [string, string])}
-              value={acCls}
-              onChange={(val) => setUi({ acCls: val, acSt: "all" })}
-              aria-label="Switch class"
-            />
-            {monthPicker}
-          </div>
-          <h1>{acCls} · Fee Sheet</h1>
-          <p>{pf(`${f.kids.length} students · ${monthLabel(month)} voucher status and collections.`)}</p>
-        </div>
-        <div className="page-actions" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          {exportBtn}
-          <button type="button" className="btn" onClick={() => dlCSV(`class-fees-${acCls}-${month}.csv`, acClassRows(v, [acCls], month))}>
+      <AcHead
+        v={v}
+        title={`${acCls} · Fee Sheet`}
+        sub={pf(`${f.kids.length} students · ${monthLabel(month)}`)}
+        actions={
+          <>
+          <button type="button" className="btn" onClick={() => setUi({ acView: "directory" })}>
+            ← All Classes
+          </button>
+          <button type="button" className="btn" onClick={sheetCSV}>
             <Icon name="download" size={14} />
-            CSV
+            Export
           </button>
-          <button type="button" className="btn" onClick={clsPDF}>
-            <Icon name="file" size={14} />
-            PDF
+          {unpaid.length ? (
+            <button type="button" className="btn" onClick={remindClass}>
+              <Icon name="send" size={14} />
+              Remind all ({unpaid.length})
+            </button>
+          ) : null}
+          <button type="button" className="btn" onClick={() => open({ kind: "edit-fee", id: acCls.split("-")[0]! })}>
+            <Icon name="edit" size={14} />
+            Edit fee
           </button>
+          {f.issued ? (
+            <button type="button" className="btn" onClick={() => open({ kind: "print-class" })}>
+              <Icon name="printer" size={14} />
+              Bulk vouchers ({f.issued})
+            </button>
+          ) : null}
           {missing ? (
             <button type="button" className="btn btn-primary" onClick={() => open({ kind: "gen-class" })}>
               <Icon name="file" size={15} />
               {pf(`Generate ${missing} voucher${missing > 1 ? "s" : ""}`)}
             </button>
-          ) : (
-            <span className="chip ok-chip">
-              <Icon name="check" size={13} />
-              {" "}All vouchers generated
-            </span>
-          )}
-        </div>
-      </div>
+          ) : null}
+          </>
+        }
+      />
       <div className="stats mb">
         <StatClick onClick={() => setUi({ acSt: "all" })}>
           <AdStat label="Billed" value={money(f.billed)} sub={pf(`${f.issued} of ${f.kids.length} vouchers · ${monthLabel(month)}`)} />
@@ -278,38 +263,26 @@ export function ClassFeesView() {
           <AdStat label="Overdue" value={<Tween k="ac-cod" val={f.overdue} />} sub={f.overdue ? "Past the due date" : "None overdue"} />
         </StatClick>
       </div>
-      <div className="card">
-        <div className="toolbar" style={{ flexWrap: "wrap", gap: 8 }}>
-          <Segx
-            opts={[["all", `All (${f.kids.length})`], ...["Paid", "Partial", "Due", "Overdue", "No voucher"].filter((s) => cnt(s)).map((s) => [s, `${s} (${cnt(s)})`] as [string, string])]}
+      <div className="pg-filters mb">
+        <div className="seg-pills">
+        <Segx
+            opts={[["all", "All", f.kids.length], ...["Paid", "Partial", "Due", "Overdue", "No voucher"].filter((x) => cnt(x)).map((x) => [x, x, cnt(x)] as [string, string, number])]}
             cur={ui.acSt}
             onPick={(x) => setUi({ acSt: x })}
           />
-          <div className="search">
-            <Icon name="search" size={15} />
-            <input type="search" placeholder="Search student, guardian or voucher" value={ui.acQ} onChange={(e) => setUi({ acQ: e.target.value })} aria-label="Search students" />
-          </div>
-          <span className="grow" />
-          {f.issued ? (
-            <button className="btn btn-sm" onClick={() => open({ kind: "print-class" })}>
-              <Icon name="printer" size={14} />
-              Print vouchers
-            </button>
-          ) : null}
-          {unpaid ? (
-            <button type="button" className="btn btn-sm" onClick={remindClass}>
-              <Icon name="send" size={14} />
-              Remind {unpaid} unpaid
-            </button>
-          ) : null}
         </div>
+        {monthPicker}
+        <div className="search">
+          <Icon name="search" size={15} />
+          <input type="search" placeholder="Search student…" value={ui.acQ} onChange={(e) => setUi({ acQ: e.target.value })} aria-label="Search students" />
+        </div>
+      </div>
+      <div className="card">
         <div className="table-wrap">
-          <table className="table">
+          <table className="table ac-cf-sheet">
             <thead>
               <tr>
-                <th>Roll</th>
                 <th>Student</th>
-                <th>Discount</th>
                 <th>Voucher</th>
                 <th>Amount</th>
                 <th>Paid</th>
@@ -324,11 +297,9 @@ export function ClassFeesView() {
                   const lastPay = c ? v.paymentsFor(c.id).slice(-1)[0] : null;
                   return (
                     <tr key={s.id}>
-                      <td className="num muted">{pad2(s.roll)}</td>
                       <td>
-                        <Person name={s.name} sub={`${s.id} · ${s.guardianName}`} />
+                        <Person name={s.name} sub={`Roll ${pad2(s.roll)} · ${s.guardianName}`} />
                       </td>
-                      <td>{s.discount !== "None" ? <span className="chip accent">{s.discount}</span> : <span className="muted">—</span>}</td>
                       <td>
                         {c ? (
                           <>
@@ -341,7 +312,10 @@ export function ClassFeesView() {
                           <span className="muted sm">Not generated</span>
                         )}
                       </td>
-                      <td className="r num">{c ? money(cTotal(c)) : "—"}</td>
+                      <td className="r num">
+                        {c ? money(cTotal(c)) : "—"}
+                        {s.discount !== "None" ? <div className="cell-sub">{s.discount}</div> : null}
+                      </td>
                       <td className="r num">{c ? money(c.paid) : "—"}</td>
                       <td className="r num strong">{c ? (cBal(c) ? money(cBal(c)) : "—") : "—"}</td>
                       <td>
@@ -388,7 +362,7 @@ export function ClassFeesView() {
                 })
               ) : (
                 <tr>
-                  <td colSpan={9}>
+                  <td colSpan={7}>
                     <div className="empty-row">No students match these filters.</div>
                   </td>
                 </tr>

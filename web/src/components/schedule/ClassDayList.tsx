@@ -51,7 +51,7 @@ export function ClassDayList({
                   <li key={p.id} data-period={p.id} style={{ display: "flex", gap: 12, alignItems: "baseline" }}>
                     <span className="num" style={{ minWidth: 98, fontVariantNumeric: "tabular-nums" }}>{t.start}–{t.end}</span>
                     {p.isBreak ? (
-                      <span className="muted">Break</span>
+                      <span className="muted">{p.label || "Break"}</span>
                     ) : cs ? (
                       <span><strong>{cs.subject}</strong> <span className="muted sm">· {cs.teacherName ?? teacherName(cs.teacherId)}</span></span>
                     ) : (

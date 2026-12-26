@@ -38,7 +38,7 @@ const CASES_GROUP = [
 // School Admin. Modal-vs-drawer class differences (modal/m-* vs drawer/d-*) are expected (all modals open as drawer, approved).
 const pa = (t) => `.page-actions button:has-text("${t}")`;
 const CASES_ADMIN = [
- ['ad-admit','ad-overview', d=>d.click('#content [data-action="add-student"]'), '/admin', a=>a.click('#content button:has-text("Admit Student")'), 'drawer'],
+ ['ad-admit','ad-overview', d=>d.click('#content [data-action="add-student"]'), '/admin', a=>a.click('#content button:has-text("Add Student")'), 'drawer'],
  ['ad-edit-profile','ad-setup', d=>d.click('[data-action="edit-profile"]'), '/admin/setup', a=>a.click('#content button:has-text("Edit Profile")'), 'modal'],
  ['ad-edit-session','ad-setup', d=>d.click('[data-action="edit-session"]'), '/admin/setup', a=>a.click('#content button:has-text("Edit Session")'), 'modal'],
  ['ad-add-event','ad-setup', d=>d.click('[data-action="add-event"]'), '/admin/setup', a=>a.click('#content button:has-text("Add Event")'), 'modal'],

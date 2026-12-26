@@ -2,6 +2,7 @@
 
 /* Exact DOM port of design-preview/super-admin-locked.html → P['sa-revenue'] (final definition). */
 
+import { Select } from "@/components/design/Select";
 import { cycleLabel, monthlyValue } from "@/lib/config/billing";
 import { monthWindow } from "@/lib/config/months";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -273,7 +274,7 @@ export function RevenueGrowthView() {
             minWidth={195}
             ariaLabel="Filter by specific month and year"
           />
-          <select
+          <Select
             className="input"
             style={{ width: "auto", minWidth: 150, height: 34 }}
             value={fStat}
@@ -283,7 +284,7 @@ export function RevenueGrowthView() {
             <option value="all">All Payment Statuses</option>
             <option value="paid">Paid Only</option>
             <option value="unpaid">Unpaid / Overdue</option>
-          </select>
+          </Select>
           <span className="grow" />
           <button type="button" className="btn btn-sm" onClick={reset}>
             Reset Filters

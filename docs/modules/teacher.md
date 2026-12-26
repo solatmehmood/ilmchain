@@ -62,7 +62,7 @@ Display derivations (app data never changed): diary type Homework / no due / by 
 | fb-view | A['t-fb-view'] + threadHTML | Close |
 | add-online | openOnlineForm + save-online | past / clash validation; store `addOnlineClass` + `ext.onlineMeta` dur; toast "Online class scheduled" |
 | online | openOnline | Cancel class (+Undo → "Class restored"), Copy link (design copyText: info toast with link / warn fallback), Export log, log Segx |
-| add-test / test | openTest + save-test | edit → `ext.testMeta`, new → store `addTest` + meta; clash warn toasts; Remove (+Undo) |
+| add-test / test | openTest + save-test | edit → `ext.testMeta`, new → store `addTest` + meta; a time the class already has a paper is refused; Remove (+Undo) |
 | ptm | openPtm (teacher branch) + save-ptm | validation incl. clash; `ext.ptms`; toast "PTM scheduled" / "Meeting saved" |
 | export | openExport('att'/'marks') | radio options → dlCSV + "Report exported" toast |
 
@@ -164,3 +164,11 @@ Source: `docs/qa-launch-2026-12-18/report-teacher.md`.
 While the first load runs the portal shows loading placeholders; if it fails with nothing loaded, pages (except settings) show "Could Not Load Your Data" with Try Again, never zero figures. Guard: `components/teacher/TeacherFeatureGuard.tsx`.
 
 Test marks (owner, 2026-12-25, database mode): Tests And Exams has a Marks button on own tests from the test day; saving sets the test average, pass rate and status (`api/teacher/test-marks`, table `test_marks`). Test types include Daily Test and Weekly Test.
+
+## 2026-12-26 (owner)
+No PDF buttons; where a page had CSV it remains. Older PDF mentions above are obsolete.
+
+## Syllabus percentage (2026-12-26)
+A class percentage is covered topics over total topics (`ScheduleStore.coverage`), not the average of subject percentages.
+## Class list (2026-12-27)
+The class teacher keeps their class when it has no students yet (`tcUi.tsx`), so tests and timetable stay visible.

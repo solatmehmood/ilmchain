@@ -7,6 +7,9 @@
  * banner() and cmdkAll() for role admin.
  */
 
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { apiFetchStudentAttendance } from "@/lib/services/adminApi";
+import { useEffect, useState } from "react";
 import React, { useMemo } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ROLE_NAV_ITEMS, type NavItem } from "@/lib/config/navigation";
@@ -29,6 +32,7 @@ import { famSuggestions, liveOnline, testClashDays } from "@/components/admin/ad
 const ADMIN_NAV: Array<{ id: string; f?: string }> = [
   { id: "ad-overview" },
   { id: "ad-setup" },
+  { id: "ad-staff" },
   { id: "ad-students", f: "students" },
   { id: "ad-siblings", f: "siblings" },
   { id: "ad-promotion", f: "students" },
@@ -38,7 +42,6 @@ const ADMIN_NAV: Array<{ id: string; f?: string }> = [
   { id: "ad-syllabus", f: "syllabus" },
   { id: "ad-online", f: "online" },
   { id: "ad-tests", f: "testsched" },
-  { id: "ad-test-reports", f: "testreports" },
   { id: "ad-exams", f: "exams" },
   { id: "ad-ptm", f: "ptm" },
   { id: "ad-reports" },
@@ -73,11 +76,29 @@ export function useAdminShell(): Omit<ShellFrameProps, "children"> {
   const { feat, issues, students, classLabels } = v;
 
   const all = ROLE_NAV_ITEMS.admin;
-  const pages: NavItem[] = ADMIN_NAV.filter((n) => !n.f || feat(n.f))
+  const pages: NavItem[] = ADMIN_NAV.filter((n) => !n.f || feat(n.f) || (n.id === "ad-exams" && feat("testreports")))
     .map((n) => all.find((p) => p.id === n.id)!)
     .filter(Boolean);
   const off = ADMIN_NAV.filter((n) => n.f && !feat(n.f));
   const offNames = [...new Set(off.map((o) => MODULE_NAME[o.f!]!))];
+  // Database mode: sections with no register today. Re-read on page change, so a saved register clears it.
+  const attendanceOn = feat("attendance");
+  const [markedIds, setMarkedIds] = useState<Set<string> | null>(null);
+  useEffect(() => {
+    if (!isSupabaseConfigured() || !attendanceOn) return;
+    let alive = true;
+    apiFetchStudentAttendance(v.today)
+      .then((rows) => alive && setMarkedIds(new Set(rows.map((x) => x.admissionNo))))
+      .catch(() => alive && setMarkedIds(null));
+    return () => {
+      alive = false;
+    };
+  }, [attendanceOn, v.today, pathname]);
+  const unmarked = !isSupabaseConfigured()
+    ? classLabels
+    : markedIds
+      ? classLabels.filter((c) => !students.some((x) => x.className === c && markedIds.has(x.id)))
+      : [];
   const isActive = (p: NavItem) =>
     p.href === "/admin" ? pathname === p.href : pathname === p.href || pathname.startsWith(`${p.href}/`);
 
@@ -90,8 +111,7 @@ export function useAdminShell(): Omit<ShellFrameProps, "children"> {
     "ad-tests": [testClashDays(v.tests).length, "amber"],
   };
 
-  // Design notifications() admin branch (max 6). The app keeps no per-day attendance register,
-  // so every section counts as not marked today (same rule as the Overview stat).
+  // Design notifications() admin branch (max 6). Demo mode keeps no per-day register, so every section counts as not marked.
   const bellItems: ShellBellItem[] = useMemo(() => {
     const L: Array<Omit<ShellBellItem, "id" | "read"> & { key: string }> = [];
     if (feat("complaints"))
@@ -110,13 +130,13 @@ export function useAdminShell(): Omit<ShellFrameProps, "children"> {
             },
           })
         );
-    if (feat("attendance") && classLabels.length)
+    if (attendanceOn && unmarked.length)
       L.push({
         key: `attendance-${v.today}`,
         icon: "check",
         tone: "t-amber",
-        title: `${classLabels.length} section${classLabels.length > 1 ? "s" : ""} not marked today`,
-        detail: classLabels.join(", "),
+        title: `${unmarked.length} section${unmarked.length > 1 ? "s" : ""} not marked today`,
+        detail: unmarked.join(", "),
         onGo: () => router.push("/admin/attendance"),
       });
     return L.slice(0, 6).map(({ key, ...n }) => {
@@ -132,7 +152,7 @@ export function useAdminShell(): Omit<ShellFrameProps, "children"> {
     pages.forEach((p) => it.push({ g: "Pages", ic: p.icon, tone: "t-blue", t: p.label, d: "Go to page", run: () => router.push(p.href) }));
     (
       [
-        ...(feat("students") ? [["Admit a student", "user-plus", () => open({ kind: "add-student" })] as [string, string, () => void]] : []),
+        ...(feat("students") ? [["Add Student", "user-plus", () => open({ kind: "add-student" })] as [string, string, () => void]] : []),
         ...(feat("expenses") ? [["Record an expense", "receipt", () => open({ kind: "add-expense" })] as [string, string, () => void]] : []),
         ["Add to calendar", "calendar", () => open({ kind: "add-event" })],
         ["Edit academic session", "edit", () => open({ kind: "edit-session" })],
@@ -164,7 +184,7 @@ export function useAdminShell(): Omit<ShellFrameProps, "children"> {
     navGroups: true,
     // Design NAV.admin guides label "How To Use" has no SHORT key → bnav falls back to "More".
     shortLabels: { "How To Use": "" },
-    appOnlyNavIds: ["ad-attendance", "ad-promotion", "ad-alumni"],
+    appOnlyNavIds: ["ad-staff", "ad-attendance", "ad-promotion", "ad-alumni"],
     isActive,
     navCount,
     bnavIds: ADMIN_BNAV,
@@ -212,7 +232,21 @@ export function useAdminShell(): Omit<ShellFrameProps, "children"> {
       </div>
     ) : undefined,
     settingsHref: "/admin/settings",
-    ticker: schoolTicker(tkPaused, () => setTkPaused(!tkPaused), activeSchool),
+    // The campus's own calendar (owner, 2026-12-26): next events scroll in the top strip.
+    ticker: schoolTicker(
+      tkPaused,
+      () => setTkPaused(!tkPaused),
+      activeSchool,
+      // Calendar entries and scheduled tests, soonest first.
+      [
+        ...v.events.map((e) => ({ on: e.date, title: e.title, who: e.who, icon: e.type === "Exam" ? "award" : e.type === "Holiday" ? "sun" : e.type === "Academic" ? "book" : "calendar" })),
+        ...(feat("testsched") ? v.tests.filter((t) => t.status !== "Completed").map((t) => ({ on: t.date, title: `${t.subject} ${t.testType || "Test"}`, who: t.className, icon: "clip" })) : []),
+      ]
+        .filter((e) => e.on >= v.today)
+        .sort((a, b) => a.on.localeCompare(b.on))
+        .slice(0, 8)
+        .map(({ on, ...e }) => ({ ...e, date: fdate(on) }))
+    ),
     banner: schoolBanner(activeSchool),
     locked: activeSchool?.status === "Locked",
     extras: (

@@ -18,7 +18,7 @@ const C = {
   ],
   admin: [
     ['ad-exp', 'ad-expenses', click(pa('Record Expense')), '/admin/expenses', click(pa('Record Expense')), [[], [['Description', 'QA'], ['Amount', '0']]]],
-    ['ad-admit', 'ad-overview', click('#content [data-action="add-student"]'), '/admin', click('#content button:has-text("Admit Student")'), [[], [['Full name', 'QA'], ['Guardian', 'QA'], ['Phone', '12345']]]],
+    ['ad-admit', 'ad-overview', click('#content [data-action="add-student"]'), '/admin', click('#content button:has-text("Add Student")'), [[], [['Full name', 'QA'], ['Guardian', 'QA'], ['Phone', '12345']]]],
     ['ad-family', 'ad-siblings', click(pa('Link Siblings')), '/admin/siblings', click(pa('Link Siblings')), [[], [['Parent', 'QA'], ['Phone', '+92 '], ['Login email', 'qa@x.com']]]],
     ['ad-test', 'ad-tests', click(pa('Schedule Test')), '/admin/test-schedule', click(pa('Schedule Test')), [[], [['Title', 'QA'], ['Syllabus', 'QA'], ['Date', '2020-01-06']]]],
     ['ad-class-add', 'ad-setup', click('[data-action="add-class"]'), '/admin/setup', click('#content button:has-text("Add Section")'), [[['Capacity', '0']], [['Capacity', '30'], ['Section', 'A']]]],

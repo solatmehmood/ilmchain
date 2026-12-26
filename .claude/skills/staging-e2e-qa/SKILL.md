@@ -5,6 +5,8 @@ description: Release-gate QA on the hosted STAGING stack (real Supabase DB, neve
 
 # Staging E2E QA — the production go/no-go gate
 
+**First read `docs/QA_REGRESSION_GUIDE.md`** and follow its "Steps followed for a role" and "What connects to what"; update it when a new connection or check is found.
+
 Purpose: prove, on the real hosted database, that Ilmchain is safe to hand to a paying client. Output is a signed **GO / NO-GO** with evidence. Nothing here is "close enough": an unrun check is `NOT RUN`, never `PASS`.
 
 This skill sits on top of `full-app-e2e-qa` (depth procedure), `role-module-qa` (per-role depth) and `senior-qa` (report discipline). Their rules still apply; this skill adds what only a hosted run can prove: real auth + email wiring, hosted RLS/timing, deploy parity, seeding through the real product, calculation reconciliation against SQL, and migration/config parity with production.

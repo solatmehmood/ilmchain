@@ -20,11 +20,13 @@ import type { School } from "@/lib/types/domain";
 export function schoolTicker(
   paused: boolean,
   onToggle: () => void,
-  school?: School | null
+  school?: School | null,
+  /** The role's own calendar entries; without them the demo school's events are shown. */
+  own?: Array<{ icon: string; date: string; title: string; who: string }>
 ): React.ReactNode {
   // Never leak hardcoded Beaconwood demo calendar events to other tenants in live Supabase mode.
-  if (isSupabaseConfigured() && school?.slug !== "beacons") return undefined;
-  const items = SCHOOL_TICKER_EVENTS;
+  if (!own && isSupabaseConfigured() && school?.slug !== "beacons") return undefined;
+  const items = own ?? SCHOOL_TICKER_EVENTS;
   if (!items.length) return undefined;
   const one = (hidden: boolean) => (
     <span className="tk-items" aria-hidden={hidden ? "true" : undefined}>

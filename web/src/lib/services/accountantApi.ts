@@ -225,6 +225,7 @@ export async function apiFetchAccountant(payrollMonth?: string): Promise<Account
       baseSalary: num(row.base_salary_pkr),
       allowances: num(row.allowances_pkr),
       defaultDeduction: num(row.default_deduction_pkr),
+      deductionType: row.deduction_type ? String(row.deduction_type) : undefined,
       workingDaysPerMonth: num(row.working_days_per_month) || 26,
       bankName: str(row.bank_name),
       bankAccount: str(row.bank_account),
@@ -361,6 +362,7 @@ export async function apiSaveStaffSalary(cfg: StaffSalaryConfig): Promise<void> 
     working_days_per_month: cfg.workingDaysPerMonth,
     bank_name: cfg.bankName,
     bank_account: cfg.bankAccount,
+    deduction_type: cfg.deductionType ?? "",
   });
 }
 

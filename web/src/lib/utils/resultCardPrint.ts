@@ -34,6 +34,7 @@ export interface PrintableResultCard {
   overallGrade: string;
   overallRemark: string;
   passed: boolean | null;
+  incomplete?: boolean;
   positionLabel: string;
 }
 
@@ -69,7 +70,7 @@ function renderCardHtml(c: PrintableResultCard): string {
     .join("");
 
   const resultLabel =
-    c.passed === true ? "PROMOTED / PASSED" : c.passed === false ? "NEEDS IMPROVEMENT" : "RESULT PENDING";
+    c.passed === true ? "PROMOTED / PASSED" : c.passed === false ? "NEEDS IMPROVEMENT" : c.incomplete ? "RESULT INCOMPLETE" : "RESULT PENDING";
   const resultCls = c.passed === true ? "res-pass" : c.passed === false ? "res-fail" : "res-pend";
 
   return `
@@ -251,7 +252,7 @@ export function printResultCards(cards: PrintableResultCard[], docTitle?: string
 <body>
   <div class="rc-toolbar">
     <div><strong>${esc(title)}</strong> · ${cards.length} result card${cards.length === 1 ? "" : "s"}</div>
-    <button type="button" onclick="window.print()">Print / Save as PDF</button>
+    <button type="button" onclick="window.print()">Print</button>
   </div>
   ${cards.map(renderCardHtml).join("\n")}
   <script>

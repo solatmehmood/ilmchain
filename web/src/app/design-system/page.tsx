@@ -19,7 +19,6 @@ import {
 import { DEFAULT_SESSION, MOCK_SCHOOLS } from "@/lib/services/mockData";
 import {
   downloadCSV,
-  exportPrintPDF,
   formatDate,
   formatPKR,
 } from "@/lib/utils/format";
@@ -132,21 +131,6 @@ export default function DesignSystemFoundationPage() {
     toast("Schools CSV Downloaded", "ok");
   };
 
-  const handleExportPDF = () => {
-    exportPrintPDF(
-      "Ilmchain Tenant Schools",
-      `Session ${DEFAULT_SESSION.name} · ${filteredSchools.length} schools`,
-      ["School", "Slug", "Plan", "Campuses", "Monthly Rate", "Status"],
-      filteredSchools.map((s) => [
-        s.name,
-        `ilmchain.com/${s.slug}`,
-        s.plan,
-        s.campuses.length,
-        formatPKR(s.monthlyFeePKR),
-        s.status,
-      ])
-    );
-  };
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
@@ -166,7 +150,7 @@ export default function DesignSystemFoundationPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <ExportButtons onCSV={handleExportCSV} onPDF={handleExportPDF} />
+          <ExportButtons onCSV={handleExportCSV} />
           <Button variant="primary" onClick={() => setDrawerOpen(true)}>
             <Plus className="h-4 w-4" />
             Test Drawer

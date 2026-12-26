@@ -7,7 +7,7 @@ import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
 import { fdate } from "@/lib/design/charts";
 import { useTcUi, useTcView } from "@/components/teacher/tcUi";
-import { OcBadge, PlatIc, Segx, StatClick, TcHead, TcStat, fshort, t12, tblEmpty, tcCSV, tcPDF } from "@/components/teacher/tcKit";
+import { OcBadge, PlatIc, Segx, StatClick, TcHead, TcStat, fshort, t12, tblEmpty, tcCSV } from "@/components/teacher/tcKit";
 
 export function TeacherOnlineView() {
   const { ui, setUi, open } = useTcUi();
@@ -31,11 +31,9 @@ export function TeacherOnlineView() {
 
   const csv = () => {
     const rows: Array<Array<string | number>> = [["Date", "Time", "Duration", "Class", "Subject", "Platform", "Host", "Status"]];
-    L.forEach((o) => rows.push([o.date, t12(o.start), `${o.dur} min`, o.cls, o.subject, o.platform, o.teacher, v.ocStatus(o)]));
+    list.forEach((o) => rows.push([o.date, t12(o.start), `${o.dur} min`, o.cls, o.subject, o.platform, o.teacher, v.ocStatus(o)]));
     tcCSV(`online-classes-${TODAY}.csv`, rows, "Online Classes CSV downloaded.");
   };
-  const pdf = () =>
-    tcPDF(v, "Teacher Online Classes", `${L.length} sessions · ${v.TEACHER}`, ["Date", "Time", "Class", "Subject", "Platform", "Status"], L.map((o) => [fdate(o.date), t12(o.start), o.cls, o.subject, o.platform, v.ocStatus(o)]));
 
   return (
     <>
@@ -47,11 +45,7 @@ export function TeacherOnlineView() {
           <>
             <button type="button" className="btn" onClick={csv}>
               <Icon name="download" size={14} />
-              Export CSV
-            </button>
-            <button type="button" className="btn" onClick={pdf}>
-              <Icon name="file" size={14} />
-              Export PDF
+              Export
             </button>
             <button type="button" className="btn btn-primary" onClick={() => open({ kind: "add-online" })}>
               <Icon name="plus" size={14} />

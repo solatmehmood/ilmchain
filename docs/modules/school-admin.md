@@ -40,17 +40,20 @@ Login: `/beacons/login` → `admin.c1@beacons.edu` / `Beacons@2026`. Demo today 
 Data mapping: tests type from title, 09:00, 20 min, teacher = class teacher; no per-student scores ("—"); no attendance registers (0% / unmarked); expenses all OpEx; complaint category = issue type; PTMs none in store (empty branch; Schedule PTM adds session rows).
 
 ## Pages — buttons → behaviour
-- **Overview**: stats link to pages; Admit Student → `add-student`; calendar/upcoming; bell items → complaints overlay.
-- **Setup**: Edit profile → `edit-profile`; Edit session → `edit-session`; Add event / delete event (Undo, ext); Add section / Edit → `add-class`/`edit-class`; Edit Fee → `edit-fee` (only without active accountant); Edit Rules → `rules`; staff Segx filter, Add staff / Edit → `add-staff`/`edit-staff`; Export staff.csv.
-- **Students**: Export → `export-students` modal; CSV / PDF; Add Student; filters (Segx class, selects, month DateWrap); row → `student` drawer (Profile / Attendance / Fees tabs).
-- **Siblings**: Link siblings → `add-family`; suggestions Link; Manage → `edit-family`; Unlink (Undo, ext.fam).
-- **Online**: view-only; stat cards filter; toolbar filters + Reset; row/Monitor → `online` drawer (auto-attendance log, Export log).
-- **Tests**: Week/List, week nav, filters; Schedule test → `add-test`; chip/row → `test` (done → result drawer; upcoming → edit form + Remove/Undo).
-- **Test reports**: By test / By subject / Student trend tabs; Export CSV/PDF.
-- **PTM**: Schedule PTM / Open / edit icon → PTM drawer (validation as design `save-ptm`); status select (guarded).
-- **Reports**: period Segx + month DateWrap; per-card CSV/PDF; Export All (CSV)/PDF; top defaulter → student drawer.
-- **Expenses**: month Segx/DateWrap, type Segx, chart bar click → month; Record Expense / Asset → expense form (OpEx → addExpense, CapEx → addAsset); row → expense drawer.
-- **Complaints**: status Segx, role/category selects, search, Reset; View / Reply → issue drawer (status + response → updateIssue).
+- **Overview**: four KPI cards (Students, Staff, Attendance today → `/admin/attendance`, Fee collection); charts: fee collection (up to 6 months), challan status, attendance today, students by gender, complaints by status, enrolment by section, spending; Needs attention; Add Student. No calendar card.
+- **Setup**: four tabs (Campus And Calendar, Classes, Subjects, Discounts; `?tab=classes|subjects|discounts` opens one). Subjects tab has two buttons: Subjects (campus list table with the classes that use each, add, delete) and Subject Teachers (per class: assign, edit, remove). Edit profile → `edit-profile`; Edit session → `edit-session`; Add event / delete event (Undo, ext); Add section / Edit → `add-class`/`edit-class`; fees are three fields inside the section drawer (grade-wide; a grade with no fee needs tuition); Edit Rules → `rules`; subjects.
+- **Staff** (app-only, `/admin/staff`, `StaffView.tsx`): four count cards filter the table; one card with Segx filter and name/email search; Add Staff / Edit / Delete; CSV (`staff.csv`, filtered rows). Drawer: Assignment field for teachers only; teacher picks one Class and Subject (no add button), which replaces any saved pairs; several pairs are managed in School Setup > Subjects > Subject Teachers.
+- **Students**: Export → `export-students` modal; CSV; Add Student; filters (Segx class, selects, month DateWrap); row → `student` drawer (Profile / Attendance / Fees tabs).
+- **Siblings**: four count cards; tabs Needs Review (table: guardian with phone numbers, children, Link / Find Sibling; matching needs the same guardian name and the same phone, 2026-12-26) and Linked Families (search, family cards, Manage, Unlink with Undo). Link Siblings and Export Families in the header. "Apply sibling discount" sets the Sibling concession (campus sibling %, from the next voucher) on every linked child except the one in the highest class; an existing concession is kept.
+- **Online** (look 2026-12-26, `styles/admin-pages.css`): view-only; stat cards filter; live cards; tabs All / Today / Live / Scheduled / History (opens on All); one filter row + Reset; CSV only; row/Monitor → `online` drawer (status, four facts, attendance bar, student list in demo mode; Export log).
+- **Expenses And Assets** (look 2026-12-26): type tabs, month and year picker + category + search, three cards (Running costs, One-time purchases, Total spend), running-cost trend (bar click picks the month) and category donut, one records table.
+- **Complaints And Feedback** (look 2026-12-26): status tabs, role and type dropdowns + search, three cards (Open, In review, Resolved), table opened by an eye icon; tabs and cards follow the dropdowns and search. A Resolved message is read only for the School Admin (drawer and API). Replies show the author, role and reply date (`issues.responded_*`, migration `202612340001`; older replies show "School reply").
+- **School Reports** (look 2026-12-26): head with one Export (the open report), report tabs, month and year picker (clearing it shows the full session), cards for that report only, two charts (Fees: by class and challan status; Attendance: daily % and split, one month at a time; Expenses: 6-month trend and categories; Complaints: by type and status), tables; rows open by an eye icon.
+- **Parent Meetings** (look 2026-12-26): head, status tabs, class + search, three cards (upcoming, completed, needs update), table (two students then "+n more"); no next-meeting banner. Schedule form has Start time only (end is set 20 minutes later) and no Status or Outcome notes (Edit has both); venue or meeting link follows Format.
+- **Results** (user, 2026-12-26): `/admin/exams` (`ResultsView`) replaces Test Reports and Exams And Results, tabs Tests / Exams (only enabled features), same order on both: head, tabs, filters, four figure cards, view switch, content. Tests tab mirrors Exams: filters class, test, student (Exams: term, class, student); three cards; views Student Results (marks summed over the filtered tests, from `GET /api/teacher/test-marks`) and Test Progress; one view icon per row (print from the card drawer) plus Bulk Print. `/admin/test-reports` redirects. A completed test's "Open test report" opens `?tab=tests&test=<id>` on that test.
+- **Tests** (look 2026-12-26): tabs Tests / Exams (exams = types matching /exam/i; no two papers for a class at the same time); month nav and Calendar/List above the card; class, subject and type filters under the tabs; three figure cards (upcoming 14 days, this / next week, clashes) (date in List only); month nav is the calendar card header; Calendar is a month grid with each paper on its date (+n more opens that day in List); Export only; Schedule test → `add-test`; chip/row → `test` (done → result drawer; upcoming → edit form + Remove/Undo). Opening a test (calendar or list): upcoming shows a details drawer with Edit (opens the form); completed shows the report drawer (database mode: highest, lowest and each student's mark via `GET /api/teacher/test-marks`) with Edit (no Remove; its past date may stay). A class cannot have two papers at overlapping times (tests and exams together): refused in the Admin and Teacher forms and in `api/admin/tests` and `api/teacher/tests` (`lib/supabase/testSlot.ts`, `lib/utils/paperSlot.ts`); edits are checked only when class, date, time or length changes. Two classes sharing a classroom (the section's Room) cannot have papers at overlapping times either (server and Admin form; the Teacher form relies on the server). Same-day papers at different times are allowed. No overlaps box. Undo of a deleted paper from an old double booking is refused.
+- **Timetable**, **Syllabus**: see "Timetable, Syllabus, Subjects" below.
+- **Promotion**, **Alumni**: see "Promotion and Alumni" below.
 
 ## Toasts (design text)
 Report exported · Student admitted · Staff member added / Staff details saved · `{name} deleted` (+Undo) · Section added/updated · `{grade} fee structure updated…` · Discount & concession rules updated. · School profile saved · Academic session updated · Added to calendar · Expense/Asset recorded · `Issue {id} updated ({status}).` · Test scheduled / Scheduled — but it clashes / Test removed from the schedule (+Undo) · PTM scheduled / Meeting saved · Siblings linked / Family saved / Family unlinked (+Undo) · Attendance saved · locked: "Action blocked — read-only lockout".
@@ -106,7 +109,7 @@ With `NEXT_PUBLIC_BACKEND=supabase` `adminStore.tsx` loads rules, classes, stude
   - `ConfirmPopup.tsx`: centered `No / Yes, Delete` confirmation popup across Super Admin, School Admin, and School Owner.
   - `CalendarFilter.tsx`: portaled to `document.body` (`z-index: 9999`, viewport-clamped, upward flip).
   - `minTodayIso()` (`lib/design/charts.ts`): disables past dates on all future/current-date forms (Tests, PTMs, Events, Online Classes, Homework Due Dates, Challan Due Dates) across all roles.
-  - Add Staff displays a hardcoded email-credentials info notice (no checkbox) and Teacher Class + Subject dropdowns with `Add Class & Subject`.
+  - Add Staff displays a hardcoded email-credentials info notice (no checkbox) and Teacher Class + Subject dropdowns (no add button since 2026-12-26).
 - **Full-Coverage QA Suite**: `cd web && APP_URL=http://127.0.0.1:3011 node --env-file=.env.local scripts/qa-knowledge/supabase-admin-full-qa.cjs`.
 
 ## 2026-12-15
@@ -128,7 +131,7 @@ Expense types are displayed as "Running costs" (bills, stationery, repairs) and 
 - Regression checks: `web/scripts/qa-knowledge/ad-fixes.cjs`.
 
 ## 2026-12-17 · QA run 1 minors (Supabase mode)
-- Page actions on Students, Online Classes, Test Schedule, Expenses, Complaints: `CSV` + `PDF` only (`AdExportBtn` hidden when `isSupabaseConfigured()`).
+- Page actions on Students, Online Classes, Test Schedule, Expenses, Complaints: `CSV` only (`AdExportBtn` hidden when `isSupabaseConfigured()`).
 - Database ids are displayed through `shortRef()` (`lib/utils/shortRef.ts`); CSV exports keep full ids.
 - Expenses and assets store vendor, payment method, invoice no.; assets also location and useful life. Amounts are whole rupees. `DELETE /api/admin/expenses-assets` answers 404 for a row outside the campus.
 - Inactive staff: not counted on Overview, not in the daily staff register unless marked that day, kept in the monthly track when they have marks.
@@ -137,7 +140,7 @@ Expense types are displayed as "Running costs" (bills, stationery, repairs) and 
 - Regression: `scripts/qa-knowledge/ad-fixes.cjs` (steps `m*`), `scripts/qa-knowledge/ad-visual.cjs`.
 
 ## Admission and import vouchers without a fee structure (2026-12-17, database mode)
-No price is invented. Admission saves the student and shows a warning toast; import reports the classes that got no voucher (`skippedGrades`); a fixed PKR discount for such a class is refused. Voucher due date is the 10th, or today if later.
+No price is invented. Admission saves the student and shows a warning toast; import reports the classes that got no voucher (`skippedGrades`); a fixed PKR discount for such a class is refused. Voucher due date is the 10th, or today if later. A percentage concession applies to tuition only, as in Accountant billing; a fixed PKR one is capped at the whole fee. Date of birth cannot be in the future.
 
 ## Tests And Exams (2026-12-17, owner UI changes)
 - "Test Schedule" is labelled "Tests And Exams". Types come from `TEST_KINDS` plus `Other` (free text, max 40); `/api/admin/tests` accepts any 1-40 character `test_type`. Types matching /exam/i use the `k-exam` colour.
@@ -208,3 +211,42 @@ The page holds this month's challans plus unpaid arrears only. School Reports to
 While the first load runs the portal shows loading placeholders; if it fails with nothing loaded, pages (except settings) show "Could Not Load Your Data" with Try Again, never zero figures. Guard: `components/admin/AdminFeatureGuard.tsx`.
 
 Exams And Results follows the Examinations switch (2026-12-25): hidden in the menu, guarded page, marks read returns empty.
+
+## Owner changes (2026-12-26)
+- Promotion: "Class plan" card with student/undecided counts; row button "Review Students".
+- Alumni: same layout as School Owner (filter bar, four counts, search list); Export Alumni; Move Back.
+- Attendance: header holds only the export; Students/Staff and Daily/Monthly in one row; register has one controls row and one status filter row (student counts on the filters).
+- One label for admission: "Add Student" (Overview, Students, quick search, drawer title and save button).
+- Students And Admissions: count cards, filter grid (month picker last), tabs Students / Class Summary; buttons "Export Students", "Import Students", "Add Student".
+- School Setup tabs: Campus And Calendar, Classes, Subjects (Subjects / Subject Teachers), Discounts.
+- Export rule: every CSV exports the filtered list on screen (`lib/design/exportList.ts`).
+- No PDF buttons on any School Admin page; exports are CSV only. Result card printing stays.
+- Top ticker (all admin pages): next 8 calendar entries and scheduled tests; hidden when there are none (`adminShellConfig.tsx`).
+- Overdue = unpaid balance with due date before today, on Overview too.
+
+## Timetable (2026-12-26)
+`/admin/timetable` (`TimetableView.tsx`, `schedule/WeekBoard.tsx`, `styles/timetable.css`): Class Week (class chips, current week as day columns) or All Classes By Day. Edit Subjects And Timings (`ClassEditor`, store `saveClassTimetable`) sets that class's lessons, breaks, times, Mon–Fri or Mon–Sat and a short Friday; other classes unchanged. The week is read-only; Edit Timetable changes the Whole Week or One Day. One repeating week. Timings are stored as per-class overrides on shared periods (hidden storage). Only mock mode has been run; API and RLS untested for this.
+
+## Syllabus look (2026-12-26)
+Class dropdown, term switch, class and campus percent; four figure cards, one progress row per subject that opens to one line per unit, each opening its topics (edit and delete behind Edit Topics) (`schedule/SyllabusPanel.tsx`, `styles/syllabus.css`; same panel for Teacher and Parent). School Admin only views status (no tick); Teacher uses Mark Covered / Undo.
+
+## Page layout (user, 2026-12-26)
+Online Classes, Tests And Exams and Syllabus: head, tabs, one plain filter row (`.pg-filters`; Online Classes: search, class, teacher), figure cards, content; warnings (Overlaps to review) below the content. Keep new pages the same.
+
+## Rules confirmed in QA run 2 (2026-12-26, database mode)
+- Class fee is per grade: changing it on one section changes every section of that grade (owner confirmed).
+- Sibling suggestions need the same guardian name and phone. Linking with the discount box ticked gives the Sibling concession to all linked children except the highest class; existing concessions are kept.
+- A percentage concession applies to tuition only.
+- Refused: future date of birth, staff attendance date, expense date (School Admin) and asset purchase date.
+- Admission (`POST /api/admin/students`) resolves `class_id` from the class name when it is not sent; an unknown section is refused.
+- Syllabus: subject, class, campus and owner percentages are all covered topics over total topics.
+- Results: a student with marks in only some subjects shows **Incomplete**: no grade, position or pass, and not counted in pass rate or class average (screen, result card, print, export).
+- Assign Subject says so when every subject is already added.
+- Bell counts only sections not marked today.
+- An issue reply is required with every status change; a resolved issue is read only.
+- Attendance table shows term attendance per student.
+- Database: triggers `trg_ref_scope` (`202612360001`) and `trg_syllabus_topic_campus` (`202612350001`) stop a row pointing at another school's or campus's student, class, subject, period, test or staff.
+- QA: cases in `docs/qa-cases/admin/test-cases.md`, runners in `web/scripts/qa-knowledge/ad-cases/`.
+- Test clash (Overview, menu badge, Tests And Exams): same class, same day, overlapping times.
+- Promotion keeps a class's "Pass Out" choice only when at least one student of that class has a saved decision.
+- Overdue-students counts are current students only; billed, collected and outstanding include students who left (School Reports lists them as "Left school").

@@ -89,7 +89,7 @@ const step = async (name, fn) => { if (process.env.STEPS && !new RegExp(process.
   });
   await step('admit with letters as phone', async () => {
     await go('students'); await open('Add Student');
-    await fill('name', 'QA-Test Bad Phone'); await fill('guardian', 'QA-Test G'); await fill('phone', 'abcdef'); await submit('Admit student');
+    await fill('name', 'QA-Test Bad Phone'); await fill('guardian', 'QA-Test G'); await fill('phone', 'abcdef'); await submit('Add Student');
     obs('DB: ' + JSON.stringify((await sb.from('students').select('guardian_phone').eq('full_name', 'QA-Test Bad Phone')).data));
   });
   await step('result card of the marked student', async () => {

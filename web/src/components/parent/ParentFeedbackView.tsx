@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/design/Select";
 import React, { useState } from "react";
 import { Plus } from "lucide-react";
 import { useParent, type ParentMessage } from "@/lib/services/parentStore";
@@ -112,7 +113,7 @@ export function ParentFeedbackView() {
             >
               Message Type
             </label>
-            <select
+            <Select
               id="sg-pm-type"
               value={type}
               onChange={(e) => setType(e.target.value as ParentMessage["type"])}
@@ -121,7 +122,7 @@ export function ParentFeedbackView() {
               <option value="Feedback">Feedback</option>
               <option value="Suggestion">Suggestion</option>
               <option value="Complaint">Complaint</option>
-            </select>
+            </Select>
           </div>
           <div>
             <label

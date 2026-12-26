@@ -177,7 +177,7 @@ function useEscape(open: boolean, onClose: () => void) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape" && !e.defaultPrevented) onClose();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -529,6 +529,7 @@ export function DateWrap({
   value,
   label,
   onChange,
+  max,
 }: {
   type: "date" | "month";
   title: string;
@@ -537,10 +538,12 @@ export function DateWrap({
   value: string;
   label: string;
   onChange: (v: string) => void;
+  max?: string;
 }) {
   return (
     <CalendarFilter
       type={type}
+      max={max}
       title={title}
       ariaLabel={ariaLabel}
       minWidth={Math.max(width, 168)}
@@ -559,7 +562,7 @@ export function markInvalidFields(form: ParentNode) {
   form.querySelectorAll(".field").forEach((fl) => {
     if (!fl.querySelector(".lbl i")) return;
     const inp = fl.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input:not([type=hidden]), select, textarea");
-    if (inp && !String(inp.value).trim().replace(/^\+92\s*$/, "")) {
+    if (inp && !String(inp.closest(".ss-wrap[data-empty]") ? "" : inp.value).trim().replace(/^\+92\s*$/, "")) {
       inp.classList.remove("invalid");
       void inp.offsetWidth;
       inp.classList.add("invalid");

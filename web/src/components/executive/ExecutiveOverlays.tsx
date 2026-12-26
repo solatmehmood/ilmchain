@@ -8,6 +8,7 @@
  * and (later) the staff directory / finance pages.
  */
 
+import { Select } from "@/components/design/Select";
 import { TeachingPicker } from "@/components/executive/TeachingPicker";
 import { emailPlaceholder } from "@/lib/config/emailPlaceholder";
 import React, { useEffect, useState, useRef } from "react";
@@ -16,7 +17,7 @@ import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
 import { designToast } from "@/lib/design/toasts";
 import { apiFetchCampusBank, apiSaveCampusBank } from "@/lib/services/executiveApi";
-import { usd } from "@/lib/design/charts";
+import { fdate, usd } from "@/lib/design/charts";
 import { getAppToday } from "@/lib/services/authService";
 import { MOCK_PROFILES } from "@/lib/services/mockData";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -132,22 +133,22 @@ export function NewAnnouncementModal({ open, onClose }: { open: boolean; onClose
       <div className="sg-grid-2" style={{ marginBottom: 14 }}>
         <div className="sg-field" style={{ margin: 0 }}>
           <label htmlFor="sg-nt-scope">Target Campuses</label>
-          <select className="sg-input" id="sg-nt-scope" value={scopeId} onChange={(e) => setScopeId(e.target.value)}>
+          <Select className="sg-input" id="sg-nt-scope" value={scopeId} onChange={(e) => setScopeId(e.target.value)}>
             <option value="all">All Campuses ({C.length})</option>
             {C.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div className="sg-field" style={{ margin: 0 }}>
           <label htmlFor="sg-nt-aud">Audience</label>
-          <select className="sg-input" id="sg-nt-aud" value={aud} onChange={(e) => setAud(e.target.value as keyof typeof AUDIENCE_MAP)}>
+          <Select className="sg-input" id="sg-nt-aud" value={aud} onChange={(e) => setAud(e.target.value as keyof typeof AUDIENCE_MAP)}>
             <option value="All Roles (Staff & Parents)">All Roles (Staff And Parents)</option>
             <option value="Staff Only">Staff Only</option>
             <option value="Parents Only">Parents Only</option>
-          </select>
+          </Select>
         </div>
       </div>
       <div className="sg-field">
@@ -225,17 +226,17 @@ export function AddExpenseModal({ open, onClose, defaultCid }: { open: boolean; 
       <div className="sg-grid-2" style={{ marginBottom: 14 }}>
         <div className="sg-field" style={{ margin: 0 }}>
           <label htmlFor="sg-exp-camp">Campus</label>
-          <select className="sg-input" id="sg-exp-camp" value={cid} onChange={(e) => setCid(e.target.value)}>
+          <Select className="sg-input" id="sg-exp-camp" value={cid} onChange={(e) => setCid(e.target.value)}>
             {C.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div className="sg-field" style={{ margin: 0 }}>
           <label htmlFor="sg-exp-type">Expense Type</label>
-          <select
+          <Select
             className="sg-input"
             id="sg-exp-type"
             value={type}
@@ -247,7 +248,7 @@ export function AddExpenseModal({ open, onClose, defaultCid }: { open: boolean; 
           >
             <option value="OpEx">Running cost</option>
             <option value="CapEx">One-time purchase</option>
-          </select>
+          </Select>
           <div className="sm muted" style={{ marginTop: 6 }}>
             {type === "CapEx" ? "Things you buy once and keep: furniture, computers, vehicles." : "Regular day-to-day spending: bills, stationery, repairs."}
           </div>
@@ -256,13 +257,13 @@ export function AddExpenseModal({ open, onClose, defaultCid }: { open: boolean; 
       <div className="sg-grid-2" style={{ marginBottom: 14 }}>
         <div className="sg-field" style={{ margin: 0 }}>
           <label htmlFor="sg-exp-cat">Category</label>
-          <select className="sg-input" id="sg-exp-cat" value={cat} onChange={(e) => setCat(e.target.value)}>
+          <Select className="sg-input" id="sg-exp-cat" value={cat} onChange={(e) => setCat(e.target.value)}>
             {cats.map((x) => (
               <option key={x} value={x}>
                 {amp(x)}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div className="sg-field" style={{ margin: 0 }}>
           <label htmlFor="sg-exp-amt">Amount (PKR)</label>
@@ -363,10 +364,10 @@ export function EditCampusModal({ open, onClose, campus }: { open: boolean; onCl
         </div>
         <div className="sg-field" style={{ margin: 0 }}>
           <label htmlFor="sg-ec-status">Campus Status</label>
-          <select className="sg-input" id="sg-ec-status" value={v.status} onChange={set("status")}>
+          <Select className="sg-input" id="sg-ec-status" value={v.status} onChange={set("status")}>
             <option value="Active">Active</option>
             <option value="Setting Up">Setting Up</option>
-          </select>
+          </Select>
         </div>
       </div>
       <div className="sg-grid-2" style={{ marginBottom: 14 }}>
@@ -399,7 +400,7 @@ export function EditCampusModal({ open, onClose, campus }: { open: boolean; onCl
       ) : null}
       <div className="sg-field" style={{ margin: 0 }}>
         <label htmlFor="sg-ec-head">School Admin / Campus Head</label>
-        <select className="sg-input" id="sg-ec-head" value={v.head} onChange={set("head")}>
+        <Select className="sg-input" id="sg-ec-head" value={v.head} onChange={set("head")}>
           {people.length ? (
             people.map((s) => (
               <option key={s.id} value={s.name}>
@@ -409,7 +410,7 @@ export function EditCampusModal({ open, onClose, campus }: { open: boolean; onCl
           ) : (
             <option value={campus.head}>{campus.head || "Unassigned"}</option>
           )}
-        </select>
+        </Select>
       </div>
     </DesignModal>
   );
@@ -523,22 +524,22 @@ export function StaffFormDrawer({
             <input type="text" name="name" value={v.name} placeholder="e.g. Ms. Sana Riaz" onChange={set("name")} />
           </Field>
           <Field label="Campus" req>
-            <select name="campus" value={v.campus} onChange={set("campus")}>
+            <Select name="campus" value={v.campus} onChange={set("campus")}>
               {C.map((x) => (
                 <option key={x.id} value={x.id}>
                   {x.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
           <Field label="Role" req hint="Select staff role from dropdown.">
-            <select name="role" value={v.role} disabled={Boolean(s) && isSupabaseConfigured()} onChange={(e) => setV((o) => ({ ...o, role: e.target.value as StaffRoleLabel, assign: isSupabaseConfigured() ? "" : o.assign }))}>
+            <Select name="role" value={v.role} disabled={Boolean(s) && isSupabaseConfigured()} onChange={(e) => setV((o) => ({ ...o, role: e.target.value as StaffRoleLabel, assign: isSupabaseConfigured() ? "" : o.assign }))}>
               {ROLE_OPTS.map(([val, l]) => (
                 <option key={val} value={val}>
                   {l}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
           {!isSupabaseConfigured() ? (
             <Field label="Assignment" cls="span2" ic="briefcase" hint="Classes, subjects or duties shown in the directory.">
@@ -555,10 +556,10 @@ export function StaffFormDrawer({
           </Field>
           {s ? (
             <Field label="Status">
-              <select name="status" value={v.status} onChange={set("status")}>
+              <Select name="status" value={v.status} onChange={set("status")}>
                 <option value="Active">Active</option>
                 <option value="On Leave">On Leave</option>
-              </select>
+              </Select>
             </Field>
           ) : null}
           {!s ? (
@@ -812,7 +813,7 @@ export function ExportCampusesModal({ open, onClose }: { open: boolean; onClose:
           </button>
           <button className="btn btn-primary" onClick={go}>
             <Icon name="download" size={15} />
-            Download CSV
+            Export
           </button>
         </>
       }
@@ -941,13 +942,13 @@ export function ReplaceAdminModal({ open, onClose, cid }: { open: boolean; onClo
           <div className="span2 gs-m-promote" hidden={mode !== "promote"}>
             {others.length ? (
               <Field label="Staff member">
-                <select name="pid" value={pid} onChange={(e) => setPid(e.target.value)}>
+                <Select name="pid" value={pid} onChange={(e) => setPid(e.target.value)}>
                   {others.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.name} · {s.role}
                     </option>
                   ))}
-                </select>
+                </Select>
               </Field>
             ) : null}
           </div>
@@ -960,11 +961,11 @@ export function ReplaceAdminModal({ open, onClose, cid }: { open: boolean; onClo
             </Field>
           </div>
           <Field label={`What happens to ${a.name}`} cls="span2">
-            <select name="prev" value={prev} onChange={(e) => setPrev(e.target.value)}>
+            <Select name="prev" value={prev} onChange={(e) => setPrev(e.target.value)}>
               <option value="Teacher">Stays on staff as a Teacher</option>
               <option value="Accountant">Stays on staff as an Accountant</option>
               <option value="remove">Leaves the school (removed)</option>
-            </select>
+            </Select>
           </Field>
           <FormError msg={err} cls="span2" />
         </div>
@@ -1088,18 +1089,18 @@ export function IssueDetailDrawer({ open, onClose, issueId, toExec }: { open: bo
       {k.response ? (
         <div style={{ padding: "12px 14px", borderRadius: 10, background: "var(--blue-soft)", borderLeft: "3px solid var(--blue)", marginBottom: 16 }}>
           <div className="sm strong" style={{ color: "var(--navy)", marginBottom: 4 }}>
-            Previous School Owner Response{execName ? ` (${execName})` : ""}
+            {["Previous Response", ...(k.responseBy ? [k.responseBy, k.responseRole] : isSupabaseConfigured() ? [] : [execName, "School Owner"]), k.responseAt ? fdate(k.responseAt) : ""].filter(Boolean).join(" · ")}
           </div>
           <div style={{ fontSize: 13, color: "var(--text)" }}>{k.response}</div>
         </div>
       ) : null}
       <div className="sg-field">
         <label htmlFor="sg-ir-status">Update Issue Status</label>
-        <select className="sg-input" id="sg-ir-status" value={st} onChange={(e) => setSt(e.target.value)}>
+        <Select className="sg-input" id="sg-ir-status" value={st} onChange={(e) => setSt(e.target.value)}>
           <option value="Open">Open</option>
           <option value="In Review">In Review</option>
           <option value="Resolved">Resolved</option>
-        </select>
+        </Select>
       </div>
       <div className="sg-field">
         <label htmlFor="sg-ir-text">School Owner Response</label>

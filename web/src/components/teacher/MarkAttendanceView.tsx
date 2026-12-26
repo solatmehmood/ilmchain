@@ -10,7 +10,7 @@ import { fdate } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
 import { TC_HEX } from "@/lib/design/tcMarkup";
 import { useTcUi, useTcView, att2label, dow, nowTime, pad, type AttV } from "@/components/teacher/tcUi";
-import { Person, Segx, StatClick, TcBadge, TcHead, TcStat, fshort, pf, tcPDF } from "@/components/teacher/tcKit";
+import { Person, Segx, StatClick, TcBadge, TcHead, TcStat, fshort, pf } from "@/components/teacher/tcKit";
 
 const ATT_KEYS: AttV[] = ["P", "A", "L", "Lv"];
 
@@ -39,13 +39,6 @@ export function MarkAttendanceView() {
   const rowShown = (sid: string, qs: string) => (ui.attF === "all" || (d[sid] || "none") === ui.attF) && (!q || qs.includes(q));
   const shownN = list.filter((s) => rowShown(s.id, `${s.name} ${s.id} ${pad(s.roll)}`.toLowerCase())).length;
 
-  const attPdf = () => {
-    const rows = list.map((s) => {
-      const a = v.attSummary(s);
-      return [pad(s.roll), s.name, s.id, d[s.id] ? att2label[d[s.id]!]! : "Unmarked", a.pct === null ? "—" : `${a.pct}%`];
-    });
-    tcPDF(v, `Daily Attendance · ${cls}`, `${fdate(ui.att.date)} · Present ${cnt.P}, Absent ${cnt.A}, Late ${cnt.L}, Leave ${cnt.Lv}`, ["Roll", "Student", "ID", "Status", "Term Attendance"], rows);
-  };
   const allPresent = () => {
     if (!guard()) return;
     const nd = { ...d };
@@ -101,11 +94,7 @@ export function MarkAttendanceView() {
           <>
             <button type="button" className="btn" onClick={() => open({ kind: "export", k: "att" })}>
               <Icon name="download" size={14} />
-              Export CSV
-            </button>
-            <button type="button" className="btn" onClick={attPdf}>
-              <Icon name="file" size={14} />
-              Export PDF
+              Export
             </button>
             <button type="button" className="btn btn-primary" onClick={allPresent}>
               <Icon name="tick" size={14} />

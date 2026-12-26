@@ -1,0 +1,65 @@
+// Accountant API cases: money maths, payroll rules, access. Run after seed.cjs.
+const { sb, must, state, session, api, suite, eq, ok, L } = require('./lib.cjs');
+const S = state(); const [C1] = S.campus; const U = S.users;
+const data = (r) => r.json?.data ?? r.json;
+const show = (r) => `${r.status} ${JSON.stringify(r.json).slice(0, 160)}`;
+const T = suite('acc-api');
+(async () => {
+  const ctx = {}; for (const k of ['acct', 'acct2', 'admin', 'owner', 't1', 'parent']) ctx[k] = (await session(U[k].email)).ctx;
+  const call = (who, m, p, body) => api(ctx[who], m, p, body);
+  const rows = async (table, q = (x) => x) => must(await q(sb.from(table).select('*').eq('school_id', S.school)), table);
+
+  /* Fees */
+  await T.t('API-FEE-01', 'Smoke', 'Generate Nov and Dec vouchers for Main Campus', '7 each, totals 42,700', async () => {
+    for (const m of ['2026-11', '2026-12']) { const r = await call('acct', 'POST', '/api/accountant/challans', { billing_month: m, due_date: `${m}-10`, class_name: 'all' }); eq(data(r)?.generatedCount, 7, m + ' ' + show(r)); }
+    const ch = await rows('fee_challans', (q) => q.eq('billing_month', '2026-12'));
+    eq(ch.reduce((a, c) => a + c.tuition_pkr + c.activity_pkr + c.computer_pkr, 0), 42700, 'Dec total');
+  });
+  await T.t('API-FEE-02', 'Regression', 'Generate the same month again', 'nothing new', async () => { const r = await call('acct', 'POST', '/api/accountant/challans', { billing_month: '2026-12', due_date: '2026-12-10', class_name: 'all' }); eq(data(r)?.generatedCount, 0, show(r)); });
+  const chOf = async (adm, m) => (await rows('fee_challans', (q) => q.eq('student_id', S.students[adm]).eq('billing_month', m)))[0];
+  const pay = (c, amount_pkr, extra = {}, who = 'acct') => call(who, 'POST', '/api/accountant/payments', { challan_id: c.id, amount_pkr, method: 'Cash', ...extra });
+  await T.t('API-PAY-01', 'Smoke', 'Cash pays an overdue voucher with late fine', '5,500 + 500 fine = 6,000, Paid', async () => { const r = await pay(await chOf('ACC-1', '2026-11'), 6000); ok(r.status < 300, show(r)); const c = await chOf('ACC-1', '2026-11'); eq(c.status, 'Paid', 'status'); eq(c.fine_pkr, 500, 'fine'); eq(c.paid_pkr, 6000, 'paid'); });
+  await T.t('API-PAY-02', 'Regression', 'Late fine waived', '5,500 settles it, no fine', async () => { const r = await pay(await chOf('ACC-2', '2026-11'), 5500, { apply_late_fine: false }); ok(r.status < 300, show(r)); const c = await chOf('ACC-2', '2026-11'); eq(c.status, 'Paid', 'status'); eq(c.fine_pkr, 0, 'fine'); });
+  await T.t('API-PAY-03', 'Regression', 'Online (1Link) with reference', 'saved with method and reference', async () => { const r = await pay(await chOf('ACC-5', '2026-11'), 7400, { method: 'Online (1Link)', reference: 'QA-REF-1' }); ok(r.status < 300, show(r)); const p = (await rows('fee_payments', (q) => q.eq('method', 'Online (1Link)')))[0]; ok(p && JSON.stringify(p).includes('QA-REF-1'), 'reference missing'); });
+  await T.t('API-PAY-04', 'Security', 'Cheque, card or bank transfer', 'refused 400', async () => { const c = await chOf('ACC-3', '2026-11'); for (const method of ['Cheque', 'Card', 'Bank Transfer']) eq((await pay(c, 6000, { method })).status, 400, method); });
+  await T.t('API-PAY-05', 'Security', 'Future date, 0, negative, decimal, over balance', 'all refused 400', async () => { const c = await chOf('ACC-3', '2026-11'); for (const x of [{ amount_pkr: 6000, paid_date: '2027-01-01' }, { amount_pkr: 0 }, { amount_pkr: -5 }, { amount_pkr: 10.5 }, { amount_pkr: 99999 }]) eq((await pay(c, x.amount_pkr, x)).status, 400, JSON.stringify(x)); });
+  await T.t('API-PAY-06', 'Regression', 'Pay a Paid voucher again', 'refused, paid amount unchanged', async () => { const r = await pay(await chOf('ACC-1', '2026-11'), 100); ok(r.status >= 400, show(r)); eq((await chOf('ACC-1', '2026-11')).paid_pkr, 6000, 'paid'); });
+  await T.t('API-PAY-07', 'Regression', 'Two payments of one voucher at the same time', 'one accepted, one receipt', async () => { const c = await chOf('ACC-4', '2026-11'); const [a, b] = await Promise.all([pay(c, 6000), pay(c, 6000)]); eq([a, b].filter((r) => r.status < 300).length, 1, show(a) + ' | ' + show(b)); eq((await rows('fee_payments', (q) => q.eq('challan_id', c.id))).length, 1, 'receipts'); });
+  await T.t('API-PAY-08', 'Regression', 'Receipt numbers', 'all unique', async () => { const p = await rows('fee_payments'); eq(new Set(p.map((x) => x.receipt_no)).size, p.length, 'unique'); });
+  await T.t('API-SEC-01', 'Security', 'Other campus accountant pays a Main Campus voucher', '404', async () => eq((await pay(await chOf('ACC-3', '2026-11'), 6000, {}, 'acct2')).status, 404, 'status'));
+
+  /* Salary structure */
+  const sal = (staff, base, allow, ded, type, who = 'acct') => call(who, 'PATCH', '/api/accountant/payroll/salaries', { staff_id: U[staff].id, base_salary_pkr: base, allowances_pkr: allow, default_deduction_pkr: ded, working_days_per_month: 26, bank_name: 'QA Bank', bank_account: 'PK00QA', deduction_type: type });
+  await T.t('API-SAL-01', 'Smoke', 'Save salaries with a deduction type', 'stored', async () => { for (const [k, b, a, d, t] of [['t1', 52000, 8000, 1000, 'EOBI'], ['t2', 30000, 0, 0, 'EOBI']]) ok((await sal(k, b, a, d, t)).status < 300, k); const x = await rows('staff_salaries'); eq(x.find((r) => r.staff_id === U.t1.id).deduction_type, 'EOBI', 'type'); eq(x.find((r) => r.staff_id === U.t2.id).deduction_type, null, 'no deduction clears the type'); });
+  await T.t('API-SAL-02', 'Security', 'Own salary, other campus staff, bad figures', '403, 404, 400', async () => { eq((await sal('acct', 1, 0, 0, '')).status, 403, 'own'); eq((await sal('t3', 1, 0, 0, '')).status, 404, 'other campus'); eq((await sal('t1', -1, 0, 0, '')).status, 400, 'negative'); });
+
+  /* Rules */
+  const rules = (body, who = 'acct') => call(who, body ? 'PATCH' : 'GET', '/api/accountant/payroll/rules', body);
+  const late = (cut, value, every = 3) => ({ freeAbsences: 0, rules: [{ when: 'late', every, cut, value }] });
+  await T.t('API-RUL-01', 'Security', 'Invalid rules', 'each refused 400', async () => { for (const [n, b] of [['32 free days', { freeAbsences: 32, rules: [] }], ['101%', late('dayPct', 101)], ['101% basic', late('basicPct', 101)], ['32 days', late('days', 32)], ['zero value', late('days', 0)], ['zero every', late('days', 1, 0)], ['21 rules', { freeAbsences: 0, rules: Array(21).fill(late('days', 1).rules[0]) }], ['no list', { freeAbsences: 0 }]]) eq((await rules(b)).status, 400, n); });
+  await T.t('API-RUL-02', 'Security', 'Teacher, parent, owner use the rules API', '403', async () => { for (const who of ['t1', 'parent', 'owner']) { eq((await rules(null, who)).status, 403, who + ' GET'); eq((await rules(late('days', 1), who)).status, 403, who + ' PATCH'); } });
+  const want = { freeAbsences: 1, rules: [{ when: 'late', every: 2, cut: 'days', value: 1 }] };
+  await T.t('API-RUL-03', 'Regression', 'Save rules; other campus reads its own', 'saved; campus 2 still empty', async () => { ok((await rules(want)).status < 300, 'save'); eq(JSON.stringify(data(await rules()).rules), JSON.stringify(want), 'reload'); eq(data(await rules(null, 'acct2')).rules.rules.length, 0, 'campus 2'); });
+
+  /* Payroll */
+  const gen = (month, extra = {}) => call('acct', 'POST', '/api/accountant/payroll', { payroll_month: month, role: 'all', use_attendance_deductions: true, ...extra });
+  const slip = async (k, month) => (await rows('payroll_slips', (q) => q.eq('staff_id', U[k].id).eq('payroll_month', month)))[0];
+  let preview;
+  await T.t('API-RUN-01', 'Smoke', 'Preview then generate Dec payroll', 'preview equals inserted; staff without salary listed', async () => {
+    preview = data(await gen('2026-12', { dry_run: true })); eq((await rows('payroll_slips')).length, 0, 'preview inserts nothing'); const r = await gen('2026-12'); ok(r.status < 300, show(r));
+    const s = await rows('payroll_slips'); eq(s.length, preview.newCount, 'count'); eq(s.reduce((a, x) => a + x.net_payable_pkr, 0), preview.totalNet, 'total'); ok(preview.withoutSalary.includes('Admin QA'), 'withoutSalary'); });
+  await T.t('API-RUN-02', 'Smoke', 'Base 52,000 / 26 days, 3 absent, 4 late, 1 free, every 2 late cut 1 day', 'absent 3, cut 8,000, net 51,000, note names EOBI', async () => { const s = await slip('t1', '2026-12'); eq(s.absent_days, 3, 'absent'); eq(s.attendance_deduction_pkr, 8000, 'cut'); eq(s.other_deduction_pkr, 1000, 'other'); eq(s.net_payable_pkr, 51000, 'net'); ok(/EOBI/.test(s.deduction_note), s.deduction_note); eq((await slip('t2', '2026-12')).net_payable_pkr, 30000, 'no attendance'); });
+  await T.t('API-RUN-03', 'Regression', 'Generate Dec again', 'no duplicates', async () => { const n = (await rows('payroll_slips')).length; await gen('2026-12'); eq((await rows('payroll_slips')).length, n, 'count'); });
+  const cuts = [['API-RUL-04', '33% of a day', '2026-01', late('dayPct', 33), 660], ['API-RUL-05', '33% of basic', '2026-02', late('basicPct', 33), 17160], ['API-RUL-06', 'PKR 750', '2026-03', late('pkr', 750), 750],
+    ['API-RUL-07', '33% of a day plus PKR 750', '2026-04', { freeAbsences: 0, rules: [...late('dayPct', 33).rules, ...late('pkr', 750).rules] }, 1410], ['API-RUL-08', 'cut larger than basic', '2026-05', late('basicPct', 100, 1), 52000], ['API-RUL-09', 'leave rule: every 1 leave cuts 2 days', '2026-06', { freeAbsences: 0, rules: [{ when: 'leave', every: 1, cut: 'days', value: 2 }] }, 4000]];
+  for (const [id, name, month, set, cut] of cuts) await T.t(id, 'Regression', `3 late (or 1 leave), ${name}`, `cut ${cut}`, async () => {
+    must(await sb.from('staff_attendance').insert(['L', 'L', 'L', 'Lv'].map((status, i) => ({ school_id: S.school, campus_id: C1, staff_id: U.t1.id, attendance_date: `${month}-0${i + 1}`, status }))), 'att');
+    ok((await rules(set)).status < 300, 'save'); const r = await gen(month); ok(r.status < 300, show(r)); const s = await slip('t1', month); eq(s.attendance_deduction_pkr, cut, 'cut'); eq(s.net_payable_pkr, 52000 + 8000 - 1000 - cut, 'net'); });
+  await T.t('API-RUL-10', 'Regression', 'Attendance deductions switched off', 'no cut', async () => { await sb.from('staff_attendance').insert({ school_id: S.school, campus_id: C1, staff_id: U.t1.id, attendance_date: '2026-07-01', status: 'A' }); await gen('2026-07', { use_attendance_deductions: false }); const s = await slip('t1', '2026-07'); eq(s.attendance_deduction_pkr, 0, 'cut'); eq(s.net_payable_pkr, 59000, 'net'); });
+  await rules(want);
+  await T.t('API-RUN-04', 'Smoke', 'Approve with bonus 2,000, then pay', 'net 53,000, Paid with method and date', async () => { const s = await slip('t1', '2026-12'); let r = await call('acct', 'PATCH', '/api/accountant/payroll', { id: s.id, bonus_pkr: 2000, status: 'Approved' }); ok(r.status < 300, show(r)); eq((await slip('t1', '2026-12')).net_payable_pkr, 53000, 'net'); r = await call('acct', 'PATCH', '/api/accountant/payroll', { action: 'pay', ids: [s.id], method: 'Bank Transfer', paid_date: '2026-12-26' }); ok(r.status < 300, show(r)); const x = await slip('t1', '2026-12'); eq(x.status, 'Paid', 'status'); eq(x.payment_method, 'Bank Transfer', 'method'); });
+  await T.t('API-SEC-02', 'Security', 'Edit a Paid payslip; other campus edits one; teacher generates', 'refused, unchanged', async () => { const s = await slip('t1', '2026-12'); ok((await call('acct', 'PATCH', '/api/accountant/payroll', { id: s.id, bonus_pkr: 9999 })).status >= 400, 'paid edit'); const o = await slip('t2', '2026-12'); ok((await call('acct2', 'PATCH', '/api/accountant/payroll', { id: o.id, bonus_pkr: 9999 })).status >= 400, 'other campus'); eq((await slip('t2', '2026-12')).bonus_pkr, 0, 'unchanged'); eq((await call('t1', 'POST', '/api/accountant/payroll', { payroll_month: '2026-12' })).status, 403, 'teacher'); });
+  await T.t('API-SEC-03', 'Security', 'Accountant approves or pays their own payslip', 'refused', async () => { ok((await sal('acct', 40000, 0, 0, '', 'admin')).status < 300, 'admin sets salary'); await gen('2026-08', { use_attendance_deductions: false }); const s = await slip('acct', '2026-08'); if (!s) return 'own slip is not generated'; const a = await call('acct', 'PATCH', '/api/accountant/payroll', { id: s.id, status: 'Approved' }); const b = await call('acct', 'PATCH', '/api/accountant/payroll', { action: 'pay', ids: [s.id], method: 'Cash', paid_date: '2026-12-26' }); eq((await slip('acct', '2026-08')).status, 'Draft', 'status ' + a.status + '/' + b.status); });
+  await T.t('API-SEC-04', 'Security', 'Signed out, teacher and parent read accountant APIs', '401 or 403', async () => { for (const p of ['payroll', 'payroll/rules', 'payments', 'challans', 'activities']) { const u = (await fetch(`${L.APP}/api/accountant/${p}`)).status; ok(u === 401 || u === 403, `${p} signed out ${u}`); } for (const who of ['t1', 'parent']) eq((await call(who, 'GET', '/api/accountant/payroll')).status, 403, who); });
+  await T.done(); process.exit(0);
+})().catch((e) => { console.error('RUN FAIL', e.message); process.exit(1); });

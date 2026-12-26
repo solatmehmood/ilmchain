@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/design/Select";
 import React, { useCallback, useEffect, useState } from "react";
 import { CalendarFilter, DesignModal, PageHead } from "@/components/design/kit";
 import { Icon } from "@/components/design/Icon";
@@ -77,12 +78,12 @@ export function PaymentHistoryView() {
               <input type="search" placeholder="Search school or transaction ID" aria-label="Search payments" value={q} onChange={(e) => setQ(e.target.value)} />
             </div>
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-              <select className="input" style={{ width: 220 }} aria-label="Filter by school" value={school} onChange={(e) => setSchool(e.target.value)}>
+              <Select className="input" style={{ width: 220 }} aria-label="Filter by school" value={school} onChange={(e) => setSchool(e.target.value)}>
                 <option value="">All schools</option>
                 {schools.map((n) => (
                   <option key={n}>{n}</option>
                 ))}
-              </select>
+              </Select>
               <CalendarFilter type="month" value={month} onChange={setMonth} minWidth={195} ariaLabel="Filter by month paid" />
               <button type="button" className="btn btn-sm" onClick={reset} disabled={!filtered}>
                 Reset

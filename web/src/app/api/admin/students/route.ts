@@ -208,6 +208,13 @@ export async function POST(request: Request) {
     }
     verifiedClassId = cls.id;
     resolvedGrade = cls.grade;
+  } else {
+    // A student without class_id is missing from section counts, so resolve it from the name.
+    const { data: sections } = await guard.supabase.from("classes_sections").select("id, grade, section").eq("campus_id", campusId).eq("session_id", session.id);
+    const target = (sections ?? []).find((c) => `${c.grade}-${c.section}` === className);
+    if (!target) return apiError(`${className} is not a section of this campus.`, 400);
+    verifiedClassId = target.id;
+    resolvedGrade = target.grade;
   }
 
   const capError = await concessionCapError(guard.supabase, { schoolId, campusId, sessionId: session.id, grade: resolvedGrade, type: concessionType, unit: concessionUnit, value: concessionValue });
@@ -248,7 +255,7 @@ export async function POST(request: Request) {
     .single();
 
   if (stuErr || !student) {
-    return apiError(stuErr?.message ?? "Failed to admit student.", 400);
+    return apiError(stuErr?.message ?? "Failed to add student.", 400);
   }
 
   // Guardian login (siblings share one). Parent portal off: the contact details are saved, nothing is sent.
@@ -291,7 +298,7 @@ export async function POST(request: Request) {
       concessionType === "None"
         ? 0
         : concessionUnit === "pct"
-          ? Math.min(base, Math.round((base * concessionValue) / 100))
+          ? Math.min(base, Math.round((tuition * concessionValue) / 100))
           : Math.min(base, Math.round(concessionValue));
     const challanNo = `CH-${month.replace("-", "")}-${admissionNo}`;
     const { error: chErr } = await guard.supabase.from("fee_challans").insert({

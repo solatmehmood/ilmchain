@@ -55,3 +55,89 @@
   .modal .form-grid,.drawer .form-grid,.modal .grid-2.g-tight,.drawer .grid-2.g-tight,.modal .plan-pick,.drawer .plan-pick{grid-template-columns:1fr}
   .modal .m-head,.modal .m-body,.modal .m-foot,.drawer .d-head,.drawer .d-body,.drawer .d-foot{padding-left:16px;padding-right:16px}
 }
+
+/* Overview (user, 2026-12-26): equal columns: two charts, then two donuts and attention. */
+.ac-ov-2,.ac-ov-3{display:grid;gap:18px}
+.ac-ov-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ac-ov-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ac-ov-2>*,.ac-ov-3>*{min-width:0}
+.ac-ov-2 .chart svg{display:block;width:100%;height:240px}
+.ac-ov-3 .donut{flex-direction:column;align-items:stretch;min-height:0}
+.ac-ov-3 .donut svg{align-self:center}
+@media (max-width:1100px){.ac-ov-2,.ac-ov-3{grid-template-columns:minmax(0,1fr)}}
+#content .ac-ov .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1100px){#content .ac-ov .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){#content .ac-ov .stats{grid-template-columns:minmax(0,1fr)}}
+.ac-ov-pie .dn-arc{cursor:pointer}
+.ac-ov-pie .dn-arc:hover{stroke-width:22}
+
+/* Class Fees (user, 2026-12-26): app-wide head/tabs/filters/cards order, left-aligned names, actions on the right. */
+#content table.ac-cf-dir th:first-child,#content table.ac-cf-dir td:first-child,#content table.ac-cf-sheet th:first-child,#content table.ac-cf-sheet td:first-child{text-align:left !important}
+#content table.ac-cf-sheet td:first-child .person{justify-content:flex-start;white-space:nowrap}
+#content table.ac-cf-dir th:last-child,#content table.ac-cf-dir td:last-child,#content table.ac-cf-sheet th:last-child,#content table.ac-cf-sheet td:last-child{text-align:right !important}
+#content table.ac-cf-sheet .row-acts{justify-content:flex-end}
+
+/* Fees And Challans (user, 2026-12-26): names left, actions right. */
+#content table.ac-ch th:nth-child(-n+2),#content table.ac-ch td:nth-child(-n+2){text-align:left !important}
+#content table.ac-ch th:last-child,#content table.ac-ch td:last-child{text-align:right !important}
+#content table.ac-ch .row-acts{justify-content:flex-end}
+#content .pg-filters>.btn{width:auto !important}
+/* Fee rules: one tile per rule. */
+.ac-rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.ac-rules>.card{display:grid;gap:8px;padding:18px 20px}
+.ac-rules span{font-size:13px;color:var(--muted)}
+.ac-rules b{font-size:26px;font-family:var(--display);color:var(--text)}
+@media (max-width:900px){.ac-rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#content table.ac-ch.ac-coll th:last-child,#content table.ac-ch.ac-coll td:last-child{text-align:center !important}
+/* Record payment drawer. */
+.pay-sum{border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.pay-due{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 18px;background:var(--bg)}
+.pay-due>div{display:grid;gap:2px}
+.pay-due>div+div{text-align:right}
+.pay-due strong{font-size:15.5px;color:var(--text)}
+.pay-due small{font-size:12px;color:var(--muted)}
+.pay-due b{font-size:24px;font-family:var(--display);color:var(--text);white-space:nowrap}
+.pay-rows{padding:6px 18px 8px;border-top:1px solid var(--border);font-size:13px}
+.pay-method .seg,.pay-method .segx{display:grid;grid-template-columns:1fr 1fr;width:100%;height:auto}
+.pay-method .seg button,.pay-method .segx button{display:flex;align-items:center;justify-content:center;height:40px;padding:0}
+.pay-method .segx-thumb{top:3px;bottom:3px;height:auto}
+.pay-empty{display:grid;justify-items:center;gap:10px;padding:44px 16px;border:1px dashed var(--border);border-radius:14px;color:var(--muted);font-size:13.5px}
+/* Defaulters: amounts and actions right. */
+#content table.ac-def th,#content table.ac-def td{text-align:left !important;padding-left:20px}
+#content table.ac-def td:last-child .cell-sub{margin-top:2px}
+#content table.ac-def td .cell-sub{text-align:inherit}
+/* Months to pay: one tickable tile per unpaid month. */
+.pay-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pay-months label{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--border);border-radius:10px;cursor:pointer;font-size:13px;font-weight:600}
+.pay-months label.on{border-color:var(--ic-forest);background:var(--bg)}
+.pay-months input{accent-color:var(--ic-forest);width:15px;height:15px}
+.pay-months span{display:grid}
+.pay-months small{font-weight:400;font-size:12px;color:var(--muted)}
+/* Defaulters: columns share the width so no gap opens before the actions. */
+@media (min-width:901px){#content table.ac-def{table-layout:fixed}#content table.ac-def th:nth-child(1){width:19%}#content table.ac-def th:nth-child(2){width:21%}#content table.ac-def th:nth-child(3){width:19%}#content table.ac-def th:nth-child(4){width:19%}#content table.ac-def th:nth-child(5){width:22%}}
+#content table.ac-ch.ac-def th:last-child,#content table.ac-ch.ac-def td:last-child{text-align:left !important;justify-content:flex-start}
+#content table.ac-def td:last-child .btn{width:calc(50% - 12px);justify-content:center}
+#content table.ac-def td:last-child .btn+.btn{margin-left:14px}
+/* Payroll tables: left aligned. */
+#content table.ac-ch.ac-pay th,#content table.ac-ch.ac-pay td{text-align:left !important;padding-left:20px}
+#content table.ac-pay .row-acts{justify-content:flex-start}
+#content table.ac-pay td .cell-sub{text-align:left}
+/* Salary rules tab. */
+.pay-rules{overflow:visible}
+.pr-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 16px;padding:18px 22px;border-bottom:1px solid var(--border)}
+.pr-title{display:grid;gap:3px;font-weight:600;font-size:14.5px}
+.pay-rules small{font-weight:400;font-size:12.5px;color:var(--muted)}
+.pr-unit{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.pay-rules input[type=number]{width:100%;height:40px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:14px}
+.pay-rules .pr-unit input{width:84px;text-align:center}
+.pr-list{display:grid;gap:10px;padding:16px 22px;border-bottom:1px solid var(--border)}
+.pr-grid{display:grid;grid-template-columns:100px minmax(0,1fr) 120px minmax(0,1fr) 36px;align-items:center;gap:10px}
+.pr-cols{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:-4px}
+.pr-none{margin:0;padding:6px 0;font-size:13px;color:var(--muted)}
+.pr-foot{border-bottom:0}
+.pr-foot small{flex:1 1 280px}
+@media (max-width:640px){
+.pr-cols{display:none}
+.pr-grid{grid-template-columns:1fr 1fr;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.pr-grid .icon-btn{grid-column:2;justify-self:end}
+}

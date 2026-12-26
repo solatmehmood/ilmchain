@@ -1,6 +1,5 @@
-import React from "react";
-import { TestReportsView } from "@/components/admin/TestReportsView";
+import { redirect } from "next/navigation";
 
 export default function AdminTestReportsPage() {
-  return <TestReportsView />;
+  redirect("/admin/exams?tab=tests");
 }

@@ -24,8 +24,8 @@ import {
   pf,
   runExport,
   sgCSV,
-  sgPDF,
 } from "@/components/accountant/acKit";
+import { SalaryRulesCard } from "@/components/accountant/SalaryRulesCard";
 import { PAY_K, useAcUi, useAcView } from "@/components/accountant/acUi";
 import type { PayrollSlip, PayrollStaffRole } from "@/lib/types/domain";
 
@@ -45,28 +45,23 @@ export function PayrollView() {
     </button>
   );
 
+  const tabs: [string, string][] = [["run", "Monthly payroll"], ["salaries", "Salary structure"], ["rules", "Salary rules"]];
   const tabBar = (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 16, flexWrap: "wrap" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-        <button
-          type="button"
-          className={`btn btn-sm ${tab === "run" ? "btn-primary" : ""}`}
-          onClick={() => setUi({ prTab: "run" })}
-        >
-          <Icon name="briefcase" size={14} />
-          Monthly Payroll ({payrollList(v, ui).length})
-        </button>
-        <button
-          type="button"
-          className={`btn btn-sm ${tab === "salaries" ? "btn-primary" : ""}`}
-          onClick={() => setUi({ prTab: "salaries" })}
-        >
-          <Icon name="sliders" size={14} />
-          Salary Structure ({v.staff.length})
-        </button>
-      </div>
+    <div className="pg-tabs">
+      <Segx cur={tab} onPick={(x) => setUi({ prTab: x as "run" | "salaries" | "rules" })} opts={tabs} />
     </div>
   );
+
+  if (tab === "rules") {
+    return (
+      <>
+        <AcHead v={v} title="Staff Payroll" sub="How salary is cut for absent and late days." />
+        {tabBar}
+        <SalaryRulesCard />
+      </>
+    );
+  }
+
 
   /* ---------- Tab 2: Salary Structure ---------- */
   if (tab === "salaries") {
@@ -85,10 +80,20 @@ export function PayrollView() {
         <AcHead
           v={v}
           title="Staff Payroll"
-          sub="Configure monthly salary structures, allowances, working days, and bank details for campus staff."
+          sub="Monthly salary and bank details for each staff member."
           actions={
             <>
-              {exportBtn}
+              <AdExportBtn
+                onClick={() =>
+                  sgCSV("ilmchain-salary-structure.csv", [
+                    ["Staff", "Role", "Base (PKR)", "Allowances", "Default Deduction", "Deduction Type", "Working Days", "Bank", "Account"],
+                    ...filteredStaff.map((x) => {
+                      const c = v.getStaffSalary(x.id);
+                      return [x.name, x.role, c?.baseSalary ?? "", c?.allowances ?? "", c?.defaultDeduction ?? "", c?.deductionType ?? "", c?.workingDaysPerMonth ?? "", c?.bankName ?? "", c?.bankAccount ?? ""];
+                    }),
+                  ], "Salary Structure Exported")
+                }
+              />
               {genBtn}
             </>
           }
@@ -116,8 +121,7 @@ export function PayrollView() {
             />
           </StatClick>
         </div>
-        <div className="card">
-          <div className="toolbar" style={{ flexWrap: "wrap", gap: 8 }}>
+        <div className="pg-filters mb">
             <SearchSelect
               name="prRole"
               compact
@@ -130,7 +134,7 @@ export function PayrollView() {
               <Icon name="search" size={15} />
               <input
                 type="search"
-                placeholder="Search staff name, role, or assignment…"
+                placeholder="Search staff…"
                 value={ui.prQ}
                 onChange={(e) => setUi({ prQ: e.target.value })}
                 aria-label="Search staff salaries"
@@ -146,21 +150,16 @@ export function PayrollView() {
                 Reset
               </button>
             ) : null}
-            <span className="grow" />
-            <span className="sm muted">{pf(`${filteredStaff.length} staff members`)}</span>
           </div>
+        <div className="card">
           <div className="table-wrap">
-            <table className="table">
+            <table className="table ac-ch ac-pay">
               <thead>
                 <tr>
-                  <th>Staff Member</th>
-                  <th>Role</th>
-                  <th>Base Salary</th>
-                  <th>Allowances</th>
-                  <th>Default Ded.</th>
-                  <th>Working Days</th>
-                  <th>Gross / Mo</th>
-                  <th>Bank Account</th>
+                  <th>Staff member</th>
+                  <th>Monthly salary</th>
+                  <th>Deduction</th>
+                  <th>Bank account</th>
                   <th>Action</th>
                 </tr>
               </thead>
@@ -175,16 +174,16 @@ export function PayrollView() {
                     return (
                       <tr key={s.id}>
                         <td>
-                          <Person name={s.name} sub={s.assignment} />
+                          <Person name={s.name} sub={s.assignment.trim().toLowerCase() === s.role.toLowerCase() ? s.role : `${s.role} · ${s.assignment}`} />
                         </td>
-                        <td>
-                          <span className="chip">{s.role}</span>
+                        <td className="nw">
+                          {cfg ? <b className="strong">{money(base + allow)}</b> : <span className="muted">Not set</span>}
+                          {allow ? <div className="cell-sub">{money(base)} + {money(allow)}</div> : null}
                         </td>
-                        <td className="r num nw">{cfg ? money(base) : <span className="muted">Not set</span>}</td>
-                        <td className="r num nw">{allow ? money(allow) : <span className="muted">—</span>}</td>
-                        <td className="r num nw">{ded ? `− ${money(ded)}` : <span className="muted">—</span>}</td>
-                        <td className="num nw">{wd}d</td>
-                        <td className="r num strong nw">{cfg ? money(base + allow) : <span className="muted">—</span>}</td>
+                        <td className="nw">
+                          {ded ? `− ${money(ded)}` : <span className="muted">—</span>}
+                          <div className="cell-sub">{ded && cfg?.deductionType ? cfg.deductionType : `${wd} working days`}</div>
+                        </td>
                         <td>
                           {cfg?.bankName || cfg?.bankAccount ? (
                             <>
@@ -214,7 +213,7 @@ export function PayrollView() {
                   })
                 ) : (
                   <tr>
-                    <td colSpan={9}>
+                    <td colSpan={5}>
                       <div className="empty-row">No staff members match these filters.</div>
                     </td>
                   </tr>
@@ -266,70 +265,30 @@ export function PayrollView() {
       `Payroll exported (${list.length} payslips).`
     );
 
-  const pdf = () =>
-    sgPDF(
-      v,
-      "Staff Payroll Register",
-      `${prMo ? monthLabel(prMo) : "All Months"} · ${list.length} payslips`,
-      ["Payslip", "Staff", "Role", "Base + Allow.", "Absent", "Deductions", "Net Payable", "Status"],
-      list.map((p) => {
-        const s = v.getStaff(p.staff_id);
-        return [
-          p.id,
-          s?.name ?? p.staff_id,
-          s?.role ?? "",
-          money(p.baseSalary + p.allowances + p.bonus),
-          `${p.absentDays}d`,
-          money(p.attendanceDeduction + p.otherDeduction),
-          money(p.netPayable),
-          p.status,
-        ];
-      })
-    );
 
   const row = (p: PayrollSlip) => {
     const s = v.getStaff(p.staff_id)!;
     const totalDed = p.attendanceDeduction + p.otherDeduction;
-    const payableDays = Math.max(0, p.workingDays - p.absentDays);
+    // What is being cut: the payslip note, else the type set in Salary Structure.
+    const dedFor = p.deductionNote || (p.otherDeduction ? v.getStaffSalary(p.staff_id)?.deductionType : "") || (p.attendanceDeduction ? "Absent days" : "");
     return (
       <tr key={p.id}>
-        <td className="nw">
-          <button type="button" className="btn-link mono" onClick={() => open({ kind: "payslip", id: p.id })}>
-            {p.id}
-          </button>
-          <div className="cell-sub">{monthLabel(p.month)}</div>
-        </td>
         <td>
           <Person name={s.name} sub={s.assignment.trim().toLowerCase() === s.role.toLowerCase() ? s.role : `${s.role} · ${s.assignment}`} />
         </td>
-        <td className="r nw">
+        <td className="nw">
           {money(p.baseSalary + p.allowances)}
-          <div className="cell-sub">
-            Base {money(p.baseSalary)}
-            {p.allowances ? ` + ${money(p.allowances)}` : ""}
-          </div>
+          <div className="cell-sub">{p.absentDays > 0 ? `${p.absentDays} of ${p.workingDays} days absent` : "Full attendance"}</div>
         </td>
         <td className="nw">
-          <span className="num strong">
-            {payableDays}/{p.workingDays}d
-          </span>
-          {p.absentDays > 0 ? (
-            <div className="cell-sub" style={{ color: "var(--crimson)" }}>
-              {p.absentDays} absent
-            </div>
-          ) : (
-            <div className="cell-sub">Full attendance</div>
-          )}
-        </td>
-        <td className="r nw">
           {totalDed ? `− ${money(totalDed)}` : <span className="muted">—</span>}
-          {p.bonus ? (
-            <div className="cell-sub" style={{ color: "var(--emerald)" }}>
-              + {money(p.bonus)} bonus
-            </div>
-          ) : null}
+          {totalDed && dedFor ? <div className="cell-sub">{dedFor}</div> : null}
+          {p.bonus ? <div className="cell-sub">+ {money(p.bonus)} bonus</div> : null}
         </td>
-        <td className="r nw strong">{money(p.netPayable)}</td>
+        <td className="nw">
+          <b className="strong">{money(p.netPayable)}</b>
+          {prMo ? null : <div className="cell-sub">{monthLabel(p.month)}</div>}
+        </td>
         <td>
           <Badge kind={PAY_K[p.status]}>{p.status}</Badge>
           {p.paidDate ? <div className="cell-sub">{fdate(p.paidDate)}</div> : null}
@@ -346,26 +305,10 @@ export function PayrollView() {
               <Icon name="printer" size={15} />
             </button>
             {p.status !== "Paid" && !v.isSelf(p.staff_id) ? (
-              <>
-                <button
-                  type="button"
-                  className="btn btn-sm"
-                  onClick={() => open({ kind: "edit-payslip", id: p.id })}
-                >
-                  <Icon name="sliders" size={13} />
-                  Edit
-                </button>
-                {p.status === "Approved" ? (
-                  <button
-                    type="button"
-                    className="btn btn-sm"
-                    onClick={() => open({ kind: "pay-slip", ids: [p.id] })}
-                  >
-                    <Icon name="wallet" size={13} />
-                    Pay
-                  </button>
-                ) : null}
-              </>
+              <button type="button" className="btn btn-sm btn-primary" onClick={() => open({ kind: "edit-payslip", id: p.id })}>
+                <Icon name="wallet" size={13} />
+                Pay
+              </button>
             ) : null}
           </div>
         </td>
@@ -378,17 +321,12 @@ export function PayrollView() {
       <AcHead
         v={v}
         title="Staff Payroll"
-        sub="Monthly teacher and staff payroll, attendance-linked deductions, disbursement, and printable payslips."
+        sub="Generate, approve and pay monthly salaries."
         actions={
           <>
-            {exportBtn}
             <button type="button" className="btn" onClick={csv}>
               <Icon name="download" size={14} />
-              CSV
-            </button>
-            <button type="button" className="btn" onClick={pdf}>
-              <Icon name="file" size={14} />
-              PDF
+              Export
             </button>
             {approvedIds.length ? (
               <button
@@ -435,15 +373,14 @@ export function PayrollView() {
           />
         </StatClick>
       </div>
-      <div className="card">
-        <div className="toolbar" style={{ flexWrap: "wrap", gap: 8 }}>
-          <Segx
-            opts={(["all", "Paid", "Approved", "Draft"] as const).map(
-              (k) => [k, `${k === "all" ? "All" : k} (${countStatus(k)})`] as [string, string]
-            )}
-            cur={ui.prStatus}
-            onPick={(x) => setUi({ prStatus: x })}
-          />
+      <div className="pg-filters mb">
+          <div className="seg-pills">
+            <Segx
+              opts={(["all", "Paid", "Approved", "Draft"] as const).map((k) => [k, `${k === "all" ? "All" : k} (${countStatus(k)})`] as [string, string])}
+              cur={ui.prStatus}
+              onPick={(x) => setUi({ prStatus: x })}
+            />
+          </div>
           <SearchSelect
             name="prRole"
             compact
@@ -465,7 +402,7 @@ export function PayrollView() {
             <Icon name="search" size={15} />
             <input
               type="search"
-              placeholder="Search staff or payslip…"
+              placeholder="Search staff…"
               value={ui.prQ}
               onChange={(e) => setUi({ prQ: e.target.value })}
               aria-label="Search payroll"
@@ -477,21 +414,16 @@ export function PayrollView() {
               Reset
             </button>
           ) : null}
-          <span className="grow" />
-          <span className="sm muted">
-            {list.length} payslip{list.length === 1 ? "" : "s"}
-          </span>
-        </div>
+      </div>
+      <div className="card">
         <div className="table-wrap">
-          <table className="table">
+          <table className="table ac-ch ac-pay ac-run">
             <thead>
               <tr>
-                <th>Payslip</th>
-                <th>Staff Member</th>
-                <th>Base + Allow.</th>
-                <th>Attendance</th>
-                <th>Ded. / Bonus</th>
-                <th>Net Payable</th>
+                <th>Staff member</th>
+                <th>Salary</th>
+                <th>Deductions</th>
+                <th>Net payable</th>
                 <th>Status</th>
                 <th>Actions</th>
               </tr>
@@ -501,7 +433,7 @@ export function PayrollView() {
                 list.map(row)
               ) : (
                 <tr>
-                  <td colSpan={8}>
+                  <td colSpan={6}>
                     <div className="empty-row">
                       No payslips match these filters. Click <strong>Generate Payroll</strong> to create monthly payslips.
                     </div>
@@ -511,20 +443,7 @@ export function PayrollView() {
             </tbody>
           </table>
         </div>
-        <div className="card-foot">
-          <span>{pf(`${list.length} payslips`)}</span>
-          <span className="row" style={{ gap: 20 }}>
-            <span>
-              Net Total <strong>{money(totNet)}</strong>
-            </span>
-            <span>
-              Paid <strong>{money(totPaid)}</strong>
-            </span>
-            <span>
-              Pending <strong>{money(totPending)}</strong>
-            </span>
-          </span>
-        </div>
+        <div className="card-foot">{pf(`${list.length} payslips`)}</div>
       </div>
     </>
   );

@@ -2,6 +2,7 @@
 
 /* App-only (owner, 2026-12-25, database mode): the School Owner's alumni directory, in the same order as the other pages. */
 
+import { Select } from "@/components/design/Select";
 import React, { useEffect, useState } from "react";
 import { fdate } from "@/lib/design/charts";
 import { downloadCSV } from "@/lib/utils/format";
@@ -46,14 +47,14 @@ export function OwnerAlumniView() {
   };
 
   const select = (label: string, value: string, onPick: (v: string) => void, first: string, list: string[]) => (
-    <select className="input" style={{ width: "auto", height: 34 }} value={value} onChange={(e) => onPick(e.target.value)} aria-label={label}>
+    <Select className="input" style={{ width: "auto", height: 34 }} value={value} onChange={(e) => onPick(e.target.value)} aria-label={label}>
       <option value="all">{first}</option>
       {list.map((o) => (
         <option key={o} value={o}>
           {o}
         </option>
       ))}
-    </select>
+    </Select>
   );
 
   return (

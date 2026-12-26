@@ -6,7 +6,7 @@ import React from "react";
 import { Icon } from "@/components/design/Icon";
 import { fdate, monthLabel } from "@/lib/design/charts";
 import { usePcUi, usePcView } from "@/components/parent/pcUi";
-import { ChildBar, PcBadge, PcExport, PcHead, PcStat, Segx, StatClick, money, pcPDF, tblEmpty, fshort } from "@/components/parent/pcKit";
+import { ChildBar, PcBadge, PcExport, PcHead, PcStat, Segx, StatClick, money, tblEmpty, fshort } from "@/components/parent/pcKit";
 
 export function ParentFeesView() {
   const { ui, setUi, open } = usePcUi();
@@ -18,9 +18,6 @@ export function ParentFeesView() {
   const nextDue = due.slice().sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
   const paidAll = pays.reduce((a, p) => a + p.amount, 0);
   const kpi = (tab: string, st?: string) => setUi(st ? { pfTab: tab, pfSt: st } : { pfTab: tab });
-  const pdf = () =>
-    pcPDF(v, `Fees & Receipts · ${s.name}`, `${s.className} · ${chs.length} challans`, ["Challan", "Month", "Due Date", "Amount", "Paid", "Balance", "Status"],
-      chs.map((c) => [c.id, monthLabel(c.month), fdate(c.dueDate), money(v.cTotal(c)), money(Math.min(c.paid, v.cTotal(c))), money(v.cBal(c)), v.cStatus(c)]));
 
   return (
     <>
@@ -31,10 +28,6 @@ export function ParentFeesView() {
         actions={
           <>
             <PcExport v={v} k="pfees" />
-            <button type="button" className="btn btn-sm" onClick={pdf}>
-              <Icon name="file" size={14} />
-              Download PDF
-            </button>
           </>
         }
       />

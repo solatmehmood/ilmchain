@@ -2,6 +2,7 @@
 
 /* Exact DOM port of design-preview/super-admin-locked.html → P['sa-overview'] (final definition). */
 
+import { Select } from "@/components/design/Select";
 import { feeText, monthlyValue } from "@/lib/config/billing";
 import { monthWindow } from "@/lib/config/months";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -462,7 +463,7 @@ export function SuperAdminOverview() {
             </p>
           </div>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <select
+            <Select
               className="input"
               style={{ width: "auto", height: 32 }}
               value={planFilter}
@@ -472,7 +473,7 @@ export function SuperAdminOverview() {
               <option value="all">All Billing</option>
               <option value="monthly">Monthly</option>
               <option value="yearly">Yearly</option>
-            </select>
+            </Select>
             <button className="btn btn-sm" onClick={goSchools}>
               Manage Billing
             </button>

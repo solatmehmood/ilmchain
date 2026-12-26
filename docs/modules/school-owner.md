@@ -197,3 +197,7 @@ Overlays live in `executive/ExecutiveOverlays.tsx`. Shared bits (`GpStat` icon/t
 | Stats count up on level change | `noCount` gate in `CampusSelectorView.tsx`. |
 | Write allowed while Locked | `useGuard()` in `ExecutiveOverlays.tsx`. |
 | Campus numbers odd | `executiveCampus.ts` `campusView` / `CAMPUS_SEEDS`. |
+
+## 2026-12-26 (found in School Admin QA)
+- Syllabus progress (campus rows and overall) is covered topics over total topics, the same as the School Admin figure (`ScheduleStore.coverage`).
+- Open: Campus Results still shows "Passed" for a student with marks in only some subjects; School Admin shows "Incomplete".

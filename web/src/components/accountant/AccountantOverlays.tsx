@@ -12,6 +12,9 @@ import { monthWindow } from "@/lib/config/months";
 import { useAuth } from "@/components/auth/AuthProvider";
 import React, { useEffect, useState } from "react";
 import { DesignDrawer, DesignModal, Field, FormError } from "@/components/design/kit";
+import { SearchSelect } from "@/components/design/SearchSelect";
+import { loadMonthTallies } from "@/lib/services/monthTallies";
+import { cutNote, loadSalaryRules, salaryCut, type SalaryRules, type Tally } from "@/lib/services/salaryRules";
 import { Icon } from "@/components/design/Icon";
 import { designToast } from "@/lib/design/toasts";
 import { fdate, minTodayIso, monthLabel } from "@/lib/design/charts";
@@ -42,7 +45,7 @@ export interface FeeDocCtx {
 /** Design shows the concession type only ("Merit"); app student.discount carries the % ("Merit 15%"). */
 const discName = (c: FeeChallan, d?: string) => (c.discountType && c.discountType !== "None" ? c.discountType : (d ?? "").replace(/\s*\d+%$/, ""));
 const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const METHODS: FeePayment["method"][] = ["Cash", "Bank Transfer", "Online (1Link)", "Card", "Cheque"];
+const METHODS: FeePayment["method"][] = ["Cash", "Online (1Link)"];
 
 /** Design printEl(): print only the given element (.print-target). */
 function printEl(id: string) {
@@ -70,7 +73,7 @@ export function AccountantOverlayHost() {
   const k = JSON.stringify(o) + (overlay ? "" : "-x");
   switch (o.kind) {
     case "pay":
-      return <PayForm key={k} id={o.id} {...p} />;
+      return <PayForm key={k} id={o.id} all={o.all} {...p} />;
     case "receipt":
       return <ReceiptModal key={k} id={o.id} {...p} />;
     case "voucher":
@@ -105,63 +108,74 @@ export function AccountantOverlayHost() {
 }
 
 /* ---------- record payment (paymentForm / paySummary) ---------- */
-function PaySummary({ v, c, lateFine }: { v: AcView; c: FeeChallan; lateFine: number }) {
-  const s = v.stu(c.student_id);
+function PaySummary({ v, items }: { v: AcView; items: { c: FeeChallan; fine: number }[] }) {
+  const first = items[0]!.c;
+  const s = v.stu(first.student_id);
+  const many = items.length > 1;
+  const rows: [string, string][] = many ? items.map(({ c, fine }) => [monthLabel(c.month), money(cBal(c) + fine)]) : [[`Fee for ${monthLabel(first.month)}`, money(first.tuition + first.activity + first.computer)]];
+  if (!many) {
+    const lateFine = items[0]!.fine;
+    (first.extraCharges ?? []).forEach((x) => rows.push([x.label, `+ ${money(x.amount)}`]));
+    if (first.discountAmount) rows.push([`Discount (${discName(first, s?.discount)})`, `− ${money(first.discountAmount)}`]);
+    if (first.fine || lateFine) rows.push(["Late fine", `+ ${money(first.fine || lateFine)}`]);
+    if (first.paid) rows.push(["Already paid", `− ${money(first.paid)}`]);
+  }
   return (
-    <div className="box span2" id="pay-summary">
-      <div className="sum-line">
-        <span>
-          {s?.name} · {s?.className}
-        </span>
-        <span className="mono">{c.id}</span>
-      </div>
-      <div className="sum-line">
-        <span>Fee for {monthLabel(c.month)}</span>
-        <span>{money(c.tuition + c.activity + c.computer)}</span>
-      </div>
-      {(c.extraCharges ?? []).map((x, i) => (
-        <div className="sum-line" key={i}>
-          <span>{x.label}</span>
-          <span>+ {money(x.amount)}</span>
+    <div className="pay-sum span2" id="pay-summary">
+      <div className="pay-due">
+        <div>
+          <strong>{s?.name}</strong>
+          <small>
+            {s?.className} · {many ? `${items.length} months` : <span className="mono">{first.id}</span>}
+          </small>
         </div>
-      ))}
-      {c.discountAmount ? (
-        <div className="sum-line">
-          <span>Discount ({discName(c, s?.discount)})</span>
-          <span>− {money(c.discountAmount)}</span>
+        <div>
+          <b>{money(items.reduce((a, x) => a + cBal(x.c) + x.fine, 0))}</b>
+          <small>Balance due</small>
         </div>
-      ) : null}
-      {c.fine || lateFine ? (
-        <div className="sum-line">
-          <span>Late fine</span>
-          <span>+ {money(c.fine || lateFine)}</span>
+      </div>
+      {rows.length > 1 ? (
+        <div className="pay-rows">
+          {rows.map(([label, value], i) => (
+            <div className="sum-line" key={i}>
+              <span>{label}</span>
+              <span>{value}</span>
+            </div>
+          ))}
         </div>
       ) : null}
-      <div className="sum-line">
-        <span>Already paid</span>
-        <span>{money(c.paid)}</span>
-      </div>
-      <div className="sum-line total">
-        <span>Balance due</span>
-        <span>{money(cBal(c) + lateFine)}</span>
-      </div>
     </div>
   );
 }
 
-function PayForm({ id, open, onClose }: OP & { id?: string }) {
+/** Installment parts of a voucher total; money already paid settles the earliest parts first. */
+function planParts(c: FeeChallan, total: number) {
+  const plan = c.installments && c.installments.length > 1 ? c.installments : null;
+  if (!plan) return null;
+  let paidLeft = c.paid;
+  const part = Math.floor(total / plan.length);
+  return plan.map((ins, i) => {
+    const amount = i === plan.length - 1 ? total - part * (plan.length - 1) : part;
+    const settled = Math.min(amount, paidLeft);
+    paidLeft -= settled;
+    return { dueDate: ins.dueDate, amount, settled };
+  });
+}
+
+function PayForm({ id, all, open, onClose }: OP & { id?: string; all?: boolean }) {
   const v = useAcView();
   const { guard, open: openO } = useAcUi();
   const list = v.challans.filter((c) => cBal(c) > 0).sort((a, b) => a.month.localeCompare(b.month) || v.sortStudents(v.stu(a.student_id), v.stu(b.student_id)));
-  const first = id && list.some((c) => c.id === id) ? id : list[0]?.id ?? "";
-  const [cid, setCid] = useState(first);
-  const [mode, setMode] = useState("Full");
+  // Opened from a row: that challan. Otherwise empty until a student is searched.
+  const [cid, setCid] = useState(id && list.some((c) => c.id === id) ? id : "");
+  const [fromRow] = useState(() => !!id && list.some((x) => x.id === id));
+  // How many of the oldest unpaid months to pay; 0 = only the month in `cid`. 99 = all.
+  const [months, setMonths] = useState(all ? 99 : 0);
   const c = v.challan(cid);
-  const [typed, setTyped] = useState("");
-  const [date, setDate] = useState(v.today);
   const [method, setMethod] = useState<string>("Cash");
   const [ref, setRef] = useState("");
   const [waive, setWaive] = useState(false);
+  const [whole, setWhole] = useState(false);
   const [proof, setProof] = useState<File | null>(null);
   const [err, setErr] = useState("");
   const [busy, run] = useSubmit(setErr);
@@ -172,37 +186,73 @@ function PayForm({ id, open, onClose }: OP & { id?: string }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  if (!c) return null;
-  // The campus late fine joins the balance once the payment date is past the due date, unless waived.
-  const fineDue = !c.fine && cBal(c) > 0 && (date || v.today) > c.dueDate ? v.policy.lateFine : 0;
-  const lateFine = waive ? 0 : fineDue;
-  const bal = cBal(c) + lateFine;
-  const amount = mode === "Full" ? String(bal) : typed;
-  const pickMode = (m: string) => {
-    setMode(m);
-    if (m !== "Full") setTyped(String(bal));
+  // The campus late fine joins the balance once the due date has passed, unless waived.
+  // On an installment plan the date that counts is the next unpaid part's.
+  const dueDateOf = (x: FeeChallan) => planParts(x, cTotal(x))?.find((p) => p.settled < p.amount)?.dueDate ?? x.dueDate;
+  const fineFor = (x: FeeChallan) => (!x.fine && cBal(x) > 0 && v.today > dueDateOf(x) ? v.policy.lateFine : 0);
+  const theirs = c ? list.filter((x) => x.student_id === c.student_id) : [];
+  const count = theirs.length > 1 ? Math.min(months, theirs.length) : 0;
+  const targets = c ? (count ? theirs.slice(0, count) : [c]) : [];
+  const dueOf = (xs: FeeChallan[]) => money(xs.reduce((a, x) => a + cBal(x) + (waive ? 0 : fineFor(x)), 0));
+  const fineDue = targets.reduce((a, x) => a + fineFor(x), 0);
+  const items = targets.map((x) => ({ c: x, fine: waive ? 0 : fineFor(x) }));
+  const bal = items.reduce((a, x) => a + cBal(x.c) + x.fine, 0);
+  // One month on an installment plan: the next part can be paid on its own.
+  const parts = items.length === 1 ? planParts(items[0]!.c, cTotal(items[0]!.c) + items[0]!.fine) : null;
+  const partNo = parts ? parts.findIndex((p) => p.settled < p.amount) : -1;
+  const partDue = parts && partNo >= 0 ? parts[partNo]!.amount - parts[partNo]!.settled : 0;
+  const canSplit = partDue > 0 && partDue < bal;
+  const byPart = canSplit && !whole;
+  const partLabel = canSplit ? `Installment ${partNo + 1} of ${parts!.length} · ${money(partDue)}` : "";
+  const fullLabel = `Full balance · ${money(bal)}`;
+  // Class narrows the names; one entry per student with a balance, roll added when two share a name.
+  const [cls, setCls] = useState(() => v.stu(v.challan(cid)?.student_id ?? "")?.className ?? "all");
+  const owing = [...new Set(list.map((x) => x.student_id))].flatMap((sid) => v.stu(sid) ?? []).filter((s) => cls === "all" || s.className === cls);
+  const students = owing
+    .map((s) => [s.id, owing.filter((o) => o.name === s.name).length > 1 ? `${s.name} (${s.className}, Roll ${pad2(s.roll)})` : s.name] as [string, string])
+    .sort((a, b) => a[1].localeCompare(b[1]));
+  const pickChallan = (next: string, oldest = 0) => {
+    setCid(next);
+    setMonths(oldest);
+    setWaive(false);
+    setWhole(false);
+    setErr("");
   };
+  const online = method !== "Cash";
   const save = () => {
     if (!guard()) return;
-    const amt = +amount;
-    if (!(amt > 0)) return setErr("Enter an amount greater than zero.");
-    if (!Number.isInteger(amt)) return setErr("Enter a whole number of PKR. Payments cannot include paisa or decimals.");
-    if (amt > bal) return setErr(`Amount cannot exceed the balance of ${money(bal)}.`);
-    if ((date || v.today) > v.today) return setErr("Payment date cannot be in the future.");
+    if (!c) return setErr("Choose a student first.");
+    // The ticked months are paid in full (or one installment), dated today.
+    const amt = byPart ? partDue : bal;
+    if (!(amt > 0)) return setErr("Nothing is due for this selection.");
     void run(async () => {
-      const p = await v.recordPayment({ challan_id: c.id, amount: amt, method: method as FeePayment["method"], date: date || v.today, reference: ref, applyLateFine: !waive });
-      const left = bal - amt;
+      // Oldest month first; each month gets its own receipt.
+      let paid = 0;
+      const made: FeePayment[] = [];
+      try {
+        for (const x of items) {
+          const part = byPart ? partDue : cBal(x.c) + x.fine;
+          made.push(await v.recordPayment({ challan_id: x.c.id, amount: part, method: method as FeePayment["method"], date: v.today, reference: online ? ref : "", applyLateFine: x.fine > 0 }));
+          paid += part;
+        }
+      } catch (e) {
+        if (!made.length) throw e;
+        openO({ kind: "receipt", id: made[made.length - 1]!.id });
+        designToast(`Only ${made.map((m) => m.id).join(", ")} saved (${money(paid)}). Record the rest again.`, "warn");
+        return;
+      }
+      const first = made[0]!;
       // The payment is already saved; a failed proof upload must never undo or hide it.
       let proofFailed = false;
-      if (proof) {
+      if (online && proof) {
         try {
-          await v.attachProof(p.id, proof);
+          await v.attachProof(first.id, proof);
         } catch {
           proofFailed = true;
         }
       }
-      openO({ kind: "receipt", id: p.id });
-      designToast(`${p.id} issued · ${money(amt)} received. ${left > 0 ? `Balance ${money(left)}.` : "Challan fully paid."}`, "ok");
+      openO({ kind: "receipt", id: first.id });
+      designToast(`${made.map((m) => m.id).join(", ")} issued · ${money(amt)} received. ${byPart ? `Installment ${partNo + 1} of ${parts!.length} paid.` : targets.length > 1 ? `${targets.length} months paid.` : "Challan fully paid."}`, "ok");
       if (proofFailed) designToast("Payment saved, but the proof could not be uploaded. Add it from the receipt.", "warn");
     });
   };
@@ -211,7 +261,7 @@ function PayForm({ id, open, onClose }: OP & { id?: string }) {
       open={open}
       onClose={onClose}
       title="Record payment"
-      sub="Full or partial payment against an issued challan."
+      sub="Fee received from a student."
       foot={
         <>
           <CancelBtn onClick={onClose} />
@@ -224,35 +274,80 @@ function PayForm({ id, open, onClose }: OP & { id?: string }) {
     >
       <form id="pay-form" noValidate onSubmit={(e) => (e.preventDefault(), save())}>
         <div className="form-grid">
-          <Field label="Challan" req cls="span2">
-            <Sel
-              name="cid"
-              value={cid}
-              onChange={setCid}
-              opts={list.map((x) => {
-                const s = v.stu(x.student_id);
-                return [x.id, `${s?.name} (${s?.className}) · ${monthLabel(x.month)} · ${x.id} · Bal ${money(cBal(x))}`] as [string, string];
-              })}
-            />
-          </Field>
-          <PaySummary v={v} c={c} lateFine={lateFine} />
-          {fineDue ? (
-            <label className="check span2">
-              <input type="checkbox" name="waive" checked={waive} onChange={(e) => setWaive(e.target.checked)} /> Waive the late fine of {money(fineDue)}
-            </label>
+          {/* Opened from a student's row: that student is already chosen. */}
+          {fromRow ? null : (
+            <>
+              <Field label="Class" div>
+                <SearchSelect
+                  name="cls"
+                  opts={[["all", "All classes"], ...v.classLabels]}
+                  value={cls}
+                  onChange={(next) => {
+                    setCls(next);
+                    pickChallan("");
+                  }}
+                  aria-label="Class"
+                />
+              </Field>
+              <Field label="Student" req div>
+                <SearchSelect name="student" opts={students} value={c?.student_id ?? ""} placeholder="Search student name" onChange={(sid) => pickChallan(list.find((x) => x.student_id === sid)?.id ?? "", 99)} aria-label="Student" />
+              </Field>
+            </>
+          )}
+          {theirs.length > 1 ? (
+            // Fees clear oldest first: ticking a month ticks every unpaid month before it.
+            <Field label={`Months to pay (${targets.length} of ${theirs.length})`} cls="span2" div>
+              <div className="pay-months">
+                {theirs.map((x, i) => {
+                  const on = targets.includes(x);
+                  return (
+                    <label key={x.id} className={on ? "on" : ""}>
+                      <input type="checkbox" checked={on} onChange={() => pickChallan(theirs[0]!.id, on && targets.length === i + 1 ? Math.max(1, i) : i + 1)} />
+                      <span>
+                        {monthLabel(x.month)}
+                        <small>{dueOf([x])}</small>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </Field>
           ) : null}
-          <Field label="Payment type" cls="span2" div>
-            <FSeg name="mode" opts={["Full", "Partial"]} labels={{ Full: "Full balance", Partial: "Partial amount" }} cur={mode} onPick={pickMode} />
-          </Field>
-          <FI label="Amount received (PKR)" req hint="Switch to Partial to enter a smaller amount." type="number" name="amount" min={1} step={1} value={amount} readOnly={mode === "Full"} onChange={(e) => setTyped(e.target.value)} />
-          <FI label="Payment date" type="date" name="date" value={date} max={v.today} onChange={(e) => setDate(e.target.value)} />
-          <Field label="Method">
-            <Sel name="method" value={method} onChange={setMethod} opts={METHODS} />
-          </Field>
-          <FI label="Reference" type="text" name="ref" placeholder="Bank / transaction ref. (optional)" value={ref} onChange={(e) => setRef(e.target.value)} />
-          <Field label="Payment proof" cls="span2" div hint="Optional screenshot of the transfer. It does not change the challan status.">
-            <ProofPicker file={proof} onPick={setProof} onError={setErr} />
-          </Field>
+          {c ? (
+            <>
+              <PaySummary v={v} items={items} />
+              {fineDue ? (
+                <label className="check span2">
+                  <input type="checkbox" name="waive" checked={waive} onChange={(e) => setWaive(e.target.checked)} /> Waive the late fine of {money(fineDue)}
+                </label>
+              ) : null}
+              {canSplit ? (
+                <Field label="Amount" cls="span2" div>
+                  <div className="seg-pills pay-method">
+                    <FSeg name="amount" opts={[partLabel, fullLabel]} cur={byPart ? partLabel : fullLabel} onPick={(k) => setWhole(k === fullLabel)} />
+                  </div>
+                </Field>
+              ) : null}
+              <Field label="Method" cls="span2" div>
+                <div className="seg-pills pay-method">
+                  <FSeg name="method" opts={METHODS} cur={method} onPick={setMethod} />
+                </div>
+              </Field>
+              {online ? (
+                <>
+                  <FI label="1Link reference" cls="span2" type="text" name="ref" placeholder="Transaction ref. (optional)" value={ref} onChange={(e) => setRef(e.target.value)} />
+                  <Field label="Payment screenshot" cls="span2" div>
+                    <ProofPicker file={proof} onPick={setProof} onError={setErr} />
+                  </Field>
+                </>
+              ) : null}
+            </>
+          ) : (
+            <div className="pay-empty span2">
+              <Icon name="search" size={20} />
+              Search a student to see their balance.
+            </div>
+          )}
           <FormError msg={err} cls="span2" />
         </div>
       </form>
@@ -426,16 +521,7 @@ export function VoucherDoc({ v, c }: { v: FeeDocCtx; c: FeeChallan }) {
   const st = feeSt(c);
   const rows = ([["Tuition fee", c.tuition], ["Activity fee", c.activity], ["Computer lab", c.computer], ...(c.extraCharges ?? []).map((x) => [x.label, x.amount])] as Array<[string, number]>).filter((r) => r[1]);
   const discLabel = c.discountType && c.discountType !== "None" ? `${c.discountType}${c.discountReason ? " · " + c.discountReason : ""}` : discName(c, s.discount);
-  // Parts follow the current total; money already paid settles the earliest parts first.
-  let paidLeft = c.paid;
-  const plan = c.installments && c.installments.length > 1 ? c.installments : null;
-  const inst = plan?.map((ins, i) => {
-    const part = Math.floor(cTotal(c) / plan.length);
-    const amount = i === plan.length - 1 ? cTotal(c) - part * (plan.length - 1) : part;
-    const settled = Math.min(amount, paidLeft);
-    paidLeft -= settled;
-    return { dueDate: ins.dueDate, amount, settled };
-  });
+  const inst = planParts(c, cTotal(c));
   const bank: { bank: string; account: string } = !isSupabaseConfigured()
     ? { bank: SCHOOL_BANK.bank, account: `A/C ${SCHOOL_BANK.acct} · ${SCHOOL_BANK.title}` }
     : v.bank?.accountNo
@@ -548,10 +634,12 @@ function VoucherModal({ id, open, onClose }: OP & { id: string }) {
       foot={
         <>
           <CancelBtn onClick={onClose} label="Close" />
-          <button className="btn" onClick={() => openO({ kind: "customize", id: c.id })}>
-            <Icon name="sliders" size={15} />
-            Customize Voucher
-          </button>
+          {cBal(c) > 0 ? (
+            <button className="btn" onClick={() => openO({ kind: "customize", id: c.id })}>
+              <Icon name="sliders" size={15} />
+              Customize Voucher
+            </button>
+          ) : null}
           {cBal(c) > 0 ? (
             <button className="btn" onClick={() => openO({ kind: "pay", id: c.id })}>
               <Icon name="wallet" size={15} />
@@ -927,8 +1015,9 @@ function PolicyForm({ open, onClose }: OP) {
 function ActivityForm({ open, onClose }: OP) {
   const v = useAcView();
   const { guard } = useAcUi();
-  const months = [...new Set(v.challans.map((c) => c.month))].sort().reverse();
-  const [month, setMonth] = useState(months[0] || v.curMonth);
+  // This month and the next ones are always offered, so a charge can be added before any voucher exists.
+  const months = [...new Set([...monthWindow(0, 3), ...v.challans.map((c) => c.month)])].sort().reverse();
+  const [month, setMonth] = useState(v.curMonth);
   const [cls, setCls] = useState("all");
   const [label, setLabel] = useState("");
   const [amount, setAmount] = useState("");
@@ -1084,6 +1173,7 @@ function PrintClass({ open, onClose }: OP) {
 }
 
 /* ---------- printable staff payslip ---------- */
+const DEDUCTION_TYPES = ["EOBI", "Welfare fund", "Provident fund", "Income tax", "Advance recovery"];
 const PAYROLL_METHODS: PayrollPaymentMethod[] = ["Bank Transfer", "Cash", "Cheque"];
 
 function PayslipDoc({ v, p }: { v: AcView; p: PayrollSlip }) {
@@ -1256,26 +1346,55 @@ function EditPayslipForm({ id, open, onClose }: OP & { id: string }) {
   const { guard, open: openO, acLog } = useAcUi();
   const p = v.payslip(id);
   const s = p ? v.getStaff(p.staff_id) : undefined;
-  const [f, setF] = useState({
-    baseSalary: String(p?.baseSalary ?? 0),
-    allowances: String(p?.allowances ?? 0),
+  const [err, setErr] = useState("");
+  // Locked figures: a draft follows the current Salary Structure, an approved payslip keeps its own.
+  const cfg = p?.status === "Draft" ? v.getStaffSalary(p.staff_id) : undefined;
+  const fixed = {
+    base: cfg?.baseSalary ?? p?.baseSalary ?? 0,
+    allowances: cfg?.allowances ?? p?.allowances ?? 0,
+    days: cfg?.workingDaysPerMonth ?? p?.workingDays ?? 26,
+    other: cfg?.defaultDeduction ?? p?.otherDeduction ?? 0,
+  };
+  const [f, setF] = useState(() => ({
+    baseSalary: String(fixed.base),
+    allowances: String(fixed.allowances),
     bonus: String(p?.bonus ?? 0),
-    workingDays: String(p?.workingDays ?? 26),
+    workingDays: String(fixed.days),
     absentDays: String(p?.absentDays ?? 0),
     attendanceDeduction: String(p?.attendanceDeduction ?? 0),
-    otherDeduction: String(p?.otherDeduction ?? 0),
+    otherDeduction: String(fixed.other),
     deductionNote: p?.deductionNote ?? "",
-    status: (p?.status === "Approved" ? "Approved" : "Draft") as "Draft" | "Approved",
-  });
-  const [err, setErr] = useState("");
+  }));
+  // A draft picks up attendance marked after it was generated; without records it keeps its own figures.
+  // A draft cannot be saved until its attendance and rules have loaded.
+  const [live, setLive] = useState<{ tally?: Tally; rules: SalaryRules } | null>(null);
+  const loading = p?.status === "Draft" && !live;
+  useEffect(() => {
+    if (!p || p.status === "Paid") return;
+    let alive = true;
+    Promise.all([loadMonthTallies(p.month), loadSalaryRules()])
+      .then(([tallies, rules]) => {
+        const tally = tallies[p.staff_id];
+        if (!alive) return;
+        setLive({ tally, rules });
+        if (!tally || p.status !== "Draft") return;
+        const cut = salaryCut(tally, rules, fixed.base, fixed.days);
+        const type = fixed.other ? cfg?.deductionType : "";
+        setF((x) => ({ ...x, absentDays: String(Math.min(tally.absent, fixed.days)), attendanceDeduction: String(cut.amount), deductionNote: [type, cutNote(cut.days, cut.amount)].filter(Boolean).join(" · ") }));
+      })
+      .catch(() => alive && setErr("Attendance could not be loaded. Check absent days before paying."));
+    return () => {
+      alive = false;
+    };
+    // Load once per payslip.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+  const [method, setMethod] = useState<string>("Bank Transfer");
+  const [paidDate, setPaidDate] = useState(v.today);
   const [busy, run] = useSubmit(setErr);
   if (!p || !s) return null;
 
   const up = (patch: Partial<typeof f>) => setF((x) => ({ ...x, ...patch }));
-  const recalcAttDed = (nextBase = +f.baseSalary || 0, nextWd = +f.workingDays || 26, nextAbs = +f.absentDays || 0) => {
-    const ded = nextAbs > 0 && nextWd > 0 ? Math.round((nextBase / nextWd) * nextAbs) : 0;
-    up({ attendanceDeduction: String(ded) });
-  };
   const previewNet = payslipNet({
     baseSalary: Math.max(0, +f.baseSalary || 0),
     allowances: Math.max(0, +f.allowances || 0),
@@ -1284,7 +1403,7 @@ function EditPayslipForm({ id, open, onClose }: OP & { id: string }) {
     otherDeduction: Math.max(0, +f.otherDeduction || 0),
   });
 
-  const save = () => {
+  const save = (payNow: boolean) => {
     if (!guard()) return;
     const nums = [f.baseSalary, f.allowances, f.bonus, f.absentDays, f.attendanceDeduction, f.otherDeduction].map((x) => +x);
     const wd = +f.workingDays;
@@ -1294,6 +1413,7 @@ function EditPayslipForm({ id, open, onClose }: OP & { id: string }) {
     const gross = nums[0]! + nums[1]! + nums[2]!;
     const deductions = nums[4]! + nums[5]!;
     if (deductions > gross) return setErr(`Total deductions (${money(deductions)}) cannot be more than the gross pay (${money(gross)}).`);
+    if (payNow && (!paidDate || paidDate > v.today)) return setErr("Payment date cannot be empty or in the future.");
     void run(async () => {
       await v.customizePayslip(p.id, {
       baseSalary: nums[0]!,
@@ -1304,11 +1424,14 @@ function EditPayslipForm({ id, open, onClose }: OP & { id: string }) {
       attendanceDeduction: nums[4]!,
       otherDeduction: nums[5]!,
       deductionNote: f.deductionNote,
-      status: f.status,
+      status: "Approved",
       });
-      acLog("setup", `Payslip ${p.id} updated · ${s.name}`, `Net payable ${money(previewNet)} (${f.status})`);
+      // Saved first, so a failed payment leaves an approved payslip to pay again.
+      if (payNow) await v.markPayslipsPaid([p.id], { method: method as PayrollPaymentMethod, paidDate });
+      const done = payNow ? `paid ${money(previewNet)} by ${method}` : `approved, ${money(previewNet)} to pay`;
+      acLog("setup", `Payslip ${p.id} ${payNow ? "paid" : "approved"} · ${s.name}`, done);
       openO({ kind: "payslip", id: p.id });
-      designToast(`Payslip ${p.id} updated (${money(previewNet)} · ${f.status}).`, "ok");
+      designToast(`${s.name}: ${done}.`, "ok");
     });
   };
 
@@ -1316,37 +1439,31 @@ function EditPayslipForm({ id, open, onClose }: OP & { id: string }) {
     <DesignModal
       open={open}
       onClose={onClose}
-      title={`Edit Payslip · ${s.name}`}
+      title={`Pay Salary · ${s.name}`}
       sub={`${p.id} · ${s.role} · ${monthLabel(p.month)}`}
       foot={
         <>
           <CancelBtn onClick={onClose} />
-          <button type="submit" form="edit-payslip-form" className="btn btn-primary" disabled={busy}>
-            <Icon name="save" size={15} />
-            Save Payslip
+          {p.status === "Draft" ? (
+            <button type="button" className="btn" disabled={busy || loading} onClick={() => save(false)}>
+              Approve, pay later
+            </button>
+          ) : null}
+          <button type="submit" form="edit-payslip-form" className="btn btn-primary" disabled={busy || loading}>
+            <Icon name="wallet" size={15} />
+            Pay {money(previewNet)}
           </button>
         </>
       }
     >
-      <form id="edit-payslip-form" noValidate onSubmit={(e) => (e.preventDefault(), save())}>
+      <form id="edit-payslip-form" noValidate onSubmit={(e) => (e.preventDefault(), loading || save(true))}>
         <div className="form-grid">
           <div className="form-section">Earnings</div>
-          <FI label="Base Salary (PKR)" type="number" min={0} name="baseSalary" value={f.baseSalary} onChange={(e) => up({ baseSalary: e.target.value })} />
-          <FI label="Allowances (PKR)" type="number" min={0} name="allowances" value={f.allowances} onChange={(e) => up({ allowances: e.target.value })} />
+          <FI label="Base Salary (PKR)" type="number" min={0} name="baseSalary" value={f.baseSalary} disabled hint="Change it in Salary Structure." />
+          <FI label="Allowances (PKR)" type="number" min={0} name="allowances" value={f.allowances} disabled hint="Change it in Salary Structure." />
           <FI label="Bonus / Incentive (PKR)" type="number" min={0} name="bonus" value={f.bonus} onChange={(e) => up({ bonus: e.target.value })} />
-          <Field label="Approval Status">
-            <Sel
-              name="status"
-              value={f.status}
-              onChange={(val) => up({ status: val as "Draft" | "Approved" })}
-              opts={[
-                ["Draft", "Draft (Under Review)"],
-                ["Approved", "Approved (Ready to Pay)"],
-              ]}
-            />
-          </Field>
           <div className="form-section">Attendance &amp; Deductions</div>
-          <FI label="Working Days / Month" type="number" min={1} max={31} name="workingDays" value={f.workingDays} onChange={(e) => up({ workingDays: e.target.value })} />
+          <FI label="Working Days / Month" type="number" name="workingDays" value={f.workingDays} disabled hint="Change it in Salary Structure." />
           <FI
             label="Absent Days"
             type="number"
@@ -1355,11 +1472,10 @@ function EditPayslipForm({ id, open, onClose }: OP & { id: string }) {
             name="absentDays"
             value={f.absentDays}
             onChange={(e) => {
-              const abs = +e.target.value || 0;
-              const wd = +f.workingDays || 26;
-              const base = +f.baseSalary || 0;
-              const ded = abs > 0 && wd > 0 ? Math.round((base / wd) * abs) : 0;
-              up({ absentDays: e.target.value, attendanceDeduction: String(ded) });
+              // Same rules as payroll, with the typed absent days in place of the recorded ones.
+              const tally = { late: 0, leave: 0, ...live?.tally, absent: Math.max(0, +e.target.value || 0) };
+              const cut = salaryCut(tally, live?.rules ?? { freeAbsences: 0, rules: [] }, fixed.base, fixed.days);
+              up({ absentDays: e.target.value, attendanceDeduction: String(cut.amount) });
             }}
           />
           <FI
@@ -1371,17 +1487,15 @@ function EditPayslipForm({ id, open, onClose }: OP & { id: string }) {
             value={f.attendanceDeduction}
             onChange={(e) => up({ attendanceDeduction: e.target.value })}
           />
-          <FI label="Other Deductions (PKR)" type="number" min={0} name="otherDeduction" value={f.otherDeduction} onChange={(e) => up({ otherDeduction: e.target.value })} />
-          <FI label="Deduction / Adjustment Note" cls="span2" type="text" name="deductionNote" placeholder="e.g. Advance recovery, EOBI, manual attendance override" value={f.deductionNote} onChange={(e) => up({ deductionNote: e.target.value })} />
+          <FI label="Other Deductions (PKR)" hint={v.getStaffSalary(p.staff_id)?.deductionType || p.deductionNote || "Change it in Salary Structure."} type="number" name="otherDeduction" value={f.otherDeduction} disabled />
+          <div className="form-section">Payment</div>
+          <Field label="Payment method">
+            <Sel name="method" value={method} onChange={setMethod} opts={PAYROLL_METHODS} />
+          </Field>
+          <FI label="Payment date" type="date" name="paidDate" value={paidDate} max={v.today} onChange={(e) => setPaidDate(e.target.value)} />
           <div className="box span2">
-            <div className="sum-line">
-              <span>Recalculate attendance deduction from base/days</span>
-              <button type="button" className="btn-link sm" onClick={() => recalcAttDed()}>
-                Auto-fill
-              </button>
-            </div>
             <div className="sum-line total">
-              <span>Net Salary Payable</span>
+              <span>Net salary payable</span>
               <span>{money(previewNet)}</span>
             </div>
           </div>
@@ -1597,6 +1711,9 @@ function EditSalaryForm({ staffId, open, onClose }: OP & { staffId: string }) {
     allowances: String(cfg?.allowances ?? 0),
     defaultDeduction: String(cfg?.defaultDeduction ?? 0),
     workingDaysPerMonth: String(cfg?.workingDaysPerMonth ?? 26),
+    // A type that is not in the list is shown as "Other" with its text.
+    deductionType: !cfg?.deductionType ? "" : DEDUCTION_TYPES.includes(cfg.deductionType) ? cfg.deductionType : "Other",
+    deductionOther: cfg?.deductionType && !DEDUCTION_TYPES.includes(cfg.deductionType) ? cfg.deductionType : "",
     bankName: cfg?.bankName ?? "",
     bankAccount: cfg?.bankAccount ?? "",
   });
@@ -1618,11 +1735,14 @@ function EditSalaryForm({ staffId, open, onClose }: OP & { staffId: string }) {
     if (!Number.isFinite(wd) || wd < 1 || wd > 31) {
       return setErr("Working days per month must be between 1 and 31.");
     }
+    const type = f.deductionType === "Other" ? f.deductionOther.trim() : f.deductionType;
+    if (ded > 0 && !type) return setErr("Choose what the deduction is for.");
     void run(async () => {
       await v.updateStaffSalary(staffId, {
         baseSalary: Math.round(base),
         allowances: Math.round(allow),
         defaultDeduction: Math.round(ded),
+        deductionType: ded > 0 ? type : undefined,
         workingDaysPerMonth: Math.round(wd),
         bankName: f.bankName.trim(),
         bankAccount: f.bankAccount.trim(),
@@ -1653,7 +1773,11 @@ function EditSalaryForm({ staffId, open, onClose }: OP & { staffId: string }) {
         <div className="form-grid">
           <FI label="Base Salary (PKR)" req type="number" min={0} name="baseSalary" value={f.baseSalary} onChange={(e) => up({ baseSalary: e.target.value })} />
           <FI label="Monthly Allowances (PKR)" type="number" min={0} name="allowances" value={f.allowances} onChange={(e) => up({ allowances: e.target.value })} />
-          <FI label="Default Deduction (PKR)" hint="e.g. EOBI, welfare fund" type="number" min={0} name="defaultDeduction" value={f.defaultDeduction} onChange={(e) => up({ defaultDeduction: e.target.value })} />
+          <FI label="Default Deduction (PKR)" type="number" min={0} name="defaultDeduction" value={f.defaultDeduction} onChange={(e) => up({ defaultDeduction: e.target.value })} />
+          <Field label="Deduction type" div>
+            <Sel name="deductionType" value={f.deductionType} onChange={(x) => up({ deductionType: x })} opts={[["", "Choose type"], ...DEDUCTION_TYPES.map((t) => [t, t] as [string, string]), ["Other", "Other"]]} />
+          </Field>
+          {f.deductionType === "Other" ? <FI label="Deduction note" cls="span2" type="text" name="deductionOther" placeholder="What is it for?" value={f.deductionOther} onChange={(e) => up({ deductionOther: e.target.value })} /> : null}
           <FI label="Working Days / Month" type="number" min={1} max={31} name="workingDaysPerMonth" value={f.workingDaysPerMonth} onChange={(e) => up({ workingDaysPerMonth: e.target.value })} />
           <FI label="Bank Name" type="text" name="bankName" placeholder="e.g. Meezan Bank, HBL" value={f.bankName} onChange={(e) => up({ bankName: e.target.value })} />
           <FI label="Bank Account / IBAN" type="text" name="bankAccount" placeholder="Account number or IBAN" value={f.bankAccount} onChange={(e) => up({ bankAccount: e.target.value })} />

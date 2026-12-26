@@ -47,6 +47,7 @@
 | SO-CALC-07 | Regression | Results > pass rate card | Percentage of students who passed every subject, agreeing with the line under it | Pass 2026-12-26 |
 | SO-CALC-08 | Regression | Results > grade pie with a student below 40% | That student is counted under Grade E | Pass 2026-12-26 |
 | SO-CALC-09 | Regression | Complaints, Alumni, Announcements, syllabus cards | Totals match the database | Pass 2026-12-26 |
+| SO-CALC-10 | Regression | Syllabus card: one subject 1 of 4 topics, another 1 of 1 | Campus and overall show 40% (covered over total), not the average of subjects | Pass 2026-12-26 |
 | SO-CAMP-03 | Regression | Campus Selector > Add Campus | Empty form refused; campus saved and listed; same name again refused | Pass 2026-12-26 |
 | SO-CAMP-04 | Regression | Edit Campus Info: name, phone, area, bank account | Saved and still shown after reload | Pass 2026-12-26 |
 | SO-STAFF-11 | Regression | Staff Directory > Replace > promote a teacher | Teacher becomes School Admin; previous admin stays as Teacher | Pass 2026-12-26 |

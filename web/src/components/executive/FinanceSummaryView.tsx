@@ -6,6 +6,7 @@
  * hardcoded defaulters sample is not rendered).
  */
 
+import { Select } from "@/components/design/Select";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -116,20 +117,20 @@ export function FinanceSummaryView() {
             ariaLabel="Select month"
             fontWeight={600}
           />
-          <select className="input" style={{ width: "auto", height: 34 }} value={fCamp} onChange={(e) => setUi({ gpFinCamp: e.target.value })} aria-label="Filter by campus">
+          <Select className="input" style={{ width: "auto", height: 34 }} value={fCamp} onChange={(e) => setUi({ gpFinCamp: e.target.value })} aria-label="Filter by campus">
             <option value="all">All Campuses</option>
             {C.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>
             ))}
-          </select>
+          </Select>
           {view === "expenses" ? (
-            <select className="input" style={{ width: "auto", height: 34 }} value={fType} onChange={(e) => setUi({ gpFinType: e.target.value })} aria-label="Filter expense type">
+            <Select className="input" style={{ width: "auto", height: 34 }} value={fType} onChange={(e) => setUi({ gpFinType: e.target.value })} aria-label="Filter expense type">
               <option value="all">All Expense Types</option>
               <option value="OpEx">Running costs (bills, stationery, repairs)</option>
               <option value="CapEx">One-time purchases (furniture, computers, vehicles)</option>
-            </select>
+            </Select>
           ) : null}
           {fMon !== thisMon || fCamp !== "all" || fType !== "all" ? (
             <button type="button" className="btn btn-sm" onClick={() => setUi({ gpFinMon: thisMon, gpFinCamp: "all", gpFinType: "all" })}>

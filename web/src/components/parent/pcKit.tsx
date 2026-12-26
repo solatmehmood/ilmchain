@@ -3,7 +3,7 @@
 /**
  * Parent building blocks — design head() for role parent, stat() with the runtime parent STAT_META,
  * the child-bar post-processor (injectChildBar, CHILD_PAGES), seg()/sel(), injectExport() EXPORTS
- * (childatt / pfees / diary / mycf) and the sg*CSV / sg*PDF helpers. Re-uses the School Admin kit.
+ * (childatt / pfees / diary / mycf) and the sg*CSV helpers. Re-uses the School Admin kit.
  */
 
 import React from "react";
@@ -14,7 +14,7 @@ import { AdHead, AdExportBtn, dlCSV, money } from "@/components/admin/adKit";
 import { amp, fshort, pf, WEEKDAY } from "@/components/executive/gpKit";
 import { fdate } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
-import { downloadCSV, exportPrintPDF } from "@/lib/utils/format";
+import { downloadCSV } from "@/lib/utils/format";
 import { avatarTone, initials } from "@/lib/design/markup";
 import { att2label, dow, usePcUi, type PcUiState, type PcView } from "@/components/parent/pcUi";
 
@@ -225,13 +225,7 @@ export function PcExport({ v, k }: { v: PcView; k: "childatt" | "pfees" | "diary
 export function pcCSV(file: string, rows: Array<Array<string | number>>, msg: string) {
   downloadCSV(file, rows);
   designToast(pf(msg), "ok");
-}
-/** Design sgExportPDF(): printable report window + toast. */
-export function pcPDF(v: PcView, title: string, subtitle: string, headers: string[], rows: Array<Array<string | number>>) {
-  exportPrintPDF(title, subtitle, headers, rows, `${v.school} · ${v.campusName} · Session ${v.sess.name} · Generated ${fdate(v.today)}`);
-  designToast(`${title} PDF opened — choose "Save as PDF".`, "ok");
-}
-export const pFmt = { fshort, money };
+}export const pFmt = { fshort, money };
 
 /** Design printEl(): print only the given element (.print-target). */
 export function printEl(id: string) {

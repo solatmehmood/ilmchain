@@ -1,0 +1,129 @@
+# Accountant, database mode (port 3011)
+
+Run 2026-12-27 on a throwaway school (`qa-acc`): 121 Pass, 2 Fail. Scripts: `web/scripts/qa-knowledge/acc-cases/` (seed, api, ui, history, values, more, cleanup).
+
+| ID | Tag | Case | Expected | Result |
+|---|---|---|---|---|
+| API-FEE-01 | Smoke | Generate Nov and Dec vouchers for Main Campus | 7 each, totals 42,700 | Pass 2026-12-27 |
+| API-FEE-02 | Regression | Generate the same month again | nothing new | Pass 2026-12-27 |
+| API-PAY-01 | Smoke | Cash pays an overdue voucher with late fine | 5,500 + 500 fine = 6,000, Paid | Pass 2026-12-27 |
+| API-PAY-02 | Regression | Late fine waived | 5,500 settles it, no fine | Pass 2026-12-27 |
+| API-PAY-03 | Regression | Online (1Link) with reference | saved with method and reference | Pass 2026-12-27 |
+| API-PAY-04 | Security | Cheque, card or bank transfer | refused 400 | Pass 2026-12-27 |
+| API-PAY-05 | Security | Future date, 0, negative, decimal, over balance | all refused 400 | Pass 2026-12-27 |
+| API-PAY-06 | Regression | Pay a Paid voucher again | refused, paid amount unchanged | Pass 2026-12-27 |
+| API-PAY-07 | Regression | Two payments of one voucher at the same time | one accepted, one receipt | Pass 2026-12-27 |
+| API-PAY-08 | Regression | Receipt numbers | all unique | Pass 2026-12-27 |
+| API-SEC-01 | Security | Other campus accountant pays a Main Campus voucher | 404 | Pass 2026-12-27 |
+| API-SAL-01 | Smoke | Save salaries with a deduction type | stored | Pass 2026-12-27 |
+| API-SAL-02 | Security | Own salary, other campus staff, bad figures | 403, 404, 400 | Pass 2026-12-27 |
+| API-RUL-01 | Security | Invalid rules | each refused 400 | Pass 2026-12-27 |
+| API-RUL-02 | Security | Teacher, parent, owner use the rules API | 403 | Pass 2026-12-27 |
+| API-RUL-03 | Regression | Save rules; other campus reads its own | saved; campus 2 still empty | Pass 2026-12-27 |
+| API-RUN-01 | Smoke | Preview then generate Dec payroll | preview equals inserted; staff without salary listed | Pass 2026-12-27 |
+| API-RUN-02 | Smoke | Base 52,000 / 26 days, 3 absent, 4 late, 1 free, every 2 late cut 1 day | absent 3, cut 8,000, net 51,000, note names EOBI | Pass 2026-12-27 |
+| API-RUN-03 | Regression | Generate Dec again | no duplicates | Pass 2026-12-27 |
+| API-RUL-04 | Regression | 3 late (or 1 leave), 33% of a day | cut 660 | Pass 2026-12-27 |
+| API-RUL-05 | Regression | 3 late (or 1 leave), 33% of basic | cut 17160 | Pass 2026-12-27 |
+| API-RUL-06 | Regression | 3 late (or 1 leave), PKR 750 | cut 750 | Pass 2026-12-27 |
+| API-RUL-07 | Regression | 3 late (or 1 leave), 33% of a day plus PKR 750 | cut 1410 | Pass 2026-12-27 |
+| API-RUL-08 | Regression | 3 late (or 1 leave), cut larger than basic | cut 52000 | Pass 2026-12-27 |
+| API-RUL-09 | Regression | 3 late (or 1 leave), leave rule: every 1 leave cuts 2 days | cut 4000 | Pass 2026-12-27 |
+| API-RUL-10 | Regression | Attendance deductions switched off | no cut | Pass 2026-12-27 |
+| API-RUN-04 | Smoke | Approve with bonus 2,000, then pay | net 53,000, Paid with method and date | Pass 2026-12-27 |
+| API-SEC-02 | Security | Edit a Paid payslip; other campus edits one; teacher generates | refused, unchanged | Pass 2026-12-27 |
+| API-SEC-03 | Security | Accountant approves or pays their own payslip | refused | Pass 2026-12-27 |
+| API-SEC-04 | Security | Signed out, teacher and parent read accountant APIs | 401 or 403 | Pass 2026-12-27 |
+| UI-OV-01 | Smoke | Read the four cards | collected 24,900; outstanding 62,000; Dec rate 0% of 42,700; 7 overdue | Pass 2026-12-27 |
+| UI-OV-02 | Smoke | Click card Collected this month | opens its page | Pass 2026-12-27 |
+| UI-OV-03 | Smoke | Click card Outstanding balance | opens its page | Pass 2026-12-27 |
+| UI-OV-04 | Smoke | Click card Dec collection rate | opens its page | Pass 2026-12-27 |
+| UI-OV-05 | Smoke | Click card Overdue students | opens its page | Pass 2026-12-27 |
+| UI-OV-06 | Regression | Each Needs attention Open button | opens a page | Pass 2026-12-27 |
+| UI-OV-07 | Regression | Voucher status and dues pies | counts add to 7; Class One-A 22,000 and Two-A 20,700 | Pass 2026-12-27 |
+| UI-FEE-01 | Smoke | Class list and cards | 2 classes, billed 42,700, due 42,700, fees 5,500 and 6,900 | Pass 2026-12-27 |
+| UI-FEE-02 | Regression | Search a class; Export | one row; CSV has that class only | Pass 2026-12-27 |
+| UI-FEE-03 | Smoke | Open a class then All Classes | sheet shows its 4 students and returns | Pass 2026-12-27 |
+| UI-FEE-04 | Regression | Sheet search, status pills, Export | filters and CSV agree | Pass 2026-12-27 |
+| UI-FEE-05 | Regression | Voucher number opens the voucher; printer icon | drawer shows the student and 5,500 | Pass 2026-12-27 |
+| UI-FEE-06 | Regression | Bulk vouchers button | lists the class vouchers | Pass 2026-12-27 |
+| UI-FEE-07 | Regression | Fee rules: three pills and back | class fees, discounts and fine, activity charges | Pass 2026-12-27 |
+| UI-FEE-08 | Regression | Edit fee: change activity to 600 and save | stored; old vouchers unchanged | Pass 2026-12-27 |
+| UI-FEE-09 | Regression | Old /accountant/class-fees | lands on Fees And Challans | Pass 2026-12-27 |
+| UI-FEE-10 | Regression | Overview voucher slice opens the challan list | list with status filter; All Classes returns | Pass 2026-12-27 |
+| UI-FEE-11 | Regression | Remind all in a class | every unpaid student reminded, toast shown | Pass 2026-12-27 |
+| UI-COL-01 | Smoke | Cards and receipt list | 4 receipts, billed 42,700 | Pass 2026-12-27 |
+| UI-COL-02 | Regression | Method filter, search, Reset, Export | list and CSV follow filters | Pass 2026-12-27 |
+| UI-COL-03 | Smoke | Receipt number opens the receipt | drawer shows amount | Pass 2026-12-27 |
+| UI-COL-04 | Smoke | Two months unpaid: pay only the oldest in cash | 6,900 + 500 fine = 7,400, one receipt, Dec still due | Pass 2026-12-27 |
+| UI-COL-05 | Regression | Both months, late fine waived, 1Link with reference and screenshot | two receipts 13,800 in total; reference and proof saved | Pass 2026-12-27 |
+| UI-COL-06 | Regression | Pay with no student chosen | error, nothing saved | Pass 2026-12-27 |
+| UI-DEF-01 | Smoke | Cards match the vouchers in the database | total overdue and student count equal SQL | Pass 2026-12-27 |
+| UI-DEF-02 | Regression | Ageing card, pills, search, Export | table and CSV agree | Pass 2026-12-27 |
+| UI-DEF-03 | Regression | Remind one student | "Reminded <date>" shows | Pass 2026-12-27 |
+| UI-DEF-04 | Regression | Collect opens that student | no class or student dropdown; all months ticked | Pass 2026-12-27 |
+| UI-PAY-01 | Smoke | Monthly payroll cards and rows | totals equal the Dec payslips | Pass 2026-12-27 |
+| UI-PAY-02 | Regression | Status pills, search, Export | table and CSV agree | Pass 2026-12-27 |
+| UI-PAY-03 | Regression | Salary structure: Other deduction without a note, then with one | refused, then saved and shown | Pass 2026-12-27 |
+| UI-PAY-04 | Smoke | Salary rules: add, save, reload, remove | rule survives reload, then removed | Pass 2026-12-27 |
+| UI-PAY-05 | Regression | Salary rules: empty number and 150% | refused, nothing stored | Pass 2026-12-27 |
+| UI-PAY-06 | Smoke | Pay drawer of a draft: locked and auto-filled | salary fields locked at 30,000 / 1,000 / 26 / 500; absent 2; cut 1,154; net 29,346 | Pass 2026-12-27 |
+| UI-PAY-07 | Regression | Type 4 absent days, then more than working days | cut 3,462 (1 free day); 27 refused | Pass 2026-12-27 |
+| UI-PAY-08 | Smoke | Approve, pay later with bonus 1,000 | Approved, net 30,346 | Pass 2026-12-27 |
+| UI-PAY-09 | Smoke | Pay the approved slip in cash | no Approve button; Paid, Cash, today | Pass 2026-12-27 |
+| UI-PAY-10 | Smoke | Generate Payroll drawer for Nov | preview count equals new rows; no duplicates | Pass 2026-12-27 |
+| UI-PAY-11 | Regression | Printer icon opens the payslip | name and net shown | Pass 2026-12-27 |
+| UI-PAY-12 | Regression | Pay Approved (bulk) | every approved slip Paid | Pass 2026-12-27 |
+| UI-SH-01 | Regression | Settings and How To Use pages | open with content | Pass 2026-12-27 |
+| UI-SH-02 | Regression | Ctrl+K quick search | opens and Escape closes | Pass 2026-12-27 |
+| UI-SH-03 | Regression | Layout at 1440, 1100, 768, 375 on every page | no sideways page scroll | Pass 2026-12-27 |
+| UI-SH-04 | Security | Accountant opens other role pages | not shown | Pass 2026-12-27 |
+| UI-SH-05 | Security | Fees feature switched off | API 403; restored after | Pass 2026-12-27 |
+| UI-SH-06 | Regression | Console and failed requests during the run | none unexpected | Pass 2026-12-27 |
+| UI-SH-07 | Security | Sign out, then Back | login page; API 401 | Pass 2026-12-27 |
+| VAL-OV-01 | Regression | Overview cards | equal database sums | Pass 2026-12-27 |
+| VAL-OV-02 | Regression | Billed vs collected graph, 6 months | every bar equals the database | Pass 2026-12-27 |
+| VAL-OV-03 | Regression | Staff payroll graph, 6 months | paid and to-pay equal the database | Pass 2026-12-27 |
+| VAL-OV-04 | Regression | Voucher status pie and dues pie | legend equals the database | Pass 2026-12-27 |
+| VAL-FEE-07 | Regression | Fees And Challans Jul 2026: cards and class rows | equal database sums | Pass 2026-12-27 |
+| VAL-FEE-08 | Regression | Fees And Challans Aug 2026: cards and class rows | equal database sums | Pass 2026-12-27 |
+| VAL-FEE-09 | Regression | Fees And Challans Sep 2026: cards and class rows | equal database sums | Pass 2026-12-27 |
+| VAL-FEE-10 | Regression | Fees And Challans Oct 2026: cards and class rows | equal database sums | Pass 2026-12-27 |
+| VAL-FEE-11 | Regression | Fees And Challans Nov 2026: cards and class rows | equal database sums | Pass 2026-12-27 |
+| VAL-FEE-12 | Regression | Fees And Challans Dec 2026: cards and class rows | equal database sums | Pass 2026-12-27 |
+| VAL-COL-07 | Regression | Collections Jul 2026: cards, then Cash, then one class | equal database sums | Pass 2026-12-27 |
+| VAL-COL-08 | Regression | Collections Aug 2026: cards, then Cash, then one class | equal database sums | Pass 2026-12-27 |
+| VAL-COL-09 | Regression | Collections Sep 2026: cards, then Cash, then one class | equal database sums | Pass 2026-12-27 |
+| VAL-COL-10 | Regression | Collections Oct 2026: cards, then Cash, then one class | equal database sums | Pass 2026-12-27 |
+| VAL-COL-11 | Regression | Collections Nov 2026: cards, then Cash, then one class | equal database sums | Pass 2026-12-27 |
+| VAL-COL-12 | Regression | Collections Dec 2026: cards, then Cash, then one class | equal database sums | Pass 2026-12-27 |
+| VAL-DEF-01 | Regression | Defaulters: total and ageing cards | equal database sums | Pass 2026-12-27 |
+| VAL-DEF-02 | Regression | Click the 1–30 days card | the rows shown add up to the amount on the card | Pass 2026-12-27 |
+| VAL-NAV-01 | Regression | Overview Outstanding balance card | opens a list with the same total | Pass 2026-12-27 |
+| VAL-NAV-02 | Regression | Fees And Challans, Oct, Total due card | opens the Oct list with the same total | Pass 2026-12-27 |
+| VAL-PAY-07 | Regression | Staff Payroll Jul 2026: four cards | equal database sums | Pass 2026-12-27 |
+| VAL-PAY-08 | Regression | Staff Payroll Aug 2026: four cards | equal database sums | Pass 2026-12-27 |
+| VAL-PAY-09 | Regression | Staff Payroll Sep 2026: four cards | equal database sums | Pass 2026-12-27 |
+| VAL-PAY-10 | Regression | Staff Payroll Oct 2026: four cards | equal database sums | Pass 2026-12-27 |
+| VAL-PAY-11 | Regression | Staff Payroll Nov 2026: four cards | equal database sums | Pass 2026-12-27 |
+| VAL-PAY-12 | Regression | Staff Payroll Dec 2026: four cards | equal database sums | Pass 2026-12-27 |
+| MORE-ACT-01 | Regression | Fee rules > Activity charges: add 300 for Class One-A, Dec | saved | Pass 2026-12-27 |
+| MORE-GEN-01 | Smoke | Class sheet Generate drawer, due 31 Dec, with concessions 10% and PKR 1,000 | vouchers 5,300 / 4,800 / 5,800 / 5,800 | Pass 2026-12-27 |
+| MORE-GEN-02 | Regression | Generate on a single student row | that voucher only | Pass 2026-12-27 |
+| MORE-QS-01 | Regression | Quick search "Generate bulk challans", then generate | bulk drawer opens; Class Two vouchers 6,900 | Pass 2026-12-27 |
+| MORE-POL-01 | Regression | Fee rules > Discounts and fine: late fine 500 to 750 | saved | Pass 2026-12-27 |
+| MORE-POL-02 | Smoke | Pay an overdue voucher after the change | 6,900 + 750 = 7,650 | Pass 2026-12-27 |
+| MORE-CUS-01 | Regression | Customize voucher: discount 500, reason, extra charge 200 | net 5,800 - 500 + 200 = 5,500 | Pass 2026-12-27 |
+| MORE-CUS-02 | Regression | Payment schedule: 2 installments | 2 parts adding up to the net | Pass 2026-12-27 |
+| MORE-CUS-03 | Regression | Payment schedule: 3 installments | 3 parts adding up to the net | Pass 2026-12-27 |
+| MORE-CUS-04 | Regression | Open a Paid voucher | no Customize button | Pass 2026-12-27 |
+| MORE-PRN-01 | Regression | Print on a voucher | print is called | Pass 2026-12-27 |
+| MORE-PRF-01 | Regression | 1Link receipt: view the screenshot, then remove it | opens, then deleted | Pass 2026-12-27 |
+| MORE-API-01 | Security | Send a part payment straight to the API | refused (owner rule: no part payment) | Fail 2026-12-27 |
+| MORE-BELL-01 | Regression | Bell: overdue and partly paid notices | open Defaulters and the partial challan list | Pass 2026-12-27 |
+| MORE-API-02 | Security | Send a back-dated payment straight to the API | refused (owner rule: no back-dating) | Fail 2026-12-27 |
+| MORE-ST-01 | Regression | Overview voucher pie with Due, Partly paid, Paid, Overdue | counts equal the database | Pass 2026-12-27 |
+| MORE-LIST-01 | Regression | Challan list: status, class, search, Export | rows and CSV follow the filters | Pass 2026-12-27 |
+| MORE-SAL-01 | Regression | Salary structure: role filter and Export | teachers only | Pass 2026-12-27 |
+| MORE-SET-01 | Regression | Account Settings: change phone and save | stored | Pass 2026-12-27 |
+| MORE-NET-01 | Regression | Server errors and dropped requests during this run | no 5xx, no console errors | Pass 2026-12-27 |

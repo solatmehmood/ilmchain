@@ -49,9 +49,9 @@ export function DeletedSchoolsView() {
   const exportCsv = () => {
     downloadCSV("deleted-schools.csv", [
       ["School", "City", "Amount (PKR)", "Deleted on", "Reason", "Deleted by"],
-      ...D.map((d) => [d.school.name, d.school.city, feeText(d.school), d.deletedAt.slice(0, 10), d.reason, d.deletedBy ?? "Super Admin"]),
+      ...visible.map((d) => [d.school.name, d.school.city, feeText(d.school), d.deletedAt.slice(0, 10), d.reason, d.deletedBy ?? "Super Admin"]),
     ]);
-    toast("Report exported", "ok", `deleted-schools.csv · ${D.length} row${D.length === 1 ? "" : "s"}`);
+    toast("Report exported", "ok", `deleted-schools.csv · ${visible.length} row${visible.length === 1 ? "" : "s"}`);
   };
 
   const archive = (d: DeletedSchoolRecord) => {

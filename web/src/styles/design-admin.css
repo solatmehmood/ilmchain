@@ -56,3 +56,86 @@
   .modal .form-grid,.drawer .form-grid,.modal .grid-2.g-tight,.drawer .grid-2.g-tight,.modal .plan-pick,.drawer .plan-pick{grid-template-columns:1fr}
   .modal .m-head,.modal .m-body,.modal .m-foot,.drawer .d-head,.drawer .d-body,.drawer .d-foot{padding-left:16px;padding-right:16px}
 }
+
+/* Overview charts (owner, 2026-12-26) */
+.ad-ov-main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px}
+.ad-ov-donuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.ad-ov-main .donut,.ad-ov-donuts .donut{flex-direction:column;align-items:stretch;min-height:0}
+.ad-ov-main .donut svg,.ad-ov-donuts .donut svg{align-self:center}
+@media (max-width:960px){ .ad-ov-main{grid-template-columns:minmax(0,1fr)} }
+/* Fixed chart height: a wide card must not blow the bars and labels up. */
+.ad-ov-main .chart svg,.ad-ov-charts .chart svg{display:block;width:100%;height:240px}
+.stats.ad-kpi-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1100px){ .stats.ad-kpi-4{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:640px){ .stats.ad-kpi-4{grid-template-columns:minmax(0,1fr)} }
+/* Fees off: Needs attention takes the whole row. */
+.ad-ov-main>:only-child{grid-column:1/-1}
+
+/* School Setup, Subjects tab: subject list and subject teachers, one view at a time (owner, 2026-12-26). */
+.su-subj-add{display:flex;gap:8px}
+.su-subj-add .input{width:220px;min-width:0}
+.su-subj-add .input,.su-subj-add .btn{height:36px}
+#content table.su-subj-table th:nth-child(-n+2),#content table.su-subj-table td:nth-child(-n+2){width:42%;text-align:left !important}
+#content table.su-subj-table .row-acts{justify-content:flex-end}
+
+/* School Setup, Discounts tab: one rule per row (owner, 2026-12-26). */
+.su-rules{list-style:none;margin:0;padding:0}
+.su-rules li{display:flex;align-items:center;gap:14px;padding:14px 20px}
+.su-rules li+li{border-top:1px solid var(--border)}
+.su-rules .h-ic{flex:none}
+.su-rules li>div{flex:1;min-width:0;display:grid;gap:2px}
+.su-rules li>div b{font-size:13.5px}
+.su-rules li>div span{font-size:12.5px;color:var(--muted)}
+.su-rules strong{font-size:17px}
+
+/* Staff page: one card, filters and search on top (owner, 2026-12-26). */
+.staff-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border)}
+.staff-search{display:flex;align-items:center;gap:8px;width:260px;height:38px;padding:0 12px;border:1px solid var(--border);border-radius:10px;color:var(--muted)}
+.staff-search:focus-within{border-color:var(--ic-forest)}
+#content .staff-search input{flex:1;min-width:0;height:auto;min-height:0;padding:0;border:0 !important;outline:0;background:transparent !important;box-shadow:none !important;font:inherit;color:var(--text)}
+#content table.staff-table th:not(:last-child),#content table.staff-table td:not(:last-child){text-align:left !important}
+#content table.staff-table .row-acts{justify-content:flex-end}
+@media (max-width:640px){ .staff-search{width:100%} }
+#content table.staff-table td .sm,#content table.staff-table td .muted{max-width:none;white-space:nowrap;overflow:visible}
+/* Students And Admissions: even filter grid, left-aligned list (owner, 2026-12-26). */
+.stu-filters .fb-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stu-filters .fb-title,.stu-filters .grow{grid-column:1/-1}
+.stu-filters .grow{display:none}
+.stu-filters .fb-row>*{width:auto;min-width:0;max-width:none}
+.stu-filters .fb-row>.btn{justify-self:start}
+@media (max-width:1100px){ .stu-filters .fb-row{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:560px){ .stu-filters .fb-row{grid-template-columns:minmax(0,1fr)} }
+#content table.stu-table th:not(:last-child),#content table.stu-table td:not(:last-child){text-align:left !important}
+#content table.stu-table td .person,#content table.stu-table td .sm{justify-content:flex-start}
+.stu-filters .fb-row>.fb-sel,.stu-filters .fb-row>.fb-sel .ss-wrap,.stu-filters .fb-row>:not(.btn):not(.fb-title):not(.grow){width:100% !important;max-width:none !important}
+.stu-filters .fb-sel .ss-wrap{flex:1;min-width:0}
+#content .stu-filters .fb-row>div>button.input{width:100% !important;height:36px !important;border:1px solid var(--border) !important;border-radius:10px;padding:0 12px}
+#content .stu-filters .fb-sel .ss-input{height:36px}
+#content table.fam-review th,#content table.fam-review td:not(.r){text-align:left !important}
+#content table.fam-review td{white-space:normal}
+.fam-names{display:flex;flex-wrap:wrap;gap:4px 22px}
+.fam-names>span{white-space:nowrap}
+#content table.fam-review td:first-child .sm,#content table.fam-review td:first-child .muted{max-width:240px;white-space:normal;overflow:visible}
+/* Promotion class plan: left-aligned, one action on the right (owner, 2026-12-26). */
+@media (min-width:901px){
+#content table.promo-cls th:not(:last-child),#content table.promo-cls td:not(:last-child){text-align:left !important}
+#content table.promo-cls td:last-child .promo-acts{justify-content:flex-end}
+#content table.promo-cls td.promo-sel{width:34%}
+#content table.promo-cls td.promo-sel .ss-wrap{max-width:260px}
+}
+.tt-rows{display:grid;gap:8px;margin-top:14px}
+.tt-row{display:grid;grid-template-columns:minmax(0,1fr) 112px 112px auto;gap:8px;align-items:center}
+.tt-row .input{min-width:0;width:100%}
+.tt-line{display:flex;flex-wrap:wrap;gap:8px}
+.tt-chip{display:grid;gap:2px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;min-width:132px;font-size:12px}
+.tt-chip.brk{background:var(--fill)}
+#content table.tt-sheet td{white-space:normal}
+.tt-days{display:grid;gap:10px}
+.tt-days label{cursor:pointer}
+@media (min-width:901px){#content table.tt-cls th:not(:last-child),#content table.tt-cls td:not(:last-child){text-align:left !important}}
+.promo-all{display:inline-flex;align-items:center;gap:9px;font-weight:600;cursor:pointer}
+#content table.alumni-t th,#content table.alumni-t td{text-align:left !important}
+/* Attendance: view switches in one row; status filter on its own row. */
+.att-switch{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.att-filter{overflow-x:auto}
+#content .card>.toolbar>div>button.input{height:36px !important;border:1px solid var(--border) !important;border-radius:10px;padding:0 12px}

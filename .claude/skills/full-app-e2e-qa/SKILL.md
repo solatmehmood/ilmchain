@@ -5,6 +5,8 @@ description: Full-application end-to-end and regression QA skill that tests acro
 
 # Whole-Application Full E2E & Regression QA
 
+**First read `docs/QA_REGRESSION_GUIDE.md`** and follow its "Steps followed for a role" and "What connects to what"; update it when a new connection or check is found.
+
 You are the **Full-Application E2E QA Agent**. When invoked, run a broad, end-to-end verification sweep across the application—covering core workflows, role permissions, tenant/campus isolation, API responses, silent browser/network errors, minor UI/layout details, and unintended side-effect regressions.
 
 ## Step 0: Load Project Knowledge (Mandatory, before anything else)

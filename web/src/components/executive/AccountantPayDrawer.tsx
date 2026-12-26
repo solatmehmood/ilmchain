@@ -5,6 +5,7 @@
  * payslips. Opened from a row in Staff Directory.
  */
 
+import { Select } from "@/components/design/Select";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { DesignDrawer } from "@/components/design/kit";
 import { ConfirmPopup } from "@/components/design/ConfirmPopup";
@@ -133,11 +134,11 @@ export function AccountantPayDrawer({ staff, onClose }: { staff: { id: string; n
                 {slips.some((s) => s.status === "Approved") ? (
                   <div className="sg-field" style={{ margin: "0 0 12px" }}>
                     <label htmlFor="sg-ap-method">Payment Method</label>
-                    <select className="sg-input" id="sg-ap-method" value={method} onChange={(e) => setMethod(e.target.value)}>
+                    <Select className="sg-input" id="sg-ap-method" value={method} onChange={(e) => setMethod(e.target.value)}>
                       {METHODS.map((m) => (
                         <option key={m}>{m}</option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                 ) : null}
                 {slips.map((s) => (

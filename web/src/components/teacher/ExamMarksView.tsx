@@ -8,7 +8,7 @@ import { SearchSelect } from "@/components/design/SearchSelect";
 import { designToast } from "@/lib/design/toasts";
 import { TC_HEX } from "@/lib/design/tcMarkup";
 import { useTcUi, useTcView, EXAM_TERMS, SUBJECTS, TEST_SUBJ, gradeKind, pad, passPct, type MarkCell } from "@/components/teacher/tcUi";
-import { Person, TcBadge, TcHead, pf, rowCalc, tcPDF, validP, validW } from "@/components/teacher/tcKit";
+import { Person, TcBadge, TcHead, pf, rowCalc, validP, validW } from "@/components/teacher/tcKit";
 
 /** Design TEST_TEACH: who teaches each subject of a class (class-teacher view of the other subjects). */
 const TEST_TEACH: Record<string, Record<string, string>> = {};
@@ -62,13 +62,6 @@ export function ExamMarksView() {
     });
     designToast(pf(`${subject} marks saved for ${Object.keys(clean).length} students · ${term}.`));
   };
-  const pdf = () => {
-    const rows = list.map((s) => {
-      const m = d[s.id] || {}, r = rowCalc(m);
-      return [pad(s.roll), s.name, s.id, m.w ?? "—", m.p ?? "—", r ? r.t : "—", r ? r.g : "Pending"];
-    });
-    tcPDF(v, `Exam Marks · ${cls} · ${subject}`, `${term} · ${list.length} students`, ["Roll", "Student", "ID", "Written / 70", "Practical / 30", "Total / 100", "Grade"], rows);
-  };
 
   if (v.live && !v.writeClasses.length)
     return (
@@ -98,11 +91,7 @@ export function ExamMarksView() {
           <>
             <button type="button" className="btn" onClick={() => open({ kind: "export", k: "marks" })}>
               <Icon name="download" size={14} />
-              Export CSV
-            </button>
-            <button type="button" className="btn btn-primary" onClick={pdf}>
-              <Icon name="file" size={14} />
-              Export PDF
+              Export
             </button>
           </>
         }

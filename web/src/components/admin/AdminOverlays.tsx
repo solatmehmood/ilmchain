@@ -2,12 +2,14 @@
 
 /**
  * School Admin overlays — DOM ports of school-admin-locked.html openStudent / studentForm / staffForm /
- * classForm / A['edit-fee'|'edit-policy'|'edit-profile'|'edit-session'|'add-event'|'del-staff'] /
+ * classForm / A['edit-policy'|'edit-profile'|'edit-session'|'add-event'|'del-staff'] /
  * expenseForm / openExpense / sgOpenAdminIssue / openTest / openOnline / openPtm / openFamilyForm /
  * openExport('students'). Every overlay renders as the right-side drawer (DesignModal → DesignDrawer).
  * Writes use the admin store where an action exists; otherwise session-only `ext` (never persisted).
  */
 
+import { sameTime } from "@/lib/utils/paperSlot";
+import { Select } from "@/components/design/Select";
 import { formatTeachingAssignment, parseTeachingFromAssignment } from "@/lib/services/teaching";
 import { TopicPicker } from "@/components/schedule/TopicPicker";
 import { shortRef } from "@/lib/utils/shortRef";
@@ -33,7 +35,7 @@ import { OcBadge, PlatIc } from "@/components/admin/OnlineClassesView";
 import { Av } from "@/components/admin/SiblingLinksView";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { PHONE_ERROR, isValidPhone } from "@/lib/utils/phone";
-import { DEMO_NOW, OC_DUR, ocHost, ocSum, t12, to24, toMin } from "@/components/admin/adDerive";
+import { DEMO_NOW, OC_DUR, ocDur, ocHost, ocSum, t12, to24, toMin } from "@/components/admin/adDerive";
 import type { CampusExpense, CampusStaffMember } from "@/lib/services/adminStore";
 import type { FeeDiscountType } from "@/lib/types/domain";
 
@@ -57,7 +59,7 @@ const SUBJECTS = ["English", "Mathematics", "Science", "Urdu", "Social Studies",
 const TEST_SUBJ: Record<string, string[]> = { "Nursery-A": ["English", "Mathematics", "Urdu"], "Prep-A": ["English", "Mathematics", "Urdu", "Science"], "Class One-A": SUBJECTS };
 /** Design FIELD_IC: icon shown inside .inp-wrap for <input name=…>. */
 export const FIELD_IC: Record<string, string> = {
-  name: "user", guardian: "user", email: "mail", admin: "mail", phone: "phone", dob: "calendar", admitted: "calendar", date: "calendar", due: "calendar", start: "calendar", end: "calendar", next: "calendar",
+  lab: "wallet", name: "user", guardian: "user", email: "mail", admin: "mail", phone: "phone", dob: "calendar", admitted: "calendar", date: "calendar", due: "calendar", start: "calendar", end: "calendar", next: "calendar",
   amount: "wallet", room: "door", city: "pin", address: "pin", location: "pin", vendor: "building", invoice: "file", ref: "file", title: "edit", desc: "edit", subject: "edit", assign: "briefcase",
   students: "users", cap: "users", qty: "layers", life: "clock", method: "card", who: "info", tuition: "wallet", activity: "wallet", computer: "wallet", lateFine: "wallet", sibling: "award", merit: "award", staff: "award", confirm: "shield",
 };
@@ -180,8 +182,6 @@ function AdminOverlaySwitch() {
       return <ClassForm key={k} id={o.id} {...p} />;
     case "del-class":
       return <DelClass key={k} id={o.id} {...p} />;
-    case "edit-fee":
-      return <FeeForm key={k} id={o.id} {...p} />;
     case "rules":
       return <PolicyForm key={k} {...p} />;
     case "edit-profile":
@@ -497,7 +497,7 @@ function StudentDrawer({ id, open, onClose }: OP & { id: string }) {
   );
 }
 
-/* ---------- admit a student (studentForm(null)) ---------- */
+/* ---------- add student (studentForm(null)) ---------- */
 function StudentForm({ id, open, onClose }: OP & { id?: string }) {
   const v = useAdminView();
   const { guard } = useAdminUi();
@@ -514,6 +514,7 @@ function StudentForm({ id, open, onClose }: OP & { id?: string }) {
     setErr("");
     if (!guard()) return;
     if (!f.name.trim() || !f.guardian.trim() || f.phone.replace(/\D/g, "").length < 10) return setErr("Enter the student name, guardian name and a valid phone number.");
+    if (f.dob && f.dob > v.today) return setErr("Date of birth cannot be in the future.");
     if (f.name.trim().length > 120 || f.guardian.trim().length > 120) return setErr("Names can be at most 120 characters.");
     if (f.address.trim().length > 300) return setErr("Address can be at most 300 characters.");
     if (!isValidPhone(f.phone.trim())) return setErr(PHONE_ERROR);
@@ -578,7 +579,7 @@ function StudentForm({ id, open, onClose }: OP & { id?: string }) {
     <DesignDrawer
       open={open}
       onClose={onClose}
-      title={s ? "Edit student" : "Admit a student"}
+      title={s ? "Edit student" : "Add Student"}
       icon={s ? "edit" : "user-plus"}
       sub={s ? s.id : v.sess.name && v.sess.name !== "—" ? `New admission for session ${v.sess.name}` : "New admission"}
       foot={
@@ -586,7 +587,7 @@ function StudentForm({ id, open, onClose }: OP & { id?: string }) {
           <CancelBtn onClick={onClose} />
           <button className="btn btn-primary" type="submit" form="stu-form">
             <Icon name={s ? "check" : "user-plus"} size={15} />
-            {s ? "Save changes" : "Admit student"}
+            {s ? "Save changes" : "Add Student"}
           </button>
         </>
       }
@@ -677,8 +678,8 @@ function StaffForm({ id, open, onClose }: OP & { id?: string }) {
   const roleLocked = self || lastAdmin;
   const initTeaching = s ? parseTeachingFromAssignment(s.assignment, v.classLabels, v.subjects) : [];
   const firstPair = initTeaching[0]?.split("|");
-  const [pickCls, setPickCls] = useState(firstPair?.[0] ?? v.classLabels[0] ?? "");
-  const [pickSub, setPickSub] = useState(firstPair?.[1] ?? v.subjects[0] ?? "");
+  const [pickCls, setPickCls] = useState(firstPair?.[0] ?? "");
+  const [pickSub, setPickSub] = useState(firstPair?.[1] ?? "");
   const [f, setF, dirty] = useTracked({
     name: s?.name ?? "",
     email: s?.email ?? "",
@@ -690,20 +691,13 @@ function StaffForm({ id, open, onClose }: OP & { id?: string }) {
   });
   const [err, setErr] = useState("");
   const up = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }));
-  const addTeachingPair = () => {
-    if (!pickCls || !pickSub) return;
-    const key = `${pickCls}|${pickSub}`;
-    setF((x) => {
-      if (x.teaching.includes(key)) return x;
-      const nextTeaching = [...x.teaching, key].sort();
-      return { ...x, teaching: nextTeaching, assign: formatTeachingAssignment(nextTeaching) };
-    });
-  };
-  const removeTeachingPair = (key: string) => {
-    setF((x) => {
-      const nextTeaching = x.teaching.filter((k) => k !== key);
-      return { ...x, teaching: nextTeaching, assign: formatTeachingAssignment(nextTeaching) };
-    });
+  // One class and one subject: picking both is enough. Untouched dropdowns keep what is saved.
+  const pickTeaching = (cls: string, sub: string) => {
+    setPickCls(cls);
+    setPickSub(sub);
+    if (!cls || !sub) return;
+    const key = `${cls}|${sub}`;
+    setF((x) => ({ ...x, teaching: [key], assign: formatTeachingAssignment([key]) }));
   };
   const save = useOnce(async () => {
     if (s && !dirty) return;
@@ -711,18 +705,16 @@ function StaffForm({ id, open, onClose }: OP & { id?: string }) {
     setErr("");
     if (!f.name.trim() || !/^\S+@\S+\.\S+$/.test(f.email)) return setErr("Enter a name and a valid login email.");
     if (v.staff.some((x) => x.id !== s?.id && x.email.toLowerCase() === f.email.trim().toLowerCase())) return setErr("Another staff member already uses this login email.");
-    const effectiveTeaching =
-      f.role === "Teacher"
-        ? f.teaching.length > 0
-          ? f.teaching
-          : pickCls && pickSub
-            ? [`${pickCls}|${pickSub}`]
-            : []
-        : [];
+    const effectiveTeaching = f.role === "Teacher" ? f.teaching : [];
+    // Only teachers have an assignment field; other roles keep theirs unless the role changes.
     const computedAssign =
-      f.role === "Teacher" && effectiveTeaching.length > 0
-        ? formatTeachingAssignment(effectiveTeaching)
-        : f.assign.trim();
+      f.role !== "Teacher"
+        ? s && s.role === f.role
+          ? s.assignment
+          : ""
+        : effectiveTeaching.length > 0
+          ? formatTeachingAssignment(effectiveTeaching)
+          : f.assign.trim();
     if (!s) {
       const added = await v.addStaffMember(
         { name: f.name.trim(), email: f.email.trim(), phone: "", role: f.role, assignment: computedAssign || "—", status: "Active" },
@@ -834,12 +826,14 @@ function StaffForm({ id, open, onClose }: OP & { id?: string }) {
           </div>
           {s ? (
             <>
-              <FI label="Assignment" type="text" name="assign" value={f.assign} placeholder="e.g. Prep-A · Phonics" onChange={(e) => up({ assign: e.target.value })} />
-              <Field label="Status">
+              {f.role === "Teacher" ? (
+                <FI label="Assignment" type="text" name="assign" value={f.assign} placeholder="e.g. Prep-A · Phonics" onChange={(e) => up({ assign: e.target.value })} />
+              ) : null}
+              <Field label="Status" cls={f.role === "Teacher" ? undefined : "span2"}>
                 {roleLocked ? (
-                  <select className="input" disabled value={f.status}>
+                  <Select className="input" disabled value={f.status}>
                     <option>{f.status}</option>
-                  </select>
+                  </Select>
                 ) : (
                   <Sel name="status" opts={["Active", "Inactive"]} value={f.status} onChange={(x) => up({ status: x as CampusStaffMember["status"] })} />
                 )}
@@ -870,17 +864,7 @@ function StaffForm({ id, open, onClose }: OP & { id?: string }) {
                   name="teachClass"
                   opts={v.classLabels}
                   value={pickCls}
-                  onChange={(nextCls) => {
-                    setPickCls(nextCls);
-                    if (s && nextCls && pickSub) {
-                      const key = `${nextCls}|${pickSub}`;
-                      setF((x) =>
-                        x.teaching.length <= 1
-                          ? { ...x, teaching: [key], assign: formatTeachingAssignment([key]) }
-                          : x
-                      );
-                    }
-                  }}
+                  onChange={(x) => pickTeaching(x, pickSub)}
                 />
               </Field>
               <Field label="Subject">
@@ -888,56 +872,14 @@ function StaffForm({ id, open, onClose }: OP & { id?: string }) {
                   name="teachSubject"
                   opts={v.subjects}
                   value={pickSub}
-                  onChange={(nextSub) => {
-                    setPickSub(nextSub);
-                    if (s && pickCls && nextSub) {
-                      const key = `${pickCls}|${nextSub}`;
-                      setF((x) =>
-                        x.teaching.length <= 1
-                          ? { ...x, teaching: [key], assign: formatTeachingAssignment([key]) }
-                          : x
-                      );
-                    }
-                  }}
+                  onChange={(x) => pickTeaching(pickCls, x)}
                 />
               </Field>
-              <div className="span2" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                <button
-                  type="button"
-                  className="btn btn-sm"
-                  disabled={!pickCls || !pickSub || f.teaching.includes(`${pickCls}|${pickSub}`)}
-                  onClick={addTeachingPair}
-                >
-                  <Icon name="plus" size={13} />
-                  Add Class &amp; Subject
-                </button>
-                {f.teaching.map((key) => {
-                  const [c, sub] = key.split("|");
-                  return (
-                    <span
-                      key={key}
-                      className="chip"
-                      style={{ height: 28, padding: "0 6px 0 10px", gap: 5, fontSize: 12 }}
-                    >
-                      <span>
-                        {c} · {sub}
-                      </span>
-                      <button
-                        type="button"
-                        className="icon-btn danger"
-                        style={{ width: 18, height: 18 }}
-                        aria-label={`Remove ${c} ${sub}`}
-                        onClick={() => removeTeachingPair(key)}
-                      >
-                        <Icon name="x" size={11} />
-                      </button>
-                    </span>
-                  );
-                })}
-              </div>
             </div>
             <p className="sm muted mt-s">
-              <Icon name="info" size={13} /> Class teachers are set in Classes &amp; sections.
+              <Icon name="info" size={13} /> {f.teaching.length > 1
+                ? `Teaches ${f.teaching.length} class subjects. Selecting here replaces them; manage several under School Setup > Subjects > Subject Teachers.`
+                : "Class teachers are set in Classes & sections."}
             </p>
           </div>
           <FormErr msg={err} />
@@ -1049,10 +991,13 @@ function ClassForm({ id, open, onClose }: OP & { id?: string }) {
   const { guard, open: openO } = useAdminUi();
   const c = id ? v.classes.find((x) => x.id === id) : undefined;
   const teachers = v.staff.filter((s) => s.role === "Teacher").map((s) => s.name);
-  const hasAcc = v.staff.some((x) => x.role === "Accountant" && x.status === "Active");
-  const [f, setF, dirty] = useTracked({ grade: "Class One", section: "B", teacher: c?.teacher ?? "Unassigned", room: c?.room ?? "", cap: String(c?.capacity ?? 28), fee: String(c?.monthlyFeePKR ?? 0) });
+  const [f, setF, dirty] = useTracked({ grade: "Class One", section: "B", teacher: c?.teacher ?? "Unassigned", room: c?.room ?? "", cap: String(c?.capacity ?? 28), tuition: null as string | null, activity: null as string | null, lab: null as string | null });
   const up = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }));
   const g = c ? c.grade : f.grade;
+  // Fees belong to the grade. A field left untouched (null) shows what the grade has now.
+  const feeOf = c ?? v.classes.find((x) => x.grade === g && x.monthlyFeePKR > 0);
+  const now = (feeOf ? v.feeParts[feeOf.id] : undefined) ?? { tuition: feeOf?.monthlyFeePKR ?? 0, activity: 0, computer: 0 };
+  const fee = { tuition: f.tuition ?? String(now.tuition || ""), activity: f.activity ?? String(now.activity || ""), lab: f.lab ?? String(now.computer || "") };
   const [err, setErr] = useState("");
   const save = useOnce(async () => {
     setErr("");
@@ -1060,15 +1005,16 @@ function ClassForm({ id, open, onClose }: OP & { id?: string }) {
     if (!guard()) return;
     const cap = Math.round(+f.cap);
     if (!(cap >= 1)) return setErr("Capacity must be at least 1 seat.");
-    // Design saveFeeIfAdmin(): fee field shown only when no active Accountant.
-    const feeOk = !(v.feat("fees") && !hasAcc) || +f.fee >= 0;
+    const parts = { tuition: Math.round(+fee.tuition || 0), activity: Math.round(+fee.activity || 0), computer: Math.round(+fee.lab || 0) };
+    const feeChanged = v.feat("fees") && (parts.tuition !== now.tuition || parts.activity !== now.activity || parts.computer !== now.computer);
+    const feeOk = !v.feat("fees") || (Object.values(parts).every((n) => n >= 0) && (!!feeOf || parts.tuition > 0));
     if (c) {
       const key = v.classLabel(c), n = v.students.filter((s) => s.className === key).length;
       if (cap < n) return setErr(`${key} already has ${n} students — capacity can’t be lower than that.`);
-      if (!feeOk) return setErr("Enter valid monthly fee amounts (0 or more).");
+      if (!feeOk) return setErr("Enter the monthly tuition fee. Other amounts must be 0 or more.");
     } else {
       if (v.classes.some((x) => x.grade === f.grade && x.section === f.section)) return setErr(`${f.grade}-${f.section} already exists.`);
-      if (!feeOk) return setErr("Enter valid monthly fee amounts (0 or more).");
+      if (!feeOk) return setErr("Enter the monthly tuition fee. Other amounts must be 0 or more.");
     }
     const selectedTeacher = v.staff.find((s) => s.role === "Teacher" && s.name === f.teacher);
     const teacherId = f.teacher === "Unassigned" ? null : selectedTeacher?.id ?? null;
@@ -1081,7 +1027,7 @@ function ClassForm({ id, open, onClose }: OP & { id?: string }) {
         patch.teacherId = teacherId;
       }
       if (Object.keys(patch).length > 0 && !(await v.updateClass(c.id, patch))) return;
-      if (v.feat("fees") && !hasAcc && +f.fee !== c.monthlyFeePKR && !(await v.updateClassFee(c.id, Math.max(0, +f.fee || 0)))) return;
+      if (feeChanged && !(await v.updateClassFeeParts(c.id, parts))) return;
     } else {
       const added = await v.addClass({
         grade: f.grade,
@@ -1090,7 +1036,7 @@ function ClassForm({ id, open, onClose }: OP & { id?: string }) {
         capacity: cap,
         teacher: f.teacher,
         teacherId,
-        ...(v.feat("fees") && !hasAcc ? { monthlyFeePKR: Math.max(0, +f.fee || 0) } : {}),
+        ...(v.feat("fees") && (!feeOf || feeChanged) ? { feeParts: parts } : {}),
       });
       if (!added) return;
     }
@@ -1156,16 +1102,13 @@ function ClassForm({ id, open, onClose }: OP & { id?: string }) {
           <FI label="Room" type="text" name="room" value={f.room} placeholder="e.g. B-09" onChange={(e) => up({ room: e.target.value })} />
           <FI label="Capacity (seats)" type="number" name="cap" min={1} max={60} value={f.cap} onChange={(e) => up({ cap: e.target.value })} />
           {v.feat("fees") ? (
-            !hasAcc ? (
-              <>
-                <div className="form-section">Monthly Fee Setup (PKR)</div>
-                <FI label="Monthly fee (PKR)" cls="span2" type="number" name="tuition" min={0} value={f.fee} hint="Accountant role is not active — monthly fee set here applies directly to this grade." onChange={(e) => up({ fee: e.target.value })} />
-              </>
-            ) : (
-              <p className="span2 sm muted">
-                <Icon name="wallet" size={13} /> Monthly fee for {g}: <strong>{money(c?.monthlyFeePKR ?? v.classes.find((x) => x.grade === g)?.monthlyFeePKR ?? 0)}</strong> · managed by Accountant under Class Fees.
-              </p>
-            )
+            <>
+              <div className="form-section">Monthly Fee (PKR)</div>
+              <FI label="Tuition (PKR)" type="number" name="tuition" min={0} value={fee.tuition} onChange={(e) => up({ tuition: e.target.value })} />
+              <FI label="Activity (PKR)" type="number" name="activity" min={0} value={fee.activity} onChange={(e) => up({ activity: e.target.value })} />
+              <FI label="Computer lab (PKR)" type="number" name="lab" min={0} value={fee.lab} onChange={(e) => up({ lab: e.target.value })} />
+              <p className="span2 sm muted">The fee applies to every section of {g}, on challans generated from now on.</p>
+            </>
           ) : null}
           <FormErr msg={err} />
         </div>
@@ -1218,58 +1161,6 @@ function DelClass({ id, open, onClose }: OP & { id: string }) {
           : `This section will be removed from ${v.campusName}.`
       }
     />
-  );
-}
-
-/* ---------- fee structure (A['edit-fee']) ---------- */
-function FeeForm({ id, open, onClose }: OP & { id: string }) {
-  const v = useAdminView();
-  const { guard } = useAdminUi();
-  const c = v.classes.find((x) => x.id === id);
-  const parts = c ? v.feeParts[c.id] : undefined;
-  const [fee, setFee] = useState(String(parts ? parts.tuition : c?.monthlyFeePKR ?? 0));
-  const [activity, setActivity] = useState(String(parts ? parts.activity : 0));
-  const [lab, setLab] = useState(String(parts ? parts.computer : 0));
-  const [err, setErr] = useState("");
-  if (!c) return null;
-  const save = async () => {
-    setErr("");
-    if (!guard()) return;
-    if ([fee, activity, lab].map((k) => +k).some((x) => !(x >= 0))) return setErr("Enter valid amounts (0 or more).");
-    const t = Math.max(0, Math.round(+fee || 0));
-    const a = Math.max(0, Math.round(+activity || 0));
-    const l = Math.max(0, Math.round(+lab || 0));
-    if (!(await v.updateClassFeeParts(c.id, { tuition: t, activity: a, computer: l }))) return;
-    onClose();
-    designToast(`${c.grade} fee structure updated to ${money(t + a + l)} per month.`, "ok");
-  };
-  return (
-    <DesignModal
-      open={open}
-      onClose={onClose}
-      title={`Edit fee structure · ${c.grade}`}
-      sub="Changes apply to challans generated from now on."
-      foot={
-        <>
-          <CancelBtn onClick={onClose} />
-          <button className="btn btn-primary" type="submit" form="fee-form">
-            <Icon name="save" size={15} />
-            Save
-          </button>
-        </>
-      }
-    >
-      <form id="fee-form" noValidate onSubmit={(e) => (e.preventDefault(), save())}>
-        <input type="hidden" name="grade" value={c.grade} />
-        <div className="form-grid">
-          <FI label="Tuition (PKR)" type="number" name="tuition" min={0} value={fee} onChange={(e) => setFee(e.target.value)} />
-          {/* Activity + Computer lab: design fields; app store has no such fee heads → session-only, default 0. */}
-          <FI label="Activity (PKR)" type="number" name="activity" min={0} value={activity} onChange={(e) => setActivity(e.target.value)} />
-          <FI label="Computer lab (PKR)" type="number" name="computer" min={0} value={lab} onChange={(e) => setLab(e.target.value)} />
-          <FormErr msg={err} />
-        </div>
-      </form>
-    </DesignModal>
   );
 }
 
@@ -1563,6 +1454,7 @@ function ExpenseForm({ capex, open, onClose }: OP & { capex?: boolean }) {
     if (live && f.type === "CapEx" && life !== undefined && !(Number.isInteger(life) && life >= 1 && life <= 200)) return setErr("Enter the useful life in whole years, 1 to 200.");
     const extra = live ? { vendor: f.vendor.trim() || undefined, paymentMethod: f.method, invoiceNo: f.invoice.trim() || undefined } : {};
     const date = f.date || v.today;
+    if (date > v.today) return setErr("The date cannot be in the future.");
     if (f.type === "CapEx") {
       if (!(await v.addAsset({ name: f.desc.trim(), category: ASSET_CAT[f.cat] ?? "Facility", qty: Math.max(1, +f.qty || 1), valuePKR: amt, condition: "Good", date, ...extra, ...(live ? { location: f.location.trim() || undefined, usefulLifeYears: life } : {}) }))) return;
       onClose();
@@ -1778,6 +1670,8 @@ function IssueDrawer({ id, open, onClose }: OP & { id: string }) {
   const [txt, setTxt] = useState("");
   const [notify, setNotify] = useState(false);
   if (!c) return null;
+  // A resolved issue is closed: its replies can be read, not changed.
+  const closed = c.status === "Resolved";
   const stTone = c.status === "Resolved" ? "st-Active" : c.status === "In Review" ? "st-Grace" : "st-Locked";
   const catTone = c.type === "Complaint" ? "st-Locked" : c.type === "Suggestion" ? "st-Grace" : "st-Active";
   const save = async () => {
@@ -1819,10 +1713,12 @@ function IssueDrawer({ id, open, onClose }: OP & { id: string }) {
             <Icon name="x" size={15} />
             Close
           </button>
-          <button type="button" className="btn btn-primary" onClick={save}>
-            <Icon name="send" size={14} />
-            Save And Update
-          </button>
+          {closed ? null : (
+            <button type="button" className="btn btn-primary" onClick={save}>
+              <Icon name="send" size={14} />
+              Save And Update
+            </button>
+          )}
         </>
       }
     >
@@ -1848,14 +1744,19 @@ function IssueDrawer({ id, open, onClose }: OP & { id: string }) {
             </div>
             <div style={{ padding: "10px 12px", border: "1px solid var(--border)", borderRadius: 10, background: "var(--fill-2)", marginBottom: 8 }}>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 4 }}>
-                <strong>{v.person} · School Admin</strong>
-                <span className="muted">{fdate(c.date)}</span>
+                <strong>{c.responseBy ? `${c.responseBy} · ${c.responseRole}` : isSupabaseConfigured() ? "School reply" : `${v.person} · School Admin`}</strong>
+                <span className="muted">{c.responseAt ? fdate(c.responseAt) : ""}</span>
               </div>
               <div style={{ fontSize: 13, color: "var(--text-2)", whiteSpace: "pre-line" }}>{c.response}</div>
             </div>
           </div>
         ) : null}
       </div>
+      {closed ? (
+        <div className="dsec">
+          <div className="sm muted">{c.response ? "This issue is resolved. The response can no longer be changed." : "This issue is resolved. No reply was written."}</div>
+        </div>
+      ) : (
       <div className="dsec">
         <div className="form-grid">
           <div className="field span2">
@@ -1877,6 +1778,7 @@ function IssueDrawer({ id, open, onClose }: OP & { id: string }) {
           </label>
         </div>
       </div>
+      )}
     </DesignDrawer>
   );
 }
@@ -1887,10 +1789,90 @@ function TestOpen({ id, open, onClose }: OP & { id: string }) {
   const v = useAdminView();
   const t = T.find((x) => x.id === id);
   const router = typeof window !== "undefined" ? window : null;
+  const [edit, setEdit] = useState(false);
+  // Each student's mark for a completed paper (database mode; demo tests have none).
+  const [marks, setMarks] = useState<{ id: string; roll: number | null; name: string; obtained: number | null }[] | null>(null);
+  const [passMark, setPassMark] = useState(40);
+  const completed = !!t?.done;
+  useEffect(() => {
+    if (!completed || !isSupabaseConfigured()) return;
+    let live = true;
+    fetch(`/api/teacher/test-marks?testId=${encodeURIComponent(id)}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!live || !d) return;
+        setMarks(d.students);
+        setPassMark(d.passMark);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [id, completed]);
   if (!t) return null;
-  if (!t.done) return <TestForm id={id} open={open} onClose={onClose} />;
+  if (edit) return <TestForm id={id} open={open} onClose={onClose} />;
+  // Upcoming paper: details first, the form only after Edit.
+  if (!t.done)
+    return (
+      <DesignDrawer
+        open={open}
+        onClose={onClose}
+        title={`${t.subject} ${t.kind.toLowerCase()}`}
+        sub={`${t.className} · ${fdate(t.date)} · upcoming`}
+        foot={
+          <>
+            <button type="button" className="btn" onClick={onClose}>
+              <Icon name="x" size={15} />
+              Close
+            </button>
+            <button type="button" className="btn btn-primary" onClick={() => setEdit(true)}>
+              <Icon name="edit" size={15} />
+              Edit
+            </button>
+          </>
+        }
+      >
+        <section className="dsec">
+          <dl className="kv">
+            <dt>
+              <Icon name="calendar" size={13} />
+              When
+            </dt>
+            <dd>
+              {WEEKDAY[dow(t.date)]}, {fdate(t.date)} at {t12(t.time)} · {t.dur} min
+            </dd>
+            <dt>
+              <Icon name="book" size={13} />
+              Title
+            </dt>
+            <dd>{t.title}</dd>
+            {t.topics ? (
+              <>
+                <dt>
+                  <Icon name="book" size={13} />
+                  Topics
+                </dt>
+                <dd>{t.topics}</dd>
+              </>
+            ) : null}
+            <dt>
+              <Icon name="user" size={13} />
+              Teacher
+            </dt>
+            <dd>{t.teacher}</dd>
+            <dt>
+              <Icon name="award" size={13} />
+              Marks
+            </dt>
+            <dd>Out of {t.totalMarks}</dd>
+          </dl>
+        </section>
+      </DesignDrawer>
+    );
   const passed = t.passPct != null ? Math.round((t.passPct / 100) * v.students.filter((s) => s.className === t.className).length) : 0;
   const n = v.students.filter((s) => s.className === t.className).length;
+  const got = (marks ?? []).filter((m) => m.obtained !== null).sort((a, b) => b.obtained! - a.obtained!);
+  const passes = got.filter((m) => (m.obtained! / t.totalMarks) * 100 >= passMark).length;
   return (
     <DesignDrawer
       open={open}
@@ -1903,12 +1885,16 @@ function TestOpen({ id, open, onClose }: OP & { id: string }) {
             <Icon name="x" size={15} />
             Close
           </button>
+          <button type="button" className="btn" onClick={() => setEdit(true)}>
+            <Icon name="edit" size={15} />
+            Edit
+          </button>
           {v.feat("testreports") ? (
             <button
               className="btn btn-primary"
               onClick={() => {
                 onClose();
-                router?.location.assign("/admin/test-reports");
+                router?.location.assign(`/admin/exams?tab=tests&test=${encodeURIComponent(t.id)}`);
               }}
             >
               <Icon name="chart" size={15} />
@@ -1944,21 +1930,47 @@ function TestOpen({ id, open, onClose }: OP & { id: string }) {
             <span>Class average</span>
           </div>
           <div>
-            <b>—/{t.totalMarks}</b>
+            <b>{got[0]?.obtained ?? "—"}/{t.totalMarks}</b>
             <span>Highest</span>
           </div>
           <div>
-            <b>—/{t.totalMarks}</b>
+            <b>{got[got.length - 1]?.obtained ?? "—"}/{t.totalMarks}</b>
             <span>Lowest</span>
           </div>
           <div>
             <b>
-              {passed}/{n}
+              {got.length ? `${passes}/${got.length}` : `${passed}/${n}`}
             </b>
             <span>Passed</span>
           </div>
         </div>
       </section>
+      {got.length ? (
+        <section className="dsec">
+          <table className="table ts-marks">
+            <thead>
+              <tr>
+                <th>Roll</th>
+                <th>Student</th>
+                <th>Marks</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              {got.map((m) => (
+                <tr key={m.id}>
+                  <td className="num">{m.roll ?? "—"}</td>
+                  <td>{m.name}</td>
+                  <td className="num">{m.obtained}</td>
+                  <td>
+                    {(m.obtained! / t.totalMarks) * 100 >= passMark ? <span className="badge b-green">Pass</span> : <span className="badge b-red">Fail</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ) : null}
     </DesignDrawer>
   );
 }
@@ -2006,7 +2018,14 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
     if (!f.kind.trim()) return setErr("Enter the test or exam type.");
     const missing = [!f.title.trim() && "title", !f.date && "date", !f.time && "time", !(+f.marks > 0) && "total marks", !t && !f.topics.trim() && "syllabus topics"].filter(Boolean);
     if (missing.length) return setErr(`Add the ${missing.join(", ")}.`);
-    if (f.date < minDate) return setErr("Tests can only be scheduled from today onwards.");
+    if (f.date < minDate && f.date !== t?.date) return setErr("Tests can only be scheduled from today onwards.");
+    const moved = !t || f.cls !== t.className || f.date !== t.date || f.time !== t.time || +f.dur !== t.dur;
+    const other = moved ? T.find((x) => x.id !== t?.id && x.className === f.cls && x.date === f.date && sameTime({ time: f.time, dur: +f.dur }, x)) : undefined;
+    if (other) return setErr(`${f.cls} already has a paper at that time on ${fdate(f.date)} (${other.subject} ${other.kind.toLowerCase()}). Choose another time.`);
+    const roomOf = (label: string) => v.classes.find((c) => v.classLabel(c) === label)?.room.trim().toLowerCase();
+    const room = roomOf(f.cls);
+    const inRoom = moved && room ? T.find((x) => x.id !== t?.id && x.className !== f.cls && x.date === f.date && roomOf(x.className) === room && sameTime({ time: f.time, dur: +f.dur }, x)) : undefined;
+    if (inRoom) return setErr(`Room ${room!.toUpperCase()} is taken at that time on ${fdate(f.date)} by ${inRoom.className} (${inRoom.subject} ${inRoom.kind.toLowerCase()}). Choose another time.`);
     if (t) {
       const patch: { className?: string; subject?: string; title?: string; date?: string; totalMarks?: number; testType?: string; startTime?: string; durationMin?: number; topics?: string } = {};
       if (f.kind !== t.kind) patch.testType = f.kind;
@@ -2025,9 +2044,7 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
     }
     if (!(await v.addTest({ date: f.date, className: f.cls, subject: f.subject, title: f.title.trim(), totalMarks: +f.marks, testType: f.kind, startTime: f.time, durationMin: +f.dur > 0 ? Math.round(+f.dur) : undefined, topics: f.topics.trim() }))) return;
     onClose();
-    const clash = T.filter((x) => !x.done && x.className === f.cls && x.date === f.date);
-    if (clash.length) designToast("Scheduled — but it clashes", "warn", `${f.cls} also has ${clash.map((x) => `${x.subject} ${x.kind.toLowerCase()}`).join(" and ")} on ${fdate(f.date)}.`);
-    else designToast("Test scheduled", "ok", `${f.subject} ${f.kind.toLowerCase()} · ${f.cls} · ${WEEKDAY[dow(f.date)]}, ${fdate(f.date)} at ${t12(f.time)}.`);
+    designToast("Test scheduled", "ok", `${f.subject} ${f.kind.toLowerCase()} · ${f.cls} · ${WEEKDAY[dow(f.date)]}, ${fdate(f.date)} at ${t12(f.time)}.`);
   });
   return (
     <DesignDrawer
@@ -2037,7 +2054,7 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
       sub={t ? `${t.id} · ${t.className} · ${fdate(t.date)}` : "Add a quiz, test or exam to the master schedule"}
       foot={
         <>
-          {t ? (
+          {t && !t.done ? (
             <button className="btn btn-danger-ghost" onClick={remove}>
               <Icon name="trash" size={15} />
               Remove
@@ -2093,7 +2110,6 @@ function OnlineDrawer({ id, open, onClose }: OP & { id: string }) {
   const S = ocSum(o, v.today, kids.length), h = ocHost(o, v.today), start = to24(o.time);
   const n = S.st === "Ended" ? S.marked : S.joined;
   const rows = kids.map((s, i) => ({ s, st: S.st === "Live" ? (i < n ? "In class" : "Not joined") : i < n ? "Present" : "Absent", mins: i < n ? (S.st === "Live" ? Math.max(1, toMin(DEMO_NOW) - toMin(start)) : OC_DUR) : 0, join: i < n ? start : "" }));
-  const cnt = (k: string) => rows.filter((x) => x.st === k).length;
   const shown = rows.filter((x) => logF === "all" || (logF === "present" ? x.mins >= OC_DUR * 0.5 || /In class/.test(x.st) : !/^(Present|In class)$/.test(x.st)));
   const K: Record<string, string> = { Present: "green", "In class": "green", Absent: "red", "Not joined": "gray" };
   const exportLog = () =>
@@ -2103,7 +2119,7 @@ function OnlineDrawer({ id, open, onClose }: OP & { id: string }) {
       open={open}
       onClose={onClose}
       title={`${o.subject} · ${o.className}`}
-      sub={`${shortRef(o.id)} · ${WEEKDAY[dow(o.date)]}, ${fdate(o.date)} · ${t12(start)} – ${t12(fromMin(toMin(start) + OC_DUR))}`}
+      sub={`Online class · ${shortRef(o.id)}`}
       foot={
         <>
           {S.st !== "Scheduled" && !isSupabaseConfigured() ? (
@@ -2119,156 +2135,86 @@ function OnlineDrawer({ id, open, onClose }: OP & { id: string }) {
         </>
       }
     >
-      <section className="dsec">
-        <div className="oc-dhead">
-          <OcBadge st={S.st} />
-          <PlatIc p={o.platform} />
-          <span className="grow" />
-          {S.st !== "Scheduled" ? (
-            <span className="sm muted">
-              {S.st === "Live" ? "Joined so far" : isSupabaseConfigured() ? "Counted" : "Auto-marked present"}:{" "}
-              <b className="strong">
-                {n}/{S.total}
-              </b>
-            </span>
-          ) : null}
+      <div className="on-dhead">
+        <OcBadge st={S.st} />
+        <PlatIc p={o.platform} />
+      </div>
+      <div className="on-info">
+        <div>
+          <span>Teacher</span>
+          <b>{o.teacher}</b>
+          {S.st === "Live" ? <em className={`hs ${h.k}`}>{h.t}</em> : null}
         </div>
-        <dl className="kv mt-s">
-          <dt>
-            <Icon name="user" size={13} />
-            Host
-          </dt>
-          <dd>
-            {o.teacher} <span className={`hs ${h.k}`}>{h.t}</span> <span className="sm muted">{h.d}</span>
-          </dd>
-          <dt>
-            <Icon name="clock" size={13} />
-            Duration
-          </dt>
-          <dd>{OC_DUR} minutes</dd>
-          <dt>
-            <Icon name="link" size={13} />
-            Meeting link
-          </dt>
-          <dd className="row" style={{ gap: 8 }}>
-            <span className="mono sm oc-link">—</span>
-            {/* App online logs carry no meeting link: Copy kept for layout, inactive. */}
-            <button className="btn btn-sm" disabled>
-              <Icon name="file" size={13} />
-              Copy
-            </button>
-          </dd>
-        </dl>
-      </section>
+        <div>
+          <span>Date</span>
+          <b>{WEEKDAY[dow(o.date)]}, {fdate(o.date)}</b>
+        </div>
+        <div>
+          <span>Time</span>
+          <b className="num">{t12(start)} – {t12(fromMin(toMin(start) + ocDur(o)))}</b>
+        </div>
+        <div>
+          <span>Duration</span>
+          <b>{ocDur(o)} minutes</b>
+        </div>
+      </div>
       {S.st === "Scheduled" ? (
-        <section className="dsec">
-          <div className="empty-row">
-            {isSupabaseConfigured() ? `This class starts at ${t12(start)}.` : `Attendance will be recorded automatically from ${o.platform} once the class starts at ${t12(start)}.`}
-          </div>
-        </section>
-      ) : isSupabaseConfigured() ? (
-        <section className="dsec">
-          <div className="empty-row">
-            {n}/{S.total} students were counted for this class. Per-student join times are not recorded.
-          </div>
-        </section>
+        <div className="on-att">
+          <p>This class starts at {t12(start)}. Attendance appears once it starts.</p>
+        </div>
       ) : (
-        <section className="dsec">
-          <div className="oc-kpis">
-            <div>
-              <b>{S.st === "Live" ? cnt("In class") : cnt("Present")}</b>
-              <span>{S.st === "Live" ? "In class" : "On time"}</span>
-            </div>
-            <div>
-              <b>0</b>
-              <span>Late</span>
-            </div>
-            <div>
-              <b>0</b>
-              <span>Left early</span>
-            </div>
-            <div>
-              <b>{cnt("Absent") + cnt("Not joined")}</b>
-              <span>{S.st === "Live" ? "Not joined" : "Absent"}</span>
-            </div>
+        <div className="on-att">
+          <div>
+            <span>{S.st === "Live" ? "Joined so far" : "Attended"}</span>
+            <b className="num">{n} of {S.total} students</b>
+            <strong className="num">{S.pct}%</strong>
           </div>
-          <div className="row-between mt">
-            <span className="lbl-i">
-              <Icon name="activity" size={13} />
-              Auto-attendance log
-            </span>
+          <span className="on-bar" aria-hidden="true"><i style={{ width: `${S.pct}%` }} /></span>
+          {isSupabaseConfigured() ? <p>Per-student join times are not recorded.</p> : null}
+        </div>
+      )}
+      {S.st !== "Scheduled" && !isSupabaseConfigured() ? (
+        <>
+          <div className="on-listhead">
+            <h4>Students</h4>
             <div className="segx " style={{ ["--n" as string]: 3, ["--i" as string]: ["all", "present", "issues"].indexOf(logF) }}>
               <span className="segx-thumb" />
-              {[["all", "All"], ["present", "Present"], ["issues", "Issues"]].map(([k, l]) => (
+              {[["all", "All"], ["present", "Present"], ["issues", "Absent"]].map(([k, l]) => (
                 <button type="button" key={k} className={logF === k ? "on" : ""} aria-pressed={logF === k} onClick={() => setLogF(k!)}>
                   {l}
                 </button>
               ))}
             </div>
           </div>
-          <div className="table-wrap mt-s">
-            <table className="table compact">
-              <thead>
-                <tr>
-                  <th>Student</th>
-                  <th>Status</th>
-                  <th>In class</th>
-                  <th className="r">Marked</th>
-                </tr>
-              </thead>
-              <tbody id="oc-log" data-id={o.id}>
-                {shown.length ? (
-                  shown.map((x) => (
-                    <tr key={x.s.id}>
-                      <td>
-                        <div className="person nw">
-                          <Av name={x.s.name} />
-                          <div className="cell-title">{x.s.name}</div>
-                        </div>
-                      </td>
-                      <td className="nw">
-                        <span className={`badge b-${K[x.st] || "gray"}`}>{x.st}</span>
-                      </td>
-                      <td className="nw num sm">
-                        {x.join ? `${t12(x.join)} → ${S.st === "Live" ? "now" : t12(fromMin(toMin(x.join) + x.mins))}` : "—"}
-                        <div className="cell-sub">{x.mins ? `${x.mins} min` : ""}</div>
-                      </td>
-                      <td className="r">
-                        {S.st === "Ended" ? (
-                          x.mins >= OC_DUR * 0.5 ? (
-                            <span className="auto ok">
-                              <Icon name="check" size={12} />
-                              Present
-                            </span>
-                          ) : (
-                            <span className="auto no">
-                              <Icon name="x" size={12} />
-                              Absent
-                            </span>
-                          )
-                        ) : (
-                          <span className="muted sm">after class</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan={4}>
-                      <div className="empty-row">No students in this view.</div>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
+          <ul className="on-list" id="oc-log" data-id={o.id}>
+            {shown.length ? (
+              shown.map((x) => (
+                <li key={x.s.id}>
+                  <Av name={x.s.name} />
+                  <b>{x.s.name}</b>
+                  <small className="num">{x.mins ? `${x.mins} min` : ""}</small>
+                  <span className={`badge b-${K[x.st] || "gray"}`}>{x.st}</span>
+                </li>
+              ))
+            ) : (
+              <li className="empty-row">No students in this view.</li>
+            )}
+          </ul>
+        </>
+      ) : null}
     </DesignDrawer>
   );
 }
 
 /* ---------- PTM schedule / edit (openPtm + save-ptm) ---------- */
+/** Meetings are stored with an end time: keep the old length, 20 minutes for a new one. */
+function endAfter(start: string, old: { start: string; end: string }) {
+  if (!start) return "";
+  const len = toMin(old.end) - toMin(old.start);
+  const m = Math.min(toMin(start) + (len > 0 ? len : 20), 23 * 60 + 59);
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+
 function PtmForm({ id, open, onClose }: OP & { id?: string }) {
   const v = useAdminView();
   const { guard } = useAdminUi();
@@ -2287,8 +2233,7 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
     setErr("");
     if (!guard()) return;
     if (!f.cls) return setErr("Choose the class for this meeting.");
-    if (!f.date || !f.start || !f.end || !f.agenda.trim()) return setErr("Add a date, start and end time, and the agenda.");
-    if (toMin(f.end) <= toMin(f.start)) return setErr("The end time must be after the start time.");
+    if (!f.date || !f.start || !f.agenda.trim()) return setErr("Add a date, start time and the agenda.");
     if (f.status === "Upcoming" && f.date < minDate) return setErr("Upcoming meetings need today’s date or later. Mark past meetings Completed or Cancelled.");
     if (f.status === "Completed" && f.date > minDate) return setErr("A meeting can’t be completed before its date.");
     if (f.mode === "Online" && !/^https?:\/\/\S+/.test(f.link.trim())) return setErr("Online meetings need a meeting link (https://…).");
@@ -2325,11 +2270,7 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
         <input type="hidden" name="id" value={p?.id ?? ""} />
         <div className="grid-2 g-tight">
           <FI label="Date" req type="date" name="date" value={f.date} min={f.status === "Upcoming" ? minDate : undefined} onChange={(e) => up({ date: e.target.value })} />
-          <Field label="Status">
-            <Sel name="status" opts={["Upcoming", "Completed", "Cancelled"]} value={f.status} onChange={(x) => up({ status: x as AdPtm["status"] })} />
-          </Field>
-          <FI label="Start time" req type="time" name="start" value={f.start} onChange={(e) => up({ start: e.target.value })} />
-          <FI label="End time" req type="time" name="end" value={f.end} onChange={(e) => up({ end: e.target.value })} />
+          <FI label="Start time" req type="time" name="start" value={f.start} onChange={(e) => up({ start: e.target.value, end: endAfter(e.target.value, f) })} />
           <Field label="Class / section">
             <Sel name="cls" opts={["All classes", ...v.classLabels]} value={f.cls} onChange={(x) => up({ cls: x, sids: [] })} />
           </Field>
@@ -2339,9 +2280,18 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
           <Field label="Format">
             <Sel name="mode" opts={["In person", "Online"]} value={f.mode} onChange={(x) => up({ mode: x as AdPtm["mode"] })} />
           </Field>
-          <FI label="Venue" type="text" name="venue" value={f.venue} placeholder="e.g. Room B-02" onChange={(e) => up({ venue: e.target.value })} />
+          {f.mode === "Online" ? (
+            <FI label="Meeting link" req type="url" name="link" value={f.link} placeholder="https://meet.google.com/…" onChange={(e) => up({ link: e.target.value })} />
+          ) : (
+            <FI label="Venue" type="text" name="venue" value={f.venue} placeholder="e.g. Room B-02" onChange={(e) => up({ venue: e.target.value })} />
+          )}
+          {/* Status and outcome belong to a meeting that already exists. */}
+          {p ? (
+            <Field label="Status">
+              <Sel name="status" opts={["Upcoming", "Completed", "Cancelled"]} value={f.status} onChange={(x) => up({ status: x as AdPtm["status"] })} />
+            </Field>
+          ) : null}
         </div>
-        <FI label="Meeting link (for online meetings)" type="url" name="link" value={f.link} placeholder="https://meet.google.com/…" onChange={(e) => up({ link: e.target.value })} />
         <Field label="Agenda" req>
           <textarea name="agenda" rows={3} placeholder="What will be discussed?" value={f.agenda} onChange={(e) => up({ agenda: e.target.value })} />
         </Field>
@@ -2396,9 +2346,11 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
             Include linked siblings of selected students
           </label>
         ) : null}
-        <Field label="Outcome notes" cls="mt">
-          <textarea name="notes" rows={2} placeholder="Filled in after the meeting" value={f.notes} onChange={(e) => up({ notes: e.target.value })} />
-        </Field>
+        {p ? (
+          <Field label="Outcome notes" cls="mt">
+            <textarea name="notes" rows={2} placeholder="Filled in after the meeting" value={f.notes} onChange={(e) => up({ notes: e.target.value })} />
+          </Field>
+        ) : null}
         <FormError msg={err} cls="mt-s" />
       </form>
     </DesignDrawer>
@@ -2427,7 +2379,7 @@ function FamilyForm({ fid, pre, open, onClose }: OP & { fid?: string; pre: strin
     if (!f.parent.trim() || !f.phone.replace(/^\+92\s*/, "").trim() || !/^\S+@\S+\.\S+$/.test(f.email.trim())) return setErr("Add the parent’s name, phone and a valid email for the shared login.");
     if (picked.length < 2) return setErr("Pick at least two students to link as siblings.");
     if (isSupabaseConfigured()) {
-      if (!(await v.linkFamily({ studentIds: dbIdsOf(picked), familyId: fid, portal: f.portal, parent: { name: f.parent.trim(), phone: f.phone.trim(), email: f.email.trim() } }))) return;
+      if (!(await v.linkFamily({ studentIds: dbIdsOf(picked), familyId: fid, portal: f.portal, siblingDiscount: f.disc, parent: { name: f.parent.trim(), phone: f.phone.trim(), email: f.email.trim() } }))) return;
       onClose();
       const names = picked.map((sid) => v.students.find((s) => s.id === sid)?.name.split(" ")[0]).join(", ");
       designToast(fid ? "Family saved" : "Siblings linked", "ok", `${f.parent.trim()} · ${names}${f.portal ? ` · one parent login (${f.email.trim()})` : ""}`);
@@ -2597,7 +2549,7 @@ function ExportStudents({ open, onClose }: OP) {
           <CancelBtn onClick={onClose} />
           <button className="btn btn-primary" onClick={go}>
             <Icon name="download" size={15} />
-            Download CSV
+            Export
           </button>
         </>
       }

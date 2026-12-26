@@ -160,3 +160,5 @@ Rule: signed out after 5 full days unpaid (fixed). A free trial's end date is it
 
 ## Not built, so no cases yet
 Monthly or yearly invoices, deletion after 30 days, online payment; Revenue And Growth does not use payment records yet.
+
+SA-EXP-F1 (Regression, Not run): filter or search, then export CSV on Schools (search, status, campus type), Deleted Schools (search); rows match the screen.

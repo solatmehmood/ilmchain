@@ -199,6 +199,7 @@ export function SearchSelect({
       ref={wrapRef}
       className={`ss-wrap${compact ? " compact" : ""}${open ? " open" : ""}${disabled ? " disabled" : ""}${className ? ` ${className}` : ""}`}
       style={style}
+      data-empty={value === "" ? "" : undefined}
     >
       {name ? <input type="hidden" name={name} value={value} /> : null}
       <input
@@ -217,7 +218,8 @@ export function SearchSelect({
         value={open ? query : selected?.label ?? ""}
         placeholder={open ? selected?.label || placeholder : placeholder}
         onClick={() => {
-          if (disabled || open) return;
+          if (disabled) return;
+          if (open) return closeMenu();
           setQuery("");
           setOpen(true);
         }}

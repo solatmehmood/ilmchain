@@ -2,6 +2,7 @@
 
 /* App-only (owner, 2026-12-25): Students and Results pages with a campus filter, opened from the campus cards. */
 
+import { Select } from "@/components/design/Select";
 import React from "react";
 import { useExecutive, useGpCampuses } from "@/lib/services/executiveStore";
 import { GpHead } from "@/components/executive/gpKit";
@@ -16,13 +17,13 @@ export function CampusPageView({ kind }: { kind: "students" | "results" }) {
   const c = C[i], v = V[i];
   const students = kind === "students";
   const campusPick = c ? (
-    <select className="input" style={{ width: "auto", height: 34 }} value={c.id} onChange={(e) => setUi({ gpPageCamp: e.target.value, gpStuCls: "all" })} aria-label="Filter by campus">
+    <Select className="input" style={{ width: "auto", height: 34 }} value={c.id} onChange={(e) => setUi({ gpPageCamp: e.target.value, gpStuCls: "all" })} aria-label="Filter by campus">
       {C.map((x) => (
         <option key={x.id} value={x.id}>
           {x.name}
         </option>
       ))}
-    </select>
+    </Select>
   ) : null;
   return (
     <>

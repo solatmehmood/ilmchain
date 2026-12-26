@@ -86,6 +86,7 @@ export const ROLE_NAV_ITEMS: Record<Role, NavItem[]> = {
   admin: [
     { id: "ad-overview", label: "Overview And Session", shortLabel: "Overview", href: "/admin", icon: "home", group: "School" },
     { id: "ad-setup", label: "School Setup", shortLabel: "Setup", href: "/admin/setup", icon: "building", group: "School" },
+    { id: "ad-staff", label: "Staff", shortLabel: "Staff", href: "/admin/staff", icon: "briefcase", group: "School" },
     { id: "ad-students", label: "Students And Admissions", shortLabel: "Students", href: "/admin/students", icon: "users", featureKey: "students", group: "School" },
     { id: "ad-promotion", label: "Promotion", shortLabel: "Promotion", href: "/admin/promotion", icon: "trend", featureKey: "students", group: "School" },
     { id: "ad-alumni", label: "Alumni", shortLabel: "Alumni", href: "/admin/alumni", icon: "award", featureKey: "students", group: "School" },
@@ -96,7 +97,7 @@ export const ROLE_NAV_ITEMS: Record<Role, NavItem[]> = {
     { id: "ad-online", label: "Online Classes", shortLabel: "Online", href: "/admin/online", icon: "video", featureKey: "online", group: "Academics", badge: { text: "2 live", tone: "red" } },
     { id: "ad-tests", label: "Tests And Exams", shortLabel: "Tests", href: "/admin/test-schedule", icon: "clip", featureKey: "testsched", group: "Academics" },
     { id: "ad-test-reports", label: "Test Reports", shortLabel: "Reports", href: "/admin/test-reports", icon: "chart", featureKey: "testreports", group: "Academics" },
-    { id: "ad-exams", label: "Exams And Results", shortLabel: "Exams", href: "/admin/exams", icon: "award", featureKey: "exams", group: "Academics" },
+    { id: "ad-exams", label: "Results", shortLabel: "Results", href: "/admin/exams", icon: "award", featureKey: "exams", group: "Academics" },
     { id: "ad-ptm", label: "Parent Meetings (PTM)", shortLabel: "PTM", href: "/admin/ptm", icon: "calendar", featureKey: "ptm", group: "Academics" },
     { id: "ad-reports", label: "School Reports", shortLabel: "Ops", href: "/admin/reports", icon: "file", group: "Operations" },
     { id: "ad-expenses", label: "Expenses And Assets", shortLabel: "Expenses", href: "/admin/expenses", icon: "briefcase", featureKey: "expenses", group: "Operations" },
@@ -151,7 +152,7 @@ export const MOBILE_BOTTOM_NAV_IDS: Record<Role, [string, string, string]> = {
   superadmin: ["sa-overview", "sa-revenue", "sa-schools"],
   group: ["gp-overview", "gp-campus", "gp-finance"],
   admin: ["ad-overview", "ad-students", "ad-attendance"],
-  accountant: ["ac-overview", "ac-class-fees", "ac-challans"],
+  accountant: ["ac-overview", "ac-challans", "ac-collections"],
   teacher: ["t-overview", "t-attendance", "t-diary"],
   parent: ["p-overview", "p-fees", "p-diary"],
 };

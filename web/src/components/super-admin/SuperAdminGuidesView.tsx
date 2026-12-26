@@ -2,6 +2,7 @@
 
 /* Exact DOM port of design-preview/super-admin-locked.html → guidesPage(), guideCard(), openGuide() and openGuideForm(). */
 
+import { Select } from "@/components/design/Select";
 import { apiUploadGuideVideo } from "@/lib/services/guidesApi";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -552,7 +553,7 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
           </Field>
           <div className="grid-2 g-tight">
             <Field label="Show to">
-              <select
+              <Select
                 name="role"
                 value={gf.role}
                 onChange={(e) => {
@@ -565,16 +566,16 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
                     {ROLE_LABELS[r]}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
             <Field label="Module">
-              <select name="module" id="guide-mod" value={gf.module} onChange={(e) => setGf({ ...gf, module: e.target.value })}>
+              <Select name="module" id="guide-mod" value={gf.module} onChange={(e) => setGf({ ...gf, module: e.target.value })}>
                 {guidePages(gf.role).map((n) => (
                   <option key={n.id} value={n.id}>
                     {n.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
             <Field label="Duration (min:sec)" req>
               <input

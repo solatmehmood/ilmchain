@@ -155,3 +155,5 @@ PASS only when GAPS is empty.
 - A new migration must be applied to the staging database (owner, SQL Editor) for the deployed code to work; say so before or with the deploy.
 - Reference implementation of a role run: `web/scripts/qa-knowledge/ex-setup.cjs` + `ex-fixes.cjs`, `ex-more.cjs`, `ex-rest.cjs`, `ex-sec.cjs`; report `docs/progress/qa-executive-run1.md`.
 - Stored `docs/qa-specs` baselines can be stale: compare against a clean build of HEAD before calling a UI diff a regression.
+
+Read `docs/QA_REGRESSION_GUIDE.md` before any QA and follow its steps and connection table.

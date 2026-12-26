@@ -91,7 +91,8 @@ export async function GET(request: Request) {
     if (monthRange) q = q.gte("att_date", monthRange[0]).lte("att_date", monthRange[1]);
     else if (attDate) q = q.eq("att_date", attDate);
     if (studentId) q = q.eq("student_id", studentId);
-    if (sessionId) q = q.eq("session_id", sessionId);
+    // A month the admin asks for may belong to an earlier session; the dates already bound it.
+    if (sessionId && !(monthRange && guard.profile.role === "admin")) q = q.eq("session_id", sessionId);
     if (teacherIds) q = q.in("students.class_id", teacherIds);
     return q;
   };

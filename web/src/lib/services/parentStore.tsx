@@ -82,6 +82,9 @@ export interface ParentMessage {
   message: string;
   status: "Open" | "In Review" | "Resolved";
   reply?: string;
+  replyBy?: string;
+  replyRole?: string;
+  replyAt?: string;
   /** Parent-portal design fields (session-only additions; the seed message carries none). */
   category?: string;
   childId?: string;

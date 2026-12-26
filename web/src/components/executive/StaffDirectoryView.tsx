@@ -6,6 +6,7 @@
  * and one staff table per campus. Overlays: StaffFormDrawer, StaffDeleteModal, ReplaceAdminModal.
  */
 
+import { Select } from "@/components/design/Select";
 import React, { useState } from "react";
 import { useExecutive, useGpCampuses, type ExecutiveStaffMember, type StaffRoleLabel } from "@/lib/services/executiveStore";
 import { Icon } from "@/components/design/Icon";
@@ -175,14 +176,14 @@ export function StaffDirectoryView() {
             />
             <span className="grow" />
             <input type="search" className="input cf-search" value={ui.gsQ} placeholder="Search staff" aria-label="Search staff" onChange={(e) => setUi({ gsQ: e.target.value })} />
-            <select className="input" style={{ width: "auto", height: 34 }} aria-label="Filter by campus" value={ui.gsCampus} onChange={(e) => setUi({ gsCampus: e.target.value })}>
+            <Select className="input" style={{ width: "auto", height: 34 }} aria-label="Filter by campus" value={ui.gsCampus} onChange={(e) => setUi({ gsCampus: e.target.value })}>
               <option value="all">All Campuses</option>
               {C.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
       ) : null}
@@ -211,14 +212,14 @@ export function StaffDirectoryView() {
           <input type="search" value={ui.gsQ} placeholder="Search staff" aria-label="Search staff" onChange={(e) => setUi({ gsQ: e.target.value })} />
         </label>
         <label className="gs-sel">
-          <select name="gscampus" aria-label="Filter by campus" value={ui.gsCampus} onChange={(e) => setUi({ gsCampus: e.target.value })}>
+          <Select name="gscampus" aria-label="Filter by campus" value={ui.gsCampus} onChange={(e) => setUi({ gsCampus: e.target.value })}>
             <option value="all">All Campuses</option>
             {C.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <Segx
           opts={[

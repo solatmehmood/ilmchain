@@ -17,3 +17,5 @@
 
 Debugging rule: read the role's `modules/<role>.md` first, then `KNOWN_ISSUES.md`.
 Keeping docs current is part of "done": update the role doc, progress file, `CLAUDE.md`, `MEMORY.md` and the Claude memory notes on every finished module/task.
+
+- `QA_REGRESSION_GUIDE.md`: read before any QA: steps, what connects to what, where each role’s buttons, cases and runners are.

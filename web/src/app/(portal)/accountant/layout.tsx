@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import "@/styles/design.css";
 import "@/styles/design-accountant.css";
+import "@/styles/admin-pages.css";
 import "@/styles/theme-ilmchain.css";
 import "@/styles/theme-ilmchain-accountant.css";
 import "@/styles/ilmchain-palette.css";

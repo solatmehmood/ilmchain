@@ -41,7 +41,6 @@ export type AdOverlay =
   | { kind: "expense"; id: string }
   | { kind: "rules" }
   | { kind: "edit-profile" }
-  | { kind: "edit-fee"; id: string }
   | { kind: "del-staff"; id: string }
   | { kind: "export-students" }
   | { kind: "online"; id: string }

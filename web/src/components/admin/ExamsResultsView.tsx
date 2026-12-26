@@ -5,6 +5,7 @@
  * inspect student results & class rankings, and print individual or bulk result cards.
  */
 
+import { ResultCardBody } from "@/components/admin/ResultCardBody";
 import React, { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
@@ -94,21 +95,21 @@ interface StudentExamSummary {
   pct: number | null;
   grade: string;
   passed: boolean | null;
+  /** Marks for some subjects only: no pass, grade or position yet. */
+  incomplete: boolean;
   position: number | null;
   classEvaluatedCount: number;
 }
 
-export function ExamsResultsView() {
+export function ExamsResultsView({ tabs }: { tabs?: React.ReactNode } = {}) {
   const v = useAdminView();
   const backend = isSupabaseConfigured();
 
   const [tab, setTab] = useState<"results" | "tracking">("results");
   const [term, setTerm] = useState(DEFAULT_TERMS[0]!);
   const [cls, setCls] = useState("all");
-  const [statusF, setStatusF] = useState("all");
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [viewStudentId, setViewStudentId] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(false);
@@ -116,8 +117,7 @@ export function ExamsResultsView() {
 
   useEffect(() => {
     setPage(1);
-    setSelectedIds([]);
-  }, [term, cls, statusF, q]);
+  }, [term, cls, q]);
 
   useEffect(() => {
     if (!backend) return;
@@ -212,8 +212,9 @@ export function ExamsResultsView() {
       });
 
       const pct = totalMax > 0 ? Math.round((totalObtained / totalMax) * 1000) / 10 : null;
-      const grade = pct !== null ? computeGrade(pct) : "—";
-      const passed = pct !== null ? pct >= passPct() && !failedAny : null;
+      const incomplete = markedCount > 0 && markedCount < subjects.length;
+      const grade = pct !== null && !incomplete ? computeGrade(pct) : "—";
+      const passed = pct !== null && !incomplete ? pct >= passPct() && !failedAny : null;
 
       return {
         student: stu,
@@ -224,6 +225,7 @@ export function ExamsResultsView() {
         pct,
         grade,
         passed,
+        incomplete,
         position: null,
         classEvaluatedCount: 0,
       };
@@ -238,7 +240,7 @@ export function ExamsResultsView() {
     }
 
     for (const arr of byClass.values()) {
-      const evaluated = arr.filter((x) => x.pct !== null).sort((a, b) => (b.pct ?? 0) - (a.pct ?? 0));
+      const evaluated = arr.filter((x) => x.pct !== null && !x.incomplete).sort((a, b) => (b.pct ?? 0) - (a.pct ?? 0));
       let rank = 0;
       let prevPct: number | null = null;
       evaluated.forEach((item, idx) => {
@@ -254,7 +256,7 @@ export function ExamsResultsView() {
     const progress = v.classes.map((c) => {
       const label = v.classLabel(c);
       const stuRows = byClass.get(label) ?? [];
-      const evalRows = stuRows.filter((x) => x.pct !== null);
+      const evalRows = stuRows.filter((x) => x.pct !== null && !x.incomplete);
       const markedSubSet = new Set<string>();
       stuRows.forEach((r) => {
         r.subjects.forEach((sub) => {
@@ -296,9 +298,6 @@ export function ExamsResultsView() {
     return allSummaries
       .filter((item) => {
         if (cls !== "all" && item.student.className !== cls) return false;
-        if (statusF === "passed" && item.passed !== true) return false;
-        if (statusF === "failed" && item.passed !== false) return false;
-        if (statusF === "pending" && item.pct !== null) return false;
         if (
           qq &&
           !`${item.student.name} ${item.student.id} ${item.student.className} ${pad(item.student.roll)}`
@@ -310,14 +309,14 @@ export function ExamsResultsView() {
         return true;
       })
       .sort((a, b) => a.student.className.localeCompare(b.student.className) || a.student.roll - b.student.roll);
-  }, [allSummaries, cls, statusF, q]);
+  }, [allSummaries, cls, q]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const pageRows = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   // KPIs
-  const evaluatedRows = filtered.filter((r) => r.pct !== null);
+  const evaluatedRows = filtered.filter((r) => r.pct !== null && !r.incomplete);
   const avgScore =
     evaluatedRows.length > 0
       ? Math.round((evaluatedRows.reduce((a, b) => a + (b.pct ?? 0), 0) / evaluatedRows.length) * 10) / 10
@@ -326,24 +325,6 @@ export function ExamsResultsView() {
     evaluatedRows.length > 0
       ? Math.round((evaluatedRows.filter((r) => r.passed === true).length / evaluatedRows.length) * 1000) / 10
       : null;
-  const totalClassSheets = classProgress.reduce((a, c) => a + c.totalSubjects, 0);
-  const markedClassSheets = classProgress.reduce((a, c) => a + Math.min(c.markedSubjects, c.totalSubjects), 0);
-
-  const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
-  const allPageSelected = pageRows.length > 0 && pageRows.every((r) => selectedSet.has(r.student.id));
-
-  const toggleOne = (id: string) => {
-    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-  };
-
-  const togglePage = () => {
-    const pageIds = pageRows.map((r) => r.student.id);
-    if (allPageSelected) {
-      setSelectedIds((prev) => prev.filter((id) => !pageIds.includes(id)));
-    } else {
-      setSelectedIds((prev) => Array.from(new Set([...prev, ...pageIds])));
-    }
-  };
 
   const toPrintableCard = (item: StudentExamSummary): PrintableResultCard => {
     const clsObj = v.classes.find((c) => v.classLabel(c) === item.student.className);
@@ -369,6 +350,7 @@ export function ExamsResultsView() {
       overallGrade: item.grade,
       overallRemark: item.grade !== "—" ? GRADE_REMARK[item.grade] || "" : "Awaiting exam marks",
       passed: item.passed,
+      incomplete: item.incomplete,
       positionLabel:
         item.position != null ? `${ordinal(item.position)} of ${item.classEvaluatedCount}` : "—",
     };
@@ -386,13 +368,7 @@ export function ExamsResultsView() {
   };
 
   const handleBulkPrint = () => {
-    const targets = selectedIds.length
-      ? filtered.filter((r) => selectedSet.has(r.student.id))
-      : filtered;
-    const label = selectedIds.length
-      ? `Result Cards — ${term} (${targets.length} Selected)`
-      : `Result Cards — ${term} · ${cls === "all" ? "All Classes" : cls}`;
-    handlePrintCards(targets, label);
+    handlePrintCards(filtered, `Result Cards — ${term} · ${cls === "all" ? "All Classes" : cls}`);
   };
 
   const exportCsv = () => {
@@ -410,7 +386,7 @@ export function ExamsResultsView() {
         r.pct !== null ? `${r.pct}%` : "—",
         r.grade,
         r.position != null ? `${ordinal(r.position)} of ${r.classEvaluatedCount}` : "—",
-        r.passed === true ? "Passed" : r.passed === false ? "Needs Improvement" : "Pending",
+        r.passed === true ? "Passed" : r.passed === false ? "Needs Improvement" : r.incomplete ? "Incomplete" : "Pending",
       ]),
     ]);
     designToast("Exam results exported", "ok", `${filtered.length} student rows · ${term}`);
@@ -423,21 +399,13 @@ export function ExamsResultsView() {
       <AdHead
         school={v.school}
         campus={v.campusName}
-        title="Exams & Result Cards"
-        sub={`Track ${term} marking progress across classes, inspect student results, and print individual or bulk result cards.`}
+        title="Results"
+        sub="Exam marks, class progress and result cards."
         actions={
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <Segx
-              cur={tab}
-              onPick={(x) => setTab(x as "results" | "tracking")}
-              opts={[
-                ["results", "Student Results", filtered.length],
-                ["tracking", "Exam Progress", classProgress.length],
-              ]}
-            />
             <button type="button" className="btn" onClick={exportCsv}>
               <Icon name="download" size={14} />
-              Export CSV
+              Export
             </button>
             <button
               type="button"
@@ -446,15 +414,44 @@ export function ExamsResultsView() {
               onClick={handleBulkPrint}
             >
               <Icon name="printer" size={14} />
-              {selectedIds.length
-                ? `Print Selected (${selectedIds.length})`
-                : `Bulk Print Cards (${filtered.length})`}
+              Bulk Print Cards ({filtered.length})
             </button>
           </div>
         }
       />
 
-      <div className="stats stats-4">
+      {tabs}
+      <div className="pg-filters mb">
+        <SearchSelect
+          compact
+          opts={termOptions}
+          value={term}
+          onChange={setTerm}
+          aria-label="Exam term"
+        />
+        <SearchSelect
+          compact
+          opts={[["all", "All classes"], ...v.classLabels.map((c): [string, string] => [c, c])]}
+          value={cls}
+          onChange={setCls}
+          aria-label="Filter by class"
+        />
+        {tab === "results" ? (
+          <>
+            <div className="search">
+              <Icon name="search" size={15} />
+              <input
+                type="search"
+                placeholder="Search student…"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                aria-label="Search student"
+              />
+            </div>
+          </>
+        ) : null}
+      </div>
+      <div className="stats mb">
         <AdStat
           label="Students evaluated"
           value={`${evaluatedRows.length} / ${filtered.length}`}
@@ -470,73 +467,26 @@ export function ExamsResultsView() {
           value={passRate !== null ? `${passRate}%` : "—"}
           sub={`${passPct()}% minimum per subject`}
         />
-        <AdStat
-          label="Tests marked"
-          value={`${markedClassSheets} / ${totalClassSheets}`}
-          sub="Class-subject sheets submitted"
+      </div>
+
+      <div className="pg-tabs">
+        <Segx
+          cur={tab}
+          onPick={(x) => setTab(x as "results" | "tracking")}
+          opts={[
+            ["results", "Student Results", filtered.length],
+            ["tracking", "Exam Progress", classProgress.length],
+          ]}
         />
+        <span className="sm muted">{loading ? `Loading ${term}…` : term}</span>
       </div>
 
       {tab === "results" ? (
         <div className="card">
-          <div className="toolbar" style={{ flexWrap: "wrap", gap: 8 }}>
-            <SearchSelect
-              compact
-              opts={termOptions}
-              value={term}
-              onChange={setTerm}
-              aria-label="Exam term"
-            />
-            <SearchSelect
-              compact
-              opts={[["all", "All classes"], ...v.classLabels.map((c): [string, string] => [c, c])]}
-              value={cls}
-              onChange={setCls}
-              aria-label="Filter by class"
-            />
-            <SearchSelect
-              compact
-              opts={[
-                ["all", "All results"],
-                ["passed", "Passed"],
-                ["failed", "Needs improvement"],
-                ["pending", "Pending"],
-              ]}
-              value={statusF}
-              onChange={setStatusF}
-              aria-label="Filter by result status"
-            />
-            <div className="search">
-              <Icon name="search" size={15} />
-              <input
-                type="search"
-                placeholder="Search student…"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                aria-label="Search student"
-              />
-            </div>
-            <span className="grow" />
-            {selectedIds.length > 0 ? (
-              <button type="button" className="btn btn-sm btn-ghost" onClick={() => setSelectedIds([])}>
-                Clear selection ({selectedIds.length})
-              </button>
-            ) : null}
-            {loading ? <span className="sm muted">Loading {term}…</span> : null}
-          </div>
-
           <div className="table-wrap">
-            <table className="table" data-paginated="true">
+            <table className="table res-table" data-paginated="true">
               <thead>
                 <tr>
-                  <th style={{ width: 38 }}>
-                    <input
-                      type="checkbox"
-                      checked={allPageSelected}
-                      onChange={togglePage}
-                      aria-label="Select all students on this page"
-                    />
-                  </th>
                   <th style={{ width: 60 }}>Roll</th>
                   <th>Student</th>
                   <th>Class</th>
@@ -552,24 +502,15 @@ export function ExamsResultsView() {
               <tbody>
                 {!v.students.length ? (
                   <tr>
-                    <td colSpan={11}>
+                    <td colSpan={10}>
                       <div className="empty-row">{v.dataStatus === "ready" ? "No students enrolled in this campus yet." : v.dataStatus === "loading" ? "Loading…" : "Could not load students."}</div>
                     </td>
                   </tr>
                 ) : pageRows.length ? (
                   pageRows.map((item) => {
                     const s = item.student;
-                    const checked = selectedSet.has(s.id);
                     return (
                       <tr key={s.id}>
-                        <td>
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() => toggleOne(s.id)}
-                            aria-label={`Select ${s.name}`}
-                          />
-                        </td>
                         <td className="mono">{pad(s.roll)}</td>
                         <td>
                           <Person name={s.name} sub={s.id} />
@@ -596,26 +537,19 @@ export function ExamsResultsView() {
                           ) : item.passed === false ? (
                             <AdBadge t="Needs Support" kind="red" />
                           ) : (
-                            <AdBadge t="Pending" kind="gray" />
+                            <AdBadge t={item.incomplete ? "Incomplete" : "Pending"} kind="gray" />
                           )}
                         </td>
                         <td className="r">
                           <span className="row" style={{ gap: 6, justifyContent: "flex-end" }}>
                             <button
                               type="button"
-                              className="btn btn-sm"
+                              className="btn btn-sm btn-ghost"
+                              title="View result card"
+                              aria-label={`View result card for ${s.name}`}
                               onClick={() => setViewStudentId(s.id)}
                             >
-                              View Card
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-ghost"
-                              title="Print result card"
-                              aria-label={`Print result card for ${s.name}`}
-                              onClick={() => handlePrintCards([item])}
-                            >
-                              <Icon name="printer" size={14} />
+                              <Icon name="eye" size={14} />
                             </button>
                           </span>
                         </td>
@@ -624,7 +558,7 @@ export function ExamsResultsView() {
                   })
                 ) : (
                   <tr>
-                    <td colSpan={11}>
+                    <td colSpan={10}>
                       <div className="empty-row">No students match this filter.</div>
                     </td>
                   </tr>
@@ -666,18 +600,6 @@ export function ExamsResultsView() {
         </div>
       ) : (
         <div className="card">
-          <div className="toolbar" style={{ flexWrap: "wrap", gap: 8 }}>
-            <SearchSelect
-              compact
-              opts={termOptions}
-              value={term}
-              onChange={setTerm}
-              aria-label="Exam term"
-            />
-            <span className="sm muted">
-              Track subject mark submission per class for {term} and bulk-print complete class result cards.
-            </span>
-          </div>
           <div className="table-wrap">
             <table className="table">
               <thead>
@@ -761,7 +683,7 @@ export function ExamsResultsView() {
           onClose={() => setViewStudentId(null)}
           title="Student Result Card"
           icon="award"
-          sub={`${viewedItem.student.name} · ${viewedItem.student.id} · ${viewedItem.student.className} · ${term}`}
+          sub={term}
           foot={
             <>
               <button type="button" className="btn" onClick={() => setViewStudentId(null)}>
@@ -779,71 +701,19 @@ export function ExamsResultsView() {
             </>
           }
         >
-          <div className="stats stats-4" style={{ gridTemplateColumns: "repeat(2, 1fr)", marginBottom: 16 }}>
-            <AdStat
-              label="Total marks"
-              value={viewedItem.totalMax ? `${viewedItem.totalObtained} / ${viewedItem.totalMax}` : "—"}
-              sub={`${viewedItem.markedCount} of ${viewedItem.subjects.length} subjects`}
-              noCount
-            />
-            <AdStat
-              label="Percentage"
-              value={viewedItem.pct !== null ? `${viewedItem.pct.toFixed(1)}%` : "—"}
-              sub={viewedItem.grade !== "—" ? `Grade ${viewedItem.grade}` : "Pending"}
-              noCount
-            />
-            <AdStat
-              label="Class position"
-              value={
-                viewedItem.position != null
-                  ? `${ordinal(viewedItem.position)} of ${viewedItem.classEvaluatedCount}`
-                  : "—"
-              }
-              sub={viewedItem.student.className}
-              noCount
-            />
-            <AdStat
-              label="Overall grade"
-              value={viewedItem.passed === true ? "Passed" : viewedItem.passed === false ? "Needs Support" : "Pending"}
-              sub={viewedItem.grade !== "—" ? GRADE_REMARK[viewedItem.grade] : "Awaiting marks"}
-              noCount
-            />
-          </div>
-
-          <div className="table-wrap">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Subject</th>
-                  <th className="r">Marks</th>
-                  <th className="r">%</th>
-                  <th>Grade</th>
-                  <th>Remark</th>
-                </tr>
-              </thead>
-              <tbody>
-                {viewedItem.subjects.map((sub) => {
-                  const spct =
-                    sub.obtained != null && sub.total > 0
-                      ? `${Math.round((sub.obtained / sub.total) * 1000) / 10}%`
-                      : "—";
-                  return (
-                    <tr key={sub.subject}>
-                      <td className="strong">{sub.subject}</td>
-                      <td className="r mono">
-                        {sub.obtained != null ? `${sub.obtained} / ${sub.total}` : "—"}
-                      </td>
-                      <td className="r mono">{spct}</td>
-                      <td>
-                        <AdBadge t={sub.grade} kind={gradeKind(sub.grade)} />
-                      </td>
-                      <td className="sm sec">{sub.remark || (sub.obtained == null ? "Pending" : "—")}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <ResultCardBody
+            name={viewedItem.student.name}
+            meta={`${viewedItem.student.id} · ${viewedItem.student.className} · Roll ${pad(viewedItem.student.roll)}`}
+            passed={viewedItem.passed}
+            incomplete={viewedItem.incomplete}
+            figures={[
+              ["Marks", viewedItem.totalMax ? `${viewedItem.totalObtained} / ${viewedItem.totalMax}` : "—"],
+              ["Percentage", viewedItem.pct !== null ? `${viewedItem.pct.toFixed(1)}%` : "—"],
+              ["Grade", viewedItem.grade],
+              ["Position", viewedItem.position != null ? `${ordinal(viewedItem.position)} of ${viewedItem.classEvaluatedCount}` : "—"],
+            ]}
+            rows={viewedItem.subjects.map((x) => ({ key: x.subject, title: x.subject, sub: x.remark, obtained: x.obtained, total: x.total, grade: x.grade }))}
+          />
         </DesignDrawer>
       ) : null}
     </>

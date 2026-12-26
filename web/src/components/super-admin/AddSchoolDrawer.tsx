@@ -2,6 +2,7 @@
 
 /* Design 'add-school' drawer (super-admin-locked.html) plus shared school form pieces. Opens in place on any page. */
 
+import { Select } from "@/components/design/Select";
 import { isValidPhone } from "@/lib/utils/phone";
 import { RESERVED_SLUG_LIST } from "@/lib/config/reservedSlugs";
 import React, { useEffect, useState } from "react";
@@ -407,13 +408,13 @@ export function AddSchoolDrawer({
               <input type="text" name="city" placeholder="e.g. Karachi" maxLength={80} value={af.city} onChange={(e) => setAf({ ...af, city: e.target.value })} />
             </Field>
             <Field label="Country">
-              <select name="country" value={af.country} onChange={(e) => setAf({ ...af, country: e.target.value })}>
+              <Select name="country" value={af.country} onChange={(e) => setAf({ ...af, country: e.target.value })}>
                 {COUNTRIES.map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
             <Field label="School Address" cls="span2" ic="pin">
               <input
@@ -490,10 +491,10 @@ export function AddSchoolDrawer({
                 onChange={(e) => setAf({ ...af, amount: e.target.value === "" ? "" : Number(e.target.value) })} />
             </Field>
             <Field label="Billing">
-              <select name="cycle" value={af.cycle} onChange={(e) => setAf({ ...af, cycle: e.target.value as "monthly" | "yearly" })}>
+              <Select name="cycle" value={af.cycle} onChange={(e) => setAf({ ...af, cycle: e.target.value as "monthly" | "yearly" })}>
                 <option value="monthly">Monthly</option>
                 <option value="yearly">Yearly</option>
-              </select>
+              </Select>
             </Field>
             <Field label="Students (approx.)" ic="users">
               <input
@@ -509,26 +510,26 @@ export function AddSchoolDrawer({
               />
             </Field>
             <Field label="Payment method">
-              <select name="method" value={af.method} onChange={(e) => setAf({ ...af, method: e.target.value })}>
+              <Select name="method" value={af.method} onChange={(e) => setAf({ ...af, method: e.target.value })}>
                 {PAYMENT_METHODS.map((m) => (
                   <option key={m} value={m}>
                     {m}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
             <Field
               label="Initial billing status"
               hint="15-Day Trial expires after 15 days — users are auto-logged out and login is blocked until the school pays."
             >
-              <select
+              <Select
                 name="status"
                 value={af.status}
                 onChange={(e) => setAf({ ...af, status: e.target.value as "Trial" | "Active" })}
               >
                 <option value="Trial">15-Day Free Trial</option>
                 <option value="Active">Active (Paid)</option>
-              </select>
+              </Select>
             </Field>
             <div className="form-section">Campus Setup</div>
             <div className="field span2">

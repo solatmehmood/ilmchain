@@ -1,3 +1,4 @@
+import { appDate } from "@/lib/config/demoDate";
 import { fromDbId, toDbId } from "@/lib/supabase/idMap";
 import type { CampusFinanceSummary } from "@/lib/services/executiveStore";
 import type {
@@ -44,6 +45,7 @@ interface DbNotice {
 interface DbIssue {
   id: string; school_id: string; campus_id: string; type: ExecutiveIssue["type"]; subject: string; detail: string;
   reporter_name: string; reporter_role: string; status: IssueStatus; official_response: string; created_at: string;
+  responded_by_name?: string | null; responded_by_role?: string | null; responded_at?: string | null;
 }
 
 const REPORTER: Record<string, ExecutiveIssue["reporterRole"]> = { parent: "Parent", teacher: "Teacher", admin: "School Admin" };
@@ -103,6 +105,9 @@ export async function apiFetchIssues(campusName: CampusName): Promise<ExecutiveI
       date: i.created_at.slice(0, 10),
       status: i.status,
       response: i.official_response,
+      responseBy: i.responded_by_name ?? undefined,
+      responseRole: i.responded_by_role ?? undefined,
+      responseAt: i.responded_at ? appDate(new Date(i.responded_at)) : undefined,
     } satisfies ExecutiveIssue;
   });
 }

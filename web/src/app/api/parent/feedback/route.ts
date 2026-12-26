@@ -39,7 +39,7 @@ export async function GET() {
   // Strictly return ONLY issues reported by auth.uid()
   const { data, error } = await guard.supabase
     .from("issues")
-    .select("id, type, subject, detail, category, about_student_id, status, official_response, created_at, updated_at")
+    .select("id, type, subject, detail, category, about_student_id, status, official_response, responded_by_name, responded_by_role, responded_at, created_at, updated_at")
     .eq("school_id", schoolId)
     .eq("reporter_id", guard.profile.id)
     .order("created_at", { ascending: false })

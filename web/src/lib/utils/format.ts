@@ -72,37 +72,3 @@ export function downloadCSV(
   a.click();
   URL.revokeObjectURL(url);
 }
-
-export function exportPrintPDF(
-  title: string,
-  subtitle: string,
-  headers: string[],
-  rows: Array<Array<string | number>>,
-  metaLine: string = "Beaconwood Academy · Session 2026–27"
-): void {
-  const esc = (s: string | number) =>
-    String(s ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
-  const win = window.open("", "_blank", "width=960,height=720");
-  if (!win) return;
-  const thead = headers.map((h) => `<th>${esc(h)}</th>`).join("");
-  const tbody = rows
-    .map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`)
-    .join("");
-  win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title>
-  <style>
-    body{font-family:Inter,system-ui,sans-serif;padding:28px;color:#0F172A;font-size:13px}
-    .hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #162B4D;padding-bottom:12px;margin-bottom:18px}
-    h1{margin:0;font-size:20px;color:#162B4D}
-    p{margin:4px 0 0;color:#64748B}
-    table{width:100%;border-collapse:collapse}
-    th,td{border:1px solid #E2E8F0;padding:8px 10px;text-align:center}
-    th{background:#F8FAFC;font-size:12px;text-transform:uppercase;color:#475569}
-  </style></head><body>
-  <div class="hd"><div><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div><div style="text-align:right;color:#475569;font-size:12px">${esc(metaLine)}</div></div>
-  <table><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>
-  <script>window.onload=function(){window.print();}</script></body></html>`);
-  win.document.close();
-}

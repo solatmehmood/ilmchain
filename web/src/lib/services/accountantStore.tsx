@@ -11,6 +11,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { cutNote, readSalaryRules, salaryCut } from "@/lib/services/salaryRules";
 import type {
   CampusBank,
   DiscountRuleConfig,
@@ -337,7 +338,7 @@ const INITIAL_PAYROLL_SLIPS: PayrollSlip[] = [
 ];
 
 /** Read local Staff Attendance register (shared with School Admin AttendanceView) for a given YYYY-MM. */
-function readLocalStaffAbsentCounts(month: string): Record<string, StaffAttendanceTally> {
+export function readLocalStaffAbsentCounts(month: string): Record<string, StaffAttendanceTally> {
   if (typeof window === "undefined" || isSupabaseConfigured()) return {};
   try {
     const raw = window.localStorage.getItem("ilmchain_staff_attendance_v1");
@@ -804,6 +805,8 @@ export function AccountantProvider({
     [backend, challans, commit]
   );
 
+  // Receipt numbers for mock mode: several months can be saved before the list re-renders.
+  const receiptSeq = useRef(0);
   const recordPayment = useCallback(
     async (input: {
       challan_id: string;
@@ -818,7 +821,7 @@ export function AccountantProvider({
       const applyLateFine = input.applyLateFine !== false;
       const receipt: FeePayment = {
         // Supabase: receipt numbers are unique per school and this campus cannot see the others, so use a time-based number.
-        id: backend ? `RC-${String(Date.now()).slice(-8)}` : `RC-${10044 + payments.length}`,
+        id: backend ? `RC-${String(Date.now()).slice(-8)}` : `RC-${10044 + (receiptSeq.current = Math.max(payments.length, receiptSeq.current + 1))}`,
         school_id: "sch-1",
         campus_id: "cmp-1",
         session_id: "ses-2026-27",
@@ -940,11 +943,9 @@ export function AccountantProvider({
         const cfg = staffSalaries.find((x) => x.staff_id === s.id);
         if (!cfg) return;
         const tally = localAtt[s.id];
-        const absentDays = input.useAttendanceDeductions ? (tally?.absent ?? 0) : 0;
-        const attendanceDeduction =
-          input.useAttendanceDeductions && absentDays > 0 && cfg.workingDaysPerMonth > 0
-            ? Math.round((cfg.baseSalary / cfg.workingDaysPerMonth) * absentDays)
-            : 0;
+        const counted = input.useAttendanceDeductions ? tally : undefined;
+        const { days: cutDaysCount, amount: attendanceDeduction } = salaryCut(counted, readSalaryRules(), cfg.baseSalary, cfg.workingDaysPerMonth);
+        const absentDays = Math.min(counted?.absent ?? 0, cfg.workingDaysPerMonth);
         const netPayable = payslipNet({
           baseSalary: cfg.baseSalary,
           allowances: cfg.allowances,
@@ -968,7 +969,7 @@ export function AccountantProvider({
           absentDays,
           attendanceDeduction,
           otherDeduction: cfg.defaultDeduction,
-          deductionNote: absentDays > 0 ? `${absentDays} absent day(s) auto-deducted` : undefined,
+          deductionNote: [cfg.defaultDeduction ? cfg.deductionType : "", cutNote(cutDaysCount, attendanceDeduction)].filter(Boolean).join(" · ") || undefined,
           netPayable,
           status: "Draft",
         });

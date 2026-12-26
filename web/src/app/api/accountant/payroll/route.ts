@@ -1,3 +1,4 @@
+import { cleanSalaryRules, cutNote, salaryCut, type Tally } from "@/lib/services/salaryRules";
 import { appDate } from "@/lib/config/demoDate";
 import {
   apiError,
@@ -210,7 +211,7 @@ export async function POST(request: Request) {
     staffQ = staffQ.eq("role", roleFilter);
   }
 
-  const [staffRes, salRes, existRes, attRes] = await Promise.all([
+  const [staffRes, salRes, existRes, attRes, ruleRes] = await Promise.all([
     staffQ,
     guard.supabase
       .from("staff_salaries")
@@ -223,28 +224,38 @@ export async function POST(request: Request) {
       .eq("school_id", schoolId)
       .eq("campus_id", campusId)
       .eq("payroll_month", payrollMonth),
-    guard.supabase
-      .from("staff_attendance")
-      .select("staff_id, status")
-      .eq("school_id", schoolId)
-      .eq("campus_id", campusId)
-      .gte("attendance_date", `${payrollMonth}-01`)
-      .lte("attendance_date", lastDay),
+    fetchAllRows((from, to) =>
+      guard.supabase
+        .from("staff_attendance")
+        .select("staff_id, status")
+        .eq("school_id", schoolId)
+        .eq("campus_id", campusId)
+        .gte("attendance_date", `${payrollMonth}-01`)
+        .lte("attendance_date", lastDay)
+        .order("id")
+        .range(from, to),
+    ),
+    guard.supabase.from("campus_salary_rules").select("rules, free_absences").eq("campus_id", campusId).maybeSingle(),
   ]);
 
   if (staffRes.error) return apiError(staffRes.error.message, 500);
   if (salRes.error) return apiError(salRes.error.message, 500);
   if (existRes.error) return apiError(existRes.error.message, 500);
+  // Never generate without the cuts because a read failed.
+  if (useAtt && (attRes.error || ruleRes.error)) return apiError((attRes.error ?? ruleRes.error)!.message ?? "Attendance or salary rules could not be read.", 500);
 
   const salByStaff = new Map((salRes.data ?? []).map((r) => [r.staff_id, r]));
   const existingSet = new Set((existRes.data ?? []).map((r) => r.staff_id));
-  const absentByStaff = new Map<string, number>();
+  const absentByStaff = new Map<string, Tally>();
+  const rules = cleanSalaryRules({ freeAbsences: ruleRes.data?.free_absences, rules: ruleRes.data?.rules });
 
-  if (!attRes.error && Array.isArray(attRes.data)) {
+  if (Array.isArray(attRes.data)) {
     for (const r of attRes.data) {
-      if (r.status === "A") {
-        absentByStaff.set(r.staff_id, (absentByStaff.get(r.staff_id) ?? 0) + 1);
-      }
+      const t = absentByStaff.get(r.staff_id) ?? { absent: 0, late: 0, leave: 0 };
+      if (r.status === "A") t.absent += 1;
+      else if (r.status === "L") t.late += 1;
+      else if (r.status === "Lv") t.leave += 1;
+      absentByStaff.set(r.staff_id, t);
     }
   }
 
@@ -263,11 +274,9 @@ export async function POST(request: Request) {
     const allowances = Number(cfg.allowances_pkr);
     const otherDed = Number(cfg.default_deduction_pkr);
     const workingDays = Number(cfg.working_days_per_month);
-    const absentDays = useAtt ? (absentByStaff.get(st.id) ?? 0) : 0;
-    const attDed =
-      useAtt && absentDays > 0 && workingDays > 0
-        ? Math.round((base / workingDays) * absentDays)
-        : 0;
+    const tally = useAtt ? absentByStaff.get(st.id) : undefined;
+    const { days: cutDaysCount, amount: attDed } = salaryCut(tally, rules, base, workingDays);
+    const absentDays = Math.min(tally?.absent ?? 0, workingDays);
     const net = calcNet(base, allowances, 0, attDed, otherDed);
 
     toInsert.push({
@@ -284,7 +293,7 @@ export async function POST(request: Request) {
       absent_days: absentDays,
       attendance_deduction_pkr: attDed,
       other_deduction_pkr: otherDed,
-      deduction_note: absentDays > 0 ? `${absentDays} absent day(s) auto-deducted` : null,
+      deduction_note: [otherDed ? cfg.deduction_type : "", cutNote(cutDaysCount, attDed)].filter(Boolean).join(" · ") || null,
       net_payable_pkr: net,
       status: "Draft",
     });

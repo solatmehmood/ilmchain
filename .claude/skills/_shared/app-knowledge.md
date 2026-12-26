@@ -105,3 +105,7 @@ Evidence goes under `/tmp/ilmchain-qa/<role>/` (diffs, logs, screenshots).
 - DB: `staff_attendance` table, `profiles.on_leave` (leave status; `is_active` is login access). Migration `202612160001`.
 - Middleware sets cookie `ilm_school` (school slug) so an expired session returns to the school's own login with `?next=`.
 - One-campus schools are not gated by Multi-Campus Oversight (`lib/supabase/schoolFeatures.ts`).
+
+## Changes from School Admin QA run 2 (2026-12-26)
+- Case runners: `web/scripts/qa-knowledge/ad-cases/` (see `docs/QA_PLAYBOOK.md`, "Module case runners").
+- Expected behaviour: "Rules confirmed in QA run 2" in `docs/modules/school-admin.md` (tuition-only concession, sibling name+phone, Incomplete results, syllabus covered/total, future dates refused).
