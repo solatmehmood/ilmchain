@@ -1,6 +1,7 @@
 import { apiError, apiOk, fetchAllRows, requireApiAuth } from "@/lib/supabase/apiGuard";
 import { MOCK_SCHOOLS, MOCK_STUDENTS } from "@/lib/services/mockData";
 import { getAppToday } from "@/lib/config/demoDate";
+import { currentSessionId } from "@/lib/supabase/currentSession";
 
 export async function GET() {
   const guard = await requireApiAuth({
@@ -97,6 +98,8 @@ export async function GET() {
   const count = async (table: string, campusId: string, status?: string[], from?: string, to?: string) => {
     let q = db.from(table).select("id", { count: "exact", head: true }).eq("school_id", schoolId).eq("campus_id", campusId);
     if (status) q = q.in("status", status);
+    // Attendance figures belong to the current session only.
+    if (table === "attendance" && sessionId) q = q.or(`session_id.eq.${sessionId},session_id.is.null`);
     if (from) q = q.gte("att_date", from);
     if (to) q = q.lte("att_date", to);
     const res = await q;
@@ -104,6 +107,7 @@ export async function GET() {
     if (res.error || res.count === null) throw new Error(res.error?.message || "count unavailable");
     return res.count;
   };
+  const sessionId = await currentSessionId(db, schoolId);
   const ATTENDED = ["Present", "Late"];
   const shift = (iso: string, days: number) => {
     const d = new Date(`${iso}T00:00:00Z`);
@@ -171,7 +175,7 @@ export async function GET() {
               count("attendance", campus.id, undefined, w, shift(w, 6)),
               count("attendance", campus.id, ATTENDED, w, shift(w, 6)),
             ]);
-            return { w, pct: m ? Math.round((a / m) * 1000) / 10 : null };
+            return { w, marked: m, present: a, pct: m ? Math.round((a / m) * 1000) / 10 : null };
           })
         ),
       ]);

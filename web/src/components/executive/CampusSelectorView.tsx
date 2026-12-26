@@ -239,6 +239,10 @@ export function CampusSelectorView() {
   const decCap = v.expenses.filter((e) => e.type === "CapEx" && e.date.startsWith(monthPre)).reduce((a, e) => a + e.amount, 0);
   const decExp = decOp + decCap;
   const acadAvg = v.results.length ? Math.round(avgOf(v.results.map((r) => r.avg))) : null;
+  // Database mode: only terms with marks are offered, the latest first chosen.
+  const terms = v.resultTerms ?? [];
+  const term = terms.find((t) => t.term === ui.gpTerm) ?? terms[terms.length - 1];
+  const termAvg = isSupabaseConfigured() ? (term?.score ?? null) : acadAvg;
   const addStaff = () => guard() && setStaffForm({ cid: c.id });
   // Database mode: a campus card opens its sidebar page with this campus already selected in the filter.
   const openCard = (k: Sub) => {
@@ -493,11 +497,15 @@ export function CampusSelectorView() {
                 </option>
               ))}
             </select>
-            <select className="input" style={{ width: "auto", height: 34 }} value={ui.gpTerm} onChange={(e) => setUi({ gpTerm: e.target.value })} aria-label="Filter academic term">
-              <option value="First Term">Session {sessionName} · First Term</option>
-              <option value="Mid-Term">Session {sessionName} · Mid-Term</option>
-              {isSupabaseConfigured() ? <option value="Final Term">Session {sessionName} · Final Term</option> : null}
-            </select>
+            {isSupabaseConfigured() && !terms.length ? null : (
+              <select className="input" style={{ width: "auto", height: 34 }} value={isSupabaseConfigured() ? term!.term : ui.gpTerm || "First Term"} onChange={(e) => setUi({ gpTerm: e.target.value })} aria-label="Filter academic term">
+                {(isSupabaseConfigured() ? terms.map((t) => t.term) : ["First Term", "Mid-Term"]).map((t) => (
+                  <option key={t} value={t}>
+                    Session {sessionName} · {t}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
           <span
             className={`pill ${item.standingCls}`}
@@ -577,7 +585,7 @@ export function CampusSelectorView() {
           <GpStat noCount={noCount} label="Attendance & online" value={v.att.term != null ? v.att.term + "%" : "—"} sub="Term avg · daily diary & Zoom/Meet logs" />
         </button>
         <button type="button" className="sg-stat-click" onClick={() => openCard("results")} title="Open Results, PTMs & Complaints">
-          <GpStat noCount={noCount} label="Results & open issues" value={acadAvg === null ? "—" : acadAvg + "%"} sub={`${cvOpen(v)} open issue${cvOpen(v) === 1 ? "" : "s"} · test reports & PTMs`} />
+          <GpStat noCount={noCount} label="Results & open issues" value={termAvg === null ? "—" : termAvg + "%"} sub={`${cvOpen(v)} open issue${cvOpen(v) === 1 ? "" : "s"} · test reports & PTMs`} />
         </button>
       </div>
       <div className="grid-2 mb sa-top">
@@ -604,6 +612,9 @@ export function CampusSelectorView() {
             </div>
           </div>
           <div className="card-body">
+            {![...revData, ...expData].some(Boolean) ? (
+              <p className="sm muted" style={{ padding: "60px 0", textAlign: "center" }}>No figures recorded yet.</p>
+            ) : (
             <Chart
               svg={colChart({
                 h: 195,
@@ -618,6 +629,7 @@ export function CampusSelectorView() {
                 aria: `${c.name} revenue vs expenses`,
               })}
             />
+            )}
           </div>
         </div>
         <div className="card">

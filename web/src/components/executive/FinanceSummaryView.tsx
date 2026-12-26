@@ -14,7 +14,7 @@ import { Icon } from "@/components/design/Icon";
 import { CalendarFilter, Chart } from "@/components/design/kit";
 import { SER, colChart, fdate, monthLabel, tipAttr, usd } from "@/lib/design/charts";
 import { getAppToday } from "@/lib/services/authService";
-import { cvRate, pctOf } from "@/lib/services/executiveCampus";
+import { pctOf } from "@/lib/services/executiveCampus";
 import { GpBadge, GpHead, GpStat, Segx, kTick } from "@/components/executive/gpKit";
 import { AddExpenseModal } from "@/components/executive/ExecutiveOverlays";
 import { shortName } from "@/components/executive/ExecutiveOverview";
@@ -176,6 +176,9 @@ export function FinanceSummaryView() {
           </div>
         </div>
         <div className="card-body">
+          {![...billedC, ...gotC].some(Boolean) ? (
+            <p className="sm muted" style={{ padding: "60px 0", textAlign: "center" }}>No figures recorded yet.</p>
+          ) : (
           <FitChart
             count={shortLabels.length}
             make={(w) =>
@@ -190,11 +193,12 @@ export function FinanceSummaryView() {
                 valueLabels: (i, j) => (isSupabaseConfigured() && j === 0 && billedC[i] ? `${pctOf(gotC[i]!, billedC[i]!)}%` : null),
                 fmt: usd,
                 tickFmt: kTick,
-                tips: (i) => tipAttr(`${items[i]!.c.name} · ${monLbl}`, [[SER.b, "Billed", usd(billedC[i]!)], [SER.a, "Collected", usd(gotC[i]!)], ["", "Rate", cvRate(items[i]!.v) + "%"]]),
+                tips: (i) => tipAttr(`${items[i]!.c.name} · ${monLbl}`, [[SER.b, "Billed", usd(billedC[i]!)], [SER.a, "Collected", usd(gotC[i]!)], ["", "Rate", pctOf(gotC[i]!, billedC[i]!) + "%"]]),
                 aria: `${monLbl} fee revenue by campus`,
               })
             }
           />
+          )}
         </div>
       </div>
       {/* Database mode: the graph already shows billed, collected and the rate, so no summary table (owner, 2026-12-25). */}
@@ -231,7 +235,7 @@ export function FinanceSummaryView() {
                   <td>{usd(billedC[i]!)}</td>
                   <td className="strong">{usd(gotC[i]!)}</td>
                   <td>
-                    {billedC[i] ? <GpBadge t={cvRate(x.v) + "%"} kind={cvRate(x.v) >= 85 ? "green" : "amber"} /> : "—"}
+                    {billedC[i] ? <GpBadge t={pctOf(gotC[i]!, billedC[i]!) + "%"} kind={pctOf(gotC[i]!, billedC[i]!) >= 85 ? "green" : "amber"} /> : "—"}
                   </td>
                   <td className="r">
                     <button type="button" className="btn btn-sm" onClick={() => inspect(x.c.id)}>
@@ -271,6 +275,9 @@ export function FinanceSummaryView() {
           </div>
         </div>
         <div className="card-body">
+          {![...campOpEx, ...campCapEx].some(Boolean) ? (
+            <p className="sm muted" style={{ padding: "60px 0", textAlign: "center" }}>No figures recorded yet.</p>
+          ) : (
           <FitChart
             count={shortLabels.length}
             make={(w) =>
@@ -290,6 +297,7 @@ export function FinanceSummaryView() {
               })
             }
           />
+          )}
         </div>
       </div>
       <div className="card mb">

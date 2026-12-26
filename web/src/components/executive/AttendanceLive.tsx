@@ -18,7 +18,7 @@ import { toDbId } from "@/lib/supabase/idMap";
 type Student = { id: string; campus_id: string; admission_no: string; roll_no: number | null; full_name: string; class_name: string; status: string | null; present: number; marked: number };
 const KIND: Record<string, string> = { Present: "green", Late: "amber", Absent: "red", Leave: "blue" };
 const NONE = "Not marked";
-const pct = (n: number, of: number) => (of ? Math.round((n / of) * 100) + "%" : "—");
+const pct = (n: number, of: number) => (of ? Math.round((n / of) * 1000) / 10 + "%" : "—");
 
 function useStudents(campusId: string, date: string) {
   const [state, setState] = useState<{ key: string; list: Student[] | null; error: string }>({ key: "", list: null, error: "" });

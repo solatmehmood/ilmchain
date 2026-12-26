@@ -68,6 +68,8 @@ Tabs Students / Staff, date, campus; **Export** follows everything chosen. View 
 - Students, one campus: class chips, cards, search, status filter; that day and this month per student.
 - Staff: role chips, cards, search, status filter; that day's mark and remark.
 
+Figure rules: a one-time purchase belongs to the date picked when the School Admin records it (stored in `assets.created_at`); Pending expenses count in totals and net surplus; fee rate is of the chosen month; a money graph with nothing to show says "No figures recorded yet"; the campus view term list holds only terms with marks (latest first chosen); weekly school attendance is present and late over all marks; attendance counts the current session.
+
 ### Results (`CampusResultsView.tsx`)
 Changing campus keeps the chosen tab.
 

@@ -28,7 +28,7 @@
 | SO-ATT-03 | Regression | Attendance Export (page header) | CSV holds only rows shown by campus, class or role, status and search | Pass 2026-12-26 |
 | SO-RES-01 | Regression | Results page | Bar (tabs, filters, campus last), then cards, charts, list; no overflow at 390 | Pass 2026-12-26 |
 | SO-RES-02 | Regression | Results > Meetings | Selected campus meetings, Join on online ones, class and status filters, no charts | Pass 2026-12-26 |
-| SO-RES-03 | Regression | Results > Exams, Tests | Class and term / type filters change cards, charts and student results; Tests has no separate test list | Pass 2026-12-2| Pass 2026-12-26 |
+| SO-RES-03 | Regression | Results > Exams, Tests | Class and term / type filters change cards, charts and student results; Tests has no separate test list | Pass 2026-12-26 |
 | SO-RES-04 | Regression | Results > student results | Every student of a chosen class (Not marked if none); search by name or roll number; View opens all terms or types | Pass 2026-12-26 |
 | SO-RES-05 | Regression | Results charts | Average bar chart and grade pie, same height, pie not stretched | Pass 2026-12-26 |
 | SO-ISS-04 | Regression | Complaints And Feedback | 4 cards follow type and campus; status and search narrow the list; View opens the issue | Pass 2026-12-26 |
@@ -74,4 +74,12 @@
 | SO-SEC-AVATAR | Security | `PATCH /api/auth/me` with bad `avatarUrl` (http, javascript:, svg/html data, empty, number, too long), signed out; pick a text file in Account Settings | 400 and nothing stored; 401 signed out; valid https / PNG data / null saved; text file refused with a message | Pass 2026-12-26 |
 | SO-RES-09 | Regression | Results: open Tests (then Meetings), change campus | Same tab stays, figures are the new campus's | Pass 2026-12-26 |
 | SO-UI-02 | Regression | Upload buttons: Owner and Super Admin Account Settings, Add School, Mark Paid, Guides, accountant payment proof | Each shows the upload icon | Pass 2026-12-26 (part: Owner Account Settings only) |
-
+| SO-FIN-03 | Regression | Fees graph: pick Oct, Nov, Dec and hover each campus | Rate is collected ÷ billed of the chosen month | Pass 2026-12-26 |
+| SO-FIN-04 | Regression | Campus or month with no money figures: Fees, Expenses and campus view graphs | "No figures recorded yet", no empty axis | Pass 2026-12-26 |
+| SO-CAMP-03 | Regression | Campus view: change the term; open a campus with no marks | Only terms with marks, latest first chosen; Results % is that term; no list and a dash without marks | Pass 2026-12-26 |
+| SO-RES-10 | Regression | Results > Meetings: class list | One "All Classes" entry | Pass 2026-12-26 |
+| SO-OVW-05 | Regression | Overview weekly attendance graph, hover each week | Present and late ÷ all marks of the school that week | Pass 2026-12-26 |
+| SO-ATT-05 | Regression | Attendance page percentages | One decimal, as on Overview and Campus Selector | Pass 2026-12-26 |
+| SO-CALC-11 | Regression | Every graph, all months, campuses, terms and test types | Bar heights and tooltips match the database | Pass 2026-12-26 |
+| SO-FIN-05 | Regression | School Admin records a one-time purchase with a past date; Owner opens Expenses for that month and this month | Counted in the chosen date's month, not the entry month | Pass 2026-12-26 |
+| SO-FIN-06 | Regression | A Pending expense: Expenses totals and Net Surplus | Counted in both (a bill owed is a cost) | Pass 2026-12-26 |

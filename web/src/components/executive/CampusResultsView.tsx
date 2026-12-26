@@ -393,7 +393,7 @@ function Meetings({ rows, tabs }: { rows: CampusDetail["ptms"]; tabs: React.Reac
   return (
     <>
       <Bar tabs={tabs}>
-        <Pick label="Filter by class" value={cls} onPick={setCls} all="All Classes" opts={[...new Set(rows.map((p) => p.cls))].sort(byClass)} />
+        <Pick label="Filter by class" value={cls} onPick={setCls} all="All Classes" opts={[...new Set(rows.map((p) => p.cls))].filter((x) => x !== "All classes").sort(byClass)} />
         <Pick label="Filter by status" value={status} onPick={setStatus} all="All Statuses" opts={[...new Set(rows.map((p) => p.status))]} />
       </Bar>
       <div className="stats stats-4">

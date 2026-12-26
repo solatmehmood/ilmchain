@@ -120,7 +120,7 @@ export interface CampusResults {
   /** Subject averages (%) of the latest term with marks. */
   subjects: Array<{ subject: string; avg: number }>;
   /** Every term with marks: average % and pass % (entries at or above the pass mark) over its entries. */
-  terms: Array<{ term: string; avg: number; passPct: number; entries: number }>;
+  terms: Array<{ term: string; avg: number; passPct: number; entries: number; /** Mean of the subject averages, as the campus results card shows it. */ score: number }>;
   latestTerm: string | null;
 }
 
@@ -130,7 +130,8 @@ export function summarizeMarks(marks: Array<{ term: string; subject: string; obt
   const rows = marks.filter((m) => m.total_marks > 0).map((m) => ({ term: m.term, subject: m.subject, pct: (m.obtained_marks / m.total_marks) * 100 }));
   const terms = TERM_ORDER.filter((t) => rows.some((r) => r.term === t)).map((term) => {
     const r = rows.filter((x) => x.term === term);
-    return { term, avg: Math.round(avgOf(r.map((x) => x.pct))), passPct: pctOf(r.filter((x) => x.pct >= passPct()).length, r.length), entries: r.length };
+    return { term, avg: Math.round(avgOf(r.map((x) => x.pct))), passPct: pctOf(r.filter((x) => x.pct >= passPct()).length, r.length), entries: r.length,
+      score: Math.round(avgOf([...new Set(r.map((x) => x.subject))].map((s) => Math.round(avgOf(r.filter((x) => x.subject === s).map((x) => x.pct)))))) };
   });
   const latestTerm = terms.length ? terms[terms.length - 1]!.term : null;
   const subjects = Array.from(new Set(rows.filter((r) => r.term === latestTerm).map((r) => r.subject))).map((subject) => ({
@@ -149,7 +150,7 @@ export interface CampusView {
   sections: number;
   staff: number;
   teachers: number;
-  att: { present: number; marked: number; secUn: number; /** Students without a mark today (live: students minus marked). */ unmarked: number; term: number | null; weeks: Array<{ w: string; pct: number | null }> };
+  att: { present: number; marked: number; secUn: number; /** Students without a mark today (live: students minus marked). */ unmarked: number; term: number | null; weeks: Array<{ w: string; pct: number | null; marked?: number; present?: number }> };
   fees: { months: Array<{ m: string; billed: number; collected: number }>; billed: number; collected: number; overdue: number };
   results: Array<{ subject: string; avg: number }>;
   tests: Array<{ date: string; cls: string; subject: string; kind: string; avg: number; hi: number; lo: number }>;

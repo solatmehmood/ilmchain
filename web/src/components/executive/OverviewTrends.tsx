@@ -27,7 +27,7 @@ function Change({ now, prev, unit, since, upIsGood = true }: { now?: number; pre
   const good = d === 0 ? null : d > 0 === upIsGood;
   return (
     <span className="sm strong" style={{ color: good == null ? "var(--muted)" : good ? "var(--green-tx)" : "var(--red-tx)" }}>
-      {d > 0 ? "▲" : d < 0 ? "▼" : "•"} {Math.abs(d)}{unit === "%" ? "%" : " points"} from {since}
+      {d > 0 ? "▲" : d < 0 ? "▼" : "•"} {Math.abs(d)}{unit === "%" ? "%" : Math.abs(d) === 1 ? " point" : " points"} from {since}
     </span>
   );
 }
@@ -69,11 +69,12 @@ export function OverviewTrends({ items, fees, attendance, expenses }: { items: I
     .filter((r) => r.billed || r.collected);
   const rate = (r?: { billed: number; collected: number }) => (r && r.billed ? (r.collected / r.billed) * 100 : undefined);
 
-  // Weekly school attendance, each campus weighted by its number of students.
+  // Weekly school attendance: every campus's present marks over all its marks.
   const weekKeys = [...new Set(items.flatMap((x) => x.v.att.weeks.map((w) => w.w)))].sort();
   const weeks = weekKeys.map((w) => {
-    const rows = items.flatMap((x) => x.v.att.weeks.filter((k) => k.w === w && k.pct != null).map((k) => ({ pct: k.pct!, n: x.v.students || 1 })));
-    return { w, pct: rows.length ? Math.round((sum(rows.map((r) => r.pct * r.n)) / sum(rows.map((r) => r.n))) * 10) / 10 : null };
+    const rows = items.flatMap((x) => x.v.att.weeks.filter((k) => k.w === w));
+    const marked = sum(rows.map((r) => r.marked ?? 0));
+    return { w, pct: marked ? Math.round((sum(rows.map((r) => r.present ?? 0)) / marked) * 1000) / 10 : null };
   }).filter((r): r is { w: string; pct: number } => r.pct != null);
 
   const spent = (m: string, type: "OpEx" | "CapEx") => sum(items.flatMap((x) => x.v.expenses.filter((e) => e.type === type && e.date.startsWith(m)).map((e) => e.amount)));

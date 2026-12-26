@@ -79,7 +79,7 @@ export interface CampusFinanceSummary {
   classesCount?: number;
   todayMarked?: number;
   todayPresent?: number;
-  weeks?: Array<{ w: string; pct: number | null }>;
+  weeks?: Array<{ w: string; pct: number | null; marked?: number; present?: number }>;
   months?: Array<{ m: string; billed: number; collected: number }>;
 }
 
@@ -387,7 +387,7 @@ const UNDO_WINDOW_MS = 10_000;
 const NO_OVERRIDES: Record<string, Partial<GpCampus>> = {};
 const INITIAL_UI: ExecutiveUi = {
   gpCampusOpen: false, gpCampus: null, gpCampusSub: null, gpCampQ: "", gpCampSt: "all", gpCampPerf: "all",
-  gpTerm: "First Term", gpPageCamp: "", gpStuCls: "all", gpStuStand: "all", gpStuQ: "", gpStRole: "all", gpStQ: "",
+  gpTerm: "", gpPageCamp: "", gpStuCls: "all", gpStuStand: "all", gpStuQ: "", gpStRole: "all", gpStQ: "",
   gpCampRevMon: thisMonth(), gpExp: "all", gpCf: "all", tkPaused: false, gsCampus: "all",
   gsQ: "", gsRole: "all", gpFinMon: thisMonth(), gpFinCamp: "all", gpFinType: "all", gpFinView: "fees", gpOpsView: "students",
   gpOpsCamp: "all", gpOpsStat: "all", gpOpsTab: "all", gpOpsQ: "", cfType: "all", cfCamp: "all", cfStat: "all", cfQ: "", gpNotScope: "all",
