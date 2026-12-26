@@ -18,4 +18,4 @@ Also check on this role (shared-file changes from the Super Admin fixes, 2026-12
 - Deep link `next` restore, avatar URL validation: NOT RUN.
 
 ## After fixes (2026-12-16)
-F1 settings width, two toasts, clearing phone, bell across reload, Mark All Read, deep-link `next`: PASS (`ex-fixes.cjs`, `ex-more.cjs`). Still NOT RUN: avatar URL validation, dead sidebar links while forced.
+F1 settings width, two toasts, clearing phone, bell across reload, Mark All Read, deep-link `next`: PASS (`ex-fixes.cjs`, `ex-more.cjs`). Avatar URL validation: PASS 2026-12-26 (SO-SEC-AVATAR). Dead sidebar links while forced: obsolete (no forced password change since 2026-12-25).

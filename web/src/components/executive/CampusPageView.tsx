@@ -35,8 +35,9 @@ export function CampusPageView({ kind }: { kind: "students" | "results" }) {
           </>
         }
       />
+      {/* Results is not remounted per campus, so the chosen tab stays. */}
       {c && v ? (
-        <div className="gp-body" key={c.id}>
+        <div className="gp-body" key={students ? c.id : "results"}>
           {students ? <LiveStudentsBody c={c} campusPick={isSupabaseConfigured() ? campusPick : null} /> : isSupabaseConfigured() ? <CampusResultsView c={c} campusPick={campusPick} /> : <ResultsContent c={c} v={v} noCount />}
         </div>
       ) : null}

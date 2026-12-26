@@ -69,6 +69,8 @@ Tabs Students / Staff, date, campus; **Export** follows everything chosen. View 
 - Staff: role chips, cards, search, status filter; that day's mark and remark.
 
 ### Results (`CampusResultsView.tsx`)
+Changing campus keeps the chosen tab.
+
 | Tab | Filters | Shows |
 |---|---|---|
 | Exams | class, term, campus | Overall average, pass rate, strongest subject, needs support; bar graph (by class, or by subject for one class); grade pie; Student Results with search |

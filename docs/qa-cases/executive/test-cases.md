@@ -7,7 +7,7 @@
 | SO-OVW-01 | Regression | Overview of a school with more than 5 campuses: Top 5, Needs Attention, View All | 5 rows at most, school-wide ranks, message when nothing to compare; View All opens Campus Selector | Pass 2026-12-26 |
 | SO-OVW-02 | Regression | Syllabus progress with more than 5 campuses: Show All, Show Less | 5 furthest behind first; all after Show All | Pass 2026-12-26 |
 | SO-OVW-03 | Regression | Overview graphs with several campuses | Three school-wide trends with change and best / weakest campus; same size for any campus count | Pass 2026-12-26 |
-| SO-OVW-04 | Regression | School with over 1,000 syllabus topics: open and refresh Overview | No "URI too long" toast; syllabus percentages shown | Pass 2026-12-25 |
+| SO-OVW-04 | Regression | School with over 1,000 syllabus topics: open and refresh Overview | No "URI too long" toast; syllabus percentages shown | Pass 2026-12-26 |
 | SO-STAFF-01 | Regression | Staff Directory: Salary on a teacher row, save | Saved for that teacher | Pass 2026-12-26 |
 | SO-STAFF-02 | Regression | Add Staff Member as Accountant | Account created with that role | Pass 2026-12-26 |
 | SO-STAFF-03 | Regression | Edit a teacher | Change saved; role unchanged | Pass 2026-12-26 |
@@ -17,7 +17,7 @@
 | SO-STAFF-07 | Regression | Staff Directory at 1440, 1280, 1024, 390 | No overflow or overlap; cards at 1200 and below | Pass 2026-12-26 |
 | SO-STAFF-08 | Regression | Filter campus and role, then Export | File holds only the filtered rows | Pass 2026-12-26 |
 | SO-STAFF-09 | Regression | Add a Teacher: pick a class, tick subjects, repeat for another class | Assignment saved as "5-A (English, Urdu) · 5-B (Science)"; no field for other roles | Pass 2026-12-26 |
-| SO-STU-01 | Regression | Students page: class filter, search, change page | Only that class listed, classes in school order, 20 rows per page; no overflow at 1440 and 390 | Pass 2026-12-26 (part: search and page change last run 2026-12-25) |
+| SO-STU-01 | Regression | Students page: class filter, search, change page | Only that class listed, classes in school order, 20 rows per page; no overflow at 1440 and 390 | Pass 2026-12-26 |
 | SO-FIN-01 | Regression | Fees And Expenses: both tabs at 1440 and 390, change filters | Charts fill the card; tabs and filters in one bar; Reset only after a change; no rate for a campus with nothing billed | Pass 2026-12-26 |
 | SO-ISS-01 | Regression | Open Attendance | Students and Staff lists only; issues not here | Pass 2026-12-26 |
 | SO-ISS-02 | Regression | Overview: click Open issues | Complaints And Feedback opens on Not Resolved | Pass 2026-12-26 |
@@ -28,25 +28,25 @@
 | SO-ATT-03 | Regression | Attendance Export (page header) | CSV holds only rows shown by campus, class or role, status and search | Pass 2026-12-26 |
 | SO-RES-01 | Regression | Results page | Bar (tabs, filters, campus last), then cards, charts, list; no overflow at 390 | Pass 2026-12-26 |
 | SO-RES-02 | Regression | Results > Meetings | Selected campus meetings, Join on online ones, class and status filters, no charts | Pass 2026-12-26 |
-| SO-RES-03 | Regression | Results > Exams, Tests | Class and term / type filters change cards, charts and student results; Tests has no separate test list | Pass 2026-12-26 |
+| SO-RES-03 | Regression | Results > Exams, Tests | Class and term / type filters change cards, charts and student results; Tests has no separate test list | Pass 2026-12-2| Pass 2026-12-26 |
 | SO-RES-04 | Regression | Results > student results | Every student of a chosen class (Not marked if none); search by name or roll number; View opens all terms or types | Pass 2026-12-26 |
 | SO-RES-05 | Regression | Results charts | Average bar chart and grade pie, same height, pie not stretched | Pass 2026-12-26 |
 | SO-ISS-04 | Regression | Complaints And Feedback | 4 cards follow type and campus; status and search narrow the list; View opens the issue | Pass 2026-12-26 |
 | SO-STAFF-10 | Regression | Staff Directory bar | Role tabs, search and campus above the cards filter the lists | Pass 2026-12-26 |
 | SO-ALU-01 | Regression | Alumni | Tabs, session and campus filters change cards and list; Export follows filters | Pass 2026-12-26 |
 | SO-ANN-01 | Regression | Announcements | Status tabs, campus filter and search; no email column; columns centred | Pass 2026-12-26 |
-| SO-STU-02 | Regression | Students: search a roll number | Roll numbers shown, no admission numbers; that roll number found | Pass 2026-12-26 (part: roll search last run 2026-12-25) |
+| SO-STU-02 | Regression | Students: search a roll number | Roll numbers shown, no admission numbers; that roll number found | Pass 2026-12-26 |
 | SO-STU-03 | Regression | Students: choose a campus with no students | "No Students Yet" and the campus filter stays | Pass 2026-12-26 |
-| SO-ATT-04 | Regression | Attendance, Students, one campus | Roll numbers, no admission numbers, page buttons instead of Show More | Pass 2026-12-26 (part: page buttons not re-run) |
+| SO-ATT-04 | Regression | Attendance, Students, one campus | Roll numbers, no admission numbers, page buttons instead of Show More | Pass 2026-12-26 |
 | SO-CALC-01 | Regression | Overview cards | Current students only (no alumni), active staff without the owner, this month's billed / collected / expenses / surplus, today's attendance, unresolved issues match the database | Pass 2026-12-26 |
-| SO-CALC-02 | Regression | Campus list, campus view, ranking score | Students, attendance, revenue, expenses and score match the database | Pass 2026-12-26 (part: students, attendance, revenue; expenses and score last matched 2026-12-25) |
-| SO-CALC-03 | Regression | Students, Staff Directory counts and CSV | Campus, class and role counts match; alumni not counted | Pass 2026-12-26 (part: campus counts and staff CSV; class and role counts last matched 2026-12-25) |
+| SO-CALC-02 | Regression | Campus list, campus view, ranking score | Students, attendance, revenue, expenses and score match the database | Pass 2026-12-26 |
+| SO-CALC-03 | Regression | Students, Staff Directory counts and CSV | Campus, class and role counts match; alumni not counted | Pass 2026-12-26 |
 | SO-CALC-04 | Regression | Fees And Expenses | Billed, collected, pending, collection % per campus, running and one-time totals match | Pass 2026-12-26 |
 | SO-CALC-05 | Regression | Attendance | Present / absent / late counts and each student's month (83 of DHA) match | Pass 2026-12-26 |
-| SO-CALC-06 | Regression | Results | Average, subject averages, grade counts (on the rounded average), test figures match | Pass 2026-12-26 (part: test figures DHA only) |
+| SO-CALC-06 | Regression | Results | Average, subject averages, grade counts (on the rounded average), test figures match | Pass 2026-12-26 |
 | SO-CALC-07 | Regression | Results > pass rate card | Percentage of students who passed every subject, agreeing with the line under it | Pass 2026-12-26 |
 | SO-CALC-08 | Regression | Results > grade pie with a student below 40% | That student is counted under Grade E | Pass 2026-12-26 |
-| SO-CALC-09 | Regression | Complaints, Alumni, Announcements, syllabus cards | Totals match the database | Pass 2026-12-26 (part: syllabus % last matched 2026-12-25) |
+| SO-CALC-09 | Regression | Complaints, Alumni, Announcements, syllabus cards | Totals match the database | Pass 2026-12-26 |
 | SO-CAMP-03 | Regression | Campus Selector > Add Campus | Empty form refused; campus saved and listed; same name again refused | Pass 2026-12-26 |
 | SO-CAMP-04 | Regression | Edit Campus Info: name, phone, area, bank account | Saved and still shown after reload | Pass 2026-12-26 |
 | SO-STAFF-11 | Regression | Staff Directory > Replace > promote a teacher | Teacher becomes School Admin; previous admin stays as Teacher | Pass 2026-12-26 |
@@ -71,3 +71,7 @@
 | SO-UI-01 | Regression | Every Owner page and drawer at 390 and 820 wide | No sideways overflow | Pass 2026-12-26 |
 | SO-SEC-03 | Security | Owner reads, sets, approves and pays another school's salary by id | Refused; nothing changed | Pass 2026-12-26 |
 | SO-SEC-04 | Security | Owner or teacher reads or writes another school's test marks; Owner writes own school's marks | Refused; no marks stored | Pass 2026-12-26 |
+| SO-SEC-AVATAR | Security | `PATCH /api/auth/me` with bad `avatarUrl` (http, javascript:, svg/html data, empty, number, too long), signed out; pick a text file in Account Settings | 400 and nothing stored; 401 signed out; valid https / PNG data / null saved; text file refused with a message | Pass 2026-12-26 |
+| SO-RES-09 | Regression | Results: open Tests (then Meetings), change campus | Same tab stays, figures are the new campus's | Pass 2026-12-26 |
+| SO-UI-02 | Regression | Upload buttons: Owner and Super Admin Account Settings, Add School, Mark Paid, Guides, accountant payment proof | Each shows the upload icon | Pass 2026-12-26 (part: Owner Account Settings only) |
+
