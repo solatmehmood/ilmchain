@@ -14,7 +14,7 @@ import { daysBetween, fdate, monthLabel } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { AcHead, AdStat, DateWrap, Segx, StatClick, chList, fshort, money, pf, sgCSV } from "@/components/accountant/acKit";
-import { cBal, cTotal, FEE_K, feeSt, gradeNum, isOverdue, useAcUi, useAcView, useSubmit } from "@/components/accountant/acUi";
+import { cBal, cTotal, FEE_K, feeSt, gradeNum, isOverdue, useAcUi, useAcView, useSubmit, dueOn } from "@/components/accountant/acUi";
 import type { FeeChallan } from "@/lib/types/domain";
 import { GRADE_KEYS } from "@/components/admin/AdminOverview";
 
@@ -194,7 +194,7 @@ export function FeesChallansView() {
       `ilmchain-challans-${ui.chMonth || "all"}.csv`,
       [["Challan ID", "Student", "Class", "Month", "Due Date", "Amount (PKR)", "Paid (PKR)", "Balance (PKR)", "Status"], ...list.map((c) => {
         const s = v.stu(c.student_id);
-        return [c.id, s ? s.name : c.student_id, s ? s.className : "", monthLabel(c.month), c.dueDate, cTotal(c), c.paid, cBal(c), feeSt(c)];
+        return [c.id, s ? s.name : c.student_id, s ? s.className : "", monthLabel(c.month), dueOn(c), cTotal(c), c.paid, cBal(c), feeSt(c)];
       })],
       `Challans exported (${list.length} records).`
     );
@@ -215,8 +215,8 @@ export function FeesChallansView() {
           </div>
         </td>
         <td className="nw">
-          {fdate(c.dueDate)}
-          {isOverdue(c) ? <span className="overdue-tag">Overdue {daysBetween(c.dueDate, v.today)}d</span> : null}
+          {fdate(dueOn(c))}
+          {isOverdue(c) ? <span className="overdue-tag">Overdue {daysBetween(dueOn(c), v.today)}d</span> : null}
         </td>
         <td className="r nw">
           {money(cTotal(c))}

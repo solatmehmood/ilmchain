@@ -8,6 +8,7 @@
  * Writes go through the accountant store (lib/services/accountantStore.tsx).
  */
 
+import { planParts } from "@/lib/services/installments";
 import { monthWindow } from "@/lib/config/months";
 import { useAuth } from "@/components/auth/AuthProvider";
 import React, { useEffect, useState } from "react";
@@ -24,7 +25,7 @@ import { CAMPUS_SEEDS } from "@/lib/services/executiveCampus";
 import { CancelBtn, FI, FSeg, Sel } from "@/components/admin/AdminOverlays";
 import { money, pf } from "@/components/accountant/acKit";
 import { ProofPanel, ProofPicker } from "@/components/accountant/PaymentProof";
-import { cBal, cTotal, feeSt, gradeNum, gradeOf, issuedOf, pad2, useAcUi, useAcView, useSubmit, type AcOverlay, type AcView } from "@/components/accountant/acUi";
+import { cBal, cTotal, feeSt, gradeNum, gradeOf, issuedOf, pad2, useAcUi, useAcView, useSubmit, type AcOverlay, type AcView, dueOn } from "@/components/accountant/acUi";
 import { payslipNet } from "@/lib/services/accountantStore";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import type { CampusBank, ExtraChargeItem, FeeChallan, FeeDiscountType, FeePayment, PayrollPaymentMethod, PayrollSlip, Student } from "@/lib/types/domain";
@@ -148,20 +149,6 @@ function PaySummary({ v, items }: { v: AcView; items: { c: FeeChallan; fine: num
   );
 }
 
-/** Installment parts of a voucher total; money already paid settles the earliest parts first. */
-function planParts(c: FeeChallan, total: number) {
-  const plan = c.installments && c.installments.length > 1 ? c.installments : null;
-  if (!plan) return null;
-  let paidLeft = c.paid;
-  const part = Math.floor(total / plan.length);
-  return plan.map((ins, i) => {
-    const amount = i === plan.length - 1 ? total - part * (plan.length - 1) : part;
-    const settled = Math.min(amount, paidLeft);
-    paidLeft -= settled;
-    return { dueDate: ins.dueDate, amount, settled };
-  });
-}
-
 function PayForm({ id, all, open, onClose }: OP & { id?: string; all?: boolean }) {
   const v = useAcView();
   const { guard, open: openO } = useAcUi();
@@ -188,8 +175,7 @@ function PayForm({ id, all, open, onClose }: OP & { id?: string; all?: boolean }
   }, []);
   // The campus late fine joins the balance once the due date has passed, unless waived.
   // On an installment plan the date that counts is the next unpaid part's.
-  const dueDateOf = (x: FeeChallan) => planParts(x, cTotal(x))?.find((p) => p.settled < p.amount)?.dueDate ?? x.dueDate;
-  const fineFor = (x: FeeChallan) => (!x.fine && cBal(x) > 0 && v.today > dueDateOf(x) ? v.policy.lateFine : 0);
+  const fineFor = (x: FeeChallan) => (!x.fine && cBal(x) > 0 && v.today > dueOn(x) ? v.policy.lateFine : 0);
   const theirs = c ? list.filter((x) => x.student_id === c.student_id) : [];
   const count = theirs.length > 1 ? Math.min(months, theirs.length) : 0;
   const targets = c ? (count ? theirs.slice(0, count) : [c]) : [];

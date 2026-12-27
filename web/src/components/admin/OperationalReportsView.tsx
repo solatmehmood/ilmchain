@@ -5,6 +5,7 @@
  * covering Attendance, Fees & Defaulters, Expenses & Assets, and Complaints.
  */
 
+import { dueOn } from "@/components/accountant/acUi";
 import { designToast } from "@/lib/design/toasts";
 import React, { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/design/Icon";
@@ -171,7 +172,7 @@ export function OperationalReportsView() {
 
   /* 2. Fees & Defaulters */
   const ch = v.challans.filter((c) => inPer(c.month));
-  const isOverdue = (c: (typeof ch)[number]) => cBal(c) > 0 && c.dueDate < today;
+  const isOverdue = (c: (typeof ch)[number]) => cBal(c) > 0 && dueOn(c) < today;
   const byC: Record<string, { billed: number; got: number; bal: number; def: Set<string> }> = {};
   ch.forEach((c) => {
     const s = stu(c.student_id);

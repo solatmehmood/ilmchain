@@ -7,6 +7,7 @@
  * (never reseeded — user rule 2026-12-11).
  */
 
+import { nextDueDate } from "@/lib/services/installments";
 import { usePersistedState } from "@/lib/services/usePersistedState";
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -192,7 +193,8 @@ export const cTotal = (c: FeeChallan) => challanTotal(c);
 export const cBal = (c: FeeChallan) => challanBalance(c);
 /** Design cStatus(): Paid / Partial / Due (no overdue). */
 export const cStatus = (c: FeeChallan) => (c.paid >= cTotal(c) ? "Paid" : c.paid > 0 ? "Partial" : "Due");
-export const isOverdue = (c: FeeChallan, today = getAppToday()) => cBal(c) > 0 && c.dueDate < today;
+export const dueOn = (c: FeeChallan) => nextDueDate(c, cTotal(c));
+export const isOverdue = (c: FeeChallan, today = getAppToday()) => cBal(c) > 0 && dueOn(c) < today;
 /**
  * The one challan status used by Challans, Collections, Class Fees, exports, the bell and the Overview.
  * Paid = nothing left to pay; Partial = something paid and a balance left (even past the due date: the row

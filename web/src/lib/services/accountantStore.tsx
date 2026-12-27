@@ -1,5 +1,6 @@
 "use client";
 
+import { nextDueDate } from "@/lib/services/installments";
 import { getAppToday } from "@/lib/config/demoDate";
 import { usePersistedState } from "@/lib/services/usePersistedState";
 import React, {
@@ -386,7 +387,7 @@ function deriveStatus(c: FeeChallan): FeeChallan["status"] {
   const tot = challanTotal(c);
   if (c.paid >= tot) return "Paid";
   if (c.paid > 0) return "Partial";
-  if (c.dueDate < "2026-12-08") return "Overdue";
+  if (nextDueDate(c, challanTotal(c)) < "2026-12-08") return "Overdue";
   return "Unpaid";
 }
 
@@ -840,7 +841,7 @@ export function AccountantProvider({
       setChallans((prev) =>
         prev.map((c) => {
           if (c.id !== target.id) return c;
-          const fine = applyLateFine && !c.fine && input.date > c.dueDate ? lateFinePKR : c.fine;
+          const fine = applyLateFine && !c.fine && input.date > nextDueDate(c, challanTotal(c)) ? lateFinePKR : c.fine;
           const nextCh: FeeChallan = { ...c, fine, paid: c.paid + receipt.amount };
           return { ...nextCh, status: deriveStatus(nextCh) };
         })

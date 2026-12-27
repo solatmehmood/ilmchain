@@ -6,6 +6,7 @@
  * (childatt / pfees / diary / mycf) and the sg*CSV helpers. Re-uses the School Admin kit.
  */
 
+import { dueOn } from "@/components/accountant/acUi";
 import React from "react";
 import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
@@ -187,7 +188,7 @@ export function exportDef(k: string, v: PcView, ui: PcUiState): { title?: string
       opts: [
         {
           k: "v", l: "Fee vouchers", h: "Every voucher with amount, paid and balance", file: `fee-statement-${s.id}.csv`,
-          rows: () => [["Voucher", "Month", "Due", "Amount", "Paid", "Balance", "Status"], ...v.challansOf(s).slice().reverse().map((c) => [c.id, c.month, c.dueDate, v.cTotal(c), c.paid, v.cBal(c), feeSt(v, c)])],
+          rows: () => [["Voucher", "Month", "Due", "Amount", "Paid", "Balance", "Status"], ...v.challansOf(s).slice().reverse().map((c) => [c.id, c.month, dueOn(c), v.cTotal(c), c.paid, v.cBal(c), feeSt(v, c)])],
         },
         {
           k: "r", l: "Payment receipts", h: "Receipts issued by the accounts office", file: `receipts-${s.id}.csv`,

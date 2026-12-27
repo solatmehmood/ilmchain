@@ -126,3 +126,4 @@ No PDF buttons; where a page had CSV it remains. Older PDF mentions above are ob
 - A percentage concession set at admission or import is a share of tuition only.
 - Challans and payments cannot point at another campus's student (trigger `trg_ref_scope`, migration `202612360001`).
 - Ageing cards group by the student's oldest due, like the table. Overview Outstanding and class-list Total due open the challan list filtered to the same total. Salary Structure has its own Export. Customize Voucher is hidden once paid. Add Activity Charge always offers this month and the next ones.
+- Record Payment (2026-12-27): one month with an installment plan offers the next part or the full balance; late fine uses that part's date. Overdue tags, Defaulters, ageing, Admin, Parent and Executive counts use the same date. The payments API refuses any date but today.

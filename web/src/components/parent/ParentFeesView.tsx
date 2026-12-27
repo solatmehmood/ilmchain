@@ -2,6 +2,7 @@
 
 /** Exact port of design P['p-fees'] (parent-locked.html ~6467) + A['p-fees-*' / 'pf-st' / 'ac-voucher' / 'receipt']. */
 
+import { dueOn } from "@/components/accountant/acUi";
 import React from "react";
 import { Icon } from "@/components/design/Icon";
 import { fdate, monthLabel } from "@/lib/design/charts";
@@ -15,7 +16,7 @@ export function ParentFeesView() {
   const due = chs.filter((c) => v.cBal(c) > 0), bal = due.reduce((a, c) => a + v.cBal(c), 0);
   const fChs = chs.filter((c) => ui.pfSt === "all" || (ui.pfSt === "open" ? v.cBal(c) > 0 : v.cBal(c) === 0));
   const fineNow = due.reduce((a, c) => a + v.lateFineOf(c), 0);
-  const nextDue = due.slice().sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
+  const nextDue = due.slice().sort((a, b) => dueOn(a).localeCompare(dueOn(b)))[0];
   const paidAll = pays.reduce((a, p) => a + p.amount, 0);
   const kpi = (tab: string, st?: string) => setUi(st ? { pfTab: tab, pfSt: st } : { pfTab: tab });
 
@@ -34,7 +35,7 @@ export function ParentFeesView() {
       <ChildBar v={v} page="p-fees" />
       <div className="stats mb">
         <StatClick onClick={() => kpi("challans", "open")}>
-          <PcStat label="Amount Due" value={money(bal)} sub={due.length ? `${due.length} unpaid · due ${fshort(nextDue!.dueDate)}${fineNow ? ` · incl. ${money(fineNow)} late fine` : ""}` : "All fees paid"} />
+          <PcStat label="Amount Due" value={money(bal)} sub={due.length ? `${due.length} unpaid · due ${fshort(dueOn(nextDue!))}${fineNow ? ` · incl. ${money(fineNow)} late fine` : ""}` : "All fees paid"} />
         </StatClick>
         <StatClick onClick={() => kpi("receipts", "all")}>
           <PcStat label="Paid So Far" value={money(paidAll)} sub={`${pays.length} receipt${pays.length === 1 ? "" : "s"}`} />
@@ -92,7 +93,7 @@ export function ParentFeesView() {
                       <tr key={c.id} className="click" title="Open challan" onClick={() => open({ kind: "voucher", id: c.id })}>
                         <td className="strong nw">{monthLabel(c.month)}</td>
                         <td className="nw">
-                          <div>{fdate(c.dueDate)}</div>
+                          <div>{fdate(dueOn(c))}</div>
                           {v.isOverdue(c) ? <div className="cell-sub warn-tx">Overdue</div> : null}
                         </td>
                         <td className="nw num">{money(v.cTotal(c))}</td>

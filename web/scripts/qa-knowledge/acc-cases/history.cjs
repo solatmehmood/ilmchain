@@ -8,7 +8,11 @@ const S = state(); const [C1] = S.campus;
   for (const [m, paid] of [['2026-07', 7], ['2026-08', 5], ['2026-09', 3], ['2026-10', 6]]) {
     await post('/api/accountant/challans', { billing_month: m, due_date: `${m}-10`, class_name: 'all' });
     const ch = must(await sb.from('fee_challans').select('*').eq('school_id', S.school).eq('campus_id', C1).eq('billing_month', m).order('challan_no'), 'challans');
-    for (const [i, c] of ch.slice(0, paid).entries()) await post('/api/accountant/payments', { challan_id: c.id, amount_pkr: c.tuition_pkr + c.activity_pkr + c.computer_pkr, method: i % 2 ? 'Online (1Link)' : 'Cash', paid_date: `${m}-0${5 + (i % 3)}`, apply_late_fine: false });
+    // The API only dates payments today; the past date is set afterwards, straight in the database.
+    for (const [i, c] of ch.slice(0, paid).entries()) {
+      const r = await post('/api/accountant/payments', { challan_id: c.id, amount_pkr: c.tuition_pkr + c.activity_pkr + c.computer_pkr, method: i % 2 ? 'Online (1Link)' : 'Cash', apply_late_fine: false });
+      if (r.status < 300) must(await sb.from('fee_payments').update({ paid_date: `${m}-0${5 + (i % 3)}` }).eq('school_id', S.school).eq('challan_id', c.id).select('id'), 'date');
+    }
   }
   for (const m of ['2026-10', '2026-11']) {
     await post('/api/accountant/payroll', { payroll_month: m, role: 'teacher', use_attendance_deductions: true });

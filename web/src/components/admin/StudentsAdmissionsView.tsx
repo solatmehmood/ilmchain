@@ -2,6 +2,7 @@
 
 /** School Admin · Students & Admissions — exact port of design P['ad-students'] + filterBar(), classSummary(), studentBodyHTML(). */
 
+import { dueOn } from "@/components/accountant/acUi";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { ParentLoginButton } from "@/components/admin/ParentLogins";
 import React, { useEffect, useMemo, useState } from "react";
@@ -57,7 +58,7 @@ export function StudentsAdmissionsView() {
   }, [challans]);
   const chOf = (s: AdminStudent) => chByStudent.get(s.id) ?? NO_CHALLANS;
   // Overdue = unpaid balance past its due date (the database never stores an "Overdue" status).
-  const isOd = (c: FeeChallan) => cBal(c) > 0 && c.dueDate < today;
+  const isOd = (c: FeeChallan) => cBal(c) > 0 && dueOn(c) < today;
   const overdue = (s: AdminStudent) => chOf(s).some(isOd);
   const feeState = (s: AdminStudent) => (overdue(s) ? "Overdue" : chOf(s)[0] ? cStatus(chOf(s)[0]!) : "—");
   const pct = (s: AdminStudent) => (typeof s.attendancePct === "number" ? s.attendancePct : null);

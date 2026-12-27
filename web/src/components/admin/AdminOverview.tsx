@@ -2,6 +2,7 @@
 
 /** School Admin Overview. App-only layout since 2026-12-26 (owner): KPI cards and charts; upcoming events run in the top ticker. */
 
+import { dueOn } from "@/components/accountant/acUi";
 import { sessionWeek } from "@/lib/config/demoDate";
 import { apiFetchStudentAttendance } from "@/lib/services/adminApi";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -240,8 +241,8 @@ export function AdminOverview() {
     );
     const now = v.challans.filter((c) => c.month === today.slice(0, 7));
     const paid = now.filter((c) => c.paid >= cTotal(c)).length;
-    const od = now.filter((c) => c.paid < cTotal(c) && c.dueDate < today).length;
-    const part = now.filter((c) => c.paid > 0 && c.paid < cTotal(c) && c.dueDate >= today).length;
+    const od = now.filter((c) => c.paid < cTotal(c) && dueOn(c) < today).length;
+    const part = now.filter((c) => c.paid > 0 && c.paid < cTotal(c) && dueOn(c) >= today).length;
     feeStatus = chartCard(
       "card",
       "t-blue",
@@ -375,7 +376,7 @@ export function AdminOverview() {
   if (feat("fees")) {
     // Students with overdue fees: current students only, as on the Students page this item opens. Money totals keep every challan.
     const activeIds = new Set(S.map((x) => x.id));
-    const od = v.challans.filter((c) => activeIds.has(c.student_id) && c.paid < cTotal(c) && c.dueDate < today);
+    const od = v.challans.filter((c) => activeIds.has(c.student_id) && c.paid < cTotal(c) && dueOn(c) < today);
     const n = new Set(od.map((c) => c.student_id)).size;
     if (n) att.push({ pg: "/admin/students", ic: "wallet", tone: "t-red", t: `${n} student${n > 1 ? "s" : ""} with overdue fees`, d: `${usd(od.reduce((a, c) => a + Math.max(0, cTotal(c) - c.paid), 0))} outstanding` });
   }

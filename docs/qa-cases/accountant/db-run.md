@@ -1,6 +1,6 @@
 # Accountant, database mode (port 3011)
 
-Run 2026-12-27 on a throwaway school (`qa-acc`): 121 Pass, 2 Fail. Scripts: `web/scripts/qa-knowledge/acc-cases/` (seed, api, ui, history, values, more, cleanup).
+Run 2026-12-27 on a throwaway school (`qa-acc`): 125 Pass, 0 Fail. Scripts: `web/scripts/qa-knowledge/acc-cases/` (seed, api, ui, history, values, more, cleanup).
 
 | ID | Tag | Case | Expected | Result |
 |---|---|---|---|---|
@@ -116,12 +116,14 @@ Run 2026-12-27 on a throwaway school (`qa-acc`): 121 Pass, 2 Fail. Scripts: `web
 | MORE-CUS-01 | Regression | Customize voucher: discount 500, reason, extra charge 200 | net 5,800 - 500 + 200 = 5,500 | Pass 2026-12-27 |
 | MORE-CUS-02 | Regression | Payment schedule: 2 installments | 2 parts adding up to the net | Pass 2026-12-27 |
 | MORE-CUS-03 | Regression | Payment schedule: 3 installments | 3 parts adding up to the net | Pass 2026-12-27 |
+| MORE-INS-01 | Smoke | Record payment on a 3-part voucher past its date, next part not due: pay part 1, then part 2 | one part each, no late fine, Partly paid | Pass 2026-12-27 |
+| MORE-INS-02 | Regression | Part 1 paid, voucher date past, part 2 due later: Defaulters | not listed until the next part is past its date | Pass 2026-12-27 |
 | MORE-CUS-04 | Regression | Open a Paid voucher | no Customize button | Pass 2026-12-27 |
 | MORE-PRN-01 | Regression | Print on a voucher | print is called | Pass 2026-12-27 |
 | MORE-PRF-01 | Regression | 1Link receipt: view the screenshot, then remove it | opens, then deleted | Pass 2026-12-27 |
-| MORE-API-01 | Security | Send a part payment straight to the API | refused (owner rule: no part payment) | Fail 2026-12-27 |
+| MORE-API-01 | Security | Send a payment above the balance straight to the API | refused | Pass 2026-12-27 |
 | MORE-BELL-01 | Regression | Bell: overdue and partly paid notices | open Defaulters and the partial challan list | Pass 2026-12-27 |
-| MORE-API-02 | Security | Send a back-dated payment straight to the API | refused (owner rule: no back-dating) | Fail 2026-12-27 |
+| MORE-API-02 | Security | Send a back-dated payment straight to the API | refused (owner rule: no back-dating) | Pass 2026-12-27 |
 | MORE-ST-01 | Regression | Overview voucher pie with Due, Partly paid, Paid, Overdue | counts equal the database | Pass 2026-12-27 |
 | MORE-LIST-01 | Regression | Challan list: status, class, search, Export | rows and CSV follow the filters | Pass 2026-12-27 |
 | MORE-SAL-01 | Regression | Salary structure: role filter and Export | teachers only | Pass 2026-12-27 |

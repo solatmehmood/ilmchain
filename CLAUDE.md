@@ -58,7 +58,7 @@ Allowed differences only:
 21. User-approved (2026-12-26): Accountant Class Fees is merged into Fees And Challans (no tabs; the challan list opens only from Overview and bell clicks; a Fee rules button on the class list opens that screen and each class sheet has Edit fee; class list shows the monthly fee; class sheet has Bulk vouchers); `/accountant/class-fees` redirects there.
 
 22. User-approved (2026-12-26): fee payments are Cash or Online (1Link) only (no cheque, card or bank transfer); older records keep their method. Payroll methods unchanged.
-23. User-approved (2026-12-26): Record Payment has no amount or payment-date fields: ticked months are paid in full, dated today; no part payment or back-dating.
+23. User-approved (2026-12-26): Record Payment has no amount or payment-date fields: ticked months are paid in full, dated today. No back-dating. Part payment only as one installment (user, 2026-12-27): a single month with a 2/3-part plan offers "Installment n of m" or "Full balance", and the late fine and every overdue count follow the next unpaid part's date (`lib/services/installments.ts`). The payments API accepts today's date only.
 24. User-approved (2026-12-26): Staff Payroll has a Salary rules tab (free absent days plus user-added rules: every N late/absent/leave days cut days, PKR, % of a day's pay or % of basic) and a deduction type per salary; the Pay drawer locks the Salary Structure figures. Both modes. Apply migration `202612370001_salary_rules.sql` to staging/prod before deploying (saving a salary fails without it).
 
 ## Export rule (user, 2026-12-26)

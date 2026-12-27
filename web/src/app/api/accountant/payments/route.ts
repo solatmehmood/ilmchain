@@ -118,7 +118,8 @@ export async function POST(request: Request) {
     return apiError("paid_date must be YYYY-MM-DD.", 400);
   }
 
-  if (paidDate > appDate()) return apiError("Payment date cannot be in the future.", 400);
+  // No back-dating (owner rule): a new payment is dated today.
+  if (paidDate !== appDate()) return apiError("Payments are dated today. Refresh the page and try again.", 400);
 
   const clientNo = body.receipt_no?.trim() ?? "";
   if (clientNo && !/^RC-\d{4,10}$/.test(clientNo)) return apiError("Invalid receipt_no.", 400);

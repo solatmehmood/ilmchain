@@ -2,6 +2,7 @@
 
 /** Accountant Defaulters List — exact port of design P['ac-defaulters'] (accountant-locked.html). */
 
+import type { FeeChallan } from "@/lib/types/domain";
 import React, { useState } from "react";
 import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
@@ -11,7 +12,7 @@ import { designToast } from "@/lib/design/toasts";
 import { reminderSummary, sendFeeReminder } from "@/lib/services/feeReminder";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { AcHead, AdStat, StatClick, defaulterGroups, money, pf, sgCSV } from "@/components/accountant/acKit";
-import { cBal, cStatus, isOverdue, useAcUi, useAcView } from "@/components/accountant/acUi";
+import { cBal, cStatus, isOverdue, useAcUi, useAcView, dueOn } from "@/components/accountant/acUi";
 
 export function DefaultersListView() {
   const v = useAcView();
@@ -24,7 +25,7 @@ export function DefaultersListView() {
   // Design list-q: hides rows whose text does not contain the query.
   const matchesQ = (g: (typeof groups)[number]) =>
     !ql ||
-    `${g.s.name} ${g.s.className} · ${g.s.id} ${g.s.guardianName} ${g.s.guardianPhone} ${g.list.map((c) => `${monthLabel(c.month)} · ${cStatus(c)}`).join(" ")} ${fdate(g.oldest.dueDate)} ${money(g.bal)} ${v.remindedIds[g.s.id] || "Not sent"}`
+    `${g.s.name} ${g.s.className} · ${g.s.id} ${g.s.guardianName} ${g.s.guardianPhone} ${g.list.map((c) => `${monthLabel(c.month)} · ${cStatus(c)}`).join(" ")} ${fdate(dueOn(g.oldest))} ${money(g.bal)} ${v.remindedIds[g.s.id] || "Not sent"}`
       .toLowerCase()
       .includes(ql);
   const shown = groups.filter(matchesQ);
@@ -38,8 +39,8 @@ export function DefaultersListView() {
       .flatMap(owed)
       .reduce((a, c) => a + cBal(c), 0);
   // Supabase mode sends real email and reports the outcome; mock mode keeps the design's demo wording.
-  const sendTo = (g: { s: { name: string; guardianEmail?: string }; bal: number; oldest: { dueDate: string } }) =>
-    sendFeeReminder(g.s.guardianEmail, "overdue_reminder", { studentName: g.s.name, amountPKR: Math.round(g.bal), dueDate: g.oldest.dueDate });
+  const sendTo = (g: { s: { name: string; guardianEmail?: string }; bal: number; oldest: FeeChallan }) =>
+    sendFeeReminder(g.s.guardianEmail, "overdue_reminder", { studentName: g.s.name, amountPKR: Math.round(g.bal), dueDate: dueOn(g.oldest) });
   const remind = async (sid: string) => {
     if (!guard()) return;
     const g = allGroups.find((x) => x.s.id === sid);
@@ -77,7 +78,7 @@ export function DefaultersListView() {
   const csv = () =>
     sgCSV(
       `ilmchain-defaulters-${v.today}.csv`,
-      [["Student ID", "Student", "Class", "Guardian", "Phone", "Pending Challans", "Oldest Due", "Days Overdue", "Outstanding (PKR)"], ...shown.map((g) => [g.s.id, g.s.name, g.s.className, g.s.guardianName, g.s.guardianPhone, g.list.length, g.oldest.dueDate, g.days, g.bal])],
+      [["Student ID", "Student", "Class", "Guardian", "Phone", "Pending Challans", "Oldest Due", "Days Overdue", "Outstanding (PKR)"], ...shown.map((g) => [g.s.id, g.s.name, g.s.className, g.s.guardianName, g.s.guardianPhone, g.list.length, dueOn(g.oldest), g.days, g.bal])],
       pf(`Defaulters list exported (${shown.length} students).`)
     );
 
@@ -166,7 +167,7 @@ export function DefaultersListView() {
                         <div className="cell-sub nw">{g.s.guardianPhone}</div>
                       </td>
                       <td className="nw">
-                        {fdate(g.oldest.dueDate)}
+                        {fdate(dueOn(g.oldest))}
                         <div className="cell-sub">{g.days > 0 ? <span className="overdue-tag">{g.days} days overdue</span> : "Not yet due"}</div>
                       </td>
                       <td className="nw">

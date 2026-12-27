@@ -12,7 +12,7 @@ import { AdHead, dlCSV, money } from "@/components/admin/adKit";
 import { addDays, daysBetween, fdate, monthLabel } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
 import { downloadCSV } from "@/lib/utils/format";
-import { cBal, cTotal, feeSt, issuedOf, isOverdue, pad2, type AcLogItem, type AcUiState, type AcView } from "@/components/accountant/acUi";
+import { cBal, cTotal, feeSt, issuedOf, isOverdue, pad2, type AcLogItem, type AcUiState, type AcView, dueOn } from "@/components/accountant/acUi";
 import type { FeeChallan, Student } from "@/lib/types/domain";
 
 export { AdStat, StatClick, CardHead, AdExportBtn, Person, Segx, fshort, WEEKDAY, greet, kTick, pf, amp, money, DateWrap } from "@/components/admin/adKit";
@@ -72,9 +72,9 @@ export function defaulterGroups(v: AcView, ui: AcUiState): DefGroup[] {
     });
   return Object.values(map)
     .map((g) => {
-      g.list.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+      g.list.sort((a, b) => dueOn(a).localeCompare(dueOn(b)));
       const oldest = g.list[0]!;
-      return { ...g, oldest, days: Math.max(0, daysBetween(oldest.dueDate, v.today)) };
+      return { ...g, oldest, days: Math.max(0, daysBetween(dueOn(oldest), v.today)) };
     })
     .sort((a, b) => b.days - a.days || b.bal - a.bal);
 }
@@ -126,7 +126,7 @@ export function acClassRows(v: AcView, classes: string[], month: string, only?: 
     f.kids.forEach((s, i) => {
       const c = f.ch[i];
       if (only && !only.has(s.id)) return;
-      rows.push([cl, pad2(s.roll), s.id, s.name, s.guardianName, s.guardianPhone, s.discount, c?.id || "Not generated", c?.dueDate || "", c ? cTotal(c) : "", c?.paid ?? "", c ? cBal(c) : "", feeSt(c)]);
+      rows.push([cl, pad2(s.roll), s.id, s.name, s.guardianName, s.guardianPhone, s.discount, c?.id || "Not generated", c ? dueOn(c) : "", c ? cTotal(c) : "", c?.paid ?? "", c ? cBal(c) : "", feeSt(c)]);
     });
     sum.push([f.kids.length, f.issued, f.billed, f.got, f.bal, Math.round(f.rate * 10) / 10, f.overdue]);
   });
@@ -182,7 +182,7 @@ export function runExport(k: "acfeed" | "acclass" | "challans" | "payments" | "d
       ["Voucher", "Student", "Class", "Month", "Issued", "Due", "Tuition", "Activity", "Computer", "Discount", "Fine", "Total", "Paid", "Balance", "Status"],
       ...chList(v, ui).map((c) => {
         const s = v.stu(c.student_id);
-        return [c.id, s?.name ?? "", s?.className ?? "", c.month, issuedOf(c), c.dueDate, c.tuition, c.activity, c.computer, c.discountAmount, c.fine, cTotal(c), c.paid, cBal(c), feeSt(c)];
+        return [c.id, s?.name ?? "", s?.className ?? "", c.month, issuedOf(c), dueOn(c), c.tuition, c.activity, c.computer, c.discountAmount, c.fine, cTotal(c), c.paid, cBal(c), feeSt(c)];
       }),
     ]);
   if (k === "acclass") return dlCSV(`class-fees-all-classes-${ui.acMonth}.csv`, acClassRows(v, v.classLabels, ui.acMonth));
