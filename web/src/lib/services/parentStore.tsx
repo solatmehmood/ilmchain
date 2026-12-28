@@ -265,6 +265,10 @@ export interface ParentData {
   /** Database mode: what each campus prints on its vouchers. */
   /** Database mode: class teacher name and the child\u2019s class rank per term, by child id. */
   classTeacher?: Record<string, string | null>;
+  /** Campus calendar by child id (database mode). */
+  events?: Record<string, import("@/lib/supabase/calendarEvents").CalendarEvent[]>;
+  /** Teachers' notes about the children; `studentId` is the admission number. */
+  feedback?: import("@/lib/config/studentFeedback").StudentFeedback[];
   classRanks?: Record<string, Record<string, { pos: number; of: number }>>;
   campusFees?: Record<string, { bank: import("@/lib/types/domain").CampusBank | null; lateFine: number }>;
 }

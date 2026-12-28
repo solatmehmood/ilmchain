@@ -12,4 +12,4 @@
 | OV-7 | Regression | No sideways scroll at 375, 768, 1100, 1440, 1920 | 1440, 1100, 768, 375 Pass 2026-12-27; 1920 not run |
 | OV-10 | Regression | Outstanding balance opens the challan list with the same total; Fees And Challans Total due opens the same month | Pass 2026-12-27 (VAL-NAV-01, VAL-NAV-02) |
 
-Rows with a blank Result were not run one by one; database-mode results are in `db-run.md`.
+Rows with a blank Result were not run one by one; database-mode results are in `test-cases.md`.

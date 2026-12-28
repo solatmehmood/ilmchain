@@ -1,33 +1,31 @@
 "use client";
 
-/** Exact port of design P['p-report'] (parent-locked.html ~6541) + A['p-rep-*' / 'print-report' / 'report-term']. */
+/** Parent Report Card: app-only layout (user, 2026-12-28); the printed table is the design's. */
 
 import React from "react";
-import { useRouter } from "next/navigation";
+import { KidPills } from "@/components/parent/KidPills";
 import { Icon } from "@/components/design/Icon";
 import { REMARK, gradeFor, gradeKind, pad, usePcUi, usePcView } from "@/components/parent/pcUi";
-import { ChildBar, PcBadge, PcHead, PcStat, Seg, StatClick, printEl } from "@/components/parent/pcKit";
+import { PcBadge, PcHead, PcStat, printEl, Segx } from "@/components/parent/pcKit";
 
 export function ParentReportCardView() {
   const { ui, setUi } = usePcUi();
   const v = usePcView();
-  const router = useRouter();
   const s = v.child, term = ui.reportTerm;
   const rowsAll = v.reportRows(s, term);
   const nSub = rowsAll.length;
-  const rows = rowsAll.filter((x) => ui.pRepF === "all" || (ui.pRepF === "graded" ? !!x.r : !x.r));
+  const rows = rowsAll;
   const done = rowsAll.filter((x) => x.r);
   const tot = done.reduce((a, x) => a + x.r!.o, 0), max = done.reduce((a, x) => a + x.r!.max, 0);
   const pct = max ? (tot / max) * 100 : 0;
   const { pos, of } = v.posOf(s, term);
-  const toggle = (x: string) => setUi((u) => ({ pRepF: u.pRepF === x ? "all" : x }));
 
   return (
-    <>
+    <div className="pc-home pc-list">
       <PcHead
         v={v}
         title="Report Card"
-        sub={`${s.name} · ${s.className}`}
+        sub={v.kids.length > 1 ? undefined : `${s.name} · ${s.className}`}
         actions={
           <>
             <button type="button" className="btn btn-sm btn-primary" onClick={() => printEl("report-doc")}>
@@ -37,32 +35,23 @@ export function ParentReportCardView() {
           </>
         }
       />
-      <ChildBar v={v} page="p-report" />
       <div className="stats mb">
-        <StatClick onClick={() => toggle("graded")}>
-          <PcStat label="Total Marks" value={done.length ? `${tot} / ${max}` : "—"} sub={`${done.length} of ${nSub} subjects`} />
-        </StatClick>
-        <StatClick onClick={() => toggle("all")}>
-          <PcStat label="Percentage" value={done.length ? pct.toFixed(1) + "%" : "—"} sub="Overall score" />
-        </StatClick>
-        <StatClick onClick={() => toggle(done.length < nSub ? "pending" : "graded")}>
-          <PcStat label="Grade" value={done.length ? gradeFor(pct) : "—"} sub={done.length ? REMARK[gradeFor(pct)] : "Pending"} />
-        </StatClick>
-        <StatClick
-          onClick={() => {
-            setUi({ pTsTab: "results" });
-            router.push("/parent/tests");
-            window.scrollTo(0, 0);
-          }}
-        >
-          <PcStat label="Class Position" value={done.length && pos ? `${pos} of ${of}` : "—"} sub={`In ${s.className}`} />
-        </StatClick>
+        <PcStat label="Total Marks" value={done.length ? `${tot} / ${max}` : "—"} sub={`${done.length} of ${nSub} subjects`} />
+        <PcStat label="Percentage" value={done.length ? pct.toFixed(1) + "%" : "—"} sub="Overall score" />
+        <PcStat label="Grade" value={done.length ? gradeFor(pct) : "—"} sub={done.length ? REMARK[gradeFor(pct)] : "Pending"} />
+        <PcStat label="Class Position" value={done.length && pos ? `${pos} of ${of}` : "—"} sub={`In ${s.className}`} />
+      </div>
+      <KidPills v={v} />
+      <div className="mb seg-pills">
+        <Segx opts={[["First Term", "First Term"], ["Mid-Term", "Mid-Term"], ["Final Term", "Final Term"]]} cur={term} onPick={(x) => setUi({ reportTerm: x })} />
       </div>
       <div className="card" id="report-doc">
-        <div className="t-att-tb2">
-          <Seg opts={[["First Term", "First Term"], ["Mid-Term", "Mid-Term"], ["Final Term", "Final Term"]]} cur={term} onPick={(x) => setUi({ reportTerm: x })} />
-          {done.length < nSub ? <PcBadge t="In Progress" kind="amber" /> : <PcBadge t="Final" kind="green" />}
-        </div>
+        {nSub ? (
+          <div className="t-att-tb2">
+            <b>{term}</b>
+            {done.length < nSub ? <PcBadge t="In Progress" kind="amber" /> : <PcBadge t="Final" kind="green" />}
+          </div>
+        ) : null}
         <div className="table-wrap">
           <table className="table pc-rep-tbl">
             <thead>
@@ -106,12 +95,12 @@ export function ParentReportCardView() {
               ) : (
                 <tr>
                   <td colSpan={6}>
-                    <div className="empty-row">No subjects here.</div>
+                    <div className="empty-row">No results for this term yet.</div>
                   </td>
                 </tr>
               )}
             </tbody>
-            {done.length && ui.pRepF === "all" ? (
+            {done.length ? (
               <tfoot>
                 <tr>
                   <td className="strong">Total</td>
@@ -134,6 +123,6 @@ export function ParentReportCardView() {
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 }

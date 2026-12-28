@@ -107,3 +107,9 @@
 | TC-A11Y-20 | Regression | Text contrast on every Teacher page | Body text at least 4.5:1 (3:1 for large or disabled) | Pass 2026-12-28 |
 | TC-PRM-21 | Smoke | Teacher recommends; School Admin sees it; both campuses confirm; new year starts | Students move as decided; recommendation and remark shown to Admin | Pass 2026-12-28 |
 | TC-PRM-22 | Regression | After the new year: every Teacher page for two class teachers, and the parent of the child | No old diary, tests or marks; no errors | Pass 2026-12-28 |
+| TC-CAL-01 | Security | Save attendance through the API for a class that is on holiday | Refused (409) | Pass 2026-12-28 |
+| TC-CAL-02 | Smoke | Open Daily Attendance on the holiday | Banner names the holiday | Pass 2026-12-28 |
+| TC-CAL-03 | Regression | Holiday set for a different class | Attendance saves | Pass 2026-12-28 |
+| TC-CAL-04 | Regression | Holiday for all classes | Attendance refused | Pass 2026-12-28 |
+| TC-WEEK-01 | Regression | Teacher Timetable and Syllabus after the shared week grid | Grid and subject list show as before; no page overflow | Pass 2026-12-28 |
+| TC-SF-01 | Smoke | Feedback, About Students, add for one child (empty student first) | Error for no student; then saved and listed | Pass 2026-12-28 |

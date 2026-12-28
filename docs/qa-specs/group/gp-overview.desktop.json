@@ -7,30 +7,6 @@
  "elements": [
   {
    "region": "content",
-   "key": "content|button|Export|",
-   "tag": "button",
-   "cls": "btn",
-   "label": "Export",
-   "icon": "svg",
-   "attrs": {},
-   "style": {
-    "color": "rgb(89, 76, 47)",
-    "backgroundColor": "rgb(255, 255, 255)",
-    "fontSize": "13.5px",
-    "fontWeight": "600",
-    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
-    "borderRadius": "8px",
-    "borderTopWidth": "1px",
-    "borderTopColor": "rgb(214, 206, 188)",
-    "paddingTop": "0px",
-    "paddingRight": "14px",
-    "height": "36px",
-    "opacity": "1",
-    "boxShadow": "rgba(39, 32, 17, 0.05) 0px 1px 2px 0px"
-   }
-  },
-  {
-   "region": "content",
    "key": "content|button|Session 2026–27 Active|",
    "tag": "button",
    "cls": "btn",

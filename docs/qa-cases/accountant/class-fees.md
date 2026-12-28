@@ -11,4 +11,4 @@
 | CF-7 | Smoke | Sidebar has one Fees And Challans item; no tabs; Overview voucher slice opens the challan list and the sidebar returns to classes; old /accountant/class-fees opens the Classes tab | |
 | CF-8 | Regression | Fee rules opens structure and rules, All Classes returns; Edit fee in a class saves | |
 
-Rows with a blank Result were not run one by one; database-mode results are in `db-run.md`.
+Rows with a blank Result were not run one by one; database-mode results are in `test-cases.md`.

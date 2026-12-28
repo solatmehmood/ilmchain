@@ -11,4 +11,4 @@
 | COL-7 | Regression | Several unpaid months: a tile per month, ticking one ticks all older, the total updates; each is paid in full, dated today; one receipt per month with unique numbers | |
 | COL-8 | Regression | Collect on a student row opens their form with no Class or Student dropdown | |
 
-Rows with a blank Result were not run one by one; database-mode results are in `db-run.md`.
+Rows with a blank Result were not run one by one; database-mode results are in `test-cases.md`.

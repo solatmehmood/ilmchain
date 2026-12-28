@@ -340,7 +340,7 @@ export function StudentsAdmissionsView() {
           ) : null}
         </div>
       </div>
-      <div className="mb">
+      <div className="mb seg-pills">
         <Segx
           cur={tab}
           onPick={setTab}

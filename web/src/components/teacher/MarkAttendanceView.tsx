@@ -2,7 +2,9 @@
 
 /** Daily Attendance: same layout as School Admin Attendance (user, 2026-12-28): filter row, status tabs, table, save bar. */
 
-import React, { useState } from "react";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { offDay, type CalendarEvent } from "@/lib/calendar/offDays";
+import React, { useEffect, useState } from "react";
 import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
 import { DateWrap } from "@/components/admin/adKit";
@@ -18,6 +20,18 @@ export function MarkAttendanceView() {
   const { ui, setUi, setExt, guard, locked, open } = useTcUi();
   const v = useTcView();
   const [pop, setPop] = useState("");
+  const [events, setEvents] = useState<CalendarEvent[]>([]);
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    let on = true;
+    fetch("/api/calendar", { credentials: "same-origin" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { events?: CalendarEvent[]; data?: { events?: CalendarEvent[] } } | null) => on && setEvents(j?.events ?? j?.data?.events ?? []))
+      .catch(() => undefined);
+    return () => {
+      on = false;
+    };
+  }, []);
   const cls = v.writeClasses.includes(ui.att.cls) ? ui.att.cls : v.ctClasses[0] || v.writeClasses[0] || "";
   const key = `${cls}|${ui.att.date}`;
   const saved = v.registers[key];
@@ -46,8 +60,10 @@ export function MarkAttendanceView() {
     setDraft({ ...d, [sid]: val });
     setPop(`${sid}|${val}`);
   };
+  const off = offDay(events, ui.att.date, cls);
   const save = () => {
     if (!guard()) return;
+    if (off) return designToast(`${off.title}: attendance is not marked on this day.`, "error");
     const missing = list.filter((s) => !d[s.id]);
     if (!list.length) return designToast("No students in this section.", "info");
     if (missing.length) return designToast(`Mark all students before saving — ${missing.length} still unmarked.`, "error");
@@ -148,7 +164,11 @@ export function MarkAttendanceView() {
             />
           </div>
         </div>
-        {we ? (
+        {off ? (
+          <div className="sm sec row" data-off-day="" style={{ padding: "10px 18px", borderBottom: "1px solid var(--border)", background: TC_HEX.weekendBg, color: TC_HEX.weekendTx }}>
+            <Icon name="info" size={15} /> {off.title} ({off.type}): {cls} has no attendance on {fdate(ui.att.date)}.
+          </div>
+        ) : we ? (
           <div className="sm sec row" style={{ padding: "10px 18px", borderBottom: "1px solid var(--border)", background: TC_HEX.weekendBg, color: TC_HEX.weekendTx }}>
             <Icon name="info" size={15} /> {fdate(ui.att.date)} is a weekend. Attendance is normally not required.
           </div>

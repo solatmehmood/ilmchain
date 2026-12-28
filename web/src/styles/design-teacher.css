@@ -158,27 +158,6 @@
 #content table.t-list th:first-child,#content table.t-list td:first-child{text-align:left!important}
 #content table.t-list th:last-child,#content table.t-list td:last-child{text-align:center!important;white-space:nowrap}
 #content table.t-list td:last-child>.icon-btn{display:inline-grid;vertical-align:middle}
-/* Timetable: time by day, one tinted block per lesson, today marked. */
-#content table.t-week{table-layout:fixed;min-width:760px}
-#content table.t-week th{text-align:center!important;padding:12px 8px}
-#content table.t-week th span,#content table.t-week .t-end{display:block;margin-top:2px;font-size:11.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}
-#content table.t-week td{padding:6px;height:68px;vertical-align:middle;text-align:left!important}
-#content table.t-week th:first-child,#content table.t-week td:first-child{width:92px;text-align:center!important}
-#content table.t-week th.now{color:var(--emerald);box-shadow:inset 0 3px 0 var(--emerald)}
-#content table.t-week .now{background:color-mix(in srgb,var(--emerald) 4%,var(--surface))}
-/* Class colours: soft fill, thin border, dark text of the same family. */
-.t-k0{--k-bg:#EEF2FF;--k-bd:#E0E7FF;--k:#4F46E5;--k-tx:#312E81}
-.t-k1{--k-bg:#ECFDF8;--k-bd:#CFF5EA;--k:#0D9488;--k-tx:#134E4A}
-.t-k2{--k-bg:#FEF8EC;--k-bd:#FAEBC8;--k:#D08B1D;--k-tx:#78430F}
-.t-k3{--k-bg:#FDF2F4;--k-bd:#F9DDE3;--k:#D6536D;--k-tx:#881337}
-.t-k4{--k-bg:#EFF8FE;--k-bd:#D7EDFB;--k:#0E8BC7;--k-tx:#0C4A6E}
-.t-k5{--k-bg:#F6F3FE;--k-bd:#E9E2FC;--k:#7C5CD6;--k-tx:#4C1D95}
-.t-legend{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px;border-bottom:1px solid var(--border)}
-.t-legend span{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border:1px solid var(--k-bd);border-radius:999px;background:var(--k-bg);color:var(--k-tx);font-size:12.5px;font-weight:600}
-.t-legend span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--k)}
-.t-lesson{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--k-bd);border-radius:10px;background:var(--k-bg);color:var(--k-tx)}
-.t-lesson b{font-size:13.5px;font-weight:600;line-height:1.3}
-.t-lesson span{font-size:12px;opacity:.75}
 /* Exam Marks: quiet one-line summary above the sheet. */
 .mk-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--border);font-size:13px}
 .mk-head b{display:block;font-size:14.5px}
@@ -191,4 +170,3 @@
 /* The news strip also stays under the top bar. */
 body:has(#ticker:not([hidden])) #content .mk-card .mk-head{top:calc(var(--header,60px) + 42px)}
 #content table.t-list td:first-child .t-diary-snip{margin-left:0;margin-right:0}
-@media (max-width:640px){#content .t-week td:not(:first-child){min-width:132px}}

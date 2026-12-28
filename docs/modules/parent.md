@@ -154,9 +154,26 @@ While the first load runs the portal shows loading placeholders; if it fails wit
 No PDF buttons; where a page had CSV it remains. Older PDF mentions above are obsolete.
 
 ## Timetable (2026-12-26)
-Child's own class only, same `WeekBoard` as School Admin (current week, today highlighted), then today's tests and homework. Calendar events persist only in the School Admin's own `/api/ui-state`, so holidays do not reach parents.
+Child's own class only, the Teacher week grid `LessonWeek` (current week, today highlighted), then today's tests and homework. Holidays reach parents on Overview only, not on this grid.
 
 ## Syllabus percentage (2026-12-26)
 A class percentage is covered topics over total topics (`ScheduleStore.coverage`), not the average of subject percentages.
 
 Test scores (2026-12-28): `GET /api/parent/children` sends `my_score` for the requested child only (read with the service role; `test_marks` rows stay staff-only). Case TC-XRL-01 in `docs/qa-cases/teacher/`.
+
+Sign-in e-mail (2026-12-28): a parent cannot change it; School Admin does, from the student's "Edit details" (same password).
+
+## Menu and Overview (app-only, user 2026-12-28; replaces the design Overview and 11-item menu)
+
+- Menu: Overview, Fees, Diary, Studies, Contact School. Groups are `PC_GROUPS` in `components/parent/ParentTabs.tsx` (routes unchanged, tabs on top); How To Use is in the profile menu (`helpHref` in `design/ShellFrame.tsx`).
+- Overview (`ParentOverview.tsx`): 4 stat cards, child pills (2+ children), attendance strip for the current month only (no export, weekends hidden unless marked or a holiday), Needs Attention, Announcements, Latest Results. Announcements order: coming calendar entries (3), meetings (2), online classes (2), school and class notices, replies.
+- School calendar: `GET /api/parent/children` returns `events` of the child's campus (`lib/supabase/calendarEvents.ts`, from the School Admin's saved calendar). Entries are filtered to the child's class. Holidays are filled on the strip; a real attendance mark wins. Leave (stored as Absent with note `Leave`) shows as Leave. Latest Results lists 3, then "See all results".
+- Fees (`ParentFeesView.tsx`, app-only, user 2026-12-28): child pills (`KidPills.tsx`), 3 stat cards (Amount Due, Monthly Fee, Paid So Far), how-to-pay line, To Pay (unpaid months) / Paid (receipts) pills, one clickable row per challan or receipt. No Due/Paid filter; month filter (billing month) which Export follows.
+- Diary (`ParentDiaryView.tsx`, app-only, user 2026-12-28): 3 stat cards (Homework, Class Diary, Notices: counts for the chosen month; Homework also says how many are due), child pills, type pills, subject (2+ subjects) and month filter, one clickable row per entry. Export follows the filters.
+- Studies tabs (app-only, user 2026-12-28): same frame as Fees and Diary (child pills, no breadcrumb); Tests and Online Classes are date rows with pills (subject filter with 2+ subjects); Report Card has term pills above the printed table.
+- Timetable and Syllabus (user 2026-12-28): same look as Teacher. Week grid `schedule/LessonWeek.tsx` (shared, styles `week-grid.css`), breaks shown; Syllabus is `SyllabusPanel plain` read-only with child pills as its toolbar.
+- Studies tab order: Timetable, Syllabus, Tests, Online Classes, Report Card. Test drawer (`TestView`): score or test date on top, date / duration / marks, topics and teacher; no Close button (header X).
+- All detail drawers (diary, complaint, meeting, online class, test) use one `Detail` layout in `ParentOverlays.tsx` (user 2026-12-28; reuse it for new ones). Tests and Online Classes have a month filter with Reset; cards follow it.
+- Contact School (user 2026-12-28): `ParentComplaintsView` and `ParentPtmView` use the Diary layout; month filter `cfMonth` / `ptmMonth` (export follows it). Join is in the meeting drawer, not on the row.
+- Menu names (user 2026-12-28): Fees And Payments, Homework And Notices, Studies And Results, Complaints And Meetings (short labels unchanged). The Type field in the complaint drawer is a dropdown.
+- Teacher Feedback (`/parent/remarks`, `ParentRemarksView`): notes from `student_feedback` for the chosen child, current year; drawer `tf-view`; bell per note; Overview shows Needs Improvement notes of the last 14 days. Gated by `complaints`.

@@ -273,7 +273,7 @@ const INITIAL_ISSUES: CampusIssue[] = [
 ];
 
 /** `dbId` (uuid) is set only in Supabase mode; `id` stays the admission number (ST-2601). */
-export type StudentEdit = Pick<AdminStudent, "name" | "className" | "guardianName" | "guardianPhone" | "gender" | "dob" | "relation" | "address" | "concessionType" | "concessionValue" | "concessionUnit" | "concessionNote" | "admittedOn">;
+export type StudentEdit = Pick<AdminStudent, "name" | "className" | "guardianName" | "guardianPhone" | "guardianEmail" | "gender" | "dob" | "relation" | "address" | "concessionType" | "concessionValue" | "concessionUnit" | "concessionNote" | "admittedOn">;
 export type AdminStudent = Omit<Student, "attendancePct"> & { attendancePct: number | null; admittedMonth: string; admittedOn?: string; dbId?: string; genChallan?: boolean; gender?: string; dob?: string; relation?: string; address?: string };
 
 interface AdminContextValue {

@@ -9,6 +9,7 @@ Update this file whenever a skill is added, renamed or removed.
 | `role-module-qa` | Reads CLAUDE.md + docs, proposes roles/modules, asks which to test, then deep E2E + side-effect regression on the chosen scope |
 | `full-app-e2e-qa` | Whole-app E2E + regression sweep: all roles, tenant/campus isolation, reload persistence, telemetry, layout |
 | `staging-e2e-qa` | Release gate on the hosted STAGING stack (real Supabase, never mock/prod): seeds two realistic schools from scratch, walks every role, cross-portal sync, SQL calculation reconciliation, API matrix, security/isolation, UI/layout/perf, ends with GO / NO-GO. References in `.claude/skills/staging-e2e-qa/references/` (setup-and-safety, seed-spec, phases-checklist, calculations, security-api, go-no-go) |
+| `write-test-cases` | Same case format and full coverage checklist for every role; update cases on every feature, change or bug |
 
 ## Shared knowledge (loaded by both QA skills)
 

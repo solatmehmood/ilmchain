@@ -5,4 +5,4 @@ Run these first, then the depth checklist. Append new cases below; keep IDs uniq
 
 - Layout (Regression): register order is head, tabs, cards, filter row, table; status dropdown and Collected card filter the list; no Fee Structure tab.
 
-Rows with a blank Result were not run one by one; database-mode results are in `db-run.md`.
+Rows with a blank Result were not run one by one; database-mode results are in `test-cases.md`.

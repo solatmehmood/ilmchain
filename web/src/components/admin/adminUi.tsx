@@ -6,6 +6,7 @@
  * App data stays in lib/services/adminStore.tsx (never reseeded — user rule 2026-12-11).
  */
 
+import type { EventType } from "@/lib/calendar/offDays";
 import { usePersistedState } from "@/lib/services/usePersistedState";
 import React, { createContext, useCallback, useContext, useMemo, useState, useEffect } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -23,7 +24,7 @@ export type AdOverlay =
   | { kind: "import-students" }
   | { kind: "add-expense" }
   | { kind: "add-asset" }
-  | { kind: "add-event" }
+  | { kind: "add-event"; date?: string }
   | { kind: "edit-session" }
   | { kind: "add-staff" }
   | { kind: "edit-staff"; id: string }
@@ -163,7 +164,9 @@ export interface AdEvent {
   date: string;
   title: string;
   who: string;
-  type: "Exam" | "Event" | "Holiday" | "Academic";
+  type: EventType;
+  /** Empty or missing: every class. */
+  classes?: string[];
 }
 
 /** Calendar events derived from the app school ticker (dated entries only; type from the ticker icon). */

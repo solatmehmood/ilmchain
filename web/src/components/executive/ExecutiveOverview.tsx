@@ -19,10 +19,9 @@ import { SER, colChart, fdate, tipAttr, tipHTML, usd } from "@/lib/design/charts
 import { avatarTone, initials } from "@/lib/design/markup";
 import { designToast } from "@/lib/design/toasts";
 import { pctOf, CTONE, campusScore, campusScoreTip, cvRate, cvSpend, cvToday } from "@/lib/services/executiveCampus";
-import { ExportBtn, GpStat, Segx, WEEKDAY, greet, kTick } from "@/components/executive/gpKit";
+import { GpStat, Segx, WEEKDAY, greet, kTick } from "@/components/executive/gpKit";
 import { OverviewTrends } from "@/components/executive/OverviewTrends";
 import { SyllabusProgressCard } from "@/components/executive/SyllabusProgressCard";
-import { ExportCampusesModal } from "@/components/executive/ExecutiveOverlays";
 
 /** Short campus label for charts (design c.name.replace(/ Campus$/, '')). */
 export const shortName = (n: string) => n.replace(/ Campus$/, "").replace(/^Campus \d+ — /, "");
@@ -38,7 +37,6 @@ export function ExecutiveOverview() {
   const { session, activeSchool } = useAuth();
   const { setUi, sessionName, setSessionName, staff, payroll } = useExecutive();
   const { C, V, sfeat } = useGpCampuses();
-  const [exportOpen, setExportOpen] = useState(false);
   const [sessOpen, setSessOpen] = useState(false);
   const [rankView, setRankView] = useState("top");
   const sessRef = useRef<HTMLDivElement | null>(null);
@@ -127,7 +125,6 @@ export function ExecutiveOverview() {
           </span>
         </div>
         <div className="page-actions" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <ExportBtn onClick={() => setExportOpen(true)} />
           <div className="menu-wrap" ref={sessRef}>
             <button
               type="button"
@@ -513,7 +510,6 @@ export function ExecutiveOverview() {
 
       {sfeat("syllabus") ? <SyllabusProgressCard campuses={C.map((c) => ({ id: c.id, name: c.name }))} /> : null}
 
-      <ExportCampusesModal open={exportOpen} onClose={() => setExportOpen(false)} />
     </>
   );
 }

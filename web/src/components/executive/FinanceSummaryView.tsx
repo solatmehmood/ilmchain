@@ -194,7 +194,7 @@ export function FinanceSummaryView() {
                 valueLabels: (i, j) => (isSupabaseConfigured() && j === 0 && billedC[i] ? `${pctOf(gotC[i]!, billedC[i]!)}%` : null),
                 fmt: usd,
                 tickFmt: kTick,
-                tips: (i) => tipAttr(`${items[i]!.c.name} · ${monLbl}`, [[SER.b, "Billed", usd(billedC[i]!)], [SER.a, "Collected", usd(gotC[i]!)], ["", "Rate", pctOf(gotC[i]!, billedC[i]!) + "%"]]),
+                tips: (i) => tipAttr(`${items[i]!.c.name} · ${monLbl}`, [[SER.b, "Billed", usd(billedC[i]!)], [SER.a, "Collected", usd(gotC[i]!)], ...(billedC[i] ? [["", "Rate", pctOf(gotC[i]!, billedC[i]!) + "%"] as [string, string, string]] : [])]),
                 aria: `${monLbl} fee revenue by campus`,
               })
             }

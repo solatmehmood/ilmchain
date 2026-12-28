@@ -21,7 +21,6 @@ Sidebar: Overview, Campus Selector, Staff Directory, Students, Fees And Expenses
 ### Overview (`ExecutiveOverview.tsx`, `OverviewTrends.tsx`, `SyllabusProgressCard.tsx`)
 | Click | Result |
 |---|---|
-| Export | Export Campus Data drawer (CSV) |
 | Session menu | Lists the school's session |
 | Total campuses / Total students | Campus Selector |
 | Total staff | Staff Directory |
@@ -137,7 +136,7 @@ Formulas: December fees = app billed/collected. Term attendance = app `attendanc
 | Extras | Staff form drawer (quick action "Add staff"). |
 
 ### Overview (`executive/ExecutiveOverview.tsx`, design `gp-overview`)
-- Page head: greeting, crumbs, greet-date (week of session from `DEFAULT_SESSION`), **Export** → `ExportCampusesModal`, session select (toast), **New Announcement** → `NewAnnouncementModal`.
+- Page head: greeting, crumbs, greet-date (week of session from `DEFAULT_SESSION`), no Export button (owner, 2026-12-28; export is on Campus Selector); Attendance Today counts current students only, not someone who passed out or left that day, session select (toast), **New Announcement** → `NewAnnouncementModal`.
 - 8 clickable stats: campuses / students / staff / complaints count up; each links to the related page. Fee revenue opens Fees And Expenses on the Fees tab, expenses on the Expenses tab, Attendance today opens Attendance And Issues on the Students tab, Open issues opens it on the Issues tab with status "open" and other issue filters cleared (`ui.gpFinView`, `ui.gpOpsView`).
 - `gp-charts` grid-3: fee colChart, attendance `gp-bars` (tooltips), stacked expense colChart.
 - Performance Ranking table: **Inspect** → sets `ui` to that campus at L2 → `/owner/campuses`.

@@ -1,17 +1,19 @@
 "use client";
 
-/** Exact port of design P['p-online'] (parent-locked.html ~10293) + A['p-oc-*' / 'p-oc-view']. */
+/** Parent Online Classes: app-only (user, 2026-12-28): cards, child pills, rows. */
 
 import React from "react";
+import { CalendarFilter } from "@/components/design/CalendarFilter";
+import { KidPills } from "@/components/parent/KidPills";
 import { Icon } from "@/components/design/Icon";
 import { OC_ATT_K, usePcUi, usePcView } from "@/components/parent/pcUi";
-import { ChildBar, OcBadge, PcBadge, PcHead, PcStat, PSel, Segx, StatClick, fshort, t12, tblEmpty } from "@/components/parent/pcKit";
+import { DateTile, OcBadge, PcBadge, PcHead, PcStat, PSel, t12, Segx } from "@/components/parent/pcKit";
 
 export function ParentOnlineView() {
   const { ui, setUi, open } = usePcUi();
   const v = usePcView();
-  const k = v.child, first = k.name.split(" ")[0];
-  const L = v.online.filter((o) => o.cls === k.className && !o.cancelled).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  const k = v.child;
+  const L = v.online.filter((o) => o.cls === k.className && !o.cancelled && (!ui.pOcMonth || o.date.startsWith(ui.pOcMonth))).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
   const subs = [...new Set(L.map((o) => o.subject).filter(Boolean))].sort();
   const subSel = ui.pOcSub !== "all" && !subs.includes(ui.pOcSub) ? "all" : ui.pOcSub;
   const past = L.filter((o) => v.ocStatus(o) === "Ended"), att = past.map((o) => v.ocAtt(o)), ok = att.filter((a) => a.st !== "Absent").length;
@@ -24,9 +26,8 @@ export function ParentOnlineView() {
   });
 
   return (
-    <>
-      <PcHead v={v} title="Online Classes" sub={`${k.name} · ${k.className}`} />
-      <ChildBar v={v} page="p-online" />
+    <div className="pc-home pc-list">
+      <PcHead v={v} title="Online Classes" sub={v.kids.length > 1 ? undefined : `${k.name} · ${k.className}`} />
       {live ? (
         <div className="card oc-live-card mb">
           <span className="oc-st live">
@@ -47,83 +48,62 @@ export function ParentOnlineView() {
       ) : null}
       <div className="stats mb">
         {v.live ? (
-          <StatClick onClick={() => setUi({ pOcSt: "ended" })}>
             <PcStat label="Past Classes" value={past.length} sub="Attendance is not recorded" />
-          </StatClick>
         ) : (
           <>
-            <StatClick onClick={() => setUi({ pOcSt: "ended" })}>
               <PcStat label="Attended" value={`${ok}/${past.length}`} sub="Past classes" />
-            </StatClick>
-            <StatClick onClick={() => setUi({ pOcSt: "missed" })}>
               <PcStat label="Missed" value={past.length - ok} sub={past.length - ok ? "Click to view" : "None missed"} />
-            </StatClick>
           </>
         )}
-        <StatClick onClick={() => setUi({ pOcSt: "upcoming" })}>
           <PcStat label="Upcoming" value={upCnt} sub="Scheduled classes" />
-        </StatClick>
+      </div>
+      <KidPills v={v} />
+      <div className="mb pc-fee-bar">
+        <div className="seg-pills">
+          <Segx opts={[["all", "All"], ["upcoming", "Upcoming"], ["ended", "Past"]]} cur={ui.pOcSt} onPick={(x) => setUi({ pOcSt: x })} />
+        </div>
+        <div className="pg-filters">
+          {subs.length > 1 ? (
+            <PSel name="sub" label="Filter by subject" opts={[["all", "All Subjects"], ...subs.map((x): [string, string] => [x, x])]} value={subSel} onChange={(x) => setUi({ pOcSub: x })} />
+          ) : null}
+          <CalendarFilter type="month" value={ui.pOcMonth} placeholder="All months" ariaLabel="Month" minWidth={160} clearable={false} onChange={(x) => setUi({ pOcMonth: x })} />
+          {ui.pOcMonth ? (
+            <button type="button" className="btn btn-sm btn-ghost" onClick={() => setUi({ pOcMonth: "" })}>
+              <Icon name="x" size={13} />
+              Reset
+            </button>
+          ) : null}
+        </div>
       </div>
       <div className="card mb">
-        <div className="t-att-tb1">
-          <Segx opts={[["all", "All"], ["upcoming", "Upcoming"], ["ended", "Past"]]} cur={ui.pOcSt} onPick={(x) => setUi({ pOcSt: x })} />
-          <PSel name="sub" label="Filter by subject" opts={[["all", "All Subjects"], ...subs.map((x): [string, string] => [x, x])]} value={subSel} onChange={(x) => setUi({ pOcSub: x })} />
-          <span className="grow" />
-          <span className="sm muted">
-            {list.length} {list.length === 1 ? "class" : "classes"}
-          </span>
-        </div>
-        <div className="table-wrap">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Date And Time</th>
-                <th>Subject</th>
-                <th>Status</th>
-                <th>{first}’s Attendance</th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.length
-                ? list.map((o) => {
-                    const st = v.ocStatus(o), a = st === "Scheduled" ? null : v.ocAtt(o);
-                    return (
-                      <tr key={o.id} className="click" title="Click for details" onClick={() => open({ kind: "oc-view", id: o.id })}>
-                        <td className="nw">
-                          <div className="strong">{o.date === v.today ? "Today" : fshort(o.date)}</div>
-                          <div className="cell-sub">
-                            {t12(o.start)} · {o.dur} min
-                          </div>
-                        </td>
-                        <td>
-                          <div className="strong">{o.subject}</div>
-                          <div className="cell-sub">
-                            {o.teacher} · {o.platform}
-                          </div>
-                        </td>
-                        <td className="nw">
-                          <OcBadge st={st} />
-                        </td>
-                        <td className="nw">
-                          {st === "Live" ? (
-                            <a className="btn btn-sm btn-primary" href={o.link} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
-                              <Icon name="video" size={13} />
-                              Join Now
-                            </a>
-                          ) : a ? (
-                            <PcBadge t={a.st} kind={OC_ATT_K[a.st] || "gray"} />
-                          ) : (
-                            <span className="sm muted">Upcoming</span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })
-                : tblEmpty(4, "No online classes here.")}
-            </tbody>
-          </table>
-        </div>
+        {list.length ? (
+          list.map((o) => {
+            const st = v.ocStatus(o), a = st === "Scheduled" ? null : v.ocAtt(o);
+            return (
+              <button type="button" key={o.id} className="pc-fee pc-note" title="Click for details" onClick={() => open({ kind: "oc-view", id: o.id })}>
+                <DateTile date={o.date} />
+                <span className="pc-fee-t">
+                  <span className="pc-note-top">
+                    <i>{o.date === v.today ? "Today" : o.platform}</i>
+                    {o.date === v.today ? <em>{o.platform}</em> : null}
+                  </span>
+                  <b>{o.subject}</b>
+                  <small>
+                    {t12(o.start)} · {o.dur} min · {o.teacher}
+                  </small>
+                </span>
+                <span className="pc-note-end">
+                  <OcBadge st={st} />
+                  {!v.live && a ? <PcBadge t={a.st} kind={OC_ATT_K[a.st] || "gray"} /> : null}
+                </span>
+                <Icon name="chevR" size={16} />
+              </button>
+            );
+          })
+        ) : (
+          <div className="empty-row">No online classes here.</div>
+        )}
       </div>
-    </>
+    </div>
   );
 }

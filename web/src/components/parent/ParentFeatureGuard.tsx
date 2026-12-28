@@ -14,6 +14,7 @@ const PAGE_FEATURE: Record<string, string> = {
   "/parent/syllabus": "syllabus",
   "/parent/tests": "testsched",
   "/parent/report-card": "exams",
+  "/parent/remarks": "complaints",
   "/parent/complaints": "complaints",
   "/parent/ptm": "ptm",
   "/parent/guides": "guides",

@@ -84,12 +84,12 @@ const isoDay = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' 
   console.log('challans in DB', ch.length, 'sample', JSON.stringify(ch[0]));
   fs.writeFileSync(path.join(OUT, 'seed.partial.json'), JSON.stringify({ school: s.id, session: ses.id, CAMP, U, fam, classes, students: S.length }, null, 1));
   // payments (real API): Oct 92% paid in full, 4% partial; Nov 70% full, 10% partial; Dec 35% full, 10% partial
-  const rate = { '2026-10': [0.92, 0.04], '2026-11': [0.7, 0.1], '2026-12': [0.35, 0.1] }; const METH = ['Cash', 'Bank Transfer', 'Online (1Link)', 'Cash', 'Cash'];
+  const rate = { '2026-10': [0.92, 0.04], '2026-11': [0.7, 0.1], '2026-12': [0.35, 0.1] }; const METH = ['Cash', 'Online (1Link)'];
   const ctxOf = cid => A[CAMP.indexOf(cid)]; const jobs = [];
   for (const c of ch) { const tot = c.tuition_pkr + c.activity_pkr + c.computer_pkr + (Array.isArray(c.extra_charges) ? c.extra_charges.reduce((a, x) => a + Number(x.amount_pkr ?? x.amount ?? 0), 0) : Number(c.extra_charges || 0)) + (c.fine_pkr || 0) - (c.discount_amount_pkr || 0); const [f, p] = rate[c.billing_month] || [0, 0]; const x = rnd();
     if (x < f) jobs.push({ c, amt: tot }); else if (x < f + p) jobs.push({ c, amt: Math.round(tot * (0.3 + rnd() * 0.4) / 50) * 50 }); }
   let okp = 0, bad = []; await pool(jobs, 8, async j => { const d = new Date(j.c.billing_month + '-10T12:00:00Z'); d.setUTCDate(d.getUTCDate() + Math.floor(rnd() * 10)); const pd = isoDay(d) > today ? today : isoDay(d);
-    const r = await api(ctxOf(j.c.campus_id), 'POST', '/api/accountant/payments', { challan_id: j.c.id, amount_pkr: j.amt, method: pick(METH), paid_date: pd }); if (r.status < 300) okp++; else bad.push([r.status, JSON.stringify(r.json).slice(0, 100)]); });
+    const r = await api(ctxOf(j.c.campus_id), 'POST', '/api/accountant/payments', { challan_id: j.c.id, amount_pkr: j.amt, method: pick(METH) }); if (r.status < 300) okp++; else bad.push([r.status, JSON.stringify(r.json).slice(0, 100)]); });
   console.log('payments', okp, '/', jobs.length, 'failures', bad.length, bad.slice(0, 3));
   // attendance (real teacher API): last 15 weekdays up to today, per class, class teacher session
   const days = []; for (let d = new Date(now); days.length < 15; d.setDate(d.getDate() - 1)) { const wd = d.getDay(); if (wd !== 0 && isoDay(d) <= today) days.push(isoDay(d)); }

@@ -67,7 +67,7 @@ export function UpcomingList({ events, today, onDel }: { events: AdEvent[]; toda
             <div className="ev-txt">
               <div className="cell-title">{e.title}</div>
               <div className="cell-sub">
-                {WEEKDAY[dow(e.date)]} · {inD === 0 ? "today" : inD === 1 ? "tomorrow" : `in ${inD} days`} · {e.who || ""}
+                {WEEKDAY[dow(e.date)]} · {inD === 0 ? "today" : inD === 1 ? "tomorrow" : `in ${inD} days`} · {e.classes?.length ? e.classes.join(", ") : e.who || ""}
               </div>
             </div>
             <span className={`ev-type ${tone}`}>

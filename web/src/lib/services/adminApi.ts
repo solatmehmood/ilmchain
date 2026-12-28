@@ -517,6 +517,12 @@ export async function apiSaveStudentAttendance(
   };
 }
 
+/** One student's marks in the current session, newest first. */
+export async function apiFetchOneStudentAttendance(studentId: string): Promise<Array<{ date: string; status: string }>> {
+  const j = await call("GET", `/api/teacher/attendance?studentId=${encodeURIComponent(studentId)}`);
+  return ((j.attendance as Row[]) ?? []).map((x) => ({ date: str(x.att_date), status: str(x.status) }));
+}
+
 export async function apiFetchStudentAttendanceMonth(
   month: string
 ): Promise<Array<{ studentId: string; admissionNo: string; date: string; status: "Present" | "Absent" | "Late"; note: string | null }>> {
@@ -623,6 +629,7 @@ export async function apiPatchStudent(dbId: string, s: StudentEdit, classId: str
     address: s.address || "",
     guardian_name: s.guardianName,
     guardian_phone: s.guardianPhone,
+    guardian_email: s.guardianEmail ?? "",
     concession_type: type,
     concession_value: type === "None" ? 0 : s.concessionValue ?? defaultPct,
     concession_unit: s.concessionUnit ?? "pct",

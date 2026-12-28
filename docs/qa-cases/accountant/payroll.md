@@ -13,4 +13,4 @@
 | PAY-P4 | Regression | Pay drawer: Base Salary, Allowances, Working Days and Other Deductions cannot be clicked and a Draft takes them from Salary Structure; a Draft fills Absent Days and Attendance Deduction from that month's staff attendance and rules, and Net follows | |
 | PAY-P5 | Regression | Pay drawer of an Approved payslip has no "Approve, pay later" button, only Cancel and Pay; a Draft has all three | |
 
-Rows with a blank Result were not run one by one; database-mode results are in `db-run.md`.
+Rows with a blank Result were not run one by one; database-mode results are in `test-cases.md`.

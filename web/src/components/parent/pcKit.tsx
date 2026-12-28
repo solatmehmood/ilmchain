@@ -27,7 +27,7 @@ export { t12, toMin } from "@/components/admin/adDerive";
 /** Runtime STAT_META entries used on parent pages (parent-locked.html after every Object.assign); unknown labels fall back to info/blue. */
 const PC_STAT: Record<string, [string, string]> = {
   "Attendance Rate": ["check", "green"], Present: ["check", "green"], Absent: ["alert", "red"], "Late & Leave": ["clock", "amber"],
-  "Monthly Fee": ["card", "navy"], "Homework Due": ["clip", "amber"], "Class Diary": ["file", "blue"], Notices: ["bell", "green"],
+  "Monthly Fee": ["card", "navy"], "Fees Due": ["card", "navy"], "Homework Due": ["clip", "amber"], "Class Diary": ["file", "blue"], Notices: ["bell", "green"],
   "Total Marks": ["award", "navy"], Percentage: ["trend", "blue"], "Class Position": ["users", "amber"],
   Open: ["flag", "amber"], "In Review": ["clock", "blue"], Resolved: ["check", "green"], "Past Meetings": ["clock", "navy"],
   Missed: ["x", "red"], "Upcoming Tests": ["clip", "amber"], Completed: ["tick", "green"], "Average Score": ["award", "blue"],
@@ -163,10 +163,11 @@ export function diaryVisible(v: PcView, ui: PcUiState) {
   const q = (ui.dQ || "").trim().toLowerCase();
   return v.diary
     .filter((e) => (e.cls === v.child.className || e.cls === "All") && (ui.pDiaryType === "All" || e.type === ui.pDiaryType))
+    .filter((e) => !ui.dMonth || e.date.startsWith(ui.dMonth))
     .filter((e) => (ui.dSub === "all" || e.subject === ui.dSub) && (!q || `${e.title} ${e.body} ${e.subject} ${e.by}`.toLowerCase().includes(q)))
     .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id, undefined, { numeric: true }));
 }
-export const myCfList = (v: PcView, ui: PcUiState) => v.complaints.slice().sort((a, b) => b.date.localeCompare(a.date)).filter((c) => ui.myCf === "all" || c.status === ui.myCf);
+export const myCfList = (v: PcView, ui: PcUiState) => v.complaints.slice().sort((a, b) => b.date.localeCompare(a.date)).filter((c) => (ui.myCf === "all" || c.status === ui.myCf) && (!ui.cfMonth || c.date.startsWith(ui.cfMonth)));
 
 /** Design EXPORTS[k] for the parent pages (injectExport "Export" button). */
 export interface ExportOpt { k?: string; l: string; h: string; rows: () => Array<Array<string | number>>; file: string }
@@ -187,12 +188,12 @@ export function exportDef(k: string, v: PcView, ui: PcUiState): { title?: string
       sub: s.name,
       opts: [
         {
-          k: "v", l: "Fee vouchers", h: "Every voucher with amount, paid and balance", file: `fee-statement-${s.id}.csv`,
-          rows: () => [["Voucher", "Month", "Due", "Amount", "Paid", "Balance", "Status"], ...v.challansOf(s).slice().reverse().map((c) => [c.id, c.month, dueOn(c), v.cTotal(c), c.paid, v.cBal(c), feeSt(v, c)])],
+          k: "v", l: "Fees to pay", h: "Unpaid months with amount, paid and balance", file: `fee-statement-${s.id}.csv`,
+          rows: () => [["Voucher", "Month", "Due", "Amount", "Paid", "Balance", "Status"], ...v.challansOf(s).filter((c) => v.cBal(c) > 0 && inPfMonth(ui, c.month)).reverse().map((c) => [c.id, c.month, dueOn(c), v.cTotal(c), c.paid, v.cBal(c), feeSt(v, c)])],
         },
         {
           k: "r", l: "Payment receipts", h: "Receipts issued by the accounts office", file: `receipts-${s.id}.csv`,
-          rows: () => [["Receipt", "Date", "Voucher", "Method", "Amount"], ...v.paymentsOf(s).map((p) => [p.id, p.date, p.challan_id, p.method, p.amount])],
+          rows: () => [["Receipt", "Date", "Voucher", "Method", "Amount"], ...v.paymentsOf(s).filter((p) => inPfMonth(ui, v.challan(p.challan_id)?.month ?? "")).map((p) => [p.id, p.date, p.challan_id, p.method, p.amount])],
         },
       ],
     };
@@ -200,6 +201,8 @@ export function exportDef(k: string, v: PcView, ui: PcUiState): { title?: string
   // mycf
   return { opts: [{ l: "", h: "", file: "my-submissions.csv", rows: () => [["ID", "Date", "Type", "Category", "Subject", "Status", "Replies"], ...myCfList(v, ui).map((c) => [c.id, c.date, c.type, c.category, c.subject, c.status, c.thread.length])] }] };
 }
+/** Fees page month filter: the billing month, for fees and their receipts. */
+export const inPfMonth = (ui: PcUiState, month: string) => !ui.pfMonth || month === ui.pfMonth;
 /** Design feeSt(): Paid / Overdue / Partial / Due. */
 export const feeSt = (v: PcView, c: Parameters<PcView["cBal"]>[0]) => (v.cBal(c) === 0 ? "Paid" : v.isOverdue(c) ? "Overdue" : c.paid > 0 ? "Partial" : "Due");
 
@@ -240,4 +243,15 @@ export function printEl(id: string) {
   window.addEventListener("afterprint", done);
   window.print();
   setTimeout(done, 1000);
+}
+
+/** Day-and-month tile at the start of a row. */
+export function DateTile({ date }: { date: string }) {
+  const [day, month] = fshort(date).split(" ");
+  return (
+    <span className="pc-note-date">
+      <b>{day}</b>
+      <small>{month}</small>
+    </span>
+  );
 }

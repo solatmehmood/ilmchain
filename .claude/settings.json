@@ -13,5 +13,18 @@
   },
   "env": {
     "CAVEMAN_DEFAULT_MODE": "ultra"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -c 'select((.tool_input.file_path // \"\") | test(\"docs/qa-cases/\")) | {hookSpecificOutput:{hookEventName:\"PreToolUse\",additionalContext:\"Writing test cases: follow .claude/skills/write-test-cases/SKILL.md (read it first if not read this session).\"}}' 2>/dev/null || true"
+          }
+        ]
+      }
+    ]
   }
 }

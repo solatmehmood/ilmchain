@@ -1,3 +1,5 @@
+import { campusEvents } from "@/lib/supabase/calendarEvents";
+import { isOffType, offDay } from "@/lib/calendar/offDays";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { currentSessionId } from "@/lib/supabase/currentSession";
 import {
@@ -161,6 +163,14 @@ export async function POST(request: Request) {
   const requestedIds = Array.from(new Set(body.entries.map((e) => e.student_id!.trim())));
   const denied = await studentWriteError(guard.supabase, guard.profile, session.id, requestedIds, "mark attendance");
   if (denied) return apiError(denied, 403);
+
+  const closed = (await campusEvents(schoolId, campusId)).filter((e) => e.date === attDate && isOffType(e.type));
+  if (closed.length) {
+    const { data: kids, error: kidsErr } = await createSupabaseAdminClient().from("students").select("class_name").eq("school_id", schoolId).in("id", requestedIds);
+    if (kidsErr) return apiError("Could not check the school calendar.", 500);
+    const off = (kids ?? []).map((k) => offDay(closed, attDate, String(k.class_name))).find(Boolean);
+    if (off) return apiError(`${off.title} (${off.type}): attendance is not marked on this day.`, 409);
+  }
 
   // Deduplicate by student_id (last entry wins) to avoid Postgres ON CONFLICT duplicate-row 500s
   const deduped = new Map<string, AttendanceEntryInput>();

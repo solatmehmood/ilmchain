@@ -61,6 +61,7 @@ export type PcOverlay =
   | { kind: "ptm-view"; id: string }
   | { kind: "oc-view"; id: string }
   | { kind: "ts-view"; id: string }
+  | { kind: "tf-view"; id: string }
   | { kind: "pay"; id: string }
   | { kind: "export"; k: "pfees" }
   | null;
@@ -71,18 +72,26 @@ const UI0 = {
   pAttF: "all",
   pfTab: "challans",
   pfSt: "all",
+  pfMonth: "",
   pDiaryType: "All",
   dSub: "all",
+  dMonth: "",
   dQ: "",
   reportTerm: "First Term",
   pRepF: "all",
   myCf: "all",
   pPtmSt: "all",
   ptmKid: "all",
+  cfMonth: "",
+  tfMonth: "",
+  tfType: "all",
+  ptmMonth: "",
   pOcSt: "all",
   pOcSub: "all",
   pTsTab: "upcoming",
   pTsSub: "all",
+  pTsMonth: "",
+  pOcMonth: "",
 };
 export type PcUiState = typeof UI0;
 
@@ -171,7 +180,7 @@ export function usePcView() {
     /* attendance */
     const attRecs = (s: Student): Array<[string, AttV]> =>
       (st.data.attendance[s.id] ?? [])
-        .map((d): [string, AttV] => [d.date, d.status === "Present" ? "P" : d.status === "Late" ? "L" : "A"])
+        .map((d): [string, AttV] => [d.date, d.status === "Present" ? "P" : d.status === "Late" ? "L" : d.note === "Leave" ? "Lv" : "A"])
         .sort((a, b) => b[0].localeCompare(a[0]));
     const attSummary = (s: Student) => {
       const o = { P: 0, A: 0, L: 0, Lv: 0, total: 0, pct: null as number | null };
@@ -262,6 +271,7 @@ export function usePcView() {
 
     return {
       store: st,
+      teacherNotes: st.data.feedback ?? [],
       PARENT,
       person: PARENT,
       email: session?.user.email ?? "",

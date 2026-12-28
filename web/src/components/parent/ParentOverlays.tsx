@@ -10,16 +10,16 @@
 import React, { useEffect, useState } from "react";
 import { CharCount, DesignDrawer, DesignModal, Field, FormError, overLimitMsg } from "@/components/design/kit";
 import { Icon } from "@/components/design/Icon";
+import { Detail } from "@/components/design/Detail";
 import { designToast } from "@/lib/design/toasts";
 import { fdate, monthLabel } from "@/lib/design/charts";
-import { PC_HEX } from "@/lib/design/pcMarkup";
-import { CancelBtn, FI, FSeg, Sel } from "@/components/admin/AdminOverlays";
+import { CancelBtn, FI, Sel } from "@/components/admin/AdminOverlays";
 import { Av } from "@/components/admin/SiblingLinksView";
 import { ReceiptDoc, VoucherDoc, type FeeDocCtx } from "@/components/accountant/AccountantOverlays";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { MOCK_PROFILES } from "@/lib/services/mockData";
-import { OC_ATT_K, PTM_K, dow, usePcUi, usePcView, type PcOverlay } from "@/components/parent/pcUi";
-import { OcBadge, PcBadge, PlatIc, WEEKDAY, dlCSV, exportDef, feeSt, printEl, t12 } from "@/components/parent/pcKit";
+import { dow, usePcUi, usePcView, type PcOverlay } from "@/components/parent/pcUi";
+import { PcBadge, WEEKDAY, dlCSV, exportDef, feeSt, printEl, t12 } from "@/components/parent/pcKit";
 
 type OP = { open: boolean; onClose: () => void };
 type V = ReturnType<typeof usePcView>;
@@ -51,6 +51,8 @@ export function ParentOverlayHost() {
       return <OnlineView key={k} id={o.id} {...p} />;
     case "ts-view":
       return <TestView key={k} id={o.id} {...p} />;
+    case "tf-view":
+      return <TeacherNoteView key={k} id={o.id} {...p} />;
     case "export":
       return <ExportModal key={k} {...p} />;
     default:
@@ -138,36 +140,13 @@ function DiaryView({ id, open, onClose }: OP & { id: string }) {
   if (!e) return null;
   const clsL = e.cls === "All" ? "All Classes" : e.cls;
   return (
-    <DesignDrawer
-      open={open}
-      onClose={onClose}
-      title={e.title}
-      sub={`${e.type} · ${clsL}${e.subject ? " · " + e.subject : ""}`}
-      foot={
-        <button type="button" className="btn btn-primary" onClick={onClose}>
-          <Icon name="x" size={15} />
-          Close
-        </button>
-      }
-    >
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
-        <PcBadge t={e.type} /> <span className="chip">{clsL}</span> {e.subject ? <span className="chip accent">{e.subject}</span> : null}{" "}
-        {e.due ? (
-          <span className="t-diary-due">
-            <Icon name="calendar" size={12} />
-            Due {fdate(e.due)}
-          </span>
-        ) : null}
-      </div>
-      <div className="card" style={{ padding: 16, background: PC_HEX.noteBg, border: "1px solid var(--border)", marginBottom: 16 }}>
-        <div style={{ fontSize: 14, lineHeight: 1.65, color: "var(--text)" }}>{e.body}</div>
-      </div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12.5, color: "var(--muted)" }}>
-        <span>
-          Posted by <strong style={{ color: "var(--text)" }}>{e.by}</strong>
-        </span>
-        <span>{fdate(e.date)}</span>
-      </div>
+    <DesignDrawer open={open} onClose={onClose} title={e.title} icon="book" sub={`${e.type}${e.subject ? " · " + e.subject : ""}`}>
+      <Detail
+        label={e.due ? "Due on" : "Posted on"}
+        big={fdate(e.due || e.date)}
+        facts={[["Class", clsL], e.due ? ["Posted on", fdate(e.date)] : ["Type", e.type]]}
+        rows={[["Details", e.body], ["Posted by", e.by]]}
+      />
     </DesignDrawer>
   );
 }
@@ -179,22 +158,10 @@ function FbView({ id, open, onClose }: OP & { id: string }) {
   if (!c) return null;
   const steps = ["Open", "In Review", "Resolved"], idx = steps.indexOf(c.status);
   return (
-    <DesignDrawer
-      open={open}
-      onClose={onClose}
-      title={c.subject}
-      sub={`${c.id} · ${c.type} · ${c.category.replace(/ & /g, " And ")} · ${fdate(c.date)}`}
-      foot={
-        <button type="button" className="btn btn-primary" onClick={onClose}>
-          <Icon name="x" size={15} />
-          Close
-        </button>
-      }
-    >
-      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
-        <PcBadge t={c.status} /> <span className="chip">{c.category.replace(/ & /g, " And ")}</span> <span className="chip">{c.type}</span>
-      </div>
-      <div className="stepper" style={{ margin: "0 0 16px" }}>
+    <DesignDrawer open={open} onClose={onClose} title={c.subject} icon="message" sub={`${c.id} · ${c.type}`}>
+      <Detail label="Status" big={c.status} facts={[["Sent on", fdate(c.date)], ["Category", c.category.replace(/ & /g, " And ")]]} rows={[["Details", c.body]]}>
+        <div>
+      <div className="stepper" style={{ margin: 0 }}>
         {steps.map((s, i) => (
           <React.Fragment key={s}>
             {i ? <span className={`step-line ${i <= idx ? "done" : ""}`} /> : null}
@@ -205,9 +172,8 @@ function FbView({ id, open, onClose }: OP & { id: string }) {
           </React.Fragment>
         ))}
       </div>
-      <div className="card" style={{ padding: "14px 16px", background: PC_HEX.noteBg, border: "1px solid var(--border)", marginBottom: 16 }}>
-        <div style={{ fontSize: 13.5, lineHeight: 1.65, color: "var(--text)" }}>{c.body}</div>
-      </div>
+        </div>
+        <div>
       <div className="sm strong" style={{ color: "var(--text-2)", marginBottom: 8 }}>
         Administration Responses ({c.thread.length})
       </div>
@@ -229,6 +195,8 @@ function FbView({ id, open, onClose }: OP & { id: string }) {
       ) : (
         <p className="sm muted">No responses yet.</p>
       )}
+        </div>
+      </Detail>
     </DesignDrawer>
   );
 }
@@ -291,8 +259,8 @@ function FeedbackForm({ open, onClose }: OP) {
           <Field label="About" cls="span2">
             <Sel name="child" opts={[...v.kids.map((s): [string, string] => [s.id, `${s.name} · ${s.className}`]), ["school", "Whole school / not about one child"]]} value={f.child} onChange={(x) => up({ child: x })} />
           </Field>
-          <Field label="Type" cls="span2" div>
-            <FSeg name="type" opts={["Feedback", "Complaint"]} cur={f.type} onPick={(x) => up({ type: x })} />
+          <Field label="Type" cls="span2">
+            <Sel name="type" opts={["Feedback", "Complaint"]} value={f.type} onChange={(x) => up({ type: x })} />
           </Field>
           <Field label="Category" req>
             <Sel name="category" opts={CF_CATS} value={f.category} onChange={(x) => up({ category: x })} />
@@ -325,66 +293,43 @@ function PtmView({ id, open, onClose }: OP & { id: string }) {
       open={open}
       onClose={onClose}
       title={p.agenda}
-      sub={`${fdate(p.date)} · ${t12(p.start)} – ${t12(p.end)} · ${p.cls}`}
+      icon="calendar"
+      sub={p.cls}
       foot={
-        <>
-          {online && upcoming ? (
-            <a className="btn btn-primary" href={p.link} target="_blank" rel="noopener noreferrer">
-              <Icon name="video" size={14} />
-              Join Online
-            </a>
-          ) : null}
-          <button type="button" className={`btn ${online && upcoming ? "" : "btn-primary"}`} onClick={onClose}>
-            <Icon name="x" size={15} />
-            Close
-          </button>
-        </>
+        online && upcoming ? (
+          <a className="btn btn-primary" href={p.link} target="_blank" rel="noopener noreferrer">
+            <Icon name="video" size={14} />
+            Join Online
+          </a>
+        ) : undefined
       }
     >
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
-        <PcBadge t={p.status} kind={PTM_K[p.status] || "gray"} />
-        <span className="chip">{online ? "Online" : p.venue || "In-person"}</span>
-        {ks.map((k) => (
-          <span key={k.id} className="chip accent">
-            {k.name}
-          </span>
-        ))}
-      </div>
-      <dl className="kv" style={{ marginBottom: 16 }}>
-        <dt>
-          <Icon name="user" size={13} />
-          Teacher
-        </dt>
-        <dd>{p.teacher}</dd>
-        <dt>
-          <Icon name="calendar" size={13} />
-          Schedule
-        </dt>
-        <dd>
-          {WEEKDAY[dow(p.date)]}, {fdate(p.date)} · {t12(p.start)} – {t12(p.end)}
-        </dd>
-        <dt>
-          <Icon name={online ? "video" : "pin"} size={13} />
-          {online ? "Meeting Link" : "Venue"}
-        </dt>
-        <dd>
-          {online ? (
-            <a className="ptm-link" href={p.link} target="_blank" rel="noopener noreferrer">
-              {p.link}
-            </a>
-          ) : (
-            p.venue || "School Campus"
-          )}
-        </dd>
-      </dl>
-      {p.notes ? (
-        <div className="card" style={{ padding: "14px 16px", background: PC_HEX.noteBg, border: "1px solid var(--border)" }}>
-          <div className="sm muted" style={{ marginBottom: 4 }}>
-            Outcome Notes
-          </div>
-          <div style={{ fontSize: 13.5, lineHeight: 1.6 }}>{p.notes}</div>
-        </div>
-      ) : null}
+      <Detail
+        label="Meeting on"
+        big={fdate(p.date)}
+        note={<p>{WEEKDAY[dow(p.date)]} · {t12(p.start)} – {t12(p.end)}</p>}
+        facts={[["Status", p.status], ["Mode", online ? "Online" : "In person"]]}
+        rows={[
+          ["Teacher", p.teacher],
+          ["For", ks.map((k) => k.name).join(", ")],
+          online
+            ? ["Meeting link", p.link ? <a className="ptm-link" href={p.link} target="_blank" rel="noopener noreferrer">{p.link}</a> : null]
+            : ["Venue", p.venue || "School Campus"],
+          ["Outcome notes", p.notes],
+        ]}
+      />
+    </DesignDrawer>
+  );
+}
+
+/* ---------- teacher's note about a child (app-only) ---------- */
+function TeacherNoteView({ id, open, onClose }: OP & { id: string }) {
+  const v = usePcView();
+  const n = v.teacherNotes.find((x) => x.id === id);
+  if (!n) return null;
+  return (
+    <DesignDrawer open={open} onClose={onClose} title={`${n.area} · ${n.student}`} icon="message" sub={n.className}>
+      <Detail label="Teacher feedback" big={n.type} facts={[["About", n.area], ["Date", fdate(n.date)]]} rows={[["Details", n.note], ["Teacher", n.teacher]]} />
     </DesignDrawer>
   );
 }
@@ -401,53 +346,31 @@ function OnlineView({ id, open, onClose }: OP & { id: string }) {
       open={open}
       onClose={onClose}
       title={`${o.subject} · ${o.cls}`}
-      sub={`${fdate(o.date)} · ${t12(o.start)} (${o.dur} min) · ${o.platform}`}
+      icon="video"
+      sub={o.platform}
       foot={
-        <>
-          {joinable ? (
-            <a className="btn btn-primary" href={o.link} target="_blank" rel="noopener noreferrer">
-              <Icon name="video" size={14} />
-              Join Class
-            </a>
-          ) : null}
-          <button type="button" className={`btn ${joinable ? "" : "btn-primary"}`} onClick={onClose}>
-            <Icon name="x" size={15} />
-            Close
-          </button>
-        </>
+        joinable ? (
+          <a className="btn btn-primary" href={o.link} target="_blank" rel="noopener noreferrer">
+            <Icon name="video" size={14} />
+            Join Class
+          </a>
+        ) : undefined
       }
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
-        <OcBadge st={st} /> <PlatIc p={o.platform} />
-      </div>
-      <dl className="kv">
-        <dt>
-          <Icon name="user" size={13} />
-          Teacher
-        </dt>
-        <dd>{o.teacher}</dd>
-        <dt>
-          <Icon name="clock" size={13} />
-          Schedule
-        </dt>
-        <dd>
-          {WEEKDAY[dow(o.date)]}, {fdate(o.date)} at {t12(o.start)} ({o.dur} min)
-        </dd>
-        <dt>
-          <Icon name="check" size={13} />
-          {k.name.split(" ")[0]}’s Attendance
-        </dt>
-        <dd>
-          {a ? (
-            <>
-              <PcBadge t={a.st} kind={OC_ATT_K[a.st] || "gray"} />
-              {a.join ? ` · Joined ${t12(a.join)}${a.mins ? ` (${a.mins} min)` : ""}` : null}
-            </>
-          ) : (
-            <span className="muted">Not started yet</span>
-          )}
-        </dd>
-      </dl>
+      <Detail
+        label="Class on"
+        big={fdate(o.date)}
+        note={<p>{WEEKDAY[dow(o.date)]} · {t12(o.start)}</p>}
+        facts={[["Duration", `${o.dur} min`], ["Status", st]]}
+        rows={[
+          ["Teacher", o.teacher],
+          [`${o.platform} link`, o.link ? <a className="ptm-link" href={o.link} target="_blank" rel="noopener noreferrer">{o.link}</a> : null],
+          [
+            `${k.name.split(" ")[0]}’s attendance`,
+            v.live ? null : a ? `${a.st}${a.join ? ` · joined ${t12(a.join)}${a.mins ? ` (${a.mins} min)` : ""}` : ""}` : "Not started yet",
+          ],
+        ]}
+      />
     </DesignDrawer>
   );
 }
@@ -459,59 +382,34 @@ function TestView({ id, open, onClose }: OP & { id: string }) {
   if (!t) return null;
   const k = v.child, done = v.tsDone(t), s = done ? (t.scores![k.id] ?? null) : null;
   const pct = s != null ? Math.round((s / t.marks) * 100) : null, avgRaw = done ? v.tsAvg(t) : null, avg = avgRaw == null ? null : Math.round(avgRaw);
+  const first = k.name.split(" ")[0];
   return (
-    <DesignDrawer
-      open={open}
-      onClose={onClose}
-      title={`${t.subject} · ${t.kind}`}
-      sub={`${t.cls} · ${fdate(t.date)} · ${t12(t.time)}`}
-      foot={
-        <button type="button" className="btn btn-primary" onClick={onClose}>
-          <Icon name="x" size={15} />
-          Close
-        </button>
-      }
-    >
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
-        {done ? <PcBadge t="Published" kind="green" /> : <PcBadge t="Upcoming" kind="blue" />} <span className="chip">{t.marks} marks</span> <span className="chip">{t.dur} min</span>
-      </div>
-      <dl className="kv" style={{ marginBottom: 16 }}>
-        <dt>
-          <Icon name="book" size={13} />
-          Title
-        </dt>
-        <dd>{t.title}</dd>
-        <dt>
-          <Icon name="clip" size={13} />
-          Syllabus Topics
-        </dt>
-        <dd>{t.topics}</dd>
-        <dt>
-          <Icon name="user" size={13} />
-          Teacher
-        </dt>
-        <dd>{t.teacher}</dd>
-      </dl>
-      {done ? (
-        <div className="oc-kpis">
-          <div>
-            <b>{s == null ? (v.live ? "Not recorded" : "Absent") : `${s}/${t.marks}`}</b>
-            <span>{k.name.split(" ")[0]}’s Score</span>
-          </div>
-          <div>
-            <b>{pct == null ? "—" : pct + "%"}</b>
-            <span>Percentage</span>
-          </div>
-          <div>
-            <b>{avg == null ? "—" : `${avg}%`}</b>
-            <span>Class Average</span>
-          </div>
-          <div>
-            <b>{pct == null || avg == null ? "—" : pct >= avg ? "Above Avg" : "Below Avg"}</b>
-            <span>Standing</span>
-          </div>
-        </div>
-      ) : null}
+    <DesignDrawer open={open} onClose={onClose} title={t.title || `${t.subject} ${t.kind}`} icon="clip" sub={`${t.subject} · ${t.kind}`}>
+      <Detail
+        label={done ? `${first}’s score` : "Test on"}
+        big={done ? (s == null ? (v.live ? "Not recorded" : "Absent") : <>{s}<small> / {t.marks}</small></>) : fdate(t.date)}
+        note={
+          !done ? (
+            <p>{t12(t.time)}</p>
+          ) : pct == null ? null : (
+            <>
+              <div className="pc-tv-bar" role="img" aria-label={`${pct} percent${avg == null ? "" : `, class average ${avg} percent`}`}>
+                <i style={{ width: `${pct}%` }} />
+                {avg == null ? null : <u style={{ left: `${avg}%` }} />}
+              </div>
+              <p>
+                <strong>{pct}%</strong>
+                {avg == null ? null : ` · class average ${avg}% · ${pct >= avg ? "above" : "below"} average`}
+              </p>
+            </>
+          )
+        }
+        facts={[
+          done ? ["Date", fdate(t.date)] : ["Duration", `${t.dur} min`],
+          done ? ["Duration", `${t.dur} min`] : ["Total marks", t.marks],
+        ]}
+        rows={[[done ? "Topics covered" : "Topics to study", t.topics], ["Teacher", t.teacher]]}
+      />
     </DesignDrawer>
   );
 }

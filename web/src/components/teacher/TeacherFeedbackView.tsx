@@ -2,7 +2,9 @@
 
 /** Exact port of design P['t-feedback'] (teacher-locked.html ~6350) + A['t-fb-*'] / A['my-cf'] handlers. */
 
-import React from "react";
+import React, { useState } from "react";
+import { StudentFeedbackPanel } from "@/components/teacher/StudentFeedbackPanel";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
 import { fdate } from "@/lib/design/charts";
@@ -10,6 +12,7 @@ import { useTcUi, useTcView } from "@/components/teacher/tcUi";
 import { Segx, TcBadge, TcHead, tcCSV } from "@/components/teacher/tcKit";
 
 export function TeacherFeedbackView() {
+  const [about, setAbout] = useState("school");
   const { ui, setUi, open } = useTcUi();
   const v = useTcView();
   const mine = v.complaints.slice().sort((a, b) => b.date.localeCompare(a.date));
@@ -28,6 +31,13 @@ export function TeacherFeedbackView() {
     list.forEach((c) => rows.push([c.id, c.date, c.type, c.category, c.subject, c.status, c.thread.length]));
     tcCSV(`teacher-feedback-${v.today}.csv`, rows, "Feedback CSV downloaded.");
   };
+
+  const tabs = isSupabaseConfigured() ? (
+    <div className="mb seg-pills">
+      <Segx opts={[["school", "To School"], ["students", "About Students"]]} cur={about} onPick={setAbout} />
+    </div>
+  ) : null;
+  if (about === "students") return <StudentFeedbackPanel tabs={tabs} />;
 
   return (
     <>
@@ -48,6 +58,7 @@ export function TeacherFeedbackView() {
           </>
         }
       />
+      {tabs}
       <div className="pg-filters mb">
           <div className="search">
             <Icon name="search" size={15} />

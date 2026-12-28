@@ -19,7 +19,6 @@ const CASES_SA = [
 // [name, design page, design action, app path, app action, 'drawer'|'modal']
 // App selectors are class/text based (ported markup does not have to keep data-action attributes).
 const CASES_GROUP = [
- ['gp-export','gp-overview', d=>d.click('.page-actions [data-action="export"]'), '/executive', a=>a.click('.page-actions button:has-text("Export")'), 'modal'],
  ['gp-new-notice','gp-overview', d=>d.click('.page-actions button:has-text("New Announcement")'), '/executive', a=>a.click('.page-actions button:has-text("New Announcement")'), 'modal'],
  ['gp-camp-export','gp-campus', d=>d.click('.page-actions [data-action="export"]'), '/executive/campuses', a=>a.click('.page-actions button:has-text("Export")'), 'modal'],
  ['gp-camp-new-notice','gp-campus', d=>d.click('.page-actions button:has-text("New Announcement")'), '/executive/campuses', a=>a.click('.page-actions button:has-text("New Announcement")'), 'modal'],

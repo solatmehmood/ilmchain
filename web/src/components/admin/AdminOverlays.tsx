@@ -8,6 +8,7 @@
  * Writes use the admin store where an action exists; otherwise session-only `ext` (never persisted).
  */
 
+import { EVENT_TYPES, isOffType, type EventType } from "@/lib/calendar/offDays";
 import { DateField } from "@/components/design/CalendarFilter";
 import { sameTime } from "@/lib/utils/paperSlot";
 import { Select } from "@/components/design/Select";
@@ -35,6 +36,8 @@ import { OTHER_KIND, TEST_KINDS, useTests } from "@/components/admin/TestSchedul
 import { OcBadge, PlatIc } from "@/components/admin/OnlineClassesView";
 import { Av } from "@/components/admin/SiblingLinksView";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { Badge } from "@/components/design/kit";
+import { apiFetchOneStudentAttendance } from "@/lib/services/adminApi";
 import { PHONE_ERROR, isValidPhone } from "@/lib/utils/phone";
 import { DEMO_NOW, OC_DUR, ocDur, ocHost, ocSum, t12, to24, toMin } from "@/components/admin/adDerive";
 import type { CampusExpense, CampusStaffMember } from "@/lib/services/adminStore";
@@ -203,7 +206,7 @@ function AdminOverlaySwitch() {
     case "edit-session":
       return <SessionForm key={k} {...p} />;
     case "add-event":
-      return <EventForm key={k} {...p} />;
+      return <EventForm date={o.date} key={k} {...p} />;
     case "add-expense":
     case "add-asset":
       return <ExpenseForm key={k} capex={o.kind === "add-asset"} {...p} />;
@@ -251,6 +254,18 @@ function StudentDrawer({ id, open, onClose }: OP & { id: string }) {
     ink.style.left = `${on.offsetLeft}px`;
     ink.style.width = `${on.offsetWidth}px`;
   });
+  // Supabase mode reads this student's own marks; the list is empty while loading or in mock mode.
+  const [marks, setMarks] = useState<Array<{ date: string; status: string }> | null>(null);
+  const dbId = s?.dbId;
+  useEffect(() => {
+    setMarks(null);
+    if (!open || tab !== "attendance" || !dbId || !isSupabaseConfigured()) return;
+    let live = true;
+    apiFetchOneStudentAttendance(dbId).then((m) => live && setMarks(m)).catch(() => live && designToast("Attendance could not be loaded.", "warn"));
+    return () => {
+      live = false;
+    };
+  }, [open, tab, dbId]);
   if (!s) return null;
   const tabs = ([["profile", "user", "Profile"], v.feat("attendance") && ["attendance", "check", "Attendance"], v.feat("fees") && ["fees", "wallet", "Fees"]].filter(Boolean) as string[][]);
   const cls = v.classes.find((c) => v.classLabel(c) === s.className);
@@ -262,13 +277,13 @@ function StudentDrawer({ id, open, onClose }: OP & { id: string }) {
         <div className="att-boxes">
           {[["P", "Present"], ["A", "Absent"], ["L", "Late"], ["Lv", "Leave"]].map(([k, l]) => (
             <div className={`box ${k}`} key={k}>
-              <b>0</b>
+              <b>{isSupabaseConfigured() ? (marks ? marks.filter((m) => m.status === l).length : "—") : 0}</b>
               <span>{l}</span>
             </div>
           ))}
         </div>
         <div className="row-between mt">
-          <span className="sm sec">Attendance rate since 01 Oct</span>
+          <span className="sm sec">Attendance rate since {marks?.length ? fdate(marks[marks.length - 1].date) : "01 Oct"}</span>
           <strong>{s.attendancePct != null ? `${s.attendancePct}%` : "—"}</strong>
         </div>
         <div className={`bar mt-s ${(s.attendancePct ?? 0) >= 90 ? "ok" : (s.attendancePct ?? 0) >= 80 ? "" : "warn"}`}>
@@ -281,7 +296,17 @@ function StudentDrawer({ id, open, onClose }: OP & { id: string }) {
           </span>
         </div>
         <table className="mini-tbl">
-          <tbody />
+          <tbody>
+            {marks?.slice(0, 10).map((m) => (
+              <tr key={m.date}>
+                <td className="nw">{fdate(m.date)}</td>
+                <td className="sec">{WEEKDAY[dow(m.date)]}</td>
+                <td className="r">
+                  <Badge>{m.status}</Badge>
+                </td>
+              </tr>
+            ))}
+          </tbody>
         </table>
       </>
     );
@@ -554,6 +579,7 @@ function StudentForm({ id, open, onClose }: OP & { id?: string }) {
         address: f.address.trim(),
         guardianName: f.guardian.trim(),
         guardianPhone: f.phone.trim(),
+        guardianEmail: f.email.trim(),
         concessionType: f.discount as FeeDiscountType,
         concessionValue: untouched ? s.concessionValue : f.discount === "Custom" ? customPct ?? 0 : undefined,
         concessionUnit: untouched ? s.concessionUnit : pkr ? "pkr" : "pct",
@@ -611,8 +637,8 @@ function StudentForm({ id, open, onClose }: OP & { id?: string }) {
         <div className="form-grid">
           <div className="form-section">Student</div>
           <FI label="Full name" req cls="span2" type="text" name="name" value={f.name} placeholder="e.g. Hiba Naqvi" required onChange={(e) => up({ name: e.target.value })} />
-          <Field label="Gender" div>
-            <FSeg name="gender" opts={["Female", "Male"]} cur={f.gender} onPick={(x) => up({ gender: x })} />
+          <Field label="Gender">
+            <Sel name="gender" opts={[["", "Select gender"], "Female", "Male"]} value={f.gender} onChange={(x) => up({ gender: x })} />
           </Field>
           <FI label="Date of birth" type="date" name="dob" value={f.dob} max={v.today} onChange={(e) => up({ dob: e.target.value })} />
           <Field label="Class And section" req>
@@ -657,9 +683,8 @@ function StudentForm({ id, open, onClose }: OP & { id?: string }) {
             type="email"
             name="email"
             value={f.email}
-            readOnly={Boolean(s)}
             placeholder="name@mail.com"
-            hint={s ? "This is the parent's login and cannot be changed here." : "Parent portal login credentials are emailed automatically when an email is provided."}
+            hint={s ? "This is the parent's login. Changing it changes their sign-in email, for siblings too." : "Parent portal login credentials are emailed automatically when an email is provided."}
             onChange={(e) => up({ email: e.target.value })}
           />
           <FI label="Home address" cls="span2" type="text" name="address" value={f.address} placeholder="House, area, city" onChange={(e) => up({ address: e.target.value })} />
@@ -1388,13 +1413,18 @@ function SessionForm({ open, onClose }: OP) {
 }
 
 /* ---------- calendar event (A['add-event']) ---------- */
-function EventForm({ open, onClose }: OP) {
+function EventForm({ open, onClose, date }: OP & { date?: string }) {
   const v = useAdminView();
   const { guard, setExt } = useAdminUi();
   const minDate = minTodayIso(v.today);
-  const [f, setF] = useState({ title: "", date: addDays(minDate, 7), type: "Event", who: "" });
+  // Off days of the current month can still be entered after the date has passed.
+  const monthStart = `${v.today.slice(0, 7)}-01`;
+  const [f, setF] = useState({ title: "", date: date ?? addDays(minDate, 7), to: "", type: date ? "Holiday" : "Event", who: "" });
+  const [only, setOnly] = useState(false);
+  const [classes, setClasses] = useState<string[]>([]);
   const [err, setErr] = useState("");
   const up = (x: Partial<typeof f>) => setF((y) => ({ ...y, ...x }));
+  const earliest = isOffType(f.type) ? monthStart : minDate;
   const ref = useRef<HTMLFormElement | null>(null);
   useEffect(() => {
     const t = setTimeout(() => ref.current?.querySelector<HTMLInputElement>("input[name=title]")?.focus(), 200);
@@ -1404,17 +1434,24 @@ function EventForm({ open, onClose }: OP) {
     setErr("");
     if (!guard()) return;
     if (!f.title.trim() || !f.date) return setErr("Add a title and a date.");
-    if (f.date < minDate) return setErr("Events can only be scheduled from today onwards.");
-    setExt((e) => ({ ...e, events: [...e.events, { id: `ev-${Date.now()}`, date: f.date, title: f.title.trim(), who: f.who.trim(), type: f.type as "Event" }] }));
+    if (f.date < earliest) return setErr(isOffType(f.type) ? "Holidays can be added from the start of this month." : "Events can only be scheduled from today onwards.");
+    const last = f.to || f.date;
+    if (last < f.date) return setErr("The last date cannot be before the first date.");
+    if (last > addDays(f.date, 30)) return setErr("One entry can cover at most 31 days.");
+    if (only && !classes.length) return setErr("Pick at least one class, or choose All classes.");
+    const days: string[] = [];
+    for (let d = f.date; d <= last; d = addDays(d, 1)) days.push(d);
+    const stamp = Date.now();
+    setExt((e) => ({ ...e, events: [...e.events, ...days.map((d, i) => ({ id: `ev-${stamp}-${i}`, date: d, title: f.title.trim(), who: f.who.trim(), type: f.type as EventType, classes: only ? classes : [] }))] }));
     onClose();
-    designToast("Added to calendar", "ok", `${f.title.trim()} · ${WEEKDAY[dow(f.date)]}, ${fdate(f.date)}`);
+    designToast("Added to calendar", "ok", days.length > 1 ? `${f.title.trim()} · ${fdate(f.date)} to ${fdate(last)}` : `${f.title.trim()} · ${WEEKDAY[dow(f.date)]}, ${fdate(f.date)}`);
   };
   return (
     <DesignModal
       open={open}
       onClose={onClose}
       title="Add to school calendar"
-      sub="Shown on the overview and to staff"
+      sub="Shown on the overview, to staff and to parents"
       width={520}
       foot={
         <>
@@ -1429,10 +1466,23 @@ function EventForm({ open, onClose }: OP) {
       <form id="event-form" ref={ref} noValidate onSubmit={(e) => (e.preventDefault(), save())}>
         <div className="form-grid">
           <FI label="Title" req cls="span2" type="text" name="title" value={f.title} placeholder="e.g. Sports Day" onChange={(e) => up({ title: e.target.value })} />
-          <FI label="Date" req type="date" name="date" value={f.date} min={minDate} onChange={(e) => up({ date: e.target.value })} />
           <Field label="Type">
-            <Sel name="type" opts={["Event", "Exam", "Holiday", "Academic"]} value={f.type} onChange={(x) => up({ type: x })} />
+            <Sel name="type" opts={[...EVENT_TYPES]} value={f.type} onChange={(x) => up({ type: x })} />
           </Field>
+          <Field label="Applies to">
+            <Sel name="applies" opts={["All classes", "Selected classes"]} value={only ? "Selected classes" : "All classes"} onChange={(x) => setOnly(x === "Selected classes")} />
+          </Field>
+          <FI label="Date" req type="date" name="date" value={f.date} min={earliest} onChange={(e) => up({ date: e.target.value })} />
+          <FI label="Last date (optional)" type="date" name="to" value={f.to} min={f.date} onChange={(e) => up({ to: e.target.value })} />
+          {only ? (
+            <div className="span2 cal-classes" role="group" aria-label="Classes">
+              {v.classLabels.map((c) => (
+                <label key={c} className="check">
+                  <input type="checkbox" checked={classes.includes(c)} onChange={(e) => setClasses((x) => (e.target.checked ? [...x, c] : x.filter((y) => y !== c)))} /> {c}
+                </label>
+              ))}
+            </div>
+          ) : null}
           <FI label="Details" cls="span2" type="text" name="who" value={f.who} placeholder="e.g. All grades · main ground" onChange={(e) => up({ who: e.target.value })} />
           <FormErr msg={err} />
         </div>

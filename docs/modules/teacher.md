@@ -205,3 +205,7 @@ A teacher can delete only an own upcoming test without marks (else no button; AP
 **QA runners** (local only, `web/scripts/qa-knowledge/tc-cases/`): `seed.cjs` (fixture school `qa-teacher`; `down` removes), `api.cjs`, `flows.cjs`, `extra.cjs`, `ui.cjs`, `report.cjs`; `APP_URL`, `SA_OUT` as for Super Admin. Reseed before each runner.
 
 A teacher with no class of their own gets no Post / Schedule buttons and no attendance Due badge. Read bell items survive a reload (`ilm:tc-bell-read:<user>`).
+
+## Feedback about students (2026-12-28, database mode)
+`/teacher/feedback` has To School and About Students tabs (`StudentFeedbackPanel.tsx`). API `api/teacher/student-feedback` (GET, POST): only students of classes the teacher teaches. No edit, delete or parent reply yet. Menu name is "Feedback".
+Add drawer shows the chosen child on top; a row opens a read-only drawer (`design/Detail.tsx`, shared with Parent).

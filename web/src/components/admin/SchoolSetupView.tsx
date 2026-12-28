@@ -2,6 +2,8 @@
 
 /** School Admin · School Setup. App-only layout (owner, 2026-12-26): one settings screen, one topic per tab. */
 
+import type { AdEvent } from "@/components/admin/adminUi";
+import { MonthCalendar } from "@/components/admin/MonthCalendar";
 import { ClassSubjectsCard } from "@/components/admin/ClassSubjectsCard";
 import React, { useEffect, useState } from "react";
 import { Icon } from "@/components/design/Icon";
@@ -55,6 +57,17 @@ export function SchoolSetupView() {
   const unassigned = classes.filter((c) => !c.teacher || c.teacher === "Unassigned").length;
   const sorted = classes.slice().sort((a, b) => gradeNum(a.grade) - gradeNum(b.grade) || a.section.localeCompare(b.section));
 
+  const remove = (e: AdEvent) => {
+    if (!guard()) return;
+    setExt((x) => ({ ...x, delEvents: [...x.delEvents, e.id] }));
+    designToast("Removed from calendar", "warn", `${e.title} · ${fdate(e.date)}`, {
+      label: "Undo",
+      onClick: () => {
+        setExt((x) => ({ ...x, delEvents: x.delEvents.filter((i) => i !== e.id) }));
+        designToast("Event restored", "info", `${e.title} is back on the calendar.`);
+      },
+    });
+  };
   return (
     <>
       <AdHead
@@ -165,22 +178,9 @@ export function SchoolSetupView() {
             </button>
           </div>
           <div id="ev-list" className="su-ev">
-            <UpcomingList
-              events={v.events}
-              today={v.today}
-              onDel={(e) => {
-                if (!guard()) return;
-                setExt((x) => ({ ...x, delEvents: [...x.delEvents, e.id] }));
-                designToast("Removed from calendar", "warn", `${e.title} · ${fdate(e.date)}`, {
-                  label: "Undo",
-                  onClick: () => {
-                    setExt((x) => ({ ...x, delEvents: x.delEvents.filter((i) => i !== e.id) }));
-                    designToast("Event restored", "info", `${e.title} is back on the calendar.`);
-                  },
-                });
-              }}
-            />
+            <UpcomingList events={v.events} today={v.today} onDel={remove} />
           </div>
+          <MonthCalendar onDel={remove} />
         </div>
       </div>
 

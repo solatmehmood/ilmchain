@@ -50,7 +50,7 @@ Allowed differences only:
 
 16. User-approved (2026-12-25): one payment rule: signed out after 5 full days unpaid; no grace settings or read-only mode. Billing emails are set up on Billing And Lockout Rules (on/off, text, sender; reminder defaults to 2 days before). Super Admin records payment with Mark Paid (amount, method, screenshot), listed on Payment History (month and school filters, migration `202612300001_school_payments.sql`) (migration `202612290001_payment_due_lockout.sql`, daily job needs `CRON_SECRET`).
 
-17. User-approved (2026-12-26), School Admin: the admission button, drawer title and quick search all read "Add Student"; CSV only, no PDF button in any role (Parent Report Card and Fees therefore have no download). School Admin Overview is app-only: KPI cards, bar and donut charts, no calendar card; upcoming calendar entries and tests scroll in the top ticker. Staff have their own app-only page `/admin/staff` (no longer on School Setup). School Setup is split into four tabs (Campus And Calendar, Classes, Subjects, Discounts). Students And Admissions has Students / Class Summary tabs and buttons "Export Students" / "Import Students"; Sibling Links has Needs Review / Linked Families tabs. School Admin sets class fees (tuition, activity, computer lab) in the section drawer, with or without an Accountant; no separate Edit Fee button. School Admin Timetable (2026-12-26): every class has its own subjects, breaks, times and school days; School Admin and Parent share one current-week board (`schedule/WeekBoard.tsx`). Test Reports and Exams And Results are one page, **Results** (`/admin/exams`, tabs Tests / Exams, 2026-12-26). A class cannot have two papers at overlapping times, nor two classes in the same classroom.
+17. User-approved (2026-12-26), School Admin: the admission button, drawer title and quick search all read "Add Student"; CSV only, no PDF button in any role (Parent Report Card and Fees therefore have no download). School Admin Overview is app-only: KPI cards, bar and donut charts, no calendar card; upcoming calendar entries and tests scroll in the top ticker. Staff have their own app-only page `/admin/staff` (no longer on School Setup). School Setup is split into four tabs (Campus And Calendar, Classes, Subjects, Discounts). Students And Admissions has Students / Class Summary tabs and buttons "Export Students" / "Import Students"; Sibling Links has Needs Review / Linked Families tabs. School Admin sets class fees (tuition, activity, computer lab) in the section drawer, with or without an Accountant; no separate Edit Fee button. School Admin Timetable (2026-12-26): every class has its own subjects, breaks, times and school days; School Admin uses the current-week board (`schedule/WeekBoard.tsx`). Test Reports and Exams And Results are one page, **Results** (`/admin/exams`, tabs Tests / Exams, 2026-12-26). A class cannot have two papers at overlapping times, nor two classes in the same classroom.
 
 18. User-approved (2026-12-26): Accountant Overview is app-only: 4 stat cards, billed/collected and staff payroll charts (6 months), voucher status and dues-by-class pies, Needs attention; no class grid, recent payments or header buttons.
 19. User-approved (2026-12-26): Accountant Class Fees is app-only: head, filter row, cards, table; fewer columns (no Vouchers/Roll/Discount/Action columns).
@@ -63,6 +63,24 @@ Allowed differences only:
 25. User-approved (2026-12-28): Teacher Overview is app-only: 4 stat cards; Attendance Trend (one line, last 10 days) beside Needs Attention; Today's Schedule, Test Results and Syllabus Progress (horizontal bars by class, or by subject with one class). No pies, dropdowns, list tabs or card header buttons. Announcements, meetings and tests scroll in the top ticker.
 26. User-approved (2026-12-28): Teacher Daily Attendance is laid out like School Admin Attendance: head (Export, Mark All Present), class / date / search filter row, one card with status tabs, table, save bar; no stat cards or progress bar.
 27. User-approved (2026-12-28): Teacher list pages (Attendance, Diary, Tests, Online, Parent Meetings, Feedback) use the shared Admin/Accountant filter row (`.pg-filters`) with no stat cards (tab counts carry the figures), outside the table card; status / type tabs sit at the top of the table card; no row hints.
+
+28. User-approved (2026-12-28): School Admin can change a student's guardian e-mail (the parent's sign-in moves with it, siblings too); Gender is a dropdown in the student drawer; Students / Class Summary tabs are pills.
+
+29. User-approved (2026-12-28), Parent: menu is Overview, Fees And Payments, Homework And Notices, Studies And Results (tabs: Timetable, Syllabus, Tests, Online Classes, Report Card), Feedback And Meetings (tabs: Teacher Feedback, Complaints, Meetings); How To Use is in the profile menu. Overview is app-only: 4 stat cards, child pills, this month's attendance strip (no export), Needs Attention, Announcements (calendar entries, meetings, online classes, notices), Latest Results. School Admin calendar entries are shown to parents; holidays are marked on the strip (read by `lib/supabase/calendarEvents.ts`, no migration).
+
+30. User-approved (2026-12-28): School Setup has a month calendar; entry types are Holiday, Event, Exam, Academic (no Trip type), for all or selected classes, one or many days; a Holiday may be back-dated within the current month and closes teacher attendance for those classes (`lib/calendar/offDays.ts`). Parent attendance shows Leave apart from Absent.
+
+31. User-approved (2026-12-28), Parent Fees is app-only: 3 stat cards, child pills, To Pay / Paid rows; month filter; no table or Due/Paid filter.
+
+32. User-approved (2026-12-28), Parent Diary is app-only, same layout as Fees: cards, child pills, type pills, month filter, rows. Studies tabs follow the same layout. Parent Timetable and Syllabus look like the Teacher pages (week grid `schedule/LessonWeek.tsx` + `styles/week-grid.css`; `SyllabusPanel plain`).
+
+33. User-approved (2026-12-28), Parent Contact School is app-only, same layout as Diary: Complaints (cards, status pills, month, rows) and Meetings (cards, child pills, All/Upcoming/Past, month, rows).
+
+34. User-approved (2026-12-28), app-only, Supabase mode: teacher feedback about one student. Teacher > Feedback > About Students (class teacher or subject teacher); only that child’s parents read it (Parent > Teacher Feedback, Overview, bell). Table `student_feedback` (service role only, API checks access).
+
+35. User-approved (2026-12-28), all roles: drawers share one body look: forms and detail lists in white rounded cards (`design-fixes.css`); detail drawers use `design/Detail.tsx`.
+
+36. User-approved (2026-12-28), School Owner: the Overview has no Export button (Campus Selector keeps it).
 
 ## Export rule (user, 2026-12-26)
 Every download button reads **Export** (never "CSV"); it downloads CSV. One export button per view. Every Export / CSV button exports what the screen filters show: pass the same list the table renders, via `exportList()` in `web/src/lib/design/exportList.ts` for new exports.
@@ -158,6 +176,8 @@ Agents must update that file at every checkpoint, so nothing depends on a single
 
 ## Test cases and docs rule (user, 2026-12-25, mandatory)
 
+Writing, updating or running cases: follow the `write-test-cases` skill (user, 2026-12-28).
+
 - Keep cases, docs and code short, concise and optimised. One line per case, no duplicates, no stale text.
 - Every change updates the role's cases in `docs/qa-cases/<role>/test-cases.md` in the same task: add new ones, edit changed ones, delete cases for removed behaviour.
 - Every bug fix adds a case for that bug, plus cases for every screen, role or module linked to it, so regression catches it.
@@ -217,6 +237,7 @@ Flag `NEXT_PUBLIC_BACKEND=supabase` (+ keys in `web/.env.local` / Vercel env) sw
 Full handoff, commands and rules: `docs/progress/backend.md`. Deploy notes: `docs/DEPLOYMENT.md`.
 
 ## Known open items
+- Student feedback (2026-12-28, local, branch `feat/student-feedback`): apply migration `202612390001_student_feedback.sql` to staging/prod before deploying. School Admin does not see these notes (not asked).
 - Super Admin (2026-12-25, `feat/flat-pricing`): changes after commit `a5721a4` are uncommitted; apply migration `202612310001_guide_text_flat_pricing.sql` too. Revenue uses recorded payments; no ledger table; card "MoM revenue change". Tests: `web/scripts/qa-knowledge/sa-cases/run.sh smoke|full` (local only; full takes over 10 minutes, run in background; `extra.cjs` never run yet). All roles are finalised locally before staging (owner).
 - Staging QA full-run fixes (2026-12-23, branch `fix/staging-qa-findings`): migration `202612270001_session_alive.sql` is on staging (2026-12-23), apply to prod before deploying (signed-out and password-changed sessions stop at once; the API guard tolerates its absence). User-approved app-only changes (Supabase mode): student "Edit details", section capacity enforced, sections with students cannot be deleted, lockout rules screen says lockout is manual ("Read-Only Lockout").
 - Market-launch QA fixes (2026-12-18, local, branch `fix/launch-accuracy`, uncommitted): apply migrations `202612250001_rls_initplan_part2.sql` and `202612250002_avatar_url_text.sql` to staging/prod before deploying (RLS speed-up, avatar column). Report and per-role v1/v2: `docs/qa-launch-2026-12-18/`. Seeded test school `qa-alnoor` (693 students) is kept on the local DB.

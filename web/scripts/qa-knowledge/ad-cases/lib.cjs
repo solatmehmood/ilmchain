@@ -55,3 +55,10 @@ const sessionId = async () => must(await sb.from('academic_sessions').select('id
 module.exports = { sessionId, L, sb, must, w, session, go, api, suite, eq, ok, users, school, campus, APP, OUT, SLUG };
 /** Choose an option in the app's searchable dropdown (design/Select). `box` is the input locator. */
 module.exports.choose = async (p, box, option) => { await box.click(); await w(350); const o = p.locator('.ss-list:visible .ss-opt-lbl').filter({ hasText: new RegExp('^\\s*' + option.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$') }); await o.first().click({ timeout: 8000 }); await w(350); };
+/** Pick a day in the app's calendar button (`box` = the [name] button). Returns false when the day is disabled. */
+module.exports.pickDate = async (p, box, iso) => {
+  const [y, m, d] = iso.split('-').map(Number); await box.click(); await w(300);
+  await p.selectOption('[aria-label="Select year"]', String(y)); await p.selectOption('[aria-label="Select month"]', String(m));
+  const day = p.locator('[aria-label="Select month"]').locator('xpath=ancestor::div[.//span[text()="Su"]][1]').getByRole('button', { name: String(d), exact: true });
+  const can = await day.isEnabled(); if (can) await day.click(); else await p.keyboard.press('Escape'); await w(300); return can;
+};

@@ -1,3 +1,5 @@
+import { studentFeedback } from "@/lib/supabase/studentFeedback";
+import { campusEvents } from "@/lib/supabase/calendarEvents";
 import { apiError, apiOk, fetchAllRows, requireApiAuth } from "@/lib/supabase/apiGuard";
 import { MOCK_CHALLANS, MOCK_STUDENTS } from "@/lib/services/mockData";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -273,6 +275,8 @@ export async function GET(request: Request) {
     mode: "supabase",
     classTeacher,
     classRanks,
+    events: await campusEvents(schoolId, activeChild.campus_id),
+    feedback: on("complaints") ? await studentFeedback(schoolId, { studentId: activeChild.id }, activeChild.session_id) : [],
     bank: campusRes.data ? { name: campusRes.data.bank_name, title: campusRes.data.bank_account_title, accountNo: campusRes.data.bank_account_no } : null,
     lateFinePKR: Number(rulesRes.data?.late_fine_pkr ?? 0),
     children: children ?? [],

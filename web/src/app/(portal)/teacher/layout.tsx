@@ -6,6 +6,7 @@ import "@/styles/admin-pages.css";
 import "@/styles/theme-ilmchain.css";
 import "@/styles/theme-ilmchain-teacher.css";
 import "@/styles/ilmchain-palette.css";
+import "@/styles/week-grid.css";
 import "@/styles/syllabus.css";
 import "@/styles/design-fixes.css";
 import { TeacherProvider } from "@/lib/services/teacherStore";

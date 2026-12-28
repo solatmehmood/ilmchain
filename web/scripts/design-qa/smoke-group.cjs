@@ -35,7 +35,8 @@ const DESIGN = process.env.TARGET === 'design';
 
   // ---- gp-overview
   await step('overview: session select switches + toast', async()=>{ await go('gp-overview'); await clearToasts(); if (DESIGN) { const s = p.locator('#content select').first(); await s.selectOption(await s.evaluate(e => e.options[e.options.length-1].value)); } else { await p.click('button[aria-label="Switch academic session"]'); await p.click('.menu.open .menu-item >> nth=-1'); } await toast(/Academic session switched/); });
-  await step('overview: Export modal + Download CSV toast', async()=>{ await go('gp-overview'); await clearToasts(); await p.click('.page-actions button:has-text("Export")'); await modal('Export Campus Data'); await p.click(':is(.modal,.drawer).open button:has-text("Download CSV")'); await toast(/Report exported/); });
+  // App-only (user, 2026-12-28): no Export button on Overview.
+  await step('overview: no Export button (app-only removal)', async()=>{ await go('gp-overview'); if (await p.$('.page-actions button:has-text("Export")')) throw new Error('Export still on overview'); });
   // App-only (user, 2026-12-11): New Announcement removed from Overview + Campuses — it lives on Announcements only.
   await step('overview: no New Announcement button (app-only removal)', async()=>{ await go('gp-overview'); if (await p.$('.page-actions button:has-text("New Announcement")')) throw new Error('New Announcement still on overview'); });
   await step('notices: New Announcement — empty title error', async()=>{ await go('gp-notices'); await clearToasts(); await p.click('.page-actions button:has-text("New Announcement")'); await modal('Broadcast New Announcement'); await p.click(':is(.modal,.drawer).open button:has-text("Publish Announcement")'); await toast(/Announcement title is required/); await p.keyboard.press('Escape'); });

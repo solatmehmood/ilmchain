@@ -14,7 +14,7 @@ import {
   isUuid,
 } from "@/lib/supabase/apiGuard";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { parentPortalOn, provisionGuardian, type GuardianLogin } from "@/lib/supabase/guardianLogin";
+import { changeGuardianEmail, parentPortalOn, provisionGuardian, type GuardianLogin, type GuardianEmailChange } from "@/lib/supabase/guardianLogin";
 import { MOCK_STUDENTS } from "@/lib/services/mockData";
 
 const ALLOWED_CONCESSIONS = new Set([
@@ -328,7 +328,7 @@ export async function POST(request: Request) {
   return apiOk({ student, guardian: guardianProvisioned, challan: challanCreated }, 201);
 }
 
-/** Correct an admitted student. The guardian e-mail is not editable here: it is a parent login. */
+/** Correct an admitted student. A changed guardian e-mail moves the parent login with it; a missing key leaves it. */
 export async function PATCH(request: Request) {
   const guard = await requireApiAuth({ allowedRoles: ["admin"], allowMockRead: false, requireWritable: true });
   if (!guard.ok) return guard.response;
@@ -354,7 +354,7 @@ export async function PATCH(request: Request) {
   if (!Number.isFinite(concessionValue) || concessionValue < 0 || (concessionUnit === "pct" && concessionValue > 100)) return apiError("Invalid concession value.", 400);
   if ((concessionType === "Reference" || concessionType === "Custom") && !concessionNote) return apiError("concession_note is required for Reference and Custom concessions.", 400);
 
-  const { data: current, error: curErr } = await guard.supabase.from("students").select("id, class_name, concession_type, concession_unit, concession_value").eq("id", body.id!).eq("school_id", schoolId).eq("campus_id", campusId).eq("is_active", true).maybeSingle();
+  const { data: current, error: curErr } = await guard.supabase.from("students").select("id, class_name, concession_type, concession_unit, concession_value, guardian_email").eq("id", body.id!).eq("school_id", schoolId).eq("campus_id", campusId).eq("is_active", true).maybeSingle();
   if (curErr) return apiError("Could not load the student.", 500);
   if (!current) return apiError("Student not found in your campus.", 404);
 
@@ -380,9 +380,21 @@ export async function PATCH(request: Request) {
     Object.assign(move, { class_name: className, class_id: target.id, roll_no: rolls(className) });
   }
 
+  // Last check before the write, so a refused class move or concession never touches the login.
+  const oldEmail = (current.guardian_email ?? "").trim().toLowerCase();
+  const newEmail = typeof body.guardian_email === "string" ? body.guardian_email.trim().toLowerCase() : oldEmail;
+  let change: GuardianEmailChange | null = null;
+  if (newEmail !== oldEmail) {
+    if (newEmail && !isValidEmail(newEmail)) return apiError("guardian_email is not a valid email address.", 400);
+    const res = await changeGuardianEmail({ schoolId, studentId: current.id, oldEmail, newEmail });
+    if ("error" in res) return apiError(res.error, res.status);
+    change = res;
+  }
+
   const { data: student, error } = await guard.supabase
     .from("students")
     .update({
+      ...(change ? { guardian_email: newEmail || null } : {}),
       ...details,
       // An emptied optional field is cleared, not kept.
       gender: details.gender ?? null,
@@ -403,6 +415,21 @@ export async function PATCH(request: Request) {
     .eq("campus_id", campusId)
     .select()
     .single();
-  if (error || !student) return apiError("Could not save the student.", 500);
-  return apiOk({ student });
+  if (error || !student) {
+    await change?.undo();
+    return apiError("Could not save the student.", 500);
+  }
+
+  let guardian: GuardianLogin | null = null;
+  if (change?.needsLogin && (await parentPortalOn(schoolId))) {
+    const res = await provisionGuardian({
+      schoolId, campusId, studentId: current.id, name: student.guardian_name, email: newEmail, phone: student.guardian_phone ?? "",
+    });
+    if ("error" in res) {
+      await guard.supabase.from("students").update({ guardian_email: current.guardian_email }).eq("id", current.id);
+      return apiError(res.error, 500);
+    }
+    guardian = res.login;
+  }
+  return apiOk({ student, guardian });
 }

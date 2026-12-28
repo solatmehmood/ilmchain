@@ -23,6 +23,7 @@ import { fdate } from "@/lib/design/charts";
 import { money } from "@/components/admin/adKit";
 import { usePcUi, usePcView } from "@/components/parent/pcUi";
 import { ParentOverlayHost } from "@/components/parent/ParentOverlays";
+import { PC_GROUPS } from "@/components/parent/ParentTabs";
 
 /** Design NAV.parent order (`f` = design feature gate). */
 const PC_NAV: Array<{ id: string; f?: string }> = [
@@ -34,6 +35,7 @@ const PC_NAV: Array<{ id: string; f?: string }> = [
   { id: "p-online", f: "online" },
   { id: "p-tests", f: "testsched" },
   { id: "p-report", f: "exams" },
+  { id: "p-remarks", f: "complaints" },
   { id: "p-complaints", f: "complaints" },
   { id: "p-ptm", f: "ptm" },
   { id: "p-guides", f: "guides" },
@@ -57,19 +59,31 @@ export function useParentShell(): Omit<ShellFrameProps, "children"> {
   const portalOff = !feat("portal");
   const all = ROLE_NAV_ITEMS.parent;
   // Design pagesFor(): parent with the portal feature off has no pages at all.
-  const pages: NavItem[] = portalOff
+  const every: NavItem[] = portalOff
     ? []
     : PC_NAV.filter((n) => !n.f || feat(n.f))
         .map((n) => all.find((p) => p.id === n.id)!)
         .filter(Boolean);
+  // Menu: Home, Fees, Diary and the two tab groups. A group opens its first page that is switched on.
+  const pages: NavItem[] = [
+    ...every.filter((p) => ["p-overview", "p-fees", "p-diary"].includes(p.id)),
+    ...PC_GROUPS.flatMap((g) => {
+      const first = portalOff ? undefined : g.tabs.find((t) => feat(t.f));
+      return first ? [{ id: g.id, label: g.label, shortLabel: g.short, href: first.href, icon: g.icon, group: "Parent / Student" } as NavItem] : [];
+    }),
+  ];
   const off = PC_NAV.filter((n) => n.f && !feat(n.f));
   const offNames = [...new Set(off.map((o) => MODULE_NAME[o.f!]!.replace(/ & /g, " And ")))];
-  const isActive = (p: NavItem) => (p.href === "/parent" ? pathname === p.href : pathname === p.href || pathname.startsWith(`${p.href}/`));
+  const isActive = (p: NavItem) => {
+    if (p.href === "/parent") return pathname === p.href;
+    const hrefs = PC_GROUPS.find((g) => g.id === p.id)?.tabs.map((t) => t.href) ?? [p.href];
+    return hrefs.some((h) => pathname === h || pathname.startsWith(`${h}/`));
+  };
 
   // Design NAV_COUNT for role parent.
   const dueCount = v.challansOf(v.child).filter((c) => v.cBal(c) > 0).length;
   const ptmCount = v.ptms.filter((p) => p.status === "Upcoming" && p.date >= v.today && v.kids.some((k) => v.ptmForKid(p, k))).length;
-  const navCount: Record<string, [number | string, string]> = { "p-fees": [dueCount, "amber"], "p-ptm": [ptmCount, "amber"] };
+  const navCount: Record<string, [number | string, string]> = { "p-fees": [dueCount, "amber"], "p-contact": [ptmCount, "amber"] };
 
   // Design notifications() parent branch (max 6).
   const noticeItems = useSchoolNotices(readNotifs);
@@ -79,7 +93,7 @@ export function useParentShell(): Omit<ShellFrameProps, "children"> {
     const due = v.challansOf(v.child).filter((c) => v.cBal(c) > 0);
     if (feat("fees") && due.length)
       L.push({ icon: "wallet", tone: "t-red", title: `${money(due.reduce((a, c) => a + v.cBal(c), 0))} fee due`, detail: `${due.length} challan${due.length > 1 ? "s" : ""} · ${v.child.name}`, onGo: () => {
-        setUi({ pfTab: "challans", pfSt: "open" });
+        setUi({ pfTab: "challans" });
         router.push("/parent/fees");
       } });
     if (feat("diary"))
@@ -90,22 +104,29 @@ export function useParentShell(): Omit<ShellFrameProps, "children"> {
           router.push("/parent/diary");
           open({ kind: "diary-view", id: e.id });
         } }));
-    return L.slice(0, 6).map((n, i) => {
+    // Teacher notes keep their own id, so a second note with the same title still shows as unread.
+    const notes: ShellBellItem[] = !feat("complaints") ? [] : v.teacherNotes.slice(0, 3).map((n) => ({ id: `tf-${n.id}`, read: !!readNotifs[`tf-${n.id}`], icon: "message", tone: n.type === "Appreciation" ? "t-green" : "t-amber", title: `${n.type}: ${n.area}`, detail: `${n.student} · ${n.teacher}`, onGo: () => {
+      const kid = v.kids.find((k) => k.id === n.studentId);
+      if (kid) v.store.setActiveChildId(kid.id);
+      router.push("/parent/remarks");
+      open({ kind: "tf-view", id: n.id });
+    } }));
+    return [...notes, ...L.slice(0, 6).map((n, i) => {
       const id = `parent-${i}-${n.title.slice(0, 18)}`;
       return { ...n, id, read: !!readNotifs[id] };
-    });
+    })].slice(0, 6);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [v.child, v.diary, v.challansOf, readNotifs, router, open, setUi]);
+  }, [v.child, v.diary, v.teacherNotes, v.challansOf, readNotifs, router, open, setUi]);
   const bellItems: ShellBellItem[] = [...noticeItems, ...roleBellItems];
 
   // Design cmdkAll() for role parent (Switch role entries are preview-only and not ported).
   const qs: QuickSearchItem[] = useMemo(() => {
     const it: QuickSearchItem[] = [];
-    pages.forEach((p) => it.push({ g: "Pages", ic: p.icon, tone: "t-blue", t: p.label, d: "Go to page", run: () => router.push(p.href) }));
+    every.forEach((p) => it.push({ g: "Pages", ic: p.icon, tone: "t-blue", t: p.label, d: "Go to page", run: () => router.push(p.href) }));
     it.push({ g: "Actions", ic: "message", tone: "t-green", t: "Submit complaint or feedback", d: "Quick action", run: () => open({ kind: "add-cf" }) });
     return it;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pages.length, router, open]);
+  }, [every.length, router, open]);
 
   return {
     role: "parent",
@@ -156,6 +177,7 @@ export function useParentShell(): Omit<ShellFrameProps, "children"> {
       </div>
     ) : undefined,
     settingsHref: "/parent/settings",
+    helpHref: !portalOff && feat("guides") ? "/parent/guides" : undefined,
     ticker: schoolTicker(tkPaused, () => setTkPaused(!tkPaused), activeSchool),
     banner: schoolBanner(activeSchool),
     locked: activeSchool?.status === "Locked",

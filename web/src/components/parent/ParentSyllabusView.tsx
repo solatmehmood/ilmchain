@@ -3,9 +3,8 @@
 /** Parent · Syllabus — what the child's class has covered and what is pending (read-only). */
 
 import React, { useState } from "react";
-import { Icon } from "@/components/design/Icon";
-import { Sel } from "@/components/admin/AdminOverlays";
-import { ChildBar, PcHead } from "@/components/parent/pcKit";
+import { KidPills } from "@/components/parent/KidPills";
+import { PcHead } from "@/components/parent/pcKit";
 import { usePcView } from "@/components/parent/pcUi";
 import { SyllabusPanel } from "@/components/schedule/SyllabusPanel";
 import { useSchedule } from "@/lib/services/scheduleStore";
@@ -18,15 +17,9 @@ export function ParentSyllabusView() {
   const subjects = cls ? S.subjectsOfClass(cls.id) : [];
   const upcoming = v.tests.filter((t) => t.cls === k.className && t.date >= v.today).map((t) => t.topics);
   return (
-    <>
-      <PcHead v={v} title="Syllabus" sub={`${k.name} · ${k.className}`} />
-      <ChildBar v={v} page="p-syllabus" />
-      <div className="card mb">
-        <div className="card-head">
-          <div><h3><span className="h-ic t-blue"><Icon name="book" size={15} /></span>Syllabus progress</h3><p>{cls ? `${S.classCompletion(cls.id) ?? "—"}${S.classCompletion(cls.id) === null ? "" : "%"} covered` : "Not published yet"}</p></div>
-        </div>
-      </div>
-      <SyllabusPanel subjects={subjects} canEdit={() => false} canTick={() => false} upcomingTopics={upcoming} />
-    </>
+    <div className="pc-home pc-list">
+      <PcHead v={v} title="Syllabus" sub={v.kids.length > 1 ? undefined : `${k.name} · ${k.className}`} />
+      <SyllabusPanel subjects={subjects} canEdit={() => false} canTick={() => false} upcomingTopics={upcoming} plain toolbar={<KidPills v={v} />} />
+    </div>
   );
 }

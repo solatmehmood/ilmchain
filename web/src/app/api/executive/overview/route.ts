@@ -108,6 +108,16 @@ export async function GET() {
     if (res.error || res.count === null) throw new Error(res.error?.message || "count unavailable");
     return res.count;
   };
+  /** Today's marks of current students only, as the Attendance page counts them: not of someone who left today. */
+  const countToday = async (campusId: string, status?: string[]) => {
+    let q = db.from("attendance").select("id, students!inner(is_active)", { count: "exact", head: true }).eq("school_id", schoolId).eq("campus_id", campusId)
+      .eq("att_date", today).eq("students.is_active", true);
+    if (status) q = q.in("status", status);
+    if (sessionId) q = q.or(`session_id.eq.${sessionId},session_id.is.null`);
+    const res = await q;
+    if (res.error || res.count === null) throw new Error(res.error?.message || "count unavailable");
+    return res.count;
+  };
   const sessionId = await currentSessionId(db, schoolId);
   const ATTENDED = ["Present", "Late"];
   const shift = (iso: string, days: number) => {
@@ -168,8 +178,8 @@ export async function GET() {
         count("attendance", campus.id, ATTENDED),
         count("online_classes", campus.id),
         count("tests", campus.id),
-        count("attendance", campus.id, undefined, today, today),
-        count("attendance", campus.id, ATTENDED, today, today),
+        countToday(campus.id),
+        countToday(campus.id, ATTENDED),
         Promise.all(
           weekStarts.map(async (w) => {
             const [m, a] = await Promise.all([

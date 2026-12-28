@@ -1,92 +1,72 @@
 "use client";
 
-/** Exact port of design P['p-ptm'] (parent-locked.html ~8118) + A['p-ptm-*' / 'p-ptm-view']. */
+/** Parent Meetings: app-only (user, 2026-12-28), same layout as Diary: cards, child pills, type pills, month, rows. */
 
 import React from "react";
+import { CalendarFilter } from "@/components/design/CalendarFilter";
 import { Icon } from "@/components/design/Icon";
+import { KidPills } from "@/components/parent/KidPills";
 import { PTM_K, usePcUi, usePcView } from "@/components/parent/pcUi";
-import { PcBadge, PcHead, PcStat, PSel, Segx, StatClick, fshort, t12, tblEmpty } from "@/components/parent/pcKit";
+import { DateTile, PcBadge, PcHead, PcStat, fshort, t12, Segx } from "@/components/parent/pcKit";
 
 export function ParentPtmView() {
   const { ui, setUi, open } = usePcUi();
   const v = usePcView();
-  const kids = v.kids;
-  const kidSel = ui.ptmKid !== "all" && !kids.find((k) => k.id === ui.ptmKid) ? "all" : ui.ptmKid;
-  const shown = kidSel === "all" ? kids : kids.filter((k) => k.id === kidSel);
-  const rel = v.ptms.map((p) => ({ p, ks: shown.filter((k) => v.ptmForKid(p, k)) })).filter((x) => x.ks.length);
-  const isUp = (p: (typeof rel)[number]["p"]) => p.status === "Upcoming" && p.date >= v.today;
-  const up = rel.filter((x) => isUp(x.p)).sort((a, b) => (a.p.date + a.p.start).localeCompare(b.p.date + b.p.start));
-  const past = rel.filter((x) => !isUp(x.p)).sort((a, b) => (b.p.date + b.p.start).localeCompare(a.p.date + a.p.start));
+  const k = v.child;
+  const rel = v.ptms.filter((p) => v.ptmForKid(p, k) && (!ui.ptmMonth || p.date.startsWith(ui.ptmMonth)));
+  const isUp = (p: (typeof rel)[number]) => p.status === "Upcoming" && p.date >= v.today;
+  const up = rel.filter(isUp).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  const past = rel.filter((p) => !isUp(p)).sort((a, b) => (b.date + b.start).localeCompare(a.date + a.start));
   const list = ui.pPtmSt === "upcoming" ? up : ui.pPtmSt === "past" ? past : [...up, ...past];
 
   return (
-    <>
-      <PcHead v={v} title="Parent Meetings" sub={`Meetings with teachers for ${kids.map((k) => k.name.split(" ")[0]).join(" and ")}.`} />
+    <div className="pc-home pc-list">
+      <PcHead v={v} title="Parent Meetings" sub={v.kids.length > 1 ? undefined : `${k.name} · ${k.className}`} />
       <div className="stats mb">
-        <StatClick onClick={() => setUi({ pPtmSt: "upcoming" })}>
-          <PcStat label="Upcoming" value={up.length} sub={up[0] ? `Next: ${fshort(up[0].p.date)}` : "None scheduled"} />
-        </StatClick>
-        <StatClick onClick={() => setUi({ pPtmSt: "past" })}>
-          <PcStat label="Past Meetings" value={past.length} sub="Completed" />
-        </StatClick>
-        <StatClick onClick={() => setUi({ pPtmSt: "all" })}>
-          <PcStat label="All Meetings" value={rel.length} sub={`${kids.length} child${kids.length === 1 ? "" : "ren"}`} />
-        </StatClick>
+        <PcStat label="Upcoming" value={up.length} sub={up[0] ? `Next: ${fshort(up[0].date)}` : "None scheduled"} />
+        <PcStat label="Past Meetings" value={past.length} sub="Completed" />
+        <PcStat label="All Meetings" value={rel.length} sub={ui.ptmMonth ? "This month filter" : "So far"} />
       </div>
-      <div className="card">
-        <div className="t-att-tb1">
+      <KidPills v={v} />
+      <div className="mb pc-fee-bar">
+        <div className="seg-pills">
           <Segx opts={[["all", "All"], ["upcoming", "Upcoming"], ["past", "Past"]]} cur={ui.pPtmSt} onPick={(x) => setUi({ pPtmSt: x })} />
-          {kids.length > 1 ? <PSel name="pkid" label="Filter by child" opts={[["all", "All Children"], ...kids.map((k): [string, string] => [k.id, k.name])]} value={kidSel} onChange={(x) => setUi({ ptmKid: x })} /> : null}
-          <span className="grow" />
-          <span className="sm muted">
-            {list.length} {list.length === 1 ? "meeting" : "meetings"}
-          </span>
         </div>
-        <div className="table-wrap">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Date And Time</th>
-                <th>Child</th>
-                <th>Meeting Topic</th>
-                <th>Status / Join</th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.length
-                ? list.map(({ p, ks }) => (
-                    <tr key={p.id} className="click" title="Click for meeting details" onClick={() => open({ kind: "ptm-view", id: p.id })}>
-                      <td className="nw">
-                        <div className="strong">{fshort(p.date)}</div>
-                        <div className="cell-sub">
-                          {t12(p.start)} – {t12(p.end)}
-                        </div>
-                      </td>
-                      <td>
-                        <div className="strong">{ks.map((k) => k.name.split(" ")[0]).join(", ")}</div>
-                        <div className="cell-sub">{p.cls}</div>
-                      </td>
-                      <td>
-                        <div className="strong">{p.agenda}</div>
-                        <div className="cell-sub">{p.teacher}</div>
-                      </td>
-                      <td className="nw">
-                        {p.mode === "Online" && p.status === "Upcoming" ? (
-                          <a className="btn btn-sm btn-primary" href={p.link} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
-                            <Icon name="video" size={13} />
-                            Join
-                          </a>
-                        ) : (
-                          <PcBadge t={p.status} kind={PTM_K[p.status] || "gray"} />
-                        )}
-                      </td>
-                    </tr>
-                  ))
-                : tblEmpty(4, "No meetings here.")}
-            </tbody>
-          </table>
+        <div className="pg-filters">
+          <CalendarFilter type="month" value={ui.ptmMonth} placeholder="All months" ariaLabel="Month" minWidth={160} clearable={false} onChange={(x) => setUi({ ptmMonth: x })} />
+          {ui.ptmMonth ? (
+            <button type="button" className="btn btn-sm btn-ghost" onClick={() => setUi({ ptmMonth: "" })}>
+              <Icon name="x" size={13} />
+              Reset
+            </button>
+          ) : null}
         </div>
       </div>
-    </>
+      <div className="card mb">
+        {list.length ? (
+          list.map((p) => (
+            <button type="button" key={p.id} className="pc-fee pc-note" title="Click for meeting details" onClick={() => open({ kind: "ptm-view", id: p.id })}>
+              <DateTile date={p.date} />
+              <span className="pc-fee-t">
+                <span className="pc-note-top">
+                  <i>{p.mode === "Online" ? "Online" : "In person"}</i>
+                  <em>{p.teacher}</em>
+                </span>
+                <b>{p.agenda}</b>
+                <small>
+                  {t12(p.start)} – {t12(p.end)}
+                </small>
+              </span>
+              <span className="pc-note-end">
+                <PcBadge t={p.status} kind={PTM_K[p.status] || "gray"} />
+              </span>
+              <Icon name="chevR" size={16} />
+            </button>
+          ))
+        ) : (
+          <div className="empty-row">No meetings here.</div>
+        )}
+      </div>
+    </div>
   );
 }

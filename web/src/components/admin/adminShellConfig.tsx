@@ -7,6 +7,7 @@
  * banner() and cmdkAll() for role admin.
  */
 
+import { isOffType } from "@/lib/calendar/offDays";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { apiFetchStudentAttendance } from "@/lib/services/adminApi";
 import { useEffect, useState } from "react";
@@ -239,7 +240,7 @@ export function useAdminShell(): Omit<ShellFrameProps, "children"> {
       activeSchool,
       // Calendar entries and scheduled tests, soonest first.
       [
-        ...v.events.map((e) => ({ on: e.date, title: e.title, who: e.who, icon: e.type === "Exam" ? "award" : e.type === "Holiday" ? "sun" : e.type === "Academic" ? "book" : "calendar" })),
+        ...v.events.map((e) => ({ on: e.date, title: e.title, who: e.who, icon: e.type === "Exam" ? "award" : isOffType(e.type) ? "sun" : e.type === "Academic" ? "book" : "calendar" })),
         ...(feat("testsched") ? v.tests.filter((t) => t.status !== "Completed").map((t) => ({ on: t.date, title: `${t.subject} ${t.testType || "Test"}`, who: t.className, icon: "clip" })) : []),
       ]
         .filter((e) => e.on >= v.today)
