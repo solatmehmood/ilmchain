@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { Icon } from "@/components/design/Icon";
-import { SCHEDULE_TERM } from "@/lib/services/scheduleSeed";
 import { useSchedule } from "@/lib/services/scheduleStore";
 
 /** Executive overview · syllabus completion per campus (covered topics over all topics), read-only. */
@@ -11,9 +10,9 @@ export function SyllabusProgressCard({ campuses }: { campuses: Array<{ id: strin
   const [all, setAll] = useState(false);
   const rows = campuses.map((c) => {
     const classes = S.classes.filter((k) => k.campusId === c.id);
-    return { ...c, classes: classes.length, pct: S.coverage(classes.map((k) => k.id), SCHEDULE_TERM) };
+    return { ...c, classes: classes.length, pct: S.coverage(classes.map((k) => k.id)) };
   });
-  const overall = S.coverage(S.classes.filter((k) => campuses.some((c) => c.id === k.campusId)).map((k) => k.id), SCHEDULE_TERM);
+  const overall = S.coverage(S.classes.filter((k) => campuses.some((c) => c.id === k.campusId)).map((k) => k.id));
   // Many campuses: only the 5 furthest behind until Show All is pressed (owner, 2026-12-25).
   const long = rows.length > 5;
   const behind = [...rows].sort((a, b) => (a.pct ?? 101) - (b.pct ?? 101));
@@ -23,7 +22,7 @@ export function SyllabusProgressCard({ campuses }: { campuses: Array<{ id: strin
       <div className="card-head">
         <div>
           <h3><span className="h-ic t-blue"><Icon name="book" size={15} /></span>Syllabus progress</h3>
-          <p>{SCHEDULE_TERM} · {overall === null ? "No syllabus entered yet" : `${overall}% covered across campuses`}</p>
+          <p>{overall === null ? "No syllabus entered yet" : `${overall}% covered across campuses`}</p>
         </div>
       </div>
       <div style={{ padding: "4px 18px 14px" }}>

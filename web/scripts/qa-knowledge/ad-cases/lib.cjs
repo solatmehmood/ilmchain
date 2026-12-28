@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path');
 const L = require('../sa-lib.cjs'); const { sb } = L;
 const { chromium } = require(L.PW);
-const APP = L.APP, OUT = L.OUT, SLUG = 'qa-citygrammar';
+const APP = L.APP, OUT = L.OUT, SLUG = process.env.QA_SLUG || 'qa-citygrammar';
 fs.mkdirSync(path.join(OUT, 'shots'), { recursive: true });
 const must = (r, w) => { if (r.error) throw new Error(w + ': ' + r.error.message); return r.data; };
 const w = (ms) => new Promise((r) => setTimeout(r, ms));

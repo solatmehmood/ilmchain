@@ -335,7 +335,7 @@ export function StudentsAdmissionsView() {
               onClick={() => setUi({ stuCls: "all", stuGender: "all", stuFee: "all", stuAdm: "all", stuSch: "all", stuAtt: "all", stuMonth: "", stuQ: "" })}
             >
               <Icon name="x" size={14} />
-              Clear filters
+              Reset
             </button>
           ) : null}
         </div>

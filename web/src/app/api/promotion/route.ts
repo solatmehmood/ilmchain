@@ -108,6 +108,21 @@ export async function POST(request: Request) {
   if (!body) return apiError("Invalid JSON payload.", 400);
   const action = asTrimmedString(body.action);
 
+  // Class teacher recommends many students at once; the database function checks each one.
+  if (action === "recommend" && Array.isArray(body.items)) {
+    const items = body.items as Row[];
+    if (!items.length || items.length > 500 || items.some((i) => !i || !isUuid(i.student_id))) return apiError("Choose between 1 and 500 students.", 400);
+    for (let i = 0; i < items.length; i += 20) {
+      const done = await Promise.all(items.slice(i, i + 20).map((x) => guard.supabase.rpc("sg_promotion_recommend", { p_student: x.student_id, p_action: asTrimmedString(body.recommendation), p_note: asTrimmedString(x.note) || null })));
+      const failed = done.find((r) => r.error)?.error;
+      if (failed) {
+        const status = STATUS_FOR[failed.code ?? ""];
+        return status ? apiError(failed.message, status) : apiError("Could not save all recommendations. Try again.", 500);
+      }
+    }
+    return apiOk({ result: items.length });
+  }
+
   let call: [string, Row];
   switch (action) {
     case "recommend": {

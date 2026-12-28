@@ -6,12 +6,8 @@ import React from "react";
 import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
 import { designToast } from "@/lib/design/toasts";
-import { TC_HEX } from "@/lib/design/tcMarkup";
-import { useTcUi, useTcView, EXAM_TERMS, SUBJECTS, TEST_SUBJ, gradeKind, pad, passPct, type MarkCell } from "@/components/teacher/tcUi";
-import { Person, TcBadge, TcHead, pf, rowCalc, validP, validW } from "@/components/teacher/tcKit";
-
-/** Design TEST_TEACH: who teaches each subject of a class (class-teacher view of the other subjects). */
-const TEST_TEACH: Record<string, Record<string, string>> = {};
+import { useTcUi, useTcView, EXAM_TERMS, gradeKind, pad, passPct, type MarkCell } from "@/components/teacher/tcUi";
+import { TcBadge, TcHead, pf, rowCalc, validP, validW } from "@/components/teacher/tcKit";
 
 export function ExamMarksView() {
   const { ui, setUi, setExt, guard, locked, open } = useTcUi();
@@ -22,9 +18,6 @@ export function ExamMarksView() {
   const subject = subjectsOf(cls).includes(ui.marks.subject) ? ui.marks.subject : subjectsOf(cls)[0] ?? "";
   const term = ui.marks.term;
   const key = `${term}|${cls}|${subject}`;
-  const mine = v.myTeach.find((x) => x.cls === cls) || { subjects: [] as string[], ct: false };
-  const myPending = v.myTeach.filter((x) => v.writeClasses.includes(x.cls)).flatMap((x) => (x.subjects.length ? x.subjects : []).filter((sub) => subjectsOf(x.cls).includes(sub) && !v.marks[`${term}|${x.cls}|${sub}`]).map((sub) => [x.cls, sub] as [string, string]));
-  const others = mine.ct ? v.subjects.filter((sub) => !mine.subjects.includes(sub)) : [];
   // Supabase mode keeps an unsaved draft per sheet, so switching term, class or subject loses nothing.
   const draft = v.live ? ui.marks.drafts[key] ?? null : ui.marks.draft;
   const dirty = v.live ? !!draft : ui.marks.dirty;
@@ -52,9 +45,11 @@ export function ExamMarksView() {
       const m = d[s.id];
       if (m && m.w !== "" && m.w != null && m.p !== "" && m.p != null) clean[s.id] = { w: +m.w, p: +m.p };
     });
-    if (!Object.keys(clean).length) return designToast("Enter marks for at least one student before saving.", "error");
+    // A saved mark whose boxes were both emptied is removed.
+    const gone = v.live ? Object.keys(v.marks[key] || {}).filter((id) => d[id] && blank(d[id]!.w) && blank(d[id]!.p)) : [];
+    if (!Object.keys(clean).length && !gone.length) return designToast("Enter marks for at least one student before saving.", "error");
     if (!v.live) setExt((e) => ({ ...e, marks: { ...e.marks, [key]: clean } }));
-    v.store.saveMarks(term, cls, subject, clean);
+    v.store.saveMarks(term, cls, subject, clean, gone);
     setUi((u) => {
       const drafts = { ...u.marks.drafts };
       delete drafts[key];
@@ -96,69 +91,37 @@ export function ExamMarksView() {
           </>
         }
       />
-      <div className="card">
-        <div className="toolbar">
-          <SearchSelect
-            name="term"
-            compact
-            aria-label="Term"
-            opts={[...EXAM_TERMS]}
-            value={term}
-            onChange={(val) => setSheet({ term: val })}
-          />
-          <SearchSelect
-            name="cls"
-            compact
-            aria-label="Class"
-            opts={v.myTeach.filter((x) => v.writeClasses.includes(x.cls)).map((x) => [x.cls, `${x.cls}${x.ct ? " · Class Teacher" : ""}`] as [string, string])}
-            value={cls}
-            onChange={(val) => setSheet({ cls: val })}
-          />
-          <SearchSelect
-            name="subject"
-            compact
-            aria-label="Subject"
-            opts={subjectsOf(cls)}
-            value={subject}
-            onChange={(val) => setSheet({ subject: val })}
-          />
-          <span className="grow" />
-          {myPending.length ? (
-            <span className="row sm muted">
-              Pending {term}:{" "}
-              {myPending.map(([c, sub], i) => (
-                <React.Fragment key={`${c}|${sub}`}>
-                  {i ? " " : null}
-                  <button type="button" className="chip" onClick={() => setSheet({ cls: c, subject: sub })}>
-                    {c} · {sub}
-                  </button>
-                </React.Fragment>
-              ))}
-            </span>
-          ) : (
-            <span className="sm muted">
-              <Icon name="check" size={13} /> All your {term} marks are entered
-            </span>
-          )}
-        </div>
-        {others.length ? (
-          <div className="ct-note">
-            <Icon name="users" size={14} />
-            <span>As class teacher of {cls}, you can track the other subjects:</span>
-            {others.map((sub) => {
-              const done = !!v.marks[`${term}|${cls}|${sub}`], who = (TEST_TEACH[cls] || {})[sub] || "";
-              return (
-                <span key={sub} className={`ct-sub ${done ? "ok" : ""}`} title={who}>
-                  <Icon name={done ? "check" : "clock"} size={12} />
-                  {sub}
-                  {who ? ` · ${who.replace(/^(Mr\.|Ms\.)\s*/, "")}` : ""}
-                </span>
-              );
-            })}
-          </div>
+      <div className="pg-filters mb">
+        <SearchSelect name="term" compact aria-label="Term" opts={[...EXAM_TERMS]} value={term} onChange={(val) => setSheet({ term: val })} />
+        {v.writeClasses.length > 1 ? (
+          <SearchSelect name="cls" compact aria-label="Class" opts={v.writeClasses} value={cls} onChange={(val) => setSheet({ cls: val })} />
         ) : null}
-        <div className="sm sec row" style={{ padding: "10px 18px", borderBottom: "1px solid var(--border)", background: TC_HEX.noteBg }}>
-          <Icon name="info" size={15} /> Written out of 70 · Practical / oral out of 30 · Grades: A+ ≥ 90, A ≥ 80, B ≥ 70, C ≥ 60, D ≥ {passPct()}, F below {passPct()}
+        <SearchSelect
+          name="subject"
+          compact
+          aria-label="Subject"
+          opts={subjectsOf(cls).map((sub) => [sub, v.marks[`${term}|${cls}|${sub}`] ? `${sub} ✓` : sub] as [string, string])}
+          value={subject}
+          onChange={(val) => setSheet({ subject: val })}
+        />
+      </div>
+      <div className="card mk-card">
+        <div className="mk-head">
+          <div>
+            <b>{subject}</b>
+            <span className="num">
+              {totals.length}/{list.length} entered{totals.length ? ` · average ${avg.toFixed(1)} · highest ${Math.max(...totals)} · ${Math.round((totals.filter((t) => t >= passPct()).length / totals.length) * 100)}% passed` : ""}
+            </span>
+          </div>
+          <div className="row">
+            <span id="marks-dirty" className="dirty-note" hidden={!dirty}>
+              <Icon name="clock" size={15} /> Unsaved changes
+            </span>
+            <button type="button" className="btn btn-primary" onClick={save}>
+              <Icon name="save" size={15} />
+              Save Marks
+            </button>
+          </div>
         </div>
         <div className="table-wrap">
           <table className="table t-marks-tbl">
@@ -181,7 +144,7 @@ export function ExamMarksView() {
                     <tr key={s.id}>
                       <td className="mono strong">{pad(s.roll)}</td>
                       <td>
-                        <Person name={s.name} sub={s.id} />
+                        <span className="strong">{s.name}</span>
                       </td>
                       <td>
                         <input className={`marks-in ${validW(m.w) ? "" : "invalid"}`} type="number" min={0} max={70} step={1} value={m.w ?? ""} aria-label={`Written marks for ${s.name}`} disabled={dis} onChange={(e) => onMark(s.id, "w", e.target.value)} />
@@ -205,43 +168,6 @@ export function ExamMarksView() {
               )}
             </tbody>
           </table>
-        </div>
-        <div className="card-foot">
-          <span id="marks-stats" className="row" style={{ gap: 20 }}>
-            {totals.length ? (
-              <span className="row" style={{ gap: 20 }}>
-                <span>
-                  Entered{" "}
-                  <strong>
-                    {totals.length}/{list.length}
-                  </strong>
-                </span>
-                <span>
-                  Class average <strong>{avg.toFixed(1)}</strong>
-                </span>
-                <span>
-                  Highest <strong>{Math.max(...totals)}</strong>
-                </span>
-                <span>
-                  Pass rate (≥ {passPct()}) <strong>{Math.round((totals.filter((t) => t >= passPct()).length / totals.length) * 100)}%</strong>
-                </span>
-              </span>
-            ) : (
-              <>
-                <span className="muted">No marks entered yet.</span>
-                <span />
-              </>
-            )}
-          </span>
-          <span className="row">
-            <span id="marks-dirty" className="dirty-note" hidden={!dirty}>
-              <Icon name="clock" size={15} /> Unsaved changes
-            </span>
-            <button type="button" className="btn btn-primary" onClick={save}>
-              <Icon name="save" size={15} />
-              Save Marks
-            </button>
-          </span>
         </div>
       </div>
     </>

@@ -8,6 +8,7 @@
  * and (later) the staff directory / finance pages.
  */
 
+import { DateField } from "@/components/design/CalendarFilter";
 import { Select } from "@/components/design/Select";
 import { TeachingPicker } from "@/components/executive/TeachingPicker";
 import { emailPlaceholder } from "@/lib/config/emailPlaceholder";
@@ -273,7 +274,7 @@ export function AddExpenseModal({ open, onClose, defaultCid }: { open: boolean; 
       <div className="sg-grid-2" style={{ marginBottom: 14 }}>
         <div className="sg-field" style={{ margin: 0 }}>
           <label htmlFor="sg-exp-date">Date</label>
-          <input className="sg-input" id="sg-exp-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          <DateField value={date} onChange={(value) => setDate(value)} id="sg-exp-date" />
         </div>
         <div className="sg-field" style={{ margin: 0 }}>
           <label htmlFor="sg-exp-desc">Description</label>

@@ -66,7 +66,7 @@ export function useTeacherShell(): Omit<ShellFrameProps, "children"> {
   // Design NAV_COUNT for role teacher.
   const homeCls = v.ctClasses[0] ?? v.myClasses[0] ?? "";
   const navCount: Record<string, [number | string, string]> = {
-    "t-attendance": [v.registers[`${homeCls}|${v.today}`] ? 0 : "Due", "amber"],
+    "t-attendance": [!homeCls || v.registers[`${homeCls}|${v.today}`] ? 0 : "Due", "amber"],
     "t-ptm": [v.ptmScope.filter((p) => p.status === "Upcoming" && p.date >= v.today && p.date <= addDays(v.today, 7)).length, ""],
   };
 
@@ -97,9 +97,9 @@ export function useTeacherShell(): Omit<ShellFrameProps, "children"> {
     pages.forEach((p) => it.push({ g: "Pages", ic: p.icon, tone: "t-blue", t: p.label, d: "Go to page", run: () => router.push(p.href) }));
     (
       [
-        ["Post diary or notice", "send", () => open({ kind: "add-diary" })],
-        ["Schedule online class", "video", () => feat("online") && open({ kind: "add-online" })],
-        ["Schedule a test", "clip", () => feat("testsched") && open({ kind: "add-test" })],
+        ...(v.myClasses.length ? [["Post diary or notice", "send", () => open({ kind: "add-diary" })] as const] : []),
+        ...(v.myClasses.length ? [["Schedule online class", "video", () => feat("online") && open({ kind: "add-online" })] as const] : []),
+        ...(v.myClasses.length ? [["Schedule a test", "clip", () => feat("testsched") && open({ kind: "add-test" })] as const] : []),
         ["Submit teacher feedback", "message", () => open({ kind: "add-feedback" })],
       ] as Array<[string, string, () => void]>
     ).forEach(([t, ic, run]) => it.push({ g: "Actions", ic, tone: "t-green", t, d: "Quick action", run }));
@@ -154,7 +154,18 @@ export function useTeacherShell(): Omit<ShellFrameProps, "children"> {
       </div>
     ) : undefined,
     settingsHref: "/teacher/settings",
-    ticker: schoolTicker(tkPaused, () => setTkPaused(!tkPaused), activeSchool),
+    // Important items scroll in the top strip: announcements first, then meetings and tests, soonest first.
+    ticker: schoolTicker(tkPaused, () => setTkPaused(!tkPaused), activeSchool, [
+      ...noticeItems.slice(0, 4).map((n) => ({ icon: "bell", date: n.detail.split(" · ")[1] ?? "", title: n.title, who: "Announcement" })),
+      ...[
+        ...(feat("ptm") ? v.ptmScope.filter((p) => p.status === "Upcoming").map((p) => ({ on: p.date, icon: "calendar", title: p.agenda, who: p.cls })) : []),
+        ...(feat("testsched") ? v.tests.filter((t) => t.mine !== false && !t.done && v.myClasses.includes(t.cls)).map((t) => ({ on: t.date, icon: "clip", title: `${t.subject} ${t.kind}`, who: t.cls })) : []),
+      ]
+        .filter((e) => e.on >= v.today)
+        .sort((a, b) => a.on.localeCompare(b.on))
+        .slice(0, 6)
+        .map(({ on, ...e }) => ({ ...e, date: fdate(on) })),
+    ]),
     banner: schoolBanner(activeSchool, { billing: !isSupabaseConfigured() }),
     locked: activeSchool?.status === "Locked",
     extras: (

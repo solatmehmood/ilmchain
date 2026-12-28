@@ -146,3 +146,10 @@ See `docs/qa-launch-2026-12-18/REPORT.md` (section 12 = fixed vs still open). Ru
 - Promotion: a class's "goes to" choice is lost on reload while no student of that class has a saved decision.
 - `POST /api/admin/class-subjects` does not check that the class belongs to the running session (only a crafted request can reach it).
 - At 820px the Students, Results and Parent Meetings tables scroll sideways.
+
+## Teacher QA run 2 (2026-12-28, local, uncommitted)
+- Migration `202612380001_topic_note_staff_only.sql`: deploy the code first, then apply. Applying it first breaks syllabus loading (old code reads `note` with the user's client).
+- Owner question: meeting ownership is matched by teacher full name, so two teachers with one name share meetings.
+- Owner question: form dates default to Monday to Friday; schools with Saturday classes pick the date themselves.
+- Owner question: any https image address is accepted as a profile picture (all roles).
+- New academic year copies classes and fees only: class subjects, timetable and syllabus must be set up again.

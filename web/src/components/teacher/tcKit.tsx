@@ -88,39 +88,44 @@ export function diaryVisible(v: TcView, ui: TcUiState) {
   const q = (ui.dQ || "").trim().toLowerCase();
   return v.diary
     .filter((e) => (ui.diaryType === "All" || e.type === ui.diaryType) && (e.cls === "All" || v.myClasses.includes(e.cls)) && (ui.diaryCls === "all" || e.cls === ui.diaryCls || e.cls === "All"))
-    .filter((e) => (ui.dSub === "all" || e.subject === ui.dSub) && (!q || `${e.title} ${e.body} ${e.subject} ${e.by}`.toLowerCase().includes(q)))
+    .filter((e) => (!ui.dDate || e.date === ui.dDate) && (ui.dSub === "all" || e.subject === ui.dSub) && (!q || `${e.title} ${e.body} ${e.subject} ${e.by}`.toLowerCase().includes(q)))
     .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id, undefined, { numeric: true }));
 }
 
 /** Design EXPORTS[k] for the teacher pages (injectExport "Export" button). */
 export interface ExportOpt { l: string; h: string; rows: () => Array<Array<string | number>>; file: string }
 export function exportDef(k: string, v: TcView, ui: TcUiState): { title?: string; sub?: string; opts: ExportOpt[] } {
+  // Export what the page shows: the same fallback the screens use when no class or subject was picked yet.
+  const shown = (c: string) => (v.writeClasses.includes(c) ? c : v.ctClasses[0] || v.writeClasses[0] || "");
   if (k === "att") {
-    const cls = ui.att.cls, d = ui.att.date, m = d.slice(0, 7);
+    const cls = shown(ui.att.cls), d = ui.att.date, m = d.slice(0, 7);
     const draft = ui.att.draft ?? (v.registers[`${cls}|${d}`] ? { ...v.registers[`${cls}|${d}`] } : {});
     const days = Object.keys(v.registers).filter((x) => x.startsWith(`${cls}|${m}`)).map((x) => x.split("|")[1]!).sort();
     const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const find = (ui.attQ || "").trim().toLowerCase();
+    const kids = v.studentsIn(cls).filter((s) => (ui.attF === "all" || (draft[s.id] || "none") === ui.attF) && (!find || `${s.name} ${s.id} ${pad(s.roll)}`.toLowerCase().includes(find)));
     return {
       title: "Export attendance",
       sub: `${cls} · choose what to download`,
       opts: [
-        { l: `This day · ${fdate(d)}`, h: "Roll, student and status for the selected date", file: `attendance-${cls}-${d}.csv`, rows: () => { const r = v.registers[`${cls}|${d}`] || draft; return [["Roll", "Admission no.", "Student", "Status", "Date"], ...v.studentsIn(cls).map((s) => [pad(s.roll), s.id, s.name, att2label[r[s.id] ?? ""] || "Unmarked", d])]; } },
+        { l: `This day · ${fdate(d)}`, h: "Roll, student and status for the selected date", file: `attendance-${cls}-${d}.csv`, rows: () => { const r = v.registers[`${cls}|${d}`] || draft; return [["Roll", "Admission no.", "Student", "Status", "Date"], ...kids.map((s) => [pad(s.roll), s.id, s.name, att2label[r[s.id] ?? ""] || "Unmarked", d])]; } },
         {
           l: `Monthly register · ${monthLabel(m)}`, h: "One column per school day (P / A / L / Lv) with totals", file: `attendance-register-${cls}-${m}.csv`,
           rows: () => [
             ["Roll", "Student", ...days.map((x) => `${x.slice(8)} ${MON[+x.slice(5, 7) - 1]}`), "Present", "Absent", "Late", "Leave", "Attendance %"],
-            ...v.studentsIn(cls).map((s) => {
+            ...kids.map((s) => {
               const vals = days.map((x) => v.registers[`${cls}|${x}`]?.[s.id] || ""), c = (k2: string) => vals.filter((z) => z === k2).length, n = vals.filter(Boolean).length;
               return [pad(s.roll), s.name, ...vals, c("P"), c("A"), c("L"), c("Lv"), n ? Math.round(((c("P") + c("L")) / n) * 1000) / 10 : ""];
             }),
           ],
         },
-        { l: "Term summary · since 01 Oct", h: "Totals and percentage for every student", file: `attendance-summary-${cls}.csv`, rows: () => [["Roll", "Admission no.", "Student", "School days", "Present", "Absent", "Late", "Leave", "Attendance %"], ...v.studentsIn(cls).map((s) => { const a = v.attSummary(s); return [pad(s.roll), s.id, s.name, a.total, a.P, a.A, a.L, a.Lv, a.pct ?? ""]; })] },
+        { l: "Term summary", h: "Totals and percentage for every student", file: `attendance-summary-${cls}.csv`, rows: () => [["Roll", "Admission no.", "Student", "School days", "Present", "Absent", "Late", "Leave", "Attendance %"], ...kids.map((s) => { const a = v.attSummary(s); return [pad(s.roll), s.id, s.name, a.total, a.P, a.A, a.L, a.Lv, a.pct ?? ""]; })] },
       ],
     };
   }
   if (k === "marks") {
-    const { term, cls, subject } = ui.marks, kids = v.studentsIn(cls);
+    const { term } = ui.marks, cls = shown(ui.marks.cls), list = v.live ? v.subjects : v.mySubjects(cls);
+    const subject = list.includes(ui.marks.subject) ? ui.marks.subject : list[0] ?? "", kids = v.studentsIn(cls);
     return {
       title: "Export marks",
       sub: `${cls} · ${term}`,
@@ -129,7 +134,7 @@ export function exportDef(k: string, v: TcView, ui: TcUiState): { title?: string
         {
           l: `All subjects · ${term}`, h: "Result sheet with every subject, total and percentage", file: `result-sheet-${cls}-${term}.csv`,
           rows: () => {
-            const subs = SUBJECTS.filter((x) => v.marks[`${term}|${cls}|${x}`]);
+            const subs = (v.live ? v.subjects : SUBJECTS).filter((x) => v.marks[`${term}|${cls}|${x}`]);
             return [["Roll", "Student", ...subs, "Total", "Out of", "Percentage", "Grade"], ...kids.map((s) => { const vals = subs.map((x) => rowCalc(v.marks[`${term}|${cls}|${x}`]?.[s.id])?.t ?? ""), tot = vals.reduce((a: number, x) => a + (+x || 0), 0), pct = subs.length ? Math.round((tot / (subs.length * 100)) * 1000) / 10 : 0; return [pad(s.roll), s.name, ...vals, tot, subs.length * 100, pct, gradeFor(pct)]; })];
           },
         },

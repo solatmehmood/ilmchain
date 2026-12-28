@@ -1,13 +1,14 @@
 "use client";
 
-/** Exact port of design P['t-online'] (teacher-locked.html ~9941) + A['t-oc-*'] handlers. */
+/** Teacher · Online Classes — same layout as School Admin Online Classes: tabs, filters, cards, live classes, table. */
 
 import React from "react";
 import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
-import { fdate } from "@/lib/design/charts";
+import { AdStat, StatClick } from "@/components/admin/adKit";
+import { DT } from "@/components/admin/OnlineClassesView";
 import { useTcUi, useTcView } from "@/components/teacher/tcUi";
-import { OcBadge, PlatIc, Segx, StatClick, TcHead, TcStat, fshort, t12, tblEmpty, tcCSV } from "@/components/teacher/tcKit";
+import { OcBadge, PlatIc, Segx, TcHead, fshort, t12, tblEmpty, tcCSV } from "@/components/teacher/tcKit";
 
 export function TeacherOnlineView() {
   const { ui, setUi, open } = useTcUi();
@@ -15,19 +16,16 @@ export function TeacherOnlineView() {
   const TODAY = v.today;
   const mine = v.myClasses, L = v.online.filter((o) => mine.includes(o.cls));
   const fCls = ui.tOcCls || "all", fPlat = ui.tOcPlat || "all", fQ = (ui.tOcQ || "").trim().toLowerCase();
-  const today = L.filter((o) => (o.date === TODAY || v.ocStatus(o) === "Live") && !o.cancelled), live = L.filter((o) => v.ocStatus(o) === "Live"), up = L.filter((o) => o.date > TODAY && !o.cancelled);
-  let j = 0, t = 0;
-  L.filter((o) => v.ocStatus(o) === "Ended").forEach((o) =>
-    v.ocSum(o).rows.forEach((r) => {
-      t++;
-      if (r.st !== "Absent") j++;
-    })
-  );
+  const st = (o: (typeof L)[number]) => v.ocStatus(o);
+  const todayL = L.filter((o) => o.date === TODAY && !o.cancelled), live = L.filter((o) => st(o) === "Live");
+  const sched = L.filter((o) => st(o) === "Scheduled").sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  const past = L.filter((o) => st(o) === "Ended");
   const view = ui.tOc;
   const scoped = L.filter((o) => (fCls === "all" || o.cls === fCls) && (fPlat === "all" || o.platform === fPlat) && (!fQ || `${o.subject} ${o.cls} ${o.teacher} ${o.platform}`.toLowerCase().includes(fQ)));
-  const list = scoped.filter((o) => (view === "today" ? o.date === TODAY || v.ocStatus(o) === "Live" : view === "upcoming" ? o.date > TODAY : true)).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
-  const hasFilter = fCls !== "all" || fPlat !== "all" || !!fQ;
-  const upNext = up.slice().sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start))[0];
+  const inView = (o: (typeof L)[number], x: string) => (x === "today" ? o.date === TODAY : x === "live" ? st(o) === "Live" : x === "upcoming" ? st(o) === "Scheduled" : x === "past" ? st(o) === "Ended" : true);
+  const list = scoped.filter((o) => inView(o, view)).sort((a, b) => (view === "past" ? -1 : 1) * (a.date + a.start).localeCompare(b.date + b.start));
+  const hasFilter = view !== "all" || fCls !== "all" || fPlat !== "all" || !!fQ;
+  const show = (x: string) => setUi({ tOc: x, tOcCls: "all", tOcPlat: "all", tOcQ: "" });
 
   const csv = () => {
     const rows: Array<Array<string | number>> = [["Date", "Time", "Duration", "Class", "Subject", "Platform", "Host", "Status"]];
@@ -40,57 +38,53 @@ export function TeacherOnlineView() {
       <TcHead
         v={v}
         title="Online Classes"
-        sub={`Zoom and Google Meet classes for ${mine.join(" and ")}${v.live ? "." : " — attendance is captured automatically from join logs."}`}
+        sub="Your online classes and meeting links."
         actions={
           <>
             <button type="button" className="btn" onClick={csv}>
               <Icon name="download" size={14} />
               Export
             </button>
+            {v.myClasses.length ? (
             <button type="button" className="btn btn-primary" onClick={() => open({ kind: "add-online" })}>
               <Icon name="plus" size={14} />
               Schedule Online Class
             </button>
+            ) : null}
           </>
         }
       />
-      <div className="stats mb">
-        <StatClick title="Filter today's classes" onClick={() => setUi({ tOc: "today" })}>
-          <TcStat label="Classes Today" value={today.length} sub={`${live.length} live now`} />
-        </StatClick>
-        {v.live ? null : (
-          <StatClick title="Show all classes" onClick={() => setUi({ tOc: "all" })}>
-            <TcStat label="Join Rate" value={t ? `${Math.round((j / t) * 100)}%` : "—"} sub="From completed sessions" />
-          </StatClick>
-        )}
-        <StatClick title="Filter upcoming classes" onClick={() => setUi({ tOc: "upcoming" })}>
-          <TcStat label="Upcoming Classes" value={up.length} sub={upNext ? `Next: ${fshort(upNext.date)}` : "Nothing scheduled"} />
-        </StatClick>
+      <div className="pg-tabs">
+        <Segx
+          cur={view}
+          onPick={(x) => setUi({ tOc: x })}
+          opts={[
+            ["all", "All"],
+            ["today", `Today (${scoped.filter((o) => inView(o, "today")).length})`],
+            ["live", `Live (${scoped.filter((o) => inView(o, "live")).length})`],
+            ["upcoming", `Scheduled (${scoped.filter((o) => inView(o, "upcoming")).length})`],
+            ["past", `History (${scoped.filter((o) => inView(o, "past")).length})`],
+          ]}
+        />
+        <span className="sm muted">
+          {list.length} session{list.length === 1 ? "" : "s"}
+        </span>
       </div>
-      <div className="card mb">
-        <div className="t-att-tb2">
-          <Segx
-            opts={[
-              ["today", `Today (${scoped.filter((o) => o.date === TODAY).length})`],
-              ["upcoming", `Upcoming (${scoped.filter((o) => o.date > TODAY).length})`],
-              ["all", `All (${scoped.length})`],
-            ]}
-            cur={view}
-            onPick={(x) => setUi({ tOc: x })}
-          />
-          <span className="sm muted">
-            <strong>{list.length}</strong> {list.length === 1 ? "class" : "classes"}
-          </span>
-        </div>
-        <div className="t-att-tb1">
-          <SearchSelect
-            name="cls"
-            compact
-            aria-label="Filter by class"
-            opts={[["all", "All Classes"], ...mine]}
-            value={fCls}
-            onChange={(val) => setUi({ tOcCls: val })}
-          />
+      <div className="pg-filters mb">
+          <div className="search">
+            <Icon name="search" size={15} />
+            <input type="search" placeholder="Search…" value={ui.tOcQ || ""} aria-label="Search online classes" onChange={(e) => setUi({ tOcQ: e.target.value })} />
+          </div>
+          {mine.length > 1 ? (
+            <SearchSelect
+              name="cls"
+              compact
+              aria-label="Filter by class"
+              opts={[["all", "All Classes"], ...mine]}
+              value={fCls}
+              onChange={(val) => setUi({ tOcCls: val })}
+            />
+          ) : null}
           <SearchSelect
             name="plat"
             compact
@@ -99,29 +93,62 @@ export function TeacherOnlineView() {
             value={fPlat}
             onChange={(val) => setUi({ tOcPlat: val })}
           />
-          <div className="search">
-            <Icon name="search" size={15} />
-            <input type="search" placeholder="Search subject or class…" value={ui.tOcQ || ""} aria-label="Search online classes" onChange={(e) => setUi({ tOcQ: e.target.value })} />
-          </div>
           {hasFilter ? (
-            <button type="button" className="btn btn-sm btn-ghost" onClick={() => setUi({ tOcCls: "all", tOcPlat: "all", tOcQ: "" })}>
+            <button type="button" className="btn btn-sm btn-ghost" onClick={() => show("all")}>
               <Icon name="x" size={13} />
               Reset
             </button>
           ) : null}
-          <span className="grow" />
-          <span className="sm muted">{v.live ? "Click any row for details" : "Click any row to view auto-attendance log"}</span>
+      </div>
+      <div className="stats mb">
+        <StatClick title="Show live classes" onClick={() => show("live")}>
+          <AdStat label="Live now" value={live.length} sub={live.length ? live.map((o) => o.cls).join(" · ") : "No class in session"} />
+        </StatClick>
+        <StatClick title="Show today's classes" onClick={() => show("today")}>
+          <AdStat label="Today" value={todayL.length} sub={`${todayL.length === 1 ? "session" : "sessions"} today`} />
+        </StatClick>
+        <StatClick title="Show scheduled classes" onClick={() => show("upcoming")}>
+          <AdStat label="Scheduled" value={sched.length} sub={sched.length ? `Next: ${fshort(sched[0]!.date)} · ${t12(sched[0]!.start)}` : "None upcoming"} />
+        </StatClick>
+        <StatClick title="Show completed classes" onClick={() => show("past")}>
+          <AdStat label="Class history" value={past.length} sub="Completed sessions" />
+        </StatClick>
+      </div>
+      {live.length ? (
+        <div className="on-live">
+          {live.map((o) => (
+            <div className="card on-card" key={o.id}>
+              <div className="on-top">
+                <span>
+                  <OcBadge st="Live" />
+                  <PlatIc p={o.platform} />
+                </span>
+                <span className="sm muted num">{t12(o.start)} · {o.dur} min</span>
+              </div>
+              <div>
+                <h4>{o.subject} · {o.cls}</h4>
+                <div>{o.teacher}</div>
+              </div>
+              <div className="on-foot">
+                <button type="button" className="btn btn-sm" onClick={() => open({ kind: "online", id: o.id })}>
+                  <Icon name="eye" size={13} />
+                  View
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
+      ) : null}
+      <div className="card mb">
         <div className="table-wrap">
           <table className="table">
             <thead>
               <tr>
                 <th>When</th>
-                <th>Class And Subject</th>
+                <th>Class</th>
                 <th>Platform</th>
                 <th>Status</th>
                 {v.live ? null : <th>Auto-Attendance</th>}
-                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -132,15 +159,19 @@ export function TeacherOnlineView() {
                     return (
                       <tr key={o.id} className="click" title={v.live ? "Click for details" : "Click to view attendance log"} onClick={() => open({ kind: "online", id: o.id })}>
                         <td className="nw">
-                          <div className="strong">{o.date === TODAY ? "Today" : fshort(o.date)}</div>
-                          <div className="cell-sub">
-                            {t12(o.start)} · {o.dur} min
+                          <div className="row" style={{ gap: 10, flexWrap: "nowrap" }}>
+                            <DT d={o.date} today={TODAY} />
+                            <div>
+                              <div className="strong">{t12(o.start)}</div>
+                              <div className="cell-sub">{o.dur} min</div>
+                            </div>
                           </div>
                         </td>
                         <td>
-                          <div className="strong">{o.subject}</div>
+                          <div className="cell-title">{o.subject}</div>
                           <div className="cell-sub">
-                            {o.cls} · {o.teacher === v.TEACHER ? "You host" : o.teacher}
+                            {o.cls}
+                            {o.teacher === v.TEACHER ? "" : ` · ${o.teacher}`}
                           </div>
                         </td>
                         <td className="nw">
@@ -161,23 +192,10 @@ export function TeacherOnlineView() {
                             <span className="sm muted">{st === "Cancelled" ? "Cancelled" : `Starts ${t12(o.start)}`}</span>
                           )}
                         </td>
-                        <td>
-                          <button
-                            type="button"
-                            className="btn btn-sm"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              open({ kind: "online", id: o.id });
-                            }}
-                          >
-                            <Icon name={v.live ? "eye" : "activity"} size={13} />
-                            {v.live ? "View" : "Log"}
-                          </button>
-                        </td>
                       </tr>
                     );
                   })
-                : tblEmpty(v.live ? 5 : 6, "No online classes match this filter.")}
+                : tblEmpty(v.live ? 4 : 5, "No online classes match this filter.")}
             </tbody>
           </table>
         </div>

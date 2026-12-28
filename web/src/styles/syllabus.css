@@ -59,3 +59,19 @@ li.done .sy-when{background:var(--green-bg);color:var(--green-tx)}
 .sy-chapter li{flex-wrap:wrap;padding:8px 12px}
 .sy-when{margin-right:0;width:108px}
 }
+/* Teacher view: quiet sheet; colour only for what is covered. */
+.sy-plain .sy-bar,.sy-plain .sy-mini{height:6px;background:var(--fill-2);box-shadow:none}
+.sy-plain .sy-pct{font-size:14px}
+.sy-plain .sy-no{background:var(--fill-2);color:var(--navy);font-weight:700}
+.sy-plain .sy-chead small{font-weight:600}
+.sy-plain .sy-chead small.part,.sy-plain .sy-chead small.none{background:none;color:var(--muted)}
+.sy-plain .sy-when{background:none;color:var(--muted);font-weight:500}
+.sy-plain li.done .sy-when{color:var(--green-tx);font-weight:600}
+/* Teacher topic rows: one round tick on the left, covered date quietly on the right. */
+.sy-plain .sy-chapter li{padding:6px 20px}
+.sy-check{flex:none;display:grid;place-items:center;width:22px;height:22px;padding:0;border:1.5px solid var(--border-2);border-radius:50%;background:var(--surface);color:var(--surface);cursor:pointer}
+.sy-check:hover{border-color:var(--emerald)}
+.sy-check[aria-checked="true"]{border-color:var(--emerald);background:var(--emerald)}
+.sy-plain .sy-when,.sy-plain li.done .sy-when{width:auto;margin:0;padding:0;background:none;color:var(--muted);font-size:12px;font-weight:500}
+.sy-plain li:not(.done) .sy-when{display:none}
+.sy-note{display:block;margin-top:2px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}

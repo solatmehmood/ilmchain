@@ -60,6 +60,9 @@ Allowed differences only:
 22. User-approved (2026-12-26): fee payments are Cash or Online (1Link) only (no cheque, card or bank transfer); older records keep their method. Payroll methods unchanged.
 23. User-approved (2026-12-26): Record Payment has no amount or payment-date fields: ticked months are paid in full, dated today. No back-dating. Part payment only as one installment (user, 2026-12-27): a single month with a 2/3-part plan offers "Installment n of m" or "Full balance", and the late fine and every overdue count follow the next unpaid part's date (`lib/services/installments.ts`). The payments API accepts today's date only.
 24. User-approved (2026-12-26): Staff Payroll has a Salary rules tab (free absent days plus user-added rules: every N late/absent/leave days cut days, PKR, % of a day's pay or % of basic) and a deduction type per salary; the Pay drawer locks the Salary Structure figures. Both modes. Apply migration `202612370001_salary_rules.sql` to staging/prod before deploying (saving a salary fails without it).
+25. User-approved (2026-12-28): Teacher Overview is app-only: 4 stat cards; Attendance Trend (one line, last 10 days) beside Needs Attention; Today's Schedule, Test Results and Syllabus Progress (horizontal bars by class, or by subject with one class). No pies, dropdowns, list tabs or card header buttons. Announcements, meetings and tests scroll in the top ticker.
+26. User-approved (2026-12-28): Teacher Daily Attendance is laid out like School Admin Attendance: head (Export, Mark All Present), class / date / search filter row, one card with status tabs, table, save bar; no stat cards or progress bar.
+27. User-approved (2026-12-28): Teacher list pages (Attendance, Diary, Tests, Online, Parent Meetings, Feedback) use the shared Admin/Accountant filter row (`.pg-filters`) with no stat cards (tab counts carry the figures), outside the table card; status / type tabs sit at the top of the table card; no row hints.
 
 ## Export rule (user, 2026-12-26)
 Every download button reads **Export** (never "CSV"); it downloads CSV. One export button per view. Every Export / CSV button exports what the screen filters show: pass the same list the table renders, via `exportList()` in `web/src/lib/design/exportList.ts` for new exports.
@@ -189,7 +192,7 @@ Floating chat on every school portal with a Feature Toggles switch `assistant`, 
 Every new account gets its own random temporary password. No forced change: first sign-in and sign-in after a reset open Overview; changing it is optional (the `must_change_password` column is ignored).
 
 ## One control style (user, 2026-12-25)
-Dropdowns, calendars and upload buttons look the same everywhere. Every dropdown is searchable and a second click closes it (user, 2026-12-26): use `design/Select.tsx` (same props as `<select>`) or `SearchSelect`, never a native `<select>` (except inside `CalendarFilter`). Upload: `label.btn.btn-sm` with the `upload` icon and a hidden file input.
+Dropdowns, calendars and upload buttons look the same everywhere. Date fields use `DateField` (or `FI type="date"`) from the shared calendar, never a native date input. Search, dropdown and date controls are 38px on pages and 44px in forms (`design-fixes.css`); filter clear buttons read **Reset**. Every dropdown is searchable and a second click closes it (user, 2026-12-26): use `design/Select.tsx` (same props as `<select>`) or `SearchSelect`, never a native `<select>` (except inside `CalendarFilter`). Upload: `label.btn.btn-sm` with the `upload` icon and a hidden file input.
 
 ## Ilmchain colour theme (user, 2026-12-11) — ALL ported roles (SA, Executive, Admin, Accountant, Teacher, Parent) + login pages
 
@@ -237,6 +240,8 @@ Full handoff, commands and rules: `docs/progress/backend.md`. Deploy notes: `doc
 
 - School Admin QA run 2 (2026-12-26, local, branch `fix/admin-qa-changes`): apply migrations `202612350001_syllabus_topic_campus.sql` and `202612360001_row_reference_scope.sql` to staging/prod before deploying. Cases and runners: `docs/qa-cases/admin/test-cases.md`, `web/scripts/qa-knowledge/ad-cases/`.
 - Owner rules (2026-12-26): class fee is per grade; sibling suggestions need same guardian name and phone; syllabus percentages are covered topics over total topics; a part-marked result shows "Incomplete".
+
+- Teacher QA run 2 (2026-12-28, local, branch `feat/teacher-overview`): apply migration `202612380001_topic_note_staff_only.sql` to staging/prod **after** deploying the code. Cases and runners: `docs/qa-cases/teacher/`, `web/scripts/qa-knowledge/tc-cases/`.
 
 ## School Owner staff access (user, 2026-12-25)
 Database mode: the School Owner can add, edit, delete and pay any staff member; Staff Directory Export follows the filters.

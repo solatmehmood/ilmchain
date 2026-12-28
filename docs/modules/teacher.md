@@ -42,7 +42,8 @@ Display derivations (app data never changed): diary type Homework / no due / by 
 - **Drawers** autofocus the first editable `.d-body` field after 220ms (design openDrawer); modal-as-drawer (Export) keeps focus on the opener (design openModal).
 
 ## Pages — buttons → behaviour
-- **Overview**: 4 stat buttons (attendance → `useTGo('t-attendance', cls)`, My Classes → reset filters, Upcoming Tests → tests, Parent Meetings → ptm); class / subject filters + Reset; agenda rows + Open / Join; To Do rows → page (preselect class); trend "Daily Attendance"; low-attendance rows; activity tabs (tests / online / ptm / diary) + "All …" button. Card-head buttons: "Online Classes" (Today's agenda) → `/teacher/online`; "Attendance" (Daily Attendance trend and Low Attendance Students cards) → `useTGo('t-attendance', focus class)`; activity card "All …" → that tab's page.
+- **Overview** (app-only, user 2026-12-28): 4 stat cards; Attendance Trend (one line, last 10 days) beside Needs Attention; Today's Schedule, Test Results and Syllabus Progress (horizontal bars by class, or by subject with one class). No pies, dropdowns, list tabs or card header buttons. Announcements, meetings and tests scroll in the top ticker. Stat clicks: attendance → `useTGo`, My Classes → Timetable, Tests, PTM.
+- **Daily Attendance** (app-only layout, user 2026-12-28): same as School Admin Attendance; no stat cards, progress bar or percentage bars. Replaces any stat-card filter described below.
 - **Attendance**: Export CSV → `export att` overlay (This Day / Monthly Register / Term Summary); Export PDF; Mark All Present (draft); stat filters; class / date / search / Reset; Segx filter; per-student Present/Absent/Late/Leave (draft); Discard; Save Attendance (validation toasts; persists any selected date including `Leave` to store/DB).
 - **Diary**: Export CSV / Export PDF; Post Diary / Notice → `add-diary`; stats filter type; seg tabs; class / subject / search / Reset; row → `diary-view`.
 - **Online**: Export CSV / Export PDF; Schedule Online Class → `add-online`; stats → Today/All/Upcoming; Segx; class / platform / search / Reset; row / Log → `online`.
@@ -144,7 +145,7 @@ Source: `docs/qa-launch-2026-12-18/report-teacher.md`.
 - F8: teacher cannot post diary / tests / online classes for a class that is not theirs: 403 "You can only post for your own class." (`lib/supabase/teacherScope.ts` `teacherClassError`, used by the three routes; admin unaffected).
 - F9: Supabase mode `myTeach` = the class teacher's own classes only (`tcUi.tsx`); test form default class no longer "Class One-A".
 - F10: Attendance Present sub reads "NN% attended · late counts as attended" (Supabase mode).
-- F11/F12: phone CSS in `design-fixes.css` (register hides Term column; Overview filters stack).
+- F11/F12: phone CSS in `design-fixes.css` (register hides Term column).
 - F14: Promotion breadcrumb has the campus (`PromotionView.tsx`, `PageHead` crumb is a ReactNode). A remark needs Promote or Repeat to save (hint text is shown) - kept.
 - F15: scheduling an online class switches the list to the All tab; PTM toast lists full names.
 - F18: register saves run one after another (`teacherStore.tsx` `attChain`) so two quick saves cannot land out of order.
@@ -172,3 +173,35 @@ No PDF buttons; where a page had CSV it remains. Older PDF mentions above are ob
 A class percentage is covered topics over total topics (`ScheduleStore.coverage`), not the average of subject percentages.
 ## Class list (2026-12-27)
 The class teacher keeps their class when it has no students yet (`tcUi.tsx`), so tests and timetable stay visible.
+
+## Shared layout (user, 2026-12-28)
+List pages: head (no stat cards; tab counts carry the figures), `.pg-filters` (search, dropdowns, Reset), table card headed by the status tabs. `teacher/layout.tsx` imports `admin-pages.css`. Attendance date uses `DateWrap`.
+
+**Daily Diary** (user, 2026-12-28): filter row, table card headed by the type tabs (Title, Class, Type, Posted, Due, View); no preview text or Posted By column.
+
+**Timetable** (user, 2026-12-28): head and one grid (time rows, day columns, one colour per class, today marked) of the teacher's own lessons; no buttons, My Day table or day dropdown.
+
+**Syllabus** (user, 2026-12-28): progress cards, class pills (only if more than one), subject list; School Admin keeps a class dropdown (many classes) (`SyllabusPanel plain` = calmer colours, Teacher only).
+The Mark Covered note shows under the topic for Teacher and School Admin; `/api/schedule` does not send it to parents (user, 2026-12-28).
+No term switcher on any Syllabus page (user, 2026-12-28): no screen creates terms; topics of all terms show, new ones are still saved as `Term 2`.
+
+**Online Classes** (user, 2026-12-28): same layout as School Admin: status tabs (All, Today, Live, Scheduled, History) with session count, filter row (search, class, platform), four cards, live class cards, table.
+
+**Tests And Exams** (user, 2026-12-28): same layout as School Admin: Tests / Exams tabs, class, subject, type (date in list view) filters, three cards, List (default) / Calendar. Export follows what is shown. No search box.
+
+Row actions (user, 2026-12-28): Teacher lists have no buttons on rows; a row click opens the drawer, which holds **Delete** (one name everywhere; confirmation) and test **Marks**. Deletable: diary entries, own unfinished tests, own online classes not yet started.
+A teacher can delete only an own upcoming test without marks (else no button; API 409). List and cards show own tests; Calendar also shows other teachers' tests, read-only (user, 2026-12-28).
+
+**Exam Marks** (user, 2026-12-28): term, class and subject row (✓ = saved), mark sheet headed by a one-line summary; Save Marks sits in a bar above the sheet that stays in view while scrolling; no stat cards. The pending chips, class-teacher note and grading banner are removed.
+
+**Promotion** (user, 2026-12-28): search and class filter, pills (All, Not Given, Promote, Repeat), table with roll, one Promote / Repeat switch and a remark. **Promote Remaining (n)** (with a confirm) promotes every shown student not yet marked. School Admin's page: info box hidden while drafting; class view has search, result pills and bulk select.
+
+**Feedback To School** (user, 2026-12-28): table Subject (+reply count), Category, Date, Status; category dropdown only with 2+ categories; drawer has Type and Category dropdowns, no Priority (never stored). Category is saved to `issues.category`.
+
+**Parent Meetings** (user, 2026-12-28): no meeting count in the filter row (pills carry it); date tile with times, as on Online Classes.
+
+**Data rules** (QA 2026-12-28): a teacher gets only own diary posts and online classes, tests of own classes or own, and may invite only own-class families to a meeting. A test cannot move to a past date, drop below a saved mark or change class once marked; emptying an exam mark removes it. Syllabus notes are readable by staff only. Overview subjects and missing marks come from class subjects; a subject-only teacher sees their taught classes. Drawers preselect the teacher's own subject; tests refuse Sunday only.
+
+**QA runners** (local only, `web/scripts/qa-knowledge/tc-cases/`): `seed.cjs` (fixture school `qa-teacher`; `down` removes), `api.cjs`, `flows.cjs`, `extra.cjs`, `ui.cjs`, `report.cjs`; `APP_URL`, `SA_OUT` as for Super Admin. Reseed before each runner.
+
+A teacher with no class of their own gets no Post / Schedule buttons and no attendance Due badge. Read bell items survive a reload (`ilm:tc-bell-read:<user>`).

@@ -48,6 +48,9 @@ File-level impact (which pages import a changed file): `DEPENDENCY_MAP.md`.
 - Case line: id (`AD-<MODULE>-NN`), tag (Smoke, Regression, Security), what is done, what must happen (from the owner's rule), Pass or Fail, date.
 - Runner per module: sign in with a test account, act through the screen, then read the database to confirm. Template: `web/scripts/qa-knowledge/ad-cases/lib.cjs` (`session`, `go`, `api`, `suite`, `eq`, `choose`).
 - A role that changes the school for good (new academic year) runs last.
+- Export files: open them and compare row counts with the screen, on a school whose class names differ from the mock ones.
+- Forms on a new school: defaults must be valid (date, class, subject) before any post exists.
+- Keyboard: type in a field and press Tab, then reload; blur-saved text must survive.
 - A busy machine gives false timeouts: check load, rerun the failed module alone before calling it a bug.
 ## Also check every time
 - The same count shown on two screens (Overview, menu badge, the page itself) uses one rule.

@@ -6,7 +6,8 @@ import {
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
-import { getAppToday } from "@/lib/config/demoDate";
+import { getAppToday, appTime } from "@/lib/config/demoDate";
+import { ocState } from "@/lib/utils/onlineClassState";
 import { isUuid } from "@/lib/supabase/apiGuard";
 import { classExists, teacherClassError } from "@/lib/supabase/teacherScope";
 
@@ -73,6 +74,7 @@ export async function GET(request: Request) {
     query = query.eq("campus_id", guard.profile.campus_id);
   }
 
+  if (guard.profile.role === "teacher") query = query.eq("teacher_id", guard.profile.id);
   if (className && className !== "All") query = query.eq("class_name", className);
   if (statusFilter && ALLOWED_STATUSES.has(statusFilter)) {
     query = query.eq("status", statusFilter);
@@ -81,7 +83,7 @@ export async function GET(request: Request) {
   const sessionId = await currentSessionId(guard.supabase, schoolId);
   if (sessionId) query = query.eq("session_id", sessionId);
 
-  const { data, error } = await query.limit(100);
+  const { data, error } = await query.limit(1000);
   if (error) return apiError(error.message, 500);
   return apiOk({ mode: "supabase", onlineClasses: data ?? [] });
 }
@@ -226,4 +228,36 @@ export async function PATCH(request: Request) {
     return apiError(error.message, 500);
   }
   return apiOk({ onlineClass: data });
+}
+
+/** A class scheduled by mistake. Teachers delete their own, only before it starts. */
+export async function DELETE(request: Request) {
+  const guard = await requireApiAuth({
+    allowedRoles: ["teacher", "admin"],
+    allowMockRead: false,
+    requireWritable: true,
+    feature: "online",
+  });
+  if (!guard.ok) return guard.response;
+
+  const schoolId = guard.profile.school_id;
+  const campusId = guard.profile.campus_id;
+  if (!schoolId || !campusId) return apiError("Campus scope missing.", 403);
+
+  const id = new URL(request.url).searchParams.get("id");
+  if (!isUuid(id)) return apiError("id must be a valid id.", 400);
+
+  const { data: row } = await guard.supabase.from("online_classes").select("class_date, class_time").eq("id", id!).eq("school_id", schoolId).eq("campus_id", campusId).maybeSingle();
+  if (!row) return apiError("Online class not found.", 404);
+  // Stored as "10:30 AM".
+  const m = /^(\d{1,2}):(\d{2}) ?(AM|PM)$/i.exec(String(row.class_time ?? "").trim());
+  const start = m ? `${String((+m[1]! % 12) + (/pm/i.test(m[3]!) ? 12 : 0)).padStart(2, "0")}:${m[2]}` : "";
+  if (ocState(String(row.class_date), start, 0, getAppToday(), appTime()) !== "Scheduled") return apiError("Only a class that has not started can be deleted.", 409);
+
+  let query = guard.supabase.from("online_classes").delete().eq("id", id!).eq("school_id", schoolId).eq("campus_id", campusId).neq("status", "Completed");
+  if (guard.profile.role === "teacher") query = query.eq("teacher_id", guard.profile.id);
+  const { data, error } = await query.select("id");
+  if (error) return apiError("Could not delete the class.", 500);
+  if (!data?.length) return apiError("Online class not found or it cannot be deleted.", 404);
+  return apiOk({ deleted: true, id });
 }

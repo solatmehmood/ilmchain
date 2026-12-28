@@ -39,7 +39,7 @@ Display derivations (app data never changed): diary type Homework / no due / by 
 - `ParentProvider` (`parentStore.tsx`) holds `data` for all linked children; mock mode starts from the seed consts, Supabase mode starts empty and hydrates (role `parent`) through `parentApi.ts`. `pcUi.tsx` reads `store.data`, never the consts.
 - Reads: `GET /api/parent/children` (once per child: attendance, diary, online + teacher name, exam marks, challans, tests, receipts) and `GET /api/parent/feedback`. Write: `POST /api/parent/feedback` (re-sync after save or failure).
 - Ids: child = admission no, challan = challan no, receipt = receipt no, complaint = `CF-<1000 + age rank>` (the DB id is a uuid).
-- Not persisted: complaint category and child (no columns), per-student test scores (no table; completed tests show no score), PTMs (none), online join logs.
+- Not persisted: complaint category and child (no columns), PTMs (none), online join logs.
 - Seed: `seed-demo-data.mjs`, then `seed-parent-data.mjs`.
 - QA suites: `qa-knowledge/supabase-parent-check.cjs` (DB E2E), `qa-knowledge/supabase-parent-security-check.cjs` (API contract, RBAC, child/family isolation, reporter isolation, lockout), `qa-knowledge/parent-ui-flow-check.cjs` (UI, routes, redirects, alignment, flows), `design-qa/smoke-parent.cjs`.
 
@@ -158,3 +158,5 @@ Child's own class only, same `WeekBoard` as School Admin (current week, today hi
 
 ## Syllabus percentage (2026-12-26)
 A class percentage is covered topics over total topics (`ScheduleStore.coverage`), not the average of subject percentages.
+
+Test scores (2026-12-28): `GET /api/parent/children` sends `my_score` for the requested child only (read with the service role; `test_marks` rows stay staff-only). Case TC-XRL-01 in `docs/qa-cases/teacher/`.

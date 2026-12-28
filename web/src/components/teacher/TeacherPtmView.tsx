@@ -5,9 +5,9 @@
 import React from "react";
 import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
-import { addDays, fdate } from "@/lib/design/charts";
+import { DT } from "@/components/admin/OnlineClassesView";
 import { useTcUi, useTcView, type TcPtm } from "@/components/teacher/tcUi";
-import { Segx, StatClick, TcBadge, TcHead, TcStat, fshort, ptmFiltered, ptmKids, t12, tcCSV } from "@/components/teacher/tcKit";
+import { Segx, TcBadge, TcHead, ptmFiltered, ptmKids, t12, tcCSV } from "@/components/teacher/tcKit";
 
 const PTM_K: Record<string, string> = { Upcoming: "blue", Completed: "green", Cancelled: "gray" };
 
@@ -19,11 +19,10 @@ export function TeacherPtmView() {
   const ptmNeeds = (p: TcPtm) => p.status === "Upcoming" && p.date < TODAY;
   const up = S.filter((p) => p.status === "Upcoming" && p.date >= TODAY).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
   const done = S.filter((p) => p.status === "Completed");
-  const nx = up[0], wk = up.filter((p) => p.date <= addDays(TODAY, 7)).length;
-  const met = new Set(done.flatMap((p) => p.sids)).size;
   const ptmCls = ui.ptmCls;
   const list = ptmFiltered(v, ui);
-  const cnt = (st: string) => S.filter((p) => st === "all" || p.status === st).length;
+  const inView = ptmFiltered(v, { ...ui, ptmSt: "all" });
+  const cnt = (st: string) => inView.filter((p) => st === "all" || p.status === st).length;
   const hasFilter = ui.ptmSt !== "all" || ptmCls !== "all" || !!(ui.ptmQ || "").trim();
   const edit = (id: string) => open({ kind: "ptm", id });
 
@@ -41,75 +40,65 @@ export function TeacherPtmView() {
       <TcHead
         v={v}
         title="Parent Meetings"
-        sub={`Schedule and track parent-teacher meetings for ${v.myClasses.join(" and ")}.`}
+        sub="Meetings with parents of your students."
         actions={
           <>
             <button type="button" className="btn" onClick={csv}>
               <Icon name="download" size={14} />
               Export
             </button>
+            {v.myClasses.length ? (
             <button type="button" className="btn btn-primary" onClick={() => open({ kind: "ptm" })}>
               <Icon name="plus" size={14} />
               Schedule PTM
             </button>
+            ) : null}
           </>
         }
       />
-      <div className="stats mb">
-        <StatClick title="Filter upcoming meetings" onClick={() => setUi({ ptmSt: "Upcoming" })}>
-          <TcStat label="Upcoming Meetings" value={up.length} sub={nx ? `Next on ${fshort(nx.date)} · ${t12(nx.start)}` : "Nothing scheduled"} />
-        </StatClick>
-        <StatClick title="Filter completed meetings" onClick={() => setUi({ ptmSt: "Completed" })}>
-          <TcStat label="Completed" value={done.length} sub={`${met} student${met === 1 ? "" : "s"} discussed`} />
-        </StatClick>
-        <StatClick title="Show all meetings" onClick={() => setUi({ ptmSt: "all" })}>
-          <TcStat label="Total Meetings" value={S.length} sub={`${wk} scheduled in next 7 days`} />
-        </StatClick>
-      </div>
-      <div className="card">
-        <div className="t-att-tb2">
-          <Segx
-            opts={[
-              ["all", `All (${cnt("all")})`],
-              ["Upcoming", `Upcoming (${cnt("Upcoming")})`],
-              ["Completed", `Completed (${cnt("Completed")})`],
-              ["Cancelled", `Cancelled (${cnt("Cancelled")})`],
-            ]}
-            cur={ui.ptmSt}
-            onPick={(x) => setUi({ ptmSt: x })}
-          />
-          <span className="sm muted" id="ptm-count">
-            <strong>{list.length}</strong> {list.length === 1 ? "meeting" : "meetings"}
-          </span>
-        </div>
-        <div className="t-att-tb1">
-          <SearchSelect
-            name="cls"
-            compact
-            aria-label="Filter by class"
-            opts={[["all", "All Classes"], ...v.myClasses]}
-            value={ptmCls}
-            onChange={(val) => setUi({ ptmCls: val })}
-          />
+      <div className="pg-filters mb">
           <div className="search">
             <Icon name="search" size={15} />
-            <input type="search" placeholder="Search student or agenda…" value={ui.ptmQ || ""} aria-label="Search meetings" onChange={(e) => setUi({ ptmQ: e.target.value })} />
+            <input type="search" placeholder="Search…" value={ui.ptmQ || ""} aria-label="Search meetings" onChange={(e) => setUi({ ptmQ: e.target.value })} />
           </div>
+          {v.myClasses.length > 1 ? (
+            <SearchSelect
+              name="cls"
+              compact
+              aria-label="Filter by class"
+              opts={[["all", "All Classes"], ...v.myClasses]}
+              value={ptmCls}
+              onChange={(val) => setUi({ ptmCls: val })}
+            />
+          ) : null}
           {hasFilter ? (
             <button type="button" className="btn btn-sm btn-ghost" onClick={() => setUi({ ptmSt: "all", ptmCls: "all", ptmQ: "" })}>
               <Icon name="x" size={13} />
               Reset
             </button>
           ) : null}
-          <span className="grow" />
-          <span className="sm muted">Click any row to edit or add outcome notes</span>
+      </div>
+      <div className="card">
+        <div className="toolbar att-filter">
+          <div className="seg-pills">
+            <Segx
+              opts={[
+                ["all", `All (${cnt("all")})`],
+                ["Upcoming", `Upcoming (${cnt("Upcoming")})`],
+                ["Completed", `Completed (${cnt("Completed")})`],
+                ["Cancelled", `Cancelled (${cnt("Cancelled")})`],
+              ]}
+              cur={ui.ptmSt}
+              onPick={(x) => setUi({ ptmSt: x })}
+            />
+          </div>
         </div>
         <div className="table-wrap">
-          <table className="table t-ptm-tbl">
+          <table className="table t-ptm-tbl t-list">
             <thead>
               <tr>
                 <th>Date And Time</th>
-                <th>Class And Students</th>
+                <th>Class</th>
                 <th>Agenda</th>
                 <th>Format</th>
                 <th>Status</th>
@@ -123,9 +112,12 @@ export function TeacherPtmView() {
                   return (
                     <tr key={p.id} className={`click ${ptmNeeds(p) ? "row-warn" : ""}`} title="Click to view or edit meeting" onClick={() => edit(p.id)}>
                       <td className="nw">
-                        <div className="strong">{fdate(p.date)}</div>
-                        <div className="cell-sub">
-                          {t12(p.start)} – {t12(p.end)}
+                        <div className="row" style={{ gap: 10, flexWrap: "nowrap" }}>
+                          <DT d={p.date} today={TODAY} />
+                          <div>
+                            <div className="strong">{t12(p.start)}</div>
+                            <div className="cell-sub">to {t12(p.end)}</div>
+                          </div>
                         </div>
                       </td>
                       <td>

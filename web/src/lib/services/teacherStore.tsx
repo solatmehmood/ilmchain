@@ -12,7 +12,7 @@ import React, {
 import type { Student } from "@/lib/types/domain";
 import { DEMO_STUDENTS } from "@/lib/services/demoRoster";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { apiAddDiary, apiAddFeedback, apiAddOnline, apiAddTest, apiFetchTeacher, apiRemoveTest, apiSaveAttendance, apiSaveMarks, apiSetOnlineStatus, apiUpdateTest, type MarkSheets } from "@/lib/services/teacherApi";
+import { apiAddDiary, apiAddFeedback, apiAddOnline, apiAddTest, apiFetchTeacher, apiRemoveDiary, apiRemoveOnline, apiRemoveTest, apiSaveAttendance, apiSaveMarks, apiSetOnlineStatus, apiUpdateTest, type MarkSheets } from "@/lib/services/teacherApi";
 import { getAppToday } from "@/lib/config/demoDate";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { designToast } from "@/lib/design/toasts";
@@ -49,6 +49,7 @@ export interface TeacherOnlineClass {
 export interface TeacherTest {
   /** Supabase mode: false for a colleague's or the office's test (read-only). */
   mine?: boolean;
+  hasMarks?: boolean;
   id: string;
   school_id: string;
   campus_id: string;
@@ -73,6 +74,7 @@ export interface TeacherFeedbackItem {
   type: "Suggestion" | "Complaint" | "Feedback";
   subject: string;
   detail: string;
+  category?: string;
   status: "Open" | "In Review" | "Resolved";
   response?: string;
   replyBy?: string;
@@ -218,6 +220,8 @@ interface TeacherContextValue {
   setExamMark: (studentId: string, score: number) => void;
   /** Supabase mode only. */
   setOnlineStatus: (id: string, status: TeacherOnlineClass["status"]) => void;
+  removeOnline: (id: string) => void;
+  removeDiary: (id: string) => void;
   /** Supabase mode only. */
   removeTest: (id: string) => void;
   /** Returns the new row id (design toast "<id> submitted. Status: Open."). */
@@ -227,7 +231,7 @@ interface TeacherContextValue {
   /** Saved exam sheets from the DB; null in mock mode. */
   markSheets: MarkSheets | null;
   /** Persists a saved sheet (no-op in mock mode, where the view keeps it for the session). */
-  saveMarks: (term: string, cls: string, subject: string, sheet: Record<string, { w: number; p: number }>) => void;
+  saveMarks: (term: string, cls: string, subject: string, sheet: Record<string, { w: number; p: number }>, clear?: string[]) => void;
 }
 
 const TeacherContext = createContext<TeacherContextValue | null>(null);
@@ -365,15 +369,20 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
   );
 
   const saveMarks = useCallback(
-    (term: string, cls: string, subject: string, sheet: Record<string, { w: number; p: number }>) => {
+    (term: string, cls: string, subject: string, sheet: Record<string, { w: number; p: number }>, clear: string[] = []) => {
       if (!backend) return;
       const key = `${term}|${cls}|${subject}`;
-      setMarkSheets((prev) => ({ ...prev, [key]: { ...prev?.[key], ...sheet } }));
+      setMarkSheets((prev) => {
+        const next = { ...prev, [key]: Object.fromEntries(Object.entries({ ...prev?.[key], ...sheet }).filter(([id]) => !clear.includes(id))) };
+        if (!Object.keys(next[key]!).length) delete next[key];
+        return next;
+      });
       const entries = Object.entries(sheet)
         .map(([id, m]) => ({ student_id: dbIds.current[id]!, obtained_marks: m.w + m.p, written_marks: m.w, practical_marks: m.p }))
         .filter((e) => Boolean(e.student_id));
-      if (entries.length > 0) {
-        writeThrough(() => apiSaveMarks(term, subject, entries));
+      const gone = clear.map((id) => dbIds.current[id]!).filter(Boolean);
+      if (entries.length > 0 || gone.length > 0) {
+        writeThrough(() => apiSaveMarks(term, subject, entries, gone));
       }
     },
     [backend, writeThrough]
@@ -483,6 +492,22 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
     [writeThrough]
   );
 
+  const removeDiary = useCallback(
+    (id: string) => {
+      setDiary((prev) => prev.filter((e) => e.id !== id));
+      writeThrough(() => apiRemoveDiary(id));
+    },
+    [writeThrough]
+  );
+
+  const removeOnline = useCallback(
+    (id: string) => {
+      setOnlineClasses((prev) => prev.filter((o) => o.id !== id));
+      writeThrough(() => apiRemoveOnline(id));
+    },
+    [writeThrough]
+  );
+
   const removeTest = useCallback(
     (id: string) => {
       setTests((prev) => prev.filter((t) => t.id !== id));
@@ -543,6 +568,8 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
       updateTest,
       setExamMark,
       setOnlineStatus,
+      removeOnline,
+      removeDiary,
       removeTest,
       addFeedback,
     }),
@@ -567,6 +594,8 @@ export function TeacherProvider({ children }: { children: React.ReactNode }) {
       onlineClasses,
       setExamMark,
       setOnlineStatus,
+      removeOnline,
+      removeDiary,
       removeTest,
       setStudentAttendance,
       tests,

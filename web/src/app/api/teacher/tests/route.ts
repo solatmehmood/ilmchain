@@ -1,3 +1,5 @@
+import { ocState } from "@/lib/utils/onlineClassState";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { currentSessionId } from "@/lib/supabase/currentSession";
 import { movedSlotError, takenSlotError } from "@/lib/supabase/testSlot";
 import {
@@ -7,9 +9,9 @@ import {
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
-import { getAppToday } from "@/lib/config/demoDate";
+import { getAppToday, appTime } from "@/lib/config/demoDate";
 import { isUuid } from "@/lib/supabase/apiGuard";
-import { classExists, runningSession, teacherClassError } from "@/lib/supabase/teacherScope";
+import { classExists, runningSession, teacherClassError, teacherClassNames } from "@/lib/supabase/teacherScope";
 
 const ALLOWED_STATUSES = new Set(["Scheduled", "Completed"]);
 
@@ -75,7 +77,7 @@ export async function GET(request: Request) {
 
   let query = guard.supabase
     .from("tests")
-    .select("*")
+    .select("*, test_marks(count)")
     .eq("school_id", schoolId)
     .order("test_date", { ascending: false });
 
@@ -93,8 +95,12 @@ export async function GET(request: Request) {
 
   const sessionId = await currentSessionId(guard.supabase, schoolId);
   if (sessionId) query = query.eq("session_id", sessionId);
+  if (guard.profile.role === "teacher") {
+    const mine = await teacherClassNames(guard.supabase, guard.profile, sessionId);
+    query = query.or([`created_by.eq.${guard.profile.id}`, ...(mine.length ? [`class_name.in.(${mine.map((c) => `"${c.replace(/["\\]/g, "")}"`).join(",")})`] : [])].join(","));
+  }
 
-  const { data, error } = await query.limit(100);
+  const { data, error } = await query.limit(1000);
   if (error) return apiError(error.message, 500);
   return apiOk({ mode: "supabase", tests: data ?? [] });
 }
@@ -274,6 +280,16 @@ export async function PATCH(request: Request) {
     if (notMine) return apiError(notMine, 403);
   }
 
+  if (patch.test_date !== undefined || patch.total_marks !== undefined || patch.class_name !== undefined) {
+    const { data: old } = await guard.supabase.from("tests").select("test_date, class_name, test_marks(obtained)").eq("id", body.id).eq("school_id", schoolId).eq("campus_id", campusId).maybeSingle();
+    if (old) {
+      const got = ((old.test_marks ?? []) as Array<{ obtained: number }>).map((m) => Number(m.obtained));
+      if (typeof patch.test_date === "string" && patch.test_date !== old.test_date && patch.test_date < getAppToday()) return apiError("A test cannot be moved to a past date.", 400);
+      if (typeof patch.total_marks === "number" && got.some((n) => n > (patch.total_marks as number))) return apiError(`A student already has ${Math.max(...got)} marks, so the total cannot be lower.`, 409);
+      if (typeof patch.class_name === "string" && patch.class_name !== old.class_name && got.length) return apiError("This test has marks, so its class cannot be changed.", 409);
+    }
+  }
+
   const moved = await movedSlotError(guard.supabase, { schoolId, campusId, id: body.id }, patch);
   if (moved) return apiError(moved, 409);
 
@@ -303,6 +319,15 @@ export async function DELETE(request: Request) {
 
   const id = new URL(request.url).searchParams.get("id");
   if (!isUuid(id)) return apiError("id must be a valid id.", 400);
+
+  // A teacher cannot delete a completed test or one that already has marks: results would be lost.
+  if (guard.profile.role === "teacher") {
+    const db = createSupabaseAdminClient();
+    const { data: own } = await db.from("tests").select("status, test_date, start_time, test_marks(count)").eq("id", id!).eq("school_id", schoolId).eq("campus_id", campusId).eq("created_by", guard.profile.id).maybeSingle();
+    if (!own) return apiError("Test not found or you do not have permission to remove it.", 404);
+    if (own.status === "Completed" || ocState(String(own.test_date), String(own.start_time || "09:00"), 0, getAppToday(), appTime()) !== "Scheduled") return apiError("Only an upcoming test can be deleted.", 409);
+    if ((own.test_marks as Array<{ count: number }>)?.[0]?.count) return apiError("This test has marks, so it cannot be deleted.", 409);
+  }
 
   let query = guard.supabase.from("tests").delete().eq("id", id!).eq("school_id", schoolId).eq("campus_id", campusId);
   if (guard.profile.role === "teacher") query = query.eq("created_by", guard.profile.id);

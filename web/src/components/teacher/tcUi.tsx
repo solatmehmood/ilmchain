@@ -60,7 +60,7 @@ export const gradeKind = (g: string) => (g === "A+" || g === "A" ? "green" : g =
 /* ---------- design entity shapes ---------- */
 export interface TcDiary { id: string; date: string; type: "Homework" | "Diary" | "Notice"; cls: string; subject: string; title: string; body: string; due: string; by: string }
 export interface TcOnline { id: string; cls: string; subject: string; teacher: string; platform: string; date: string; start: string; dur: number; link: string; cancelled: boolean }
-export interface TcTest { mine: boolean; id: string; cls: string; subject: string; kind: string; title: string; topics: string; date: string; time: string; dur: number; marks: number; teacher: string; done: boolean; avg: number }
+export interface TcTest { mine: boolean; hasMarks?: boolean; id: string; cls: string; subject: string; kind: string; title: string; topics: string; date: string; time: string; dur: number; marks: number; teacher: string; done: boolean; avg: number }
 export interface TcMsg { by: string; role: string; date: string; text: string }
 export interface TcCf { id: string; source: "Teacher"; type: string; from: string; category: string; subject: string; body: string; date: string; status: string; thread: TcMsg[] }
 export type TcPtm = AdPtm;
@@ -89,6 +89,7 @@ const UI0 = {
   diaryCls: isSupabaseConfigured() ? "all" : "Class One-A",
   dSub: "all",
   dQ: "",
+  dDate: "",
   marks: { term: "Mid-Term", cls: "Class One-A", subject: "Mathematics", draft: null as Record<string, MarkCell> | null, dirty: false, drafts: {} as Record<string, Record<string, MarkCell>> },
   myCf: "all",
   tFbCat: "all",
@@ -99,7 +100,7 @@ const UI0 = {
   tCls: "all",
   tSub: "all",
   tTab: "",
-  tOc: "today",
+  tOc: "all",
   tOcCls: "all",
   tOcPlat: "all",
   tOcQ: "",
@@ -161,6 +162,23 @@ export function TeacherUiProvider({ children }: { children: React.ReactNode }) {
   const [subjects, setSubjects] = useState<string[]>(SUBJECTS);
   const { activeSchool, session } = useAuth();
   const mustChangePassword = Boolean(session?.mustChangePassword);
+  // Read notifications survive a reload, kept per signed-in user.
+  const readKey = session ? `ilm:tc-bell-read:${session.user.id}` : "";
+  useEffect(() => {
+    try {
+      const raw = readKey ? window.localStorage.getItem(readKey) : null;
+      if (raw) setRead((r) => ({ ...(JSON.parse(raw) as Record<string, boolean>), ...r }));
+    } catch {
+      /* storage unavailable: read state stays in memory */
+    }
+  }, [readKey]);
+  useEffect(() => {
+    try {
+      if (readKey && Object.keys(readNotifs).length) window.localStorage.setItem(readKey, JSON.stringify(readNotifs));
+    } catch {
+      /* storage unavailable */
+    }
+  }, [readKey, readNotifs]);
   const [local, setExtState] = usePersistedState<TcExt>("teacher", EXT0, mustChangePassword ? undefined : session?.user.id, ["att", "marks", "ptms"]);
   // Meetings live in the campus list the office and families read, not in this teacher's own data.
   const [shared, saveShared, sharedRef] = useSharedPtms<TcPtm>(mustChangePassword ? undefined : session?.user.id);
@@ -342,6 +360,7 @@ export function useTcView() {
         const m = isSupabaseConfigured() ? {} : { ...(ext.testMeta[`${t.date}|${t.className}|${t.subject}|${t.title}`] ?? {}), ...(ext.testMeta[t.id] ?? {}) };
         const base: TcTest = {
           mine: t.mine ?? true,
+          hasMarks: t.hasMarks,
           id: t.id, cls: t.className, subject: t.subject, kind: t.testType ?? kindOf(t.title), title: t.title, topics: t.topics ?? "", date: t.date, time: t.startTime ?? "09:00", dur: t.durationMin ?? 20, marks: t.totalMarks,
           teacher: TEACHER, done: t.status === "Completed", avg: t.avgScore != null && t.totalMarks ? Math.min(100, Math.max(0, (t.avgScore / t.totalMarks) * 100)) : 0,
         };
@@ -351,7 +370,7 @@ export function useTcView() {
     /* complaints (app feedback rows → design complaint shape; admin response → one thread message) */
     const adminName = isSupabaseConfigured() ? "School Admin" : (MOCK_PROFILES.admin?.name ?? "School Admin");
     const complaints: TcCf[] = st.feedback.map((f) => ({
-      id: f.id, source: "Teacher", type: f.type, from: TEACHER, category: ext.cfMeta[`${f.date}|${f.subject}`]?.category ?? "General", subject: f.subject, body: f.detail, date: f.date, status: f.status,
+      id: f.id, source: "Teacher", type: f.type, from: TEACHER, category: f.category ?? ext.cfMeta[`${f.date}|${f.subject}`]?.category ?? "General", subject: f.subject, body: f.detail, date: f.date, status: f.status,
       // Demo replies carry no author; in the database an old reply has none either.
       thread: f.response ? [{ ...(isSupabaseConfigured() ? replyAuthor(f.replyBy, f.replyRole) : { by: adminName, role: "School Admin" }), date: f.replyAt ?? (isSupabaseConfigured() ? "" : f.date), text: f.response }] : [],
     }));

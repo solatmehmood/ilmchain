@@ -63,7 +63,7 @@ export async function loadScheduleSnapshot(supabase: SupabaseClient, profile: Ve
   const topicIds = (top.data ?? []).map((t: Row) => t.id as string);
   // Ids go into the request address, so ask in small batches: a long list is refused as "URI too long".
   const batches = Array.from({ length: Math.ceil(topicIds.length / 150) }, (_, i) => topicIds.slice(i * 150, i * 150 + 150));
-  const parts = await Promise.all(batches.map((ids) => supabase.from("topic_progress").select("topic_id, covered_on, covered_by, note").in("topic_id", ids)));
+  const parts = await Promise.all(batches.map((ids) => supabase.from("topic_progress").select("topic_id, covered_on, covered_by").in("topic_id", ids)));
   const prog = { data: parts.flatMap((p) => (p.data ?? []) as Row[]), error: parts.find((p) => p.error)?.error ?? null };
   if (prog.error) return { error: prog.error.message };
 
@@ -85,6 +85,16 @@ export async function loadScheduleSnapshot(supabase: SupabaseClient, profile: Ve
   // Teacher names come through the service client: only ids already referenced by visible rows (plus the campus teacher list for admins).
   const wanted = new Set<string>((cs.data ?? []).map((r: Row) => r.teacher_id as string | null).filter(Boolean) as string[]);
   const adminDb = createSupabaseAdminClient();
+  // Staff only: notes of topics this user can already see.
+  if (profile.role !== "parent") {
+    const done = prog.data.map((r) => r.topic_id as string);
+    for (let i = 0; i < done.length; i += 150) {
+      const { data, error } = await adminDb.from("topic_progress").select("topic_id, note").in("topic_id", done.slice(i, i + 150));
+      if (error) return { error: error.message };
+      const notes = new Map((data ?? []).map((n) => [n.topic_id as string, n.note]));
+      for (const r of prog.data) if (notes.has(r.topic_id as string)) r.note = notes.get(r.topic_id as string);
+    }
+  }
   let teachers: ScheduleTeacher[] = [];
   if (profile.role === "admin" || profile.role === "group") {
     let q = adminDb.from("profiles").select("id, full_name").eq("school_id", schoolId).eq("role", "teacher").eq("is_active", true);
@@ -107,6 +117,6 @@ export async function loadScheduleSnapshot(supabase: SupabaseClient, profile: Ve
     periodTimes: (pt.data ?? []).map((r: Row) => ({ id: r.id as string, periodId: r.period_id as string, classId: (r.class_id as string) ?? null, day: (r.day as number) ?? null, start: hhmm(r.start_time), end: hhmm(r.end_time), skip: !!r.skip })),
     slots: (slt.data ?? []).map((r: Row) => ({ id: r.id as string, classId: r.class_id as string, day: r.day as number, periodId: r.period_id as string, classSubjectId: r.class_subject_id as string })),
     topics: (top.data ?? []).map((r: Row) => ({ id: r.id as string, classSubjectId: r.class_subject_id as string, term: r.term as string, unit: r.unit as string, title: r.title as string, position: r.position as number })),
-    progress: (prog.data ?? []).map((r: Row) => ({ topicId: r.topic_id as string, coveredOn: r.covered_on as string, coveredBy: (r.covered_by as string) ?? null, note: (r.note as string) ?? undefined })),
+    progress: (prog.data ?? []).map((r: Row) => ({ topicId: r.topic_id as string, coveredOn: r.covered_on as string, coveredBy: (r.covered_by as string) ?? null, note: profile.role === "parent" ? undefined : ((r.note as string) ?? undefined) })),
   };
 }

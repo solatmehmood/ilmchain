@@ -561,12 +561,12 @@ export function DateWrap({
 export function markInvalidFields(form: ParentNode) {
   form.querySelectorAll(".field").forEach((fl) => {
     if (!fl.querySelector(".lbl i")) return;
-    const inp = fl.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input:not([type=hidden]), select, textarea");
-    if (inp && !String(inp.closest(".ss-wrap[data-empty]") ? "" : inp.value).trim().replace(/^\+92\s*$/, "")) {
+    const inp = fl.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input:not([type=hidden]), select, textarea, button[data-date]");
+    if (inp && !String(inp.closest(".ss-wrap[data-empty]") ? "" : (inp.dataset.date ?? inp.value)).trim().replace(/^\+92\s*$/, "")) {
       inp.classList.remove("invalid");
       void inp.offsetWidth;
       inp.classList.add("invalid");
-      inp.addEventListener("input", () => inp.classList.remove("invalid"), { once: true });
+      inp.addEventListener(inp.dataset.date === undefined ? "input" : "click", () => inp.classList.remove("invalid"), { once: true });
     }
   });
 }

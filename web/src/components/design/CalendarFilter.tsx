@@ -7,7 +7,8 @@ import { fdate, monthLabel } from "@/lib/design/charts";
 
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
-const YEARS = Array.from({ length: 21 }, (_, idx) => 2015 + idx);
+// Birth dates need old years, so the list starts in 1970.
+const YEARS = Array.from({ length: 70 }, (_, idx) => 1970 + idx);
 
 function parseYearMonth(value: string, fallbackYear = 2026, fallbackMonth = 12): [number, number] {
   const parts = value.split("-").map(Number);
@@ -30,6 +31,11 @@ export interface CalendarFilterProps {
   min?: string;
   max?: string;
   fontWeight?: number;
+  /** Form field: full width, carries the input name. */
+  block?: boolean;
+  name?: string;
+  id?: string;
+  required?: boolean;
 }
 
 /**
@@ -49,6 +55,10 @@ export function CalendarFilter({
   min,
   max,
   fontWeight,
+  block,
+  name,
+  id,
+  required,
 }: CalendarFilterProps) {
   const [open, setOpen] = useState(false);
   const [initY, initM] = parseYearMonth(value);
@@ -88,16 +98,19 @@ export function CalendarFilter({
       setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Escape") return;
+      // Close only the calendar, not the drawer behind it.
+      e.preventDefault();
+      setOpen(false);
     };
     const onScrollOrResize = () => placePop();
     document.addEventListener("mousedown", onDocClick);
-    document.addEventListener("keydown", onKey);
+    document.addEventListener("keydown", onKey, true);
     window.addEventListener("resize", onScrollOrResize);
     window.addEventListener("scroll", onScrollOrResize, true);
     return () => {
       document.removeEventListener("mousedown", onDocClick);
-      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("keydown", onKey, true);
       window.removeEventListener("resize", onScrollOrResize);
       window.removeEventListener("scroll", onScrollOrResize, true);
     };
@@ -136,15 +149,18 @@ export function CalendarFilter({
   ];
 
   return (
-    <div ref={wrapRef} style={{ position: "relative", display: "inline-block" }}>
+    <div ref={wrapRef} style={{ position: "relative", display: block ? "block" : "inline-block" }}>
       <button
         type="button"
         className="input"
         title={title}
+        id={id}
+        name={name}
+        data-date={required ? value : undefined}
         style={{
-          width: "auto",
-          minWidth,
-          height: 34,
+          width: block ? "100%" : "auto",
+          minWidth: block ? 0 : minWidth,
+          height: block ? 44 : 34,
           display: "inline-flex",
           alignItems: "center",
           gap: 8,
@@ -372,7 +388,7 @@ export function CalendarFilter({
                   setOpen(false);
                 }}
               >
-                Clear
+                Reset
               </button>
             </div>
           ) : null}
@@ -382,4 +398,9 @@ export function CalendarFilter({
         : null}
     </div>
   );
+}
+
+/** Date field inside a form: the same calendar as the date filters. */
+export function DateField({ value, onChange, req, ...p }: Pick<CalendarFilterProps, "value" | "onChange" | "min" | "max" | "name" | "id"> & { req?: boolean }) {
+  return <CalendarFilter type="date" block required={req} clearable={!req} value={value} onChange={onChange} {...p} />;
 }

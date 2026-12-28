@@ -250,3 +250,7 @@ Online Classes, Tests And Exams and Syllabus: head, tabs, one plain filter row (
 - Test clash (Overview, menu badge, Tests And Exams): same class, same day, overlapping times.
 - Promotion keeps a class's "Pass Out" choice only when at least one student of that class has a saved decision.
 - Overdue-students counts are current students only; billed, collected and outstanding include students who left (School Reports lists them as "Left school").
+
+**Syllabus layout** (user, 2026-12-28): progress cards, class dropdown, subject list (same as Teacher).
+
+**Promotion** (user, 2026-12-28): class list; inside a class a filter row (All Classes, search, Reset), pills (All, Pass, Fail, No Marks), header checkbox to select all, bulk buttons only while selected, fail % in red (Result column removed). Status box hidden while the plan is a draft.

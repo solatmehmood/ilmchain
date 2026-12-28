@@ -7,8 +7,13 @@
  * where an action exists; everything else is session-only `ext` (never persisted, never seeded).
  */
 
+import { DateField } from "@/components/design/CalendarFilter";
 import { sameTime } from "@/lib/utils/paperSlot";
 import { TopicPicker } from "@/components/schedule/TopicPicker";
+import { useTeacher } from "@/lib/services/teacherStore";
+import { ConfirmPopup } from "@/components/design/ConfirmPopup";
+import { ocState } from "@/lib/utils/onlineClassState";
+import { TestMarksDrawer } from "@/components/design/TestMarksDrawer";
 import React, { useEffect, useState } from "react";
 import { CharCount, DesignDrawer, DesignModal, Field, FormError, overLimitMsg } from "@/components/design/kit";
 import { Icon } from "@/components/design/Icon";
@@ -18,6 +23,8 @@ import { TC_HEX } from "@/lib/design/tcMarkup";
 import { CancelBtn, FI, FSeg, Sel } from "@/components/admin/AdminOverlays";
 import { OTHER_KIND, TEST_KINDS } from "@/components/admin/TestScheduleView";
 import { Av } from "@/components/admin/SiblingLinksView";
+import { useSchedule } from "@/lib/services/scheduleStore";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { useTcUi, useTcView, dow, nowHM, pad, OC_SUBJ, SUBJECTS, type TcOverlay, type TcPtm, type TcTest } from "@/components/teacher/tcUi";
 import { OcBadge, PlatIc, TcBadge, WEEKDAY, dlCSV, exportDef, t12, toMin } from "@/components/teacher/tcKit";
 
@@ -70,11 +77,28 @@ export function TeacherOverlayHost() {
 }
 
 /* ---------- Post Diary or Notice (diaryForm + save-diary) ---------- */
+/** Title and details placeholders per entry type. */
+const HINT = {
+  Homework: ["e.g. Fractions worksheet, page 24", "What students should do at home"],
+  Diary: ["e.g. Today in class: Fractions", "What was covered in class today"],
+  Notice: ["e.g. Bring colour pencils on Monday", "What parents need to know"],
+};
+/** A form must not open on a weekend date it would refuse. */
+const nextSchoolDay = (d: string): string => ([0, 6].includes(dow(d)) ? nextSchoolDay(addDays(d, 1)) : d);
+
+/** The subject this teacher is assigned in a class, to preselect in forms. */
+function useOwnSubject() {
+  const S = useSchedule();
+  const me = useAuth().session?.user.id ?? "";
+  return (cls: string) => S.classSubjects.find((x) => x.teacherId === me && S.className(x.classId) === cls)?.subject;
+}
+
 function DiaryForm({ open, onClose }: OP) {
   const v = useTcView();
   const { guard, setExt, setUi } = useTcUi();
   const cls0 = v.ctClasses[0] || v.myClasses[0] || "";
-  const subj0 = (c: string) => (v.mySubjects(c).includes("English") ? "English" : v.mySubjects(c)[0] ?? "");
+  const own = useOwnSubject();
+  const subj0 = (c: string) => own(c) ?? (v.mySubjects(c).includes("English") ? "English" : v.mySubjects(c)[0] ?? "");
   const minDate = minTodayIso(v.today);
   const [f, setF] = useState({ type: "Homework" as "Homework" | "Diary" | "Notice", cls: cls0, subject: subj0(cls0), title: "", body: "", due: addDays(minDate, 3), notify: true });
   const [err, setErr] = useState("");
@@ -97,7 +121,7 @@ function DiaryForm({ open, onClose }: OP) {
       open={open}
       onClose={onClose}
       title="Post Diary or Notice"
-      sub="Published to parents of the selected class."
+      sub="Parents of the class will see it."
       foot={
         <>
           <CancelBtn onClick={onClose} />
@@ -110,24 +134,26 @@ function DiaryForm({ open, onClose }: OP) {
     >
       <form id="diary-form" noValidate onSubmit={(e) => (e.preventDefault(), save())}>
         <div className="form-grid">
-          <Field label="Entry Type" cls="span2" div>
-            <FSeg name="type" opts={["Homework", "Diary", "Notice"]} labels={{ Diary: "Class Diary" }} cur={f.type} onPick={(x) => up({ type: x as typeof f.type })} />
+          <Field label="Entry Type" div>
+            <Sel name="type" opts={[["Homework", "Homework"], ["Diary", "Class Diary"], ["Notice", "Notice"]]} value={f.type} onChange={(x) => up({ type: x as typeof f.type })} />
           </Field>
-          <Field label="Class" req>
-            <Sel name="cls" opts={v.myClasses} value={f.cls} onChange={(x) => up({ cls: x, subject: v.mySubjects(x)[0] ?? "" })} />
-          </Field>
+          {v.myClasses.length > 1 ? (
+            <Field label="Class" req>
+              <Sel name="cls" opts={v.myClasses} value={f.cls} onChange={(x) => up({ cls: x, subject: subj0(x) })} />
+            </Field>
+          ) : null}
           <Field label="Subject" cls="diary-subj" style={f.type === "Notice" ? { display: "none" } : undefined}>
             <Sel name="subject" opts={v.mySubjects(f.cls)} value={f.subject} onChange={(x) => up({ subject: x })} />
           </Field>
-          <FI label="Title" req cls="span2" type="text" name="title" placeholder="e.g. Reading log — Chapter 4" value={f.title} onChange={(e) => up({ title: e.target.value })} />
+          <Field label="Due Date" cls="diary-due" div style={f.type === "Homework" ? undefined : { display: "none" }}>
+            <DateField value={f.due} onChange={(value) => up({ due: value })} name="due" min={minDate} />
+          </Field>
+          <FI label="Title" req cls="span2" type="text" name="title" placeholder={HINT[f.type][0]} value={f.title} onChange={(e) => up({ title: e.target.value })} />
           <CharCount value={f.title} max={160} />
           <Field label="Details" req cls="span2">
-            <textarea name="body" placeholder="Instructions for students and parents" value={f.body} onChange={(e) => up({ body: e.target.value })} />
+            <textarea name="body" rows={5} placeholder={HINT[f.type][1]} value={f.body} onChange={(e) => up({ body: e.target.value })} />
           </Field>
           <CharCount value={f.body} max={2000} />
-          <Field label="Due Date" cls="diary-due" ic="calendar" style={f.type === "Homework" ? undefined : { display: "none" }}>
-            <input type="date" name="due" value={f.due} min={minDate} onChange={(e) => up({ due: e.target.value })} />
-          </Field>
           {v.live ? null : (
             <label className="check span2">
               <input type="checkbox" name="notify" checked={f.notify} onChange={(e) => up({ notify: e.target.checked })} /> Notify parents by app and WhatsApp
@@ -143,20 +169,32 @@ function DiaryForm({ open, onClose }: OP) {
 /* ---------- diary entry reader (A['t-diary-view']) ---------- */
 function DiaryView({ id, open, onClose }: OP & { id: string }) {
   const v = useTcView();
+  const { guard } = useTcUi();
+  const { removeDiary } = useTeacher();
+  const [asking, setAsking] = useState(false);
   const e = v.diary.find((x) => x.id === id);
   if (!e) return null;
   const clsL = e.cls === "All" ? "All Classes" : e.cls;
   return (
+    <>
     <DesignDrawer
       open={open}
       onClose={onClose}
       title={e.title}
       sub={`${e.type} · ${clsL}${e.subject ? " · " + e.subject : ""}`}
       foot={
-        <button type="button" className="btn btn-primary" onClick={onClose}>
-          <Icon name="x" size={15} />
-          Close
-        </button>
+        <>
+          {v.live ? (
+            <button type="button" className="btn btn-danger-ghost" onClick={() => guard() && setAsking(true)}>
+              <Icon name="trash" size={15} />
+              Delete
+            </button>
+          ) : null}
+          <button type="button" className="btn btn-primary" onClick={onClose}>
+            <Icon name="x" size={15} />
+            Close
+          </button>
+        </>
       }
     >
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
@@ -178,6 +216,16 @@ function DiaryView({ id, open, onClose }: OP & { id: string }) {
         <span>{fdate(e.date)}</span>
       </div>
     </DesignDrawer>
+    <ConfirmPopup
+      open={asking}
+      onClose={() => setAsking(false)}
+      title="Delete entry"
+      heading="Delete this entry?"
+      description={e.title}
+      confirmLabel="Delete"
+      onConfirm={() => { setAsking(false); onClose(); removeDiary(e.id); designToast("Entry deleted.", "ok"); }}
+    />
+    </>
   );
 }
 
@@ -186,7 +234,7 @@ const FB_CATS = ["Academics", "Facilities", "Administration", "Timetable", "IT &
 function FeedbackForm({ open, onClose }: OP) {
   const v = useTcView();
   const { guard, setExt } = useTcUi();
-  const [f, setF] = useState({ type: "Feedback" as "Feedback" | "Complaint", category: FB_CATS[0]!, priority: "Normal", subject: "", body: "" });
+  const [f, setF] = useState({ type: "Feedback" as "Feedback" | "Complaint", category: FB_CATS[0]!, subject: "", body: "" });
   const [err, setErr] = useState("");
   const up = (x: Partial<typeof f>) => setF((y) => ({ ...y, ...x }));
   const save = () => {
@@ -195,7 +243,7 @@ function FeedbackForm({ open, onClose }: OP) {
     if (f.subject.trim().length > 160) return setErr(overLimitMsg("Subject", 160));
     if (f.body.trim().length > 2000) return setErr(overLimitMsg("Details", 2000));
     const subject = f.subject.trim();
-    const nid = v.store.addFeedback({ date: v.today, type: f.type, subject, detail: f.body.trim() });
+    const nid = v.store.addFeedback({ date: v.today, type: f.type, subject, detail: f.body.trim(), category: f.category });
     setExt((e) => ({ ...e, cfMeta: { ...e.cfMeta, [`${v.today}|${subject}`]: { category: f.category } } }));
     onClose();
     designToast(`${nid} submitted. Status: Open.`);
@@ -219,14 +267,11 @@ function FeedbackForm({ open, onClose }: OP) {
       <form id="fb-form" noValidate onSubmit={(e) => (e.preventDefault(), save())}>
         <input type="hidden" name="kind" value="teacher" />
         <div className="form-grid">
-          <Field label="Type" cls="span2" div>
-            <FSeg name="type" opts={["Feedback", "Complaint"]} cur={f.type} onPick={(x) => up({ type: x as typeof f.type })} />
+          <Field label="Type">
+            <Sel name="type" opts={["Feedback", "Complaint"]} value={f.type} onChange={(x) => up({ type: x as typeof f.type })} />
           </Field>
           <Field label="Category" req>
             <Sel name="category" opts={FB_CATS} value={f.category} onChange={(x) => up({ category: x })} />
-          </Field>
-          <Field label="Priority">
-            <Sel name="priority" opts={["Normal", "High"]} value={f.priority} onChange={(x) => up({ priority: x })} />
           </Field>
           <FI label="Subject" req cls="span2" type="text" name="subject" placeholder="Short summary" value={f.subject} onChange={(e) => up({ subject: e.target.value })} />
           <CharCount value={f.subject} max={160} />
@@ -309,7 +354,8 @@ function OnlineForm({ open, onClose }: OP) {
   const subsOf = (_c?: string) => v.subjects;
   const cls0 = v.myClasses[0] ?? "";
   const minDate = minTodayIso(v.today);
-  const [f, setF] = useState({ cls: cls0, subject: subsOf(cls0)[0] ?? "", platform: "Zoom", date: addDays(minDate, 3), start: "10:00", dur: "40", link: "" });
+  const own = useOwnSubject();
+  const [f, setF] = useState({ cls: cls0, subject: own(cls0) ?? subsOf(cls0)[0] ?? "", platform: "Zoom", date: nextSchoolDay(addDays(minDate, 3)), start: "10:00", dur: "40", link: "" });
   const [err, setErr] = useState("");
   const up = (x: Partial<typeof f>) => setF((y) => ({ ...y, ...x }));
   const save = () => {
@@ -350,9 +396,11 @@ function OnlineForm({ open, onClose }: OP) {
     >
       <form id="oc-form" noValidate onSubmit={(e) => (e.preventDefault(), save())}>
         <div className="form-grid">
-          <Field label="Class">
-            <Sel name="cls" opts={v.myClasses} value={f.cls} onChange={(x) => up({ cls: x, subject: subsOf(x)[0] ?? "" })} />
-          </Field>
+          {v.myClasses.length > 1 ? (
+            <Field label="Class">
+              <Sel name="cls" opts={v.myClasses} value={f.cls} onChange={(x) => up({ cls: x, subject: own(x) ?? subsOf(x)[0] ?? "" })} />
+            </Field>
+          ) : null}
           <Field label="Subject">
             <Sel name="subject" opts={subsOf(f.cls)} value={f.subject} onChange={(x) => up({ subject: x })} />
           </Field>
@@ -387,6 +435,8 @@ function OnlineDrawer({ id, open, onClose }: OP & { id: string }) {
   const v = useTcView();
   const { guard, setExt } = useTcUi();
   const [logF, setLogF] = useState("all");
+  const [asking, setAsking] = useState(false);
+  const { removeOnline } = useTeacher();
   const o = v.online.find((x) => x.id === id);
   if (!o) return null;
   const S = v.ocSum(o);
@@ -443,6 +493,7 @@ function OnlineDrawer({ id, open, onClose }: OP & { id: string }) {
       ...S.rows.map((x) => [x.s.name, x.s.id, x.st, x.join || "", x.leave || "", x.mins, S.st === "Ended" ? (x.mins >= o.dur * 0.5 ? "Present" : "Absent") : "Pending"]),
     ]);
   return (
+    <>
     <DesignDrawer
       open={open}
       onClose={onClose}
@@ -450,6 +501,12 @@ function OnlineDrawer({ id, open, onClose }: OP & { id: string }) {
       sub={`${o.id} · ${WEEKDAY[dow(o.date)]}, ${fdate(o.date)} · ${t12(o.start)} – ${t12(fromMin(toMin(o.start) + o.dur))}`}
       foot={
         <>
+          {v.live && ocState(o.date, o.start, o.dur, v.today, nowHM()) === "Scheduled" ? (
+            <button type="button" className="btn btn-danger-ghost" onClick={() => guard() && setAsking(true)}>
+              <Icon name="trash" size={15} />
+              Delete
+            </button>
+          ) : null}
           {S.st === "Scheduled" ? (
             <button className="btn btn-danger-ghost" onClick={cancel}>
               <Icon name="slash" size={15} />
@@ -612,12 +669,24 @@ function OnlineDrawer({ id, open, onClose }: OP & { id: string }) {
         </section>
       )}
     </DesignDrawer>
+    <ConfirmPopup
+      open={asking}
+      onClose={() => setAsking(false)}
+      title="Delete online class"
+      heading="Delete this online class?"
+      description={`${o.subject} · ${o.cls} · ${fdate(o.date)} ${t12(o.start)}`}
+      confirmLabel="Delete"
+      onConfirm={() => { setAsking(false); onClose(); removeOnline(o.id); designToast("Online class deleted.", "ok"); }}
+    />
+    </>
   );
 }
 
 /* ---------- test: completed summary / edit / schedule (openTest + save-test / ts-del / undo-test) ---------- */
 function TestOpen({ id, open, onClose }: OP & { id: string }) {
   const v = useTcView();
+  const { reload } = useTeacher();
+  const [marking, setMarking] = useState(false);
   const t = v.tests.find((x) => x.id === id);
   if (!t) return null;
   if (!t.done && t.mine) return <TestForm id={id} open={open} onClose={onClose} />;
@@ -671,16 +740,25 @@ function TestOpen({ id, open, onClose }: OP & { id: string }) {
       </DesignDrawer>
     );
   return (
+    <>
     <DesignDrawer
       open={open}
       onClose={onClose}
       title={`${t.subject} ${t.kind}`}
       sub={`${t.id} · ${t.cls} · ${fdate(t.date)} · Completed`}
       foot={
+        <>
+          {v.live && t.mine && t.date <= v.today ? (
+            <button type="button" className="btn" onClick={() => setMarking(true)}>
+              <Icon name="award" size={15} />
+              Marks
+            </button>
+          ) : null}
         <button type="button" className="btn btn-primary" onClick={onClose}>
           <Icon name="x" size={15} />
           Close
         </button>
+        </>
       }
     >
       <section className="dsec">
@@ -724,6 +802,8 @@ function TestOpen({ id, open, onClose }: OP & { id: string }) {
         </div>
       </section>
     </DesignDrawer>
+    <TestMarksDrawer testId={marking ? t.id : null} title={`${t.subject} ${t.kind}`} sub={`${t.cls} · ${fdate(t.date)}`} onClose={() => setMarking(false)} onSaved={() => void reload()} />
+    </>
   );
 }
 function TestForm({ id, open, onClose }: OP & { id?: string }) {
@@ -731,18 +811,22 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
   const { guard, setExt } = useTcUi();
   const t = id ? v.tests.find((x) => x.id === id) : undefined;
   const minDate = minTodayIso(v.today);
+  const own = useOwnSubject();
   const [f, setF] = useState({
     cls: t?.cls ?? (!v.live && v.myClasses.includes("Class One-A") ? "Class One-A" : v.myClasses[0] ?? ""),
-    subject: t?.subject ?? "English",
+    subject: t?.subject ?? own(v.myClasses[0] ?? "") ?? "English",
     kind: t?.kind ?? "Quiz",
     marks: String(t?.marks ?? 20),
-    date: t?.date ?? addDays(minDate, 5),
+    date: t?.date ?? nextSchoolDay(addDays(minDate, 5)),
     time: t?.time ?? "09:00",
     dur: String(t?.dur ?? 20),
     title: t?.title ?? "",
     topics: t?.topics ?? "",
   });
   const [err, setErr] = useState("");
+  const [asking, setAsking] = useState(false);
+  const [marking, setMarking] = useState(false);
+  const { reload } = useTeacher();
   const [other, setOther] = useState(!TEST_KINDS.includes(f.kind));
   const up = (x: Partial<typeof f>) => setF((y) => ({ ...y, ...x }));
   const remove = () => {
@@ -751,11 +835,11 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
       v.store.removeTest(t.id);
       onClose();
       const undo = t.date >= v.today ? { label: "Undo", icon: "undo", onClick: () => v.store.addTest({ date: t.date, className: t.cls, subject: t.subject, title: t.title, totalMarks: t.marks, testType: t.kind, startTime: t.time, durationMin: t.dur, topics: t.topics }) } : undefined;
-      return designToast("Test removed from the schedule", "ok", `${t.subject} ${t.kind.toLowerCase()} · ${t.cls} · ${fdate(t.date)}`, undo);
+      return designToast("Test deleted", "ok", `${t.subject} ${t.kind.toLowerCase()} · ${t.cls} · ${fdate(t.date)}`, undo);
     }
     setExt((e) => ({ ...e, delTests: [...e.delTests, t.id] }));
     onClose();
-    designToast("Test removed from the schedule", "ok", `${t.subject} ${t.kind.toLowerCase()} · ${t.cls} · ${fdate(t.date)}`, {
+    designToast("Test deleted", "ok", `${t.subject} ${t.kind.toLowerCase()} · ${t.cls} · ${fdate(t.date)}`, {
       label: "Undo",
       icon: "undo",
       onClick: () => {
@@ -772,7 +856,7 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
     if (f.topics.trim().length > 2000) return setErr(overLimitMsg("Syllabus topics", 2000));
     if (v.live && (!Number.isInteger(+f.marks) || +f.marks > 1000)) return setErr("Total marks must be a whole number between 1 and 1000.");
     if (f.date < minDate) return setErr("Tests can only be scheduled from today onwards.");
-    if ([0, 6].includes(dow(f.date))) return setErr(`${fdate(f.date)} is a ${WEEKDAY[dow(f.date)]} — pick a school day.`);
+    if (dow(f.date) === 0) return setErr(`${fdate(f.date)} is a ${WEEKDAY[dow(f.date)]} — pick a school day.`);
     const moved = !t || f.cls !== t.cls || f.date !== t.date || f.time !== t.time || +f.dur !== t.dur;
     const other = moved ? v.tests.find((x) => x.id !== t?.id && x.cls === f.cls && x.date === f.date && sameTime({ time: f.time, dur: +f.dur }, x)) : undefined;
     if (other) return setErr(`${f.cls} already has a paper at that time on ${fdate(f.date)} (${other.subject} ${other.kind.toLowerCase()}). Choose another time.`);
@@ -790,6 +874,7 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
     designToast(t ? "Test updated" : "Test scheduled", "ok", `${f.subject} ${f.kind.toLowerCase()} · ${f.cls} · ${WEEKDAY[dow(f.date)]}, ${fdate(f.date)} at ${t12(f.time)}.`);
   };
   return (
+    <>
     <DesignDrawer
       open={open}
       onClose={onClose}
@@ -797,11 +882,21 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
       sub={t ? `${t.id} · ${t.cls} · ${fdate(t.date)}` : "Add a quiz, test or exam to the class schedule."}
       foot={
         <>
-          {t ? (
-            <button type="button" className="btn btn-danger-ghost" onClick={remove}>
+          {t && !t.hasMarks && ocState(t.date, t.time, 0, v.today, nowHM()) === "Scheduled" ? (
+            <button type="button" className="btn btn-danger-ghost" onClick={() => guard() && setAsking(true)}>
               <Icon name="trash" size={15} />
-              Remove
+              Delete
             </button>
+          ) : null}
+          {t ? (
+            <>
+          {v.live && t.mine && t.date <= v.today ? (
+            <button type="button" className="btn" onClick={() => setMarking(true)}>
+              <Icon name="award" size={15} />
+              Marks
+            </button>
+          ) : null}
+            </>
           ) : null}
           <CancelBtn onClick={onClose} />
           <button className="btn btn-primary" type="submit" form="ts-form">
@@ -814,9 +909,11 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
       <form id="ts-form" noValidate onSubmit={(e) => (e.preventDefault(), save())}>
         <input type="hidden" name="id" value={t?.id ?? ""} />
         <div className="form-grid">
-          <Field label="Class">
-            <Sel name="cls" opts={v.myClasses} value={f.cls} onChange={(x) => up({ cls: x })} />
-          </Field>
+          {v.myClasses.length > 1 ? (
+            <Field label="Class">
+              <Sel name="cls" opts={v.myClasses} value={f.cls} onChange={(x) => up({ cls: x })} />
+            </Field>
+          ) : null}
           <Field label="Subject">
             <Sel name="subject" opts={v.subjects} value={f.subject} onChange={(x) => up({ subject: x })} />
           </Field>
@@ -846,6 +943,21 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
         <FormErr msg={err} cls="mt-s" />
       </form>
     </DesignDrawer>
+    {t ? (
+      <>
+    <ConfirmPopup
+      open={asking}
+      onClose={() => setAsking(false)}
+      title="Delete test"
+      heading="Delete this test?"
+      description={`${t.subject} ${t.kind} · ${t.cls} · ${fdate(t.date)}. Any marks entered for it are removed too.`}
+      confirmLabel="Delete"
+      onConfirm={() => { setAsking(false); remove(); }}
+    />
+    <TestMarksDrawer testId={marking ? t.id : null} title={`${t.subject} ${t.kind}`} sub={`${t.cls} · ${fdate(t.date)}`} onClose={() => setMarking(false)} onSaved={() => void reload()} />
+      </>
+    ) : null}
+    </>
   );
 }
 
@@ -856,7 +968,7 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
   const p = id ? ext.ptms.find((x) => x.id === id) : undefined;
   const minDate = minTodayIso(v.today);
   const [f, setF] = useState<Omit<TcPtm, "id">>(
-    p ?? { date: addDays(minDate, 4), start: "14:30", end: "14:50", cls: v.myClasses[0] || "Class One-A", teacher: v.TEACHER, sids: [], mode: "In person", venue: "", link: "", agenda: "", status: "Upcoming", notes: "" }
+    p ?? { date: nextSchoolDay(addDays(minDate, 4)), start: "14:30", end: "14:50", cls: v.myClasses[0] || "Class One-A", teacher: v.TEACHER, sids: [], mode: "In person", venue: "", link: "", agenda: "", status: "Upcoming", notes: "" }
   );
   const [sibs, setSibs] = useState(true);
   const [q, setQ] = useState("");
@@ -911,9 +1023,11 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
           </Field>
           <FI label="Start Time" req type="time" name="start" value={f.start} onChange={(e) => up({ start: e.target.value })} />
           <FI label="End Time" req type="time" name="end" value={f.end} onChange={(e) => up({ end: e.target.value })} />
-          <Field label="Class / Section">
-            <Sel name="cls" opts={v.myClasses} value={f.cls} onChange={(x) => up({ cls: x, sids: f.sids.filter((sid) => v.stu(sid)?.cls === x) })} />
-          </Field>
+          {v.myClasses.length > 1 ? (
+            <Field label="Class / Section">
+              <Sel name="cls" opts={v.myClasses} value={f.cls} onChange={(x) => up({ cls: x, sids: f.sids.filter((sid) => v.stu(sid)?.cls === x) })} />
+            </Field>
+          ) : null}
           <FI label="Teacher" type="text" name="teacher" value={v.TEACHER} readOnly style={{ background: TC_HEX.roBg, color: "var(--text-2)" }} />
           <Field label="Format">
             <Sel name="mode" opts={["In person", "Online"]} value={f.mode} onChange={(x) => up({ mode: x as TcPtm["mode"] })} />

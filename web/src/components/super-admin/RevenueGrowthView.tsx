@@ -287,7 +287,7 @@ export function RevenueGrowthView() {
           </Select>
           <span className="grow" />
           <button type="button" className="btn btn-sm" onClick={reset}>
-            Reset Filters
+            Reset
           </button>
         </div>
       </div>

@@ -23,8 +23,9 @@ export function MyStudentsView() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return students;
-    return students.filter(
+    const sorted = [...students].sort((a, b) => a.className.localeCompare(b.className) || Number(a.roll) - Number(b.roll));
+    if (!q) return sorted;
+    return sorted.filter(
       (s) =>
         s.name.toLowerCase().includes(q) ||
         s.id.toLowerCase().includes(q) ||
@@ -103,7 +104,7 @@ export function MyStudentsView() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search student or guardian…"
+            placeholder="Search…"
             className="h-9 w-full rounded-lg border border-line-2 bg-fill-2 !pl-9 pr-3 text-[13px] text-ink focus:border-brand focus:bg-surface focus:outline-none"
           />
         </div>

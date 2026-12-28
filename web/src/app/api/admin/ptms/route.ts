@@ -1,6 +1,8 @@
 import { schoolModuleOn } from "@/lib/supabase/schoolFeatures";
 import { apiError, apiOk, isValidIsoDate, parseJsonBody, requireApiAuth } from "@/lib/supabase/apiGuard";
 import { fromDbId } from "@/lib/supabase/idMap";
+import { currentSessionId } from "@/lib/supabase/currentSession";
+import { teacherClassNames } from "@/lib/supabase/teacherScope";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -120,7 +122,19 @@ export async function PUT(request: Request) {
     const stored = (Array.isArray(data?.value) ? data.value : []) as typeof clean;
     const others = stored.filter((p) => p.teacher !== me);
     const taken = new Set(others.map((p) => p.id));
-    value = [...others, ...clean.filter((p) => p.teacher === me && !taken.has(p.id))];
+    const own = clean.filter((p) => p.teacher === me && !taken.has(p.id));
+    // Families of other classes must never receive a teacher's invitation.
+    const before = new Set(stored.map((p) => JSON.stringify([p.id, p.cls, p.sids])));
+    const changed = own.filter((p) => !before.has(JSON.stringify([p.id, p.cls, p.sids])));
+    if (changed.length) {
+      const sessionId = await currentSessionId(guard.supabase, schoolId);
+      const classes = await teacherClassNames(guard.supabase, guard.profile, sessionId);
+      const { data: kids, error: kidErr } = classes.length ? await admin.from("students").select("id, admission_no").eq("school_id", schoolId).eq("campus_id", campusId).in("class_name", classes).limit(1000) : { data: [], error: null };
+      if (kidErr) return apiError("Could not save the meeting.", 500);
+      const allowed = new Set((kids ?? []).flatMap((k) => [k.id as string, k.admission_no as string, fromDbId(k.id as string) ?? ""]));
+      if (changed.some((p) => !classes.includes(p.cls) || p.sids.some((s) => !allowed.has(s)))) return apiError("You can only invite families of your own class.", 403);
+    }
+    value = [...others, ...own];
   }
   const { error } = await admin
     .from("platform_settings")

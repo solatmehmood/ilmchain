@@ -107,10 +107,10 @@ export const CH_REG: Record<string, LineReg> = {};
 
 export function lineChart(
   id: string,
-  o: { pts: LinePoint[]; h?: number; min?: number; max?: number; fmt?: (v: number) => string; tickFmt?: (v: number) => string; target?: number; targetLabel?: string; aria?: string; color?: string }
+  o: { pts: LinePoint[]; w?: number; h?: number; min?: number; max?: number; fmt?: (v: number) => string; tickFmt?: (v: number) => string; target?: number; targetLabel?: string; aria?: string; color?: string }
 ): string {
   const { pts, h = 220, min = 0, max, fmt = (v: number) => String(v), tickFmt = (v: number) => String(v), target, targetLabel = "Target", aria, color = SER.a } = o;
-  const VW = 560, padL = 44, padR = 46, padT = 18, padB = 28, pw = VW - padL - padR, ph = h - padT - padB, n = pts.length;
+  const VW = o.w ?? 560, padL = 44, padR = 46, padT = 18, padB = 28, pw = VW - padL - padR, ph = h - padT - padB, n = pts.length;
   const top = max ?? niceMax(Math.max(...pts.map((p) => p.v))), lo = min;
   const x = (i: number) => padL + (n === 1 ? pw / 2 : (i * pw) / (n - 1)), y = (v: number) => padT + ph - ((v - lo) / (top - lo)) * ph;
   const d = pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join("");

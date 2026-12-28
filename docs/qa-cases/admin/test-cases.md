@@ -408,3 +408,5 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 | AD-LAY-07 | Regression | Phone, Accountant: title below the top ticker; no sideways scroll; ticker stays on scroll | Title never covered | Pass 2026-12-27 |
 | AD-LAY-08 | Regression | Phone, Teacher: title below the top ticker; no sideways scroll; ticker stays on scroll | Title never covered | Pass 2026-12-27 |
 | AD-LAY-09 | Regression | Phone, Parent: title below the top ticker; no sideways scroll; ticker stays on scroll | Title never covered | Pass 2026-12-27 |
+| TC-SYL-LAY-01 | Regression | School Admin Syllabus: switch class | No term tabs; order: cards, class dropdown, subject list; same as Teacher | Not run |
+| TC-PRM-LAY-01 | Regression | Admin Promotion: open a class, pills, search, Reset, select all, bulk decision, Save Draft | Counts and selection follow filters; bulk bar only with a selection; draft saved | Not run |

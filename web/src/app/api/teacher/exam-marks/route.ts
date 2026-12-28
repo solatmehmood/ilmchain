@@ -106,6 +106,8 @@ interface SaveMarksPayload {
   term?: string;
   subject?: string;
   entries?: MarkEntryInput[];
+  /** Students whose saved mark was emptied on the sheet. */
+  clear?: string[];
 }
 
 export async function POST(request: Request) {
@@ -129,10 +131,11 @@ export async function POST(request: Request) {
   const subject = body.subject?.trim() ?? "";
 
   if (!subject) return apiError("subject is required.", 400);
-  if (!Array.isArray(body.entries) || body.entries.length === 0) {
+  const clear = Array.isArray(body.clear) ? Array.from(new Set(body.clear.filter((id) => isUuid(id)))) : [];
+  if (!Array.isArray(body.entries) || (body.entries.length === 0 && !clear.length)) {
     return apiError("entries must be a non-empty array.", 400);
   }
-  if (body.entries.length > 200) {
+  if (body.entries.length > 200 || clear.length > 200) {
     return apiError("Maximum 200 mark entries per request.", 400);
   }
 
@@ -162,7 +165,7 @@ export async function POST(request: Request) {
   const session = await runningSession(guard.supabase, schoolId);
   if (!session) return apiError("Active academic session not found.", 400);
 
-  const requestedIds = Array.from(new Set(body.entries.map((e) => e.student_id!.trim())));
+  const requestedIds = Array.from(new Set([...body.entries.map((e) => e.student_id!.trim()), ...clear]));
   const denied = await studentWriteError(guard.supabase, guard.profile, session.id, requestedIds, "enter marks");
   if (denied) return apiError(denied, 403);
 
@@ -195,11 +198,16 @@ export async function POST(request: Request) {
     };
   });
 
-  const { data: saved, error: upErr } = await guard.supabase
-    .from("exam_marks")
-    .upsert(rows, { onConflict: "student_id,session_id,term,subject" })
-    .select();
+  let saved: unknown[] = [];
+  if (rows.length) {
+    const up = await guard.supabase.from("exam_marks").upsert(rows, { onConflict: "student_id,session_id,term,subject" }).select();
+    if (up.error) return apiError(up.error.message, 500);
+    saved = up.data ?? [];
+  }
+  if (clear.length) {
+    const { error } = await guard.supabase.from("exam_marks").delete().eq("session_id", session.id).eq("term", term).eq("subject", subject).in("student_id", clear);
+    if (error) return apiError(error.message, 500);
+  }
 
-  if (upErr) return apiError(upErr.message, 500);
-  return apiOk({ savedCount: (saved ?? []).length, marks: saved ?? [] }, 201);
+  return apiOk({ savedCount: saved.length, marks: saved }, 201);
 }

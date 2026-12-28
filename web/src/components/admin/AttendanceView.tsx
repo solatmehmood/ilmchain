@@ -626,6 +626,12 @@ export function AttendanceView() {
                 aria-label="Search student"
               />
             </div>
+            {f !== "all" || q || date !== v.today ? (
+              <button type="button" className="btn btn-sm btn-ghost" onClick={() => { setF("all"); setQ(""); setDate(v.today); }}>
+                <Icon name="x" size={13} />
+                Reset
+              </button>
+            ) : null}
             <span className="grow" />
             <button
               type="button"

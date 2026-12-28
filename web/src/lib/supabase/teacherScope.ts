@@ -89,3 +89,11 @@ export function earliestRegisterDate(session: RunningSession): string {
 /** The only student columns a teacher may receive. */
 export const TEACHER_STUDENT_COLUMNS =
   "id, admission_no, school_id, campus_id, session_id, class_id, class_name, roll_no, full_name, photo_url, guardian_name, guardian_phone, family_id, admitted_on, is_active, created_at, gender, guardian_relation, status, left_on";
+
+/** Names ("Class Five-A") of the classes a teacher is class teacher of in the running session. */
+export async function teacherClassNames(db: Db, profile: VerifiedApiProfile, sessionId: string | null): Promise<string[]> {
+  let q = db.from("classes_sections").select("grade, section").eq("campus_id", profile.campus_id!).eq("teacher_id", profile.id);
+  if (sessionId) q = q.eq("session_id", sessionId);
+  const { data } = await q;
+  return (data ?? []).map((c) => `${c.grade}-${c.section}`);
+}

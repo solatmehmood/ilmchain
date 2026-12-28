@@ -59,6 +59,7 @@ export async function GET(request: Request) {
     query = query.eq("campus_id", guard.profile.campus_id);
   }
 
+  if (guard.profile.role === "teacher") query = query.eq("posted_by", guard.profile.id);
   if (className && className !== "All") query = query.eq("class_name", className);
   if (entryDate) {
     if (!isValidIsoDate(entryDate)) return apiError("date must be YYYY-MM-DD.", 400);
@@ -68,7 +69,7 @@ export async function GET(request: Request) {
   const sessionId = await currentSessionId(guard.supabase, schoolId);
   if (sessionId) query = query.eq("session_id", sessionId);
 
-  const { data, error } = await query.limit(100);
+  const { data, error } = await query.limit(1000);
   if (error) return apiError(error.message, 500);
   return apiOk({ mode: "supabase", diary: data ?? [] });
 }

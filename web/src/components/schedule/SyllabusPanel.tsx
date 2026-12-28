@@ -12,12 +12,12 @@ import { FI } from "@/components/admin/AdminOverlays";
 import { designToast } from "@/lib/design/toasts";
 import { getAppToday } from "@/lib/config/demoDate";
 import { fdate } from "@/lib/design/charts";
+import { SCHEDULE_TERM } from "@/lib/services/scheduleSeed";
 import { useSchedule } from "@/lib/services/scheduleStore";
 import type { ClassSubject, SyllabusTopic } from "@/lib/types/domain";
 
-export function SyllabusPanel({ subjects, term, canEdit, canTick, upcomingTopics, campusPct }: {
+export function SyllabusPanel({ subjects, canEdit, canTick, upcomingTopics, campusPct, plain, toolbar, showNotes }: {
   subjects: ClassSubject[];
-  term: string;
   /** May add/edit/delete topics of this subject. */
   canEdit: (s: ClassSubject) => boolean;
   /** May tick topics of this subject as covered. */
@@ -26,11 +26,18 @@ export function SyllabusPanel({ subjects, term, canEdit, canTick, upcomingTopics
   upcomingTopics?: string[];
   /** Admin view: whole-campus completion, shown beside the class figure. */
   campusPct?: number | null;
+  /** Teacher view: calmer subject list. */
+  plain?: boolean;
+  /** Filter row shown between the progress cards and the subject list. */
+  toolbar?: React.ReactNode;
+  /** Staff only: the note typed when a topic was marked covered. */
+  showNotes?: boolean;
 }) {
   const S = useSchedule();
   const [topic, setTopic] = useState<{ cs: ClassSubject; t?: SyllabusTopic } | null>(null);
   const [tick, setTick] = useState<{ t: SyllabusTopic; date: string; note: string } | null>(null);
   const [del, setDel] = useState<SyllabusTopic | null>(null);
+  const [off, setOff] = useState<SyllabusTopic | null>(null);
   const [f, setF] = useState({ unit: "", title: "" });
   const [err, setErr] = useState("");
   const done = new Map(S.progress.map((p) => [p.topicId, p]));
@@ -39,19 +46,19 @@ export function SyllabusPanel({ subjects, term, canEdit, canTick, upcomingTopics
   const [picked, setPicked] = useState("");
   /** Edit and delete icons stay hidden until asked for. */
   const [editing, setEditing] = useState(false);
-  const termTopics = S.topics.filter((t) => t.term === term && subjects.some((x) => x.id === t.classSubjectId));
+  const termTopics = S.topics.filter((t) => subjects.some((x) => x.id === t.classSubjectId));
   const allDone = termTopics.filter((t) => done.has(t.id)).length;
   const allLeft = termTopics.length - allDone;
 
   const openTopic = (cs: ClassSubject, t?: SyllabusTopic) => {
-    const last = S.topics.filter((x) => x.classSubjectId === cs.id && x.term === term).at(-1);
+    const last = S.topics.filter((x) => x.classSubjectId === cs.id).at(-1);
     setErr(""); setF({ unit: t?.unit ?? last?.unit ?? "", title: t?.title ?? "" });
     setTopic({ cs, t });
   };
   const saveTopic = async () => {
     if (!topic) return;
-    const pos = topic.t?.position ?? Math.max(0, ...S.topics.filter((x) => x.classSubjectId === topic.cs.id && x.term === term).map((x) => x.position)) + 1;
-    const r = await S.saveTopic({ id: topic.t?.id, classSubjectId: topic.cs.id, term, unit: f.unit.trim(), title: f.title, position: pos });
+    const pos = topic.t?.position ?? Math.max(0, ...S.topics.filter((x) => x.classSubjectId === topic.cs.id).map((x) => x.position)) + 1;
+    const r = await S.saveTopic({ id: topic.t?.id, classSubjectId: topic.cs.id, term: topic.t?.term ?? SCHEDULE_TERM, unit: f.unit.trim(), title: f.title, position: pos });
     if (!r.ok) return setErr(r.error ?? "Could not save.");
     designToast(topic.t ? "Topic updated." : "Topic added.", "ok");
     setTopic(null);
@@ -68,12 +75,12 @@ export function SyllabusPanel({ subjects, term, canEdit, canTick, upcomingTopics
     designToast(r.ok ? "Marked as not covered." : r.error ?? "Could not update.", r.ok ? "ok" : "error");
   };
 
-  if (!subjects.length) return <div className="card"><div className="muted" style={{ padding: 18, textAlign: "center" }}>No subjects assigned to this class yet.</div></div>;
+  if (!subjects.length) return <>{toolbar}<div className="card"><div className="muted" style={{ padding: 18, textAlign: "center" }}>No subjects assigned to this class yet.</div></div></>;
 
   return (
     <>
       <div className="stats mb sy-stats">
-        <AdStat label="Syllabus covered" value={allDone + allLeft ? `${Math.round((allDone / (allDone + allLeft)) * 100)}%` : "—"} sub={term} noCount />
+        <AdStat label="Syllabus covered" value={allDone + allLeft ? `${Math.round((allDone / (allDone + allLeft)) * 100)}%` : "—"} sub="all subjects" noCount />
         <AdStat label="Topics covered" value={allDone} sub={`of ${allDone + allLeft} topics`} noCount />
         <AdStat label="Topics pending" value={allLeft} sub={allLeft ? "still to be taught" : "nothing left"} noCount />
         {campusPct === undefined ? (
@@ -83,9 +90,11 @@ export function SyllabusPanel({ subjects, term, canEdit, canTick, upcomingTopics
         )}
       </div>
 
-      <div className="card mb sy-acc">
+      {toolbar}
+
+      <div className={plain ? "card mb sy-acc sy-plain" : "card mb sy-acc"}>
         {subjects.map((cs) => {
-          const topics = S.topics.filter((t) => t.classSubjectId === cs.id && t.term === term).sort((a, b) => a.position - b.position);
+          const topics = S.topics.filter((t) => t.classSubjectId === cs.id).sort((a, b) => a.position - b.position);
           const covered = topics.filter((t) => done.has(t.id)).length;
           const pct = topics.length ? Math.round((covered / topics.length) * 100) : 0;
           const chapters = [...new Set(topics.map((t) => t.unit))];
@@ -131,8 +140,13 @@ export function SyllabusPanel({ subjects, term, canEdit, canTick, upcomingTopics
                             const p = done.get(t.id);
                             return (
                               <li key={t.id} className={p ? "done" : ""}>
+                                {plain && canTick(cs) ? (
+                                  <button type="button" className="sy-check" role="checkbox" aria-checked={!!p} title={p ? "Covered. Click to undo" : "Mark covered"} aria-label={`${t.title} covered`} onClick={() => (p ? setOff(t) : (setErr(""), setTick({ t, date: today, note: "" })))}>
+                                    {p ? <Icon name="tick" size={13} /> : null}
+                                  </button>
+                                ) : null}
                                 <span className="sy-idx num">{i + 1}.{k + 1}</span>
-                                <span className="sy-title">{t.title}</span>
+                                <span className="sy-title">{t.title}{showNotes && p?.note ? <small className="sy-note">{p.note}</small> : null}</span>
                                 {!p && upcomingTopics?.some((x) => x.toLowerCase().includes(t.title.toLowerCase())) ? <span className="chip">In upcoming test</span> : null}
                                 {editing && canEdit(cs) ? (
                                   <span className="sy-acts">
@@ -140,7 +154,7 @@ export function SyllabusPanel({ subjects, term, canEdit, canTick, upcomingTopics
                                     <button type="button" aria-label={`Delete ${t.title}`} onClick={() => setDel(t)}><Icon name="trash" size={14} /></button>
                                   </span>
                                 ) : null}
-                                {canTick(cs) ? (
+                                {!plain && canTick(cs) ? (
                                   <button type="button" className="sy-tick" aria-label={p ? `Mark ${t.title} not covered` : `Mark ${t.title} covered`} onClick={() => (p ? void untick(t) : (setErr(""), setTick({ t, date: today, note: "" })))}>
                                     {p ? "Undo" : "Mark Covered"}
                                   </button>
@@ -152,7 +166,7 @@ export function SyllabusPanel({ subjects, term, canEdit, canTick, upcomingTopics
                         </ul>
                       </details>
                     );
-                  })}</div> : <div className="empty-row">No topics for {term} yet.</div>}
+                  })}</div> : <div className="empty-row">No topics yet.</div>}
                 </div>
               ) : null}
             </div>
@@ -160,7 +174,7 @@ export function SyllabusPanel({ subjects, term, canEdit, canTick, upcomingTopics
         })}
       </div>
 
-      <DesignDrawer open={!!topic} onClose={() => setTopic(null)} title={topic?.t ? "Edit topic" : "Add topic"} icon="book" sub={topic ? `${topic.cs.subject} · ${term}` : undefined}
+      <DesignDrawer open={!!topic} onClose={() => setTopic(null)} title={topic?.t ? "Edit topic" : "Add topic"} icon="book" sub={topic?.cs.subject}
         foot={<button type="button" className="btn btn-primary" onClick={saveTopic}>Save</button>}>
         <div className="form-grid">
           <FI label="Unit" name="unit" cls="span2" type="text" maxLength={100} placeholder="e.g. Unit 1 · Numbers" value={f.unit} onChange={(e) => setF({ ...f, unit: e.target.value })} />
@@ -178,6 +192,15 @@ export function SyllabusPanel({ subjects, term, canEdit, canTick, upcomingTopics
         </div>
       </DesignDrawer>
 
+      <ConfirmPopup
+        open={!!off}
+        onClose={() => setOff(null)}
+        title="Mark not covered"
+        heading="Mark this topic as not covered?"
+        description="Its covered date and note will be removed."
+        confirmLabel="Not covered"
+        onConfirm={() => { if (off) void untick(off); setOff(null); }}
+      />
       <ConfirmPopup
         open={!!del}
         onClose={() => setDel(null)}

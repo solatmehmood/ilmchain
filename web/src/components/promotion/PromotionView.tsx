@@ -5,6 +5,7 @@
  * confirms the campus plan and starts the new year. The Principal has no part in it.
  */
 
+import { DateField } from "@/components/design/CalendarFilter";
 import { passPct } from "@/lib/config/passMark";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/design/Icon";
@@ -110,6 +111,8 @@ export function PromotionView({ role }: { role: "admin" | "teacher" }) {
         designToast(done, "ok");
         return true;
       } catch (e) {
+        // Part of a bulk save may have gone through: show what is really stored.
+        await load().catch(() => {});
         designToast((e as Error).message, "err");
         return false;
       } finally {
@@ -142,62 +145,126 @@ function TeacherPanel({ data, head, run, busy }: PanelProps) {
   const rec = new Map(data.recommendations.map((r) => [r.student_id, r.action]));
   const savedNotes = new Map(data.recommendations.map((r) => [r.student_id, r.note ?? ""]));
   const [notes, setNotes] = useState<Record<string, string>>(() => Object.fromEntries(data.recommendations.map((r) => [r.student_id, r.note ?? ""])));
-  const students = data.students.slice().sort((a, b) => a.class_name.localeCompare(b.class_name) || a.roll_no - b.roll_no);
+  const [query, setQuery] = useState("");
+  const [cls, setCls] = useState("all");
+  const [tab, setTab] = useState<"all" | "none" | "promote" | "repeat">("all");
+  const classes = [...new Set(data.students.map((s) => s.class_name))].sort();
+  const needle = query.trim().toLowerCase();
+  const scoped = data.students
+    .filter((s) => (cls === "all" || s.class_name === cls) && (!needle || `${s.full_name} ${s.admission_no}`.toLowerCase().includes(needle)))
+    .sort((a, b) => a.class_name.localeCompare(b.class_name) || a.roll_no - b.roll_no);
+  const inTab = (s: Student, t: typeof tab) => t === "all" || (t === "none" ? !rec.has(s.id) : rec.get(s.id) === t);
+  const shown = scoped.filter((s) => inTab(s, tab));
+  /** Students on screen who have no recommendation yet; one click promotes them all. */
+  const left = shown.filter((s) => !rec.has(s.id));
+  const [asking, setAsking] = useState(false);
+  const promoteLeft = async () => {
+    setAsking(false);
+    await run({ action: "recommend", recommendation: "promote", items: left.map((s) => ({ student_id: s.id, note: notes[s.id] ?? "" })) }, `Promote recommended for ${left.length} student${left.length === 1 ? "" : "s"}.`);
+  };
+  const many = classes.length > 1;
+  const tabs = [["all", "All"], ["none", "Not Given"], ["promote", "Promote"], ["repeat", "Repeat"]] as const;
   return (
     <>
-      {head(`Recommend who should move up after session ${data.session.name}. The School Admin makes the final plan.`)}
-      <div className="card">
-        {students.length ? (
-          <div className="table-wrap">
-            <table className="table promo-t">
-              <thead>
-                <tr>
-                  <th>Student</th>
-                  <th>Class</th>
-                  <th>Your recommendation</th>
-                  <th>Remark</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {students.map((s) => {
-                  const cur = rec.get(s.id);
-                  return (
-                    <tr key={s.id}>
-                      <td>
-                        <div className="cell-title">{s.full_name}</div>
-                        <div className="cell-sub">{s.admission_no}</div>
-                      </td>
-                      <td className="nw">{s.class_name}</td>
-                      <td className="nw">{cur ? <Badge kind={ACTION_KIND[cur]}>{ACTION_LABEL[cur]}</Badge> : <span className="muted">Not given yet</span>}</td>
-                      <td>
-                        <input className="promo-in" type="text" maxLength={300} placeholder="Remark for the School Admin" aria-label={`Remark for ${s.full_name}`} value={notes[s.id] ?? ""} onChange={(e) => setNotes((n) => ({ ...n, [s.id]: e.target.value }))} onBlur={(e) => {
-                          // Leaving for Promote / Repeat saves the remark with that click; anywhere else, save it now.
-                          if ((e.relatedTarget as HTMLElement | null)?.closest(".promo-acts") || !cur || busy) return;
-                          if ((notes[s.id] ?? "").trim() === (savedNotes.get(s.id) ?? "")) return;
-                          void run({ action: "recommend", student_id: s.id, recommendation: cur, note: notes[s.id] ?? "" }, `Remark saved for ${s.full_name}.`);
-                        }} />
-                        {!cur && (notes[s.id] ?? "").trim() ? <div className="cell-sub">Choose Promote or Repeat to save this remark.</div> : null}
-                      </td>
-                      <td className="nw">
-                        <div className="promo-acts">
-                          {(["promote", "repeat"] as const).map((a) => (
-                            <button key={a} type="button" className={`btn btn-sm ${cur === a ? "btn-primary" : ""}`} disabled={busy} aria-pressed={cur === a} onClick={() => run({ action: "recommend", student_id: s.id, recommendation: a, note: notes[s.id] ?? "" }, `${ACTION_LABEL[a]} recommended for ${s.full_name}.`)}>
-                              {ACTION_LABEL[a]}
-                            </button>
-                          ))}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+      {head(`Your recommendation for session ${data.session.name}. The School Admin makes the final plan.`)}
+      {data.students.length ? (
+        <div className="pg-filters mb">
+          <div className="search">
+            <Icon name="search" size={15} />
+            <input type="search" placeholder="Search…" aria-label="Search students" value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
+          {many ? <SearchSelect compact aria-label="Filter by class" opts={[["all", "All Classes"], ...classes]} value={cls} onChange={setCls} /> : null}
+          {needle || cls !== "all" || tab !== "all" ? (
+            <button type="button" className="btn btn-sm btn-ghost" onClick={() => { setQuery(""); setCls("all"); setTab("all"); }}>
+              <Icon name="x" size={13} />
+              Reset
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      <div className="card">
+        {data.students.length ? (
+          <>
+            <div className="toolbar att-filter">
+              <div className="seg-pills">
+                <div className="segx" role="tablist">
+                  {tabs.map(([k, label]) => (
+                    <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>
+                      {label} ({scoped.filter((s) => inTab(s, k)).length})
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <span className="grow" />
+              {left.length ? (
+                <button type="button" className="btn btn-primary" disabled={busy} onClick={() => setAsking(true)}>
+                  <Icon name="check" size={15} />
+                  Promote Remaining ({left.length})
+                </button>
+              ) : null}
+            </div>
+            <div className="table-wrap">
+              <table className="table promo-t">
+                <thead>
+                  <tr>
+                    <th>Roll</th>
+                    <th>Student</th>
+                    {many ? <th>Class</th> : null}
+                    <th>Recommendation</th>
+                    <th>Remark</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {shown.map((s) => {
+                    const cur = rec.get(s.id);
+                    return (
+                      <tr key={s.id}>
+                        <td className="num">{s.roll_no}</td>
+                        <td>
+                          <div className="cell-title">{s.full_name}</div>
+                        </td>
+                        {many ? <td className="nw">{s.class_name}</td> : null}
+                        <td className="nw">
+                          <div className="promo-acts promo-seg">
+                            {(["promote", "repeat"] as const).map((a) => (
+                              <button key={a} type="button" className={cur === a ? `on ${a}` : ""} disabled={busy} aria-pressed={cur === a} onClick={() => run({ action: "recommend", student_id: s.id, recommendation: a, note: notes[s.id] ?? "" }, `${ACTION_LABEL[a]} recommended for ${s.full_name}.`)}>
+                                {ACTION_LABEL[a]}
+                              </button>
+                            ))}
+                          </div>
+                        </td>
+                        <td>
+                          <input className="promo-in" type="text" maxLength={300} placeholder="Add a remark…" aria-label={`Remark for ${s.full_name}`} value={notes[s.id] ?? ""} onChange={(e) => setNotes((n) => ({ ...n, [s.id]: e.target.value }))} onBlur={(e) => {
+                            // Leaving for Promote / Repeat saves the remark with that click; anywhere else, save it now.
+                            const to = (e.relatedTarget as HTMLElement | null)?.closest(".promo-acts");
+                            if ((to && to.closest("tr") === e.currentTarget.closest("tr")) || !cur || busy) return;
+                            if ((notes[s.id] ?? "").trim() === (savedNotes.get(s.id) ?? "")) return;
+                            void run({ action: "recommend", student_id: s.id, recommendation: cur, note: notes[s.id] ?? "" }, `Remark saved for ${s.full_name}.`);
+                          }} />
+                          {!cur && (notes[s.id] ?? "").trim() ? <div className="cell-sub">Choose Promote or Repeat to save this remark.</div> : null}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              {!shown.length ? <div className="empty-row">No students match this filter.</div> : null}
+            </div>
+          </>
         ) : (
           <div className="empty-row">You are not the class teacher of any class with students.</div>
         )}
       </div>
+      <ConfirmPopup
+        open={asking}
+        onClose={() => setAsking(false)}
+        onConfirm={() => void promoteLeft()}
+        tone="info"
+        title="Promote Remaining"
+        heading={`Recommend Promote for ${left.length} student${left.length === 1 ? "" : "s"}?`}
+        description="Students you already marked stay as they are. You can change anyone afterwards."
+        confirmLabel="Yes, Promote"
+      />
     </>
   );
 }
@@ -319,7 +386,7 @@ function AdminPanel({ data, head, run, busy }: PanelProps) {
   return (
     <>
       {head(`Decide where every student goes after session ${data.session.name}. Nothing changes until the new year is started.`, actions)}
-      {batch ? (
+      {batch && batch.status !== "draft" ? (
         <div className="info-box mb">
           <Icon name="info" size={18} />
           <div>
@@ -400,57 +467,47 @@ function AdminPanel({ data, head, run, busy }: PanelProps) {
               </div>
             </div>
           ) : (
-          <div className="card">
-            <div className="t-att-tb1 promo-bar">
-              <button type="button" className="btn btn-sm" onClick={() => openClass(null)}>
-                <Icon name="undo" size={13} />
-                All Classes
-              </button>
-              <b>{cls}</b>
-              <span className="grow" />
-              <span className="sm muted">
-                {(Object.keys(ACTION_LABEL) as Action[])
-                  .map((k) => [k, inClass.filter((x) => x.d?.action === k).length] as const)
-                  .filter(([, k]) => k)
-                  .map(([k, k2]) => `${k2} ${ACTION_LABEL[k]}`)
-                  .concat(inClass.some((x) => !x.d) ? [`${inClass.filter((x) => !x.d).length} to decide`] : [])
-                  .join(" · ")}
-              </span>
+          <>
+          <div className="pg-filters mb">
+            <button type="button" className="btn btn-sm" onClick={() => openClass(null)}>
+              <Icon name="undo" size={13} />
+              All Classes
+            </button>
+            <b>{cls}</b>
+            <div className="search">
+              <Icon name="search" size={15} />
+              <input type="search" placeholder="Search…" aria-label="Search student" value={query} onChange={(e) => setQuery(e.target.value)} />
             </div>
-            <div className="t-att-tb1 promo-bar">
-              <div className="search">
-                <Icon name="search" size={15} />
-                <input type="search" placeholder="Search student…" aria-label="Search student" value={query} onChange={(e) => setQuery(e.target.value)} />
+            {needle || filter !== "all" ? (
+              <button type="button" className="btn btn-sm btn-ghost" onClick={() => { setQuery(""); setFilter("all"); }}>
+                <Icon name="x" size={13} />
+                Reset
+              </button>
+            ) : null}
+          </div>
+          <div className="card">
+            <div className="toolbar att-filter">
+              <div className="seg-pills">
+                <div className="segx" role="tablist">
+                  {([["all", "All"], ["pass", "Pass"], ["fail", "Fail"], ["none", "No Marks"]] as const).map(([k, label]) => (
+                    <button key={k} type="button" role="tab" aria-selected={filter === k} className={filter === k ? "on" : ""} onClick={() => setFilter(k)}>
+                      {label} ({k === "all" ? inClass.length : inClass.filter((x) => resultOf(data.results[x.s.id]) === k).length})
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="promo-acts">
-                {([["all", "All"], ["pass", "Pass"], ["fail", "Fail"], ["none", "No Marks"]] as const).map(([k, label]) => (
-                  <button key={k} type="button" className={`btn btn-sm ${filter === k ? "btn-primary" : ""}`} aria-pressed={filter === k} onClick={() => setFilter(k)}>
-                    {label} ({k === "all" ? inClass.length : inClass.filter((x) => resultOf(data.results[x.s.id]) === k).length})
+              <span className="grow" />
+              <span className="sm muted">Pass mark {PASS_PERCENT}%</span>
+            </div>
+            {editable && selected.length ? (
+              <div className="t-att-tb1 promo-bar promo-bulk">
+                <b>{selected.length} selected</b>
+                <span className="grow" />
+                {(Object.keys(ACTION_LABEL) as Action[]).map((k) => (
+                  <button key={k} type="button" className="btn btn-sm" onClick={() => bulk(k)}>
+                    {ACTION_LABEL[k]}
                   </button>
                 ))}
-              </div>
-              <span className="grow" />
-              <span className="sm muted">Passing: {PASS_PERCENT}% in Final Term</span>
-            </div>
-            {editable && shown.length ? (
-              <div className="t-att-tb1 promo-bar promo-bulk">
-                <label className="promo-all">
-                  <input type="checkbox" className="promo-cb" checked={selected.length === shown.length} onChange={(e) => setPicked(e.target.checked ? new Set(shown.map((x) => x.s.id)) : new Set())} />
-                  Select all {shown.length} students
-                </label>
-                <span className="grow" />
-                {selected.length ? (
-                  <>
-                    <b>{selected.length} selected</b>
-                    {(Object.keys(ACTION_LABEL) as Action[]).map((k) => (
-                      <button key={k} type="button" className="btn btn-sm" onClick={() => bulk(k)}>
-                        {ACTION_LABEL[k]}
-                      </button>
-                    ))}
-                  </>
-                ) : (
-                  <span className="sm muted">Select students to set one decision for all of them</span>
-                )}
               </div>
             ) : null}
             {shown.length ? (
@@ -459,11 +516,12 @@ function AdminPanel({ data, head, run, busy }: PanelProps) {
                   <thead>
                     <tr>
                       {editable ? (
-                        <th />
+                        <th>
+                          <input type="checkbox" className="promo-cb" aria-label={`Select all ${shown.length} students`} checked={selected.length === shown.length} onChange={(e) => setPicked(e.target.checked ? new Set(shown.map((x) => x.s.id)) : new Set())} />
+                        </th>
                       ) : null}
                       <th>Student</th>
                       <th>Final %</th>
-                      <th>Result</th>
                       <th>Teacher remarks</th>
                       <th>Fees</th>
                       <th>Decision</th>
@@ -502,14 +560,13 @@ function AdminPanel({ data, head, run, busy }: PanelProps) {
                               <span className="muted">—</span>
                             ) : (
                               <>
-                                <div className="cell-title">{Math.floor((m!.obtained * 1000) / m!.total) / 10}%</div>
+                                <div className={res === "fail" ? "cell-title promo-fail" : "cell-title"}>{Math.floor((m!.obtained * 1000) / m!.total) / 10}%</div>
                                 <div className="cell-sub">
                                   {m!.obtained}/{m!.total} · {m!.subjects} {m!.subjects === 1 ? "subject" : "subjects"}
                                 </div>
                               </>
                             )}
                           </td>
-                          <td className="nw">{res === "pass" ? <Badge kind="green">Pass</Badge> : res === "fail" ? <Badge kind="red">Fail</Badge> : <Badge kind="gray">No Marks</Badge>}</td>
                           <td className="promo-note">
                             {r ? (
                               <>
@@ -549,6 +606,7 @@ function AdminPanel({ data, head, run, busy }: PanelProps) {
               <div className="empty-row">No students match.</div>
             )}
           </div>
+          </>
           )}
         </>
       )}
@@ -631,10 +689,10 @@ function StartYearDrawer({ open, onClose, session, run, busy }: { open: boolean;
           <input type="text" maxLength={40} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
         </Field>
         <Field label="Starts" req>
-          <input type="date" value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} />
+          <DateField value={f.start} onChange={(value) => setF({ ...f, start: value })} />
         </Field>
         <Field label="Ends" req>
-          <input type="date" value={f.end} onChange={(e) => setF({ ...f, end: e.target.value })} />
+          <DateField value={f.end} onChange={(value) => setF({ ...f, end: value })} />
         </Field>
       </div>
       <label className="promo-check mt">

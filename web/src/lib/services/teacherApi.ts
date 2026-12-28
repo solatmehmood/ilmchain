@@ -109,7 +109,7 @@ export async function apiFetchTeacher(userId: string): Promise<TeacherSnapshot> 
     }));
 
   const tests: TeacherTest[] = rows(t.tests).map((x) => ({
-    ...scope(x), mine: x.created_by === userId, date: str(x.test_date), title: str(x.title), totalMarks: num(x.total_marks),
+    ...scope(x), mine: x.created_by === userId, hasMarks: !!(x.test_marks as Array<{ count: number }> | undefined)?.[0]?.count, date: str(x.test_date), title: str(x.title), totalMarks: num(x.total_marks),
     avgScore: x.avg_score == null ? undefined : num(x.avg_score), status: str(x.status) as TeacherTest["status"],
     testType: x.test_type ? str(x.test_type) : undefined, startTime: x.start_time ? str(x.start_time) : undefined,
     durationMin: x.duration_min == null ? undefined : num(x.duration_min), topics: x.topics ? str(x.topics) : undefined,
@@ -140,6 +140,7 @@ export async function apiFetchTeacher(userId: string): Promise<TeacherSnapshot> 
     type: str(x.type) as TeacherFeedbackItem["type"],
     subject: str(x.subject),
     detail: str(x.detail),
+    category: x.category ? str(x.category) : undefined,
     status: str(x.status) as TeacherFeedbackItem["status"],
     response: x.official_response ? str(x.official_response) : undefined,
     replyBy: x.responded_by_name ? str(x.responded_by_name) : undefined,
@@ -178,6 +179,14 @@ export async function apiSetOnlineStatus(id: string, status: TeacherOnlineClass[
   await call("PATCH", "/api/teacher/online-classes", { id, status });
 }
 
+export async function apiRemoveDiary(id: string): Promise<void> {
+  await call("DELETE", `/api/teacher/diary?id=${encodeURIComponent(id)}`);
+}
+
+export async function apiRemoveOnline(id: string): Promise<void> {
+  await call("DELETE", `/api/teacher/online-classes?id=${encodeURIComponent(id)}`);
+}
+
 export async function apiRemoveTest(id: string): Promise<void> {
   await call("DELETE", `/api/teacher/tests?id=${encodeURIComponent(id)}`);
 }
@@ -209,10 +218,10 @@ export async function apiUpdateTest(
   await call("PATCH", "/api/teacher/tests", body);
 }
 
-export async function apiSaveMarks(term: string, subject: string, entries: Array<{ student_id: string; obtained_marks: number; written_marks: number; practical_marks: number }>): Promise<void> {
-  await call("POST", "/api/teacher/exam-marks", { term, subject, entries: entries.map((e) => ({ ...e, total_marks: 100 })) });
+export async function apiSaveMarks(term: string, subject: string, entries: Array<{ student_id: string; obtained_marks: number; written_marks: number; practical_marks: number }>, clear: string[] = []): Promise<void> {
+  await call("POST", "/api/teacher/exam-marks", { term, subject, entries: entries.map((e) => ({ ...e, total_marks: 100 })), clear });
 }
 
-export async function apiAddFeedback(f: Pick<TeacherFeedbackItem, "type" | "subject" | "detail">): Promise<void> {
-  await call("POST", "/api/parent/feedback", { type: f.type, subject: f.subject, detail: f.detail });
+export async function apiAddFeedback(f: Pick<TeacherFeedbackItem, "type" | "subject" | "detail" | "category">): Promise<void> {
+  await call("POST", "/api/parent/feedback", { type: f.type, subject: f.subject, detail: f.detail, category: f.category });
 }

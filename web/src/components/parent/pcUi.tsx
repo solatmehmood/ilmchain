@@ -217,7 +217,7 @@ export function usePcView() {
       const done = t.status === "Graded";
       return {
         id: t.id, cls: t.className, subject: t.subject, kind: t.testType ?? kindOf(t.title), title: t.title, topics: t.topics ?? t.title, date: t.date, time: t.startTime ?? "09:00", dur: t.durationMin ?? 20, marks: total, teacher: teacherOf(t.className),
-        scores: done && kid && m ? { [kid.id]: +m[1]! } : done ? {} : undefined,
+        scores: done && t.childScores ? t.childScores : done && kid && m ? { [kid.id]: +m[1]! } : done ? {} : undefined,
         avg: isSupabaseConfigured() ? (t.avgScore != null && total ? Math.min(100, Math.max(0, (t.avgScore / total) * 100)) : null) : m ? (+m[1]! / total) * 100 : 0,
       };
     });

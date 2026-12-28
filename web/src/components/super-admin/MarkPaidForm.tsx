@@ -1,5 +1,6 @@
 "use client";
 
+import { DateField } from "@/components/design/CalendarFilter";
 import { Select } from "@/components/design/Select";
 import React, { useState } from "react";
 import { DesignModal, Field, FormError } from "@/components/design/kit";
@@ -80,7 +81,7 @@ export function MarkPaidForm({ school, onClose, onSave }: { school: School; onCl
           <input type="text" name="reference" maxLength={80} value={reference} onChange={(e) => setReference(e.target.value)} />
         </Field>
         <Field label="Date paid" req>
-          <input type="date" name="paid_on" max={today} value={paidOn} onChange={(e) => setPaidOn(e.target.value)} />
+          <DateField value={paidOn} onChange={(value) => setPaidOn(value)} name="paid_on" max={today} />
         </Field>
         <div className="field span2">
           <span className="lbl">Screenshot</span>

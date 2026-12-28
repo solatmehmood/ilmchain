@@ -1,16 +1,16 @@
 "use client";
 
-/** Exact port of design P['t-attendance'] (teacher-locked.html ~6137) + A['att-*'] / A['t-att-*'] handlers. */
+/** Daily Attendance: same layout as School Admin Attendance (user, 2026-12-28): filter row, status tabs, table, save bar. */
 
 import React, { useState } from "react";
 import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
-import { CalendarFilter } from "@/components/design/kit";
+import { DateWrap } from "@/components/admin/adKit";
 import { fdate } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
 import { TC_HEX } from "@/lib/design/tcMarkup";
 import { useTcUi, useTcView, att2label, dow, nowTime, pad, type AttV } from "@/components/teacher/tcUi";
-import { Person, Segx, StatClick, TcBadge, TcHead, TcStat, fshort, pf } from "@/components/teacher/tcKit";
+import { Person, Segx, TcHead, pf } from "@/components/teacher/tcKit";
 
 const ATT_KEYS: AttV[] = ["P", "A", "L", "Lv"];
 
@@ -27,13 +27,9 @@ export function MarkAttendanceView() {
   list.forEach((s) => {
     if (d[s.id]) cnt[d[s.id]!]++;
   });
-  const tot = list.length, marked = cnt.P + cnt.A + cnt.L + cnt.Lv, unmarked = tot - marked;
-  const pctPresent = tot ? Math.round(((cnt.P + cnt.L) / tot) * 100) : 0;
-  const w = (n: number) => (tot ? ((n / tot) * 100).toFixed(1) : 0);
+  const tot = list.length, unmarked = tot - (cnt.P + cnt.A + cnt.L + cnt.Lv);
   const dirty = JSON.stringify(saved || {}) !== JSON.stringify(Object.fromEntries(list.filter((s) => d[s.id]).map((s) => [s.id, d[s.id]]))) && Object.keys(d).length > 0;
   const we = [0, 6].includes(dow(ui.att.date));
-  const statusLabel = unmarked ? `${unmarked} Left` : saved && !dirty ? "Saved" : "Ready to Save";
-  const statusSub = `${marked}/${tot} marked · ${fshort(ui.att.date)}`;
   const setDraft = (nd: Record<string, AttV> | null) => setUi((u) => ({ att: { ...u.att, cls, draft: nd } }));
   const q = (ui.attQ || "").trim().toLowerCase();
   const rowShown = (sid: string, qs: string) => (ui.attF === "all" || (d[sid] || "none") === ui.attF) && (!q || qs.includes(q));
@@ -89,13 +85,13 @@ export function MarkAttendanceView() {
       <TcHead
         v={v}
         title="Daily Attendance"
-        sub={v.live ? `Mark daily attendance for ${cls}.` : `Mark daily attendance for ${cls} — parents are notified automatically on absences.`}
+        sub={`${cls}: mark each student, then save.`}
         actions={
           <>
-            <button type="button" className="btn" onClick={() => open({ kind: "export", k: "att" })}>
-              <Icon name="download" size={14} />
-              Export
-            </button>
+          <button type="button" className="btn" onClick={() => open({ kind: "export", k: "att" })}>
+            <Icon name="download" size={14} />
+            Export
+          </button>
             <button type="button" className="btn btn-primary" onClick={allPresent}>
               <Icon name="tick" size={14} />
               Mark All Present
@@ -103,109 +99,54 @@ export function MarkAttendanceView() {
           </>
         }
       />
-      <div className="stats mb">
-        <StatClick title="Filter Present students" onClick={() => setUi({ attF: ui.attF === "P" ? "all" : "P" })}>
-          <TcStat label="Present" value={`${v.live ? cnt.P + cnt.L : cnt.P} / ${tot}`} sub={v.live ? `${pctPresent}% attended · late counts as attended` : `${pctPresent}% attendance rate`} />
-        </StatClick>
-        <StatClick title="Filter Absent students" onClick={() => setUi({ attF: ui.attF === "A" ? "all" : "A" })}>
-          <TcStat label="Absent" value={cnt.A} sub={cnt.A ? (v.live ? "Marked absent" : `${cnt.A} parent alert${cnt.A > 1 ? "s" : ""} on save`) : "Zero absences today"} />
-        </StatClick>
-        <StatClick title="Filter Late students" onClick={() => setUi({ attF: ui.attF === "L" ? "all" : "L" })}>
-          <TcStat label="Late & Leave" value={cnt.L + cnt.Lv} sub={`${cnt.L} late · ${cnt.Lv} on leave`} />
-        </StatClick>
-        <StatClick
-          title="Filter unmarked or show all"
-          onClick={() => {
-            const val = unmarked ? "none" : "all";
-            setUi({ attF: ui.attF === val ? "all" : val });
-          }}
-        >
-          <TcStat label="Marking Status" value={statusLabel} sub={statusSub} />
-        </StatClick>
-      </div>
-      <div className="card">
-        <div className="t-att-prog">
-          <div className="t-att-prog-top">
-            <span className="t-att-prog-title">
-              <Icon name="users" size={15} /> {cls} · {fdate(ui.att.date)}{" "}
-              {saved && !dirty ? <TcBadge t="Saved" kind="green" /> : dirty ? <TcBadge t="Unsaved Changes" kind="amber" /> : <TcBadge t="Draft" kind="gray" />}
-            </span>
-            <span className="t-att-prog-meta">
-              <span>
-                <b style={{ color: TC_HEX.present }}>{cnt.P}</b> Present
-              </span>
-              <span>
-                <b style={{ color: TC_HEX.absent }}>{cnt.A}</b> Absent
-              </span>
-              <span>
-                <b style={{ color: TC_HEX.late }}>{cnt.L}</b> Late
-              </span>
-              <span>
-                <b style={{ color: TC_HEX.leave }}>{cnt.Lv}</b> Leave
-              </span>
-              {unmarked ? (
-                <span>
-                  <b>{unmarked}</b> Unmarked
-                </span>
-              ) : null}
-            </span>
-          </div>
-          <div className="t-att-track" aria-label="Attendance distribution bar">
-            <span className="t-att-seg p" style={{ width: `${w(cnt.P)}%` }} />
-            <span className="t-att-seg l" style={{ width: `${w(cnt.L)}%` }} />
-            <span className="t-att-seg lv" style={{ width: `${w(cnt.Lv)}%` }} />
-            <span className="t-att-seg a" style={{ width: `${w(cnt.A)}%` }} />
-          </div>
-        </div>
-        <div className="t-att-tb1">
-          <SearchSelect
-            name="cls"
-            compact
-            aria-label="Class and section"
-            opts={v.myTeach.filter((x) => v.writeClasses.includes(x.cls)).map((x) => [x.cls, `${x.cls} · ${x.ct ? "Class Teacher" : x.subjects.join(", ")}`] as [string, string])}
-            value={cls}
-            onChange={(val) => setUi((u) => ({ att: { ...u.att, cls: val, draft: null, savedAt: null } }))}
-          />
-          <CalendarFilter
-            type="date"
-            value={ui.att.date}
-            max={v.today}
-            clearable={false}
-            ariaLabel="Attendance date"
-            minWidth={168}
-            onChange={(val) => {
-              if (!val) return;
-              setUi((u) => ({ att: { ...u.att, cls, date: val > v.today ? v.today : val, draft: null, savedAt: null } }));
-            }}
-          />
+      <div className="pg-filters mb">
           <div className="search">
             <Icon name="search" size={15} />
-            <input type="search" placeholder="Search student name, roll or ID…" value={ui.attQ || ""} aria-label="Find a student" onChange={(e) => setUi({ attQ: e.target.value })} />
+            <input type="search" placeholder="Search…" value={ui.attQ || ""} aria-label="Find a student" onChange={(e) => setUi({ attQ: e.target.value })} />
           </div>
-          <span className="grow" />
-          {(ui.attF && ui.attF !== "all") || ui.attQ ? (
-            <button type="button" className="btn btn-sm btn-ghost" onClick={() => setUi({ attF: "all", attQ: "" })}>
+          {v.writeClasses.length > 1 ? (
+            <SearchSelect
+              name="cls"
+              compact
+              aria-label="Class and section"
+              opts={v.myTeach.filter((x) => v.writeClasses.includes(x.cls)).map((x) => [x.cls, `${x.cls} · ${x.ct ? "Class Teacher" : x.subjects.join(", ")}`] as [string, string])}
+              value={cls}
+              onChange={(val) => setUi((u) => ({ att: { ...u.att, cls: val, draft: null, savedAt: null } }))}
+            />
+          ) : null}
+          <DateWrap
+            type="date"
+            max={v.today}
+            title="Attendance date"
+            ariaLabel="Attendance date"
+            width={148}
+            value={ui.att.date}
+            label={fdate(ui.att.date)}
+            onChange={(val) => setUi((u) => ({ att: { ...u.att, cls, date: !val || val > v.today ? v.today : val, draft: null, savedAt: null } }))}
+          />
+          {(ui.attF && ui.attF !== "all") || ui.attQ || ui.att.date !== v.today ? (
+            <button type="button" className="btn btn-sm btn-ghost" onClick={() => setUi((u) => ({ attF: "all", attQ: "", att: u.att.date === v.today ? u.att : { ...u.att, date: v.today, draft: null, savedAt: null } }))}>
               <Icon name="x" size={13} />
               Reset
             </button>
           ) : null}
-        </div>
-        <div className="t-att-tb2">
-          <Segx
-            opts={[
-              ["all", `All (${tot})`],
-              ["P", `Present (${cnt.P})`],
-              ["A", `Absent (${cnt.A})`],
-              ["L", `Late (${cnt.L})`],
-              ["Lv", `Leave (${cnt.Lv})`],
-              ["none", `Unmarked (${unmarked})`],
-            ]}
-            cur={ui.attF}
-            onPick={(x) => setUi({ attF: x })}
-          />
-          <span className="sm muted">
-            {marked} of {tot} students marked
-          </span>
+      </div>
+      <div className="card">
+        <div className="toolbar att-filter">
+          <div className="seg-pills">
+            <Segx
+              opts={[
+                ["all", `All (${tot})`],
+                ["P", `Present (${cnt.P})`],
+                ["A", `Absent (${cnt.A})`],
+                ["L", `Late (${cnt.L})`],
+                ["Lv", `Leave (${cnt.Lv})`],
+                ["none", `Unmarked (${unmarked})`],
+              ]}
+              cur={ui.attF}
+              onPick={(x) => setUi({ attF: x })}
+            />
+          </div>
         </div>
         {we ? (
           <div className="sm sec row" style={{ padding: "10px 18px", borderBottom: "1px solid var(--border)", background: TC_HEX.weekendBg, color: TC_HEX.weekendTx }}>
@@ -213,21 +154,19 @@ export function MarkAttendanceView() {
           </div>
         ) : null}
         <div className="table-wrap">
-          <table className="table">
+          <table className="table t-list">
             <thead>
               <tr>
                 <th style={{ width: 76 }}>Roll</th>
                 <th>Student</th>
                 <th>Attendance Status</th>
-                <th style={{ width: 170 }}>Term Attendance</th>
+                <th className="r">Term attendance</th>
               </tr>
             </thead>
             <tbody id="att-body">
               {list.length ? (
                 list.map((s) => {
                   const a = v.attSummary(s);
-                  const pCls = a.pct === null ? "" : a.pct >= 90 ? "hi" : a.pct >= 80 ? "mid" : "lo";
-                  const barCol = (a.pct ?? 0) >= 90 ? TC_HEX.barHi : (a.pct ?? 0) >= 80 ? TC_HEX.barMid : TC_HEX.barLo;
                   const qs = `${s.name} ${s.id} ${pad(s.roll)}`.toLowerCase();
                   return (
                     <tr key={s.id} data-sid={s.id} data-st={d[s.id] || "none"} data-q={qs} hidden={!rowShown(s.id, qs)}>
@@ -251,18 +190,7 @@ export function MarkAttendanceView() {
                           ))}
                         </div>
                       </td>
-                      <td>
-                        {a.pct === null ? (
-                          <span className="muted">—</span>
-                        ) : (
-                          <div className="t-att-pct">
-                            <span className="t-att-mini">
-                              <span style={{ width: `${a.pct}%`, background: barCol }} />
-                            </span>
-                            <span className={`t-att-pill ${pCls}`}>{a.pct}%</span>
-                          </div>
-                        )}
-                      </td>
+                      <td className="r sec">{a.pct === null ? "—" : `${a.pct}%`}</td>
                     </tr>
                   );
                 })

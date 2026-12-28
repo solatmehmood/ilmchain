@@ -830,3 +830,56 @@ body:has(a.nav-item[href="/owner"]) #content table[data-campus-dir] td:first-chi
 /* Phones: the role sheets set overflow-x:hidden, which turns .main into a scroll container and pushes the
    sticky ticker over the page title. clip hides sideways overflow without doing that (2026-12-26). */
 @media (max-width:640px){html,body,.main,.content{overflow-x:clip}}
+
+/* Date fields are buttons: same required-field mark as inputs. */
+button.input.invalid{border-color:var(--rose)!important;box-shadow:0 0 0 4px rgba(220,38,38,.10)!important}
+/* Date fields are buttons: give them the same border and fill as inputs and dropdowns. */
+button.input[aria-expanded]{border:1px solid var(--border-2);border-radius:var(--r-sm);background:var(--surface);font:inherit;font-size:14px;padding:0 12px}
+button.input[aria-expanded="true"]{border-color:var(--navy-3);box-shadow:0 0 0 3px rgba(31,58,115,.14)}
+/* One box for every search, dropdown and date control in the app: 38px on pages, 44px in forms. */
+#content .ss-wrap,#content button.input[aria-expanded],#content .search input[type=search],#content .pg-filters>.btn,#content .pg-filters .search,#content .toolbar .search{box-sizing:border-box;height:38px!important;min-height:38px!important}
+#content .ss-wrap,#content button.input[aria-expanded],#content .search input[type=search]{border:1px solid var(--border-2)!important;border-radius:var(--r-sm)!important;background-color:var(--surface);font-size:13.5px}
+#content .pg-filters>*,#content .toolbar .ss-wrap,#content .toolbar button.input,#content .toolbar .search,#content .toolbar .search input{margin:0!important}
+.field .ss-wrap,.field button.input[aria-expanded]{box-sizing:border-box;height:44px!important;min-height:44px!important;border:1px solid var(--border-2)!important;border-radius:var(--r-sm)!important}
+/* Test marks drawer: summary strip, then one quiet row per student. */
+.mk-sum{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:14px;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.mk-sum>div{display:grid;gap:2px;padding:12px 14px;text-align:center}
+.mk-sum>div+div{border-left:1px solid var(--border)}
+.mk-sum b{font-size:18px}
+.mk-sum span{font-size:11.5px;color:var(--muted)}
+.mk-list{list-style:none;margin:0;padding:0;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.mk-list li{display:grid;grid-template-columns:28px minmax(0,1fr) 56px 76px;align-items:center;gap:12px;padding:8px 14px}
+.mk-list li+li{border-top:1px solid var(--border)}
+.mk-list li:focus-within{background:var(--fill)}
+.mk-roll{font-size:12px;color:var(--muted)}
+.mk-name{font-size:13.5px;font-weight:600}
+.mk-pct{font-size:12px;color:var(--muted);text-align:right}
+.mk-pct.low{color:var(--red-tx)}
+.drawer .mk-list input.mk-in{box-sizing:border-box;width:76px;height:36px!important;padding:0 8px;text-align:center;font-size:14px;border-radius:8px;-moz-appearance:textfield}
+.mk-in::-webkit-outer-spin-button,.mk-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.drawer .mk-list input.mk-in.bad{border-color:var(--rose)!important}
+/* Teacher promotion: one Promote / Repeat switch per student. */
+.table.promo-t .promo-acts.promo-seg{flex-direction:row}
+.promo-seg{display:inline-flex;gap:0;padding:2px;border:1px solid var(--border);border-radius:9px;background:var(--fill)}
+.promo-seg button{height:30px;min-width:78px;padding:0 12px;border:0;border-radius:7px;background:none;color:var(--muted);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.promo-seg button.on{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.promo-seg button.on.promote{color:var(--green-tx)}
+.promo-seg button.on.repeat{color:var(--amber-tx)}
+.promo-fail{color:var(--red-tx)}
+
+/* Phone: marks and recommendations are entered without sideways scrolling. */
+@media (max-width: 640px) {
+  .table.t-marks-tbl :is(th, td) { padding-left: 4px; padding-right: 4px; }
+  .table.t-marks-tbl :is(th, td):is(:first-child, :last-child):not([colspan]) { display: none; }
+  .table.t-marks-tbl th { white-space: normal; letter-spacing: 0; }
+  .table.t-marks-tbl input { width: 54px; min-width: 0; }
+  .table.promo-t:has(.promo-seg) { display: block; min-width: 0; }
+  .table.promo-t:has(.promo-seg) thead { display: none; }
+  .table.promo-t:has(.promo-seg) tbody { display: block; }
+  .table.promo-t:has(.promo-seg) tr { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line, var(--border)); }
+  .table.promo-t:has(.promo-seg) td { display: block; border: 0; padding: 0; text-align: left; }
+  .table.promo-t:has(.promo-seg) td:first-child,
+  .table.promo-t:has(.promo-seg) td.nw:not(:has(.promo-seg)) { display: none; }
+  .table.promo-t:has(.promo-seg) td:last-child { grid-column: 1 / -1; }
+  .table.promo-t:has(.promo-seg) td[colspan] { grid-column: 1 / -1; display: block; }
+}

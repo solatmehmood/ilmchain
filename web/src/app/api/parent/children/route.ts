@@ -194,6 +194,14 @@ export async function GET(request: Request) {
     payRes.error;
   if (subErr) return apiError(subErr.message, 500);
 
+  // Test marks are staff-only rows; a parent is sent their own child's score and nothing else.
+  const testIds = (testsRes.data ?? []).map((t) => t.id as string);
+  const { data: scores, error: scoreErr } = testIds.length
+    ? await createSupabaseAdminClient().from("test_marks").select("test_id, obtained").eq("student_id", activeChild.id).in("test_id", testIds)
+    : { data: [], error: null };
+  if (scoreErr) return apiError(scoreErr.message, 500);
+  const scoreOf = new Map((scores ?? []).map((m) => [m.test_id as string, Number(m.obtained)]));
+
   // Parents cannot read staff profiles (RLS): look up only the names of this class's online teachers.
   const teacherIds = [...new Set((onlineRes.data ?? []).map((o) => o.teacher_id).filter(Boolean))] as string[];
   const teacherNames = new Map<string, string>();
@@ -274,7 +282,7 @@ export async function GET(request: Request) {
     onlineClasses: !on("online") ? [] : (onlineRes.data ?? []).map((o) => ({ ...o, teacher_name: teacherNames.get(o.teacher_id ?? "") ?? null })),
     examMarks: on("exams") ? marksRes.data ?? [] : [],
     challans: on("fees") ? challansRes.data ?? [] : [],
-    tests: on("testsched") ? testsRes.data ?? [] : [],
+    tests: on("testsched") ? (testsRes.data ?? []).map((t) => ({ ...t, my_score: scoreOf.get(t.id) ?? null })) : [],
     payments: !on("fees") ? [] : (payRes.data ?? []).map(({ recorded_by, ...p }) => ({ ...p, recorded_by_name: recorderNames.get(recorded_by ?? "") ?? null })),
   });
 }

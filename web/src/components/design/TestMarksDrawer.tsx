@@ -6,6 +6,7 @@ import React, { useEffect, useState } from "react";
 import { DesignDrawer } from "@/components/design/kit";
 import { Icon } from "@/components/design/Icon";
 import { designToast } from "@/lib/design/toasts";
+import { passPct } from "@/lib/config/passMark";
 
 interface Student { id: string; roll: number | null; name: string; obtained: number | null }
 interface Data { totalMarks: number; students: Student[] }
@@ -50,45 +51,80 @@ export function TestMarksDrawer({ testId, title, sub, onClose, onSaved }: { test
     onClose();
   };
 
+  const entered = data ? data.students.filter((s) => (vals[s.id] ?? "").trim() !== "").map((s) => Number(vals[s.id])) : [];
+  const avg = entered.length && data ? Math.round((entered.reduce((a, b) => a + b, 0) / entered.length / data.totalMarks) * 100) : null;
+
   return (
     <DesignDrawer
       open={Boolean(testId)}
       onClose={onClose}
       title={title}
-      sub={data ? `${sub} · out of ${data.totalMarks}` : sub}
+      sub={sub}
       noAutofocus
       foot={
-        <button type="button" className="btn btn-primary" onClick={() => void save()} disabled={!data || busy}>
-          <Icon name="check" size={15} />
-          Save Marks
-        </button>
+        <>
+          <button type="button" className="btn" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="button" className="btn btn-primary" onClick={() => void save()} disabled={!data || busy}>
+            <Icon name="check" size={15} />
+            Save Marks
+          </button>
+        </>
       }
     >
       {error ? <p className="form-err show">{error}</p> : null}
       {!data ? (
         error ? null : <div className="empty-row">Loading marks…</div>
       ) : (
-        <table className="table" data-no-paginate="true">
-          <thead>
-            <tr>
-              <th>Student</th>
-              <th className="r">Marks</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.students.map((s) => (
-              <tr key={s.id}>
-                <td>
-                  <b>{s.name}</b>
-                  <div className="muted">Roll No. {s.roll ?? "—"}</div>
-                </td>
-                <td className="r num">
-                  <input className="input" type="number" min={0} max={data.totalMarks} step="0.5" style={{ width: 90, height: 34 }} value={vals[s.id] ?? ""} onChange={(e) => setVals((v) => ({ ...v, [s.id]: e.target.value }))} aria-label={`Marks of ${s.name}`} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <>
+          <div className="mk-sum">
+            <div>
+              <b className="num">{entered.length}/{data.students.length}</b>
+              <span>Entered</span>
+            </div>
+            <div>
+              <b className="num">{avg === null ? "—" : `${avg}%`}</b>
+              <span>Class average</span>
+            </div>
+            <div>
+              <b className="num">{data.totalMarks}</b>
+              <span>Total marks</span>
+            </div>
+          </div>
+          <ul className="mk-list">
+            {data.students.map((s) => {
+              const raw = (vals[s.id] ?? "").trim();
+              const pct = raw === "" ? null : Math.floor((Number(raw) / data.totalMarks) * 100);
+              const bad = raw !== "" && !(Number(raw) >= 0 && Number(raw) <= data.totalMarks);
+              return (
+                <li key={s.id}>
+                  <span className="mk-roll num">{s.roll ?? "—"}</span>
+                  <span className="mk-name">{s.name}</span>
+                  <span className={bad || (pct !== null && pct < passPct()) ? "mk-pct low num" : "mk-pct num"}>{bad ? "Invalid" : pct === null ? "" : `${pct}%`}</span>
+                  <input
+                    className={bad ? "mk-in bad num" : "mk-in num"}
+                    type="number"
+                    inputMode="decimal"
+                    min={0}
+                    max={data.totalMarks}
+                    step="0.5"
+                    placeholder="—"
+                    value={vals[s.id] ?? ""}
+                    onChange={(e) => setVals((v) => ({ ...v, [s.id]: e.target.value }))}
+                    onKeyDown={(e) => {
+                      // Enter moves to the next student.
+                      if (e.key !== "Enter") return;
+                      e.preventDefault();
+                      e.currentTarget.closest("li")?.nextElementSibling?.querySelector("input")?.focus();
+                    }}
+                    aria-label={`Marks of ${s.name}`}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
     </DesignDrawer>
   );

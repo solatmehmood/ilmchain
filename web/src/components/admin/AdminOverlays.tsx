@@ -8,6 +8,7 @@
  * Writes use the admin store where an action exists; otherwise session-only `ext` (never persisted).
  */
 
+import { DateField } from "@/components/design/CalendarFilter";
 import { sameTime } from "@/lib/utils/paperSlot";
 import { Select } from "@/components/design/Select";
 import { formatTeachingAssignment, parseTeachingFromAssignment } from "@/lib/services/teaching";
@@ -72,6 +73,19 @@ type InpProps = React.InputHTMLAttributes<HTMLInputElement> & { name: string };
 /** Design field(label, `<input …>`): input wrapped with its FIELD_IC icon (lock when readonly). */
 export function FI({ label, req, cls, hint, ...p }: InpProps & { label: React.ReactNode; req?: boolean; cls?: string; hint?: React.ReactNode }) {
   const ic = FIELD_IC[p.name] && !["hidden", "checkbox", "radio"].includes(String(p.type)) ? (p.readOnly ? "lock" : FIELD_IC[p.name]) : undefined;
+  if (p.type === "date")
+    return (
+      <Field label={label} req={req} cls={cls} hint={hint} div>
+        <DateField
+          name={p.name}
+          req={req}
+          min={p.min as string | undefined}
+          max={p.max as string | undefined}
+          value={String(p.value ?? "")}
+          onChange={(value) => p.onChange?.({ target: { value, name: p.name } } as React.ChangeEvent<HTMLInputElement>)}
+        />
+      </Field>
+    );
   return (
     <Field label={label} req={req} cls={cls} hint={hint} ic={ic}>
       <input {...p} />
@@ -1984,7 +1998,7 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
     if (!(await v.deleteTest(t.id))) return;
     if (!isSupabaseConfigured()) setExt((e) => ({ ...e, delTests: [...e.delTests, t.id] }));
     onClose();
-    designToast("Test removed from the schedule", "ok", `${t.subject} ${t.kind.toLowerCase()} · ${t.className} · ${fdate(t.date)}`, {
+    designToast("Test deleted", "ok", `${t.subject} ${t.kind.toLowerCase()} · ${t.className} · ${fdate(t.date)}`, {
       label: "Undo",
       icon: "undo",
       onClick: async () => {
@@ -2057,7 +2071,7 @@ function TestForm({ id, open, onClose }: OP & { id?: string }) {
           {t && !t.done ? (
             <button className="btn btn-danger-ghost" onClick={remove}>
               <Icon name="trash" size={15} />
-              Remove
+              Delete
             </button>
           ) : null}
           <CancelBtn onClick={onClose} />

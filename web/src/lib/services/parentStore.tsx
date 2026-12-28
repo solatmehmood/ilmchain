@@ -59,6 +59,8 @@ export interface ParentTestItem {
   title: string;
   marks?: string;
   status: "Upcoming" | "Graded";
+  /** Database mode: this family's own scores, by child id. */
+  childScores?: Record<string, number>;
   /** Database mode: class average and pass rate the teacher entered for the test. */
   avgScore?: number;
   passPct?: number;

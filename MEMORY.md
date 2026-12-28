@@ -229,3 +229,9 @@ Closed locally and deployed to staging (`7df68e3`, migration `202612160001`). Pr
 - 2026-12-16 School Admin QA run 1: blockers B1-B3 and majors M1-M16 fixed locally (uncommitted). Migration `202612170001_school_admin_fields.sql` needed before deploy. See `docs/progress/qa-admin-run1.md`.
 
 - 2026-12-26 School Admin QA run 2 (local, branch `fix/admin-qa-changes`, uncommitted): module-by-module cases and runners; fixes in `docs/progress/qa-admin-run2.md`. Apply migrations `202612350001` and `202612360001` to staging/prod before deploying.
+
+- 2026-12-28 Teacher Overview redesigned to match Admin/Accountant (branch `feat/teacher-overview`, uncommitted; cases not run).
+
+## 2026-12-28 Teacher QA run 2 (local, branch `feat/teacher-overview`, uncommitted)
+Teacher pages redesigned and re-tested; runners in `web/scripts/qa-knowledge/tc-cases/`; migration `202612380001` goes on after the code. Details: `docs/modules/teacher.md`, `docs/KNOWN_ISSUES.md`.
+
