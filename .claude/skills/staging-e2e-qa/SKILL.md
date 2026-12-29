@@ -75,7 +75,7 @@ After the report: update `progress.md`, `ledger.cjs status`, and stop. Findings 
 | 4b | Business rules and time logic | Trial/plan expiry, billing state machine, grace/lockout, plan limits, every e-mail/WhatsApp event, fee due/fine timing, calendar/promotion, payroll lifecycle, credential timing — changed by editing state/dates on a throwaway school. `references/business-rules.md` (candidate findings C1–C5 to confirm first) |
 | 5 | API | Every `src/app/api/**/route.ts` × every method × every role + bad input + concurrency. `references/security-api.md` §1 |
 | 6 | Security | Tenant/campus isolation, IDOR, escalation, RLS via anon key, auth flows, XSS/CSV injection, uploads, secrets, headers, rate limits. `references/security-api.md` §2 |
-| 7 | UI, layout, perf | 6 widths + `issues/` cases, screenshots judged by the rubric, a11y, print/PDF/CSV, slow network, console/network errors, timings at seed volume. §C |
+| 7 | UI, layout, perf | 6 widths + past-defect cases, screenshots judged by the rubric, a11y, print/PDF/CSV, slow network, console/network errors, timings at seed volume. §C |
 | 8 | Time and edges | Month/year rollover (Apr session, Jan), PKT "today", promotion + alumni, date-shifted checks. §D |
 | 9 | Report + gate | Self-audit (`extra-checks.md` X13), `ledger.cjs gate`, `references/go-no-go.md` checklist ⇒ GO / NO-GO. Update docs, `_lessons.md`. |
 | X | Extra checks | Credentials/sessions/identity, e-mail+WhatsApp content, AI assistant, browser/timezone matrix, plan×feature×role, failure injection, load, supply chain, deployment/ops, privacy, content sweep, change-based regression. `references/extra-checks.md` and `references/business-rules.md` (spread across phases 2–9; all rows must be resolved) |

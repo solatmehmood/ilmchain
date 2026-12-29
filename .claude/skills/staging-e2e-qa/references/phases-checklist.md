@@ -44,7 +44,7 @@ For each row: create in the origin role → reload → verify in every listed ro
 Also: realtime/consistency when two roles act on the same record at once (admin edits student while accountant pays); stale page after another role's write refreshes on reload.
 
 ## C. UI, layout, accessibility, performance (phase 7)
-- `layout-audit.cjs` per role at 375/768/1024/1280/1366/1440/**1920** (staging copy; finish with a `SUMMARY` line). Open **every** screenshot with the Read tool and answer the rubric (alignment, legibility/contrast ≥ 4.5:1, duplicates, completeness, consistency, polish). Also capture drawers, menus, tabs, empty/error/loading, print views. `web/issues/` cases each named PASS/FAIL.
+- `layout-audit.cjs` per role at 375/768/1024/1280/1366/1440/**1920** (staging copy; finish with a `SUMMARY` line). Open **every** screenshot with the Read tool and answer the rubric (alignment, legibility/contrast ≥ 4.5:1, duplicates, completeness, consistency, polish). Also capture drawers, menus, tabs, empty/error/loading, print views. Past-defect cases (`_shared/visual-and-truth-checks.md`) each named PASS/FAIL.
 - Known 375px fixes to re-check: report card Percentage column, attendance register, promotion table, Overview pills.
 - `ux-checks.cjs` (duplicates, contrast, opacity, unequal cards, floating actions, form parity, prefilled defaults, bell read-state, ENUM-ZERO).
 - Exports/print: CSV (plain `.csv`, never zipped), PDF content/headers/encoding (Urdu text), result card, challan, receipt, report card.
