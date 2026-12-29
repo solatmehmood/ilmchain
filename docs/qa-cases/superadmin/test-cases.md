@@ -164,3 +164,9 @@ Rule: signed out after 5 full days unpaid (fixed). A free trial's end date is it
 Monthly or yearly invoices, deletion after 30 days, online payment; Revenue And Growth does not use payment records yet.
 
 SA-EXP-F1 (Regression, Not run): filter or search, then export CSV on Schools (search, status, campus type), Deleted Schools (search); rows match the screen.
+
+## Staging real-user run, Day 1 (2026-12-30)
+
+| ID | Tag | Do | Expect | Result |
+|---|---|---|---|---|
+| SA-ADD-MAIL-01 | Regression | Add School when the server cannot send e-mail | Error toast "Onboarding email not sent"; success toast does not claim it was sent | Pass 2026-12-30 (local) |

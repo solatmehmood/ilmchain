@@ -6,6 +6,9 @@ Check here before debugging. Items are classified: **APP** (real, open), **DATA*
 High-priority bugs fixed and flat pricing built (branch `feat/flat-pricing`, local, not committed or deployed). Apply migration `202612280001_flat_pricing.sql` before deploying. Open: medium/low bugs under "Known bugs" in `docs/modules/super-admin.md`; `docs/qa-specs/superadmin` baselines still show the plan screens (re-baseline on a mock server).
 
 ## Product / backend
+- **QUESTION** (staging Day 1, 2026-12-30) A new admission's voucher is due the 10th, or the same day if later, so it is overdue with the late fine the next day. Give mid-month admissions a few days? Awaiting owner.
+- **APP** (staging Day 1, 2026-12-30) Timetable save is several requests, not one transaction: an interrupted save leaves the class half saved (the app now warns before leaving).
+- **DECISION** (owner, 2026-12-29) WhatsApp is Phase 2: backend exists (`/api/notify`, `/api/admin/whatsapp-config`), no send button or settings screen.
 - **APP** (production, 2026-12-15) Month pickers and defaults are fixed to the demo range (Executive finance `2026-12`, Parent overview Oct–Dec 2026, Accountant activity Dec 2026–Mar 2027). Derive from `getAppToday()` before January 2027.
 - **APP** (Supabase mode) SA-R0..R10 fixed 2026-12-13. Open: no invoices table for DB schools.
 - **FIXED 2026-12-14** (Supabase mode) Upcoming ticker (`schoolChrome.tsx`) no longer shows Beaconwood demo events on non-Beaconwood / brand-new schools; `TeacherFeatureGuard`, `ParentFeatureGuard`, and `ExecutiveFeatureGuard` added to match Admin/Accountant route-level feature gates.

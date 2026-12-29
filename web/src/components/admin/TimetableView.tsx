@@ -197,6 +197,14 @@ function ClassEditor({ open, classId, onClose }: { open: boolean; classId: strin
     setFill({ start: saved[0]?.start ?? "08:00", length: "40" });
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Saving is several requests: warn before a reload or tab close leaves the class half saved.
+  useEffect(() => {
+    if (!busy) return;
+    const hold = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", hold);
+    return () => window.removeEventListener("beforeunload", hold);
+  }, [busy]);
+
   const set = (i: number, patch: Partial<Row>) => setRows(rows.map((r, n) => (n === i ? { ...r, ...patch } : r)));
   const add = (isBreak: boolean) => {
     const from = rows.map((r) => r.end).sort().at(-1) ?? fill.start;

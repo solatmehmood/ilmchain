@@ -263,3 +263,5 @@ School Setup > Campus And Calendar: month grid (`admin/MonthCalendar.tsx`), clic
 
 ## Fixes 2026-12-29
 Tests "This week / next week" counts coming tests Monday to Sunday (Saturday included), same in Teacher. Student Profile shows the age chip only with a date of birth.
+
+- 2026-12-30: Save Timetable warns before a reload or tab close while saving (several requests; an interrupted save leaves the class half saved). Re-saving does not refill days of an unchanged subject (single-day edits are kept). Parent e-mails with doubled or edge dots are refused by every API.

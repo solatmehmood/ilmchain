@@ -34,7 +34,7 @@
 .ts-foot{display:flex;justify-content:flex-end;padding:10px 16px;border-top:1px solid var(--border)}
 /* Exam calendar: one month, each paper on its date, coloured by type. */
 .cal-count{margin-left:auto}
-.cal{display:grid;grid-template-columns:repeat(var(--d,6),minmax(0,1fr));gap:1px;background:var(--border)}
+.cal:has(>.cal-head){display:grid;grid-template-columns:repeat(var(--d,6),minmax(0,1fr));gap:1px;background:var(--border)}
 .cal-head{padding:10px;background:var(--surface);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center}
 .cal-day{display:flex;flex-direction:column;gap:4px;min-height:92px;min-width:0;padding:8px;background:var(--surface)}
 .cal-day.out{background:var(--fill-2)}
@@ -50,7 +50,7 @@
 .cal-test.k-prac{--wk:var(--amber)}
 .cal-more{align-self:flex-start;padding:0 4px;border:0;background:none;color:var(--muted);font:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
 @media (max-width:760px){
-.cal{grid-template-columns:minmax(0,1fr)}
+.cal:has(>.cal-head){grid-template-columns:minmax(0,1fr)}
 .cal-head,.cal-day.out,.cal-day.free{display:none}
 .cal-day{min-height:0}
 .cal-no{display:flex;gap:6px}

@@ -71,7 +71,7 @@ export function StaffDirectoryView() {
               {c.name}
             </h3>
             <p>
-              {L.length} of {list.length} staff shown · principal {c.head}
+              {L.length} of {list.length} staff shown · School Admin {c.head}
             </p>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -168,7 +168,7 @@ export function StaffDirectoryView() {
         <GpStat
           label="Campus admins"
           value={`${covered}/${C.length}`}
-          sub={covered === C.length ? "Every campus has a principal" : `${C.length - covered} campus${C.length - covered === 1 ? "" : "es"} without a principal`}
+          sub={covered === C.length ? "Every campus has a School Admin" : `${C.length - covered} campus${C.length - covered === 1 ? "" : "es"} without a School Admin`}
         />
         <GpStat label="Teachers" value={<Tween k="gs-t" val={n("Teacher")} />} sub={`${all.filter((x) => x.s.role === "Teacher" && x.s.status !== "Active").length} on leave`} />
         <GpStat label="Accountants" value={<Tween k="gs-a" val={n("Accountant")} />} sub="Fees and cashier desks" />

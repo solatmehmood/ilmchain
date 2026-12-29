@@ -90,7 +90,8 @@ export function parseBoundedInt(val: unknown, min: number, max: number): number 
 
 export function isValidEmail(email: unknown): boolean {
   if (typeof email !== "string") return false;
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const e = email.trim(); // mail providers refuse doubled or edge dots ("p..a@x.com")
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && !/\.\.|^\.|\.@|@\./.test(e);
 }
 
 export function isValidSlug(slug: unknown): boolean {

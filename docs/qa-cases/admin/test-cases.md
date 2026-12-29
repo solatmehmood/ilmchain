@@ -426,3 +426,12 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 | AD-ORD-01 | Regression | Every page with stat cards, 1440 and 390 wide | Order: head, stat cards, pills / search / dropdowns, list | Pass 2026-12-29 |
 | AD-ORD-02 | Regression | Every tab bar on pages and in drawers | Pills; no tray or underline tabs | Pass 2026-12-29 |
 | AD-UI-90 | Regression | Student Profile of a student with no date of birth | No age chip (no "— years") | Pass 2026-12-29 |
+
+## Staging real-user run, Day 1 (2026-12-30)
+
+| ID | Tag | Do | Expect | Result |
+|---|---|---|---|---|
+| AD-SET-CAL-01 | Regression | School Setup month calendar at 1440 and 390 px | 7 columns, one weekday row, each date under its weekday; Tests And Exams week grid unchanged | Pass 2026-12-30 (local) |
+| AD-SIB-12 | Security | Link siblings with a parent e-mail that has doubled dots | Refused with a message; no login made | Pass 2026-12-30 (local) |
+| AD-TT-LEAVE-01 | Regression | Reload or close the tab while Save Timetable shows Saving | Browser warns before leaving; no warning when idle | Pass 2026-12-30 (local) |
+| AD-SET-TXT-01 | Regression | Classes tab with exactly one section | Reads "1 section" | Not run (school with 15 checked) |

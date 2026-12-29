@@ -197,7 +197,7 @@ export function SchoolSetupView() {
               Classes And sections
             </h3>
             <p>
-              {cls.length} sections · {students.length} students enrolled{unassigned ? ` · ${unassigned} without class teacher` : ""}
+              {cls.length} section{cls.length === 1 ? "" : "s"} · {students.length} students enrolled{unassigned ? ` · ${unassigned} without class teacher` : ""}
             </p>
           </div>
           <button type="button" className="btn btn-sm btn-primary" onClick={() => open({ kind: "add-class" })}>

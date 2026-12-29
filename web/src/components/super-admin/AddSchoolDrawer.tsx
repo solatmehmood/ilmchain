@@ -359,7 +359,7 @@ export function AddSchoolDrawer({
     toast(
       `${af.name.trim()} created (${isTrial ? "15-Day Free Trial" : usd(+af.amount) + " " + af.cycle}).`,
       "ok",
-      `Onboarding email with login credentials is being sent to ${af.admin.trim()}.`,
+      `Login credentials go to ${af.admin.trim()}.`,
       { label: "View", icon: "arrow", onClick: () => onView?.(created.id) }
     );
   };

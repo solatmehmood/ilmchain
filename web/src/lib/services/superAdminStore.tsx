@@ -404,11 +404,12 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
       if (backend) {
         // No optimistic row: the school exists only once the server accepted it (a rejection reaches the drawer).
         const onboarding = await apiCreateSchool(input, full);
-        if (onboarding?.emailStatus?.status === "failed") {
+        const mailed = onboarding?.emailStatus;
+        if (mailed?.status === "failed" || mailed?.provider === "unconfigured") {
           designToast(
-            `Onboarding email failed for ${full.principalEmail}`,
+            `Onboarding email not sent to ${full.principalEmail}`,
             "error",
-            onboarding.emailStatus.error
+            mailed.error ?? "Email is not set up on this server."
           );
         }
         await syncFromDb();

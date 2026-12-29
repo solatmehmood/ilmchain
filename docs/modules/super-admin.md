@@ -241,3 +241,5 @@ The Revenue Ledger table was removed (owner, 2026-12-25); cards, chart, month re
 Overview Billing Breakdown (2026-12-25): rows show the billed amount per year or month; bars are each type's share of the monthly average; footer shows the next payment (amount, school, date) and the monthly average.
 AI Assistant (2026-12-25): switch `assistant` (unticked in Add School, so off for new schools; 2026-12-29). `ShellFrame` shows `IlmchainAssistant` on school portals; database mode answers through `/api/mushir` (own records; Google Gemini only if `GEMINI_API_KEY` is set).
 School Owner Name and Phone (2026-12-25): required in Add School; optional in Edit only while never entered. Stored on the owner's `profiles` row (`full_name`, `phone`); API `principalName`/`principalPhone` (create), `owner_name`/`owner_phone` (PATCH). Known: `/super-admin/schools?edit=<id>` on a full page load does not open Edit.
+
+- 2026-12-30: Add School shows "Onboarding email not sent" when sending fails or e-mail is not set up; the success toast only says where the login goes.

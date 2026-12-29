@@ -93,3 +93,9 @@
 | SO-FIN-06 | Regression | A Pending expense: Expenses totals and Net Surplus | Counted in both (a bill owed is a cost) | Pass 2026-12-29 |
 | SO-ORD-01 | Regression | Every page with stat cards, 1440 and 390 wide | Order: head, stat cards, pills / search / dropdowns, list | Pass 2026-12-29 |
 | SO-OVW-07 | Regression | Overview and Campus Selector attendance figures for every campus, including one with no marks | Current session’s marks only: present and late ÷ all marks, per campus and per week; today counts current students | Pass 2026-12-29 (API compared, 6 campuses) |
+
+## Staging real-user run, Day 1 (2026-12-30)
+
+| ID | Tag | Do | Expect | Result |
+|---|---|---|---|---|
+| OW-STAFF-TXT-01 | Regression | Staff Directory cards and campus headings | Say "School Admin", never "principal" | Pass 2026-12-30 (local) |

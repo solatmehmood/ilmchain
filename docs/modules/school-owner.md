@@ -201,3 +201,5 @@ Overlays live in `executive/ExecutiveOverlays.tsx`. Shared bits (`GpStat` icon/t
 ## 2026-12-26 (found in School Admin QA)
 - Syllabus progress (campus rows and overall) is covered topics over total topics, the same as the School Admin figure (`ScheduleStore.coverage`).
 - Open: Campus Results still shows "Passed" for a student with marks in only some subjects; School Admin shows "Incomplete".
+
+- 2026-12-30: Staff Directory says "School Admin" instead of the design's "principal".
