@@ -18,8 +18,8 @@ const PAGES = [['Overview', null, '/parent'], ['Fees And Payments', null, '/pare
     }
     const { p, log } = await K.session(PARENT, { width: 1440, height: 900 });
     const ready = async () => { await p.locator('#content .pc-home').first().waitFor({ timeout: 60000 }); await K.w(1500); };
-    await S.t('PA-NAV-01', 'Smoke', 'Open each menu item and tab, desktop and phone', 'Five menu items; every page opens; right item and tab highlighted; no overflow', async () => {
-      await K.go(p, '/parent'); await ready(); K.eq(await p.locator('#sidebar .nav-item').count(), 5, 'menu items');
+    await S.t('PA-NAV-01', 'Smoke', 'Open each menu item and tab, desktop and phone', 'Six menu items; every page opens; right item and tab highlighted; no overflow', async () => {
+      await K.go(p, '/parent'); await ready(); K.eq(await p.locator('#sidebar .nav-item').count(), 6, 'menu items');
       for (const [item, tab, route] of PAGES) {
         await p.locator('#sidebar .nav-item', { hasText: item }).click();
         if (tab) await p.locator('#content .seg-pills').first().getByRole('button', { name: tab, exact: true }).click();
@@ -30,12 +30,12 @@ const PAGES = [['Overview', null, '/parent'], ['Fees And Payments', null, '/pare
       await p.setViewportSize({ width: 390, height: 844 });
       for (const [, , route] of PAGES) { await K.go(p, route); await K.w(700); K.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${route} overflow`); }
       await p.locator('#bnav button, #bnav a', { hasText: 'More' }).first().click(); await K.w(600); await p.screenshot({ path: `${K.OUT}/shots/nav-phone.png` });
-      K.eq(await p.locator('#sidebar .nav-item').count(), 5, 'phone menu');
+      K.eq(await p.locator('#sidebar .nav-item').count(), 6, 'phone menu');
       await p.setViewportSize({ width: 1440, height: 900 });
     });
-    await S.t('PA-NAV-02', 'Regression', 'Profile menu, How To Use', 'Opens the guides', async () => {
-      await K.go(p, '/parent'); await ready(); await p.locator('header').getByText('Parent / Student').click(); await p.getByRole('menuitem', { name: /How To Use/ }).click();
-      await p.waitForURL((u) => new URL(u).pathname === '/parent/guides', { timeout: 30000 }); await K.w(1200); await p.screenshot({ path: `${K.OUT}/shots/nav-guides.png` }); K.ok((await p.locator('#content').innerText()).length > 100, 'empty guides');
+    await S.t('PA-NAV-02', 'Regression', 'Sidebar, How To Use; then profile menu', 'Guides open, item highlighted; no How To Use in profile menu', async () => {
+      await K.go(p, '/parent'); await ready(); await p.locator('#sidebar .nav-item', { hasText: 'How To Use' }).click();
+      await p.waitForURL((u) => new URL(u).pathname === '/parent/guides', { timeout: 30000 }); await K.w(1200); await p.screenshot({ path: `${K.OUT}/shots/nav-guides.png` }); K.ok((await p.locator('#content').innerText()).length > 100, 'empty guides'); K.eq(await p.locator('#sidebar .nav-item.on', { hasText: 'How To Use' }).count(), 1, 'highlight'); await p.locator('header').getByText('Parent / Student').click(); await K.w(600); K.eq(await p.getByRole('menuitem', { name: /How To Use/ }).count(), 0, 'profile menu item');
     });
     const overview = async () => { await K.go(p, '/parent'); await ready(); };
     const pill = async (k) => { await p.locator('.pc-kid-pills button', { hasText: k.students.full_name }).click(); await K.w(900); };
