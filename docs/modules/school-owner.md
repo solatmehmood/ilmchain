@@ -6,7 +6,7 @@ Login (mock): `/beacons/login`, `principal@beacons.edu` / `Beacons@2026`. Histor
 
 ## Database mode: what each page shows (source of truth, 2026-12-25)
 
-Every page with filters has one order: heading (Export and main buttons), one bar (tabs left, filters right, campus last), cards, charts, list. Lists of over 20 rows get page buttons. Students are shown by roll number. No campus code anywhere.
+Every page with filters has one order: heading (Export and main buttons), cards, one bar (tabs left, filters right, campus last), charts, list. Lists of over 20 rows get page buttons. Students are shown by roll number. No campus code anywhere.
 
 ### Shell
 Sidebar: Overview, Campus Selector, Staff Directory, Students, Fees And Expenses, Attendance, Results, Complaints And Feedback, Alumni, Announcements, How To Use (feature toggles hide pages; a side note lists hidden ones).
@@ -45,7 +45,7 @@ Graphs: school-wide monthly fee revenue and expenses and weekly attendance, each
 |---|---|
 | Role tabs, search, campus | Filter the per-campus lists (cards stay school-wide) |
 | Export | CSV of the filtered rows |
-| Add Staff Member / Add Staff / Assign School Admin | Staff drawer; after saving, a drawer with login page, email, temporary password |
+| Add Staff Member (page head, the only add button in database mode) / Assign School Admin | Staff drawer; after saving, a drawer with login page, email, temporary password |
 | Edit | Same drawer; role fixed; a teacher with classes cannot change campus |
 | Salary | `AccountantPayDrawer`: set salary, Approve a draft payslip, Mark Paid (asks first) |
 | Replace (School Admin row) | Promote existing staff or add a new admin |
@@ -151,6 +151,7 @@ Formulas: December fees = app billed/collected. Term attendance = app `attendanc
 | L3 subs | Sub bar: ← Back To {campus} Overview, All Campuses, sub buttons (active = `btn-primary`). Head `{campus} · {title}` + Export. `#gp-body`: **students** (class progress + student table, design non-live formula), **staff** (search, role filter, Add Staff, inline role select → toast "Staff role updated.", Edit → drawer, Delete → `StaffDeleteModal` with Undo), **fees** (month filter ×1/0.92/0.85 + billed/collected chart and table), **expenses** (Add Expense → `AddExpenseModal`, OpEx/CapEx segx), **attendance** (stats, weekly line, week table, diary + Zoom/Meet tables), **results** (subjects, tests, PTMs, complaints segx). Feature-off campuses show an EmptyState. |
 
 ### Staff Directory (`executive/StaffDirectoryView.tsx`, design `gp-staff` + `gsBlocks()`)
+- Database mode order (owner, 2026-12-29): head, stat cards, role pills + search + campus, campus tables. Rows have no Replace button: the Campus Admin's Edit drawer has **Replace Campus Admin**.
 - Head: **Export** (single option → downloads `staff-directory-all-campuses.csv` directly, like design `openExport`), **Add Staff Member** → `StaffFormDrawer` (campus = filter campus or first).
 - Stats: Total staff / Teachers / Accountants tween (`gs-all`, `gs-t`, `gs-a`); Campus admins `covered/total`.
 - No School Admins card strip (owner, 2026-12-16). **Replace** is an action on the campus's School Admin row → `useReplaceCheck` (demo admin login → info toast) → `ReplaceAdminModal` (promote existing / add new person, previous admin stays as Teacher/Accountant or is removed; toast "Campus Admin replaced"). A campus with no admin shows **Assign School Admin** in its table block head (drawer preset role).

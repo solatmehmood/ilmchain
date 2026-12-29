@@ -818,14 +818,16 @@ body:has(a.nav-item[href="/owner"]) #content table[data-campus-dir] td:first-chi
 .ss-wrap.scope-sel{width:auto}
 @media (max-width:760px){.ss-wrap.scope-sel{width:100%}.gp-sel .ss-wrap{width:100%}}
 
-/* Pill tabs (user, 2026-12-26): wrap a Segx in .seg-pills. */
+/* Pill tabs (user, 2026-12-29): every tab bar in every role is pills, on pages and in drawers. A status switch (data-st) and the payment pills keep their own look. */
 #content .pg-filters>.seg-pills{width:auto !important;height:auto;max-width:100%}
-#content .seg-pills .segx{display:flex;flex-wrap:wrap;gap:8px;padding:0;border:0;background:none !important;box-shadow:none}
-#content .seg-pills .segx-thumb{display:none}
-#content .seg-pills .segx button{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font-size:13px;font-weight:600}
-#content .seg-pills .segx button:hover{border-color:var(--ic-forest)}
-#content .seg-pills .segx button.on{background:var(--ic-forest) !important;border-color:var(--ic-forest);color:var(--surface) !important}
-#content .seg-pills .segx button.on .segx-c{background:var(--surface);color:var(--ic-forest)}
+:is(#content,.drawer,.modal) .segx:not([data-st]):not(.pay-method *),:is(#content,.drawer,.modal) .seg:not([data-st]):not(.pay-method *){display:flex;flex-wrap:wrap;gap:8px;padding:0;border:0;background:none !important;box-shadow:none}
+:is(#content,.drawer,.modal) .segx:not([data-st]):not(.pay-method *) .segx-thumb{display:none}
+:is(#content,.drawer,.modal) :is(.segx,.seg):not([data-st]):not(.pay-method *) button,.drawer .dtabs .dtab{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font-size:13px;font-weight:600}
+:is(#content,.drawer,.modal) :is(.segx,.seg):not([data-st]):not(.pay-method *) button:hover,.drawer .dtabs .dtab:hover{border-color:var(--ic-forest)}
+:is(#content,.drawer,.modal) :is(.segx,.seg):not([data-st]):not(.pay-method *) button.on,.drawer .dtabs .dtab.on{background:var(--ic-forest) !important;border-color:var(--ic-forest);color:var(--surface) !important}
+:is(#content,.drawer,.modal) .segx:not([data-st]):not(.pay-method *) button.on .segx-c{background:var(--surface);color:var(--ic-forest)}
+.drawer .dtabs{gap:8px;flex-wrap:wrap;overflow:visible;padding-top:12px;padding-bottom:12px}
+.drawer .dtab-ink{display:none}
 
 /* Phones: the role sheets set overflow-x:hidden, which turns .main into a scroll container and pushes the
    sticky ticker over the page title. clip hides sideways overflow without doing that (2026-12-26). */
@@ -1010,3 +1012,14 @@ button.input[aria-expanded="true"]{border-color:var(--navy-3);box-shadow:0 0 0 3
 .drawer .d-body .kv dt:first-of-type{border-top:0}
 .drawer .d-body .kv dd{padding:4px 16px 12px;font-size:14px;overflow-wrap:anywhere}
 .drawer .d-body .dsec .kv,.drawer .d-body .box .kv,.drawer .d-body .card .kv{border:0;border-radius:0;background:none}
+
+/* One page order in every role (user, 2026-12-29): head, stat cards, then pills / search / dropdowns, then the list.
+   A tab or filter row written above the cards is shown below them; a page without cards is unchanged. */
+:is(#content,#content *):has(> .stats){display:flex;flex-direction:column}
+:is(#content,#content *):has(> .stats) > :is(.pg-tabs,.pg-filters,.seg-pills,.segx,.att-switch):has(~ .stats),
+:is(#content,#content *):has(> .stats) > :is(.card,div:not([class])):has(.segx,.cf-bar,.pg-filters):not(:has(table)):has(~ .stats){order:1}
+:is(#content,#content *):has(> .stats) > .stats ~ *{order:2}
+/* Class picker on the timetable: the same pills. */
+#content .wk-picker{flex-wrap:wrap;gap:8px;padding:0;border:0;background:none}
+#content .wk-picker button{height:38px;padding:0 14px;border:1px solid var(--border);border-radius:999px;background:var(--surface)}
+#content .wk-picker button.on{background:var(--ic-forest);border-color:var(--ic-forest);color:var(--surface)}

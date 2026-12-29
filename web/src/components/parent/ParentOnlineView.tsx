@@ -2,6 +2,7 @@
 
 /** Parent Online Classes: app-only (user, 2026-12-28): cards, child pills, rows. */
 
+import { ParentTabs } from "@/components/parent/ParentTabs";
 import React from "react";
 import { CalendarFilter } from "@/components/design/CalendarFilter";
 import { KidPills } from "@/components/parent/KidPills";
@@ -57,6 +58,7 @@ export function ParentOnlineView() {
         )}
           <PcStat label="Upcoming" value={upCnt} sub="Scheduled classes" />
       </div>
+      <ParentTabs />
       <KidPills v={v} />
       <div className="mb pc-fee-bar">
         <div className="seg-pills">

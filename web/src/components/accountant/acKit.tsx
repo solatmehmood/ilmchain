@@ -194,3 +194,6 @@ export function sgCSV(file: string, rows: Array<Array<string | number>>, msg: st
   downloadCSV(file, rows);
   designToast(msg, "ok");
 }
+/** "Role · assignment" without repeating the role ("Teacher", "School Admin · Campus 1"). */
+export const roleLine = (role: string, assignment: string) =>
+  assignment.trim().toLowerCase().startsWith(role.toLowerCase()) ? assignment : `${role} · ${assignment}`;

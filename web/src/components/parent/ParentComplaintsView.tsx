@@ -2,6 +2,7 @@
 
 /** Parent Complaints And Feedback: app-only (user, 2026-12-28), same layout as Diary: cards, status pills, month, rows. */
 
+import { ParentTabs } from "@/components/parent/ParentTabs";
 import React from "react";
 import { CalendarFilter } from "@/components/design/CalendarFilter";
 import { Icon } from "@/components/design/Icon";
@@ -35,6 +36,7 @@ export function ParentComplaintsView() {
         <PcStat label="In Review" value={count("In Review")} sub="Being looked into" />
         <PcStat label="Resolved" value={count("Resolved")} sub="Completed" />
       </div>
+      <ParentTabs />
       <div className="mb pc-fee-bar">
         <div className="seg-pills">
           <Segx opts={[["all", "All"], ["Open", "Open"], ["In Review", "In Review"], ["Resolved", "Resolved"]]} cur={ui.myCf} onPick={(x) => setUi({ myCf: x })} />

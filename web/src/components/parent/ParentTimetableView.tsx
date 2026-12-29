@@ -2,6 +2,7 @@
 
 /** Parent · Timetable — the selected child's week (read-only). */
 
+import { ParentTabs } from "@/components/parent/ParentTabs";
 import React from "react";
 import { KidPills } from "@/components/parent/KidPills";
 import { Icon } from "@/components/design/Icon";
@@ -37,6 +38,7 @@ export function ParentTimetableView() {
   return (
     <div className="pc-home pc-list">
       <PcHead v={v} title="Timetable" sub={v.kids.length > 1 ? undefined : `${k.name} · ${k.className}`} />
+      <ParentTabs />
       <KidPills v={v} />
       <div className="card mb">
         {!S.loaded ? (

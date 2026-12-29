@@ -2,6 +2,7 @@
 
 /** Parent Report Card: app-only layout (user, 2026-12-28); the printed table is the design's. */
 
+import { ParentTabs } from "@/components/parent/ParentTabs";
 import React from "react";
 import { KidPills } from "@/components/parent/KidPills";
 import { Icon } from "@/components/design/Icon";
@@ -41,6 +42,7 @@ export function ParentReportCardView() {
         <PcStat label="Grade" value={done.length ? gradeFor(pct) : "—"} sub={done.length ? REMARK[gradeFor(pct)] : "Pending"} />
         <PcStat label="Class Position" value={done.length && pos ? `${pos} of ${of}` : "—"} sub={`In ${s.className}`} />
       </div>
+      <ParentTabs />
       <KidPills v={v} />
       <div className="mb seg-pills">
         <Segx opts={[["First Term", "First Term"], ["Mid-Term", "Mid-Term"], ["Final Term", "Final Term"]]} cur={term} onPick={(x) => setUi({ reportTerm: x })} />

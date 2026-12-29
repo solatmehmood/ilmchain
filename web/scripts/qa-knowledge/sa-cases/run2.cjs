@@ -31,13 +31,13 @@ let saId; const made=[]; const users=[]; let keep, t0;
   await step('overview',async()=>{
     await sb.from('schools').update({status:'Active',next_invoice_date:day(20)}).in('id',[A.row.id,B.row.id]);
     const live=async()=>{const all=(await sb.from('schools').select('id,status,monthly_fee_pkr,billing_cycle,next_invoice_date').is('deleted_at',null)).data; const ids=new Set(all.map(x=>x.id));
-      const studs=(await sb.from('students').select('school_id').eq('is_active',true)).data.filter(x=>ids.has(x.school_id)).length; const camps=(await sb.from('campuses').select('school_id')).data.filter(x=>ids.has(x.school_id)).length;
+      const studs=(await sb.from('students').select('id',{count:'exact',head:true}).eq('is_active',true).in('school_id',[...ids])).count; const camps=(await sb.from('campuses').select('school_id')).data.filter(x=>ids.has(x.school_id)).length;
       const paying=all.filter(x=>x.status==='Active'&&x.next_invoice_date>=today); const mrr=Math.round(paying.reduce((n,x)=>n+(x.billing_cycle==='yearly'?x.monthly_fee_pkr/12:x.monthly_fee_pkr),0)); return {n:all.length,studs,camps,mrr:mrr.toLocaleString('en-US')};};
     const e=await live(); await go('/super-admin'); let t=await txt('main');
-    rec('SA-OVW-01',t.includes(`Registered Schools ${e.n} `)&&t.includes(`Total Students ${e.studs} `)&&t.includes(`${e.camps} campuses`),[e,t.slice(0,300)]);
+    rec('SA-OVW-01',t.includes(`Registered Schools ${e.n} `)&&t.includes(`Total Students ${e.studs.toLocaleString('en-US')} `)&&t.includes(`${e.camps} campuses`),[e,t.slice(0,300)]);
     rec('SA-OVW-02',t.includes(`Monthly Revenue (MRR) PKR ${e.mrr} `),[e.mrr,t.slice(150,450)]);
     await sb.from('schools').update({status:'Locked'}).eq('id',A.row.id); await sb.from('schools').update({status:'Trial',trial_ends_at:day(10),next_invoice_date:day(10)}).eq('id',B.row.id);
-    const e2=await live(); await go('/super-admin'); t=await txt('main'); rec('SA-OVW-03',t.includes(`Monthly Revenue (MRR) PKR ${e2.mrr} `)&&t.includes(`Total: PKR ${e2.mrr} / mo`),[e2.mrr,t]);
+    const e2=await live(); await go('/super-admin'); t=await txt('main'); rec('SA-OVW-03',t.includes(`Monthly Revenue (MRR) PKR ${e2.mrr} `)&&t.includes(`Monthly average: PKR ${e2.mrr}`),[e2.mrr,t]);
     const lr=await txt(`main tr:has-text("${A.name}")`), all=(await page.locator('body').innerText()).replace(/\s+/g,' '); rec('SA-OVW-09',/Locked/.test(lr)&&!/Expired|overdue/i.test(lr)&&all.includes(`${A.name} — Locked`),[lr,all.slice(0,400)]);
     await sb.from('schools').update({status:'Active',trial_ends_at:null,next_invoice_date:day(20)}).in('id',[A.row.id,B.row.id]);
   });

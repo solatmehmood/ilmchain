@@ -1,0 +1,32 @@
+const K = require('./lib.cjs'); const { sb, must, ok, eq, state, step, w } = K; const fs = require('fs'), path = require('path');
+(async () => {
+  const sc = state.school; const c1 = sc.campuses[0]; const st = Object.fromEntries(state.staff.map((s) => [s.key, s]));
+  let C;
+  await step('AC-01', 'Accountant signs in', null, async () => { C = await K.open('accountant', `/${sc.slug}/login`, st.acct1.email, st.acct1.password); ok(/\/accountant/.test(C.p.url()), C.p.url()); });
+  if (!C) return K.done();
+  const p = C.p; const rows = async (t, f = {}) => { let q = sb.from(t).select('*').eq('school_id', sc.id); for (const [k, v] of Object.entries(f)) q = q.eq(k, v); return must(await q, t); };
+  const btn = async (re, scope = '#content') => { await p.locator(`${scope} button`).filter({ hasText: re }).first().click(); await w(900); };
+  const sid = (name) => state.students.find((s) => s.name === name).id;
+  const ch = async (name) => (await rows('fee_challans', { student_id: sid(name) }));
+  const total = (c) => c.tuition_pkr + c.activity_pkr + c.computer_pkr + (c.extra_charges || []).reduce((a, x) => a + Number(x.amount), 0) + c.fine_pkr - c.discount_amount_pkr;
+  const why = async () => `${await C.toast()} · ${(await p.locator(C.d).innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 300)}`;
+  await step('AC-02', 'Every admitted student has a December challan with the class fee', C, async () => {
+    for (const cls of ['Class One-A', 'Class Two-A']) { if ((await Promise.all(state.students.filter((s) => s.cls === cls).map((s) => ch(s.name)))).every((x) => x.length)) continue; await C.go('/accountant/challans'); await p.click(`#content tbody tr:has-text("${cls}")`); await w(1000); await btn(/^\s*generate/i); await p.waitForSelector('#acgen-form'); await p.locator('button[form=acgen-form]').click(); await w(5000); }
+    const out = []; for (const s of state.students) { const x = await ch(s.name); ok(x.length >= 1, 'no challan ' + s.name); const fee = s.cls === 'Class One-A' ? 4500 : 5000; eq(x[0].tuition_pkr, fee, s.name + ' tuition'); out.push(`${s.name.split(' ')[0]} ${total(x[0])}`); } return out.join(', '); });
+  const openPay = async (cls, name) => { await C.go('/accountant/collections'); await btn(/record payment/i); await p.waitForSelector('#pay-form'); await C.pick('Class', cls, '#pay-form').catch(() => {}); await C.pick('Student', name, '#pay-form'); await w(800); };
+  const submit = async () => { await p.locator('button[form=pay-form]').click(); await w(6000); };
+  await step('AC-03', 'Cash payment in full (Ayesha)', C, async () => { await openPay('Class One-A', 'Ayesha Shah'); await submit(); const x = await ch('Ayesha Shah'); eq(x[0].status, 'Paid', 'status · ' + (await why())); });
+  await step('AC-04', 'Online (1Link) payment with reference and screenshot (Hamza)', C, async () => { const png = path.join(K.OUT, 'proof.png'); fs.writeFileSync(png, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWmMIQAAAABJRU5ErkJggg==', 'base64')); await openPay('Class Two-A', 'Hamza Shah'); await p.locator('#pay-form button:has-text("1Link")').click(); await w(300); await p.fill('#pay-form [name=ref]', 'E2E-1LINK-001'); await p.locator('#pay-form input[type=file]').setInputFiles(png); await w(800); await submit(); eq((await ch('Hamza Shah'))[0].status, 'Paid', 'status · ' + (await why())); const pay = (await rows('fee_payments', { student_id: sid('Hamza Shah') }))[0]; ok(JSON.stringify(pay).includes('E2E-1LINK-001'), 'reference not stored'); });
+  await step('AC-05', 'Receipts page lists both payments with the right total', C, async () => { await C.go('/accountant/collections'); await C.has('Ayesha Shah'); await C.has('Hamza Shah'); const pays = await rows('fee_payments'); const sum = pays.reduce((a, x) => a + Number(x.amount_pkr ?? x.amount ?? 0), 0); await C.has(sum.toLocaleString('en-US')); return 'PKR ' + sum; });
+  await step('AC-06', 'Teacher salary set, payroll generated for December, one slip paid', C, async () => {
+    await C.go('/accountant/payroll'); await p.locator('#content .pg-tabs button', { hasText: /salary structure/i }).click(); await w(900);
+    for (const key of ['t1', 't2']) { if ((await rows('staff_salaries', { staff_id: st[key].id }).catch(() => [])).length) continue; await p.locator('#content tbody tr', { hasText: st[key].name }).locator('button').first().click(); await w(1000); await p.locator(`${C.d} input[type=number]`).first().fill('42000'); await p.locator(`${C.d} button.btn-primary`).last().click(); await w(3500); await C.go('/accountant/payroll'); await p.locator('#content .pg-tabs button', { hasText: /salary structure/i }).click(); await w(900); }
+    await p.locator('#content .pg-tabs button').first().click(); await w(900); await btn(/generate payroll/i); await p.waitForSelector('#gen-payroll-form'); await p.locator('button[form=gen-payroll-form]').click(); await w(6000);
+    const slips = await rows('payroll_slips', { payroll_month: '2026-12' }); ok(slips.length >= 2, 'slips ' + slips.length + ' · ' + (await why()));
+    await C.go('/accountant/payroll'); await p.locator('#content tbody tr', { hasText: st.t1.name }).locator('button:text-is("Pay")').click(); await p.waitForSelector('#edit-payslip-form'); await p.waitForFunction(() => !document.querySelector('button[form=edit-payslip-form]')?.disabled); await p.locator('button[form=edit-payslip-form]').click(); await w(5000);
+    const s = (await rows('payroll_slips', { staff_id: st.t1.id, payroll_month: '2026-12' }))[0]; eq(s.status, 'Paid', 'slip · ' + (await why())); return `${slips.length} slips · net ${s.net_payable_pkr}`; });
+  await step('AC-07', 'Admin sees the fees as paid; Owner sees the same collections', C, async () => {
+    const A = await K.open('admin1', `/${sc.slug}/login`, st.admin1.email, st.admin1.password); await A.go('/admin/students'); const t = await A.p.locator('#content tbody tr', { hasText: 'Ayesha Shah' }).innerText(); ok(/paid|clear/i.test(t), 'admin row: ' + t.replace(/\s+/g, ' '));
+    const O = await K.open('owner', `/${sc.slug}/login`, sc.owner, sc.ownerPassword); await O.go('/owner/finance'); const sum = (await rows('fee_payments')).reduce((a, x) => a + Number(x.amount_pkr ?? x.amount ?? 0), 0); await O.has(sum.toLocaleString('en-US')); await A.ctx.close(); await O.ctx.close(); });
+  await K.done();
+})().catch((e) => { console.log('STOP', e.message.split('\n')[0]); process.exit(1); });

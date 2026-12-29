@@ -144,3 +144,6 @@ Run 2026-12-28 on a throwaway school (`qa-acc`). Runners: `web/scripts/qa-knowle
 | MORE-DRW-13 | Regression | Generate Payroll drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-28 |
 | MORE-DRW-14 | Regression | Payslip drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-28 |
 | MORE-DRW-NET | Regression | Console during the drawer run | no errors | Pass 2026-12-28 |
+| AC-ORD-01 | Regression | Every page with stat cards, 1440 and 390 wide | Order: head, stat cards, pills / search / dropdowns, list | Pass 2026-12-29 |
+| AC-ORD-02 | Regression | Every tab bar on pages and in drawers | Pills; no tray or underline tabs | Pass 2026-12-29 |
+| AC-UI-90 | Regression | Salary Structure drawer and Staff Payroll rows for a teacher | Role shown once ("Teacher", not "Teacher · Teacher") | Pass 2026-12-29 |

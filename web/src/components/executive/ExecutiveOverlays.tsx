@@ -434,12 +434,15 @@ export function StaffFormDrawer({
   cid,
   id,
   presetRole,
+  onReplace,
 }: {
   open: boolean;
   onClose: () => void;
   cid: string;
   id?: string | null;
   presetRole?: StaffRoleLabel;
+  /** Database mode: Replace lives in the Campus Admin's Edit drawer, not on the row (owner, 2026-12-29). */
+  onReplace?: () => void;
 }) {
   const { C } = useGpCampuses();
   const { staff, addStaffMember, updateStaffMember } = useExecutive();
@@ -521,6 +524,15 @@ export function StaffFormDrawer({
         <input type="hidden" name="id" value={s ? s.id : ""} />
         <input type="hidden" name="orig" value={c.id} />
         <div className="form-grid">
+          {onReplace && s?.role === "School Admin" ? (
+            <div className="field span2">
+              <span className="lbl">Someone else to lead this campus?</span>
+              <button type="button" className="btn btn-sm" style={{ alignSelf: "flex-start" }} onClick={onReplace}>
+                <Icon name="refresh" size={13} />
+                Replace Campus Admin
+              </button>
+            </div>
+          ) : null}
           <Field label="Full name" req cls="span2" ic="user">
             <input type="text" name="name" value={v.name} placeholder="e.g. Ms. Sana Riaz" onChange={set("name")} />
           </Field>
@@ -677,7 +689,7 @@ export function useStaffDeleteCheck() {
       return false;
     }
     if (s.role === "School Admin") {
-      designToast(`Replace ${s.name} first`, "warn", `Every campus needs a Campus Admin. Use Replace on the ${c?.name ?? "campus"} card, then delete if needed.`);
+      designToast(`Replace ${s.name} first`, "warn", `Every campus needs a Campus Admin. Open Edit on this admin, choose Replace Campus Admin, then delete if needed.`);
       return false;
     }
     return true;

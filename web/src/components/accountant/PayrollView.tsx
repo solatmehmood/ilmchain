@@ -24,6 +24,7 @@ import {
   pf,
   runExport,
   sgCSV,
+  roleLine,
 } from "@/components/accountant/acKit";
 import { SalaryRulesCard } from "@/components/accountant/SalaryRulesCard";
 import { PAY_K, useAcUi, useAcView } from "@/components/accountant/acUi";
@@ -174,7 +175,7 @@ export function PayrollView() {
                     return (
                       <tr key={s.id}>
                         <td>
-                          <Person name={s.name} sub={s.assignment.trim().toLowerCase() === s.role.toLowerCase() ? s.role : `${s.role} · ${s.assignment}`} />
+                          <Person name={s.name} sub={roleLine(s.role, s.assignment)} />
                         </td>
                         <td className="nw">
                           {cfg ? <b className="strong">{money(base + allow)}</b> : <span className="muted">Not set</span>}
@@ -274,7 +275,7 @@ export function PayrollView() {
     return (
       <tr key={p.id}>
         <td>
-          <Person name={s.name} sub={s.assignment.trim().toLowerCase() === s.role.toLowerCase() ? s.role : `${s.role} · ${s.assignment}`} />
+          <Person name={s.name} sub={roleLine(s.role, s.assignment)} />
         </td>
         <td className="nw">
           {money(p.baseSalary + p.allowances)}

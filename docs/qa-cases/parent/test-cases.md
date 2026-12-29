@@ -42,3 +42,5 @@ Runner: `web/scripts/qa-knowledge/ad-cases/holiday.cjs`, `parent-fees.cjs`, `par
 | TC-SF-03 | Security | Teacher who does not teach the child posts | 403, nothing saved | Pass 2026-12-28 |
 | TC-SF-04 | Security | Parent uses the teacher API or reads the table | Refused | Pass 2026-12-28 |
 | TC-SF-05 | Security | Another family | Note not returned; other child 403 | Pass 2026-12-28 |
+| PA-ORD-01 | Regression | Every page with stat cards, 1440 and 390 wide | Order: head, stat cards, pills / search / dropdowns, list | Pass 2026-12-29 |
+| PA-ORD-02 | Regression | Every tab bar on pages and in drawers | Pills; no tray or underline tabs | Pass 2026-12-29 |

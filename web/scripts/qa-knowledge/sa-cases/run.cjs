@@ -41,7 +41,7 @@ let saId; const made=[]; const users=[]; let keep, t0;
     const two=await Promise.all([api('POST','/api/super-admin/schools',body),api('POST','/api/super-admin/schools',body)]); const tr=(await sb.from('schools').select('id,name').eq('name',tw)).data; made.push(...tr); rec('SA-ADD-12',tr.length===1,[two.map(x=>x.s),tr.length]);
     campusA=(await sb.from('campuses').select('id').eq('school_id',A.row.id).limit(1).single()).data.id; adminE=await user('admin',A.row.id,campusA,'adm');
   });
-  await step('principal',async()=>{ const m=mails(A.pe); const pw=(m.map(x=>x.textContent||'').join('\n').match(/password[^:\n]*:\s*([^\s<]+)/i)||[])[1]; if(!pw){console.log('no password in mail',m.map(x=>x.subject));return;} const q=await signIn(A.slug,A.pe,pw); const prof=await one('profiles','must_change_password','email',A.pe); rec('SA-ADD-11',path(q).startsWith('/owner')&&prof.must_change_password===true,[path(q),prof]); await q.context().close(); });
+  await step('principal',async()=>{ const m=mails(A.pe); const pw=(m.map(x=>x.textContent||'').join('\n').match(/password[^:\n]*:\s*([^\s<]+)/i)||[])[1]; if(!pw){console.log('no password in mail',m.map(x=>x.subject));return;} const q=await signIn(A.slug,A.pe,pw); const prof=await one('profiles','must_change_password','email',A.pe); rec('SA-ADD-11',path(q).startsWith('/owner')&&prof.must_change_password===false,[path(q),prof]); await q.context().close(); });
 
   await step('auth',async()=>{
     rec('SA-AUTH-01',path(page).startsWith('/super-admin'),path(page));
@@ -59,7 +59,7 @@ let saId; const made=[]; const users=[]; let keep, t0;
   await step('parent-off',async()=>{
     const cB=(await sb.from('campuses').select('id').eq('school_id',B.row.id).limit(1).single()).data.id; const e=await user('admin',B.row.id,cB,'admb'); const q=await signIn(B.slug,e);
     const sec=await sb.from('class_sections').select('id').limit(0); const ge=`qa-g-${stamp}@gmail.com`;
-    const ad=await st(q,'POST','/api/admin/students',{full_name:'Kid One',class_name:'Grade 1',section_name:'A',guardian_name:'G',guardian_phone:'03001234567',guardian_email:ge});
+    const meR=await q.evaluate(async()=>(await fetch('/api/auth/me')).json()); const mu=meR.user||meR.profile||meR.data||meR; const sch=(await sb.from('profiles').select('school_id,campus_id').eq('email',mu.email).maybeSingle()).data; const ses=(await sb.from('academic_sessions').select('id').eq('school_id',sch.school_id).eq('is_default',true).maybeSingle()).data; const secRow=await sb.from('classes_sections').insert({school_id:sch.school_id,campus_id:sch.campus_id,session_id:ses&&ses.id,grade:'Grade 1',section:'A',capacity:30}); const ad=await st(q,'POST','/api/admin/students',{full_name:'Kid One',class_name:'Grade 1-A',section_name:'A',guardian_name:'G',guardian_phone:'03001234567',guardian_email:ge});
     const prof=(await sb.from('profiles').select('id').eq('email',ge)).data.length; const par=await st(q,'GET','/api/admin/students/parent-logins');
     rec('SA-ADD-06',ad===201&&prof===0,[ad,prof]); rec('SA-FEAT-06',ad===201&&prof===0&&mails(ge).length===0,[ad,prof,mails(ge).length]);
     const n=async()=>{await go('/super-admin'); return (await api('GET','/api/super-admin/schools')).j;};

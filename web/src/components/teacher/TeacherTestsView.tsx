@@ -30,8 +30,8 @@ export function TeacherTestsView() {
   const clashDays = new Set(all.filter(isClash).map((t) => `${t.cls}|${t.date}`)).size;
   const ws = wkStart(today);
   const n14 = up.filter((t) => t.date >= today && t.date <= addDays(today, 14)).length;
-  const thisWk = up.filter((t) => t.date >= today && t.date <= addDays(ws, 4)).length;
-  const nextWk = up.filter((t) => t.date >= addDays(ws, 7) && t.date <= addDays(ws, 11)).length;
+  const thisWk = up.filter((t) => t.date >= today && t.date <= addDays(ws, 6)).length;
+  const nextWk = up.filter((t) => t.date >= addDays(ws, 7) && t.date <= addDays(ws, 13)).length;
   const subs = [...new Set(every.map((t) => t.subject).filter(Boolean))].sort();
   const kinds = [...new Set([...TEST_KINDS.filter(inTab), ...every.map((t) => t.kind)])];
   const match = (t: TcTest) =>

@@ -5,6 +5,7 @@
  * group STAT_META icons, badge(), person(), segx() and the PKR formatters.
  */
 
+import { shortRefs } from "@/lib/utils/shortRef";
 import { curMonth, curMonYear } from "@/lib/config/months";
 import { useAuth } from "@/components/auth/AuthProvider";
 import React from "react";
@@ -85,7 +86,7 @@ export function Person({ name, sub }: { name: string; sub?: React.ReactNode }) {
       </span>
       <div style={{ minWidth: 0 }}>
         <div className="cell-title">{name}</div>
-        {sub ? <div className="cell-sub">{sub}</div> : null}
+        {sub ? <div className="cell-sub">{shortRefs(sub)}</div> : null}
       </div>
     </div>
   );

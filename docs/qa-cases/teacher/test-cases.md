@@ -113,3 +113,6 @@
 | TC-CAL-04 | Regression | Holiday for all classes | Attendance refused | Pass 2026-12-28 |
 | TC-WEEK-01 | Regression | Teacher Timetable and Syllabus after the shared week grid | Grid and subject list show as before; no page overflow | Pass 2026-12-28 |
 | TC-SF-01 | Smoke | Feedback, About Students, add for one child (empty student first) | Error for no student; then saved and listed | Pass 2026-12-28 |
+| TC-ORD-01 | Regression | Every page with stat cards, 1440 and 390 wide | Order: head, stat cards, pills / search / dropdowns, list | Pass 2026-12-29 |
+| TC-ORD-02 | Regression | Every tab bar on pages and in drawers | Pills; no tray or underline tabs | Pass 2026-12-29 |
+| TC-UI-90 | Regression | Open a saved test (and any detail drawer) | Subtitle shows a short reference like #6F8B1D22, never a full database id | Pass 2026-12-29 |

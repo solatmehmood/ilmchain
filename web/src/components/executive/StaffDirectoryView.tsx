@@ -81,10 +81,13 @@ export function StaffDirectoryView() {
                 Assign School Admin
               </button>
             )}
-            <button type="button" className="btn btn-sm" data-write="" onClick={() => add(c.id)}>
-              <Icon name="user-plus" size={14} />
-              Add Staff
-            </button>
+            {/* Database mode: one add button, in the page head (owner, 2026-12-29). */}
+            {isSupabaseConfigured() ? null : (
+              <button type="button" className="btn btn-sm" data-write="" onClick={() => add(c.id)}>
+                <Icon name="user-plus" size={14} />
+                Add Staff
+              </button>
+            )}
           </div>
         </div>
         <div className="table-wrap">
@@ -124,7 +127,7 @@ export function StaffDirectoryView() {
                               Salary
                             </button>
                           ) : null}
-                          {s.id === adminOf(c.id)?.id ? (
+                          {!isSupabaseConfigured() && s.id === adminOf(c.id)?.id ? (
                             <button type="button" className="btn btn-sm" data-write="" onClick={() => repCheck(c.id) && setRepCid(c.id)}>
                               <Icon name="refresh" size={13} />
                               Replace
@@ -160,7 +163,17 @@ export function StaffDirectoryView() {
           </>
         }
       />
-      {/* Database mode: tabs left, filters right, campus last, above the cards: the order every School Owner page uses (owner, 2026-12-25). */}
+      <div className="stats">
+        <GpStat label="Total staff" value={<Tween k="gs-all" val={all.length} />} sub={`Across ${C.length} ${C.length === 1 ? "campus" : "campuses"}`} />
+        <GpStat
+          label="Campus admins"
+          value={`${covered}/${C.length}`}
+          sub={covered === C.length ? "Every campus has a principal" : `${C.length - covered} campus${C.length - covered === 1 ? "" : "es"} without a principal`}
+        />
+        <GpStat label="Teachers" value={<Tween k="gs-t" val={n("Teacher")} />} sub={`${all.filter((x) => x.s.role === "Teacher" && x.s.status !== "Active").length} on leave`} />
+        <GpStat label="Accountants" value={<Tween k="gs-a" val={n("Accountant")} />} sub="Fees and cashier desks" />
+      </div>
+      {/* Database mode: role pills left, filters right, campus last, below the cards (owner, 2026-12-29). */}
       {isSupabaseConfigured() ? (
         <div className="card mb">
           <div className="cf-bar" style={{ borderBottom: 0 }}>
@@ -187,16 +200,6 @@ export function StaffDirectoryView() {
           </div>
         </div>
       ) : null}
-      <div className="stats">
-        <GpStat label="Total staff" value={<Tween k="gs-all" val={all.length} />} sub={`Across ${C.length} ${C.length === 1 ? "campus" : "campuses"}`} />
-        <GpStat
-          label="Campus admins"
-          value={`${covered}/${C.length}`}
-          sub={covered === C.length ? "Every campus has a principal" : `${C.length - covered} campus${C.length - covered === 1 ? "" : "es"} without a principal`}
-        />
-        <GpStat label="Teachers" value={<Tween k="gs-t" val={n("Teacher")} />} sub={`${all.filter((x) => x.s.role === "Teacher" && x.s.status !== "Active").length} on leave`} />
-        <GpStat label="Accountants" value={<Tween k="gs-a" val={n("Accountant")} />} sub="Fees and cashier desks" />
-      </div>
       {isSupabaseConfigured() ? null : (
         <>
       <div className="gp-sec">
@@ -243,7 +246,7 @@ export function StaffDirectoryView() {
           </div>
         )}
       </div>
-      <StaffFormDrawer open={form !== null} onClose={() => setForm(null)} cid={form?.cid ?? ""} id={form?.id} presetRole={form?.role} />
+      <StaffFormDrawer open={form !== null} onClose={() => setForm(null)} cid={form?.cid ?? ""} id={form?.id} presetRole={form?.role} onReplace={isSupabaseConfigured() ? () => { const cid = form?.cid ?? ""; setForm(null); if (repCheck(cid)) setRepCid(cid); } : undefined} />
       <StaffDeleteModal open={delId !== null} onClose={() => setDelId(null)} staffId={delId} />
       {isSupabaseConfigured() ? <AccountantPayDrawer staff={payFor} onClose={() => setPayFor(null)} /> : null}
       <ReplaceAdminModal open={repCid !== null} onClose={() => setRepCid(null)} cid={repCid} />

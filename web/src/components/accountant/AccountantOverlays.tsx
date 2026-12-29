@@ -23,7 +23,7 @@ import { schoolLogoHTML } from "@/lib/design/markup";
 import { SCHOOL_BANK, VC_INST_BOX, VC_INST_HEAD } from "@/lib/design/acMarkup";
 import { CAMPUS_SEEDS } from "@/lib/services/executiveCampus";
 import { CancelBtn, FI, FSeg, Sel } from "@/components/admin/AdminOverlays";
-import { money, pf } from "@/components/accountant/acKit";
+import { money, pf, roleLine } from "@/components/accountant/acKit";
 import { ProofPanel, ProofPicker } from "@/components/accountant/PaymentProof";
 import { cBal, cTotal, feeSt, gradeNum, gradeOf, issuedOf, pad2, useAcUi, useAcView, useSubmit, type AcOverlay, type AcView, dueOn } from "@/components/accountant/acUi";
 import { payslipNet } from "@/lib/services/accountantStore";
@@ -1744,7 +1744,7 @@ function EditSalaryForm({ staffId, open, onClose }: OP & { staffId: string }) {
       open={open}
       onClose={onClose}
       title={`Salary Structure · ${s.name}`}
-      sub={`${s.role} · ${s.assignment}`}
+      sub={roleLine(s.role, s.assignment)}
       foot={
         <>
           <CancelBtn onClick={onClose} />

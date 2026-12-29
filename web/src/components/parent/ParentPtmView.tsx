@@ -2,6 +2,7 @@
 
 /** Parent Meetings: app-only (user, 2026-12-28), same layout as Diary: cards, child pills, type pills, month, rows. */
 
+import { ParentTabs } from "@/components/parent/ParentTabs";
 import React from "react";
 import { CalendarFilter } from "@/components/design/CalendarFilter";
 import { Icon } from "@/components/design/Icon";
@@ -27,6 +28,7 @@ export function ParentPtmView() {
         <PcStat label="Past Meetings" value={past.length} sub="Completed" />
         <PcStat label="All Meetings" value={rel.length} sub={ui.ptmMonth ? "This month filter" : "So far"} />
       </div>
+      <ParentTabs />
       <KidPills v={v} />
       <div className="mb pc-fee-bar">
         <div className="seg-pills">

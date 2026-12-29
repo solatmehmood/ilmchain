@@ -1,0 +1,26 @@
+const K = require('./lib.cjs'); const { sb, must, ok, eq, state, step, w } = K;
+(async () => {
+  const sc = state.school; const st = Object.fromEntries(state.staff.map((s) => [s.key, s]));
+  let P;
+  await step('PA-01', 'Parent of two signs in with the e-mailed password', null, async () => { P = await K.open('parent', `/${sc.slug}/login`, state.parent.email, state.parent.password); ok(/\/parent/.test(P.p.url()), P.p.url()); await P.has('Ayesha'); await P.has('Hamza'); });
+  if (!P) return K.done();
+  const p = P.p; const rows = async (t, f = {}) => { let q = sb.from(t).select('*').eq('school_id', sc.id); for (const [k, v] of Object.entries(f)) q = q.eq(k, v); return must(await q, t); };
+  const all = async () => (await p.locator('#content').innerText()).replace(/\s+/g, ' ');
+  const child = async (name) => { await p.locator('#content button:visible').filter({ hasText: name.split(' ')[0] }).first().click(); await w(1500); };
+  const see = async (route, ...words) => { await P.go(route); for (const x of words) await P.has(x); };
+  await step('PA-02', 'Overview: announcement, homework class news, feedback and attention list', P, async () => { await see('/parent', 'Welcome to the new session'); state.overview = (await all()).slice(0, 700); return state.overview.slice(0, 250); });
+  await step('PA-03', 'Fees: both December fees paid, nothing to pay', P, async () => { await see('/parent/fees'); const t = await all(); ok(/4,500/.test(t) || /5,000/.test(t), t.slice(0, 300)); return t.slice(0, 220); });
+  await step('PA-04', 'Homework from the teacher', P, async () => { await see('/parent/diary', 'Maths worksheet 3'); });
+  await step('PA-05', 'Test result for Ayesha', P, async () => { await P.go('/parent/tests'); await child('Ayesha Shah'); await p.locator('#content button:visible').filter({ hasText: /^\s*Results/i }).first().click(); await w(1200); await P.has('English'); await P.has('90%'); });
+  await step('PA-06', 'Online class with Join link', P, async () => { await P.go('/parent/online'); await child('Ayesha Shah'); await p.locator('#content button.pc-fee').first().click(); await w(1200); const h = await p.locator('.drawer.open a[href*="meet.google.com"]').count(); ok(h >= 1, 'no join link in the drawer: ' + (await p.locator('.drawer.open').innerText()).replace(/\s+/g, ' ').slice(0, 300)); await p.keyboard.press('Escape'); });
+  await step('PA-07', 'Report card shows Mid-Term marks', P, async () => { await P.go('/parent/report-card'); await child('Ayesha Shah'); await P.has('Mid-Term'); });
+  await step('PA-08', 'Teacher feedback is visible', P, async () => { await see('/parent/remarks', 'answered well in class'); });
+  await step('PA-09', 'Parent meeting is visible', P, async () => { await see('/parent/ptm', 'Term progress meeting'); });
+  await step('PA-10', 'Holiday of the other child\'s class', P, async () => { await P.go('/parent'); await child('Hamza Shah'); await P.has('Winter Break Day'); });
+  if (process.argv[2] !== 'views') { await step('PA-11', 'Send a complaint about Hamza', P, async () => { await P.go('/parent/complaints'); await p.locator('#content button.btn-primary:visible').first().click(); await w(1200); const d = p.locator(P.d); await d.locator('[name=subject]').fill('School bus is late'); await d.locator('[name=body]').fill('The morning bus has been 20 minutes late this week.'); await p.locator('button[form=fb-form], button[form=cf-form], .drawer.open button[type=submit], .drawer.open .drawer-foot .btn-primary').last().click(); await w(4000); const i = await rows('issues'); ok(i.some((x) => x.subject === 'School bus is late' || x.title === 'School bus is late'), 'not saved · ' + (await P.toast())); await P.go('/parent/complaints'); await P.has('School bus is late'); });
+  await step('PA-12', 'School Admin replies and resolves', P, async () => { const A = await K.open('admin1', `/${sc.slug}/login`, st.admin1.email, st.admin1.password); await A.go('/admin/complaints'); await A.p.locator('#content tbody tr', { hasText: 'School bus is late' }).click(); await w(1200); await A.p.fill('#sg-adm-iss-reply', 'We have spoken to the driver. The bus will leave 15 minutes earlier.'); await A.p.locator(`${A.d} button.btn-primary`).last().click(); await w(4000); await A.ctx.close(); });
+  await step('PA-13', 'Parent sees the reply', P, async () => { await P.go('/parent/complaints'); await p.locator('#content').getByText('School bus is late').first().click(); await w(1500); ok((await p.locator('body').innerText()).includes('spoken to the driver'), 'reply not shown'); });
+  }
+  await step('PA-14', 'Phone width: no sideways scroll on every parent page', P, async () => { await p.setViewportSize({ width: 390, height: 844 }); const bad = []; for (const r of ['', '/fees', '/diary', '/timetable', '/syllabus', '/tests', '/online', '/report-card', '/remarks', '/complaints', '/ptm']) { await P.go('/parent' + r); const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (o > 1) bad.push(`${r || '/'} +${o}`); } await p.setViewportSize({ width: 1440, height: 900 }); eq(bad.join(), '', 'overflow'); });
+  await K.done();
+})().catch((e) => { console.log('STOP', e.message.split('\n')[0]); process.exit(1); });

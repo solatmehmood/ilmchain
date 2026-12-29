@@ -260,3 +260,6 @@ Online Classes, Tests And Exams and Syllabus: head, tabs, one plain filter row (
 
 School calendar (2026-12-28): parents of the campus see its entries on their Overview (`lib/supabase/calendarEvents.ts`).
 School Setup > Campus And Calendar: month grid (`admin/MonthCalendar.tsx`), click a day to add. Types Holiday, Event, Exam, Academic; "Applies to" all or selected classes; optional last date (max 31 days). Holidays allowed from the 1st of the current month. A Holiday blocks teacher attendance (screen banner and `POST /api/teacher/attendance` 409). Teacher reads the calendar through `GET /api/calendar`.
+
+## Fixes 2026-12-29
+Tests "This week / next week" counts coming tests Monday to Sunday (Saturday included), same in Teacher. Student Profile shows the age chip only with a date of birth.

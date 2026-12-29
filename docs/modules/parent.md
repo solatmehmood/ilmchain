@@ -177,3 +177,6 @@ Sign-in e-mail (2026-12-28): a parent cannot change it; School Admin does, from 
 - Contact School (user 2026-12-28): `ParentComplaintsView` and `ParentPtmView` use the Diary layout; month filter `cfMonth` / `ptmMonth` (export follows it). Join is in the meeting drawer, not on the row.
 - Menu names (user 2026-12-28): Fees And Payments, Homework And Notices, Studies And Results, Complaints And Meetings (short labels unchanged). The Type field in the complaint drawer is a dropdown.
 - Teacher Feedback (`/parent/remarks`, `ParentRemarksView`): notes from `student_feedback` for the chosen child, current year; drawer `tf-view`; bell per note; Overview shows Needs Improvement notes of the last 14 days. Gated by `complaints`.
+
+## Tab bar position (2026-12-29)
+`ParentTabs` is rendered inside each Studies / Contact view (below the head or the stat cards), not by the layout. The menu links to the group's first enabled tab.

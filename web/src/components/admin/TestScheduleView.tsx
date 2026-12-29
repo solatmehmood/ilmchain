@@ -69,10 +69,10 @@ export function TestScheduleView() {
   const isClash = (t: TsView) => !t.done && upAll.some((x) => x.id !== t.id && x.className === t.className && x.date === t.date && sameTime(t, x));
   // Days on which a class is double booked (only older entries; new ones are refused on save).
   const clashDays = Object.values(byDay).filter((a) => a.some(isClash)).length;
-  const ws = wkStart(today), wkEnd = addDays(ws, 11);
+  const ws = wkStart(today);
   const n14 = up.filter((t) => t.date <= addDays(today, 14)).length;
-  const thisWk = up.filter((t) => t.date >= today && t.date <= addDays(ws, 4)).length;
-  const nextWk = up.filter((t) => t.date >= addDays(ws, 7) && t.date <= wkEnd).length;
+  const thisWk = up.filter((t) => t.date >= today && t.date <= addDays(ws, 6)).length;
+  const nextWk = up.filter((t) => t.date >= addDays(ws, 7) && t.date <= addDays(ws, 13)).length;
   const subs = [...new Set(T.map((t) => t.subject))].sort();
   const tsFilter = (t: TsView) =>
     (ui.tsCls === "all" || t.className === ui.tsCls) &&

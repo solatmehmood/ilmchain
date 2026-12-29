@@ -2,6 +2,7 @@
 
 /** Parent Tests: app-only (user, 2026-12-28): cards, child pills, Upcoming / Results rows. */
 
+import { ParentTabs } from "@/components/parent/ParentTabs";
 import React from "react";
 import { Icon } from "@/components/design/Icon";
 import { CalendarFilter } from "@/components/design/CalendarFilter";
@@ -32,6 +33,7 @@ export function ParentTestsView() {
               <PcStat label="Average Score" value={mine.length ? Math.round(avgOf(mine)) + "%" : "—"} sub={`${first}’s average`} />
           ) : null}
       </div>
+      <ParentTabs />
       <KidPills v={v} />
       <div className="mb pc-fee-bar">
         <div className="seg-pills">

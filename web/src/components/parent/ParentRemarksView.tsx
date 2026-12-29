@@ -2,6 +2,7 @@
 
 /** Parent Teacher Feedback: app-only (user, 2026-12-28), same layout as Diary. */
 
+import { ParentTabs } from "@/components/parent/ParentTabs";
 import React from "react";
 import { CalendarFilter } from "@/components/design/CalendarFilter";
 import { Icon } from "@/components/design/Icon";
@@ -25,6 +26,7 @@ export function ParentRemarksView() {
         <PcStat label="Appreciation" value={count("Appreciation")} sub="Well done" />
         <PcStat label="All Feedback" value={mine.length} sub="From teachers" />
       </div>
+      <ParentTabs />
       <KidPills v={v} />
       <div className="mb pc-fee-bar">
         <div className="seg-pills">

@@ -153,3 +153,6 @@ See `docs/qa-launch-2026-12-18/REPORT.md` (section 12 = fixed vs still open). Ru
 - Owner question: form dates default to Monday to Friday; schools with Saturday classes pick the date themselves.
 - Owner question: any https image address is accepted as a profile picture (all roles).
 - New academic year copies classes and fees only: class subjects, timetable and syllabus must be set up again.
+
+## Feature switched off: three read APIs still answer (seen again 2026-12-29)
+Pages are hidden and writes refused, but `GET /api/admin/ptms`, `/api/admin/attendance-summary` and `/api/executive/issues` (plus owner notices and campus list) still answer the school's own authorised staff. No cross-school access.

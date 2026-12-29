@@ -368,7 +368,7 @@ function StudentDrawer({ id, open, onClose }: OP & { id: string }) {
                 <Icon name="user" size={11} />
                 {" "}{s.gender || "—"}
               </span>
-              <span className="chip">{s.dob ? Math.max(0, Math.floor((Date.parse(v.today) - Date.parse(s.dob)) / 31_557_600_000)) : "—"} years</span>
+              {s.dob ? <span className="chip">{Math.max(0, Math.floor((Date.parse(v.today) - Date.parse(s.dob)) / 31_557_600_000))} years</span> : null}
               {s.discount !== "None" ? (
                 <span className="chip accent">
                   <Icon name="award" size={11} />

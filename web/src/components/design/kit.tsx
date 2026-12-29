@@ -10,6 +10,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/design/Icon";
 import { CalendarFilter } from "@/components/design/CalendarFilter";
+import { shortRefs } from "@/lib/utils/shortRef";
 import { usd } from "@/lib/design/charts";
 import { useToast } from "@/components/ui/ToastProvider";
 
@@ -357,7 +358,7 @@ export function DesignDrawer({
             <div className="d-head">
               <div>
                 <h2 id="drawer-title">{titleNode ?? <HeadTitle title={title} icon={icon} />}</h2>
-                {sub ? <p>{sub}</p> : null}
+                {sub ? <p>{shortRefs(sub)}</p> : null}
               </div>
               <button className="icon-btn" onClick={onClose} aria-label="Close">
                 <Icon name="x" size={18} />

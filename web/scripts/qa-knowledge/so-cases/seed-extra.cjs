@@ -2,10 +2,11 @@
 const K = require('../ad-cases/lib.cjs'); const { sb, must } = K;
 if (!/^qa-/.test(K.SLUG)) throw new Error('qa- schools only');
 (async () => {
-  const sid = await K.school(); const ses = (await K.sessionId()).id; const today = '2026-12-28';
+  const sid = await K.school(); const ses = (await K.sessionId()).id; const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Karachi' });
   const camps = must(await sb.from('campuses').select('id,name').eq('school_id', sid).order('created_at'), 'c');
   if (must(await sb.from('expenses').select('id').eq('school_id', sid).limit(1), 'e').length) throw new Error('already seeded');
   for (const [i, c] of camps.entries()) {
+    must(await sb.from('assets').insert([['2026-12-04', 'QA Projector', 65000], ['2026-11-10', 'QA Fans', 24000]].map(([d, name, value_pkr]) => ({ school_id: sid, campus_id: c.id, name: `${name} ${i + 1}`, category: 'Electronics', qty: 1, value_pkr, condition: 'Good', created_at: `${d}T08:00:00Z` }))).select('id'), 'assets');
     const base = { school_id: sid, campus_id: c.id }; const b = { ...base, session_id: ses };
     const ex = (date, category, title, amount_pkr, status = 'Paid') => ({ ...b, expense_month: date.slice(0, 7), expense_date: date, category, title: `QA ${title} ${i + 1}`, amount_pkr, status });
     must(await sb.from('expenses').insert([ex('2026-12-05', 'Utilities', 'Electricity', 40000 + i * 1000), ex('2026-12-06', 'Furniture', 'Desks', 75000), ex('2026-12-07', 'Utilities', 'Water', 9000, 'Pending'), ex('2026-11-05', 'Utilities', 'Gas', 22000), ex('2026-10-05', 'Utilities', 'Internet', 8000)]), 'expenses');
