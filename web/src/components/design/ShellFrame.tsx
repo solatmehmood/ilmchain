@@ -96,8 +96,6 @@ export interface ShellFrameProps {
   tenant: React.ReactNode;
   sideNote?: React.ReactNode;
   settingsHref: string;
-  /** Adds "How To Use" to the profile menu (Parent: it is not in the sidebar). */
-  helpHref?: string;
   /** #ticker element rendered inside main before #content. */
   ticker?: React.ReactNode;
   /** Design banner() — first child of #content. */
@@ -125,7 +123,6 @@ export function ShellFrame({
   tenant,
   sideNote,
   settingsHref,
-  helpHref,
   ticker,
   banner,
   extras,
@@ -467,26 +464,6 @@ export function ShellFrame({
                   <span className="mi-s">Name, phone, email And photo</span>
                 </span>
               </button>
-              {helpHref ? (
-                <button
-                  type="button"
-                  className="menu-item"
-                  role="menuitem"
-                  onClick={() => {
-                    setOpenMenu(null);
-                    router.push(helpHref);
-                  }}
-                >
-                  <span className="h-ic t-blue" style={{ width: 28, height: 28 }}>
-                    <Icon name="help" size={14} />
-                  </span>
-                  <span>
-                    <span className="mi-t">How To Use</span>
-                    <br />
-                    <span className="mi-s">Short guides</span>
-                  </span>
-                </button>
-              ) : null}
               <div style={{ height: 1, background: "var(--border)", margin: "4px 6px" }} />
               <button
                 type="button"

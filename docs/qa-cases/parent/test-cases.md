@@ -10,8 +10,8 @@ Runner: `web/scripts/qa-knowledge/ad-cases/holiday.cjs`, `parent-fees.cjs`, `par
 | PA-HOL-04 | Security | Parent data call | Only calendar fields; no other admin data | Pass 2026-12-28 |
 | PA-HOL-05 | Smoke | Open Overview | No console errors | Pass 2026-12-28 |
 | PA-ATT-20 | Regression | Present, Absent, Late and Leave days this month | Each day filled in its own colour | Pass 2026-12-28 |
-| PA-NAV-01 | Smoke | Open each menu item and tab | Five menu items; every page opens; the right item and tab stay highlighted | Pass 2026-12-28 |
-| PA-NAV-02 | Regression | Profile menu, How To Use | Opens the guides | Pass 2026-12-28 |
+| PA-NAV-01 | Smoke | Open each menu item and tab | Six menu items; every page opens; the right item and tab stay highlighted | Pass 2026-12-28 |
+| PA-NAV-02 | Regression | Sidebar, How To Use; then open the profile menu | Guides open and the item stays highlighted; profile menu has no How To Use | Pass 2026-12-29 |
 | PA-OVR-01 | Regression | Parent with two or more children picks a child pill | Cards, attendance and lists change to that child | Pass 2026-12-28 |
 | PA-OVR-02 | Regression | Child with more than 3 results | Latest Results shows 3 and "See all results" | Pass 2026-12-28 |
 | PA-FEE-01 | Smoke | Open Fees and click a month | Challan opens | Pass 2026-12-28 |

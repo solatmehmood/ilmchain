@@ -165,7 +165,7 @@ Sign-in e-mail (2026-12-28): a parent cannot change it; School Admin does, from 
 
 ## Menu and Overview (app-only, user 2026-12-28; replaces the design Overview and 11-item menu)
 
-- Menu: Overview, Fees, Diary, Studies, Contact School. Groups are `PC_GROUPS` in `components/parent/ParentTabs.tsx` (routes unchanged, tabs on top); How To Use is in the profile menu (`helpHref` in `design/ShellFrame.tsx`).
+- Menu: Overview, Fees, Diary, Studies, Contact School, How To Use (sidebar, user 2026-12-29). Groups are `PC_GROUPS` in `components/parent/ParentTabs.tsx` (routes unchanged, tabs on top).
 - Overview (`ParentOverview.tsx`): 4 stat cards, child pills (2+ children), attendance strip for the current month only (no export, weekends hidden unless marked or a holiday), Needs Attention, Announcements, Latest Results. Announcements order: coming calendar entries (3), meetings (2), online classes (2), school and class notices, replies.
 - School calendar: `GET /api/parent/children` returns `events` of the child's campus (`lib/supabase/calendarEvents.ts`, from the School Admin's saved calendar). Entries are filtered to the child's class. Holidays are filled on the strip; a real attendance mark wins. Leave (stored as Absent with note `Leave`) shows as Leave. Latest Results lists 3, then "See all results".
 - Fees (`ParentFeesView.tsx`, app-only, user 2026-12-28): child pills (`KidPills.tsx`), 3 stat cards (Amount Due, Monthly Fee, Paid So Far), how-to-pay line, To Pay (unpaid months) / Paid (receipts) pills, one clickable row per challan or receipt. No Due/Paid filter; month filter (billing month) which Export follows.

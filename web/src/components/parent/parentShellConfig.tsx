@@ -64,13 +64,14 @@ export function useParentShell(): Omit<ShellFrameProps, "children"> {
     : PC_NAV.filter((n) => !n.f || feat(n.f))
         .map((n) => all.find((p) => p.id === n.id)!)
         .filter(Boolean);
-  // Menu: Home, Fees, Diary and the two tab groups. A group opens its first page that is switched on.
+  // Menu: Home, Fees, Diary, the two tab groups and How To Use. A group opens its first page that is switched on.
   const pages: NavItem[] = [
     ...every.filter((p) => ["p-overview", "p-fees", "p-diary"].includes(p.id)),
     ...PC_GROUPS.flatMap((g) => {
       const first = portalOff ? undefined : g.tabs.find((t) => feat(t.f));
       return first ? [{ id: g.id, label: g.label, shortLabel: g.short, href: first.href, icon: g.icon, group: "Parent / Student" } as NavItem] : [];
     }),
+    ...every.filter((p) => p.id === "p-guides"),
   ];
   const off = PC_NAV.filter((n) => n.f && !feat(n.f));
   const offNames = [...new Set(off.map((o) => MODULE_NAME[o.f!]!.replace(/ & /g, " And ")))];
@@ -177,7 +178,6 @@ export function useParentShell(): Omit<ShellFrameProps, "children"> {
       </div>
     ) : undefined,
     settingsHref: "/parent/settings",
-    helpHref: !portalOff && feat("guides") ? "/parent/guides" : undefined,
     ticker: schoolTicker(tkPaused, () => setTkPaused(!tkPaused), activeSchool),
     banner: schoolBanner(activeSchool),
     locked: activeSchool?.status === "Locked",
