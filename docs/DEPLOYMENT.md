@@ -10,6 +10,7 @@ Branches (owner, 2026-12-29): `dev` holds staging code, `main` holds production 
 2. Staging: `npm run deploy:staging` (https://ilmchain-staging.vercel.app, Vercel Preview env, cloud test database, behind Vercel sign-in).
 3. Production: `npm run deploy:prod` (https://ilmchain-app.vercel.app, `ilmchain-prod` database).
 Deploys upload the working folder, so commit what you deploy. Vercel is not connected to git.
+A push to `dev` deploys staging by itself (`.github/workflows/ci.yml`, after typecheck, lint:tokens and build pass; needs repo secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`). Production and database migrations stay manual.
 
 ## One-time setup (Vercel dashboard)
 1. Push the repo to GitHub (`git push origin main`; remote `https://github.com/solatmehmood/skolgrid.git`).

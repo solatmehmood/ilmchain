@@ -156,6 +156,9 @@ Mock login: `owner@ilmchain.com` / `Ilmchain@2026`.
 5. `npm run typecheck`, `npm run lint:tokens`, `NODE_ENV=production npx next build` (stop dev server first; restart after).
 Every non-zero diff line is classified DATA or GAP; zero GAPs = done. Never report "match" without the diff output.
 
+## Branches (owner, 2026-12-29)
+Every fix, feature or change starts on a new branch made from `dev`, never committed straight to `dev` or `main`. Merge it into `dev` (staging) after local testing; merge `dev` into `main` (production) only after staging is tested.
+
 ## Pre-production QA and release (user, 2026-12-16)
 
 One role at a time (Super Admin closed locally 2026-12-16). Developer self-QA, then QA reports to the owner, developer fixes only what the owner confirms. Email flows are tested by the owner manually.
