@@ -13,7 +13,7 @@
     "qa:layout": "node scripts/qa-knowledge/layout-audit.cjs",
     "qa:map": "node scripts/qa-knowledge/dependency-map.cjs",
     "db:stop": "cd .. && npx --yes supabase@latest stop",
-    "deploy:staging": "url=$(npx --yes vercel@latest deploy --yes | grep -oE 'https://[a-z0-9-]+[.]vercel[.]app' | head -1) && npx --yes vercel@latest alias set $url ilmchain-staging.vercel.app",
+    "deploy:staging": "url=$(npx --yes vercel@latest deploy --yes --target=preview | grep -oE 'https://[a-z0-9-]+[.]vercel[.]app' | head -1) && npx --yes vercel@latest alias set $url ilmchain-staging.vercel.app",
     "deploy:prod": "npx --yes vercel@latest deploy --prod --yes",
     "build": "next build",
     "start": "next start --port 3010",
