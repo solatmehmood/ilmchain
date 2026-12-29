@@ -25,7 +25,7 @@ School creation, owner sign-in and logo, staff, classes and fees, students (draw
 | D1-06 | Cosmetic | "principal", "1 sections" | Fixed |
 
 ## Owner decision
-Mid-month admissions get 7 days: voucher due the 10th, or admission + 7 days if later (branch `fix/admission-due-days`). The 14 vouchers already raised keep 29 Dec.
+Mid-month admissions get 7 days: voucher due the 10th, or admission + 7 days if later (branch `fix/admission-due-days`). The 14 vouchers already raised keep 29 Dec. Retest on staging: Moiz Warraich (Crescent, Class Eight-A) admitted 30 Dec, voucher due 6 Jan: pass.
 
 ## Not run
 School name Save; campus profile and campus names (still Campus 1, 2, 3); Daily routine (attendance, diary, fee collection, figures, bell); discount rules save; owner e-mail check by hand.
