@@ -48,6 +48,6 @@ jobs:
           node-version: 24
       - name: Deploy preview and point the staging address at it
         run: |
-          url=$(npx --yes vercel@latest deploy --yes --token="$VERCEL_TOKEN" | grep -oE 'https://ilmchain-[a-z0-9]+-ilm-chain[.]vercel[.]app' | head -1)
+          url=$(npx --yes vercel@latest deploy --yes --token="$VERCEL_TOKEN" | grep -oE 'https://[a-z0-9-]+[.]vercel[.]app' | head -1)
           test -n "$url"
-          npx --yes vercel@latest alias set "$url" ilmchain-staging.vercel.app --token="$VERCEL_TOKEN" --scope ilm-chain
+          npx --yes vercel@latest alias set "$url" ilmchain-staging.vercel.app --token="$VERCEL_TOKEN"
