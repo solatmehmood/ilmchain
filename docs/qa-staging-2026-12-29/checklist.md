@@ -34,8 +34,8 @@ Mark: `[x]` pass, `[!]` fail (bug ID), `[ ]` not run.
 ## Day 1: setup and basic flow
 - [x] App and database checks, pending migrations applied
 - [x] SA: create Schools A, B and C, choose features, set agreed amount
-- [x] OW: first sign-in, school name and logo, add campus staff
-- [!] AD: campus, calendar, classes, subjects, discounts, class fees (D1-02; discount rules left at defaults, not saved)
+- [x] OW: first sign-in, school name and logo, add campus staff (name Save not exercised)
+- [!] AD: campus, calendar, classes, subjects, discounts, class fees (D1-02; discount rules left at defaults, not saved; campus profile and names not edited)
 - [x] AD: add staff, assign class and subject teachers
 - [x] AD: add students one by one and by Import Students
 - [x] AD: link siblings

@@ -19,7 +19,7 @@ School creation, owner sign-in and logo, staff, classes and fees, students (draw
 |---|---|---|---|
 | D1-01 | Major | Staging had no e-mail keys | Keys added, mail delivers. `GEMINI_API_KEY` still Production only (owner) |
 | D1-02 | Major | School Setup month calendar had 6 columns | Fixed |
-| D1-03 | Minor | Interrupted timetable save leaves a class half saved | Warning added; save is still not one transaction |
+| D1-03 | Minor | Interrupted timetable save leaves a class half saved | Partly fixed: leave warning only. A dropped connection can still half save a class, and saving again does not refill missed days |
 | D1-04 | Minor | Sibling link accepted `p..a1@...` | Fixed |
 | D1-05 | Minor | Toast claimed the e-mail was being sent | Fixed |
 | D1-06 | Cosmetic | "principal", "1 sections" | Fixed |
@@ -28,9 +28,11 @@ School creation, owner sign-in and logo, staff, classes and fees, students (draw
 A student admitted on the 29th is overdue with a PKR 500 late fine on the 30th (documented rule: due the 10th, or today if later). Give a few days?
 
 ## Not run
-Daily routine (attendance, diary, fee collection, figures, bell); discount rules save; owner e-mail check by hand.
+School name Save; campus profile and campus names (still Campus 1, 2, 3); Daily routine (attendance, diary, fee collection, figures, bell); discount rules save; owner e-mail check by hand.
 
 ## Data notes
+- Import Students vouchers are opt-in (box unticked), so the 74 imported students have none. Day 2: Bulk vouchers before fee collection.
+- Accounts created before the e-mail keys (3 owners, campus admins and accountants, first teachers) got no welcome mail.
 - Some timetables have free periods (my script interrupted the first saves). Fill them with One Day edit on Day 2.
 - The two sibling parent logins use a mistyped e-mail (`+p..a1`, `+p..b1`, my script). Change the guardian e-mail on Day 2.
 
