@@ -36,3 +36,7 @@ Daily routine (attendance, diary, fee collection, figures, bell); discount rules
 
 ## Next
 Day 2: normal school day.
+
+## Fixes and retest
+
+Branch `fix/staging-day1-bugs`, commit `72cb527`, merged to `dev`; CI passed, staging deployed 30 Dec 00:38. Local: all fixes pass, production build OK. Staging retest: D1-02, D1-04, D1-06 pass. D1-03 and D1-05 retested locally only.
