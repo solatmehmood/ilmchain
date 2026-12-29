@@ -130,21 +130,21 @@ Run 2026-12-28 on a throwaway school (`qa-acc`). Runners: `web/scripts/qa-knowle
 | MORE-SAL-01 | Regression | Salary structure: role filter and Export | teachers only | Pass 2026-12-28 |
 | MORE-SET-01 | Regression | Account Settings: change phone and save | stored | Pass 2026-12-28 |
 | MORE-NET-01 | Regression | Server errors and dropped requests during this run | no 5xx, no console errors | Pass 2026-12-28 |
-| MORE-DRW-01 | Regression | Voucher drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-28 |
-| MORE-DRW-02 | Regression | Customize voucher drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-28 |
-| MORE-DRW-03 | Regression | Generate (class) drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-28 |
-| MORE-DRW-04 | Regression | Edit fee drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-28 |
-| MORE-DRW-05 | Regression | Bulk vouchers drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-28 |
-| MORE-DRW-06 | Regression | Late fine and discounts drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-28 |
-| MORE-DRW-07 | Regression | Activity charge drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-28 |
-| MORE-DRW-08 | Regression | Record Payment drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-28 |
-| MORE-DRW-09 | Regression | Receipt drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-28 |
-| MORE-DRW-10 | Regression | Collect from Defaulters drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-28 |
-| MORE-DRW-11 | Regression | Salary structure drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-28 |
-| MORE-DRW-12 | Regression | Pay salary drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-28 |
-| MORE-DRW-13 | Regression | Generate Payroll drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-28 |
-| MORE-DRW-14 | Regression | Payslip drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-28 |
-| MORE-DRW-NET | Regression | Console during the drawer run | no errors | Pass 2026-12-28 |
+| MORE-DRW-01 | Regression | Voucher drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-29 |
+| MORE-DRW-02 | Regression | Customize voucher drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-29 |
+| MORE-DRW-03 | Regression | Generate (class) drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-29 |
+| MORE-DRW-04 | Regression | Edit fee drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-29 |
+| MORE-DRW-05 | Regression | Bulk vouchers drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-29 |
+| MORE-DRW-06 | Regression | Late fine and discounts drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-29 |
+| MORE-DRW-07 | Regression | Activity charge drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-29 |
+| MORE-DRW-08 | Regression | Record Payment drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-29 |
+| MORE-DRW-09 | Regression | Receipt drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-29 |
+| MORE-DRW-10 | Regression | Collect from Defaulters drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-29 |
+| MORE-DRW-11 | Regression | Salary structure drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-29 |
+| MORE-DRW-12 | Regression | Pay salary drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-29 |
+| MORE-DRW-13 | Regression | Generate Payroll drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-29 |
+| MORE-DRW-14 | Regression | Payslip drawer at 1440 and 375 | opens; no sideways scroll | Pass 2026-12-29 |
+| MORE-DRW-NET | Regression | Console during the drawer run | no errors | Pass 2026-12-29 |
 | AC-ORD-01 | Regression | Every page with stat cards, 1440 and 390 wide | Order: head, stat cards, pills / search / dropdowns, list | Pass 2026-12-29 |
 | AC-ORD-02 | Regression | Every tab bar on pages and in drawers | Pills; no tray or underline tabs | Pass 2026-12-29 |
 | AC-UI-90 | Regression | Salary Structure drawer and Staff Payroll rows for a teacher | Role shown once ("Teacher", not "Teacher · Teacher") | Pass 2026-12-29 |

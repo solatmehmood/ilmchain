@@ -1,6 +1,6 @@
-// Every Accountant drawer: opens with rows present, no sideways scroll at 1440 and 375, screenshot for review. Run after seed + api; then ONLY=DRW-03 on a fresh seed (Generate shows only before vouchers exist).
+// Every Accountant drawer: opens with rows present, no sideways scroll at 1440 and 375, screenshot for review. Run after seed + api.
 const path = require('path');
-const { state, session, go, suite, eq, ok, w, L } = require('./lib.cjs');
+const { state, session, go, suite, eq, ok, w, L, sb, must } = require('./lib.cjs');
 const S = state(); const T = suite('acc-drawers');
 (async () => {
   const { p, log } = await session(S.users.acct.email); p.setDefaultTimeout(12000);
@@ -22,13 +22,19 @@ const S = state(); const T = suite('acc-drawers');
     ['14', 'Payslip', async () => { await pr(); await p.locator('#content tbody [title="View / print payslip"]').first().click(); }],
   ];
   const wide = () => p.evaluate(() => [...document.querySelectorAll('.drawer .d-body, .drawer .d-body *')].filter((e) => !e.closest('.tbl-wrap, table') && e.clientWidth && e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(e).overflowX)).map((e) => e.className).slice(0, 3));
-  for (const [n, name, go_] of D.filter((d) => !process.env.ONLY || process.env.ONLY === 'DRW-' + d[0])) await T.t('MORE-DRW-' + n, 'Regression', `${name} drawer at 1440 and 375`, 'opens; no sideways scroll', async () => {
+  // Generate shows only while a student has no voucher for the month: set one unpaid voucher aside for case 03, then put it back.
+  const setAside = async () => { const r = must(await sb.from('fee_challans').select('*').eq('student_id', S.students['ACC-4']).eq('billing_month', '2026-12').eq('paid_pkr', 0), 'voucher'); if (r.length) must(await sb.from('fee_challans').delete().eq('id', r[0].id), 'set aside'); return r[0]; };
+  for (const [n, name, go_] of D.filter((d) => !process.env.ONLY || process.env.ONLY === 'DRW-' + d[0])) {
+    const aside = n === '03' ? await setAside() : null;
+    try { await T.t('MORE-DRW-' + n, 'Regression', `${name} drawer at 1440 and 375`, 'opens; no sideways scroll', async () => {
     for (const [vw, vh] of [[1440, 900], [375, 800]]) {
       await p.setViewportSize({ width: 1440, height: 900 }); await p.reload(); await w(800); await go_(); await p.locator('.drawer .d-body').last().waitFor(); await w(900);
       await p.setViewportSize({ width: vw, height: vh }); await w(700); await p.screenshot({ path: path.join(L.OUT, `drw-${n}-${vw}.png`) });
       eq((await wide()).join(), '', `${vw} scroll`);
     }
   });
+    } finally { if (aside) must(await sb.from('fee_challans').insert(aside), 'put back'); }
+  }
   await T.t('MORE-DRW-NET', 'Regression', 'Console during the drawer run', 'no errors', async () => { const c = log.console.filter((x) => !/ERR_NETWORK_CHANGED/.test(x)); ok(!c.length, c[0]); });
   await T.done(); process.exit(0);
 })().catch((e) => { console.log(e.message.split('\n')[0]); process.exit(1); });
