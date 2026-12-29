@@ -93,7 +93,7 @@ Supabase mode: "Expected monthly subscription" (contract fees of Active and Grac
 
 ## Feature Toggles (`FeatureTogglesView.tsx`)
 
-School list, Whole School or one campus, search and filters, Enable All, Disable All (confirm), Undo. A campus switch needs the school switch on. Changes save immediately.
+School list, Whole School or one campus, search and filters, Enable All, Disable All (confirm), Undo. A campus switch needs the school switch on. Changes save immediately. With no school: the module list without switches, and an Add School button.
 
 **Server enforcement of a school switch:** `requireApiAuth({ feature })` or `schoolModuleOn` on the module's APIs. Screens are also guarded per role. Campus switches are not checked by the server.
 

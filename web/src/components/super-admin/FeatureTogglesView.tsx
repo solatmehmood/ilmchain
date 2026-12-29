@@ -15,6 +15,7 @@ import { Badge, DesignModal, PageHead } from "@/components/design/kit";
 import { MOD_AFF, MOD_IC } from "@/components/design/modIcons";
 import { useRouter } from "next/navigation";
 import { SchoolCrestCell } from "@/components/super-admin/SchoolCrest";
+import { AddSchoolDrawer } from "@/components/super-admin/AddSchoolDrawer";
 
 const STATUS_TONE: Record<School["status"], string> = { Trial: "blue", Active: "green", Grace: "amber", Locked: "red" };
 
@@ -57,6 +58,7 @@ export function FeatureTogglesView() {
     }
   }, [schools]);
   const [search, setSearch] = useState("");
+  const [addOpen, setAddOpen] = useState(false);
   const [stateFilter, setStateFilter] = useState<"all" | "on" | "off">("all");
 
   const school = useMemo(
@@ -189,7 +191,61 @@ export function FeatureTogglesView() {
         </div>
       </>
     );
-  if (!school) return null;
+  // Keyed so it stays mounted when the first school replaces the empty state.
+  const addDrawer = (
+    <AddSchoolDrawer
+      key="add-school"
+      open={addOpen}
+      onClose={() => setAddOpen(false)}
+      onView={(id) => router.push(`/super-admin/schools?open=${id}`)}
+    />
+  );
+  if (!school)
+    return (
+      <>
+        <PageHead
+          title="Feature Toggles"
+          sub="Enable or disable Ilmchain modules per school or campus. Changes apply instantly."
+        />
+        <div className="card" id="ft-panel">
+          <div className="card-head">
+            <div>
+              <h3>
+                <span className="h-ic t-blue">
+                  <Icon name="layers" size={15} />
+                </span>
+                Modules
+              </h3>
+              <p>No schools yet. Add a school to switch its modules on or off.</p>
+            </div>
+            <div className="row">
+              <button className="btn btn-primary btn-sm" onClick={() => setAddOpen(true)}>
+                <Icon name="plus" size={14} />
+                Add School
+              </button>
+            </div>
+          </div>
+          <div className="sg-ft-sec">
+            <div className="sg-ft-cards">
+              {FEATURE_CATALOG.map((m) => (
+                <div key={m.key} className="sg-ft-tile">
+                  <div className="sg-ft-info">
+                    <span className="h-ic t-blue" style={{ flex: "none" }}>
+                      <Icon name={MOD_IC[m.key] || "grid"} size={15} />
+                    </span>
+                    <div style={{ minWidth: 0 }}>
+                      <b>{m.name}</b>
+                      <span>{m.desc}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        {addDrawer}
+      </>
+    );
   const n = onCount(school);
 
   return (
@@ -441,6 +497,7 @@ export function FeatureTogglesView() {
         confirmLabel="Yes, Disable All"
         confirmIcon="slash"
       />
+      {addDrawer}
     </>
   );
 }

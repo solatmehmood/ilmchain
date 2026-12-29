@@ -113,6 +113,7 @@ Rule: signed out after 5 full days unpaid (fixed). A free trial's end date is it
 | SA-FEAT-08 | Regression | Parent off: link siblings with a shared login ticked | Linked; no login, no email | Pass 2026-12-29 |
 | SA-FEAT-10 | Regression | Turn Examinations off, sign in as School Admin, open Exams And Results by menu and address | Not in the menu; page shows turned off; exam marks API empty | Pass |
 | SA-FEAT-11 | Regression | Feature Toggles lists AI Assistant; School Admin asks it a question; switch it off | Answer uses the school's own records; off removes the button and the API refuses | Pass 2026-12-29 |
+| SA-FEAT-12 | Regression | Open Feature Toggles with no school, then add one with Add School | Module list without switches; drawer stays open after saving; page then shows the school with switches | Not run |
 
 ## 8. Campuses
 | ID | Type | What to do | Expected | Result (2026-12-25) |
