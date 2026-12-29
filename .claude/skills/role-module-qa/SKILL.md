@@ -1,6 +1,6 @@
 ---
 name: role-module-qa
-description: Interactive QA skill that inspects changes or app areas, proposes matching roles and modules, asks which role(s) and module(s) to test before running, and executes deep E2E plus side-effect regression checks on the selected scope.
+description: Interactive QA skill that inspects changes or app areas, proposes matching roles and modules, asks which role(s) and module(s) to test before running, and executes deep E2E plus side-effect regression checks on the selected scope. Use for named roles, modules or recent changes; for a whole-app sweep use full-app-e2e-qa.
 ---
 
 # Role & Module QA (Ask First)
@@ -45,7 +45,7 @@ Once confirmed, run real browser automation (Playwright) against the live/local 
 - **Neighbor & Minor UI Details:** Check shared components/neighbor workflows for side-effect regressions, plus desktop and mobile overflow (`scrollWidth > clientWidth`), clipping, overlap, copy/casing/formatting, and baseline screenshot diffs where available.
 
 ## Step 2b: Visual and Truth Checks (Mandatory)
-Read `.claude/skills/_shared/visual-and-truth-checks.md` in full and run all of it: `layout-audit.cjs` at five widths, screenshots opened one by one, `web/issues/` cases, toast truth table, new-tenant journey, and the after-fix gates.
+Read `.claude/skills/_shared/visual-and-truth-checks.md` in full and run all of it: `layout-audit.cjs` at six widths, screenshots opened one by one, `web/issues/` cases, toast truth table, new-tenant journey, and the after-fix gates.
 
 ## Step 2c: Depth Checklist (Mandatory)
 Read `.claude/skills/_shared/qa-depth-checklist.md` in full and execute every section (controls enumeration, role x route matrix, direct API tests, security/IDOR, edge inputs, real cross-role flows with reload, telemetry, layout, a11y). Report counts per section; a missing section makes the verdict `PARTIAL`. Do not stop at "page rendered".

@@ -1,5 +1,7 @@
 # Seed spec (phase 1): two realistic schools, from scratch, on the real staging DB
 
+> Where this file differs, `CLAUDE.md` wins: no subscription plans or size limits, grace or read-only mode (rules 15, 16); no forced password change; no SMS; one Export button, CSV only; school/person columns left-aligned (rule 6).
+
 Staging starts empty except the Super Admin profile (verified 2026-12-21: 0 schools). Never delete what exists; add. Names carry `QA-STG` only in the *internal* tag (e-mails `+stg-…`, `manifest.json`); display names look real so UI length, wrapping and sorting are realistic. If the owner wants the schools to stay as demo data, say so in the report.
 
 ## Schools

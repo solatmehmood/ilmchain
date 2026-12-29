@@ -1,5 +1,7 @@
 # Phase checklists (2, 3, 7, 8). Counts per section in the report; a section not run = `NOT RUN + reason`.
 
+> Where this file differs, `CLAUDE.md` wins: no subscription plans or size limits, grace or read-only mode (rules 15, 16); no forced password change; no SMS; one Export button, CSV only; school/person columns left-aligned (rule 6).
+
 Roles: Super Admin (`/login`), School Owner (`group`, `/executive/*`), School Admin (`/admin/*`), Accountant, Teacher, Parent (`/<slug>/login`). Both schools, every campus (admin/accountant/teacher scoped to own campus). Pages per role: `.claude/skills/_shared/app-knowledge.md` §3 + `docs/modules/<role>.md`. Expected behaviour of every button: the module doc; anything undocumented is itself a finding (add it to the doc).
 
 ## A. Per-role walk (phase 2) — repeat for each role × school

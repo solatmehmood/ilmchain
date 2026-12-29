@@ -1,5 +1,7 @@
 # Extra checks (added after the skill's own gap analysis, 2026-12-21)
 
+> Where this file differs, `CLAUDE.md` wins: no subscription plans or size limits, grace or read-only mode (rules 15, 16); no forced password change; no SMS; one Export button, CSV only; school/person columns left-aligned (rule 6).
+
 Every line below is a ledger row (`chk:extra-checks:*`). Resolve each as PASS with evidence, FAIL with severity, NA with reason, or NOTRUN with reason.
 
 ## X1. Credentials, sessions and identity

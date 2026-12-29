@@ -1,7 +1,9 @@
 # Ilmchain Bible (`ILMCHAIN_BIBLE.md`)
 
+> Where this file differs, `CLAUDE.md` wins: no subscription plans or size limits, grace or read-only mode (rules 15, 16); no forced password change; no SMS; one Export button, CSV only; school/person columns left-aligned (rule 6).
+
 > **Canonical Product, Architecture, Security & UI Specification**  
-> **Brand & Domain:** Ilmchain (`skolgrid.com`) — Multi-year, multi-session school management SaaS platform supporting ongoing academic sessions (defaulting to `2026–27` for initial setup/demo data, with support for switching or adding future sessions).
+> **Brand & Domain:** Ilmchain (`ilmchain.com`) — Multi-year, multi-session school management SaaS platform supporting ongoing academic sessions (defaulting to `2026–27` for initial setup/demo data, with support for switching or adding future sessions).
 
 ---
 
@@ -16,14 +18,14 @@
 ## 2. Routing & Branded Logins
 
 1. **Platform Owner (Super Admin) Route:**
-   - `skolgrid.com/login` → Super Admin login → routes directly to the **Super Admin Overview Dashboard** (total registered schools, income/revenue, overdue accounts, billing states, and feature `ON/OFF` toggles).
+   - `ilmchain.com/login` → Super Admin login → routes directly to the **Super Admin Overview Dashboard** (total registered schools, income/revenue, overdue accounts, billing states, and feature `ON/OFF` toggles).
 2. **Branded School & Campus Routes:**
-   - `skolgrid.com/[schoolSlug]/login` (Single-Campus School)
-   - `skolgrid.com/[schoolSlug]/[campusSlug]/login` (Multi-Campus School Group, e.g., `skolgrid.com/beacons/campus-1`, `campus-2`, `campus-3`)
+   - `ilmchain.com/[schoolSlug]/login` (Single-Campus School)
+   - `ilmchain.com/[schoolSlug]/[campusSlug]/login` (Multi-Campus School Group, e.g., `ilmchain.com/beacons/campus-1`, `campus-2`, `campus-3`)
    - **Branded Login Requirements:** Matches `reference/ilmchain-claude-mockup.html`'s restrained SaaS craftsmanship; keeps the Ilmchain backdrop, displays the school's logo (or crest fallback), school name, and active session (`2026–27`), and applies the school's chosen accent color (set inside the Principal portal after login) strictly to the login card header and `Sign In` button. **No campus dropdown or theme picker appears on the login page** — every user's email is strictly unique (duplicate emails blocked on registration) and automatically routes them to their registered campus and role dashboard.
 3. **Self-Service Profile & Post-Logout Routing (All Roles):**
    - Every role (`Super Admin`, `Executive Principal`, `School Admin`, `Accountant`, `Teacher`, `Parent / Student`) has access to a **My Profile** panel to update personal fields (full name, phone/contact, avatar/photo) while strictly keeping `role`, `school_id`, and `campus_id` read-only and immutable.
-   - Every user's **Profile** panel contains a clear **Logout** button that clears the session and routes cleanly back to `skolgrid.com/login` (`Super Admin`) or `skolgrid.com/[schoolSlug]/login` / `skolgrid.com/[schoolSlug]/[campusSlug]/login` (school/campus users).
+   - Every user's **Profile** panel contains a clear **Logout** button that clears the session and routes cleanly back to `ilmchain.com/login` (`Super Admin`) or `ilmchain.com/[schoolSlug]/login` / `ilmchain.com/[schoolSlug]/[campusSlug]/login` (school/campus users).
 
 ---
 
@@ -66,7 +68,7 @@
   - `Active`: Full read/write access across all enabled modules (monthly anniversary billing starts on the exact first payment date).
   - `Grace Period`: Full access with a persistent, non-blocking amber warning banner reminding leadership/admin of upcoming renewal.
   - `Read-Only Lockout` / Post-Grace Lockout: Configurable per platform rules between **Blur Mode Lockout** (application rendered in blur mode behind a lockout notice blocking all actions until payment is restored) or **Force Sign-Out & Block Sign-In** (immediately signs out already-signed-in users and blocks new sign-ins until paid). All create, update, delete, and SMS/export mutation actions remain strictly blocked server-side.
-- **School Onboarding Credentials & Per-School Enabled Roles:** Whenever Super Admin registers or edits a school, Super Admin selects which roles are enabled for that school (**Required:** `School Admin`, `Teacher`; **Optional ON/OFF:** `Executive Principal`, `Accountant`, `Parent / Student`). If `Accountant` is toggled `OFF` for a school, Class Fee Setup & fee controls automatically unlock inside the `School Admin` panel; if `Accountant` is `ON`, Accountant owns fee structures & challans while School Admin sees fees read-only. Login credentials (branded portal URL `skolgrid.com/[slug]/login`, admin email, and temporary password) are automatically emailed to the entered principal email address.
+- **School Onboarding Credentials & Per-School Enabled Roles:** Whenever Super Admin registers or edits a school, Super Admin selects which roles are enabled for that school (**Required:** `School Admin`, `Teacher`; **Optional ON/OFF:** `Executive Principal`, `Accountant`, `Parent / Student`). If `Accountant` is toggled `OFF` for a school, Class Fee Setup & fee controls automatically unlock inside the `School Admin` panel; if `Accountant` is `ON`, Accountant owns fee structures & challans while School Admin sees fees read-only. Login credentials (branded portal URL `ilmchain.com/[slug]/login`, admin email, and temporary password) are automatically emailed to the entered principal email address.
 - **Feature Toggles (`ON/OFF`):**
   - Super Admin can toggle modules `ON/OFF` (e.g., Fee Vouchers & SMS, Online Auto-Attendance, Daily Diary, Test Reports, PTM & Complaints). Disabled modules are hidden or clearly marked unavailable and blocked server-side.
 

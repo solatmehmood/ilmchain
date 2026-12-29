@@ -1,5 +1,7 @@
 # API and security (phases 5 and 6)
 
+> Where this file differs, `CLAUDE.md` wins: no subscription plans or size limits, grace or read-only mode (rules 15, 16); no forced password change; no SMS; one Export button, CSV only; school/person columns left-aligned (rule 6).
+
 Auth model: `src/lib/supabase/apiGuard.ts` `requireApiAuth` — 401 unauthenticated; 403 inactive / role not allowed / `must_change_password` / deleted / expired trial / force-sign-out; 503 "service busy" on a lookup error (never a false 403); `Locked` school blocks writes. Middleware (`middleware.ts`) enforces portal prefix by role. Sessions are cookies from Supabase auth; get one per role by real login (`lib.cjs uiLogin` then `ctx.request`).
 
 ## 1. API matrix (phase 5) — every route, every method, every role

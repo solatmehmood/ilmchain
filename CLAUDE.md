@@ -26,14 +26,14 @@ Allowed differences only:
 2. **Preview-only chrome** — `#sg-preview-role-nav` select and "Switch role" quick-search entries are never ported.
 3. **No SMS** wording anywhere (email + WhatsApp only).
 4. App-only needs, each approved by the user (e.g. the Change Password card in every role's Account Settings).
-5. **All modals open as the right-side drawer** in every role (user, 2026-12-11) — `kit.tsx` `ModalAsDrawerContext` default `true`; `DesignModal` renders `DesignDrawer`. Port design modals with `DesignModal`; never hand-build a centre modal.
+5. **All modals open as the right-side drawer** in every role (user, 2026-12-11) — `kit.tsx` `ModalAsDrawerContext` default `true`; `DesignModal` renders `DesignDrawer`. Port design modals with `DesignModal`; never hand-build a centre modal. Exception (user, 2026-12-29): confirmation popups (Yes/No) appear in the centre; Add and Edit forms stay right-side drawers.
 6. **Visual fixes over the design** live only in `web/src/styles/design-fixes.css` (imported last by every portal layout): school/person columns left-aligned (supersedes the earlier centre alignment, BUG-024), plan badge spacing, feature tile icon alignment, Peak High/Low pill, school tables fitted to laptop widths; tab bars that do not fit wrap, and tables that would scroll on laptops tighten (`lib/design/fit.ts`, run by `ShellFrame`, sets `data-wrap` / `data-tight`). Also app-only: Revenue graph covers 6 months. School Admin at 901-1320px (QA 2026-12-17): tables that still overflow tighten further (smaller text, no avatars, button icons or pill dots) and the test week grid narrows without its class-code chip. All roles, staging QA 2026-12-25: from 901px money in stat cards wraps instead of being cut off; at 901-1180px the Super Admin and School Owner phone and email fields stack (rule keyed on `#sg-prof-phone`, shared by profile forms).
 
 7. User-approved (2026-12-16): at 641-900px the sidebar is a closed overlay drawer (all roles); SA Schools rows are cards at 901-1300px; SA campus drawer has no email, phone or status fields.
 
 8. User-approved (2026-12-16), Executive declutter: no stat cards on Campus Selector, no School Admins strip on Staff Directory, tabs on Fees And Expenses and Attendance And Issues, no defaulters sample; OpEx/CapEx displayed as "Running costs" / "One-time purchases" (Executive + School Admin); Executive Add Staff has no Status field (Edit keeps it) and campus "Manage Staff" opens Staff Directory filtered to that campus. See `docs/modules/school-owner.md`.
 
-9. School Admin in Supabase mode only (QA run 1 fixes, 2026-12-16; mock mode keeps the design): no "absence alerts sent to parents" clause on Attendance; Online Classes shows the stored attendee count only (no per-student log, log export, host join status or "auto-attendance" wording) and opens on the All tab; list pages show CSV + PDF without the design Export button; database ids display as short references; no "asset tag will be assigned" line. A failed live sign-in shows its error inside the shared login card (all roles). See `docs/modules/school-admin.md`.
+9. School Admin in Supabase mode only (QA run 1 fixes, 2026-12-16; mock mode keeps the design): no "absence alerts sent to parents" clause on Attendance; Online Classes shows the stored attendee count only (no per-student log, log export, host join status or "auto-attendance" wording) and opens on the All tab; list pages show CSV + PDF without the design Export button (superseded: rule 17 and Export rule, one Export button, CSV only); database ids display as short references; no "asset tag will be assigned" line. A failed live sign-in shows its error inside the shared login card (all roles). See `docs/modules/school-admin.md`.
 9. User-approved (2026-12-17): the profile menu's Logout subtitle reads "Sign out of <school name>" for every school role ("Ilmchain" for Super Admin), in the shared `design/ShellFrame.tsx`.
 
 10. User-approved (2026-12-17), Supabase mode: only the School Owner renames the school (School Name field on Executive Account Settings; read-only in School Admin > Edit Profile).
@@ -101,7 +101,7 @@ Route group: `web/src/app/(portal)/super-admin/*` — Overview, revenue, schools
 
 | Piece | File | Notes |
 |---|---|---|
-| Design CSS | `web/src/styles/design.css` | Verbatim `<style>` of `super-admin-locked.html`. Loaded **only** by `super-admin/layout.tsx`. Never hand-edit; re-copy. |
+| Design CSS | `web/src/styles/design.css` | Verbatim `<style>` of `super-admin-locked.html`. Loaded **only** by `super-admin/layout.tsx` (superseded: base CSS, every role layout imports it). Never hand-edit; re-copy. |
 | Icons | `web/src/components/design/icons.ts`, `Icon.tsx` | Verbatim design `ICONS` + `icon()`. No lucide in ported roles. |
 | Shell | `web/src/components/design/DesignShell.tsx` | topbar, sidebar (`nav-ind`), bnav, bell (billing notifs), profile menu, toasts host, `view-enter`, body classes `side-open`/`side-collapsed`/`has-savebar`. |
 | Shell switch | `web/src/components/layout/PortalShell.tsx` | `/super-admin` bypasses legacy `AppShell`. |
@@ -166,8 +166,8 @@ Release: owner tests local → deploy to staging only on owner OK → production
 
 Agents: `.claude/agents/senior-developer.md` and `.claude/agents/senior-qa.md`.
 Run as a pipeline so both work at the same time: developer ports page **N** while QA verifies page **N−1**;
-QA GAP reports go back to the developer as the next fix item. Order per role: shell → Overview → remaining pages → overlays.
-All six roles ported and QA-passed: Super Admin, School Owner, School Admin, Accountant, Teacher, Parent. Next: wire backend (still mock auth/data).
+QA GAP reports go back to the developer as the next fix item (after the owner confirms them, see "Pre-production QA"). Order per role: shell → Overview → remaining pages → overlays.
+All six roles ported and QA-passed: Super Admin, School Owner, School Admin, Accountant, Teacher, Parent. Next: wire backend (still mock auth/data). (Done: see "Backend wiring".)
 Diff each role's `<style>` block against `super-admin-locked.html` first — they differ slightly; scope CSS per role layout.
 
 ## Resuming work in a new session
@@ -241,7 +241,7 @@ Full handoff, commands and rules: `docs/progress/backend.md`. Deploy notes: `doc
 ## Known open items
 - Student feedback (2026-12-28, local, branch `feat/student-feedback`): apply migration `202612390001_student_feedback.sql` to staging/prod before deploying. School Admin does not see these notes (not asked).
 - Super Admin (2026-12-25, `feat/flat-pricing`): changes after commit `a5721a4` are uncommitted; apply migration `202612310001_guide_text_flat_pricing.sql` too. Revenue uses recorded payments; no ledger table; card "MoM revenue change". Tests: `web/scripts/qa-knowledge/sa-cases/run.sh smoke|full` (local only; full takes over 10 minutes, run in background; `extra.cjs` never run yet). All roles are finalised locally before staging (owner).
-- Staging QA full-run fixes (2026-12-23, branch `fix/staging-qa-findings`): migration `202612270001_session_alive.sql` is on staging (2026-12-23), apply to prod before deploying (signed-out and password-changed sessions stop at once; the API guard tolerates its absence). User-approved app-only changes (Supabase mode): student "Edit details", section capacity enforced, sections with students cannot be deleted, lockout rules screen says lockout is manual ("Read-Only Lockout").
+- Staging QA full-run fixes (2026-12-23, branch `fix/staging-qa-findings`): migration `202612270001_session_alive.sql` is on staging (2026-12-23), apply to prod before deploying (signed-out and password-changed sessions stop at once; the API guard tolerates its absence). User-approved app-only changes (Supabase mode): student "Edit details", section capacity enforced, sections with students cannot be deleted, lockout rules screen says lockout is manual ("Read-Only Lockout"). (Superseded by rule 16.)
 - Market-launch QA fixes (2026-12-18, local, branch `fix/launch-accuracy`, uncommitted): apply migrations `202612250001_rls_initplan_part2.sql` and `202612250002_avatar_url_text.sql` to staging/prod before deploying (RLS speed-up, avatar column). Report and per-role v1/v2: `docs/qa-launch-2026-12-18/`. Seeded test school `qa-alnoor` (693 students) is kept on the local DB.
 - Parent QA run 1 fixes (2026-12-18, local, branch `fix/parent-qa-run1`): apply migration `202612220001_issue_category_child.sql` to staging/prod before deploying. Details: `docs/progress/qa-parent-run1.md`, `docs/modules/parent.md`.
 - Teacher QA run 1 fixes (2026-12-17/18, local, branch `fix/teacher-qa-run1`): on staging/prod apply any earlier pending migrations and `202612200001`, deploy the code, then apply `202612210001` and `202612210002`. Details: `docs/progress/qa-teacher-run1.md` sections 6-7.

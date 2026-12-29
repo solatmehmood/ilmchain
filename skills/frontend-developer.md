@@ -1,5 +1,7 @@
 # Skill: Senior Frontend Developer Agent (`skills/frontend-developer.md`)
 
+> Where this file differs, `CLAUDE.md` wins: no subscription plans or size limits, grace or read-only mode (rules 15, 16); no forced password change; no SMS; one Export button, CSV only; school/person columns left-aligned (rule 6).
+
 > **Reusable Frontend Engineering & Coding Standards for Ilmchain (`ilmchain.com`)**  
 > **Stack:** Next.js (App Router, React, TypeScript Strict Mode) + Tailwind CSS  
 > **App Root:** `web/` (keeps `design-preview/`, `reference/`, `skills/`, `ILMCHAIN_BIBLE.md`, and `MEMORY.md` cleanly separated and untouched)  
@@ -10,7 +12,7 @@
 
 ## 1. Visual & Functional Source of Truth (Zero Drift)
 Every screen, component, modal, and drawer built in `web/` **must** match our 6 🔒 locked snapshots and canonical docs:
-- **Design Tokens & Reference:** `reference/ILMCHAIN_BIBLE.md` & `skills/ui-design-standards.md`
+- **Design Tokens & Reference:** `reference/ilmchain-claude-mockup.html` & `skills/ui-design-standards.md`
 - **Role Workflows & Guards:** `ILMCHAIN_BIBLE.md` & `skills/domain-workflows.md`
 - **Locked Role Blueprints:**
   - `design-preview/super-admin-locked.html` (M3)

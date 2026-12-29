@@ -1,5 +1,7 @@
 # Ilmchain App Knowledge for QA Skills (shared reference)
 
+> Where this file differs, `CLAUDE.md` wins: no forced password change; one button named Export, CSV only; no subscription plans or read-only mode; page URL `/owner` replaces `/executive` (API, component and style names keep `executive`); Super Admin has no plans page or `plans`/`billing-rules` API.
+
 Used by `role-module-qa` and `full-app-e2e-qa`. Condensed map of the app so QA starts informed.
 Source of truth stays in `CLAUDE.md` and `docs/*`; if this file disagrees with code or docs, trust code, then docs, and fix this file.
 Last verified: 2026-12-15.

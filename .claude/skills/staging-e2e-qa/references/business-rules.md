@@ -1,5 +1,7 @@
 # Business rules, time logic and notifications (phase 4b): every rule proven by changing time and state on staging
 
+> Where this file differs, `CLAUDE.md` wins: no subscription plans or size limits, grace or read-only mode (rules 15, 16); no forced password change; no SMS; one Export button, CSV only; school/person columns left-aligned (rule 6).
+
 Why this file exists: no scheduler exists (`vercel.json` has no crons/schedules; no `schedule` job; `api/schedule` is a read-only timetable snapshot). Every "automatic" behaviour is therefore either **evaluated at request/render time from the date** or **triggered by a user action**. Each rule below must be exercised on a **throwaway school** (never School A/B): set state with the service-role client (`schools.status`, `trial_ends_at`, `lockout_mode`, `deleted_at`, challan `due_date`, etc.), then check every layer that enforces it: `middleware.ts` (pages), `lib/supabase/apiGuard.ts` (APIs, with a short read cache), `AuthProvider`/`LockoutGate`/`schoolChrome` (UI, banners, auto sign-out), e-mails, and what each role sees. "Today" = `getAppToday()` in Asia/Karachi (00:00–05:00 PKT is still "yesterday" in UTC).
 
 Candidate findings read from the code on 2026-12-21 (UNVERIFIED until reproduced; each also has a row below):

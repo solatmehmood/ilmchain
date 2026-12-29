@@ -5,6 +5,8 @@ description: Release-gate QA on the hosted STAGING stack (real Supabase DB, neve
 
 # Staging E2E QA — the production go/no-go gate
 
+> Where this file differs, `CLAUDE.md` wins: no subscription plans or size limits, grace or read-only mode (rules 15, 16); no forced password change; no SMS; one Export button, CSV only; school/person columns left-aligned (rule 6).
+
 **First read `docs/QA_REGRESSION_GUIDE.md`** and follow its "Steps followed for a role" and "What connects to what"; update it when a new connection or check is found.
 
 Purpose: prove, on the real hosted database, that Ilmchain is safe to hand to a paying client. Output is a signed **GO / NO-GO** with evidence. Nothing here is "close enough": an unrun check is `NOT RUN`, never `PASS`.

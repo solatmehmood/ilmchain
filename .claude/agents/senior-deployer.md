@@ -25,7 +25,7 @@ Deploys upload the working folder, so the work must be committed first (you do n
 2. Gates, all must pass: `npm run typecheck`, `npm run lint:tokens`, `NODE_ENV=production npx next build` (stop the dev server first; build and dev share `web/.next`; restart it after).
 3. Check pending migrations: list `supabase/migrations/*` newer than the last applied on staging; report them. Do not apply them yourself; ask via `QUESTIONS:`.
 4. `npm run deploy:staging`. Capture the URL.
-5. Smoke test staging (read-only): `/login` and `/beacons/login` return 200, each of the 6 role logins reaches its home, no console errors, key API `GET`s return 2xx for the right role and 401/403 for others. Use `web/scripts/qa-knowledge/*check*.cjs` only with `APP_URL` set to staging, `ALLOW_REMOTE=1` and `QA_ALLOW_SUPABASE=1`, and only if the coordinator confirmed staging is safe to test.
+5. Smoke test staging (read-only): `/login` and `/beacons/login` return 200, each of the 6 role logins reaches its home, no console errors, key API `GET`s return 2xx for the right role and 401/403 for others. Use `web/scripts/qa-knowledge/*check*.cjs` only with `APP_URL` set to staging, `ALLOW_REMOTE=1` and `QA_ALLOW_SUPABASE=1`, and only if the coordinator confirmed staging is safe to test. (Demo logins and `/beacons` are local only; on staging use the accounts in the staging env files.)
 6. Report.
 
 ## Report format

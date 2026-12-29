@@ -1,5 +1,7 @@
 # Domain Workflows (`skills/domain-workflows.md`)
 
+> Where this file differs, `CLAUDE.md` wins: no subscription plans or size limits, grace or read-only mode (rules 15, 16); no forced password change; no SMS; one Export button, CSV only; school/person columns left-aligned (rule 6).
+
 > **Status:** Blueprint ready to be finalized from approved `design-preview/` UI screens.
 
 ---

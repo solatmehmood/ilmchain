@@ -1,5 +1,7 @@
 # Visual and truth checks (mandatory for every QA run and before any "fixed" claim)
 
+> Where this file differs, `CLAUDE.md` wins: no forced password change; one button named Export, CSV only; no subscription plans or read-only mode; page URL `/owner` replaces `/executive` (API, component and style names keep `executive`); Super Admin has no plans page or `plans`/`billing-rules` API.
+
 Loaded by `role-module-qa` and `full-app-e2e-qa`. Every item exists because a real defect got through without it.
 A check that was not run is reported as **NOT RUN**, never as passed.
 

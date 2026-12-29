@@ -1,5 +1,7 @@
 # Go / No-Go gate (phase 9)
 
+> Where this file differs, `CLAUDE.md` wins: no subscription plans or size limits, grace or read-only mode (rules 15, 16); no forced password change; no SMS; one Export button, CSV only; school/person columns left-aligned (rule 6).
+
 ## Severity
 - **Blocker**: wrong money/figure, cross-tenant or cross-role data exposure or write, data loss, login/first-sign-in failure, a core flow that cannot complete, 5xx on a main path, unsafe migration order, secret exposure.
 - **Major**: wrong non-money figure, validation gap that stores bad data, silent failure (success toast without saved row), unusable at a supported width, > 8 s page/API at seed volume, missing guard on a non-sensitive route.
