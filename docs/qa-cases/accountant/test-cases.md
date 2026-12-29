@@ -14,6 +14,7 @@ Run 2026-12-28 on a throwaway school (`qa-acc`). Runners: `web/scripts/qa-knowle
 | API-PAY-06 | Regression | Pay a Paid voucher again | refused, paid amount unchanged | Pass 2026-12-28 |
 | API-PAY-07 | Regression | Two payments of one voucher at the same time | one accepted, one receipt | Pass 2026-12-28 |
 | API-PAY-08 | Regression | Receipt numbers | all unique | Pass 2026-12-28 |
+| API-PAY-09 | Security | Part amount that is neither the full balance nor the next installment | refused 400, nothing saved; the installment is accepted | Pass 2026-12-29 |
 | API-SEC-01 | Security | Other campus accountant pays a Main Campus voucher | 404 | Pass 2026-12-28 |
 | API-SAL-01 | Smoke | Save salaries with a deduction type | stored | Pass 2026-12-28 |
 | API-SAL-02 | Security | Own salary, other campus staff, bad figures | 403, 404, 400 | Pass 2026-12-28 |
