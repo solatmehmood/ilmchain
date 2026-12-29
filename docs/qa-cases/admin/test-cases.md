@@ -258,7 +258,7 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 | AD-TST-06 | Regression | Same class, overlapping time | Refused with a message; nothing stored | Pass 2026-12-28 |
 | AD-TST-07 | Regression | Two classes in the same classroom at the same time | Refused | Pass 2026-12-28 |
 | AD-TST-08 | Regression | Same class, later the same day | Accepted | Pass 2026-12-28 |
-| AD-TST-09 | Regression | This Week / Next Week and 14-day cards | Count coming tests of this and next week (Monday to Sunday, Saturday included) and the next 14 days | Not run |
+| AD-TST-09 | Regression | This Week / Next Week and 14-day cards | Count coming tests of this and next week (Monday to Sunday, Saturday included) and the next 14 days | Pass 2026-12-29 |
 | AD-TST-10 | Regression | Edit a test: title and marks; reload | Saved and shown | Pass 2026-12-28 |
 | AD-TST-11 | Regression | Edit a test into an overlapping time | Refused; time unchanged | Pass 2026-12-28 |
 | AD-TST-12 | Regression | Schedule an Exam; Tests and Exams tabs | Each tab lists only its own kind | Pass 2026-12-28 |
@@ -423,4 +423,4 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 | TC-PRM-LAY-01 | Regression | Admin Promotion: open a class, pills, search, Reset, select all, bulk decision, Save Draft | Counts and selection follow filters; bulk bar only with a selection; draft saved | Pass 2026-12-28 |
 | AD-ORD-01 | Regression | Every page with stat cards, 1440 and 390 wide | Order: head, stat cards, pills / search / dropdowns, list | Pass 2026-12-29 |
 | AD-ORD-02 | Regression | Every tab bar on pages and in drawers | Pills; no tray or underline tabs | Pass 2026-12-29 |
-| AD-UI-90 | Regression | Student Profile of a student with no date of birth | No age chip (no "— years") | Not run |
+| AD-UI-90 | Regression | Student Profile of a student with no date of birth | No age chip (no "— years") | Pass 2026-12-29 |

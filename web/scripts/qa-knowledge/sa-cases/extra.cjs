@@ -1,4 +1,5 @@
 const WEB=require('path').resolve(__dirname,'../../..'); const OUT=process.env.SA_OUT||__dirname;
+const pickv=async(loc,re)=>{await loc.first().click(); const pg=loc.page(); await pg.locator('.ss-list:visible .ss-opt-lbl').filter({hasText:re}).first().click(); await pg.waitForTimeout(500);};
 const L={...require(WEB+'/scripts/qa-knowledge/sa-lib.cjs'),APP:'http://localhost:3012'}; const {chromium}=require(L.PW);
 const stamp=Date.now().toString(36), sleep=ms=>new Promise(r=>setTimeout(r,ms)); const day=n=>{const d=new Date(Date.now()+n*864e5);return d.toLocaleDateString('en-CA',{timeZone:'Asia/Karachi'})};
 let saId; const made=[]; const users=[]; let keep, t0;
@@ -31,9 +32,9 @@ let saId; const made=[]; const users=[]; let keep, t0;
   await step('rev',async()=>{ E=await mk('rv'); const p=await api('POST',`/api/super-admin/schools/${E.row.id}`,{action:'mark_paid',due:(E.row.trial_ends_at||E.row.next_invoice_date),amount_pkr:777000,method:'Cash',reference:'QA-REV-'+stamp,paid_on:today,proof:null});
     await go('/super-admin/revenue'); const t=await q1(); const csv=await dl('button:has-text("Export Report")').catch(e=>''); 
     rec('SA-REV-02',p.s<300&&csv.includes(E.name)&&csv.includes('777000')&&!/No payments recorded/.test(t),{s:p.s,j:p.j,csv:csv.slice(0,150)});
-    await page.selectOption('select[aria-label="Filter payment status"]','unpaid'); await sleep(800); const u=await q1(); await page.selectOption('select[aria-label="Filter payment status"]','paid'); await sleep(800); const pd=await q1();
-    rec('SA-REV-03',!u.includes(E.name)&&pd.includes(E.name),'status filter'); await page.screenshot({path:OUT+'/revenue.png',fullPage:true}); });
-  await step('deleted',async()=>{ const G=await mk('dz'); await api('DELETE',`/api/super-admin/schools/${G.row.id}`,{reason:'qa'}); await go('/super-admin/deleted');
+    const st=page.locator('[aria-label="Filter payment status"]'); await pickv(st,/^\s*unpaid/i); await sleep(800); const u=await dl('button:has-text("Export Report")').catch(()=>''); await pickv(st,/^\s*paid/i); await sleep(800); const pd=await dl('button:has-text("Export Report")').catch(()=>'');
+    rec('SA-REV-03',!u.includes(E.name)&&pd.includes(E.name)&&/MoM revenue change/i.test(t),'status filter'); await page.screenshot({path:OUT+'/revenue.png',fullPage:true}); });
+  await step('deleted',async()=>{ const G=await mk('dz'); await api('DELETE',`/api/super-admin/schools/${G.row.id}`,{reason:'qa',confirmName:G.name}); await go('/super-admin/deleted');
     await page.fill('input[aria-label="Search deleted schools"]',G.name); await sleep(500); const n=await page.locator('tr.tr-deleted').count(); await page.fill('input[aria-label="Search deleted schools"]','zzzz-none'); await sleep(500); const z=await page.locator('tr.tr-deleted').count();
     rec('SA-DEL-09',n===1&&z===0,{n,z}); await page.fill('input[aria-label="Search deleted schools"]',''); const csv=await dl('button:has-text("Export")'); rec('SA-DEL-10',csv.includes(G.name),csv.slice(0,150)); });
   await step('bell',async()=>{ const H=await mk('bl'); await sb.from('schools').update({next_invoice_date:day(-2)}).eq('id',H.row.id); await go('/super-admin');

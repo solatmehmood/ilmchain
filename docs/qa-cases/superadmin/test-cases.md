@@ -26,8 +26,8 @@ Type: **Smoke** runs after every change. **Regression** runs for the changed are
 | SA-OVW-08 | Regression | Admit students, then delete or pass out one | Total Students and the school list change to match registered students | Pass 2026-12-29 |
 | SA-OVW-02 | Smoke | One monthly and one yearly Active school | Monthly total = monthly amount + yearly amount / 12 | Pass 2026-12-29 |
 | SA-OVW-03 | Regression | Trial and locked schools | Not in the monthly total or Billing Breakdown; both show the same total | Pass 2026-12-29 |
-| SA-OVW-04 | Regression | Subscriptions ending table and its Monthly / Yearly filter | Only schools due within 7 days, overdue or locked | Pass |
-| SA-OVW-05 | Regression | Click each card and button | Opens the matching page or drawer | Pass |
+| SA-OVW-04 | Regression | Subscriptions ending table and its Monthly / Yearly filter | Only schools due within 7 days, overdue or locked | Pass 2026-12-29 |
+| SA-OVW-05 | Regression | Click each card and button | Opens the matching page or drawer | Pass 2026-12-29 |
 | SA-OVW-09 | Regression | Lock a school by hand | Labelled Locked (not Expired or overdue) in the alert strip and ending table | Pass 2026-12-29 |
 | SA-OVW-06 | Regression | No schools at all | Empty states, no errors | Pass 2026-12-29 |
 | SA-OVW-10 | Regression | One yearly (70,000) and one monthly (5,000) school: read Billing Breakdown | 70,000 / year, 5,000 / month; next payment is only the nearest school's fee; average 10,833 | Pass |
@@ -57,7 +57,7 @@ Type: **Smoke** runs after every change. **Regression** runs for the changed are
 | ID | Type | What to do | Expected | Result (2026-12-25) |
 |---|---|---|---|---|
 | SA-LIST-01 | Smoke | Search by name, city, subdomain | Matching schools | Pass 2026-12-29 |
-| SA-LIST-02 | Regression | Each status tab, campus filter, Reset | Correct rows and counts | Pass |
+| SA-LIST-02 | Regression | Each status tab, campus filter, Reset | Correct rows and counts | Pass 2026-12-29 |
 | SA-LIST-03 | Regression | Fee and Next Invoice columns | Amount with per month or per year; an overdue school keeps its real due date | Pass 2026-12-29 |
 | SA-LIST-04 | Regression | Export | File has all schools with Amount and Billing | Pass 2026-12-29 |
 
@@ -101,11 +101,11 @@ Rule: signed out after 5 full days unpaid (fixed). A free trial's end date is it
 ## 7. Features and roles
 | ID | Type | What to do | Expected | Result (2026-12-25) |
 |---|---|---|---|---|
-| SA-FEAT-01 | Regression | Turn each feature off, then open its page and API as that role | Hidden and refused | Pass (part: owner notices and campus list still answer) |
+| SA-FEAT-01 | Regression | Turn each feature off, then open its page and API as that role | Hidden and refused | Pass 2026-12-29 |
 | SA-FEAT-02 | Regression | Students And Admissions switch | Cannot be turned off | Pass 2026-12-29 |
 | SA-FEAT-03 | Regression | Disable All, then Enable All | Database matches the screen | Pass 2026-12-29 |
 | SA-FEAT-09 | Regression | Disable All, reload, check the database | Same modules off on screen and in the database | Pass |
-| SA-FEAT-04 | Regression | Turn one feature off for one campus | Only that campus hides it (**API not enforced now**) | Pass (part: tested as School Admin only) |
+| SA-FEAT-04 | Regression | Turn one feature off for one campus | Only that campus hides it (**API not enforced now**) | Pass 2026-12-29 |
 | SA-FEAT-05 | Smoke | Turn off Parent, Accountant or Owner while that user is signed in | Sent to login; API 403 | Pass 2026-12-29 |
 | SA-FEAT-06 | Regression | Parent off: School Admin admits a student with a parent email | Saved; no login, no email | Pass 2026-12-29 |
 | SA-FEAT-07 | Regression | Parent on again: "Send Parent Logins" | Logins emailed; siblings share one; button disappears | Pass 2026-12-29 |

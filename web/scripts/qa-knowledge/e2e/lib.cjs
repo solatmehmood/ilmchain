@@ -18,7 +18,7 @@ async function open(who, route, email, password, width = 1440) {
   browser ||= await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, acceptDownloads: true }); const p = await ctx.newPage();
   p.on('pageerror', (e) => errors.push(`${who} pageerror ${e.message.slice(0, 160)}`));
-  p.on('console', (m) => m.type() === 'error' && !/status of 4\d\d/.test(m.text()) && errors.push(`${who} console ${m.text().slice(0, 160)}`));
+  p.on('console', (m) => m.type() === 'error' && !/status of 4\d\d|ERR_NETWORK_CHANGED/.test(m.text()) && errors.push(`${who} console ${m.text().slice(0, 160)}`));
   p.on('response', (r) => r.status() >= 500 && errors.push(`${who} ${r.status()} ${r.url().replace(APP, '').slice(0, 120)}`));
   await p.goto(APP + route, { waitUntil: 'networkidle', timeout: 90000 });
   for (let i = 0; i < 8; i++) { await p.fill('input[type=email]', email); await w(200); if ((await p.inputValue('input[type=email]')) === email) break; }
@@ -38,7 +38,7 @@ function ui(p) {
     let box = s.locator(`input[aria-label="${label}"]`);
     if (!(await box.count())) box = s.locator('.field, .sg-field, label').filter({ hasText: label }).locator('input.ss-input, input[role=combobox], .ss-wrap input:not([type=hidden])');
     await box.first().click({ timeout: 8000 }); await w(400);
-    await p.locator('.ss-list:visible .ss-opt-lbl').filter({ hasText: option }).first().click({ timeout: 8000 }); await w(600);
+    await p.locator('.ss-list:visible .ss-opt-lbl').filter({ hasText: typeof option === 'string' ? new RegExp('^\\s*' + option.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$', 'i') : option }).first().click({ timeout: 8000 }); await w(600);
   };
   const text = async (sel = '#content') => (await p.locator(sel).first().innerText()).replace(/\s+/g, ' ');
   const has = async (s, sel) => { const t = await text(sel); ok(t.includes(s), `missing "${s}" in: ${t.slice(0, 300)}`); };

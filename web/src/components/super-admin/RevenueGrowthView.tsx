@@ -160,7 +160,7 @@ export function RevenueGrowthView() {
     const prevLabel = monthLabel(hist[hist.length - 2].period);
     const trendSub =
       delta > 0
-        ? `+${deltaPct}% vs ${prevLabel} · Gaining`
+        ? `${prevCol ? `+${deltaPct}% ` : "Up "}vs ${prevLabel} · Gaining`
         : delta < 0
           ? `-${deltaPct}% vs ${prevLabel} · Losing`
           : "No change vs prior month";
