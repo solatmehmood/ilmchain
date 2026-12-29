@@ -34,7 +34,7 @@ Data created: schools, campuses, users by role, students, challans, payments (PK
 Phase results: 0..8 each `x/y` with failures
 Findings: id · severity · role/page/API · steps · expected · actual · evidence path · KNOWN? · owner decision needed?
 Calculation reconciliation tables (calculations.md §Output)
-Toast truth table · screens opened by width · issues/ cases · NOT RUN list with reasons
+Toast truth table · screens opened by width · past-defect cases · NOT RUN list with reasons
 Manifest diff (rows before/after security phase)
 Performance table (median/p95)
 Prod-readiness checklist (above) with status

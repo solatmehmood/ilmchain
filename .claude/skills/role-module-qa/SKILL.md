@@ -45,7 +45,7 @@ Once confirmed, run real browser automation (Playwright) against the live/local 
 - **Neighbor & Minor UI Details:** Check shared components/neighbor workflows for side-effect regressions, plus desktop and mobile overflow (`scrollWidth > clientWidth`), clipping, overlap, copy/casing/formatting, and baseline screenshot diffs where available.
 
 ## Step 2b: Visual and Truth Checks (Mandatory)
-Read `.claude/skills/_shared/visual-and-truth-checks.md` in full and run all of it: `layout-audit.cjs` at six widths, screenshots opened one by one, `web/issues/` cases, toast truth table, new-tenant journey, and the after-fix gates.
+Read `.claude/skills/_shared/visual-and-truth-checks.md` in full and run all of it: `layout-audit.cjs` at six widths, screenshots opened one by one, past-defect cases, toast truth table, new-tenant journey, and the after-fix gates.
 
 ## Step 2c: Depth Checklist (Mandatory)
 Read `.claude/skills/_shared/qa-depth-checklist.md` in full and execute every section (controls enumeration, role x route matrix, direct API tests, security/IDOR, edge inputs, real cross-role flows with reload, telemetry, layout, a11y). Report counts per section; a missing section makes the verdict `PARTIAL`. Do not stop at "page rendered".

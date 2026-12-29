@@ -21,12 +21,12 @@ off-centre tile icons, badges crowding the line below, crowded or out-of-plot ch
 - Also capture drawers, modals, menus, tabs, empty and error states; the script only loads pages.
 - Look for crowding, misalignment, clipping, uneven spacing, low contrast, labels that disagree with data, uneven `.page-actions` / footer button heights, and redundant export buttons (use explicit `Export CSV` / `Export PDF` labels).
 - A flaw copied from `design-preview/*-locked.html` is still a finding: mark it DESIGN and ask before changing it.
-- `web/issues/`: open every image; each marked area is a required check, named in the report with PASS/FAIL.
-  If the audit cannot detect a marked defect, add a check for it to `layout-audit.cjs`.
+- Every row of the past-defect table below is a required check, named in the report with PASS/FAIL.
+  A new defect the audit cannot detect gets a check in `layout-audit.cjs` and a new row.
 
-`web/issues/` screenshots (2026-12-12) and the check that flags each marked box (confirmed on the pre-fix commit `f42889e`):
+Past defects the owner reported (2026-12-12) and the check that flags each (confirmed on the pre-fix commit `f42889e`):
 
-| Image | Marked defect | Check | Width |
+| Case | Defect | Check | Width |
 |---|---|---|---|
 | 23-10, 23-13 | chart value label past the plot; `Avg` tag on its line | `CHART-OUTSIDE`, `CHART-TAG-ON-LINE` | all |
 | 23-13 | filter "4 Mo" vs "6-month" caption; Peak High / Low pills crowding text | `LABEL-DATA`, `CROWDED-BELOW` | all |
@@ -34,7 +34,7 @@ off-centre tile icons, badges crowding the line below, crowded or out-of-plot ch
 | 23-14, 23-16 | plan badge touching price | `TOUCHING` | all |
 | 23-15 | feature tile icons off centre | `ICON-OFFCENTRE` | all |
 
-Include the width the reporter used; a new screenshot gets a new row.
+Include the width the reporter used.
 
 ## 3. Truth of every success message (Supabase mode)
 For every action that shows a success toast or closes a form, fill one row. No evidence = FAIL.
@@ -63,7 +63,7 @@ A test that only reached one outcome (for example "no guardian email") does not 
 - CSS fixes are re-measured at all six widths; a rule scoped by a loose selector (`> *`) is checked on every table it matches.
 
 ## 7. Report must contain
-Screens opened (by width) · `web/issues/` cases · audit SUMMARY and findings · toast truth table · paths NOT RUN ·
+Screens opened (by width) · past-defect cases · audit SUMMARY and findings · toast truth table · paths NOT RUN ·
 test data created and removed · time of last code edit versus evidence.
 Never write "no layout issues" from diffs alone; write "no differences from baseline; visuals not reviewed".
 
