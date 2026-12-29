@@ -24,7 +24,7 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { downloadCSV } from "@/lib/utils/format";
 import { compressImageFile } from "@/lib/utils/imageCompression";
 import { Icon } from "@/components/design/Icon";
-import { Badge, DesignDrawer, DesignModal, Field, PageHead, FormError, ModalAsDrawerContext } from "@/components/design/kit";
+import { uploadKeys, Badge, DesignDrawer, DesignModal, Field, PageHead, FormError, ModalAsDrawerContext } from "@/components/design/kit";
 import { ConfirmPopup } from "@/components/design/ConfirmPopup";
 import { enrolledOf } from "@/components/super-admin/studentCount";
 import { AddSchoolDrawer, COUNTRIES, PAYMENT_METHODS, RolesSection, Segx, SlugField } from "@/components/super-admin/AddSchoolDrawer";
@@ -390,22 +390,22 @@ export function SchoolsBillingView() {
     setDelId(id);
     setDelReason("");
   };
-  const submitDelete = (e: React.FormEvent) => {
+  const submitDelete = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!delSchool) return;
-    softDeleteSchool(delSchool.id, delReason);
+    const gone = delSchool;
     setDelId(null);
     setDr(null);
-    const gone = delSchool;
+    if (!(await softDeleteSchool(gone.id, delReason))) return;
     toast(`${gone.name} moved to Deleted Schools`, "ok", `Restorable until ${fdate(addDays(TODAY, 30))}.`, {
       label: "Undo",
       icon: "undo",
       onClick: () => {
-        restoreSchool(gone.id);
-        toast(`${gone.name} restored`, "ok");
+        void restoreSchool(gone.id).then((ok) => ok && toast(`${gone.name} restored`, "ok"));
       },
     });
   };
+  const savingCampus = useRef(false);
   const confirmDeleteCampus = () => {
     if (!delCampusAsk) return;
     const x = S.find((s) => s.id === delCampusAsk.sid);
@@ -424,7 +424,7 @@ export function SchoolsBillingView() {
   };
 
   // ---------- status ----------
-  const confirmStatus = () => {
+  const confirmStatus = async () => {
     if (!statusAsk) return;
     const x = S.find((s) => s.id === statusAsk.id);
     if (!x) return;
@@ -437,7 +437,8 @@ export function SchoolsBillingView() {
         `Billing status changed: ${STATUS_LABEL[prev]} → ${STATUS_LABEL[st]}${noteClean ? ` · ${noteClean}` : ""}`
       ),
     };
-    editSchool(x.id, patch, { statusNote: noteClean || undefined, notifyPrincipal: statusNotify });
+    setStatusAsk(null);
+    if (!(await editSchool(x.id, patch, { statusNote: noteClean || undefined, notifyPrincipal: statusNotify }))) return;
     const T: Record<string, [string, "ok" | "warn" | "locked", string]> = {
       Active: ["School unlocked", "ok", `${x.name} can sign in again unless a payment is overdue.`],
       Grace: ["Payment overdue", "warn", `${x.name} has a payment overdue.`],
@@ -449,11 +450,9 @@ export function SchoolsBillingView() {
       label: "Undo",
       icon: "undo",
       onClick: () => {
-        editSchool(x.id, { status: prev }, { notifyPrincipal: statusNotify });
-        toast("Change undone", "info", `${x.name} is ${STATUS_LABEL[prev]} again.`);
+        void editSchool(x.id, { status: prev }, { notifyPrincipal: statusNotify }).then((ok) => ok && toast("Change undone", "info", `${x.name} is ${STATUS_LABEL[prev]} again.`));
       },
     });
-    setStatusAsk(null);
   };
 
   const markPaid = (x: School, invIds: string[]) => {
@@ -505,24 +504,27 @@ export function SchoolsBillingView() {
     setCfErr("");
     setCampusForm({ sid, cid });
   };
-  const submitCampus = (e: React.FormEvent) => {
+  const submitCampus = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!campusForm) return;
     const x = S.find((s) => s.id === campusForm.sid);
     if (!x) return;
     if (!cf.name.trim() || !cf.area.trim()) return setCfErr("Enter a campus name and its area or address.");
     if (!campusForm.cid && !/^[A-Za-z0-9]{2,5}$/.test(cf.code.trim())) return setCfErr("Short code must be 2–5 letters or numbers.");
+    if (savingCampus.current) return;
+    let saved = true;
+    savingCampus.current = true;
     if (campusForm.cid) {
       const existing = x.campuses.find((c) => c.id === campusForm.cid);
       if (existing) {
-        saveCampus(
+        saved = await saveCampus(
           x.id,
           { ...existing, name: cf.name.trim(), city: cf.area.trim(), headName: cf.head.trim() || "To be assigned" },
           "edit"
         );
       }
     } else {
-      saveCampus(
+      saved = await saveCampus(
         x.id,
         {
           id: `${x.id}-C${Date.now()}`,
@@ -538,6 +540,8 @@ export function SchoolsBillingView() {
         "add"
       );
     }
+    savingCampus.current = false;
+    if (!saved) return setCfErr("The campus was not saved.");
     editSchool(x.id, {
       activityLog: log(x, campusForm.cid ? `Campus updated · ${cf.name.trim()}` : `Campus added · ${cf.name.trim()}`),
     });
@@ -1086,7 +1090,7 @@ export function SchoolsBillingView() {
                     )}
                   </span>
                   <div className="row" style={{ gap: 8 }}>
-                    <label className="btn btn-sm" style={{ cursor: "pointer" }}>
+                    <label {...uploadKeys} className="btn btn-sm" style={{ cursor: "pointer" }}>
                       <Icon name="upload" size={13} />
                       {ef.logoUrl ? "Change Logo" : "Upload Logo"}
                       <input type="file" name="logo" accept="image/*" hidden onChange={onEditLogoPick} />

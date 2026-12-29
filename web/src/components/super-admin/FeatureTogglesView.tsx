@@ -83,7 +83,7 @@ export function FeatureTogglesView() {
     window.clearTimeout((el as HTMLElement & { _t?: number })._t);
     (el as HTMLElement & { _t?: number })._t = window.setTimeout(() => el.classList.remove("show"), 1400);
   };
-  const toggle = (f: FeatureMeta) => {
+  const toggle = async (f: FeatureMeta) => {
     if (!school) return;
     if (f.key === "students" && isOn(school, campus, f.key)) {
       toast(`${f.name} is required`, "info", "The school needs it to add students, so it cannot be switched off.");
@@ -95,8 +95,8 @@ export function FeatureTogglesView() {
         toast(`${f.name} is off for the whole school`, "info", `Turn it on under Whole School first — then ${campus.name} can use it.`);
         return;
       }
-      toggleCampusFeature(school.id, campus.id, f.key);
       const n = campusOnCount(campus) + (was ? -1 : 1);
+      if (!(await toggleCampusFeature(school.id, campus.id, f.key))) return;
       toast(
         `${f.name} turned ${was ? "off" : "on"} at ${campus.name}`,
         was ? "warn" : "ok",
@@ -104,15 +104,14 @@ export function FeatureTogglesView() {
         {
           label: "Undo",
           onClick: () => {
-            toggleCampusFeature(school.id, campus.id, f.key);
-            toast("Change undone", "info", `${f.name} is ${was ? "on" : "off"} again at ${campus.name}.`);
+            void toggleCampusFeature(school.id, campus.id, f.key).then((ok) => ok && toast("Change undone", "info", `${f.name} is ${was ? "on" : "off"} again at ${campus.name}.`));
           },
         }
       );
     } else {
-      toggleSchoolFeature(school.id, f.key);
       const v = !was;
       const n = onCount(school) + (v ? 1 : -1);
+      if (!(await toggleSchoolFeature(school.id, f.key))) return;
       toast(
         `${f.name} turned ${v ? "on" : "off"}`,
         v ? "ok" : "warn",
@@ -120,8 +119,7 @@ export function FeatureTogglesView() {
         {
           label: "Undo",
           onClick: () => {
-            toggleSchoolFeature(school.id, f.key);
-            toast("Change undone", "info", `${f.name} is ${was ? "on" : "off"} again for ${school.name}.`);
+            void toggleSchoolFeature(school.id, f.key).then((ok) => ok && toast("Change undone", "info", `${f.name} is ${was ? "on" : "off"} again for ${school.name}.`));
           },
         }
       );
@@ -130,7 +128,7 @@ export function FeatureTogglesView() {
   };
 
   const [confirmOff, setConfirmOff] = useState(false);
-  const setAll = (on: boolean, confirmed = false) => {
+  const setAll = async (on: boolean, confirmed = false) => {
     if (!school) return;
     if (!on && !confirmed) {
       setConfirmOff(true);
@@ -147,11 +145,10 @@ export function FeatureTogglesView() {
       toast(`Nothing to change at ${campus?.name ?? school.name}.`, "info");
       return;
     }
-    todo.forEach((f) =>
-      campus
-        ? toggleCampusFeature(school.id, campus.id, f.key)
-        : toggleSchoolFeature(school.id, f.key)
+    const saved = await Promise.all(
+      todo.map((f) => (campus ? toggleCampusFeature(school.id, campus.id, f.key) : toggleSchoolFeature(school.id, f.key)))
     );
+    if (saved.includes(false)) return;
     toast(
       `${todo.length} module${todo.length > 1 ? "s" : ""} turned ${on ? "on" : "off"} at ${
         campus?.name ?? school.name

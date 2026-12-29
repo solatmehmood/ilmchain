@@ -8,7 +8,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { useToast } from "@/components/ui/ToastProvider";
 import { compressImageFile } from "@/lib/utils/imageCompression";
 import { Icon } from "@/components/design/Icon";
-import { FormError, PageHead } from "@/components/design/kit";
+import { uploadKeys, FormError, PageHead } from "@/components/design/kit";
 import { PHONE_ERROR, isValidPhone } from "@/lib/utils/phone";
 import { initials } from "@/lib/design/markup";
 import { ChangePasswordCard } from "@/components/design/ChangePasswordCard";
@@ -105,7 +105,7 @@ export function SuperAdminAccountView() {
               </div>
               <div className="sm muted">Super Admin · {session.user.email}</div>
               <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
-                <label className="btn btn-sm" style={{ cursor: "pointer" }}>
+                <label {...uploadKeys} className="btn btn-sm" style={{ cursor: "pointer" }}>
                   <Icon name="upload" size={13} />
                   Upload Picture
                   <input type="file" accept="image/*" hidden onChange={onAvatar} />

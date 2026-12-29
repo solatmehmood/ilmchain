@@ -3,7 +3,7 @@
 import { DateField } from "@/components/design/CalendarFilter";
 import { Select } from "@/components/design/Select";
 import React, { useState } from "react";
-import { DesignModal, Field, FormError } from "@/components/design/kit";
+import { uploadKeys, DesignModal, Field, FormError } from "@/components/design/kit";
 import { Icon } from "@/components/design/Icon";
 import { MAX_PROOF_CHARS, PAYMENT_METHODS_RECEIVED, type NewPayment } from "@/lib/config/payments";
 import { compressImageFile } from "@/lib/utils/imageCompression";
@@ -86,7 +86,7 @@ export function MarkPaidForm({ school, onClose, onSave }: { school: School; onCl
         <div className="field span2">
           <span className="lbl">Screenshot</span>
           <div className="row" style={{ gap: 8 }}>
-            <label className="btn btn-sm" style={{ cursor: "pointer" }}>
+            <label {...uploadKeys} className="btn btn-sm" style={{ cursor: "pointer" }}>
               <Icon name="upload" size={13} />
               {proof ? "Change Screenshot" : "Upload Screenshot"}
               <input type="file" name="proof" accept="image/png,image/jpeg,image/webp" aria-label="Payment screenshot" hidden onChange={(e) => void pick(e)} />

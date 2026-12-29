@@ -1,5 +1,6 @@
 "use client";
 
+import { uploadKeys } from "@/components/design/kit";
 import { Select } from "@/components/design/Select";
 import React, { useMemo, useState } from "react";
 import {
@@ -206,7 +207,7 @@ export function HowToUseView() {
     setUploadedBlobUrl(url);
   };
 
-  const handlePublishGuide = () => {
+  const handlePublishGuide = async () => {
     if (!title.trim()) {
       toast("Video Title is required.", "error");
       return;
@@ -216,7 +217,7 @@ export function HowToUseView() {
       return;
     }
     const mod = guideModule || guidePages(targetRole)[0]?.id;
-    addGuide({
+    const ok = await addGuide({
       role: targetRole,
       module: mod,
       title: title.trim(),
@@ -226,6 +227,7 @@ export function HowToUseView() {
       videoUrl: uploadedBlobUrl,
       fileName: uploadedFileName || undefined,
     });
+    if (!ok) return;
     setTitle("");
     setSummary("");
     setUploadedFileName("");
@@ -371,9 +373,8 @@ export function HowToUseView() {
               <Button
                 variant="secondary"
                 onClick={() => {
-                  deleteGuide(activeGuide.id);
+                  void deleteGuide(activeGuide.id).then((ok) => ok && toast("Video guide removed.", "info"));
                   setActiveGuide(null);
-                  toast("Video guide removed.", "info");
                 }}
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -554,7 +555,7 @@ export function HowToUseView() {
               <span className="mb-1.5 block text-[13px] font-medium text-[var(--btn-text)]">
                 Upload Video From Computer (MP4 / WebM / MOV)
               </span>
-              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-dashed border-line-2 bg-fill-2 px-4 py-3 text-[13px] text-ink-2 transition hover:border-brand hover:text-brand">
+              <label {...uploadKeys} className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-dashed border-line-2 bg-fill-2 px-4 py-3 text-[13px] text-ink-2 transition hover:border-brand hover:text-brand">
                 <span className="flex items-center gap-2 truncate">
                   <Upload className="h-4 w-4 shrink-0" />
                   <span className="truncate">

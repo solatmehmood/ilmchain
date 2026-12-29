@@ -78,7 +78,7 @@
 | SO-SEC-AVATAR | Security | `PATCH /api/auth/me` with bad `avatarUrl` (http, javascript:, svg/html data, empty, number, too long), signed out; pick a text file in Account Settings | 400 and nothing stored; 401 signed out; valid https / PNG data / null saved; text file refused with a message | Pass 2026-12-29 |
 | SO-RES-09 | Regression | Results: open Tests (then Meetings), change campus | Same tab stays, figures are the new campus's | Pass 2026-12-29 |
 | SO-UI-02 | Regression | Upload buttons: Owner Account Settings, accountant payment proof | Each shows the upload icon | Pass 2026-12-29 |
-| SO-UI-03 | Regression | Upload buttons: Super Admin Account Settings, Add School, Mark Paid, Guides | Each shows the upload icon | Not run |
+| SO-UI-03 | Regression | Upload buttons: Super Admin Account Settings, Add School, Mark Paid, Guides | Each shows the upload icon | Pass 2026-12-29 |
 | SO-UI-04 | Regression | Every tab bar on every page of every role, 1440 and 390 wide | Pills; no tray-style tabs, no overflow | Pass 2026-12-29 |
 | SO-FIN-03 | Regression | Fees graph: pick Oct, Nov, Dec and hover each campus | Rate is collected ÷ billed of the chosen month | Pass 2026-12-29 |
 | SO-FIN-04 | Regression | Campus or month with no money figures: Fees, Expenses and campus view graphs | "No figures recorded yet", no empty axis | Pass 2026-12-29 |

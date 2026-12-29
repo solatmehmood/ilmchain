@@ -4,12 +4,17 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 /** Thin client for /api/super-admin/guides (platform-wide video guides). */
 
 async function call<T extends { ok?: boolean; error?: string }>(method: string, url: string, body?: unknown): Promise<T> {
-  const res = await fetch(url, {
-    method,
-    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    credentials: "same-origin",
-  });
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method,
+      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      credentials: "same-origin",
+    });
+  } catch {
+    throw new Error(method === "GET" ? "Could not reach the server." : "Could not reach the server. Nothing was saved.");
+  }
   const json = (await res.json().catch(() => null)) as (T & { ok?: boolean; error?: string }) | null;
   if (!res.ok || !json || json.ok !== true) throw new Error(json?.error ?? `Request failed (${res.status}).`);
   return json;

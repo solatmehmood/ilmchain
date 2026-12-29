@@ -1,5 +1,6 @@
 "use client";
 
+import { uploadKeys } from "@/components/design/kit";
 import React, { useEffect, useState } from "react";
 import { Camera, LogOut, ShieldCheck } from "lucide-react";
 import { ROLE_LABELS } from "@/lib/services/authService";
@@ -130,7 +131,7 @@ export function ProfileDrawer({ open, onClose }: ProfileDrawerProps) {
               {session.user.title}
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line-2 bg-surface px-2.5 py-1 text-[12px] font-semibold text-ink transition hover:border-brand hover:text-brand">
+              <label {...uploadKeys} className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line-2 bg-surface px-2.5 py-1 text-[12px] font-semibold text-ink transition hover:border-brand hover:text-brand">
                 <Camera className="h-3.5 w-3.5" />
                 <span>Upload Photo</span>
                 <input

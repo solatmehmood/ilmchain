@@ -1,5 +1,6 @@
 "use client";
 
+import { uploadKeys } from "@/components/design/kit";
 import React, { useEffect, useState } from "react";
 import {
   Camera,
@@ -169,7 +170,7 @@ export function AccountSettingsView() {
               {session.user.email}
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line-2 bg-surface px-3 py-1 text-[12px] font-semibold text-ink transition hover:border-brand hover:text-brand">
+              <label {...uploadKeys} className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line-2 bg-surface px-3 py-1 text-[12px] font-semibold text-ink transition hover:border-brand hover:text-brand">
                 <Camera className="h-3.5 w-3.5" />
                 <span>Upload Avatar</span>
                 <input

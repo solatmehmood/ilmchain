@@ -353,9 +353,9 @@ interface ShellContextValue {
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
   guides: VideoGuide[];
-  addGuide: (guide: Omit<VideoGuide, "id" | "updatedAt">) => void;
-  deleteGuide: (id: string) => void;
-  updateGuide: (id: string, patch: Partial<Omit<VideoGuide, "id">>) => void;
+  addGuide: (guide: Omit<VideoGuide, "id" | "updatedAt">) => Promise<boolean>;
+  deleteGuide: (id: string) => Promise<boolean>;
+  updateGuide: (id: string, patch: Partial<Omit<VideoGuide, "id">>) => Promise<boolean>;
 }
 
 const ShellContext = createContext<ShellContextValue | null>(null);
@@ -438,10 +438,17 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
   }, [backend, session?.user?.id, session?.user.role, session?.mustChangePassword]);
 
   const writeGuidesThrough = useCallback(
-    (task: () => Promise<unknown>) => {
-      if (!backend) return;
-      void task()
-        .catch((err) => designToast(err instanceof Error ? err.message : "Could not save the guide.", "error"))
+    (task: () => Promise<unknown>, before: VideoGuide[]): Promise<boolean> => {
+      if (!backend) return Promise.resolve(true);
+      return task()
+        .then(() => true)
+        .catch((err) => {
+          designToast(err instanceof Error ? err.message : "Could not save the guide.", "error");
+          // Offline the re-read below fails too, so put the unsaved change back here.
+          guidesRef.current = before;
+          setGuides(before);
+          return false;
+        })
         .finally(() => {
           void syncGuidesFromDb();
         });
@@ -491,33 +498,36 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
         id: `vg-${Date.now()}`,
         updatedAt: "08 Dec 2026",
       };
+      const before = guidesRef.current;
       const updated = [nextGuide, ...guidesRef.current];
       guidesRef.current = updated;
       setGuides(updated);
       persistGuidesLocally(updated);
-      writeGuidesThrough(() => apiCreateGuide(nextGuide));
+      return writeGuidesThrough(() => apiCreateGuide(nextGuide), before);
     },
     [persistGuidesLocally, writeGuidesThrough]
   );
 
   const updateGuide = useCallback(
     (id: string, patch: Partial<Omit<VideoGuide, "id">>) => {
+      const before = guidesRef.current;
       const updated = guidesRef.current.map((g) => (g.id === id ? { ...g, ...patch } : g));
       guidesRef.current = updated;
       setGuides(updated);
       persistGuidesLocally(updated);
-      writeGuidesThrough(() => apiUpdateGuide(id, patch));
+      return writeGuidesThrough(() => apiUpdateGuide(id, patch), before);
     },
     [persistGuidesLocally, writeGuidesThrough]
   );
 
   const deleteGuide = useCallback(
     (id: string) => {
+      const before = guidesRef.current;
       const updated = guidesRef.current.filter((g) => g.id !== id);
       guidesRef.current = updated;
       setGuides(updated);
       persistGuidesLocally(updated);
-      writeGuidesThrough(() => apiDeleteGuide(id));
+      return writeGuidesThrough(() => apiDeleteGuide(id), before);
     },
     [persistGuidesLocally, writeGuidesThrough]
   );

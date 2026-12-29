@@ -42,7 +42,7 @@ Type: **Smoke** runs after every change. **Regression** runs for the changed are
 | SA-ADD-03 | Smoke | Monthly school | Saved; due date one month from today | Pass 2026-12-29 |
 | SA-ADD-04 | Smoke | Yearly school | Saved; due date one year from today | Pass 2026-12-29 |
 | SA-ADD-05 | Regression | Untick some features | Off for that school only | Pass 2026-12-29 |
-| SA-ADD-12 | Regression | Add a school without touching features | AI Assistant unticked; new school has no chat button and `/api/mushir` refuses; existing schools unchanged | Not run |
+| SA-ADD-16 | Regression | Add a school without touching features | AI Assistant unticked; new school has no chat button and `/api/mushir` refuses; existing schools unchanged | Pass 2026-12-29 |
 | SA-ADD-06 | Regression | Untick Parent / Student | Role off; admissions still works | Pass 2026-12-29 |
 | SA-ADD-07 | Regression | Multi campus with 3 campuses | 3 campuses created | Pass 2026-12-29 |
 | SA-ADD-08 | Regression | Name or subdomain already used | Refused with a message | Pass 2026-12-29 |
@@ -112,7 +112,7 @@ Rule: signed out after 5 full days unpaid (fixed). A free trial's end date is it
 | SA-FEAT-07 | Regression | Parent on again: "Send Parent Logins" | Logins emailed; siblings share one; button disappears | Pass 2026-12-29 |
 | SA-FEAT-08 | Regression | Parent off: link siblings with a shared login ticked | Linked; no login, no email | Pass 2026-12-29 |
 | SA-FEAT-10 | Regression | Turn Examinations off, sign in as School Admin, open Exams And Results by menu and address | Not in the menu; page shows turned off; exam marks API empty | Pass |
-| SA-FEAT-11 | Regression | Feature Toggles lists AI Assistant; School Admin asks it a question; switch it off | Answer uses the school's own records; off removes the button and the API refuses | Pass (part: School Admin, desktop) |
+| SA-FEAT-11 | Regression | Feature Toggles lists AI Assistant; School Admin asks it a question; switch it off | Answer uses the school's own records; off removes the button and the API refuses | Pass 2026-12-29 |
 
 ## 8. Campuses
 | ID | Type | What to do | Expected | Result (2026-12-25) |
@@ -137,13 +137,13 @@ Rule: signed out after 5 full days unpaid (fixed). A free trial's end date is it
 |---|---|---|---|---|
 | SA-RULE-01 | Regression | Change reminder days, sender name, reply-to and a text; save; reload | All persist | Pass |
 | SA-RULE-02 | Regression | Reminder days 3, then run the daily job 4 and 3 days before due | Sent only at 3 days, with the saved name, reply-to and filled-in text; second run sends nothing | Pass |
-| SA-RULE-03 | Regression | Turn each email on, then off | On: sent once on its day. Off: not sent | Pass (part: before-due switch-off not tried) |
+| SA-RULE-03 | Regression | Turn each email on, then off | On: sent once on its day. Off: not sent | Pass 2026-12-29 |
 | SA-RULE-04 | Regression | Days 0, 15 or 2.5, bad address, empty subject | Refused; nothing saved | Pass |
 | SA-RULE-05 | Security | A school user calls the email settings API | Refused | Pass 2026-12-29 |
 | SA-REV-01 | Regression | Expected subscription with monthly and yearly schools | Yearly counted as one twelfth | Pass 2026-12-29 |
 | SA-REV-02 | Regression | Export with nothing recorded or owed | "Nothing to export" | Pass 2026-12-29 |
 | SA-REV-03 | Regression | Record a payment, open Revenue And Growth, export; switch Paid / Unpaid | MoM change, graph and CSV include it; no ledger table | Pass 2026-12-29 |
-| SA-UI-07 | Regression | Upload buttons (Mark Paid, logo, picture) and School search box | Same button style with upload icon; no "/" badge | Not run |
+| SA-UI-07 | Regression | Upload buttons (Mark Paid, logo, picture) and School search box | Same button style with upload icon; no "/" badge | Pass 2026-12-29 |
 | SA-GUIDE-01 | Regression | Add, edit, remove a link guide; the role sees it | Correct role only | Pass |
 | SA-GUIDE-02 | Regression | Upload a video over 50 MB or a wrong type | Refused | Pass 2026-12-29 |
 | SA-SET-01 | Regression | Change name, phone, picture; reload | Persists | Pass 2026-12-29 |
@@ -154,10 +154,10 @@ Rule: signed out after 5 full days unpaid (fixed). A free trial's end date is it
 |---|---|---|---|---|
 | SA-UI-01 | Regression | Widths 1440, 1024, 768, 375 | No sideways scroll or cut text | Pass |
 | SA-UI-02 | Regression | Menu, bell, profile menu, Ctrl+K | Open, work, close with Esc | Pass |
-| SA-UI-03 | Regression | Save while offline | Error shown, nothing claims success (**fails now**) | Pass (part: school edit only) |
+| SA-UI-03 | Regression | Save while offline | Error shown, nothing claims success | Pass 2026-12-29 |
 | SA-UI-04 | Regression | Data fails to load | "Could Not Load Data" with Try Again | Pass 2026-12-29 |
 | SA-UI-05 | Smoke | Watch the console on every page | No errors | Pass 2026-12-29 |
-| SA-UI-06 | Regression | Keyboard only: tab through forms and drawers | Everything reachable | Pass (part: two drawers) |
+| SA-UI-06 | Regression | Keyboard only: tab through forms and drawers | Everything reachable | Pass 2026-12-29 |
 
 ## Not built, so no cases yet
 Monthly or yearly invoices, deletion after 30 days, online payment; Revenue And Growth does not use payment records yet.

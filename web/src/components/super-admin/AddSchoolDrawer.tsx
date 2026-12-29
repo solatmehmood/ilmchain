@@ -11,7 +11,7 @@ import { useSuperAdmin } from "@/lib/services/superAdminStore";
 import { getAppToday } from "@/lib/services/authService";
 import { useToast } from "@/components/ui/ToastProvider";
 import { Icon } from "@/components/design/Icon";
-import { DesignDrawer, DesignModal, Field, FormError } from "@/components/design/kit";
+import { uploadKeys, DesignDrawer, DesignModal, Field, FormError } from "@/components/design/kit";
 import { addDays, fdate, usd } from "@/lib/design/charts";
 import { FEATURE_CATALOG } from "@/lib/services/superAdminStore";
 import { compressImageFile } from "@/lib/utils/imageCompression";
@@ -449,7 +449,7 @@ export function AddSchoolDrawer({
                   )}
                 </span>
                 <div className="row" style={{ gap: 8 }}>
-                  <label className="btn btn-sm" style={{ cursor: "pointer" }}>
+                  <label {...uploadKeys} className="btn btn-sm" style={{ cursor: "pointer" }}>
                     <Icon name="upload" size={13} />
                     {af.logoUrl ? "Change Logo" : "Upload Logo"}
                     <input type="file" name="logo" accept="image/*" hidden onChange={onLogoPick} />

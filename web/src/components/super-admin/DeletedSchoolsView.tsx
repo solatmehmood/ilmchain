@@ -73,9 +73,10 @@ export function DeletedSchoolsView() {
 
   const restore = (d: DeletedSchoolRecord) => {
     setRestoring(d.school.id);
-    setTimeout(() => {
-      restoreSchool(d.school.id);
+    setTimeout(async () => {
+      const ok = await restoreSchool(d.school.id);
       setRestoring(null);
+      if (!ok) return;
       toast(`${d.school.name} restored as ${STATUS_LABEL[d.school.status]}`, "ok", undefined, {
         label: "View",
         icon: "arrow",
@@ -88,12 +89,12 @@ export function DeletedSchoolsView() {
     setPurge(d);
   };
   const closePurge = () => setPurge(null);
-  const submitPurge = (e: React.FormEvent) => {
+  const submitPurge = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!purge) return;
-    permanentlyDeleteSchool(purge.school.id);
-    toast(`${purge.school.name} was permanently deleted.`, "info");
+    const gone = purge.school;
     setPurge(null);
+    if (await permanentlyDeleteSchool(gone.id)) toast(`${gone.name} was permanently deleted.`, "info");
   };
 
   return (

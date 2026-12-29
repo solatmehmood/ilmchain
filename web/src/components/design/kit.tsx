@@ -624,3 +624,14 @@ export function CharCount({ value, max }: { value: string; max: number }) {
 }
 
 export const overLimitMsg = (label: string, max: number) => `${label} must be ${max} characters or fewer.`;
+
+/** A file-picker `<label>` behaves like a button for the keyboard: Tab reaches it, Enter or Space opens the picker. */
+export const uploadKeys = {
+  tabIndex: 0,
+  role: "button",
+  onKeyDown: (e: React.KeyboardEvent<HTMLLabelElement>) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    e.currentTarget.querySelector("input")?.click();
+  },
+} as const;

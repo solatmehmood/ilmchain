@@ -181,7 +181,7 @@ interface SuperAdminContextValue {
   /** Resolves with the created school; in Supabase mode it rejects with the server message and leaves no local row. */
   addSchool: (input: NewSchoolInput) => Promise<School>;
   /** Persist a campus add/rename through the API (falls back to local state in mock mode). */
-  saveCampus: (schoolId: string, campus: Campus, mode: "add" | "edit") => void;
+  saveCampus: (schoolId: string, campus: Campus, mode: "add" | "edit") => Promise<boolean>;
   /** Delete a campus from a school (must keep at least 1 campus). */
   deleteCampus: (schoolId: string, campusId: string) => Promise<boolean>;
   /** One payment received: the due date moves on one cycle. Resolves false if the server refused. */
@@ -193,12 +193,12 @@ interface SuperAdminContextValue {
   ) => Promise<boolean>;
   /** Supabase mode: re-send the principal's credentials email after a bounce; throws with the server message on failure. */
   resendCredentials: (schoolId: string) => Promise<"sent" | "queued" | "failed">;
-  softDeleteSchool: (schoolId: string, reason?: string) => void;
-  restoreSchool: (schoolId: string) => void;
-  permanentlyDeleteSchool: (schoolId: string) => void;
-  toggleSchoolFeature: (schoolId: string, feature: FeatureKey) => void;
+  softDeleteSchool: (schoolId: string, reason?: string) => Promise<boolean>;
+  restoreSchool: (schoolId: string) => Promise<boolean>;
+  permanentlyDeleteSchool: (schoolId: string) => Promise<boolean>;
+  toggleSchoolFeature: (schoolId: string, feature: FeatureKey) => Promise<boolean>;
   /** Campus override: a module must be ON for the school first; false = off at this campus only. */
-  toggleCampusFeature: (schoolId: string, campusId: string, feature: FeatureKey) => void;
+  toggleCampusFeature: (schoolId: string, campusId: string, feature: FeatureKey) => Promise<boolean>;
 }
 
 const SA_SCHOOLS_KEY = "ilmchain_sa_extra_schools_v1";
@@ -254,15 +254,20 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
 
   // Switches each save the whole feature map: changes made together go out as one write, and writes run in order, so an older map can never land last.
   const featureQueue = useRef<Promise<unknown>>(Promise.resolve());
-  const featurePending = useRef(new Set<string>());
+  const featurePending = useRef(new Map<string, Promise<boolean>>());
   const saveFeatures = useCallback(
-    (key: string, write: () => Promise<unknown>) => {
-      if (featurePending.current.has(key)) return;
-      featurePending.current.add(key);
-      featureQueue.current = featureQueue.current.then(() => {
+    (key: string, write: () => Promise<unknown>, revert: () => void): Promise<boolean> => {
+      const queued = featurePending.current.get(key);
+      if (queued) return queued;
+      const run = featureQueue.current.then(async () => {
         featurePending.current.delete(key);
-        return writeThrough(write);
+        const ok = await writeThrough(write);
+        if (!ok) revert(); // offline the re-read fails too, so undo the switch here
+        return ok;
       });
+      featurePending.current.set(key, run);
+      featureQueue.current = run;
+      return run;
     },
     [writeThrough]
   );
@@ -508,12 +513,14 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
         const slug = (patch.slug ?? prevSchool.slug).trim();
         const origin = typeof window !== "undefined" ? window.location.origin : "https://ilmchain.com";
         if (recipient) {
-          void apiSendBillingStatusEmail({
+          // Only once the change is stored: a failed write must not tell the school its status changed.
+          const newStatus = patch.status;
+          void saved.then((ok) => (ok ? apiSendBillingStatusEmail({
             schoolId,
             schoolName,
             email: recipient,
             previousStatus: statusLabel[prevSchool.status],
-            newStatus: statusLabel[patch.status],
+            newStatus: statusLabel[newStatus],
             summary,
             loginUrl: `${origin}/${slug}/login`,
           })
@@ -532,7 +539,7 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
                 "error",
                 err instanceof Error ? err.message : "Could not send email."
               );
-            });
+            }) : undefined));
         }
       }
       return saved;
@@ -553,7 +560,7 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
   const saveCampus = useCallback(
     (schoolId: string, campus: Campus, mode: "add" | "edit") => {
       const school = schoolsRef.current.find((s) => s.id === schoolId);
-      if (!school) return;
+      if (!school) return Promise.resolve(false);
       const campuses =
         mode === "add"
           ? [...school.campuses, campus]
@@ -561,9 +568,12 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
               c.id === campus.id ? { ...c, name: campus.name, city: campus.city, headName: campus.headName } : c
             );
       persistSchools(schoolsRef.current.map((s) => (s.id === schoolId ? { ...s, campuses } : s)));
-      writeThrough(async () => {
+      return writeThrough(async () => {
         await apiSaveCampus(schoolId, campus, mode);
         await syncFromDb();
+      }).then((ok) => {
+        if (!ok) persistSchools(schoolsRef.current.map((s) => (s.id === schoolId ? { ...s, campuses: school.campuses } : s)));
+        return ok;
       });
     },
     [persistSchools, syncFromDb, writeThrough]
@@ -578,6 +588,9 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
       return writeThrough(async () => {
         await apiDeleteCampus(schoolId, campusId);
         await syncFromDb();
+      }).then((ok) => {
+        if (!ok) persistSchools(schoolsRef.current.map((s) => (s.id === schoolId ? { ...s, campuses: school.campuses } : s)));
+        return ok;
       });
     },
     [persistSchools, syncFromDb, writeThrough]
@@ -586,7 +599,8 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
   const softDeleteSchool = useCallback(
     (schoolId: string, reason = "Archived by Super Admin") => {
       const target = schoolsRef.current.find((s) => s.id === schoolId);
-      if (!target) return;
+      if (!target) return Promise.resolve(false);
+      const before = { schools: schoolsRef.current, deleted: deletedRef.current };
       persistSchools(schoolsRef.current.filter((s) => s.id !== schoolId));
       const record: DeletedSchoolRecord = {
         school: target,
@@ -596,7 +610,10 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
         deletedBy: session?.user.name ?? "Super Admin",
       };
       persistDeleted([record, ...deletedRef.current]);
-      writeThrough(() => apiSoftDelete(schoolId, target.name, reason));
+      return writeThrough(() => apiSoftDelete(schoolId, target.name, reason)).then((ok) => {
+        if (!ok) { persistSchools(before.schools); persistDeleted(before.deleted); }
+        return ok;
+      });
     },
     [deletedSchools, localSchools, persistDeleted, persistSchools, session, writeThrough]
   );
@@ -604,10 +621,14 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
   const restoreSchool = useCallback(
     (schoolId: string) => {
       const rec = deletedRef.current.find((d) => d.school.id === schoolId);
-      if (!rec) return;
+      if (!rec) return Promise.resolve(false);
+      const before = { schools: schoolsRef.current, deleted: deletedRef.current };
       persistDeleted(deletedRef.current.filter((d) => d.school.id !== schoolId));
       persistSchools([{ ...rec.school, status: "Active" }, ...schoolsRef.current]);
-      writeThrough(() => apiRestore(schoolId));
+      return writeThrough(() => apiRestore(schoolId)).then((ok) => {
+        if (!ok) { persistSchools(before.schools); persistDeleted(before.deleted); }
+        return ok;
+      });
     },
     [deletedSchools, localSchools, persistDeleted, persistSchools, writeThrough]
   );
@@ -616,7 +637,11 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
     (schoolId: string) => {
       const rec = deletedRef.current.find((d) => d.school.id === schoolId);
       persistDeleted(deletedRef.current.filter((d) => d.school.id !== schoolId));
-      if (rec) writeThrough(() => apiPermanentDelete(schoolId, rec.school.name));
+      if (!rec) return Promise.resolve(false);
+      return writeThrough(() => apiPermanentDelete(schoolId, rec.school.name)).then((ok) => {
+        if (!ok) persistDeleted([rec, ...deletedRef.current]);
+        return ok;
+      });
     },
     [deletedSchools, persistDeleted, writeThrough]
   );
@@ -633,10 +658,15 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
           },
         };
       });
+      const before = schoolsRef.current.find((s) => s.id === schoolId)?.features;
       persistSchools(next);
       const updated = next.find((s) => s.id === schoolId);
-      if (updated)
-        saveFeatures(schoolId, () => apiPatchSchool(schoolId, { features: (schoolsRef.current.find((s) => s.id === schoolId) ?? updated).features }));
+      if (!updated || !before) return Promise.resolve(false);
+      return saveFeatures(
+        schoolId,
+        () => apiPatchSchool(schoolId, { features: (schoolsRef.current.find((s) => s.id === schoolId) ?? updated).features }),
+        () => persistSchools(schoolsRef.current.map((s) => (s.id === schoolId ? { ...s, features: before } : s)))
+      );
     },
     [localSchools, persistSchools, saveFeatures]
   );
@@ -656,11 +686,15 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
           }),
         };
       });
+      const before = schoolsRef.current.find((s) => s.id === schoolId)?.campuses;
       persistSchools(next);
       const campus = next.find((s) => s.id === schoolId)?.campuses.find((c) => c.id === campusId);
-      if (campus) saveFeatures(`${schoolId}/${campusId}`, () =>
-          apiSaveCampusFeatures(schoolId, campusId, schoolsRef.current.find((s) => s.id === schoolId)?.campuses.find((c) => c.id === campusId)?.features ?? {})
-        );
+      if (!campus || !before) return Promise.resolve(false);
+      return saveFeatures(
+        `${schoolId}/${campusId}`,
+        () => apiSaveCampusFeatures(schoolId, campusId, schoolsRef.current.find((s) => s.id === schoolId)?.campuses.find((c) => c.id === campusId)?.features ?? {}),
+        () => persistSchools(schoolsRef.current.map((s) => (s.id === schoolId ? { ...s, campuses: before } : s)))
+      );
     },
     [localSchools, persistSchools, saveFeatures]
   );

@@ -13,7 +13,7 @@ import { useShell, type VideoGuide } from "@/lib/services/shellStore";
 import type { Role } from "@/lib/types/domain";
 import { useToast } from "@/components/ui/ToastProvider";
 import { Icon } from "@/components/design/Icon";
-import { DesignDrawer, DesignModal, Field, PageHead, FormError, useDiscardGuard } from "@/components/design/kit";
+import { uploadKeys, DesignDrawer, DesignModal, Field, PageHead, FormError, useDiscardGuard } from "@/components/design/kit";
 import { fdate } from "@/lib/design/charts";
 
 const GUIDE_ROLES: Role[] = ["superadmin", "group", "admin", "accountant", "teacher", "parent"];
@@ -195,6 +195,7 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
     setFormOpen(true);
   };
   const [uploading, setUploading] = useState(false);
+  const saving = useRef(false);
   const submitForm = async (e: React.FormEvent) => {
     e.preventDefault();
     const steps = gf.steps.split("\n").map((x) => x.trim()).filter(Boolean);
@@ -231,8 +232,11 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
       videoPath: videoPath ?? (gf.url.trim() ? "" : undefined),
       fileName: fileName || undefined,
     };
-    if (editId) updateGuide(editId, vals);
-    else addGuide(vals);
+    if (saving.current) return;
+    saving.current = true;
+    const ok = await (editId ? updateGuide(editId, vals) : addGuide(vals));
+    saving.current = false;
+    if (!ok) return setFormErr("The guide was not saved.");
     setR(gf.role);
     setGMod("all");
     setFormOpen(false);
@@ -354,17 +358,15 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
                 onClick={() => {
                   const g = open;
                   closeGuide();
-                  deleteGuide(g.id);
-                  toast("Guide removed", "ok", `${g.title} · no longer shown to ${ROLE_LABELS[g.role]}.`, {
+                  void deleteGuide(g.id).then((ok) => ok && toast("Guide removed", "ok", `${g.title} · no longer shown to ${ROLE_LABELS[g.role]}.`, {
                     label: "Undo",
                     onClick: () => {
                       const { id: _id, updatedAt: _u, ...rest } = g;
                       void _id;
                       void _u;
-                      addGuide(rest);
-                      toast("Guide restored", "info");
+                      void addGuide(rest).then((back) => back && toast("Guide restored", "info"));
                     },
-                  });
+                  }));
                 }}
               >
                 <Icon name="trash" size={15} />
@@ -599,7 +601,7 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
               />
             </Field>
             <Field label="Or upload video from computer" cls="span2">
-              <label className="btn btn-sm" style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <label {...uploadKeys} className="btn btn-sm" style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>
                 <Icon name="upload" size={14} />
                 Choose Video File (MP4 / WebM)
                 <input

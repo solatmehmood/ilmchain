@@ -2,6 +2,7 @@
 
 /** Optional payment screenshot: a picker for the Record Payment drawer and a view/add/replace/remove panel for the receipt preview. */
 
+import { uploadKeys } from "@/components/design/kit";
 import React, { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/design/Icon";
 import { ConfirmPopup } from "@/components/design/ConfirmPopup";
@@ -31,7 +32,7 @@ export function ProofPicker({ file, onPick, onError }: { file: File | null; onPi
   }, [file]);
   return (
     <div className="proof-pick" style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-      <label className="btn btn-sm" style={{ cursor: "pointer" }}>
+      <label {...uploadKeys} className="btn btn-sm" style={{ cursor: "pointer" }}>
         <Icon name="upload" size={14} />
         {file ? "Change file" : "Choose screenshot"}
         <input
