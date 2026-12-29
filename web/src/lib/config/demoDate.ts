@@ -25,6 +25,13 @@ export function getAppToday(): string {
   return appDate();
 }
 
+/** Due date of a voucher raised at admission: the 10th, or 7 days after admission if that is later (owner, 2026-12-30). */
+export function admissionDueDate(today: string): string {
+  const tenth = `${today.slice(0, 7)}-10`;
+  const week = new Date(Date.parse(`${today}T00:00:00Z`) + 7 * 86_400_000).toISOString().slice(0, 10);
+  return week > tenth ? week : tenth;
+}
+
 /** Week number inside a school session, kept within 1..total (a session may not have started yet, or be over). */
 export function sessionWeek(startDate: string, endDate: string, today: string): { wk: number; totWk: number } {
   const days = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);

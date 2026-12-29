@@ -1,5 +1,5 @@
 import { TEACHER_STUDENT_COLUMNS, runningSession } from "@/lib/supabase/teacherScope";
-import { appDate } from "@/lib/config/demoDate";
+import { admissionDueDate, appDate } from "@/lib/config/demoDate";
 import { schoolModuleOn } from "@/lib/supabase/schoolFeatures";
 import { concessionCapError, freeSeats, nextRollNumbers, studentDetails } from "@/lib/supabase/studentFields";
 import {
@@ -307,7 +307,7 @@ export async function POST(request: Request) {
       session_id: session.id,
       student_id: student.id,
       billing_month: month,
-      due_date: `${month}-10` < appDate() ? appDate() : `${month}-10`,
+      due_date: admissionDueDate(appDate()),
       challan_no: challanNo,
       tuition_pkr: tuition,
       activity_pkr: activity,

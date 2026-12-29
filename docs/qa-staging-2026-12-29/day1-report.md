@@ -24,8 +24,8 @@ School creation, owner sign-in and logo, staff, classes and fees, students (draw
 | D1-05 | Minor | Toast claimed the e-mail was being sent | Fixed |
 | D1-06 | Cosmetic | "principal", "1 sections" | Fixed |
 
-## Question for owner
-A student admitted on the 29th is overdue with a PKR 500 late fine on the 30th (documented rule: due the 10th, or today if later). Give a few days?
+## Owner decision
+Mid-month admissions get 7 days: voucher due the 10th, or admission + 7 days if later (branch `fix/admission-due-days`). The 14 vouchers already raised keep 29 Dec.
 
 ## Not run
 School name Save; campus profile and campus names (still Campus 1, 2, 3); Daily routine (attendance, diary, fee collection, figures, bell); discount rules save; owner e-mail check by hand.
