@@ -93,16 +93,11 @@ export async function GET() {
     0
   );
 
-  // Per-campus figures for the Executive pages. Attendance uses counts, not rows: it outgrows the 1000-row page quickly.
+  // Per-campus figures for the Executive pages. Attendance is grouped in the database: rows outgrow the 1000-row page quickly.
   const today = getAppToday();
   const db = guard.supabase;
-  const count = async (table: string, campusId: string, status?: string[], from?: string, to?: string) => {
+  const count = async (table: string, campusId: string) => {
     let q = db.from(table).select("id", { count: "exact", head: true }).eq("school_id", schoolId).eq("campus_id", campusId);
-    if (status) q = q.in("status", status);
-    // Attendance figures belong to the current session only.
-    if (table === "attendance" && sessionId) q = q.or(`session_id.eq.${sessionId},session_id.is.null`);
-    if (from) q = q.gte("att_date", from);
-    if (to) q = q.lte("att_date", to);
     const res = await q;
     // A failed count must never become a real 0 (it showed 0% attendance and 248% on the Owner overview): fail the request instead.
     if (res.error || res.count === null) throw new Error(res.error?.message || "count unavailable");
@@ -161,6 +156,12 @@ export async function GET() {
         Number(c.discount_amount_pkr ?? 0)
     );
 
+  // Current session's marks per campus and week, one read for every campus.
+  const { data: attWeeks, error: attErr } = await fetchAllRows<{ campus_id: string; week: string; marked: number; present: number }>((from, to) =>
+    db.rpc("sg_campus_attendance_weeks", { p_school: schoolId, p_session: sessionId }).order("campus_id").order("week").range(from, to)
+  );
+  if (attErr) return apiError(`Campus figures could not be loaded: ${attErr.message}. Please retry.`, 503);
+
   let campusStats: Awaited<ReturnType<typeof buildCampusStats>>;
   try {
     campusStats = await buildCampusStats();
@@ -172,23 +173,21 @@ export async function GET() {
     (campusesRes.data ?? []).map(async (campus) => {
       const rows = (money ?? []).filter((c) => c.campus_id === campus.id);
       const month = rows.filter((c) => c.billing_month === today.slice(0, 7));
-      const [classesCount, marked, attended, onlineClasses, tests, markedToday, presentToday, weeks] = await Promise.all([
+      const att = attWeeks.filter((w) => w.campus_id === campus.id);
+      const marked = att.reduce((a, w) => a + Number(w.marked), 0);
+      const attended = att.reduce((a, w) => a + Number(w.present), 0);
+      const weeks = weekStarts.map((w) => {
+        const row = att.find((x) => x.week === w);
+        const m = Number(row?.marked ?? 0);
+        const p = Number(row?.present ?? 0);
+        return { w, marked: m, present: p, pct: m ? Math.round((p / m) * 1000) / 10 : null };
+      });
+      const [classesCount, onlineClasses, tests, markedToday, presentToday] = await Promise.all([
         count("classes_sections", campus.id),
-        count("attendance", campus.id),
-        count("attendance", campus.id, ATTENDED),
         count("online_classes", campus.id),
         count("tests", campus.id),
         countToday(campus.id),
         countToday(campus.id, ATTENDED),
-        Promise.all(
-          weekStarts.map(async (w) => {
-            const [m, a] = await Promise.all([
-              count("attendance", campus.id, undefined, w, shift(w, 6)),
-              count("attendance", campus.id, ATTENDED, w, shift(w, 6)),
-            ]);
-            return { w, marked: m, present: a, pct: m ? Math.round((a / m) * 1000) / 10 : null };
-          })
-        ),
       ]);
       return {
         campus_id: campus.id,

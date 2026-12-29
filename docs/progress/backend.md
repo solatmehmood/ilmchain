@@ -69,3 +69,5 @@ Campus figures live from `/api/executive/overview`; screen data in `platform_set
 
 ## 2026-12-16
 Executive QA fixes: commit `7df68e3`, on staging. Migration `202612160001` applied to staging, not to production. Details: `docs/progress/qa-executive-run1.md`.
+
+- 2026-12-29 (local): `202612400001_rls_write_policy_split.sql`, write policies on attendance, exam_marks, fee_challans are per command (read speed). `202612410001` the same for 22 more tables, `202612420001` fee_payments indexes, `202612430001` `sg_campus_attendance_weeks` for the Owner overview.

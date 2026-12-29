@@ -405,6 +405,8 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 | AD-SEC-06 | Security | Other roles open School Admin pages | Sent away from /admin | Pass 2026-12-28 |
 | AD-SEC-07 | Security | DHA admin writes Gulberg rows directly in the database API | Every write refused or affects nothing | Pass 2026-12-28 |
 | AD-SEC-08 | Security | Another school’s admin reads this school directly | No rows returned | Pass 2026-12-28 |
+| AD-SEC-09 | Security | Write attendance, exam_marks and fee_challans rows directly, as each role | Class teacher: own class attendance and marks only; admin: own campus; accountant: own campus challans; parent: nothing | Pass 2026-12-29 |
+| AD-SEC-10 | Security | Read, update, delete and insert rows of every table with a split write policy, as each user | Writes stay limited to the role, school and campus that could write before; reads unchanged | Pass 2026-12-29 (sampled rows) |
 
 ### Layout
 
