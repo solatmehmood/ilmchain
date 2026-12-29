@@ -239,32 +239,14 @@ Flag `NEXT_PUBLIC_BACKEND=supabase` (+ keys in `web/.env.local` / Vercel env) sw
 Full handoff, commands and rules: `docs/progress/backend.md`. Deploy notes: `docs/DEPLOYMENT.md`.
 
 ## Known open items
-- Student feedback (2026-12-28, local, branch `feat/student-feedback`): apply migration `202612390001_student_feedback.sql` to staging/prod before deploying. School Admin does not see these notes (not asked).
-- Super Admin (2026-12-25, `feat/flat-pricing`): changes after commit `a5721a4` are uncommitted; apply migration `202612310001_guide_text_flat_pricing.sql` too. Revenue uses recorded payments; no ledger table; card "MoM revenue change". Tests: `web/scripts/qa-knowledge/sa-cases/run.sh smoke|full` (local only; full takes over 10 minutes, run in background; `extra.cjs` never run yet). All roles are finalised locally before staging (owner).
-- Staging QA full-run fixes (2026-12-23, branch `fix/staging-qa-findings`): migration `202612270001_session_alive.sql` is on staging (2026-12-23), apply to prod before deploying (signed-out and password-changed sessions stop at once; the API guard tolerates its absence). User-approved app-only changes (Supabase mode): student "Edit details", section capacity enforced, sections with students cannot be deleted, lockout rules screen says lockout is manual ("Read-Only Lockout"). (Superseded by rule 16.)
-- Market-launch QA fixes (2026-12-18, local, branch `fix/launch-accuracy`, uncommitted): apply migrations `202612250001_rls_initplan_part2.sql` and `202612250002_avatar_url_text.sql` to staging/prod before deploying (RLS speed-up, avatar column). Report and per-role v1/v2: `docs/qa-launch-2026-12-18/`. Seeded test school `qa-alnoor` (693 students) is kept on the local DB.
-- Parent QA run 1 fixes (2026-12-18, local, branch `fix/parent-qa-run1`): apply migration `202612220001_issue_category_child.sql` to staging/prod before deploying. Details: `docs/progress/qa-parent-run1.md`, `docs/modules/parent.md`.
-- Teacher QA run 1 fixes (2026-12-17/18, local, branch `fix/teacher-qa-run1`): on staging/prod apply any earlier pending migrations and `202612200001`, deploy the code, then apply `202612210001` and `202612210002`. Details: `docs/progress/qa-teacher-run1.md` sections 6-7.
-- Promotion / Alumni (2026-12-17, local, branch `feat/student-promotion`): apply migrations `202612190001_student_promotion.sql` and `202612190002_alumni_move.sql` in order to staging/prod before deploying. Reads that match rows by class name must be scoped to the current session (`lib/supabase/currentSession.ts`).
+- **Before any deploy**, read `docs/OPEN_ITEMS_LOG.md`: pending migrations, their order, and before/after-code timing.
+- Standing rules from those notes: reads that match rows by class name are scoped to the current session (`lib/supabase/currentSession.ts`); a one-campus principal sees every page regardless of Multi-Campus Oversight; teachers read attendance and exam marks of their own classes only; app-only (Supabase mode): student "Edit details", section capacity enforced, sections with students cannot be deleted; all roles are finalised locally before staging; seeded test school `qa-alnoor` stays on the local DB.
 - "Today" is Pakistan time: use `getAppToday()` / `appDate()` from `lib/config/demoDate.ts`, never `toISOString().slice(0, 10)` (UTC, yesterday until 05:00 PKT).
-- School Admin QA run 1 fixes (2026-12-16/17, committed on `fix/school-admin-qa-run1`): apply migration `202612170001_school_admin_fields.sql` to staging/prod before deploying. Minors m1-m15 fixed 2026-12-17. Details: `docs/progress/qa-admin-run1.md` sections 11-14.
-- Executive QA run 1 fixes (2026-12-16, local, uncommitted): apply migration `202612160001_profile_reactivation_guard.sql` to staging/prod before deploying. One-campus principal sees every page regardless of Multi-Campus Oversight (user decision). Details: `docs/progress/qa-executive-run1.md`.
-- Accountant QA run 1 fixes (2026-12-17, local, branch `fix/accountant-qa-run1`): apply migrations `202612180001`, `202612180002`, `202612180003` in order to staging/prod before deploying (payments and the Principal's payslip approval use database functions they create). App-only addition: "Salary" drawer on accountant rows in Executive Staff Directory (Supabase mode). Details: `docs/progress/qa-accountant-run1.md` sections 9-10.
-- `favicon.ico` added (`web/src/app/favicon.ico`) — the console 404 on every page is resolved (2026-12-12).
 - SA `smoke.cjs` step "cmdk quick search" times out after the 375px mobile step; manual check at 1440 + 375 works (opens `?open=sch-2` drawer) — harness timing, not app.
 - App `students` module shows "Students & Admissions" where the design shows "Parent Portal" (awaiting user decision).
 - CSV exports download as plain `.csv` (user, 2026-12-25; replaces the earlier zip policy).
 - Default mode stays mock unless `NEXT_PUBLIC_BACKEND=supabase` is set; `feat/supabase-backend` is **Conditional GO for Soft Launch / Pilot** once merged to `main` with Vercel env vars + clean Production Supabase DB + verified custom-domain `EMAIL_FROM`. Remaining DB gaps: see "Remaining gaps" above.
-- Staging E2E fixes (2026-12-22, branch `fix/staging-qa-findings`): apply migration `202612260001_anon_function_hardening.sql` to staging/prod before deploying. (The plan campus limit added there was removed by flat pricing, 2026-12-25.) Teachers read attendance and exam marks of their own classes only. State: `docs/qa-staging-2026-12-21/progress.md`.
-
-- School Owner QA (2026-12-25, `fix/school-owner-qa`): apply migrations `202612320001_owner_sets_any_staff_salary.sql` and `202612330001_test_marks.sql` to staging/prod before deploying.
-
-- Issue reply author (2026-12-26): apply migration `202612340001_issue_reply_author.sql` to staging/prod before deploying (replying fails without it).
-
-- School Admin QA run 2 (2026-12-26, local, branch `fix/admin-qa-changes`): apply migrations `202612350001_syllabus_topic_campus.sql` and `202612360001_row_reference_scope.sql` to staging/prod before deploying. Cases and runners: `docs/qa-cases/admin/test-cases.md`, `web/scripts/qa-knowledge/ad-cases/`.
 - Owner rules (2026-12-26): class fee is per grade; sibling suggestions need same guardian name and phone; syllabus percentages are covered topics over total topics; a part-marked result shows "Incomplete".
-
-- Teacher QA run 2 (2026-12-28, local, branch `feat/teacher-overview`): apply migration `202612380001_topic_note_staff_only.sql` to staging/prod **after** deploying the code. Cases and runners: `docs/qa-cases/teacher/`, `web/scripts/qa-knowledge/tc-cases/`.
 
 ## School Owner staff access (user, 2026-12-25)
 Database mode: the School Owner can add, edit, delete and pay any staff member; Staff Directory Export follows the filters.
