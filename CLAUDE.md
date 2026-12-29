@@ -46,7 +46,7 @@ Allowed differences only:
 
 14. User-approved (2026-12-17), all roles: clicking a bell notification opens what it is about (page, filter or drawer); school announcements open in a drawer; the empty bell menu shows a centred icon and "You’re all caught up." (also Super Admin; `design-fixes.css`). Targets per role: "Bell notification targets" in `docs/modules/<role>.md`.
 
-15. User-approved (2026-12-25): no subscription plans or size limits; each school has an agreed amount billed monthly or yearly, gets all features (any can be unticked), and Students And Admissions is always on. Replaces the design's Plans And Pricing page, plan badges and plan locks (branch `feat/flat-pricing`, migration `202612280001_flat_pricing.sql`).
+15. User-approved (2026-12-25): no subscription plans or size limits; each school has an agreed amount billed monthly or yearly, gets all features (any can be unticked; AI Assistant starts unticked, 2026-12-29), and Students And Admissions is always on. Replaces the design's Plans And Pricing page, plan badges and plan locks (branch `feat/flat-pricing`, migration `202612280001_flat_pricing.sql`).
 
 16. User-approved (2026-12-25): one payment rule: signed out after 5 full days unpaid; no grace settings or read-only mode. Billing emails are set up on Billing And Lockout Rules (on/off, text, sender; reminder defaults to 2 days before). Super Admin records payment with Mark Paid (amount, method, screenshot), listed on Payment History (month and school filters, migration `202612300001_school_payments.sql`) (migration `202612290001_payment_due_lockout.sql`, daily job needs `CRON_SECRET`).
 
@@ -208,7 +208,7 @@ Shell config `components/parent/parentShellConfig.tsx`, CSS `styles/design-paren
 New routes `/parent/tests`, `/parent/complaints`, `/parent/ptm`; legacy `/parent/exams|feedback|attendance` redirect. Knowledge base: `docs/modules/parent.md`. QA: `ROLE=parent`.
 
 ## AI Assistant (user, 2026-12-25)
-Floating chat on every school portal with a Feature Toggles switch `assistant`, on by default. Database mode answers only via `/api/mushir`, never demo data.
+Floating chat on every school portal with a Feature Toggles switch `assistant`, off by default for new schools (user, 2026-12-29). Database mode answers only via `/api/mushir`, never demo data.
 
 ## Sign-in passwords (user, 2026-12-25)
 Every new account gets its own random temporary password. No forced change: first sign-in and sign-in after a reset open Overview; changing it is optional (the `must_change_password` column is ignored).

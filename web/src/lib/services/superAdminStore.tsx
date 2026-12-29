@@ -363,7 +363,7 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
           guides: true,
           syllabus: true,
           timetable: true,
-          assistant: true,
+          assistant: false,
         },
         createdAt: appDate(),
         nextInvoiceDate: input.startTrial ? "2026-12-23" : "2027-01-08",

@@ -42,6 +42,7 @@ Type: **Smoke** runs after every change. **Regression** runs for the changed are
 | SA-ADD-03 | Smoke | Monthly school | Saved; due date one month from today | Pass 2026-12-29 |
 | SA-ADD-04 | Smoke | Yearly school | Saved; due date one year from today | Pass 2026-12-29 |
 | SA-ADD-05 | Regression | Untick some features | Off for that school only | Pass 2026-12-29 |
+| SA-ADD-12 | Regression | Add a school without touching features | AI Assistant unticked; new school has no chat button and `/api/mushir` refuses; existing schools unchanged | Not run |
 | SA-ADD-06 | Regression | Untick Parent / Student | Role off; admissions still works | Pass 2026-12-29 |
 | SA-ADD-07 | Regression | Multi campus with 3 campuses | 3 campuses created | Pass 2026-12-29 |
 | SA-ADD-08 | Regression | Name or subdomain already used | Refused with a message | Pass 2026-12-29 |

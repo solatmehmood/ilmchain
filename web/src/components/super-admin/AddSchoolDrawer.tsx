@@ -220,7 +220,7 @@ const BLANK_ADD = {
   campMode: "single",
   campCount: "" as number | "",
   roles: { group: true, admin: true, accountant: true, teacher: true, parent: true } as EnabledRoles,
-  off: [] as FeatureKey[],
+  off: ["assistant"] as FeatureKey[],
 };
 
 export function AddSchoolDrawer({

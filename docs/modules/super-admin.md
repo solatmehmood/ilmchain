@@ -14,7 +14,7 @@ This file says how the app behaves now. Behaviour that is wrong is listed under 
 
 No plans, student limits or campus limits. Each school has an agreed **amount** and a billing choice, **Monthly or Yearly** (`schools.monthly_fee_pkr` holds the amount per cycle; `billing_cycle`). Platform totals count a yearly amount as one twelfth per month (`lib/config/billing.ts`). The next due date is one month or year after joining; it restarts from today when the cycle changes or a trial becomes Active. A past date is shown rolled forward by whole cycles (`rollForward`). Invoices are not issued yet. The old `plan` column and `plan_configs` table are unused. Migration `202612280001_flat_pricing.sql` must be applied on staging/prod.
 
-Every school gets all features; any can be unticked in Add School or switched off later. Students And Admissions cannot be switched off. Parent / Student and School Owner and Accountant roles are optional; School Owner is still forced on when the school is created.
+Every school gets all features except AI Assistant (unticked in Add School, 2026-12-29); any can be unticked in Add School or switched off later. Students And Admissions cannot be switched off. Parent / Student and School Owner and Accountant roles are optional; School Owner is still forced on when the school is created.
 
 ## How data flows
 
@@ -239,5 +239,5 @@ Not yet tried live: resend credentials, trial expiry, guide video upload, pictur
 Revenue card "Net monthly trend" is labelled "MoM revenue change".
 The Revenue Ledger table was removed (owner, 2026-12-25); cards, chart, month report and CSV export remain.
 Overview Billing Breakdown (2026-12-25): rows show the billed amount per year or month; bars are each type's share of the monthly average; footer shows the next payment (amount, school, date) and the monthly average.
-AI Assistant (2026-12-25): switch `assistant` (on unless unticked). `ShellFrame` shows `IlmchainAssistant` on school portals; database mode answers through `/api/mushir` (own records; Google Gemini only if `GEMINI_API_KEY` is set).
+AI Assistant (2026-12-25): switch `assistant` (unticked in Add School, so off for new schools; 2026-12-29). `ShellFrame` shows `IlmchainAssistant` on school portals; database mode answers through `/api/mushir` (own records; Google Gemini only if `GEMINI_API_KEY` is set).
 School Owner Name and Phone (2026-12-25): required in Add School; optional in Edit only while never entered. Stored on the owner's `profiles` row (`full_name`, `phone`); API `principalName`/`principalPhone` (create), `owner_name`/`owner_phone` (PATCH). Known: `/super-admin/schools?edit=<id>` on a full page load does not open Edit.
