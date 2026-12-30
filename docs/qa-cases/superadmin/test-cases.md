@@ -173,3 +173,13 @@ SA-EXP-F1 (Regression, Not run): filter or search, then export CSV on Schools (s
 | ID | Tag | Do | Expect | Result |
 |---|---|---|---|---|
 | SA-ADD-MAIL-01 | Regression | Add School when the server cannot send e-mail | Error toast "Onboarding email not sent"; success toast does not claim it was sent | Pass 2026-12-30 (local) |
+
+## Open-bug retest (2026-12-30)
+
+| ID | Tag | Do | Expect | Result |
+|---|---|---|---|---|
+| SA-RESTORE-01 | Regression | Lock a school, delete it, Restore, open Schools | Shows Locked, same as the database | Pass 2026-12-30 (local) |
+| SA-TRIAL-01 | Regression | Set a school Active, then Trial; lock and set Trial again | Active has no trial end; a new trial ends in 15 days; a locked trial keeps its days | Pass 2026-12-30 (local, API) |
+| SA-LOG-01 | Regression | Lock a school, reload, open its drawer | Activity keeps the entry | Pass 2026-12-30 (local) |
+| SA-CAMP-LEN-01 | Regression | Save a campus name over 120 or city over 80 characters (Super Admin, School Owner API) | 400, nothing cut or saved | Pass 2026-12-30 (local, API) |
+| SA-HOOK-01 | Security | POST a batch of bounce events to the Brevo webhook with its token | 200; non-JSON 400 | Pass 2026-12-30 (local) |

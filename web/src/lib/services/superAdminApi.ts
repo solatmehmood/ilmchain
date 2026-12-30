@@ -53,7 +53,7 @@ interface DbSchool {
   credentials_bounce?: { reason: string; at: string } | null;
   grace_until?: string | null;
   owner?: { name: string; phone: string } | null;
-  extra?: { paymentMethod?: string; address?: string; expectedStudents?: number; graceOverride?: School["graceOverride"] | null } | null;
+  extra?: { paymentMethod?: string; address?: string; expectedStudents?: number; graceOverride?: School["graceOverride"] | null; activity?: School["activityLog"] } | null;
 }
 
 export function dbSchoolToSchool(r: DbSchool): School {
@@ -104,6 +104,7 @@ export function dbSchoolToSchool(r: DbSchool): School {
     expectedStudents: r.extra?.expectedStudents,
     graceOverride: r.extra?.graceOverride ?? undefined,
     graceUntil: r.grace_until ?? undefined,
+    activityLog: r.extra?.activity ?? [],
     credentialsBounce: r.credentials_bounce ?? undefined,
   };
 }
@@ -237,6 +238,7 @@ export async function apiPatchSchool(id: string, patch: Partial<School>): Promis
   // "in": removing an exception sends graceOverride: undefined, which must reach the server as null.
   if ("graceOverride" in patch) body.grace_override = patch.graceOverride ?? null;
   if (patch.status !== undefined) body.status = patch.status;
+  if (patch.activityLog !== undefined) body.activity_log = patch.activityLog;
   if (patch.monthlyFeePKR !== undefined) body.monthly_fee_pkr = patch.monthlyFeePKR;
   if (patch.billingCycle !== undefined) body.billing_cycle = patch.billingCycle;
   if (patch.lockoutMode !== undefined) body.lockout_mode = patch.lockoutMode;
@@ -245,7 +247,7 @@ export async function apiPatchSchool(id: string, patch: Partial<School>): Promis
   if (patch.enabledRoles !== undefined) body.enabled_roles = patch.enabledRoles;
   if (patch.nextInvoiceDate !== undefined) body.next_invoice_date = patch.nextInvoiceDate;
   if (patch.trialEndsAt !== undefined) body.trial_ends_at = patch.trialEndsAt ?? null;
-  if (Object.keys(body).length === 0) return; // fields the API has no column for (campuses, invoices, log) stay local
+  if (Object.keys(body).length === 0) return; // fields the API has no column for (campuses, invoices) stay local
   await call("PATCH", `/api/super-admin/schools/${toDbId(id)}`, body);
 }
 

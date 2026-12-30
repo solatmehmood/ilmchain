@@ -625,9 +625,10 @@ export function SuperAdminProvider({ children }: { children: React.ReactNode }) 
       if (!rec) return Promise.resolve(false);
       const before = { schools: schoolsRef.current, deleted: deletedRef.current };
       persistDeleted(deletedRef.current.filter((d) => d.school.id !== schoolId));
-      persistSchools([{ ...rec.school, status: "Active" }, ...schoolsRef.current]);
+      persistSchools([isSupabaseConfigured() ? rec.school : { ...rec.school, status: "Active" }, ...schoolsRef.current]);
       return writeThrough(() => apiRestore(schoolId)).then((ok) => {
         if (!ok) { persistSchools(before.schools); persistDeleted(before.deleted); }
+        else void syncFromDb(true);
         return ok;
       });
     },

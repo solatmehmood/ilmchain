@@ -278,3 +278,5 @@ Tests "This week / next week" counts coming tests Monday to Sunday (Saturday inc
 - `POST /api/admin/class-subjects` accepts classes of the running session only.
 - Class teacher is chosen and listed by account; the class form shows the e-mail when two teachers share a name.
 - Import Students preview (`.csv-preview`): words stay whole, only the guardian contact line may break.
+
+Guardian phone is checked by admit, edit (only when changed) and CSV import (2026-12-30).

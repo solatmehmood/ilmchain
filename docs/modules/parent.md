@@ -180,3 +180,5 @@ Sign-in e-mail (2026-12-28): a parent cannot change it; School Admin does, from 
 
 ## Tab bar position (2026-12-29)
 `ParentTabs` is rendered inside each Studies / Contact view (below the head or the stat cards), not by the layout. The menu links to the group's first enabled tab.
+
+`PATCH /api/auth/me` refuses an invalid phone for every role (2026-12-30).

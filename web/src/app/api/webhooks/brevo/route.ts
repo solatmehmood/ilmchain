@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "crypto";
-import { apiError, apiOk, parseJsonBody } from "@/lib/supabase/apiGuard";
+import { apiError, apiOk } from "@/lib/supabase/apiGuard";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -29,8 +29,9 @@ export async function POST(request: Request) {
   const given = bearer || new URL(request.url).searchParams.get("token") || "";
   if (!given || !secretMatches(given, expected)) return apiError("Unauthorized.", 401);
 
-  const body = await parseJsonBody<BrevoEvent | BrevoEvent[]>(request);
-  if (!body) return apiError("Invalid JSON payload.", 400);
+  // Brevo sends one event or a batch (array).
+  const body = (await request.json().catch(() => null)) as BrevoEvent | BrevoEvent[] | null;
+  if (!body || typeof body !== "object") return apiError("Invalid JSON payload.", 400);
   const events = (Array.isArray(body) ? body : [body]).slice(0, MAX_EVENTS);
 
   const admin = createSupabaseAdminClient();

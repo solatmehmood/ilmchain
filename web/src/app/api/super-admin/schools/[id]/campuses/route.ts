@@ -49,6 +49,8 @@ export async function POST(
   const name = asTrimmedString(body.name);
   const city = asTrimmedString(body.city);
   const headName = asTrimmedString(body.headName);
+  if (name.length > 120 || headName.length > 120) return apiError("Campus and head names can be at most 120 characters.", 400);
+  if (city.length > 80) return apiError("City can be at most 80 characters.", 400);
 
   if (!name) return apiError("Campus name is required.", 400);
   if (!slug || !SLUG_RE.test(slug)) return apiError("Campus short code must be 2–30 letters or numbers.", 400);
@@ -59,9 +61,9 @@ export async function POST(
     .insert({
       school_id: id,
       slug,
-      name: name.slice(0, 120),
-      city: (city || "Karachi").slice(0, 80),
-      head_name: headName.slice(0, 120),
+      name: name,
+      city: city || "Karachi",
+      head_name: headName,
     })
     .select("id, school_id, slug, name, city, head_name")
     .single();
@@ -96,9 +98,11 @@ export async function PATCH(
   const name = asTrimmedString(body.name);
   const city = asTrimmedString(body.city);
   const headName = asTrimmedString(body.headName);
-  if (name) patch.name = name.slice(0, 120);
-  if (city) patch.city = city.slice(0, 80);
-  if (body.headName !== undefined) patch.head_name = headName.slice(0, 120);
+  if (name.length > 120 || headName.length > 120) return apiError("Campus and head names can be at most 120 characters.", 400);
+  if (city.length > 80) return apiError("City can be at most 80 characters.", 400);
+  if (name) patch.name = name;
+  if (city) patch.city = city;
+  if (body.headName !== undefined) patch.head_name = headName;
   if (body.features && typeof body.features === "object" && !Array.isArray(body.features)) {
     patch.features = Object.fromEntries(Object.entries(body.features).filter(([k, v]) => typeof v === "boolean" && k !== "students"));
   }
