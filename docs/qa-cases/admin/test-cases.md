@@ -192,6 +192,7 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 | AD-ATT-16 | Regression | Staff Monthly Track and Export | Tallies include today’s marks; file has one row per staff | Pass 2026-12-28 |
 | AD-ATT-17 | Smoke | Open the page | No console errors or failed requests | Pass 2026-12-28 |
 | AD-ATT-18 | Security | Staff register API: future date; staff of another campus or school | Refused; nothing stored | Pass 2026-12-28 |
+| AD-ATT-19 | Regression | Monthly Track, Students then Staff: read the download button | One button reading **Export** in each; it downloads CSV | Pass 2026-12-30 |
 
 ### Timetable
 

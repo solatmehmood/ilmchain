@@ -527,16 +527,16 @@ async function cleanup() {
   await sleep(800);
   rec(
     'WORKFLOW',
-    'Students Monthly Track renders totals & Export Monthly CSV',
-    (await p.locator('table th:has-text("Days Marked")').count()) > 0 && (await p.locator('button:has-text("Export Monthly CSV")').count()) > 0
+    'Students Monthly Track renders totals & Export',
+    (await p.locator('table th:has-text("Days Marked")').count()) > 0 && (await p.locator('button:text-is("Export")').count()) > 0
   );
 
   await p.click('button:has-text("Staff")');
   await sleep(800);
   rec(
     'WORKFLOW',
-    'Staff Monthly Track (Payroll) renders Payable Days & Export Payroll CSV',
-    (await p.locator('table th:has-text("Payable Days")').count()) > 0 && (await p.locator('button:has-text("Export Payroll CSV")').count()) > 0
+    'Staff Monthly Track (Payroll) renders Payable Days & Export',
+    (await p.locator('table th:has-text("Payable Days")').count()) > 0 && (await p.locator('button:text-is("Export")').count()) > 0
   );
 
   // =========================================================================
