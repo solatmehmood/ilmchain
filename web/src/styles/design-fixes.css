@@ -1023,3 +1023,11 @@ button.input[aria-expanded="true"]{border-color:var(--navy-3);box-shadow:0 0 0 3
 #content .wk-picker{flex-wrap:wrap;gap:8px;padding:0;border:0;background:none}
 #content .wk-picker button{height:38px;padding:0 14px;border:1px solid var(--border);border-radius:999px;background:var(--surface)}
 #content .wk-picker button.on{background:var(--ic-forest);border-color:var(--ic-forest);color:var(--surface)}
+
+/* Teacher meeting form: its fields sit inside a fieldset (read-only mode), so the `form > .field` gap needs naming here. */
+.drawer form#ptm-form > fieldset > .field { margin-top: 14px; }
+
+/* Import Students preview: words stay whole; only a long e-mail may break. */
+.drawer .d-body .table.csv-preview * { overflow-wrap: normal; }
+.drawer .d-body .table.csv-preview :is(th, td) { padding-left: 8px; padding-right: 8px; }
+.drawer .d-body .table.csv-preview .csv-contact { overflow-wrap: anywhere; }
