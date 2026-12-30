@@ -107,7 +107,9 @@ Stats, search, Export, per-row backup CSV (basic school fields only), Restore, D
 
 ## How To Use (`SuperAdminGuidesView.tsx`, `guides/route.ts`)
 
-Add, edit, remove guide videos per role and page. Duration `m:ss` above 0:00, title 160, summary 500, up to 20 steps of 240, link `https://` only, or upload a file. Other roles see only their own guides (School Admin also sees Accountant, Teacher, Parent).
+Every role: one "All guides" grid (no "Start here"), in sidebar order, topic chips too; database mode lists only guides with an uploaded video (built-in and link guides stay stored, hidden); cards show a frame of the video (user, 2026-12-30). The player drawer of an uploaded video shows only the video and its buttons; for a school role the line under the title has no role name and there is no Close button (the X closes).
+
+Add, edit, remove guide videos per role and page. The drawer has Video (upload only, MP4 or WebM, 50 MB; required for a new guide), Title, Show to and Module (user, 2026-12-30). Super Admin has no guides: no tab and not in Show to (older Super Admin guides stay stored, hidden). Module lists that role's sidebar in order (`SIDEBAR` in the view). Duration is read from the file. Older guides keep their link, key steps and summary on edit; summary is optional in the API. Other roles see only their own guides (School Admin also sees Accountant, Teacher, Parent).
 
 ## Account Settings (`SuperAdminAccountView.tsx`)
 

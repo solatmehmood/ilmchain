@@ -84,6 +84,8 @@ Allowed differences only:
 
 37. User-approved (2026-12-29), all roles: every tab bar, on pages and in drawers, is pills (`design-fixes.css` styles every `.segx` / `.seg` / `.dtabs`; no tray or underline tabs). School Owner Staff Directory has one add button, in the page head (no "Add Staff" on campus cards). There the role pills, search and campus filter sit below the stat cards. Every page in every role uses one order: head, stat cards, pills / search / dropdowns, list (`design-fixes.css`; replaces the 2026-12-25 tabs-above-cards order). No Replace button on rows: "Replace Campus Admin" is inside that admin's Edit drawer.
 
+38. User-approved (2026-12-30), Super Admin: Add Video Guide has only Video (upload), Title, Show to and Module; no link, key steps or summary fields; duration is read from the file. Super Admin has no How To Use tab and is not in Show to.
+
 ## Export rule (user, 2026-12-26)
 Every download button reads **Export** (never "CSV"); it downloads CSV. One export button per view. Every Export / CSV button exports what the screen filters show: pass the same list the table renders, via `exportList()` in `web/src/lib/design/exportList.ts` for new exports.
 

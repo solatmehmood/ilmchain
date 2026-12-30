@@ -2,6 +2,7 @@
 
 /* Exact DOM port of design-preview/super-admin-locked.html → guidesPage(), guideCard(), openGuide() and openGuideForm(). */
 
+import { PC_GROUPS } from "@/components/parent/ParentTabs";
 import { Select } from "@/components/design/Select";
 import { apiUploadGuideVideo } from "@/lib/services/guidesApi";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -16,7 +17,8 @@ import { Icon } from "@/components/design/Icon";
 import { uploadKeys, DesignDrawer, DesignModal, Field, PageHead, FormError, useDiscardGuard } from "@/components/design/kit";
 import { fdate } from "@/lib/design/charts";
 
-const GUIDE_ROLES: Role[] = ["superadmin", "group", "admin", "accountant", "teacher", "parent"];
+// Super Admin has no guides of its own (user, 2026-12-30).
+const GUIDE_ROLES: Role[] = ["group", "admin", "accountant", "teacher", "parent"];
 const pad = (n: number) => String(n).padStart(2, "0");
 const dur = (d: string) => d.replace(/^0(\d:)/, "$1");
 const durSec = (d: string) => {
@@ -29,9 +31,23 @@ const DESIGN_PAGE_ID: Record<string, string> = { "ac-class-fees": "ac-classes", 
 /** App-only nav pages with no design page: not offered as guide pages (teacher My Students). */
 const GUIDE_SKIP = new Set(["t-students"]);
 const thumbTone = (m: string) => ["t0", "t1", "t2", "t3", "t4", "t5"][[...(DESIGN_PAGE_ID[m] ?? m)].reduce((a, c) => a + c.charCodeAt(0), 0) % 6];
-const guidePages = (role: Role): NavItem[] => ROLE_NAV_ITEMS[role].filter((n) => !/-(guides|settings)$/.test(n.id) && !GUIDE_SKIP.has(n.id));
-const navOf = (role: Role, id?: string) => ROLE_NAV_ITEMS[role].find((n) => n.id === id);
-const pageOk = (role: Role, id?: string) => !id || guidePages(role).some((n) => n.id === id);
+/** Module dropdown: each role's sidebar, same order (keep in step with the *ShellConfig nav lists). */
+const SIDEBAR: Record<Role, string[]> = {
+  superadmin: ["sa-overview", "sa-revenue", "sa-schools", "sa-features", "sa-payments", "sa-billing", "sa-deleted"],
+  group: ["gp-overview", "gp-campus", "gp-staff", "gp-students", "gp-finance", "gp-ops", "gp-results", "gp-complaints", "gp-alumni", "gp-notices"],
+  admin: ["ad-overview", "ad-setup", "ad-staff", "ad-students", "ad-siblings", "ad-promotion", "ad-alumni", "ad-attendance", "ad-timetable", "ad-syllabus", "ad-online", "ad-tests", "ad-exams", "ad-ptm", "ad-reports", "ad-expenses", "ad-complaints"],
+  accountant: ["ac-overview", "ac-challans", "ac-collections", "ac-defaulters", "ac-payroll"],
+  teacher: ["t-overview", "t-attendance", "t-diary", "t-timetable", "t-syllabus", "t-online", "t-tests", "t-exams", "t-promotion", "t-feedback", "t-ptm"],
+  parent: ["p-overview", "p-fees", "p-diary", "p-studies", "p-contact"],
+};
+/** A page by id, including the Parent sidebar's two tab groups. Older guides may use a page outside the sidebar. */
+const navOf = (role: Role, id?: string): NavItem | undefined => {
+  const g = role === "parent" ? PC_GROUPS.find((x) => x.id === id) : undefined;
+  if (g) return { id: g.id, label: g.label, shortLabel: g.short, href: g.tabs[0]!.href, icon: g.icon as NavItem["icon"] };
+  return ROLE_NAV_ITEMS[role].find((n) => n.id === id);
+};
+const guidePages = (role: Role): NavItem[] => SIDEBAR[role].map((id) => navOf(role, id)!);
+const pageOk = (role: Role, id?: string) => !id || (Boolean(navOf(role, id)) && !/-(guides|settings)$/.test(id) && !GUIDE_SKIP.has(id));
 const embedOf = (url: string) => {
   const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{6,})/);
   if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}`;
@@ -40,31 +56,40 @@ const embedOf = (url: string) => {
   return null;
 };
 
-function GuideCard({ g, big, onOpen }: { g: VideoGuide; big?: boolean; onOpen: () => void }) {
+function GuideCard({ g, onOpen }: { g: VideoGuide; onOpen: () => void }) {
   const nv = navOf(g.role, g.module) || { label: g.category, icon: "layers" };
   const steps = g.steps?.length ?? 0;
   const isLink = !g.videoPath && g.videoUrl && /^https?:/.test(g.videoUrl);
+  // A frame of the video itself; without one the drawn placeholder stays.
+  const fill: React.CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" };
+  const shot = g.videoUrl && !isLink ? (
+    <video src={`${g.videoUrl}#t=2`} muted playsInline preload="metadata" tabIndex={-1} aria-hidden="true" style={fill} />
+  ) : null;
   return (
-    <button className={`vg-card ${big ? "big" : ""}`} onClick={onOpen} aria-label={`Play ${g.title}`}>
+    <button className="vg-card" onClick={onOpen} aria-label={`Play ${g.title}`}>
       <span className={`vg-thumb ${thumbTone(g.module ?? g.id)}`}>
-        <span className="vg-shot" aria-hidden="true">
-          <i className="vs-side" />
-          <span className="vs-main">
-            <i className="vs-h" />
-            <span className="vs-row">
-              <i />
-              <i />
-              <i />
+        {shot ?? (
+          <>
+            <span className="vg-shot" aria-hidden="true">
+              <i className="vs-side" />
+              <span className="vs-main">
+                <i className="vs-h" />
+                <span className="vs-row">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <i className="vs-l" />
+                <i className="vs-l s" />
+              </span>
             </span>
-            <i className="vs-l" />
-            <i className="vs-l s" />
-          </span>
-        </span>
-        <span className="vg-ic">
-          <Icon name={nv.icon} size={big ? 22 : 18} />
-        </span>
+            <span className="vg-ic">
+              <Icon name={nv.icon} size={18} />
+            </span>
+          </>
+        )}
         <span className="vg-play">
-          <Icon name="play" size={big ? 22 : 16} />
+          <Icon name="play" size={16} />
         </span>
         <span className="vg-dur">{dur(g.duration)}</span>
       </span>
@@ -76,7 +101,8 @@ function GuideCard({ g, big, onOpen }: { g: VideoGuide; big?: boolean; onOpen: (
         <b>{g.title}</b>
         <small>{g.summary}</small>
         <span className="vg-meta">
-          {steps} steps · {dur(g.duration)} min
+          {steps > 1 ? `${steps} steps · ` : ""}
+          {dur(g.duration)} min
           {isLink ? (
             <>
               {" · "}
@@ -97,16 +123,18 @@ function GuideCard({ g, big, onOpen }: { g: VideoGuide; big?: boolean; onOpen: (
 export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?: Role; head?: (sub: string) => React.ReactNode } = {}) {
   const mgr = viewer === "superadmin";
   // Design guideRolesFor(): School Admin also browses Accountant / Teacher / Parent guides.
-  const roles: Role[] = mgr ? GUIDE_ROLES : viewer === "admin" ? GUIDE_ROLES.filter((r) => r !== "superadmin" && r !== "group") : [viewer];
+  const roles: Role[] = mgr ? GUIDE_ROLES : viewer === "admin" ? GUIDE_ROLES.filter((r) => r !== "group") : [viewer];
   const router = useRouter();
   const { guides, addGuide, deleteGuide, updateGuide } = useShell();
   const { toast } = useToast();
-  const [R, setR] = useState<Role>(viewer);
+  const [R, setR] = useState<Role>(viewer === "superadmin" ? "group" : viewer);
   const [gMod, setGMod] = useState("all");
   const [gQ, setGQ] = useState("");
   const [open, setOpen] = useState<VideoGuide | null>(null);
 
-  const roleGuides = (r: Role) => guides.filter((g) => g.role === r && pageOk(r, g.module));
+  // Sidebar order; a guide for a page outside the sidebar goes last.
+  const rank = (g: VideoGuide) => (SIDEBAR[g.role].indexOf(g.module ?? "") + 1) || Infinity;
+  const roleGuides = (r: Role) => guides.filter((g) => g.role === r && pageOk(r, g.module) && (!isSupabaseConfigured() || Boolean(g.videoPath))).sort((a, b) => rank(a) - rank(b) || 0);
   const all = roleGuides(R);
   const mods = [...new Set(all.map((g) => g.module).filter((m): m is string => Boolean(m)))];
   const list = useMemo(() => {
@@ -117,8 +145,6 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
         (!q || `${g.title} ${g.summary} ${navOf(R, g.module)?.label ?? ""}`.toLowerCase().includes(q))
     );
   }, [all, gMod, gQ, R]);
-  const feat1 = list.find((g) => g.featured) || list[0];
-  const rest = list.filter((g) => g !== feat1);
 
   // ---------- player (design vp-stage simulation) ----------
   const [pos, setPos] = useState(0);
@@ -162,7 +188,7 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
   // ---------- add / edit form ----------
   const [formOpen, setFormOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
-  const [gf, setGf] = useState({ title: "", role: "superadmin" as Role, module: "", dur: "2:30", url: "", summary: "", steps: "" });
+  const [gf, setGf] = useState({ title: "", role: "group" as Role, module: "", dur: "2:30", url: "", summary: "", steps: "" });
   const [fileName, setFileName] = useState("");
   const [fileUrl, setFileUrl] = useState<string | undefined>();
   const [formErr, setFormErr] = useState("");
@@ -194,19 +220,30 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
     setFormErr("");
     setFormOpen(true);
   };
+  /** Accepts the file only once its length is read, so the duration is never typed by hand. */
+  const pickVideo = (f: File) => {
+    if (!/^video\/(mp4|webm)$/.test(f.type)) return toast("Please upload an MP4 or WebM video.", "error");
+    if (f.size > 50 * 1024 * 1024) return toast("The video must be 50 MB or smaller.", "error");
+    const url = URL.createObjectURL(f);
+    const probe = document.createElement("video");
+    probe.preload = "metadata";
+    probe.onloadedmetadata = () => {
+      setGf((cur) => ({ ...cur, dur: fmtSec(Math.max(1, Math.round(probe.duration))) }));
+      setFileName(f.name);
+      setFileUrl(url);
+      setFile(f);
+    };
+    probe.onerror = () => toast("This video could not be read.", "error");
+    probe.src = url;
+  };
   const [uploading, setUploading] = useState(false);
   const saving = useRef(false);
   const submitForm = async (e: React.FormEvent) => {
     e.preventDefault();
     const steps = gf.steps.split("\n").map((x) => x.trim()).filter(Boolean);
-    if (!gf.title.trim() || !gf.summary.trim() || !gf.dur.trim()) return setFormErr("Add a title, a short summary and the duration.");
-    if (!/^\d{1,2}:[0-5]\d$/.test(gf.dur.trim())) return setFormErr("Write the duration as minutes:seconds, for example 2:30.");
-    if (durSec(gf.dur.trim()) === 0) return setFormErr("The duration must be longer than 0:00.");
+    if (!editId && !file) return setFormErr("Choose a video file.");
+    if (!gf.title.trim()) return setFormErr("Add a title.");
     if (gf.title.trim().length > 160) return setFormErr("The title can be at most 160 characters.");
-    if (gf.summary.trim().length > 500) return setFormErr("The summary can be at most 500 characters.");
-    if (steps.length > 20) return setFormErr("A guide can have at most 20 key steps (one per line).");
-    if (steps.some((x) => x.length > 240)) return setFormErr("Each key step can be at most 240 characters.");
-    if (gf.url.trim() && !/^https:\/\/\S+$/i.test(gf.url.trim())) return setFormErr("The video link must start with https://");
     let videoPath: string | undefined;
     if (file && fileUrl && isSupabaseConfigured()) {
       if (uploading) return;
@@ -313,30 +350,21 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
         </div>
       </div>
       <div id="vg-wrap">
-        {feat1 ? (
+        {list.length ? (
           <>
             <div className="sec-title">
-              <Icon name="flag" size={15} />
-              Start here
+              <Icon name="list" size={15} />
+              All guides <span className="chip">{list.length}</span>
             </div>
-            <GuideCard g={feat1} big onOpen={() => openGuide(feat1)} />
-            {rest.length ? (
-              <>
-                <div className="sec-title mt">
-                  <Icon name="list" size={15} />
-                  All guides <span className="chip">{rest.length}</span>
-                </div>
-                <div className="vg-grid">
-                  {rest.map((g) => (
-                    <GuideCard key={g.id} g={g} onOpen={() => openGuide(g)} />
-                  ))}
-                </div>
-              </>
-            ) : null}
+            <div className="vg-grid">
+              {list.map((g) => (
+                <GuideCard key={g.id} g={g} onOpen={() => openGuide(g)} />
+              ))}
+            </div>
           </>
         ) : (
           <div className="card">
-            <div className="empty-row">{`No guides match. ${mgr ? "Use Add Video Guide to create one." : "Try another topic."}`}</div>
+            <div className="empty-row">{`No guides match. ${mgr ? "Use Add Video Guide to create one." : all.length ? "Try another topic." : "No videos yet."}`}</div>
           </div>
         )}
       </div>
@@ -346,7 +374,7 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
         open={Boolean(open)}
         onClose={closeGuide}
         title={open?.title ?? ""}
-        sub={open && nv ? `${ROLE_LABELS[open.role]} · ${nv.label} · ${dur(open.duration)} min` : undefined}
+        sub={open && nv ? `${isFile && !mgr && open.role === viewer ? "" : `${ROLE_LABELS[open.role]} · `}${nv.label} · ${dur(open.duration)} min` : undefined}
         width={820}
         foot={
           open ? (
@@ -385,10 +413,13 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
               </button>
               </>
               ) : null}
-              <button className="btn" onClick={closeGuide}>
-                <Icon name="x" size={15} />
-                Close
-              </button>
+              {/* A school role closes an uploaded video with the X (user, 2026-12-30). */}
+              {isFile && !mgr ? null : (
+                <button className="btn" onClick={closeGuide}>
+                  <Icon name="x" size={15} />
+                  Close
+                </button>
+              )}
               <button
                 className="btn btn-primary"
                 onClick={() => {
@@ -456,64 +487,67 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
                 </div>
               )}
             </div>
-            <div className="vp-grid">
-              <div>
-                <div className="dsec-h">
-                  <span className="lbl-i">
-                    <Icon name="list" size={13} />
-                    Key steps
-                  </span>
+            {/* An uploaded video needs nothing beside it (user, 2026-12-30). */}
+            {isFile ? null : (
+              <div className="vp-grid">
+                <div>
+                  <div className="dsec-h">
+                    <span className="lbl-i">
+                      <Icon name="list" size={13} />
+                      Key steps
+                    </span>
+                  </div>
+                  <ol className="vp-steps">
+                    {chap.map((c, i) => {
+                      const nx = chap[i + 1] ? chap[i + 1].t : total + 1;
+                      return (
+                        <li key={i}>
+                          <button
+                            className={pos >= c.t && pos < nx && !emb ? "on" : ""}
+                            disabled={Boolean(emb)}
+                            onClick={() => {
+                              setPos(c.t);
+                              if (!timer.current) toggle();
+                            }}
+                          >
+                            <span className="vs-n">{i + 1}</span>
+                            <span className="vs-t">{c.s}</span>
+                            <span className="vs-time">{fmtSec(c.t)}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ol>
                 </div>
-                <ol className="vp-steps">
-                  {chap.map((c, i) => {
-                    const nx = chap[i + 1] ? chap[i + 1].t : total + 1;
-                    return (
-                      <li key={i}>
-                        <button
-                          className={pos >= c.t && pos < nx && !emb ? "on" : ""}
-                          disabled={Boolean(emb)}
-                          onClick={() => {
-                            setPos(c.t);
-                            if (!timer.current) toggle();
-                          }}
-                        >
-                          <span className="vs-n">{i + 1}</span>
-                          <span className="vs-t">{c.s}</span>
-                          <span className="vs-time">{fmtSec(c.t)}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </div>
-              <div className="vp-side">
-                <div className="dsec-h">
-                  <span className="lbl-i">
-                    <Icon name="info" size={13} />
-                    About this guide
-                  </span>
+                <div className="vp-side">
+                  <div className="dsec-h">
+                    <span className="lbl-i">
+                      <Icon name="info" size={13} />
+                      About this guide
+                    </span>
+                  </div>
+                  {open.summary ? <p className="sm">{open.summary}</p> : null}
+                  <dl className="tk-dl">
+                    <div>
+                      <dt>For</dt>
+                      <dd>{ROLE_LABELS[open.role]}</dd>
+                    </div>
+                    <div>
+                      <dt>Module</dt>
+                      <dd>
+                        <Icon name={nv?.icon ?? "layers"} size={13} /> {nv?.label}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Added</dt>
+                      <dd>
+                        {/^\d{4}-/.test(open.updatedAt) ? fdate(open.updatedAt.slice(0, 10)) : open.updatedAt} · Ilmchain Team
+                      </dd>
+                    </div>
+                  </dl>
                 </div>
-                <p className="sm">{open.summary}</p>
-                <dl className="tk-dl">
-                  <div>
-                    <dt>For</dt>
-                    <dd>{ROLE_LABELS[open.role]}</dd>
-                  </div>
-                  <div>
-                    <dt>Module</dt>
-                    <dd>
-                      <Icon name={nv?.icon ?? "layers"} size={13} /> {nv?.label}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Added</dt>
-                    <dd>
-                      {/^\d{4}-/.test(open.updatedAt) ? fdate(open.updatedAt.slice(0, 10)) : open.updatedAt} · Ilmchain Team
-                    </dd>
-                  </div>
-                </dl>
               </div>
-            </div>
+            )}
           </>
         ) : null}
       </DesignModal>
@@ -543,17 +577,35 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
       >
         <form id="guide-form" onSubmit={submitForm} noValidate>
           <input type="hidden" name="id" value={editId ?? ""} />
-          <Field label="Title" req ic="edit">
-            <input
-              type="text"
-              name="title"
-              value={gf.title}
-              maxLength={160}
-              placeholder="e.g. Generate bulk challans"
-              onChange={(e) => setGf({ ...gf, title: e.target.value })}
-            />
-          </Field>
-          <div className="grid-2 g-tight">
+          <div className="form-grid">
+            <Field label="Video" req={!editId} div cls="span2">
+              <label {...uploadKeys} className="btn btn-sm" style={{ cursor: "pointer", alignSelf: "flex-start" }}>
+                <Icon name="upload" size={14} />
+                Choose Video
+                <input
+                  type="file"
+                  accept="video/mp4,video/webm"
+                  hidden
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) pickVideo(f);
+                  }}
+                />
+              </label>
+              <div className="sm muted" id="sg-guide-file-lbl">
+                {file ? `${fileName} · ${gf.dur}` : fileName || "MP4 or WebM, up to 50 MB"}
+              </div>
+            </Field>
+            <Field label="Title" req ic="edit" cls="span2">
+              <input
+                type="text"
+                name="title"
+                value={gf.title}
+                maxLength={160}
+                placeholder="e.g. Generate bulk challans"
+                onChange={(e) => setGf({ ...gf, title: e.target.value })}
+              />
+            </Field>
             <Field label="Show to">
               <Select
                 name="role"
@@ -572,85 +624,14 @@ export function SuperAdminGuidesView({ viewer = "superadmin", head }: { viewer?:
             </Field>
             <Field label="Module">
               <Select name="module" id="guide-mod" value={gf.module} onChange={(e) => setGf({ ...gf, module: e.target.value })}>
-                {guidePages(gf.role).map((n) => (
+                {[...guidePages(gf.role), ...(SIDEBAR[gf.role].includes(gf.module) ? [] : [navOf(gf.role, gf.module)].filter((n) => n !== undefined))].map((n) => (
                   <option key={n.id} value={n.id}>
                     {n.label}
                   </option>
                 ))}
               </Select>
             </Field>
-            <Field label="Duration (min:sec)" req>
-              <input
-                type="text"
-                name="dur"
-                value={gf.dur}
-                maxLength={5}
-                placeholder="2:30"
-                inputMode="numeric"
-                onChange={(e) => setGf({ ...gf, dur: e.target.value })}
-              />
-            </Field>
-            <Field label="Video or embed URL" hint="Optional · YouTube and Vimeo links play inside Ilmchain">
-              <input
-                type="url"
-                name="url"
-                value={gf.url}
-                placeholder="https://youtu.be/… or Vimeo link"
-                maxLength={500}
-                onChange={(e) => setGf({ ...gf, url: e.target.value })}
-              />
-            </Field>
-            <Field label="Or upload video from computer" cls="span2">
-              <label {...uploadKeys} className="btn btn-sm" style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>
-                <Icon name="upload" size={14} />
-                Choose Video File (MP4 / WebM)
-                <input
-                  type="file"
-                  accept="video/mp4,video/webm,video/quicktime,video/*"
-                  hidden
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (!f) return;
-                    if (!f.type.startsWith("video/") && !/\.(mp4|webm|mov)$/i.test(f.name)) {
-                      toast("Please upload an MP4, WebM, or MOV video file.", "error");
-                      return;
-                    }
-                    setFileName(f.name);
-                    setFileUrl(URL.createObjectURL(f));
-                    setFile(f);
-                  }}
-                />
-              </label>
-              <div className="sm muted" id="sg-guide-file-lbl" style={{ marginTop: 6 }}>
-                {fileName ? (
-                  <>
-                    Uploaded: <strong>{fileName}</strong>
-                  </>
-                ) : (
-                  "No video file selected · plays directly in Ilmchain"
-                )}
-              </div>
-            </Field>
           </div>
-          <Field label="Summary" req>
-            <textarea
-              name="summary"
-              rows={2}
-              placeholder="What will the viewer learn?"
-              value={gf.summary}
-              maxLength={500}
-              onChange={(e) => setGf({ ...gf, summary: e.target.value })}
-            />
-          </Field>
-          <Field label="Key steps" hint="One per line — they become chapters in the player">
-            <textarea
-              name="steps"
-              rows={4}
-              placeholder="One step per line"
-              value={gf.steps}
-              onChange={(e) => setGf({ ...gf, steps: e.target.value })}
-            />
-          </Field>
           <FormError msg={formErr} cls="mt-s" />
         </form>
       </DesignDrawer>
