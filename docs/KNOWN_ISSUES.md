@@ -16,7 +16,7 @@ Check here before debugging. Items are classified: **APP** (real, open), **DATA*
 - Password policy and Auth rate limits set by hand in the Supabase dashboard; pending migrations (`docs/OPEN_ITEMS_LOG.md`); own Supabase project and first Super Admin.
 
 **Waiting on the owner**
-- Teacher date fields default Monday to Friday; any `https` image accepted as profile picture; `students` module naming.
+- Any `https` image accepted as profile picture; `students` module naming.
 
 **Not tested**
 - E-mail delivery; staging run Days 3-5; the 2026-12-30 fixes on staging.
@@ -165,7 +165,7 @@ See `docs/qa-launch-2026-12-18/REPORT.md` (section 12 = fixed vs still open). Ru
 
 ## Teacher QA run 2 (2026-12-28)
 - Migration `202612380001_topic_note_staff_only.sql`: deploy the code first, then apply. Applying it first breaks syllabus loading (old code reads `note` with the user's client).
-- Owner question: form dates default to Monday to Friday; schools with Saturday classes pick the date themselves.
+- Fixed 2026-12-30 (owner): Teacher form dates default to Monday to Saturday.
 - Owner question: any https image address is accepted as a profile picture (all roles).
 - New academic year copies classes and fees only: class subjects, timetable and syllabus must be set up again.
 

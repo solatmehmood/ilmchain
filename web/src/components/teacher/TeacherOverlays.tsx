@@ -84,7 +84,7 @@ const HINT = {
   Notice: ["e.g. Bring colour pencils on Monday", "What parents need to know"],
 };
 /** A form must not open on a weekend date it would refuse. */
-const nextSchoolDay = (d: string): string => ([0, 6].includes(dow(d)) ? nextSchoolDay(addDays(d, 1)) : d);
+const nextSchoolDay = (d: string): string => (dow(d) === 0 ? nextSchoolDay(addDays(d, 1)) : d);
 
 /** The subject this teacher is assigned in a class, to preselect in forms. */
 function useOwnSubject() {
