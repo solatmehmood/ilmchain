@@ -1,4 +1,4 @@
-import { admissionDueDate, appDate } from "@/lib/config/demoDate";
+import { appDate, voucherDueDate } from "@/lib/config/demoDate";
 import { schoolModuleOn } from "@/lib/supabase/schoolFeatures";
 import { freeSeats, nextRollNumbers, studentDetails } from "@/lib/supabase/studentFields";
 import {
@@ -275,7 +275,7 @@ export async function POST(request: Request) {
         session_id: session.id,
         student_id: stu.id,
         billing_month: month,
-        due_date: admissionDueDate(appDate()),
+        due_date: voucherDueDate(appDate()),
         challan_no: `CH-${month.replace("-", "")}-${stu.admission_no}`,
         tuition_pkr: fee.tuition,
         activity_pkr: fee.activity,

@@ -25,15 +25,8 @@ export function getAppToday(): string {
   return appDate();
 }
 
-/** Default due date of a voucher raised today: the 10th of its billing month, or 7 days from today if that is later (owner, 2026-12-30). */
-export function voucherDueDate(month: string, today: string): string {
-  const tenth = `${month}-10`;
-  const week = new Date(Date.parse(`${today}T00:00:00Z`) + 7 * 86_400_000).toISOString().slice(0, 10);
-  return week > tenth ? week : tenth;
-}
-
-/** Due date of a voucher raised at admission (billing month = the current one). */
-export const admissionDueDate = (today: string): string => voucherDueDate(today.slice(0, 7), today);
+/** Default due date of a voucher raised today: 7 days later, whatever the billing month (owner, 2026-12-30). */
+export const voucherDueDate = (today: string): string => new Date(Date.parse(`${today}T00:00:00Z`) + 7 * 86_400_000).toISOString().slice(0, 10);
 
 /** Week number inside a school session, kept within 1..total (a session may not have started yet, or be over). */
 export function sessionWeek(startDate: string, endDate: string, today: string): { wk: number; totWk: number } {

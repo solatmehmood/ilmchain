@@ -143,7 +143,7 @@ Expense types are displayed as "Running costs" (bills, stationery, repairs) and 
 - Regression: `scripts/qa-knowledge/ad-fixes.cjs` (steps `m*`), `scripts/qa-knowledge/ad-visual.cjs`.
 
 ## Admission and import vouchers without a fee structure (2026-12-17, database mode)
-No price is invented. Admission saves the student and shows a warning toast; import reports the classes that got no voucher (`skippedGrades`); a fixed PKR discount for such a class is refused. Voucher due date is the 10th, or 7 days after admission if that is later (owner, 2026-12-30). A percentage concession applies to tuition only, as in Accountant billing; a fixed PKR one is capped at the whole fee. Date of birth cannot be in the future.
+No price is invented. Admission saves the student and shows a warning toast; import reports the classes that got no voucher (`skippedGrades`); a fixed PKR discount for such a class is refused. Voucher due date is 7 days after admission (owner, 2026-12-30). A percentage concession applies to tuition only, as in Accountant billing; a fixed PKR one is capped at the whole fee. Date of birth cannot be in the future.
 
 ## Tests And Exams (2026-12-17, owner UI changes)
 - "Test Schedule" is labelled "Tests And Exams". Types come from `TEST_KINDS` plus `Other` (free text, max 40); `/api/admin/tests` accepts any 1-40 character `test_type`. Types matching /exam/i use the `k-exam` colour.

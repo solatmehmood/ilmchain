@@ -776,7 +776,7 @@ function BulkForm({ open, onClose }: OP) {
   const minDate = minTodayIso(v.today);
   const months = monthWindow(0, 3);
   const [month, setMonth] = useState(months[1]);
-  const [due, setDue] = useState(() => voucherDueDate(months[1], v.today));
+  const [due, setDue] = useState(() => voucherDueDate(v.today));
   const [extraLabel, setExtraLabel] = useState("");
   const [extraAmt, setExtraAmt] = useState("");
   const [picked, setPicked] = useState<string[]>(grades);
@@ -830,10 +830,7 @@ function BulkForm({ open, onClose }: OP) {
             <Sel
               name="month"
               value={month}
-              onChange={(m) => {
-                setMonth(m);
-                setDue(voucherDueDate(m, v.today));
-              }}
+              onChange={setMonth}
               opts={months.map((m) => [m, monthLabel(m)] as [string, string])}
             />
           </Field>
@@ -1062,7 +1059,7 @@ function GenClassForm({ open, onClose }: OP) {
   const m = ui.acMonth;
   const minDate = minTodayIso(v.today);
   const kids = v.studentsIn(cls).filter((s) => !v.challans.some((c) => c.student_id === s.id && c.month === m));
-  const [due, setDue] = useState(() => voucherDueDate(m, v.today));
+  const [due, setDue] = useState(() => voucherDueDate(v.today));
   const [disc, setDisc] = useState(true);
   const [err, setErr] = useState("");
   const [busy, run] = useSubmit(setErr);

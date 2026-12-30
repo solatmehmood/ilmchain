@@ -203,7 +203,7 @@ export function ClassFeesView() {
     if (!guard()) return;
     const s = v.stu(sid);
     if (!s || v.challans.some((c) => c.student_id === s.id && c.month === month)) return;
-    const dueDate = voucherDueDate(month, v.today);
+    const dueDate = voucherDueDate(v.today);
     void runGen(async () => {
       const n = await v.generateBulkChallans({ month, dueDate, grades: [s.className.split("-")[0]!], admissionNos: [s.id], applyDiscounts: true });
       if (!n) throw new Error(`No voucher was generated for ${s.name}. Refresh the page and check the fee structure.`);

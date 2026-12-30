@@ -1468,7 +1468,7 @@ function FeesBody({ c, v, noCount }: { c: GpCampus; v: CampusView; noCount: bool
         <GpStat noCount={noCount} label={`${curMonth()} billed`} value={usd(v.fees.billed)} sub="All sections" />
         <GpStat noCount={noCount} label={`Collected in ${curMonth()}`} value={usd(v.fees.collected)} sub={`${rate}% collection rate`} />
         <GpStat noCount={noCount} label="Outstanding" value={usd(v.fees.billed - v.fees.collected)} sub={`${curMonth()} vouchers`} />
-        <GpStat noCount={noCount} label="Overdue students" value={v.fees.overdue} sub="Past the 10th of the month" />
+        <GpStat noCount={noCount} label="Overdue students" value={v.fees.overdue} sub="Past the due date" />
       </div>
       <div className="grid-2 mb gp-pair">
         <div className="card">

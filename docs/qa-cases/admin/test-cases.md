@@ -440,4 +440,4 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 | AD-TT-AT-10 | Regression | Week save with two periods at overlapping times | Refused; database unchanged | Pass 2026-12-30 (local) |
 | AD-TT-AT-11 | Regression | Times-only change that puts the teacher in two classes at once | Refused; database unchanged | Pass 2026-12-30 (local) |
 | AD-SET-TXT-01 | Regression | Classes tab with exactly one section | Reads "1 section" | Pass 2026-12-30 (staging) |
-| AD-ADM-DUE-01 | Regression | Admit a student with a voucher (drawer and import) after the 3rd of the month; also on the 29th | Due date is 7 days after admission (10th when later); not overdue next day, no late fine | Drawer pass 2026-12-30 (staging); import uses the same function, not run |
+| AD-ADM-DUE-01 | Regression | Admit a student with a voucher (drawer and import) early in the month and on the 29th | Due date is exactly 7 days after admission, early in the month too; not overdue next day, no late fine | Drawer pass 2026-12-30 (staging); import uses the same function, not run |
