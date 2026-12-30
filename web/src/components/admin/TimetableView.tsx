@@ -149,14 +149,9 @@ function ClassEditor({ open, classId, onClose }: { open: boolean; classId: strin
 
   const saveDay = async () => {
     setBusy(true);
-    for (const [periodId, subjectId] of Object.entries(picks)) {
-      if (subjectId === slotOn(periodId)) continue;
-      const e = subjectId
-        ? await S.placeSlot({ classId, day: oneDay, periodId, classSubjectId: subjectId })
-        : await S.removeSlot(classId, oneDay, periodId).then((x) => (x.ok ? null : x.error ?? "Could not save."));
-      if (e) { setBusy(false); return setErr(e); }
-    }
+    const e = await S.saveClassDay(classId, oneDay, picks);
     setBusy(false);
+    if (e) return setErr(e);
     designToast("Timetable saved.", "ok");
     onClose();
   };
@@ -197,7 +192,7 @@ function ClassEditor({ open, classId, onClose }: { open: boolean; classId: strin
     setFill({ start: saved[0]?.start ?? "08:00", length: "40" });
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Saving is several requests: warn before a reload or tab close leaves the class half saved.
+  // Warn before a reload or tab close while the save is still on its way.
   useEffect(() => {
     if (!busy) return;
     const hold = (e: BeforeUnloadEvent) => e.preventDefault();

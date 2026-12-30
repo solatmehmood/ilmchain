@@ -23,6 +23,13 @@ export const apiDeleteClassSubject = (id: string) => call("DELETE", `/api/admin/
 export const apiSavePeriod = (b: { id?: string; position: number; label: string; start: string; end: string; isBreak: boolean }) => call("POST", "/api/admin/timetable", { kind: "period", ...b });
 export const apiDeletePeriod = (id: string) => call("DELETE", `/api/admin/timetable?kind=period&id=${id}`);
 export const apiSaveSlot = (b: { classId: string; day: number; periodId: string; classSubjectId: string }) => call("POST", "/api/admin/timetable", { kind: "slot", ...b });
+export const apiSaveClassTimetable = (b: {
+  classId: string;
+  newPeriods?: { id: string; position: number; label: string; start: string; end: string; isBreak: boolean }[];
+  times?: { day: number | null; rows: { periodId: string; start: string; end: string; skip: boolean }[] }[] | null;
+  deleteSlots: string[];
+  slots: { day: number; periodId: string; classSubjectId: string }[];
+}) => call("POST", "/api/admin/timetable", { kind: "class", ...b });
 export const apiDeleteSlot = (id: string) => call("DELETE", `/api/admin/timetable?kind=slot&id=${id}`);
 export const apiSaveTopic = (b: { id?: string; classSubjectId?: string; term: string; unit: string; title: string; position: number }) => call("POST", "/api/admin/syllabus", b);
 export const apiDeleteTopic = (id: string) => call("DELETE", `/api/admin/syllabus?id=${id}`);

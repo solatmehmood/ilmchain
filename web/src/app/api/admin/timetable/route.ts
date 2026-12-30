@@ -6,6 +6,15 @@ const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 interface PeriodBody { kind: "period"; id?: string; position?: number; label?: string; start?: string; end?: string; isBreak?: boolean }
 interface TimesBody { kind: "times"; classId?: string | null; day?: number | null; rows?: { periodId?: string; start?: string; end?: string; skip?: boolean }[]; copyToClassIds?: string[] }
+interface Row { periodId?: string; start?: string; end?: string; skip?: boolean }
+interface ClassBody {
+  kind: "class"; classId?: string;
+  newPeriods?: { id?: string; position?: number; label?: string; start?: string; end?: string; isBreak?: boolean }[];
+  times?: { day?: number | null; rows?: Row[] }[] | null;
+  deleteSlots?: string[];
+  slots?: { day?: number; periodId?: string; classSubjectId?: string }[];
+}
+const validRow = (r: Row) => isUuid(r.periodId) && (!!r.skip || (TIME_RE.test(r.start ?? "") && TIME_RE.test(r.end ?? "") && (r.end as string) > (r.start as string)));
 interface SlotBody { kind: "slot"; classId?: string; day?: number; periodId?: string; classSubjectId?: string }
 
 /** Periods (bell schedule) and weekly slots. Slot clashes are rejected by a database trigger and returned as 409. */
@@ -14,7 +23,7 @@ export async function POST(request: Request) {
   if (!guard.ok) return guard.response;
   const { school_id: schoolId, campus_id: campusId } = guard.profile;
   if (!schoolId || !campusId) return apiError("Campus scope missing.", 403);
-  const body = await parseJsonBody<PeriodBody | SlotBody | TimesBody>(request);
+  const body = await parseJsonBody<PeriodBody | SlotBody | TimesBody | ClassBody>(request);
   if (!body) return apiError("Invalid JSON payload.", 400);
   const sessionId = await currentSessionId(guard.supabase, schoolId);
   if (!sessionId) return apiError("No active academic session.", 409);
@@ -67,7 +76,26 @@ export async function POST(request: Request) {
     if (error) return scheduleDbError(error.message);
     return apiOk({ saved: rows.length });
   }
-  return apiError("kind must be period, slot or times.", 400);
+  if (body.kind === "class") {
+    // A whole class save (week or one day) in one database transaction: all of it is stored, or none of it.
+    const { newPeriods = [], times = null, deleteSlots = [], slots = [] } = body;
+    const lists = [newPeriods, deleteSlots, slots, times ?? []];
+    if (!isUuid(body.classId) || !lists.every(Array.isArray) || newPeriods.length > 20 || deleteSlots.length > 200 || slots.length > 200 || (times ?? []).length > 3) return apiError("classId and valid lists are required.", 400);
+    if (!newPeriods.every((p) => isUuid(p.id) && parseBoundedInt(p.position, 1, 20) && TIME_RE.test(p.start ?? "") && TIME_RE.test(p.end ?? "") && (p.end as string) > (p.start as string))) return apiError("Each new period needs an id, position (1-20), start and end time.", 400);
+    if (!(times ?? []).every((t) => (t.day == null || parseBoundedInt(t.day, 1, 6)) && Array.isArray(t.rows) && t.rows.length <= 30 && t.rows.every(validRow))) return apiError("Start and end time (HH:MM, end after start) are required for every period that is kept.", 400);
+    if (!deleteSlots.every((id) => isUuid(id)) || !slots.every((s) => parseBoundedInt(s.day, 1, 6) && isUuid(s.periodId) && isUuid(s.classSubjectId))) return apiError("Each lesson needs a day (1-6), periodId and classSubjectId.", 400);
+    const { error } = await guard.supabase.rpc("sg_save_class_timetable", {
+      p_class: body.classId,
+      p_session: sessionId,
+      p_new_periods: newPeriods.map((p) => ({ id: p.id, position: p.position, label: (p.label ?? "").trim().slice(0, 30), start: p.start, end: p.end, is_break: !!p.isBreak })),
+      p_times: times && times.map((t) => ({ day: t.day ?? null, rows: (t.rows as Row[]).map((r) => ({ period_id: r.periodId, start: r.skip ? null : r.start, end: r.skip ? null : r.end, skip: !!r.skip })) })),
+      p_delete_slots: deleteSlots,
+      p_slots: slots.map((s) => ({ day: s.day, period_id: s.periodId, class_subject_id: s.classSubjectId })),
+    });
+    if (error) return scheduleDbError(error.message);
+    return apiOk({});
+  }
+  return apiError("kind must be period, slot, times or class.", 400);
 }
 
 export async function DELETE(request: Request) {

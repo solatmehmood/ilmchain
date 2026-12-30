@@ -434,5 +434,8 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 | AD-SET-CAL-01 | Regression | School Setup month calendar at 1440 and 390 px | 7 columns, one weekday row, each date under its weekday; Tests And Exams week grid unchanged | Pass 2026-12-30 (local) |
 | AD-SIB-12 | Security | Link siblings with a parent e-mail that has doubled dots | Refused with a message; no login made | Pass 2026-12-30 (local) |
 | AD-TT-LEAVE-01 | Regression | Reload or close the tab while Save Timetable shows Saving | Browser warns before leaving; no warning when idle | Pass 2026-12-30 (local) |
+| AD-TT-AT-01 | Smoke | Save a new week (periods, times, lessons) | One request; all stored | Pass 2026-12-30 (local) |
+| AD-TT-AT-02 | Regression | Week or One Day save that clashes, overlaps, or is for another campus or school | Refused; nothing changes in the database | Pass 2026-12-30 (local) |
+| AD-TT-AT-09 | Regression | First save with 12 periods on a campus with many classes | Saves well under the 8 s database limit | Pass 2026-12-30 (local, 16 classes, 0.1 s) |
 | AD-SET-TXT-01 | Regression | Classes tab with exactly one section | Reads "1 section" | Pass 2026-12-30 (staging) |
 | AD-ADM-DUE-01 | Regression | Admit a student with a voucher (drawer and import) after the 3rd of the month; also on the 29th | Due date is 7 days after admission (10th when later); not overdue next day, no late fine | Drawer pass 2026-12-30 (staging); import uses the same function, not run |

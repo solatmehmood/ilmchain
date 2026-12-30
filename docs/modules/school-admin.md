@@ -228,6 +228,7 @@ Exams And Results follows the Examinations switch (2026-12-25): hidden in the me
 - Overdue = unpaid balance with due date before today, on Overview too.
 
 ## Timetable (2026-12-26)
+Saves (Whole Week and One Day) are one request, `kind: "class"`, run by `sg_save_class_timetable` in one transaction (2026-12-30, migration `202612450001`): a refused save stores nothing; a lost connection says the save is unconfirmed and reloads. Empty cells of an unchanged subject are not refilled: use One Day.
 `/admin/timetable` (`TimetableView.tsx`, `schedule/WeekBoard.tsx`, `styles/timetable.css`): Class Week (class chips, current week as day columns) or All Classes By Day. Edit Subjects And Timings (`ClassEditor`, store `saveClassTimetable`) sets that class's lessons, breaks, times, Mon–Fri or Mon–Sat and a short Friday; other classes unchanged. The week is read-only; Edit Timetable changes the Whole Week or One Day. One repeating week. Timings are stored as per-class overrides on shared periods (hidden storage). Only mock mode has been run; API and RLS untested for this.
 
 ## Syllabus look (2026-12-26)
@@ -264,4 +265,4 @@ School Setup > Campus And Calendar: month grid (`admin/MonthCalendar.tsx`), clic
 ## Fixes 2026-12-29
 Tests "This week / next week" counts coming tests Monday to Sunday (Saturday included), same in Teacher. Student Profile shows the age chip only with a date of birth.
 
-- 2026-12-30: Save Timetable warns before a reload or tab close while saving (several requests; an interrupted save leaves the class half saved). Re-saving does not refill days of an unchanged subject (single-day edits are kept). Parent e-mails with doubled or edge dots are refused by every API.
+- 2026-12-30: Save Timetable warns before a reload or tab close while saving. Re-saving does not refill days of an unchanged subject (single-day edits are kept). Parent e-mails with doubled or edge dots are refused by every API.

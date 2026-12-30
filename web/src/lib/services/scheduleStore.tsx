@@ -57,6 +57,8 @@ export interface ScheduleContextValue extends Data {
   /** Places (or replaces) a class's subject in a cell. Returns an error message, or null when saved. */
   placeSlot: (s: { classId: string; day: number; periodId: string; classSubjectId: string }) => Promise<string | null>;
   removeSlot: (classId: string, day: number, periodId: string) => Promise<Result>;
+  /** One weekday's changed lessons (period id to subject id, "" = no lesson), saved together or not at all. */
+  saveClassDay: (classId: string, day: number, picks: Record<string, string>) => Promise<string | null>;
   saveTopic: (t: { id?: string; classSubjectId?: string; term: string; unit: string; title: string; position: number }) => Promise<Result>;
   removeTopic: (id: string) => Promise<Result>;
   markTopic: (topicId: string, coveredOn?: string, note?: string) => Promise<Result>;
@@ -203,6 +205,12 @@ export function ScheduleProvider({ children }: { children: React.ReactNode }) {
     return commit((x) => ({ ...x, periodTimes: proposed }), () => api.apiSavePeriodTimes({ classId: input.classId, day: input.day, rows: input.rows, copyToClassIds: copy }));
   }, [commit]);
 
+  /** A refused save stores nothing; a lost connection leaves the outcome unknown, so show what the server has. */
+  const saveFailed = useCallback((error?: string) => {
+    if (error?.startsWith("Could not reach the server")) { void reload(); return "Could not confirm the save. Check your connection, then check the timetable."; }
+    return `${error ?? "Could not save."} Nothing was changed.`;
+  }, [reload]);
+
   const saveClassTimetable: ScheduleContextValue["saveClassTimetable"] = useCallback(async ({ classId, rows, saturday, fridayEnd, changed }) => {
     const d = dataRef.current;
     // Each row sits in a stored period. Rows without one reuse a free period of the same kind, else a new one is made.
@@ -218,7 +226,7 @@ export function ScheduleProvider({ children }: { children: React.ReactNode }) {
           position += 1;
           // The shared default time is a late placeholder that never overlaps; each class sets its real time.
           const slot = `23:${String(position * 2).padStart(2, "0")}`;
-          id = uid("per");
+          id = backend ? crypto.randomUUID() : uid("per");
           made.push({ id, position, label: r.isBreak ? r.label : `P${position}`, start: slot, end: `23:${String(position * 2 + 1).padStart(2, "0")}`, isBreak: r.isBreak });
         }
         taken.add(id);
@@ -269,26 +277,36 @@ export function ScheduleProvider({ children }: { children: React.ReactNode }) {
 
     const res = await commit(
       (x) => ({ ...x, periods, periodTimes: times, slots }),
-      async () => {
-        for (const s of drop) await api.apiDeleteSlot(s.id);
-        for (const day of [5, 6]) await api.apiSavePeriodTimes({ classId, day, rows: [] });
-        const real = new Map<string, string>();
-        for (const p of made) {
-          const out = await api.apiSavePeriod({ position: p.position, label: p.label, start: p.start, end: p.end, isBreak: p.isBreak });
-          real.set(p.id, out.id as string);
-        }
-        const swap = <T extends { periodId: string }>(list: T[]) => list.map((r) => ({ ...r, periodId: real.get(r.periodId) ?? r.periodId }));
-        if (made.length) await api.apiSavePeriodTimes({ classId: null, day: null, rows: swap(shared) });
-        await api.apiSavePeriodTimes({ classId, day: null, rows: swap(classRows) });
-        if (friday.length) await api.apiSavePeriodTimes({ classId, day: 5, rows: swap(friday) });
-        if (saturdayOff.length) await api.apiSavePeriodTimes({ classId, day: 6, rows: swap(saturdayOff) });
-        for (const w of swap(write)) await api.apiSaveSlot(w);
-      }
+      () => api.apiSaveClassTimetable({
+        classId,
+        newPeriods: made,
+        times: [{ day: null, rows: classRows }, { day: 5, rows: friday }, { day: 6, rows: saturdayOff }],
+        deleteSlots: drop.map((s) => s.id),
+        slots: write.map(({ day, periodId, classSubjectId }) => ({ day, periodId, classSubjectId })),
+      })
     );
     if (res.ok) return null;
-    if (backend) { void reload(); return `${res.error} The timetable may be only partly saved; check it and save again.`; }
-    return res.error ?? "Could not save.";
-  }, [backend, commit, reload]);
+    return saveFailed(res.error);
+  }, [backend, commit, saveFailed]);
+
+  const saveClassDay: ScheduleContextValue["saveClassDay"] = useCallback(async (classId, day, picks) => {
+    const d = dataRef.current;
+    const at = (periodId: string) => d.slots.find((s) => s.classId === classId && s.day === day && s.periodId === periodId);
+    const changes = Object.entries(picks).filter(([periodId, subjectId]) => subjectId !== (at(periodId)?.classSubjectId ?? ""));
+    if (!changes.length) return null;
+    const gone = changes.map(([periodId]) => at(periodId)).filter(Boolean) as TimetableSlot[];
+    const write = changes.filter(([, subjectId]) => subjectId).map(([periodId, classSubjectId]) => ({ day, periodId, classSubjectId }));
+    const refs = d.classSubjects.map((x) => ({ id: x.id, classId: x.classId, subject: x.subject, teacherId: x.teacherId }));
+    const next = d.slots.filter((s) => !gone.includes(s));
+    for (const w of write) {
+      const slot = { classId, ...w };
+      const bad = findSlotError(next, slot, refs, d.periods, d.periodTimes);
+      if (bad) return SLOT_ERROR_TEXT[bad];
+      next.push({ id: uid("slot"), ...slot });
+    }
+    const res = await commit((x) => ({ ...x, slots: next }), () => api.apiSaveClassTimetable({ classId, deleteSlots: gone.map((s) => s.id), slots: write }));
+    return res.ok ? null : saveFailed(res.error);
+  }, [commit, saveFailed]);
 
   const saveTopic: ScheduleContextValue["saveTopic"] = useCallback(async (t) => {
     if (!t.title.trim()) return { ok: false, error: "Enter a topic title." };
@@ -329,9 +347,9 @@ export function ScheduleProvider({ children }: { children: React.ReactNode }) {
   const campusCompletion = useCallback((term?: string) => coverage(data.classes.map((c) => c.id), term), [coverage, data.classes]);
 
   const value = useMemo<ScheduleContextValue>(() => ({
-    ...data, loaded, reload, className, teacherName, subjectsOfClass, saveClassSubject, removeClassSubject, savePeriod, removePeriod, timeOf, savePeriodTimes, placeSlot, saveClassTimetable, removeSlot,
+    ...data, loaded, reload, className, teacherName, subjectsOfClass, saveClassSubject, removeClassSubject, savePeriod, removePeriod, timeOf, savePeriodTimes, placeSlot, saveClassTimetable, saveClassDay, removeSlot,
     saveTopic, removeTopic, markTopic, unmarkTopic, subjectCompletion, classCompletion, campusCompletion, coverage,
-  }), [data, loaded, reload, className, teacherName, subjectsOfClass, saveClassSubject, removeClassSubject, savePeriod, removePeriod, timeOf, savePeriodTimes, placeSlot, removeSlot, saveTopic, removeTopic, markTopic, unmarkTopic, subjectCompletion, classCompletion, campusCompletion, coverage]);
+  }), [data, loaded, reload, className, teacherName, subjectsOfClass, saveClassSubject, removeClassSubject, savePeriod, removePeriod, timeOf, savePeriodTimes, placeSlot, removeSlot, saveClassDay, saveTopic, removeTopic, markTopic, unmarkTopic, subjectCompletion, classCompletion, campusCompletion, coverage]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

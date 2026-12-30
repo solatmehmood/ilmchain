@@ -3,9 +3,11 @@ const K = require('./lib.cjs'); const S = K.suite('timetable');
   const U = K.users(); const { p, log, ctx } = await K.session(U.admin); const sid = await K.school(), cid = await K.campus();
   for (const t of ['timetable_slots', 'timetable_period_times', 'timetable_periods']) await K.sb.from(t).delete().eq('campus_id', cid);
   const ses = (await K.sessionId()).id; const cls = K.must(await K.sb.from('classes_sections').select('*').eq('campus_id', cid).eq('session_id', ses), 'cls');
-  // A new academic year starts without subject teachers: copy last year's for Class One-A.
-  const a0 = cls.find((c) => c.grade === 'Class One' && c.section === 'A');
-  if (!K.must(await K.sb.from('class_subjects').select('id').eq('class_id', a0.id), 'cs').length) { const old = K.must(await K.sb.from('class_subjects').select('*, classes_sections!inner(grade,section)').eq('campus_id', cid).eq('classes_sections.grade', 'Class One').eq('classes_sections.section', 'A'), 'old'); K.must(await K.sb.from('class_subjects').insert(old.map(({ id, classes_sections, created_at, ...r }) => ({ ...r, session_id: ses, class_id: a0.id }))).select('id'), 'copy'); }
+  // A new academic year starts without Class One-A or subject teachers: make what is missing.
+  let a0 = cls.find((c) => c.grade === 'Class One' && c.section === 'A');
+  const b0 = cls.find((c) => c.grade === 'Class One' && c.section === 'B');
+  if (!a0) { a0 = K.must(await K.sb.from('classes_sections').insert({ school_id: sid, campus_id: cid, session_id: ses, grade: 'Class One', section: 'A', teacher_id: b0.teacher_id }).select('*').single(), 'mk'); cls.push(a0); }
+  if (!K.must(await K.sb.from('class_subjects').select('id').eq('class_id', a0.id), 'cs').length) K.must(await K.sb.from('class_subjects').insert(['English', 'Urdu', 'Mathematics', 'Science', 'Islamiat', 'Computer Science'].map((subject) => ({ school_id: sid, campus_id: cid, session_id: ses, class_id: a0.id, subject, teacher_id: a0.teacher_id }))).select('id'), 'subs');
   const one = (s) => cls.find((c) => c.grade === 'Class One' && c.section === s); const A = one('A'), B = one('B');
   await K.sb.from('class_subjects').delete().eq('class_id', B.id);
   const slots = async (c) => K.must(await K.sb.from('timetable_slots').select('*').eq('class_id', c.id), 'slots');

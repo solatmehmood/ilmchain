@@ -19,7 +19,7 @@ School creation, owner sign-in and logo, staff, classes and fees, students (draw
 |---|---|---|---|
 | D1-01 | Major | Staging had no e-mail keys | Keys added, mail delivers. `GEMINI_API_KEY` still Production only (owner) |
 | D1-02 | Major | School Setup month calendar had 6 columns | Fixed |
-| D1-03 | Minor | Interrupted timetable save leaves a class half saved | Partly fixed: leave warning only. A dropped connection can still half save a class, and saving again does not refill missed days |
+| D1-03 | Minor | Interrupted timetable save leaves a class half saved | Fixed: the whole save is one database transaction (branch `fix/timetable-atomic-save`). Classes already half saved need One Day edits |
 | D1-04 | Minor | Sibling link accepted `p..a1@...` | Fixed |
 | D1-05 | Minor | Toast claimed the e-mail was being sent | Fixed |
 | D1-06 | Cosmetic | "principal", "1 sections" | Fixed |
