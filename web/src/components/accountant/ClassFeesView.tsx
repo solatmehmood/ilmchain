@@ -5,6 +5,7 @@
  * Directory of all classes (ui.acView 'directory') and the per-class fee sheet (ui.acView 'sheet').
  */
 
+import { voucherDueDate } from "@/lib/config/demoDate";
 import React from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/design/Icon";
@@ -202,7 +203,7 @@ export function ClassFeesView() {
     if (!guard()) return;
     const s = v.stu(sid);
     if (!s || v.challans.some((c) => c.student_id === s.id && c.month === month)) return;
-    const tenth = `${month}-10`, dueDate = tenth < v.today ? v.today : tenth;
+    const dueDate = voucherDueDate(month, v.today);
     void runGen(async () => {
       const n = await v.generateBulkChallans({ month, dueDate, grades: [s.className.split("-")[0]!], admissionNos: [s.id], applyDiscounts: true });
       if (!n) throw new Error(`No voucher was generated for ${s.name}. Refresh the page and check the fee structure.`);

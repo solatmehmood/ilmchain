@@ -148,3 +148,4 @@ Run 2026-12-28 on a throwaway school (`qa-acc`). Runners: `web/scripts/qa-knowle
 | AC-ORD-01 | Regression | Every page with stat cards, 1440 and 390 wide | Order: head, stat cards, pills / search / dropdowns, list | Pass 2026-12-29 |
 | AC-ORD-02 | Regression | Every tab bar on pages and in drawers | Pills; no tray or underline tabs | Pass 2026-12-29 |
 | AC-UI-90 | Regression | Salary Structure drawer and Staff Payroll rows for a teacher | Role shown once ("Teacher", not "Teacher · Teacher") | Pass 2026-12-29 |
+| AC-VCH-DUE-01 | Regression | After the 3rd of the month, generate a voucher (row Generate, class Generate, Bulk challans) | Due date defaults to 7 days from today (the 10th when later); not overdue next day | Not run |

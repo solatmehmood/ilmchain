@@ -8,6 +8,7 @@
  * Writes go through the accountant store (lib/services/accountantStore.tsx).
  */
 
+import { voucherDueDate } from "@/lib/config/demoDate";
 import { planParts } from "@/lib/services/installments";
 import { monthWindow } from "@/lib/config/months";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -775,7 +776,7 @@ function BulkForm({ open, onClose }: OP) {
   const minDate = minTodayIso(v.today);
   const months = monthWindow(0, 3);
   const [month, setMonth] = useState(months[1]);
-  const [due, setDue] = useState(`${months[1]}-10`);
+  const [due, setDue] = useState(() => voucherDueDate(months[1], v.today));
   const [extraLabel, setExtraLabel] = useState("");
   const [extraAmt, setExtraAmt] = useState("");
   const [picked, setPicked] = useState<string[]>(grades);
@@ -831,7 +832,7 @@ function BulkForm({ open, onClose }: OP) {
               value={month}
               onChange={(m) => {
                 setMonth(m);
-                setDue(`${m}-10`);
+                setDue(voucherDueDate(m, v.today));
               }}
               opts={months.map((m) => [m, monthLabel(m)] as [string, string])}
             />
@@ -1061,10 +1062,7 @@ function GenClassForm({ open, onClose }: OP) {
   const m = ui.acMonth;
   const minDate = minTodayIso(v.today);
   const kids = v.studentsIn(cls).filter((s) => !v.challans.some((c) => c.student_id === s.id && c.month === m));
-  const [due, setDue] = useState(() => {
-    const d = `${m}-10`;
-    return d < minDate ? minDate : d;
-  });
+  const [due, setDue] = useState(() => voucherDueDate(m, v.today));
   const [disc, setDisc] = useState(true);
   const [err, setErr] = useState("");
   const [busy, run] = useSubmit(setErr);

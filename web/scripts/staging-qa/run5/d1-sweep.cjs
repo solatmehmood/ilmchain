@@ -8,7 +8,7 @@ const DIR = { OWNER: 'owner', ADMIN: 'admin', ACCT: 'accountant', T: 'teacher', 
 const SLUG = { A: 'crescent-model', B: 'margalla-heights', C: 'riverside-academy' };
 (async () => {
   const b = await L.launch(); const u = logins(); const seen = new Set();
-  const users = Object.keys(u).filter(k => k.endsWith('_EMAIL')).map(k => k.slice(0, -6));
+  const users = Object.keys(u).filter(k => /^[ABC]\d*_/.test(k) && k.endsWith('_EMAIL')).map(k => k.slice(0, -6));
   const list = [{ key: 'SA', dir: 'super-admin', login: '/login', email: L.env.STAGING_SA_EMAIL, pw: L.env.STAGING_SA_PASSWORD, full: true }];
   for (const k of users) { const school = k[0], role = k.split('_')[1].replace(/\d+$/, '').replace(/^PSIB$/, 'P'); const dir = DIR[role]; const tag = school + role; list.push({ key: k, dir, login: `/${SLUG[school]}/login`, email: u[k + '_EMAIL'], pw: u[k + '_PW'], full: !seen.has(tag) }); seen.add(tag); }
   for (const x of list.filter(y => !process.argv[2] || y.key.includes(process.argv[2]))) {
