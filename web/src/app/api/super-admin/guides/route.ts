@@ -76,7 +76,7 @@ function sanitize(input: unknown): Guide | null {
   const title = asTrimmedString(g.title);
   const summary = asTrimmedString(g.summary);
   const duration = asTrimmedString(g.duration);
-  if (!ROLES.has(role) || !title || !summary || !duration) return null;
+  if (!ROLES.has(role) || !title || !duration) return null;
   const videoPath = /^guides\/[\w.-]+$/.test(asTrimmedString(g.videoPath)) ? asTrimmedString(g.videoPath) : "";
   const link = asTrimmedString(g.videoUrl);
   return {
@@ -158,7 +158,7 @@ export async function POST(request: Request) {
   const inputErr = guideInputError(body?.guide);
   if (inputErr) return apiError(inputErr, 400);
   const guide = sanitize(body?.guide);
-  if (!guide) return apiError("A guide with role, title, summary and duration is required.", 400);
+  if (!guide) return apiError("A guide with role, title and duration is required.", 400);
 
   const res = await mutateGuides((cur) => [guide, ...cur.filter((g) => g.id !== guide.id)]);
   if (!res.ok) return res.response;

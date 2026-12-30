@@ -145,8 +145,11 @@ Rule: signed out after 5 full days unpaid (fixed). A free trial's end date is it
 | SA-REV-02 | Regression | Export with nothing recorded or owed | "Nothing to export" | Pass 2026-12-29 |
 | SA-REV-03 | Regression | Record a payment, open Revenue And Growth, export; switch Paid / Unpaid | MoM change, graph and CSV include it; no ledger table | Pass 2026-12-29 |
 | SA-UI-07 | Regression | Upload buttons (Mark Paid, logo, picture) and School search box | Same button style with upload icon; no "/" badge | Pass 2026-12-29 |
-| SA-GUIDE-01 | Regression | Add, edit, remove a link guide; the role sees it | Correct role only | Pass |
+| SA-GUIDE-01 | Regression | Add a guide by upload, edit, remove it (built-in and link guides not listed); the role sees it | Correct role only; duration matches the file |  |
+| SA-GUIDE-04 | Regression | Open How To Use as Super Admin and as a school role | Only uploaded videos, sidebar order, video frame on each; no Start here |  |
+| SA-GUIDE-05 | Regression | Play an uploaded guide | Video and buttons only; no key steps or about. School role: no role name, no Close button |  |
 | SA-GUIDE-02 | Regression | Upload a video over 50 MB or a wrong type | Refused | Pass 2026-12-29 |
+| SA-GUIDE-03 | Regression | Open Add Video Guide; add without a video; edit a link guide and save | Only Video, Title, Show to, Module; no Super Admin tab or Show to option, page opens on School Owner; Module matches that role's sidebar, same order; "Choose a video file."; link, steps and summary kept | Pass 2026-12-30 |
 | SA-SET-01 | Regression | Change name, phone, picture; reload | Persists | Pass 2026-12-29 |
 | SA-SET-02 | Regression | Change password | New works, old does not, other devices signed out | Pass 2026-12-29 |
 
