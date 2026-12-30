@@ -861,6 +861,8 @@ export interface CampusDetail {
   exams: Array<{ sid: string; cls: string; term: string; subject: string; entries: number; sum: number; passed: number }>;
   examStudents: Record<string, { name: string; roll: number | null; cls: string; active: boolean }>;
   testRows: CampusDetail["exams"];
+  /** Subjects set up for each class (label "Class One-A"). */
+  classSubjects?: Record<string, string[]>;
   ptms: Array<{ id: string; date: string; start: string; cls: string; teacher: string; mode: string; agenda: string; status: string; link?: string }>;
 }
 

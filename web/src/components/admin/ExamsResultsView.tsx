@@ -5,6 +5,7 @@
  * inspect student results & class rankings, and print individual or bulk result cards.
  */
 
+import { useSchedule } from "@/lib/services/scheduleStore";
 import { ResultCardBody } from "@/components/admin/ResultCardBody";
 import React, { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/design/Icon";
@@ -104,6 +105,7 @@ interface StudentExamSummary {
 export function ExamsResultsView({ tabs }: { tabs?: React.ReactNode } = {}) {
   const v = useAdminView();
   const backend = isSupabaseConfigured();
+  const S = useSchedule();
 
   const [tab, setTab] = useState<"results" | "tracking">("results");
   const [term, setTerm] = useState(DEFAULT_TERMS[0]!);
@@ -183,8 +185,11 @@ export function ExamsResultsView({ tabs }: { tabs?: React.ReactNode } = {}) {
 
     const raw: StudentExamSummary[] = v.students.map((stu) => {
       const sMap = byStudent.get(stu.id) ?? (stu.dbId ? byStudent.get(stu.dbId) : undefined);
+      // Database mode: a student is expected to have the subjects of their own class, not every campus subject.
+      const own = backend ? S.subjectsOfClass(S.classes.find((c) => c.label === stu.className)?.id ?? "").map((r) => r.subject) : [];
+      const expected = own.length ? own : backend ? Array.from(subjectsByClass.get(stu.className) ?? []) : activeSubjects;
       const classSubs = Array.from(
-        new Set([...activeSubjects, ...(sMap ? Array.from(sMap.keys()) : [])])
+        new Set([...(expected.length ? expected : activeSubjects), ...(sMap ? Array.from(sMap.keys()) : [])])
       );
       let totalObtained = 0;
       let totalMax = 0;
@@ -263,6 +268,7 @@ export function ExamsResultsView({ tabs }: { tabs?: React.ReactNode } = {}) {
           if (sub.obtained !== null) markedSubSet.add(sub.subject);
         });
       });
+      const expectedCount = Math.max(1, stuRows[0]?.subjects.length ?? activeSubjects.length);
       const avgPct =
         evalRows.length > 0
           ? Math.round((evalRows.reduce((a, b) => a + (b.pct ?? 0), 0) / evalRows.length) * 10) / 10
@@ -272,7 +278,7 @@ export function ExamsResultsView({ tabs }: { tabs?: React.ReactNode } = {}) {
       const status: "Complete" | "In Progress" | "Not Started" =
         markedSubSet.size === 0
           ? "Not Started"
-          : markedSubSet.size >= activeSubjects.length
+          : markedSubSet.size >= expectedCount
             ? "Complete"
             : "In Progress";
 
@@ -282,7 +288,7 @@ export function ExamsResultsView({ tabs }: { tabs?: React.ReactNode } = {}) {
         studentCount: stuRows.length,
         evaluatedCount: evalRows.length,
         markedSubjects: markedSubSet.size,
-        totalSubjects: activeSubjects.length,
+        totalSubjects: expectedCount,
         avgPct,
         passRate,
         status,
@@ -290,7 +296,7 @@ export function ExamsResultsView({ tabs }: { tabs?: React.ReactNode } = {}) {
     });
 
     return { allSummaries: raw, classProgress: progress };
-  }, [termMarks, v.students, v.classes, v.classLabel, activeSubjects]);
+  }, [termMarks, v.students, v.classes, v.classLabel, activeSubjects, backend, S]);
 
   // Filtered student rows
   const filtered = useMemo(() => {

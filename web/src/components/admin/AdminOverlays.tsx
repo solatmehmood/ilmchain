@@ -833,7 +833,7 @@ function StaffForm({ id, open, onClose }: OP & { id?: string }) {
         {roleLocked ? <input type="hidden" name="status" value={f.status} /> : null}
         <div className="form-grid">
           <FI label="Full name" req cls="span2" type="text" name="name" value={f.name} placeholder="e.g. Ms. Hira Saeed" onChange={(e) => up({ name: e.target.value })} />
-          <FI label="Login email" req cls="span2" type="email" name="email" readOnly={Boolean(s) && isSupabaseConfigured()} value={f.email} placeholder="name@beaconwood.edu.pk" onChange={(e) => up({ email: e.target.value })} />
+          <FI label="Login email" req cls="span2" type="email" name="email" readOnly={Boolean(s) && isSupabaseConfigured()} value={f.email} placeholder={isSupabaseConfigured() ? "name@school.edu" : "name@beaconwood.edu.pk"} onChange={(e) => up({ email: e.target.value })} />
           <div className="field span2">
             <span className="lbl">
               Role{" "}

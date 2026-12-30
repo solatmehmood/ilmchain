@@ -9,7 +9,7 @@ import { UUID_RE } from "@/lib/supabase/schoolExtras";
 export async function GET(request: Request) {
   const guard = await requireApiAuth({ allowedRoles: ["group"], allowMockRead: true });
   if (!guard.ok) return guard.response;
-  if (guard.mode === "mock") return apiOk({ mode: "mock", students: [], diary: [], online: [], tests: [], ptms: [], exams: [], examStudents: {}, testRows: [] });
+  if (guard.mode === "mock") return apiOk({ mode: "mock", students: [], diary: [], online: [], tests: [], ptms: [], exams: [], examStudents: {}, testRows: [], classSubjects: {} });
 
   const schoolId = guard.profile.school_id;
   if (!schoolId) return apiError("No school scope assigned.", 400);
@@ -22,7 +22,7 @@ export async function GET(request: Request) {
 
   const sessionId = (await currentSessionId(db, schoolId)) ?? "00000000-0000-0000-0000-000000000000";
 
-  const [students, diary, online, tests, meetings, marks, classes, testMarks] = await Promise.all([
+  const [students, diary, online, tests, meetings, marks, classes, testMarks, subjectRows] = await Promise.all([
     fetchAllRows((from, to) =>
       db.from("students")
         .select("id, admission_no, full_name, class_name, guardian_name, roll_no")
@@ -57,8 +57,12 @@ export async function GET(request: Request) {
       db.from("test_marks").select("student_id, obtained, tests!inner(class_name, subject, test_type, total_marks, session_id)")
         .eq("school_id", schoolId).eq("campus_id", campusId).eq("tests.session_id", sessionId).order("test_id").order("student_id").range(from, to)
     ),
+    fetchAllRows((from, to) =>
+      db.from("class_subjects").select("subject, classes_sections!inner(grade, section)")
+        .eq("school_id", schoolId).eq("campus_id", campusId).eq("session_id", sessionId).order("id").range(from, to)
+    ),
   ]);
-  const err = students.error || diary.error || online.error || tests.error || meetings.error || marks.error || classes.error || testMarks.error;
+  const err = students.error || diary.error || online.error || tests.error || meetings.error || marks.error || classes.error || testMarks.error || subjectRows.error;
   if (err) return apiError("Could not load campus records.", 500);
 
   const posters = [...new Set((diary.data ?? []).map((d) => d.posted_by).filter((x): x is string => !!x))];
@@ -84,8 +88,15 @@ export async function GET(request: Request) {
     return { sid: m.student_id as string, cls: t.class_name, term: t.test_type || "Test", subject: t.subject, entries: 1, sum: pct, passed: pct >= passPct() ? 1 : 0 };
   });
 
+  const classSubjects: Record<string, string[]> = {};
+  for (const r of subjectRows.data ?? []) {
+    const c = r.classes_sections as unknown as { grade: string; section: string };
+    (classSubjects[`${c.grade}-${c.section}`] ??= []).push(r.subject as string);
+  }
+
   return apiOk({
     mode: "supabase",
+    classSubjects,
     exams,
     examStudents,
     testRows,

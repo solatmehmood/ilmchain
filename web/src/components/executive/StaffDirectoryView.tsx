@@ -42,7 +42,7 @@ export function StaffDirectoryView() {
   const q = ui.gsQ.trim().toLowerCase();
 
   const matches = (s: ExecutiveStaffMember) =>
-    (ui.gsRole === "all" || s.role === ui.gsRole) && (!q || `${s.name} ${s.email} ${s.assignment || ""} ${s.role}`.toLowerCase().includes(q));
+    (ui.gsRole === "all" || s.role === ui.gsRole) && (!q || `${s.name} ${s.email} ${s.classes || s.assignment || ""} ${s.role}`.toLowerCase().includes(q));
 
   // The sheet holds what is on screen: the chosen campus, role and search (owner, 2026-12-25).
   const exportStaff = () => {
@@ -53,7 +53,7 @@ export function StaffDirectoryView() {
     const file = `staff-directory-${campus ? slug(campus.name) : "all-campuses"}${ui.gsRole === "all" ? "" : `-${slug(ui.gsRole)}s`}.csv`;
     downloadCSV(file, [
       ["Campus", "Name", "Role", "Assignment", "Email", "Phone", "Status"],
-      ...rows.map(({ s, c }) => [c.name, s.name, s.role, s.assignment || "", s.email, s.phone || "", s.status]),
+      ...rows.map(({ s, c }) => [c.name, s.name, s.role, s.classes || s.assignment || "", s.email, s.phone || "", s.status]),
     ]);
     designToast("Report exported", "ok", `${file} · ${rows.length} row${rows.length === 1 ? "" : "s"}`);
   };
@@ -111,7 +111,7 @@ export function StaffDirectoryView() {
                       <td data-l="Role">
                         <RoleBadge role={s.role} />
                       </td>
-                      <td className="sm gs-assign" data-l="Assignment">{s.assignment || "—"}</td>
+                      <td className="sm gs-assign" data-l="Assignment">{s.classes || s.assignment || "—"}</td>
                       <td data-l="Status">
                         <GpBadge t={s.status} kind={s.status === "Active" ? "green" : "amber"} />
                       </td>

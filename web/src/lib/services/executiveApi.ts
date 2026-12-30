@@ -36,7 +36,7 @@ type CampusName = (campusId: string) => string;
 
 interface DbStaff {
   id: string; school_id: string; campus_id: string | null; role: string; full_name: string; email: string;
-  phone: string; title: string; assignment: string; is_active: boolean; on_leave?: boolean;
+  phone: string; title: string; assignment: string; classes?: string; is_active: boolean; on_leave?: boolean;
 }
 interface DbNotice {
   id: string; school_id: string; campus_id: string | null; kind: "Notice" | "PTM"; title: string;
@@ -67,6 +67,7 @@ export async function apiFetchStaff(campusName: CampusName): Promise<ExecutiveSt
         name: s.full_name,
         role: ROLE_TO_LABEL[s.role as DbRole],
         assignment: repeatsRole ? "" : assignment,
+        classes: s.classes,
         email: s.email,
         phone: s.phone,
         status: s.is_active && !s.on_leave ? "Active" : "On Leave",

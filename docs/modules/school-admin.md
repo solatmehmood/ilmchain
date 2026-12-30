@@ -266,3 +266,9 @@ School Setup > Campus And Calendar: month grid (`admin/MonthCalendar.tsx`), clic
 Tests "This week / next week" counts coming tests Monday to Sunday (Saturday included), same in Teacher. Student Profile shows the age chip only with a date of birth.
 
 - 2026-12-30: Save Timetable warns before a reload or tab close while saving. Re-saving does not refill days of an unchanged subject (single-day edits are kept). Parent e-mails with doubled or edge dots are refused by every API.
+
+## Fixes 2026-12-30
+
+- Results > Exams (database mode): a student is expected to have their own class's subjects (else the subjects marked in that class), not every campus subject.
+- Promotion: "Goes to" is kept per campus and session in ui-state (`promotionNext`) as soon as it is chosen.
+- Tables tighten from 641px (`lib/design/fit.ts`); icon-only buttons keep their icon.

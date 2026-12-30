@@ -1,3 +1,4 @@
+import { currentSessionId } from "@/lib/supabase/currentSession";
 import {
   apiError,
   apiOk,
@@ -82,7 +83,17 @@ export async function GET(request: Request) {
 
   const { data, error } = await query;
   if (error) return apiError(error.message, 500);
-  return apiOk({ mode: "supabase", staff: data ?? [] });
+
+  // The classes each person is class teacher of, this session: what School Admin > Staff shows as Assignment.
+  const sessionId = (await currentSessionId(guard.supabase, schoolId)) ?? "00000000-0000-0000-0000-000000000000";
+  const { data: classes, error: classError } = await guard.supabase
+    .from("classes_sections")
+    .select("grade, section, teacher_id")
+    .eq("school_id", schoolId).eq("session_id", sessionId).not("teacher_id", "is", null)
+    .order("grade").order("section");
+  if (classError) return apiError(classError.message, 500);
+  const staff = (data ?? []).map((s) => ({ ...s, classes: (classes ?? []).filter((c) => c.teacher_id === s.id).map((c) => `${c.grade}-${c.section}`).join(", ") }));
+  return apiOk({ mode: "supabase", staff });
 }
 
 interface CreateStaffPayload {

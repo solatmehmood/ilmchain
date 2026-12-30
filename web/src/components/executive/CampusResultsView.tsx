@@ -102,7 +102,7 @@ const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 const groupsOf = (rows: Row[]) => [...new Set(rows.map((r) => r.term))].sort((a, b) => TERMS.indexOf(a) - TERMS.indexOf(b) || a.localeCompare(b));
 
 /** One student's marks: every subject across every term or test type. */
-function StudentDrawer({ sid, student, rows, onClose }: { sid: string | null; student?: { name: string; roll: number | null }; rows: Row[]; onClose: () => void }) {
+function StudentDrawer({ sid, student, rows, onClose, expected }: { sid: string | null; student?: { name: string; roll: number | null }; rows: Row[]; onClose: () => void; expected: string[] }) {
   const terms = groupsOf(rows);
   const subjects = [...new Set(rows.map((r) => r.subject))].sort();
   return (
@@ -137,7 +137,7 @@ function StudentDrawer({ sid, student, rows, onClose }: { sid: string | null; st
               return (
                 <td key={t} className="r num">
                   <b>
-                    {a}% · {gpGrade(a)}
+                    {a}%{expected.every((n) => rows.some((r) => r.term === t && r.subject === n)) ? ` · ${gpGrade(a)}` : ""}
                   </b>
                 </td>
               );
@@ -162,10 +162,12 @@ interface BoardProps {
   classes: string[];
   groups: string[];
   empty: React.ReactNode;
+  /** Exams only: each class's subjects, to spot a part-marked student. */
+  classSubjects?: Record<string, string[]>;
 }
 
 /** Cards, class table and student results for one term or test type. */
-function Board({ rows, students, tabs, by, cls, setCls, picked, setPicked, classes, groups, empty }: BoardProps) {
+function Board({ rows, students, tabs, by, cls, setCls, picked, setPicked, classes, groups, empty, classSubjects }: BoardProps) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const inClass = rows.filter((r) => cls === "all" || r.cls === cls);
@@ -196,7 +198,11 @@ function Board({ rows, students, tabs, by, cls, setCls, picked, setPicked, class
   const perStudent = groupBy(now, (r) => r.sid)
     .map(([sid, l]) => ({ sid, name: students[sid]?.name, roll: students[sid]?.roll, cls: l[0]!.cls, by: new Map(groupBy(l, (r) => r.subject).map(([n, x]) => [n, sumUp(x).avg])), ...sumUp(l), failed: groupBy(l, (r) => r.subject).filter(([, x]) => x.every((r) => !r.passed)).length }))
     .sort((a, b) => b.avg - a.avg || (a.name ?? "").localeCompare(b.name ?? ""));
-  const passedAll = perStudent.filter((s) => !s.failed).length;
+  // As in School Admin: marks for only some of the class's subjects give no grade or pass yet.
+  const expected = (name: string) => classSubjects?.[name] ?? [...new Set(now.filter((r) => r.cls === name).map((r) => r.subject))];
+  const incomplete = new Set(by === "Term" ? perStudent.filter((s) => expected(s.cls).some((n) => !s.by.has(n))).map((s) => s.sid) : []);
+  const complete = perStudent.filter((s) => !incomplete.has(s.sid));
+  const passedAll = complete.filter((s) => !s.failed).length;
   const needle = query.trim().toLowerCase();
   // A chosen class lists all its students, also those with no mark yet.
   const marked = new Set(perStudent.map((s) => s.sid));
@@ -215,7 +221,7 @@ function Board({ rows, students, tabs, by, cls, setCls, picked, setPicked, class
       {filters}
       <div className="stats stats-4">
         <GpStat noCount label="Overall average" value={`${total.avg}%`} sub={`Grade ${gpGrade(total.avg)}`} />
-        <GpStat noCount label="Pass rate" value={`${Math.round((passedAll / perStudent.length) * 100)}%`} sub={`${passedAll} of ${perStudent.length} students passed every subject`} />
+        <GpStat noCount label="Pass rate" value={complete.length ? `${Math.round((passedAll / complete.length) * 100)}%` : "—"} sub={`${passedAll} of ${complete.length} students passed every subject`} />
         <GpStat noCount label="Strongest subject" value={subjects[0]!.subject} sub={`${subjects[0]!.avg}% average`} />
         <GpStat noCount label="Needs support" value={subjects.length > 1 ? low.subject : "—"} sub={subjects.length > 1 ? `${low.avg}% average` : "Only one subject here"} />
       </div>
@@ -238,7 +244,7 @@ function Board({ rows, students, tabs, by, cls, setCls, picked, setPicked, class
           />
         </ChartCard>
         <ChartCard title="Students By Grade" sub={`${cls === "all" ? term : `${cls} · ${term}`} · each student's average`}>
-          <Donut html={donutChart(GRADES.map(([g, color]) => ({ name: `Grade ${g}`, color, value: perStudent.filter((x) => gpGrade(x.avg) === g).length })), perStudent.length, "students", "Students by grade")} />
+          <Donut html={donutChart(GRADES.map(([g, color]) => ({ name: `Grade ${g}`, color, value: complete.filter((x) => gpGrade(x.avg) === g).length })), complete.length, "students", "Students by grade")} />
         </ChartCard>
       </ChartPair>
       <div className="card mb">
@@ -280,9 +286,9 @@ function Board({ rows, students, tabs, by, cls, setCls, picked, setPicked, class
                     <td key={n} className="r num">{s.by.get(n) ?? "—"}</td>
                   ))}
                   <td className="r num">{s.avg}%</td>
-                  <td>{gpGrade(s.avg)}</td>
+                  <td>{incomplete.has(s.sid) ? "—" : gpGrade(s.avg)}</td>
                   <td>
-                    <GpBadge t={s.failed ? `Failed in ${s.failed}` : "Passed"} kind={s.failed ? "red" : "green"} />
+                    {incomplete.has(s.sid) ? <GpBadge t="Incomplete" kind="gray" /> : <GpBadge t={s.failed ? `Failed in ${s.failed}` : "Passed"} kind={s.failed ? "red" : "green"} />}
                   </td>
                   <td>
                     <button type="button" className="btn btn-sm" onClick={() => setOpen(s.sid)}>
@@ -313,7 +319,7 @@ function Board({ rows, students, tabs, by, cls, setCls, picked, setPicked, class
           </table>
         </div>
       </div>
-      <StudentDrawer sid={open} student={open ? students[open] : undefined} rows={rows.filter((r) => r.sid === open)} onClose={() => setOpen(null)} />
+      <StudentDrawer sid={open} student={open ? students[open] : undefined} rows={rows.filter((r) => r.sid === open)} onClose={() => setOpen(null)} expected={by === "Term" && open ? classSubjects?.[students[open]?.cls ?? ""] ?? [] : []} />
     </>
   );
 }
@@ -346,12 +352,12 @@ const GRADES: Array<[string, string]> = [["A+", "var(--navy)"], ["A", "var(--gre
 /** Not the kit's <Chart>: its `.chart svg` rule stretches a pie to the card width. */
 const Donut = ({ html }: { html: string }) => <div dangerouslySetInnerHTML={{ __html: html }} />;
 
-function Exams({ rows, students, tabs }: { rows: Row[]; students: CampusDetail["examStudents"]; tabs: React.ReactNode }) {
+function Exams({ rows, students, tabs, classSubjects }: { rows: Row[]; students: CampusDetail["examStudents"]; tabs: React.ReactNode; classSubjects?: Record<string, string[]> }) {
   const [cls, setCls] = useState("all");
   const [picked, setPicked] = useState("");
   const groups = groupsOf(rows.filter((r) => cls === "all" || r.cls === cls));
   return (
-    <Board rows={rows} students={students} tabs={tabs} by="Term" cls={cls} setCls={setCls} picked={picked} setPicked={setPicked} classes={[...new Set(rows.map((r) => r.cls))].sort(byClass)} groups={groups}
+    <Board rows={rows} students={students} tabs={tabs} by="Term" classSubjects={classSubjects} cls={cls} setCls={setCls} picked={picked} setPicked={setPicked} classes={[...new Set(rows.map((r) => r.cls))].sort(byClass)} groups={groups}
       empty={<EmptyState icon="award" title="No Results Yet" text="Results appear once marks are entered for a term." />} />
   );
 }
@@ -460,7 +466,7 @@ export function CampusResultsView({ c, campusPick }: { c: GpCampus; campusPick: 
       ) : !data ? (
         <div className="empty-row">Loading…</div>
       ) : tab === "exams" ? (
-        <Exams rows={data.exams} students={data.examStudents} tabs={bar} />
+        <Exams rows={data.exams} students={data.examStudents} classSubjects={data.classSubjects} tabs={bar} />
       ) : tab === "tests" ? (
         <Tests data={data} tabs={bar} />
       ) : tab === "ptm" ? (

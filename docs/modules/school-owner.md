@@ -203,3 +203,8 @@ Overlays live in `executive/ExecutiveOverlays.tsx`. Shared bits (`GpStat` icon/t
 - Open: Campus Results still shows "Passed" for a student with marks in only some subjects; School Admin shows "Incomplete".
 
 - 2026-12-30: Staff Directory says "School Admin" instead of the design's "principal".
+
+## Fixes 2026-12-30
+
+- Staff Directory Assignment shows the classes the person is class teacher of (current session), else the stored assignment (`api/executive/staff`).
+- Results > Exams: marks for only some of the class's subjects show "Incomplete" and are left out of pass rate and grades (`classSubjects` from `api/executive/campus-detail`).
