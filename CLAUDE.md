@@ -256,5 +256,8 @@ Full handoff, commands and rules: `docs/progress/backend.md`. Deploy notes: `doc
 - Default mode stays mock unless `NEXT_PUBLIC_BACKEND=supabase` is set; `feat/supabase-backend` is **Conditional GO for Soft Launch / Pilot** once merged to `main` with Vercel env vars + clean Production Supabase DB + verified custom-domain `EMAIL_FROM`. Remaining DB gaps: see "Remaining gaps" above.
 - Owner rules (2026-12-26): class fee is per grade; sibling suggestions need same guardian name and phone; syllabus percentages are covered topics over total topics; a part-marked result shows "Incomplete".
 
+## Same names (user, 2026-12-30)
+Teachers are matched by account, never by name (class teacher, staff list, parent meetings; another teacher's meeting is read only). A student name repeated in a class warns but still saves. Database mode.
+
 ## School Owner staff access (user, 2026-12-25)
 Database mode: the School Owner can add, edit, delete and pay any staff member; Staff Directory Export follows the filters.

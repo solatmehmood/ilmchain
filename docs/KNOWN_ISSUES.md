@@ -2,6 +2,30 @@
 
 Check here before debugging. Items are classified: **APP** (real, open), **DATA** (dummy-data limitation), **HARNESS** (QA tooling), **DOC** (stale text), **DECISION** (waiting on the user).
 
+## Open now (collected 2026-12-30 from this file and the module docs; only the 2026-12-30 work was retested)
+
+**Bugs**
+- Super Admin: the 9 medium / low bugs under "Known bugs" in `docs/modules/super-admin.md`.
+- School Admin Settings: two success toasts on save; clearing the phone keeps the old number (not reproduced 2026-12-16).
+- Guardian phone on admit has no format check; phone check missing on Teacher and Parent Account Settings.
+- Brevo bounce webhook answers 400 to a batched payload; no `bounced` status.
+- Teacher forced first sign-in fires blocked (403) requests.
+- Mock mode only: login sometimes lands on the School Owner dashboard.
+
+**Not built / limits**
+- No invoices table; parent payment-proof upload and reject-with-reason; automatic Start New Year copy of subjects and timetable.
+- Accountant and Admin load every challan and student at once (slow at scale).
+
+**Before production**
+- Month pickers and defaults in the demo range (note of 2026-12-15, not rechecked): check before 1 January 2027.
+- Password policy and Auth rate limits set by hand in the Supabase dashboard; pending migrations (`docs/OPEN_ITEMS_LOG.md`); own Supabase project and first Super Admin.
+
+**Waiting on the owner**
+- Teacher date fields default Monday to Friday; any `https` image accepted as profile picture; `students` module naming.
+
+**Not tested**
+- E-mail delivery; staging run Days 3-5; the 2026-12-30 fixes on staging.
+
 ## Super Admin (2026-12-25)
 High-priority bugs fixed and flat pricing built (branch `feat/flat-pricing`, local, not committed or deployed). Apply migration `202612280001_flat_pricing.sql` before deploying. Open: medium/low bugs under "Known bugs" in `docs/modules/super-admin.md`; `docs/qa-specs/superadmin` baselines still show the plan screens (re-baseline on a mock server).
 
@@ -144,7 +168,7 @@ See `docs/qa-launch-2026-12-18/REPORT.md` (section 12 = fixed vs still open). Ru
 ## School Admin QA run 2, open (2026-12-27)
 - Question for owner: Start New Year copies sections and class fees, not subjects, subject teachers or timetables.
 
-## Teacher QA run 2 (2026-12-28, local, uncommitted)
+## Teacher QA run 2 (2026-12-28)
 - Migration `202612380001_topic_note_staff_only.sql`: deploy the code first, then apply. Applying it first breaks syllabus loading (old code reads `note` with the user's client).
 - Owner question: form dates default to Monday to Friday; schools with Saturday classes pick the date themselves.
 - Owner question: any https image address is accepted as a profile picture (all roles).
