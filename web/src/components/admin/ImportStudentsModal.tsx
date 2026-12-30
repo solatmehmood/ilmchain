@@ -260,7 +260,7 @@ export function ImportStudentsModal({ open, onClose }: { open: boolean; onClose:
               borderRadius: 8,
             }}
           >
-            <table className="table compact">
+            <table className="table compact csv-preview">
               <thead>
                 <tr>
                   <th>Row</th>
@@ -285,7 +285,7 @@ export function ImportStudentsModal({ open, onClose }: { open: boolean; onClose:
                       <td className="nw">{r.data.class_name || "—"}</td>
                       <td>
                         <div>{r.data.guardian_name || "—"}</div>
-                        <div className="sm muted">
+                        <div className="sm muted csv-contact">
                           {[r.data.guardian_phone, r.data.guardian_email].filter(Boolean).join(" · ") || "—"}
                         </div>
                       </td>
