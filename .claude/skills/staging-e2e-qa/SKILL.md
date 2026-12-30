@@ -15,7 +15,7 @@ This skill sits on top of `full-app-e2e-qa` (depth procedure), `role-module-qa` 
 
 ## Start here (new session, nothing else needed)
 1. Read `docs/qa-staging-*/progress.md` (newest folder) and the memory note `staging-e2e-setup`; then `cd web && node scripts/staging-qa/ledger.cjs status`. If a ledger and progress file exist, **resume** from the next action; never re-seed or restart from zero.
-2. Run `npm run qa:staging:preflight` and `npm run qa:staging:db`; both must pass. If `web/.env.staging-full.local` is missing or incomplete, stop and ask the owner for the missing keys (list in `references/setup-and-safety.md`).
+2. Run `npm run qa:staging:preflight` and `npm run qa:staging:db`; both must pass. If `web/.env.staging.local` is missing or incomplete, stop and ask the owner for the missing keys (list in `references/setup-and-safety.md`).
 3. Read `references/business-rules.md` (candidate findings C1–C5), the owner's open decisions in `progress.md`, then continue with the phase table below.
 4. Update `progress.md` and the ledger at the end of every phase, send the minimal phase report, and wait for the owner's "next" (see Phase gate).
 
@@ -29,7 +29,7 @@ This skill sits on top of `full-app-e2e-qa` (depth procedure), `role-module-qa` 
 7. **Evidence is newer than the last code edit.** If the deployed code changes mid-run, re-run the affected phases and say which.
 8. **No verdict without the ledger.** `ledger.cjs gate` output is quoted in every report; no OPEN rows, no unexplained NOTRUN, no deleted rows.
 9. **Failure honesty**: a check that errors (script crash, timeout, `enumerated 0`, empty result where data exists) is a tool failure to fix and re-run, never a pass; read every child's exit code.
-10. Secrets never printed. Env file: `web/.env.staging-full.local` (see `references/setup-and-safety.md`).
+10. Secrets never printed. Env file: `web/.env.staging.local` (see `references/setup-and-safety.md`).
 
 ## Coverage ledger: nothing is skipped silently (mandatory)
 The checklists are prose; the ledger makes them countable. `cd web && node scripts/staging-qa/ledger.cjs init` (needs `STAGING_DB_URL`) turns into ONE row each (about 1,800 rows): every checklist line of this skill and its references (long bullets split at `;`), every page × owning role × school, a guard row per page (other roles/anonymous refused), every API method (bad-input row) and every API method × {anonymous + 6 roles} cell with the expected allow/deny derived from the route's `allowedRoles`, every table / policy / function / trigger / storage bucket, every migration, every role walk and cross-tenant row per school and per campus of School B, and every layout width per role.

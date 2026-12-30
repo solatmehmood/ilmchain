@@ -111,8 +111,8 @@ function roleKey() {
 }
 const KEY = roleKey();
 const R = ROLES[KEY];
-// Live-DB logins: web/.env.qa.local (git-ignored, local Docker DB only) -> QA_<ROLE>_EMAIL / QA_<ROLE>_PASSWORD. QA_EMAIL/QA_PASSWORD override for one run.
-try { require('fs').readFileSync(path.resolve(__dirname, '../../.env.qa.local'), 'utf8').split('\n').forEach(l => { const m = l.match(/^(QA_[A-Z0-9_]+)=(.*)$/); if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2]; }); } catch {}
+// Live-DB logins: web/.env.local (git-ignored, local Docker DB only) -> QA_<ROLE>_EMAIL / QA_<ROLE>_PASSWORD. QA_EMAIL/QA_PASSWORD override for one run.
+try { require('fs').readFileSync(path.resolve(__dirname, '../../.env.local'), 'utf8').split('\n').forEach(l => { const m = l.match(/^(QA_[A-Z0-9_]+)=(.*)$/); if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2]; }); } catch {}
 if (R) {
   const e = process.env.QA_EMAIL || process.env['QA_' + KEY.toUpperCase() + '_EMAIL'], pw = process.env.QA_PASSWORD || process.env['QA_' + KEY.toUpperCase() + '_PASSWORD'];
   if (e && pw && process.env.APP_URL && !/127\.0\.0\.1:3010|localhost:3010/.test(process.env.APP_URL)) { R.email = e; R.password = pw; }

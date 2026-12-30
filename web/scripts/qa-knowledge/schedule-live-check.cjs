@@ -1,20 +1,20 @@
 // Live-DB check of the syllabus/timetable API + RLS (local Docker DB only). Creates QA-prefixed rows and removes them at the end.
 // Usage: APP_URL=http://localhost:3011 QA_ALLOW_SUPABASE=1 node web/scripts/qa-knowledge/schedule-live-check.cjs
-// Logins come from web/.env.qa.local (git-ignored): QA_ADMIN_*, QA_TEACHER_*, QA_TEACHER2_*, QA_PARENT_*. Nothing is printed except PASS/FAIL lines.
+// Logins come from web/.env.local (git-ignored): QA_ADMIN_*, QA_TEACHER_*, QA_TEACHER2_*, QA_PARENT_*. Nothing is printed except PASS/FAIL lines.
 const fs = require('fs'), path = require('path');
 const { guard } = require('./_guard.cjs');
 process.env.NEXT_PUBLIC_BACKEND = process.env.NEXT_PUBLIC_BACKEND || 'supabase';
 const { app } = guard('schedule-live-check');
 const PW = process.env.PLAYWRIGHT_CORE || (process.env.HOME + '/.nvm/versions/node/v26.15.0/lib/node_modules/@playwright/cli/node_modules/playwright-core');
 const { chromium } = require(PW);
-try { fs.readFileSync(path.resolve(__dirname, '../../.env.qa.local'), 'utf8').split('\n').forEach(l => { const m = l.match(/^(QA_[A-Z0-9_]+)=(.*)$/); if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].trim(); }); } catch {}
+try { fs.readFileSync(path.resolve(__dirname, '../../.env.local'), 'utf8').split('\n').forEach(l => { const m = l.match(/^(QA_[A-Z0-9_]+)=(.*)$/); if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].trim(); }); } catch {}
 const SLUG = process.env.QA_SCHOOL_SLUG || 'apex-public-school';
 let fails = 0;
 const check = (name, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : '  ' + extra}`); };
 
 async function login(browser, key) {
   const email = process.env[`QA_${key}_EMAIL`], pw = process.env[`QA_${key}_PASSWORD`];
-  if (!email || !pw) throw new Error(`QA_${key}_EMAIL/PASSWORD missing in web/.env.qa.local`);
+  if (!email || !pw) throw new Error(`QA_${key}_EMAIL/PASSWORD missing in web/.env.local`);
   const ctx = await browser.newContext(); const page = await ctx.newPage();
   await page.goto(`${app}/${SLUG}/login`, { waitUntil: 'networkidle', timeout: 90000 }).catch(() => {});
   await page.locator('input[type=email]').fill(email); await page.locator('input[type=password]').fill(pw);

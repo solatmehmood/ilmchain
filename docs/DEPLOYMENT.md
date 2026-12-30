@@ -6,7 +6,7 @@ Status (2026-12-14): without `NEXT_PUBLIC_BACKEND=supabase` a deploy is the mock
 ## Release flow (user, 2026-12-15): local, then staging, then production
 Run from `web/`. Each step only after the owner confirms.
 Branches (owner, 2026-12-29): `dev` holds staging code, `main` holds production code. Deploy staging from `dev` and production from `main`; `main` moves only after the owner says staging is fully tested.
-1. Local: `npm run db:start` (Supabase in Docker: migrations + `prod-seed.sql`), then `npm run dev:local` (http://localhost:3011, keys in `web/.env.localdb.local`; data survives `npm run db:stop`).
+1. Local: `npm run db:start` (Supabase in Docker: migrations + `prod-seed.sql`), then `npm run dev:local` (http://localhost:3011, keys in `web/.env.local`; data survives `npm run db:stop`).
 2. Staging: `npm run deploy:staging` (https://ilmchain-staging.vercel.app, Vercel Preview env, cloud test database, behind Vercel sign-in).
 3. Production: `npm run deploy:prod` (https://ilmchain-app.vercel.app, `ilmchain-prod` database).
 Deploys upload the working folder, so commit what you deploy. Vercel is not connected to git.

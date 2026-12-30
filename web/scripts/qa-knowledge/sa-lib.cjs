@@ -5,7 +5,7 @@ const WEB = path.resolve(__dirname, '../..');
 const OUT = process.env.SA_OUT || '/tmp/claude-1000/s/729105805039/scratchpad/sa';
 const APP = process.env.APP_URL || 'http://localhost:3011';
 function loadEnv(f) { try { fs.readFileSync(f, 'utf8').split('\n').forEach(l => { const m = l.match(/^([A-Za-z0-9_]+)=(.*)$/); if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].trim().replace(/^['"]|['"]$/g, ''); }); } catch {} }
-loadEnv(path.join(WEB, '.env.localdb.local')); loadEnv(path.join(WEB, '.env.qa.local'));
+loadEnv(path.join(WEB, '.env.local'));
 const SUPA = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 if (!/^http:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(SUPA) || !/^http:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(APP)) { console.error('ABORT: not a local host', APP, SUPA.replace(/\/\/.*@/, '//')); process.exit(2); }
 const { createClient } = require(path.join(WEB, 'node_modules/@supabase/supabase-js'));

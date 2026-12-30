@@ -1,6 +1,6 @@
 # Setup and safety (phase 0)
 
-## Env file `web/.env.staging-full.local` (git-ignored by `.env*`, mode 600)
+## Env file `web/.env.staging.local` (git-ignored by `.env*`, mode 600)
 | Key | Use |
 |---|---|
 | `STAGING_URL` | `https://ilmchain-staging.vercel.app` (alias set by `npm run deploy:staging`; behind Vercel deployment protection) |
@@ -11,7 +11,7 @@
 | `STAGING_TEST_EMAIL_BASE` | owner's Gmail; test addresses are `<user>+stg-<tag>@gmail.com` |
 | `STAGING_DB_URL` | Postgres session-pooler URI `postgresql://postgres.<ref>:<url-encoded-pw>@aws-…pooler.supabase.com:5432/postgres` (direct `db.<ref>` host is IPv6-only and unreachable here). Read-only use |
 | `VERCEL_TOKEN` (optional) | read deploy/commit/logs |
-Staging project ref today: `gopqygoeaywdxzyifbiw` (Singapore). Production ref: `unqdfdblohadjthyzfaz` (in `.env.production.local`; never use). If any value points at production, **stop**.
+Staging project ref today: `gopqygoeaywdxzyifbiw` (Singapore). Production ref: `unqdfdblohadjthyzfaz` (in `.env.prod.local`; never use). If any value points at production, **stop**.
 
 ## Preflight checklist (all must pass or be reported)
 1. `node scripts/staging-qa/preflight.cjs` → `PREFLIGHT OK` (URL+bypass, keys, bundle host, SA UI login, `mode: supabase`, no demo tenant, 0 console errors, latency + `x-vercel-id` region).

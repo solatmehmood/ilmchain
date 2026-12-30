@@ -32,7 +32,7 @@ Pipelines. **Feature**: developer analyses -> owner approves plan -> developer i
 - Real email keys are live: never trigger email flows without an owner-approved test address; verify delivery with `npm run qa:email`.
 - Dry-run recipients: any address on the reserved `.test` TLD (use `qa-test-...@ilmchain.test`) or any address while `EMAIL_DRY_RUN=1` is NOT sent (status `queued`, provider `dry-run`, the `notification_logs` row is still written; ignored in production). QA runs every email flow with `@ilmchain.test` addresses. Proof: `node web/scripts/qa-knowledge/email-dryrun-check.cjs`.
 - Never reseed or change existing data; test data is named `QA-Test ...` and deleted afterwards; snapshot pre-existing rows before and diff after live runs.
-- Logins for QA are in `web/.env.qa.local` (git-ignored). Never print or commit credentials or API keys.
+- Logins for QA are in `web/.env.local` (git-ignored). Never print or commit credentials or API keys.
 - Deploys: local -> staging -> production, each step confirmed by the owner. Do not commit or push unless asked.
 
 ## Commands (from `web/`; scripts are plain Node, usable by any tool or CI)

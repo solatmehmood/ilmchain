@@ -7,7 +7,7 @@ process.env.NEXT_PUBLIC_BACKEND = process.env.NEXT_PUBLIC_BACKEND || 'supabase';
 const { app } = guard('payment-proof-live-check');
 const PW = process.env.PLAYWRIGHT_CORE || (process.env.HOME + '/.nvm/versions/node/v26.15.0/lib/node_modules/@playwright/cli/node_modules/playwright-core');
 const { chromium } = require(PW);
-try { fs.readFileSync(path.resolve(__dirname, '../../.env.qa.local'), 'utf8').split('\n').forEach(l => { const m = l.match(/^(QA_[A-Z0-9_]+)=(.*)$/); if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, ''); }); } catch {}
+try { fs.readFileSync(path.resolve(__dirname, '../../.env.local'), 'utf8').split('\n').forEach(l => { const m = l.match(/^(QA_[A-Z0-9_]+)=(.*)$/); if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, ''); }); } catch {}
 const SLUG = process.env.QA_SCHOOL_SLUG || 'apex-public-school';
 const DB = process.env.DB_CONTAINER || 'supabase_db_ilmchain';
 const psql = (sql) => execFileSync('docker', ['exec', '-i', DB, 'psql', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-tA', '-c', sql], { encoding: 'utf8' }).trim();
@@ -16,7 +16,7 @@ const check = (name, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? 
 
 async function login(browser, key) {
   const email = process.env[`QA_${key}_EMAIL`], pw = process.env[`QA_${key}_PASSWORD`];
-  if (!email || !pw) throw new Error(`QA_${key}_EMAIL/PASSWORD missing in web/.env.qa.local`);
+  if (!email || !pw) throw new Error(`QA_${key}_EMAIL/PASSWORD missing in web/.env.local`);
   const ctx = await browser.newContext(); const page = await ctx.newPage();
   await page.goto(`${app}/${SLUG}/login`, { waitUntil: 'networkidle', timeout: 90000 }).catch(() => {});
   await page.locator('input[type=email]').fill(email); await page.locator('input[type=password]').fill(pw);

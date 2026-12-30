@@ -1,9 +1,9 @@
-// Seeded-user credential store: web/.env.staging-users.local (git-ignored, mode 600). Never copied into docs/.
+// Seeded-user credential store: web/.env.staging.local (git-ignored, mode 600). Never copied into docs/.
 const fs = require('fs'), path = require('path'), L = require('./lib.cjs');
-const F = path.join(L.WEB, '.env.staging-users.local');
+const F = path.join(L.WEB, '.env.staging.local');
 const load = () => { const o = {}; try { fs.readFileSync(F, 'utf8').split('\n').forEach(l => { const m = l.match(/^([A-Z0-9_]+)=(.*)$/); if (m) o[m[1]] = m[2]; }); } catch {} return o; };
 const key = tag => tag.toUpperCase().replace(/[^A-Z0-9]/g, '_');
-const save = (tag, email, pw) => { const o = load(); o[key(tag) + '_EMAIL'] = email; o[key(tag) + '_PW'] = pw; fs.writeFileSync(F, Object.entries(o).map(([k, v]) => `${k}=${v}`).join('\n') + '\n', { mode: 0o600 }); };
+const save = (tag, email, pw) => { fs.appendFileSync(F, `${key(tag)}_EMAIL=${email}\n${key(tag)}_PW=${pw}\n`, { mode: 0o600 }); };
 const get = tag => { const o = load(); return { email: o[key(tag) + '_EMAIL'], pw: o[key(tag) + '_PW'] }; };
 // Forced first sign-in through the real UI with the temp password returned by the create API; saves the final password.
 async function firstSignIn(browser, slug, tag, email, temp, crypto = require('crypto')) {

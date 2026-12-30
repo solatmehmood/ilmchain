@@ -1,8 +1,8 @@
 // Shared helpers for the STAGING E2E QA skill (.claude/skills/staging-e2e-qa). Never prints secrets.
-// Reads web/.env.staging-full.local (git-ignored). Refuses to run against production, localhost or mock.
+// Reads web/.env.staging.local (git-ignored). Refuses to run against production, localhost or mock.
 const fs = require('fs'), path = require('path');
 const WEB = path.resolve(__dirname, '../..');
-const ENV_FILE = process.env.STAGING_ENV_FILE || path.join(WEB, '.env.staging-full.local');
+const ENV_FILE = process.env.STAGING_ENV_FILE || path.join(WEB, '.env.staging.local');
 const runDate = () => { // the run folder is the OLDEST docs/qa-staging-* that holds a ledger (the run started there), so a date change at midnight never starts a new ledger
   try { const d = path.join(WEB, '..', 'docs'); const f = fs.readdirSync(d).filter(n => /^qa-staging-\d{4}-\d{2}-\d{2}$/.test(n) && fs.existsSync(path.join(d, n, 'run', 'ledger.json'))).sort(); if (f.length) return f[0].slice('qa-staging-'.length); } catch { /* none yet */ }
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date()); };
@@ -17,8 +17,8 @@ function readEnv(f) {
 }
 const env = readEnv(ENV_FILE);
 const hostOf = u => { try { return new URL(u).host; } catch { return ''; } };
-const prodHost = hostOf(readEnv(path.join(WEB, '.env.production.local')).NEXT_PUBLIC_SUPABASE_URL || '');
-const prodApp = hostOf(readEnv(path.join(WEB, '.env.production.local')).NEXT_PUBLIC_APP_URL || '') || 'ilmchain-app.vercel.app';
+const prodHost = hostOf(readEnv(path.join(WEB, '.env.prod.local')).NEXT_PUBLIC_SUPABASE_URL || '');
+const prodApp = hostOf(readEnv(path.join(WEB, '.env.prod.local')).NEXT_PUBLIC_APP_URL || '') || 'ilmchain-app.vercel.app';
 
 function need(keys) {
   const miss = keys.filter(k => !env[k]);
@@ -28,6 +28,7 @@ function need(keys) {
 function guard(label) {
   need(['STAGING_URL', 'STAGING_SUPABASE_URL', 'STAGING_SUPABASE_ANON_KEY', 'STAGING_SUPABASE_SERVICE_ROLE_KEY']);
   const fail = m => { console.error(`[${label}] REFUSED: ${m}`); process.exit(2); };
+  if (!prodHost) fail('production host unknown (web/.env.prod.local missing), so production cannot be ruled out.');
   const sHost = hostOf(env.STAGING_SUPABASE_URL), aHost = hostOf(env.STAGING_URL);
   if (/^(localhost|127\.)/.test(sHost) || /^(localhost|127\.)/.test(aHost)) fail('target is local; the staging skill is for the hosted staging stack only.');
   if (prodHost && sHost === prodHost) fail(`Supabase host ${sHost} is PRODUCTION.`);

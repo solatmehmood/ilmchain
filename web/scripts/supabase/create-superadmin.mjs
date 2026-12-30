@@ -1,6 +1,6 @@
 // Creates the first Super Admin on a new (production) Supabase project. Prints a random temporary password once.
 // The account must change it at first sign-in. Refuses to touch an existing email.
-// Usage (from web/): node --env-file=.env.production.local scripts/supabase/create-superadmin.mjs owner@yourdomain.com "Full Name"
+// Usage (from web/): node --env-file=.env.prod.local scripts/supabase/create-superadmin.mjs owner@yourdomain.com "Full Name"
 import { randomBytes } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 

@@ -10,7 +10,7 @@ const { chromium } = require(L.PW);
 const fs = require('fs');
 
 const env = Object.fromEntries(
-  fs.readFileSync(__dirname + '/../../.env.localdb.local', 'utf8').split('\n')
+  fs.readFileSync(__dirname + '/../../.env.local', 'utf8').split('\n')
     .filter((l) => /^[A-Z_]+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).replace(/^["']|["']$/g, '')])
 );
 const { createClient } = require('@supabase/supabase-js');

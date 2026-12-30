@@ -2,17 +2,17 @@
 // Cross-checks the app's notification_logs (local Docker DB) against Brevo's delivery events.
 // "sent" in notification_logs only means the provider API accepted the request; this script requires a real `delivered`.
 // Usage (from web/): node scripts/qa-knowledge/email-check.cjs [--minutes=60] [--to=substring] [--expect=credentials,billing_status,password_reset]
-// Keys are read from web/.env.local (BREVO_API_KEY) and web/.env.localdb.local (local Supabase). Never printed; recipients are masked.
+// Keys are read from web/.env.staging.local (BREVO_API_KEY) and web/.env.local (local Supabase). Never printed; recipients are masked.
 // Exit 1 on any FAIL. Finding labels: EMAIL-BOUNCED, EMAIL-NOT-DELIVERED, EMAIL-NO-PROVIDER-EVENT, EMAIL-LOG-FAILED, EMAIL-EXPECTED-MISSING.
 const fs = require('fs'), path = require('path');
 const arg = (k, d) => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=').slice(1).join('=') || d;
 const MIN = +arg('minutes', 60), TO = arg('to', '').toLowerCase(), EXPECT = arg('expect', '').split(',').filter(Boolean);
 function env(file) { const o = {}; try { fs.readFileSync(path.resolve(__dirname, '../../', file), 'utf8').split('\n').forEach(l => { const m = l.match(/^([A-Z0-9_]+)=(.*)$/); if (m) o[m[1]] = m[2].replace(/^"|"$/g, '').trim(); }); } catch {} return o; }
-const E = { ...env('.env.local'), ...env('.env.localdb.local'), ...process.env };
+const E = { ...env('.env.staging.local'), ...env('.env.local'), ...process.env };
 const mask = e => String(e).replace(/^(..)[^@]*@/, '$1***@');
 const url = E.NEXT_PUBLIC_SUPABASE_URL || '';
 if (!/^http:\/\/(127\.0\.0\.1|localhost)/.test(url)) { console.error('REFUSED: Supabase URL is not the local Docker DB (' + url.replace(/^(https?:\/\/[^/:]+).*/, '$1') + ')'); process.exit(2); }
-if (!E.BREVO_API_KEY) { console.error('REFUSED: no BREVO_API_KEY in web/.env.local (provider events unavailable). Resend-only setups are not supported by this check.'); process.exit(2); }
+if (!E.BREVO_API_KEY) { console.error('REFUSED: no BREVO_API_KEY in web/.env.staging.local (provider events unavailable). Resend-only setups are not supported by this check.'); process.exit(2); }
 const BAD = new Set(['hardBounces', 'softBounces', 'blocked', 'invalid', 'spam', 'error', 'deferred', 'unsubscribed']);
 (async () => {
   const { createClient } = require('@supabase/supabase-js');

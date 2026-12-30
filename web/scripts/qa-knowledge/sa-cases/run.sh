@@ -3,7 +3,7 @@
 set -euo pipefail
 D=$(cd "$(dirname "$0")" && pwd); WEB=$(cd "$D/../../.." && pwd); cd "$WEB"
 export SA_OUT=$(mktemp -d)
-set -a; . ./.env.localdb.local; set +a
+set -a; . ./.env.local; set +a
 export NEXT_PUBLIC_BACKEND=supabase BREVO_API_KEY=fake-stub RESEND_API_KEY= NEXT_PUBLIC_APP_URL=http://localhost:3012 NEXT_DIST_DIR=.next-check CRON_SECRET=s3cret
 case "$NEXT_PUBLIC_SUPABASE_URL" in http://127.0.0.1:*) ;; *) echo "Not a local database, stopping."; exit 1;; esac
 [ -z "$(ss -ltn | grep ':3012 ')" ] || { echo "Port 3012 is busy."; exit 1; }

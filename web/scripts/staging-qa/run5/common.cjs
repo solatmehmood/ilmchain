@@ -1,8 +1,8 @@
-// Shared helpers for the 5-day real-user run. Logins go to web/.env.staging-run5.local (git-ignored).
+// Shared helpers for the 5-day real-user run. Logins go to web/.env.staging.local (git-ignored).
 const fs = require('fs'), path = require('path');
 process.env.STG_OUT = process.env.STG_OUT || path.resolve(__dirname, '../../../../docs/qa-staging-2026-12-29/run');
 const L = require('../lib.cjs');
-const LOGINS = path.join(L.WEB, '.env.staging-run5.local');
+const LOGINS = path.join(L.WEB, '.env.staging.local');
 const [user, domain] = L.env.STAGING_TEST_EMAIL_BASE.split('@');
 const mail = alias => `${user}+${alias}@${domain}`;
 const save = (key, email, pw) => fs.appendFileSync(LOGINS, `${key}_EMAIL=${email}\n${key}_PW=${pw}\n`, { mode: 0o600 });

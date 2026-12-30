@@ -156,6 +156,9 @@ Mock login: `owner@ilmchain.com` / `Ilmchain@2026`.
 5. `npm run typecheck`, `npm run lint:tokens`, `NODE_ENV=production npx next build` (stop dev server first; restart after).
 Every non-zero diff line is classified DATA or GAP; zero GAPs = done. Never report "match" without the diff output.
 
+## Env files (owner, 2026-12-30)
+Three in `web/`, all git-ignored, plus `.env.example`: `.env.local` (local Docker DB, local test logins, no e-mail keys), `.env.staging.local` (staging keys and logins; scripts only append), `.env.prod.local` (production; test scripts read it to refuse production and refuse if it is missing). Add new values to one of these; never create another env file.
+
 ## Branches (owner, 2026-12-29)
 Every fix, feature or change starts on a new branch made from `dev`, never committed straight to `dev` or `main`. Merge it into `dev` (staging) after local testing; merge `dev` into `main` (production) only after staging is tested.
 

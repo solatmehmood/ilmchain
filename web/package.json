@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "NODE_ENV=development next dev --port 3010",
-    "dev:local": "set -a; . ./.env.localdb.local; set +a; NODE_ENV=development NEXT_DIST_DIR=.next-test NEXT_PUBLIC_BACKEND=supabase NEXT_PUBLIC_APP_URL=http://localhost:3011 next dev --port 3011",
+    "dev:local": "NODE_ENV=development NEXT_DIST_DIR=.next-test NEXT_PUBLIC_BACKEND=supabase NEXT_PUBLIC_APP_URL=http://localhost:3011 next dev --port 3011",
     "db:start": "cd .. && npx --yes supabase@latest start -x studio,logflare,vector,imgproxy,edge-runtime,realtime,supavisor,postgres-meta",
     "qa:sweep": "node scripts/qa-knowledge/controls-sweep.cjs",
     "qa:api": "node scripts/qa-knowledge/api-matrix.cjs",

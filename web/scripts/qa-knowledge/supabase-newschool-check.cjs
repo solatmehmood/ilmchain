@@ -1,6 +1,6 @@
 // Real-tenant check: a brand-new school (random UUIDs, no seed data) must show no demo text and no page errors in any role.
 // Creates a synthetic school + users on the DEV project and deletes them afterwards.
-// Usage (`npm run dev:local` on :3011): node --env-file=.env.localdb.local scripts/qa-knowledge/supabase-newschool-check.cjs
+// Usage (`npm run dev:local` on :3011): node --env-file=.env.local scripts/qa-knowledge/supabase-newschool-check.cjs
 process.env.ROLE = 'superadmin';
 const { PW, ROLES } = require('../design-qa/roles.cjs'); const { chromium } = require(PW);
 const APP = process.env.APP_URL || 'http://127.0.0.1:3011';

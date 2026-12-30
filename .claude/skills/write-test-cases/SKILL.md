@@ -37,8 +37,8 @@ List the page's controls first, then map each line below to a case. Skip a line 
 10. **Errors:** no console errors or failed requests.
 
 ## Running
-- Local database and `qa-` schools only. Never Apex data, `.env.local` or a remote project.
-- Email must be off: use a server with no email keys (`web/scripts/qa-knowledge/ad-cases/rebuild.sh`, port 3012, in a copy holding no `.env*` file except `.env.localdb.local`).
+- Local database and `qa-` schools only. Never Apex data, `.env.staging.local`, `.env.prod.local` or a remote project.
+- Email must be off: use a server with no email keys (`web/scripts/qa-knowledge/ad-cases/rebuild.sh`, port 3012, in a copy holding no `.env*` file).
 - A runner creates what it needs and deletes only that, in `finally`.
 - A page check with no rows does not prove rows or drawers: seed one.
 - Give long runs 15 minutes. A timeout is not a product failure.

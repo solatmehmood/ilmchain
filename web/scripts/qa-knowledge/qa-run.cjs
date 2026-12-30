@@ -4,7 +4,7 @@
 const { spawn, spawnSync } = require('child_process'), fs = require('fs'), path = require('path');
 const WEB = path.resolve(__dirname, '../..'); const PORT = (process.argv.find(a => a.startsWith('--port=')) || '--port=3013').split('=')[1]; const NOBUILD = process.argv.includes('--no-build');
 const env = { ...process.env, QA_ALLOW_SUPABASE: '1', ROLE: process.env.ROLE || 'superadmin', APP_URL: `http://localhost:${PORT}` };
-const load = f => { try { fs.readFileSync(path.join(WEB, f), 'utf8').split('\n').forEach(l => { const m = l.match(/^([A-Za-z0-9_]+)=(.*)$/); if (m && env[m[1]] === undefined) env[m[1]] = m[2].trim(); }); } catch {} }; load('.env.localdb.local');
+const load = f => { try { fs.readFileSync(path.join(WEB, f), 'utf8').split('\n').forEach(l => { const m = l.match(/^([A-Za-z0-9_]+)=(.*)$/); if (m && env[m[1]] === undefined) env[m[1]] = m[2].trim(); }); } catch {} }; load('.env.local');
 const node = (f, a = [], e = {}) => spawnSync('node', [path.join(__dirname, f), ...a], { cwd: WEB, env: { ...env, ...e }, stdio: 'inherit' });
 const t0 = Date.now(); let server = null; const step = n => console.log(`\n=== ${n} (+${Math.round((Date.now() - t0) / 1000)}s) ===`);
 const cleanup = () => { if (server) { try { process.kill(-server.pid); } catch { try { process.kill(server.pid); } catch {} } server = null; } step('restore DB'); const r = node('qa-db.cjs', ['restore']); if (r.status !== 0) console.log('!! RESTORE/VERIFY FAILED: do not trust local data; run qa-db.cjs restore manually'); };

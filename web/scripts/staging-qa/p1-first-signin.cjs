@@ -1,9 +1,9 @@
 // Phase 1: owner first sign-in (forced password change) via real UI. Temp password set with auth.admin.updateUserById (disclosed in report).
-// Final passwords go to web/.env.staging-users.local (git-ignored). Usage: node p1-first-signin.cjs <slug> <ownerTag>
+// Final passwords go to web/.env.staging.local (git-ignored). Usage: node p1-first-signin.cjs <slug> <ownerTag>
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const L = require('./lib.cjs'); const g = L.guard('p1-first-signin');
 const [slug, tag] = process.argv.slice(2); const email = L.plus(tag); const svc = L.serviceClient();
-const USERS = path.join(L.WEB, '.env.staging-users.local');
+const USERS = path.join(L.WEB, '.env.staging.local');
 const rp = () => 'Tmp' + crypto.randomBytes(5).toString('hex') + '!9';
 (async () => {
   const { data } = await svc.auth.admin.listUsers({ perPage: 200 }); const u = data.users.find(x => x.email === email); if (!u) throw new Error('no user ' + email);

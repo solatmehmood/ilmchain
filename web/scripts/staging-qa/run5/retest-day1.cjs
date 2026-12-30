@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path');
 const A = require('../../qa-knowledge/ad-cases/lib.cjs');
 const APP = process.env.APP || 'http://localhost:3011';
-const env = Object.fromEntries(fs.readFileSync(path.resolve(__dirname, '../../../.env.qa.local'), 'utf8').split('\n').filter(l => /^QA_/.test(l)).map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).replace(/^["']|["']$/g, '')]));
+const env = Object.fromEntries(fs.readFileSync(path.resolve(__dirname, '../../../.env.local'), 'utf8').split('\n').filter(l => /^QA_/.test(l)).map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).replace(/^["']|["']$/g, '')]));
 const wait = ms => new Promise(z => setTimeout(z, ms)); const out = (ok, id, msg) => console.log(ok ? 'PASS' : 'FAIL', id, msg);
 (async () => {
   const { ctx, p } = await A.session('qa-cg-admin1@ilmchain.test');
