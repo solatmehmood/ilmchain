@@ -564,12 +564,12 @@ export function AttendanceView() {
             ) : mode === "monthly" && tab === "staff" ? (
               <button type="button" className="btn" onClick={exportStaffMonthlyCsv}>
                 <Icon name="download" size={14} />
-                Export Payroll CSV
+                Export
               </button>
             ) : mode === "monthly" && tab === "students" ? (
               <button type="button" className="btn" onClick={exportStudentMonthlyCsv}>
                 <Icon name="download" size={14} />
-                Export Monthly CSV
+                Export
               </button>
             ) : null}
           </div>
@@ -1225,7 +1225,7 @@ export function AttendanceView() {
 
             <div className="card-foot">
               <span className="sm muted">
-                Payable Days = Present + Late + Approved Leave · Export Payroll CSV to share with Accounts for {monthLabel}.
+                Payable Days = Present + Late + Approved Leave · Export to share with Accounts for {monthLabel}.
               </span>
             </div>
           </div>

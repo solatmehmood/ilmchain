@@ -102,7 +102,7 @@ With `NEXT_PUBLIC_BACKEND=supabase` `adminStore.tsx` loads rules, classes, stude
   - Monthly attendance query (`?month=YYYY-MM`) on `/api/admin/staff-attendance` and `/api/teacher/attendance`; campus exam marks query limit raised to `5000` on `/api/teacher/exam-marks`.
 - **New & Redesigned Admin Views**:
   - **Exams & Result Cards** (`/admin/exams`, `ExamsResultsView.tsx` + `lib/utils/resultCardPrint.ts`): Student Results with class rankings, Exam Progress tracker per class, Student Result Card drawer, and **individual + bulk A4 result card printing** (`page-break-after: always`) + CSV export.
-  - **Monthly Attendance Track** (`AttendanceView.tsx`): `Daily Register` / `Monthly Track` toggle for both Students (monthly totals + CSV) and Staff Payroll (`Payable Days = P + L + Lv` + `Export Payroll CSV`).
+  - **Monthly Attendance Track** (`AttendanceView.tsx`): `Daily Register` / `Monthly Track` toggle for both Students (monthly totals) and Staff Payroll (`Payable Days = P + L + Lv` ; both views have one `Export` button, CSV).
   - **School Reports** (`OperationalReportsView.tsx`): Redesigned into a clean executive KPI strip + tabbed workspace (`Fees & Defaulters`, `Attendance`, `Expenses & Assets`, `Complaints`) wired to live monthly attendance and campus assets.
   - **Overview**: Caps upcoming events display at 4.
   - **Students & Admissions**: `Concession` column header, full admission date (`DD Mon YYYY`), short search placeholders, fixed filterbar layout, and sibling-link search icon padding.
