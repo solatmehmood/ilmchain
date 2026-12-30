@@ -209,3 +209,7 @@ A teacher with no class of their own gets no Post / Schedule buttons and no atte
 ## Feedback about students (2026-12-28, database mode)
 `/teacher/feedback` has To School and About Students tabs (`StudentFeedbackPanel.tsx`). API `api/teacher/student-feedback` (GET, POST): only students of classes the teacher teaches. No edit, delete or parent reply yet. Menu name is "Feedback".
 Add drawer shows the chosen child on top; a row opens a read-only drawer (`design/Detail.tsx`, shared with Parent).
+
+## Fixes 2026-12-30
+
+- Parent meetings belong to the teacher's account (`teacherId`), not the name; older records resolve by name, then by class teacher.

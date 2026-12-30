@@ -106,3 +106,4 @@
 |---|---|---|---|---|
 | OW-STAFF-ASG-01 | Regression | Staff Directory, teachers who are class teachers | Assignment lists their classes, also in Export | Pass 2026-12-30 (local) |
 | OW-RES-INC-01 | Regression | Results > Exams, student with marks for 5 of 6 subjects | "Incomplete", no grade, not in pass rate | Pass 2026-12-30 (local) |
+| OW-RES-INC-02 | Regression | View the part-marked student | Drawer shows the term average without a grade; complete terms keep it | Pass 2026-12-30 (local) |

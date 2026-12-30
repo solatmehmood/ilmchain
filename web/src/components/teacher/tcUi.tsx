@@ -394,7 +394,7 @@ export function useTcView() {
     if (!st.markSheets) Object.assign(marks, ext.marks);
 
     const ptms: TcPtm[] = ext.ptms;
-    const ptmScope = ptms.filter((p) => p.cls === "All classes" || myClasses.includes(p.cls) || p.teacher === TEACHER);
+    const ptmScope = ptms.filter((p) => p.cls === "All classes" || myClasses.includes(p.cls) || (p.mine ?? p.teacher === TEACHER));
 
     /** Design ocStatus(). */
     const ocStatus = (o: TcOnline) => {

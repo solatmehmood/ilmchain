@@ -18,7 +18,7 @@ export async function POST(request: Request) {
 
   const sessionId = await currentSessionId(guard.supabase, schoolId);
   if (!sessionId) return apiError("No active academic session.", 409);
-  const { data: cls } = await guard.supabase.from("classes_sections").select("id").eq("id", body.classId).eq("campus_id", campusId).maybeSingle();
+  const { data: cls } = await guard.supabase.from("classes_sections").select("id").eq("id", body.classId).eq("campus_id", campusId).eq("session_id", sessionId).maybeSingle();
   if (!cls) return apiError("Class not found on your campus.", 404);
   if (body.teacherId) {
     const { data: t } = await guard.supabase.from("profiles").select("id").eq("id", body.teacherId).eq("school_id", schoolId).eq("role", "teacher").maybeSingle();

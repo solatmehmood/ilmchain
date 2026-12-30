@@ -131,3 +131,7 @@ No PDF buttons; where a page had CSV it remains. Older PDF mentions above are ob
 
 ## Fixes 2026-12-29
 Payroll sub-lines and the Salary Structure drawer use `roleLine` (`acKit.tsx`): the role is not repeated. Drawer subtitles and `Person` sub-lines show database ids as short references (`shortRefs`, `lib/utils/shortRef.ts`), all roles.
+
+## Fixes 2026-12-30
+
+- Tables tighten from 641px (tablets), not 901px: `lib/design/fit.ts`, `design-fixes.css`; icon-only buttons keep their icon.

@@ -989,7 +989,7 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
     let kids = f.sids;
     if (sibs && v.feat("siblings")) kids = [...new Set(kids.flatMap((sid) => (famOf(sid).length ? famOf(sid).map((s) => s.id) : [sid])))];
     const tch = v.TEACHER;
-    const clash = ext.ptms.find((x) => x.id !== p?.id && x.status === "Upcoming" && f.status === "Upcoming" && x.teacher === tch && x.date === f.date && toMin(x.start) < toMin(f.end) && toMin(x.end) > toMin(f.start));
+    const clash = ext.ptms.find((x) => x.id !== p?.id && x.status === "Upcoming" && f.status === "Upcoming" && (x.mine ?? x.teacher === tch) && x.date === f.date && toMin(x.start) < toMin(f.end) && toMin(x.end) > toMin(f.start));
     if (clash) return setErr(`${tch} already has ${clash.id} (${t12(clash.start)} – ${t12(clash.end)}) at that time.`);
     const vals = { ...f, teacher: tch, sids: kids, venue: f.venue.trim() || (f.mode === "Online" ? "" : "School"), link: f.link.trim(), agenda: f.agenda.trim(), notes: f.notes.trim() };
     const nid = p ? p.id : `PTM-${Math.max(300, ...ext.ptms.map((x) => +x.id.slice(4) || 0)) + 1}`;

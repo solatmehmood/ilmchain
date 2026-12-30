@@ -24,7 +24,27 @@ function sanitizeHttpUrl(raw: unknown): string {
   }
 }
 
-type Ptm = { id: string; cls: string; teacher: string; sids: string[] } & Record<string, unknown>;
+type Ptm = { id: string; cls: string; teacher: string; sids: string[]; teacherId?: string; mine?: boolean } & Record<string, unknown>;
+
+/** Which account each meeting's teacher name means: two teachers may share a name. */
+async function teacherIds(schoolId: string, campusId: string | null) {
+  const admin = createSupabaseAdminClient();
+  const sessionId = await currentSessionId(admin, schoolId);
+  let people = admin.from("profiles").select("id, full_name").eq("school_id", schoolId).eq("role", "teacher");
+  if (campusId) people = people.eq("campus_id", campusId);
+  const [{ data: teachers, error }, { data: classes, error: classError }] = await Promise.all([
+    people,
+    admin.from("classes_sections").select("grade, section, teacher_id").eq("school_id", schoolId).eq("session_id", sessionId ?? "00000000-0000-0000-0000-000000000000"),
+  ]);
+  if (error || classError) throw new Error("teacher lookup failed");
+  return (p: { teacher: string; cls: string; teacherId?: string }) => {
+    const named = (teachers ?? []).filter((t) => t.full_name === p.teacher);
+    if (named.some((t) => t.id === p.teacherId)) return p.teacherId as string;
+    if (named.length < 2) return named[0]?.id as string | undefined;
+    const lead = (classes ?? []).find((c) => `${c.grade}-${c.section}` === p.cls)?.teacher_id;
+    return named.find((t) => t.id === lead)?.id as string | undefined;
+  };
+}
 
 export async function GET(request: Request) {
   const guard = await requireApiAuth({ allowedRoles: ["admin", "group", "teacher", "parent"], allowMockRead: true });
@@ -51,7 +71,10 @@ export async function GET(request: Request) {
     if (error.code === "42P01" || error.code === "PGRST205") return apiOk({ ptms: [], migrationRequired: true });
     return apiError(error.message, 500);
   }
-  return apiOk({ ptms: Array.isArray(data?.value) ? data.value : [] });
+  const stored = (Array.isArray(data?.value) ? data.value : []) as Ptm[];
+  if (guard.profile.role !== "teacher") return apiOk({ ptms: stored });
+  const idOf = await teacherIds(schoolId, campusId);
+  return apiOk({ ptms: stored.map((p) => ({ ...p, mine: idOf(p) === guard.profile.id })) });
 }
 
 /** Only the meetings that concern the signed-in parent's own children, without other families' ids. */
@@ -102,6 +125,7 @@ export async function PUT(request: Request) {
         end: String(p.end ?? "").slice(0, 8),
         cls: String(p.cls ?? "").slice(0, 60),
         teacher: String(p.teacher ?? "").slice(0, 80),
+        teacherId: String(p.teacherId ?? "").slice(0, 40) || undefined,
         sids: Array.isArray(p.sids) ? p.sids.map((s) => String(s).slice(0, 40)).slice(0, 200) : [],
         mode: p.mode === "Online" ? "Online" : "In person",
         venue: String(p.venue ?? "").slice(0, 120),
@@ -113,16 +137,19 @@ export async function PUT(request: Request) {
     });
 
   const admin = createSupabaseAdminClient();
-  let value = clean;
+  const idOf = await teacherIds(schoolId, campusId);
+  let value = clean.map((p) => ({ ...p, teacherId: idOf(p) }));
   if (guard.profile.role === "teacher") {
     // A teacher may only add or change their own meetings; everyone else's stay as stored.
     const me = guard.profile.full_name;
     const { data, error: readErr } = await admin.from("platform_settings").select("value").eq("key", keyFor(schoolId, campusId)).maybeSingle();
     if (readErr) return apiError("Could not save the meeting.", 500);
     const stored = (Array.isArray(data?.value) ? data.value : []) as typeof clean;
-    const others = stored.filter((p) => p.teacher !== me);
+    const isMine = (p: (typeof clean)[number]) => p.teacher === me && idOf(p) === guard.profile.id;
+    const others = stored.filter((p) => !isMine(p));
     const taken = new Set(others.map((p) => p.id));
-    const own = clean.filter((p) => p.teacher === me && !taken.has(p.id));
+    // A meeting they already own, or a new one under their name.
+    const own = clean.filter((p) => p.teacher === me && !taken.has(p.id)).map((p) => ({ ...p, teacherId: guard.profile.id }));
     // Families of other classes must never receive a teacher's invitation.
     const before = new Set(stored.map((p) => JSON.stringify([p.id, p.cls, p.sids])));
     const changed = own.filter((p) => !before.has(JSON.stringify([p.id, p.cls, p.sids])));

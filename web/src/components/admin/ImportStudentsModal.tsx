@@ -64,6 +64,16 @@ export function ImportStudentsModal({ open, onClose }: { open: boolean; onClose:
 
   const validRows = parsed ? parsed.rows.filter((r) => r.errors.length === 0) : [];
   const tooMany = validRows.length > 500;
+  // Same name in the same class: two children can share one, so warn and still import.
+  const nameKey = (name: string, cls: string) => `${name.trim().replace(/\s+/g, " ").toLowerCase()}|${cls}`;
+  const enrolled = new Set(v.students.map((s) => nameKey(s.name, s.className)));
+  const inFile = new Map<string, number>();
+  for (const r of validRows) inFile.set(nameKey(r.data.full_name, r.data.class_name), (inFile.get(nameKey(r.data.full_name, r.data.class_name)) ?? 0) + 1);
+  const dupNote = (r: (typeof validRows)[number]) => {
+    const k = nameKey(r.data.full_name, r.data.class_name);
+    return enrolled.has(k) ? "Already in this class" : (inFile.get(k) ?? 0) > 1 ? "Twice in this file" : "";
+  };
+  const dupCount = validRows.filter(dupNote).length;
 
   const runImport = async () => {
     if (busy || validRows.length === 0 || tooMany) return;
@@ -216,6 +226,7 @@ export function ImportStudentsModal({ open, onClose }: { open: boolean; onClose:
           >
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
               <span className="badge b-green">{parsed.validCount} ready to import</span>
+              {dupCount > 0 ? <span className="badge b-amber">{dupCount} possible duplicate{dupCount === 1 ? "" : "s"} (will still be imported)</span> : null}
               {parsed.errorCount > 0 ? (
                 <span className="badge b-red">{parsed.errorCount} row{parsed.errorCount === 1 ? "" : "s"} with errors (will be skipped)</span>
               ) : null}
@@ -269,6 +280,7 @@ export function ImportStudentsModal({ open, onClose }: { open: boolean; onClose:
                       <td>
                         <div className="strong">{r.data.full_name || "—"}</div>
                         {r.data.gender ? <div className="sm muted">{r.data.gender}</div> : null}
+                        {ok && dupNote(r) ? <div className="sm" style={{ color: "var(--amber-tx)" }}>{dupNote(r)}</div> : null}
                       </td>
                       <td className="nw">{r.data.class_name || "—"}</td>
                       <td>

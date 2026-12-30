@@ -537,6 +537,8 @@ function StudentDrawer({ id, open, onClose }: OP & { id: string }) {
 }
 
 /* ---------- add student (studentForm(null)) ---------- */
+const sameName = (a: string, b: string) => a.trim().replace(/\s+/g, " ").toLowerCase() === b.trim().replace(/\s+/g, " ").toLowerCase();
+
 function StudentForm({ id, open, onClose }: OP & { id?: string }) {
   const v = useAdminView();
   const { guard } = useAdminUi();
@@ -637,6 +639,9 @@ function StudentForm({ id, open, onClose }: OP & { id?: string }) {
         <div className="form-grid">
           <div className="form-section">Student</div>
           <FI label="Full name" req cls="span2" type="text" name="name" value={f.name} placeholder="e.g. Hiba Naqvi" required onChange={(e) => up({ name: e.target.value })} />
+          {isSupabaseConfigured() && v.students.some((x) => x.id !== s?.id && x.className === f.cls && sameName(x.name, f.name)) ? (
+            <p className="sm span2" role="status" style={{ color: "var(--amber-tx)" }}>A student named {f.name.trim()} is already in {f.cls}. Save only if this is a different child.</p>
+          ) : null}
           <Field label="Gender">
             <Sel name="gender" opts={[["", "Select gender"], "Female", "Male"]} value={f.gender} onChange={(x) => up({ gender: x })} />
           </Field>
@@ -2283,10 +2288,14 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
   const v = useAdminView();
   const { guard } = useAdminUi();
   const p = id ? v.ptms.find((x) => x.id === id) : undefined;
-  const teachers = v.staff.filter((s) => s.role === "Teacher").map((s) => s.name);
+  const staffT = v.staff.filter((s) => s.role === "Teacher");
+  const teachers = staffT.map((s) => s.name);
+  // Teachers who share a name are told apart by e-mail.
+  const shared = new Set(teachers.filter((n, i) => teachers.indexOf(n) !== i));
+  const teacherOpts: Array<string | [string, string]> = staffT.map((s) => (shared.has(s.name) ? [s.id, `${s.name} · ${s.email}`] : s.name));
   const minDate = minTodayIso(v.today);
   const [f, setF] = useState<Omit<AdPtm, "id">>(
-    p ?? { date: addDays(minDate, 4), start: "14:30", end: "14:50", cls: v.classLabels.includes("Class One-A") ? "Class One-A" : v.classLabels[0] ?? "", teacher: teachers[0] ?? "", sids: [], mode: "In person", venue: "", link: "", agenda: "", status: "Upcoming", notes: "" }
+    p ?? { date: addDays(minDate, 4), start: "14:30", end: "14:50", cls: v.classLabels.includes("Class One-A") ? "Class One-A" : v.classLabels[0] ?? "", teacher: teachers[0] ?? "", teacherId: staffT[0]?.id, sids: [], mode: "In person", venue: "", link: "", agenda: "", status: "Upcoming", notes: "" }
   );
   const [sibs, setSibs] = useState(true);
   const [q, setQ] = useState("");
@@ -2297,6 +2306,7 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
     setErr("");
     if (!guard()) return;
     if (!f.cls) return setErr("Choose the class for this meeting.");
+    if (shared.has(f.teacher) && !staffT.some((s) => s.id === f.teacherId)) return setErr("Two teachers have this name. Choose the teacher again.");
     if (!f.date || !f.start || !f.agenda.trim()) return setErr("Add a date, start time and the agenda.");
     if (f.status === "Upcoming" && f.date < minDate) return setErr("Upcoming meetings need today’s date or later. Mark past meetings Completed or Cancelled.");
     if (f.status === "Completed" && f.date > minDate) return setErr("A meeting can’t be completed before its date.");
@@ -2339,7 +2349,7 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
             <Sel name="cls" opts={["All classes", ...v.classLabels]} value={f.cls} onChange={(x) => up({ cls: x, sids: [] })} />
           </Field>
           <Field label="Teacher">
-            <Sel name="teacher" opts={["All class teachers", ...teachers]} value={f.teacher} onChange={(x) => up({ teacher: x })} />
+            <Sel name="teacher" opts={["All class teachers", ...teacherOpts]} value={shared.has(f.teacher) ? f.teacherId ?? f.teacher : f.teacher} onChange={(x) => { const t = staffT.find((s) => s.id === x); up(t ? { teacher: t.name, teacherId: t.id } : { teacher: x, teacherId: undefined }); }} />
           </Field>
           <Field label="Format">
             <Sel name="mode" opts={["In person", "Online"]} value={f.mode} onChange={(x) => up({ mode: x as AdPtm["mode"] })} />
