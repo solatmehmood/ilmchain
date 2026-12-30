@@ -7,6 +7,7 @@
  * toast "Updated issue status to …".
  */
 
+import { openNote } from "@/lib/services/executiveCampus";
 import { Select } from "@/components/design/Select";
 import React, { useEffect, useState } from "react";
 import { useExecutive, useGpCampuses, type ExecutiveIssue, type IssueStatus } from "@/lib/services/executiveStore";
@@ -69,7 +70,7 @@ export function ComplaintsFeedbackView() {
       </div>
       <div className="stats stats-4">
         <GpStat label="Total" value={scoped.length} sub="Everything received" />
-        <GpStat label="Open" value={n("Open")} sub="Awaiting a first response" />
+        <GpStat label="Open" value={n("Open")} sub={openNote(scoped.map((i) => ({ status: i.status, replied: !!i.response })))} />
         <GpStat label="In review" value={n("In Review")} sub="Being handled by the campus" />
         <GpStat label="Resolved" value={n("Resolved")} sub="Closed with a reply" />
       </div>

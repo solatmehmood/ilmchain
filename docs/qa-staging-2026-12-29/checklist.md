@@ -52,14 +52,14 @@ Mark: `[x]` pass, `[!]` fail (bug ID), `[ ]` not run.
 - [x] Attendance and fee figures match across roles
 
 ## Day 3: academics, communication, money
-- [ ] TE: schedule test, enter marks, leave one result incomplete
-- [ ] AD: schedule exams, check room and time clashes, results
-- [ ] TE: online class with meeting link; parent meeting
-- [ ] PA: see tests, marks, online class; raise complaint; request or view meeting
-- [ ] TE: feedback about a student; only that child's parents see it
-- [ ] AD and OW: reply to complaints and issues
-- [ ] AD: running costs and one-time purchases
-- [ ] AC: staff payroll, salary rules, payment
+- [x] TE: schedule test, enter marks, leave one result incomplete
+- [x] AD: schedule exams, check room and time clashes, results (room clash not run)
+- [x] TE: online class with meeting link; parent meeting
+- [!] PA: see tests, marks, online class; raise complaint; request or view meeting (D3-01)
+- [x] TE: feedback about a student; only that child's parents see it
+- [!] AD and OW: reply to complaints and issues (D3-02; Owner reply not run)
+- [x] AD: running costs and one-time purchases
+- [x] AC: staff payroll, salary rules, payment (late rule not triggered)
 
 ## Day 4: real-life problems
 - [ ] TE: correct wrong attendance and marks

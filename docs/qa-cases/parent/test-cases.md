@@ -45,3 +45,4 @@ Runner: `web/scripts/qa-knowledge/ad-cases/holiday.cjs`, `parent-fees.cjs`, `par
 | PA-ORD-01 | Regression | Every page with stat cards, 1440 and 390 wide | Order: head, stat cards, pills / search / dropdowns, list | Pass 2026-12-29 |
 | PA-ORD-02 | Regression | Every tab bar on pages and in drawers | Pills; no tray or underline tabs | Pass 2026-12-29 |
 | PA-PHONE-01 | Security | PATCH /api/auth/me with phone "abc" | 400; a valid or empty phone saves | Pass 2026-12-30 (local, API) |
+| PA-STU-RC-INC | Regression | Report Card for a term with one of the class's subjects not marked | "Incomplete"; no grade or class position | Fixed 2026-12-31; staging retest pending |

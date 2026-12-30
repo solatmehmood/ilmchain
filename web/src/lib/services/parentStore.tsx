@@ -265,6 +265,8 @@ export interface ParentData {
   /** Database mode: what each campus prints on its vouchers. */
   /** Database mode: class teacher name and the child\u2019s class rank per term, by child id. */
   classTeacher?: Record<string, string | null>;
+  /** Subjects of the child\u2019s class: a term missing one of them is Incomplete. */
+  classSubjects?: Record<string, string[]>;
   /** Campus calendar by child id (database mode). */
   events?: Record<string, import("@/lib/supabase/calendarEvents").CalendarEvent[]>;
   /** Teachers' notes about the children; `studentId` is the admission number. */

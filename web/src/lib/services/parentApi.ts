@@ -37,7 +37,7 @@ export async function apiFetchParent(): Promise<ParentData> {
   const all = rows(first.children).slice().sort((a, b) => str(a.admission_no).localeCompare(str(b.admission_no)));
   const perChild = await Promise.all(all.map((k) => call("GET", `/api/parent/children?studentId=${encodeURIComponent(str(k.id))}`)));
 
-  const out: ParentData = { children: [], attendance: {}, diary: [], online: [], tests: [], reportCards: {}, challans: [], payments: [], messages: [], classTeacher: {}, classRanks: {}, events: {}, feedback: [] };
+  const out: ParentData = { children: [], attendance: {}, diary: [], online: [], tests: [], reportCards: {}, challans: [], payments: [], messages: [], classTeacher: {}, classRanks: {}, classSubjects: {}, events: {}, feedback: [] };
   const idToAdm = new Map(all.map((k) => [str(k.id), str(k.admission_no)]));
   admToDb.clear();
   all.forEach((k) => admToDb.set(str(k.admission_no), str(k.id)));
@@ -74,6 +74,7 @@ export async function apiFetchParent(): Promise<ParentData> {
     out.events![id] = (res.events ?? []) as NonNullable<ParentData["events"]>[string];
     out.feedback!.push(...((res.feedback ?? []) as NonNullable<ParentData["feedback"]>).map((f) => ({ ...f, studentId: id })));
     out.classTeacher![id] = res.classTeacher ? str(res.classTeacher) : null;
+    out.classSubjects![id] = (res.classSubjects ?? []) as string[];
     out.classRanks![id] = (res.classRanks ?? {}) as Record<string, { pos: number; of: number }>;
     out.attendance[id] = rows(res.attendance).map((a) => ({
       date: str(a.att_date),

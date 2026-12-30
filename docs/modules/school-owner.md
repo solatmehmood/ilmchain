@@ -82,6 +82,7 @@ Changing campus keeps the chosen tab.
 Sources: `GET /api/executive/campus-detail` (`exam_marks`, `tests`, `test_marks`, `platform_settings` `ptms:<school>:<campus>`, no student ids).
 
 ### Complaints And Feedback (`ComplaintsFeedbackView.tsx`)
+- Line under "Open" (this page, campus page, bell): `openNote()` in `executiveCampus.ts`; an Open issue that already has a reply reads "Replied, not yet resolved".
 Type tabs, status and campus filters; cards Total / Open / In review / Resolved (follow type and campus); search. Row or **View**: drawer with status and response (max 2000; Resolved needs one). The bell and Overview open it pre-filtered (`ui.cf*`).
 
 ### Alumni (`OwnerAlumniView.tsx`)
