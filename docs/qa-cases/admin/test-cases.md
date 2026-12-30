@@ -437,5 +437,7 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 | AD-TT-AT-01 | Smoke | Save a new week (periods, times, lessons) | One request; all stored | Pass 2026-12-30 (local, staging) |
 | AD-TT-AT-02 | Regression | Week or One Day save that clashes, overlaps, or is for another campus or school | Refused; nothing changes in the database | Pass 2026-12-30 (local; refused save also on staging) |
 | AD-TT-AT-09 | Regression | First save with 12 periods on a campus with many classes | Saves well under the 8 s database limit | Pass 2026-12-30 (local, 16 classes, 0.1 s) |
+| AD-TT-AT-10 | Regression | Week save with two periods at overlapping times | Refused; database unchanged | Pass 2026-12-30 (local) |
+| AD-TT-AT-11 | Regression | Times-only change that puts the teacher in two classes at once | Refused; database unchanged | Pass 2026-12-30 (local) |
 | AD-SET-TXT-01 | Regression | Classes tab with exactly one section | Reads "1 section" | Pass 2026-12-30 (staging) |
 | AD-ADM-DUE-01 | Regression | Admit a student with a voucher (drawer and import) after the 3rd of the month; also on the 29th | Due date is 7 days after admission (10th when later); not overdue next day, no late fine | Drawer pass 2026-12-30 (staging); import uses the same function, not run |

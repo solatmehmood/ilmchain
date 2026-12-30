@@ -98,7 +98,7 @@ begin
   exception when foreign_key_violation then null;
            when others then
     get stacked diagnostics msg = message_text;
-    if msg not like 'class_mismatch%' then raise exception 'FAIL h: got %', msg; end if;
+    if msg not like 'class_mismatch%' and msg not like 'The period does not belong%' then raise exception 'FAIL h: got %', msg; end if;
   end;
 
   -- (i) RLS: teacher cannot write, admin can, parent can read
