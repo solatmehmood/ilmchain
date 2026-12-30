@@ -284,6 +284,7 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 | AD-RES-10 | Security | Admin of another campus or school writes these marks | Refused | Pass 2026-12-28 |
 | AD-RES-11 | Smoke | Open the page | No console errors or failed requests | Pass 2026-12-28 |
 | AD-RES-20 | Regression | Student with marks in only some subjects | Shows Incomplete, no grade or position, not counted in pass rate | Pass 2026-12-28 |
+| AD-RES-21 | Regression | Results > Tests, database mode, a class with completed marked tests | Students Evaluated, marks, percentage and position equal the saved test marks | Pass 2026-12-30 |
 
 ### Parent Meetings
 

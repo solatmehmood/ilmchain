@@ -78,7 +78,7 @@ export function TestReportsView({ tabs, testId }: { tabs?: React.ReactNode; test
   const testName = (t: TsView) => `${t.subject} ${t.kind.toLowerCase()} · ${fshort(t.date)}`;
 
   const all = v.students.map((s) => {
-    const papers = tests.filter((t) => t.className === s.className).map((t) => ({ t, got: marks[t.id]?.[s.id] ?? null }));
+    const papers = tests.filter((t) => t.className === s.className).map((t) => ({ t, got: marks[t.id]?.[s.dbId ?? s.id] ?? null }));
     const sat = papers.filter((p) => p.got !== null);
     const obtained = sat.reduce((a, p) => a + p.got!, 0), total = sat.reduce((a, p) => a + p.t.totalMarks, 0);
     const pct = total ? Math.round((obtained / total) * 1000) / 10 : null;
