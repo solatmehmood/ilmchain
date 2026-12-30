@@ -28,7 +28,7 @@ Tests with marks and upcoming tests for one class teacher in each school, Final 
 Room clash (no two classes share a room), School B second-class paper, School Owner reply to a complaint, fee collection for 31 Dec, Bulk voucher print, parent screen of a student on Leave, salary rule for late days (saved, never triggered), second payment tried through the API, D2-01 date retest (run 1 to 3 Jan), AI Assistant, e-mail inbox check.
 
 ## Pending outside this run
-Homework due date can default to a Sunday; fix `c0e86c1` is not on staging.
+Homework due date could default to a Sunday; fix `c0e86c1` is in `dev` with this deploy, retest on staging.
 Database check: `campus_salary_rules` policies call helpers without a `(select ...)` wrapper (speed only).
 
 ## Next
