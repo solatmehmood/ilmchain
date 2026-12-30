@@ -451,4 +451,5 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 | AD-RES-22 | Regression | Add a campus subject no class takes, open Results > Exams | Evaluated count, average and pass rate unchanged | Pass 2026-12-30 (local) |
 | AD-STF-PH-01 | Regression | Add Staff drawer, database mode | Login email placeholder is name@school.edu | Pass 2026-12-30 (local) |
 | AD-PROM-GOTO-01 | Regression | Change "Goes to" for a class with no decisions, reload | Choice kept | Pass 2026-12-30 (local) |
+| AD-PROM-GOTO-02 | Regression | Give one student a different class than "Goes to" (also with Pass Out), Save Draft, reload | Class choice and that student's class both kept | Pass 2026-12-30 (local) |
 | AD-TAB-01 | Regression | Students, Results, Parent Meetings at 700, 820, 1024px | No sideways scroll; View eye icon visible | Pass 2026-12-30 (local) |

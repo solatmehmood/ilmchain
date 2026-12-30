@@ -252,7 +252,7 @@ Online Classes, Tests And Exams and Syllabus: head, tabs, one plain filter row (
 - Database: triggers `trg_ref_scope` (`202612360001`) and `trg_syllabus_topic_campus` (`202612350001`) stop a row pointing at another school's or campus's student, class, subject, period, test or staff.
 - QA: cases in `docs/qa-cases/admin/test-cases.md`, runners in `web/scripts/qa-knowledge/ad-cases/`.
 - Test clash (Overview, menu badge, Tests And Exams): same class, same day, overlapping times.
-- Promotion keeps a class's "Pass Out" choice only when at least one student of that class has a saved decision.
+- Promotion keeps each class's "Goes to" (Pass Out too) without any student decision (ui-state `promotionNext`); hand-set student decisions stay as saved.
 - Overdue-students counts are current students only; billed, collected and outstanding include students who left (School Reports lists them as "Left school").
 
 **Syllabus layout** (user, 2026-12-28): progress cards, class dropdown, subject list (same as Teacher).

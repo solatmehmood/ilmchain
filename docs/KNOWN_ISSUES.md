@@ -133,20 +133,17 @@ See `docs/qa-launch-2026-12-18/REPORT.md` (section 12 = fixed vs still open). Ru
 - Teacher reads (owner, 2026-12-21): `GET /api/teacher/attendance` and `/exam-marks` return only the class teacher's own classes (was whole campus). Admin/owner unchanged. Update `docs/modules/teacher.md` after the staging re-test.
 
 ## Staging QA 2026-12 (see `qa-staging-2026-12-21/REPORT.md`)
-- Open: automatic lockout/grace/billing reminders not built; staging slowness on 2026-12-25 unexplained.
+- Open: staging slowness on 2026-12-25 unexplained.
 - Fixed and verified on staging (`4bb9c93`): SA demo schools on load failure, clipped stat values and phone field, Promotion load error, public `/design-system`, no `robots.txt`.
 
 ## School Admin QA run 2 (2026-12-26), open
-- School Owner Campus Results shows "Passed" for a part-marked student (School Admin shows "Incomplete").
+- Fixed 2026-12-30 (`722931a`): part-marked "Passed" on School Owner, Promotion "Goes to" lost on reload, tablet sideways scroll, and three more (Staff Directory Assignment, Add Staff e-mail placeholder, unused subject making results Incomplete).
 - "Could Not Load Your Data" appeared a few times on a heavily loaded local machine with `ERR_NETWORK_CHANGED` and no server error; cause not proven.
 - Email delivery not tested (owner tests by hand).
-- Promotion: a class where no student has a saved decision loses its "Goes to" choice on reload.
 
 ## School Admin QA run 2, open (2026-12-27)
 - Question for owner: Start New Year copies sections and class fees, not subjects, subject teachers or timetables.
-- Promotion: a class's "goes to" choice is lost on reload while no student of that class has a saved decision.
 - `POST /api/admin/class-subjects` does not check that the class belongs to the running session (only a crafted request can reach it).
-- At 820px the Students, Results and Parent Meetings tables scroll sideways.
 
 ## Teacher QA run 2 (2026-12-28, local, uncommitted)
 - Migration `202612380001_topic_note_staff_only.sql`: deploy the code first, then apply. Applying it first breaks syllabus loading (old code reads `note` with the user's client).
