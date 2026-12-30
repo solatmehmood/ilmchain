@@ -238,7 +238,7 @@ export function usePcView() {
     const live = isSupabaseConfigured();
     /** One row per subject. `o` obtained, `max` out of; the mock card has no totals (out of 100, with the design's 70/30 split). Database mode shows only what was recorded. */
     type RRow = { sub: string; m: { w: number; p: number } | undefined; r: { t: number; g: string; o: number; max: number; pct: number; remark: string } | null };
-    const reportRows = (s: Student, term: string): RRow[] =>
+    const marked = (s: Student, term: string): RRow[] =>
       termRows(s, term).length || term === "First Term"
         ? termRows(s, term).map((r) => {
             if (live) {
@@ -249,6 +249,13 @@ export function usePcView() {
             return { sub: r.subject, m: { w, p }, r: { t: r.obtained, g: gradeFor(r.obtained), o: r.obtained, max: 100, pct: r.obtained, remark: "" } };
           })
         : termRows(s, "First Term").map((r) => ({ sub: r.subject, m: undefined, r: null }));
+    /* database mode: a part-marked term also lists the class subjects that have no marks yet */
+    const reportRows = (s: Student, term: string): RRow[] => {
+      const rows = marked(s, term);
+      if (!live || !rows.some((x) => x.r)) return rows;
+      const have = new Set(rows.map((x) => x.sub));
+      return [...rows, ...(st.data.classSubjects?.[s.id] ?? []).filter((n) => !have.has(n)).map((n): RRow => ({ sub: n, m: undefined, r: null }))];
+    };
     const subjectCount = (s: Student) => termRows(s, "First Term").length;
     const posOf = (s: Student, term: string) => {
       if (live) return st.data.classRanks?.[s.id]?.[term] ?? { pos: 0, of: 0 };

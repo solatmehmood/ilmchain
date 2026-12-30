@@ -236,8 +236,13 @@ export async function GET(request: Request) {
   const [grade, ...rest] = String(activeChild.class_name).split("-");
   const section = rest.join("-");
   let classTeacher: string | null = null;
+  let classSubjects: string[] = [];
   if (grade && section) {
-    const { data: cls } = await svc.from("classes_sections").select("teacher_id").eq("school_id", schoolId).eq("campus_id", activeChild.campus_id).eq("session_id", activeChild.session_id).eq("grade", grade).eq("section", section).maybeSingle();
+    const { data: cls } = await svc.from("classes_sections").select("id, teacher_id").eq("school_id", schoolId).eq("campus_id", activeChild.campus_id).eq("session_id", activeChild.session_id).eq("grade", grade).eq("section", section).maybeSingle();
+    if (cls?.id) {
+      const { data: subs } = await svc.from("class_subjects").select("subject").eq("school_id", schoolId).eq("class_id", cls.id);
+      classSubjects = (subs ?? []).map((r) => r.subject as string);
+    }
     if (cls?.teacher_id) {
       const { data: t } = await svc.from("profiles").select("full_name").eq("id", cls.teacher_id).eq("school_id", schoolId).maybeSingle();
       classTeacher = t?.full_name ?? null;
@@ -250,23 +255,26 @@ export async function GET(request: Request) {
     if (ids.length) {
       // One response is capped at 1000 rows and a class holds pupils x subjects x terms rows, so read page by page.
       const { data: allMarks } = await fetchAllRows((from, to) =>
-        svc.from("exam_marks").select("student_id, term, obtained_marks, total_marks").eq("school_id", schoolId).eq("session_id", activeChild.session_id).in("student_id", ids).order("id").range(from, to)
+        svc.from("exam_marks").select("student_id, term, subject, obtained_marks, total_marks").eq("school_id", schoolId).eq("session_id", activeChild.session_id).in("student_id", ids).order("id").range(from, to)
       );
-      const byTerm = new Map<string, Map<string, { o: number; t: number }>>();
+      const byTerm = new Map<string, Map<string, { o: number; t: number; subs: Set<string> }>>();
       for (const m of allMarks ?? []) {
         const term = m.term || "First Term";
-        const per = byTerm.get(term) ?? new Map<string, { o: number; t: number }>();
-        const cur = per.get(m.student_id) ?? { o: 0, t: 0 };
-        cur.o += Number(m.obtained_marks); cur.t += Number(m.total_marks);
+        const per = byTerm.get(term) ?? new Map<string, { o: number; t: number; subs: Set<string> }>();
+        const cur = per.get(m.student_id) ?? { o: 0, t: 0, subs: new Set<string>() };
+        cur.o += Number(m.obtained_marks); cur.t += Number(m.total_marks); cur.subs.add(m.subject);
         per.set(m.student_id, cur);
         byTerm.set(term, per);
       }
       for (const [term, per] of byTerm) {
+        // Same rule as School Admin Results: a part-marked student has no position and is not ranked against.
+        const expected = classSubjects.length ? classSubjects : [...new Set([...per.values()].flatMap((x) => [...x.subs]))];
+        const complete = [...per.values()].filter((x) => expected.every((n) => x.subs.has(n)));
         const mine = per.get(activeChild.id);
-        if (!mine || !mine.t) continue;
+        if (!mine || !mine.t || !complete.includes(mine)) continue;
         const pct = (x: { o: number; t: number }) => (x.t ? x.o / x.t : 0);
-        const better = [...per.values()].filter((x) => pct(x) > pct(mine)).length;
-        classRanks[term] = { pos: better + 1, of: per.size };
+        const better = complete.filter((x) => pct(x) > pct(mine)).length;
+        classRanks[term] = { pos: better + 1, of: complete.length };
       }
     }
   }
@@ -274,6 +282,7 @@ export async function GET(request: Request) {
   return apiOk({
     mode: "supabase",
     classTeacher,
+    classSubjects,
     classRanks,
     events: await campusEvents(schoolId, activeChild.campus_id),
     feedback: on("complaints") ? await studentFeedback(schoolId, { studentId: activeChild.id }, activeChild.session_id) : [],

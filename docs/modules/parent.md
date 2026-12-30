@@ -55,6 +55,7 @@ Display derivations (app data never changed): diary type Homework / no due / by 
 - **Online**: stats (Attended / Missed / Upcoming → status filter); Segx All / Upcoming / Past; subject select; live card + Join links; row → oc-view drawer.
 - **Tests**: stats → tab; tabs Upcoming Tests / Test Results (results gated by `testreports`); subject select; row → ts-view drawer.
 - **Report card**: Download PDF (toast) · Print (`printEl(#report-doc)`); 4 stat buttons (`p-rep-kpi` filter; Class Position → `/parent/tests` results tab); term seg First Term / Mid-Term.
+  - Database mode: a term with some class subjects not marked lists them as Pending and shows "Incomplete" with no grade or class position; position counts only fully marked students (same rule as School Admin Results).
 - **Complaints**: Export (my-submissions.csv) · Submit Complaint / Feedback → `add-cf`; stats toggle the status filter; Segx All / Open / In Review / Resolved; row → fb-view drawer.
 - **PTM**: stats / Segx All / Upcoming / Past; child select (2+ children); row → ptm-view drawer; online upcoming meeting shows Join.
 - **Guides** (`SuperAdminGuidesView` viewer `parent`): search; card → player; "Open <page>" → that parent page.

@@ -20,6 +20,8 @@ export function ParentReportCardView() {
   const tot = done.reduce((a, x) => a + x.r!.o, 0), max = done.reduce((a, x) => a + x.r!.max, 0);
   const pct = max ? (tot / max) * 100 : 0;
   const { pos, of } = v.posOf(s, term);
+  const incomplete = v.live && done.length > 0 && done.length < nSub;
+  const grade = done.length && !incomplete ? gradeFor(pct) : "—";
 
   return (
     <div className="pc-home pc-list">
@@ -39,7 +41,7 @@ export function ParentReportCardView() {
       <div className="stats mb">
         <PcStat label="Total Marks" value={done.length ? `${tot} / ${max}` : "—"} sub={`${done.length} of ${nSub} subjects`} />
         <PcStat label="Percentage" value={done.length ? pct.toFixed(1) + "%" : "—"} sub="Overall score" />
-        <PcStat label="Grade" value={done.length ? gradeFor(pct) : "—"} sub={done.length ? REMARK[gradeFor(pct)] : "Pending"} />
+        <PcStat label="Grade" value={grade} sub={incomplete ? "Incomplete" : done.length ? REMARK[gradeFor(pct)] : "Pending"} />
         <PcStat label="Class Position" value={done.length && pos ? `${pos} of ${of}` : "—"} sub={`In ${s.className}`} />
       </div>
       <ParentTabs />
@@ -51,7 +53,7 @@ export function ParentReportCardView() {
         {nSub ? (
           <div className="t-att-tb2">
             <b>{term}</b>
-            {done.length < nSub ? <PcBadge t="In Progress" kind="amber" /> : <PcBadge t="Final" kind="green" />}
+            {done.length < nSub ? <PcBadge t={incomplete ? "Incomplete" : "In Progress"} kind="amber" /> : <PcBadge t="Final" kind="green" />}
           </div>
         ) : null}
         <div className="table-wrap">
@@ -109,7 +111,7 @@ export function ParentReportCardView() {
                   <td data-label={v.live ? "Marks" : "Written / 70"} className="num strong">{v.live ? tot : done.reduce((a, x) => a + +x.m!.w, 0)}</td>
                   <td data-label={v.live ? "Out of" : "Practical / 30"} className="num strong">{v.live ? max : done.reduce((a, x) => a + +x.m!.p, 0)}</td>
                   <td data-label={v.live ? "Percentage" : "Total / 100"} className="num strong">{v.live ? pct.toFixed(1) + "%" : `${tot} / ${max}`}</td>
-                  <td data-label="Grade" className="strong">{gradeFor(pct)}</td>
+                  <td data-label="Grade" className="strong">{grade}</td>
                   <td data-label={"Remarks"} className="strong">{v.live ? "" : `${pct.toFixed(1)}%`}</td>
                 </tr>
               </tfoot>

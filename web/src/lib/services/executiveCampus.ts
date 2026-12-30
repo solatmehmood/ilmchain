@@ -157,7 +157,7 @@ export interface CampusView {
   upcoming: number;
   expenses: CampusExpenseRow[];
   ptms: Array<{ date: string; title: string; cls: string; status: string }>;
-  complaints: Array<{ id: string; subject: string; source: string; type: string; status: string; date: string }>;
+  complaints: Array<{ id: string; subject: string; source: string; type: string; status: string; date: string; replied: boolean }>;
 }
 
 /** Design wkStart(): Monday of the week containing iso. */
@@ -210,7 +210,7 @@ export function campusView(
   const teachers = ppl.filter((p) => p.role === "Teacher").length;
   const complaints = issues
     .filter((i) => i.campus_id === c.id)
-    .map((i) => ({ id: i.id, subject: i.subject, source: i.reporterRole, type: i.type, status: i.status, date: i.date }));
+    .map((i) => ({ id: i.id, subject: i.subject, source: i.reporterRole, type: i.type, status: i.status, date: i.date, replied: !!i.response }));
   const extra = addedExpenses.filter((x) => x.campus_id === c.id).map(({ campus_id: _cid, ...x }) => x);
   const m = seedFor(c.id);
   if (!m || !stats) {
@@ -252,6 +252,13 @@ export function campusView(
 export const pctOf = (a: number, b: number, dp = 0) => (b > 0 ? Math.max(0, Math.min(100, Math.round((a / b) * 100 * 10 ** dp) / 10 ** dp)) : 0);
 export const avgOf = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
 export const cvRate = (v: CampusView) => (v.fees.billed ? Math.max(0, Math.min(100, Math.round((v.fees.collected / v.fees.billed) * 100))) : 0);
+/** Line under an "Open" figure: an issue can be replied to and still be Open. */
+export const openNote = (list: Array<{ status: string; replied: boolean }>) => {
+  const open = list.filter((x) => x.status === "Open");
+  const waiting = open.filter((x) => !x.replied).length;
+  if (!open.length || waiting === open.length) return "Awaiting a first response";
+  return waiting ? `${waiting} awaiting a first response` : "Replied, not yet resolved";
+};
 export const cvOpen = (v: CampusView) => v.complaints.filter((x) => x.status !== "Resolved").length;
 export const cvToday = (v: CampusView) => (v.att.marked ? Math.max(0, Math.min(100, Math.round((v.att.present / v.att.marked) * 1000) / 10)) : null);
 export const cvSpend = (v: CampusView, t: "OpEx" | "CapEx") => v.expenses.filter((x) => x.type === t).reduce((a, x) => a + x.amount, 0);

@@ -22,7 +22,7 @@ import { Icon } from "@/components/design/Icon";
 import { CalendarFilter, Chart, EmptyState } from "@/components/design/kit";
 import { SER, colChart, fdate, lineChart, monthLabel, tipAttr, tipHTML, usd } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
-import { CTONE, avgOf, pctOf, campusScore, campusScoreTip, cvOpen, cvRate, cvToday, gpGrade, type CampusView, type GpCampus } from "@/lib/services/executiveCampus";
+import { openNote, CTONE, avgOf, pctOf, campusScore, campusScoreTip, cvOpen, cvRate, cvToday, gpGrade, type CampusView, type GpCampus } from "@/lib/services/executiveCampus";
 import {
   STAFF_ATT_KIND,
   STAFF_ATT_LABEL,
@@ -1739,7 +1739,7 @@ function ComplaintsBody({ c, v, cur, onPick, noCount }: { c: GpCampus; v: Campus
   return (
     <>
       <div className="stats">
-        <GpStat noCount={noCount} label="Open" value={n("Open")} sub="Awaiting a first response" />
+        <GpStat noCount={noCount} label="Open" value={n("Open")} sub={openNote(v.complaints)} />
         <GpStat noCount={noCount} label="In review" value={n("In Review")} sub="Being handled by the campus" />
         <GpStat noCount={noCount} label="Resolved" value={n("Resolved")} sub="Closed with a reply" />
       </div>
