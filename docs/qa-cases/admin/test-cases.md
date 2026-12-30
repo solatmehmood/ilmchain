@@ -443,3 +443,12 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 | AD-TT-AT-11 | Regression | Times-only change that puts the teacher in two classes at once | Refused; database unchanged | Pass 2026-12-30 (local) |
 | AD-SET-TXT-01 | Regression | Classes tab with exactly one section | Reads "1 section" | Pass 2026-12-30 (staging) |
 | AD-ADM-DUE-01 | Regression | Admit a student with a voucher (drawer and import) early in the month and on the 29th | Due date is exactly 7 days after admission, early in the month too; not overdue next day, no late fine | Drawer pass 2026-12-30 (staging); import uses the same function, not run |
+
+## Open issues fixed 2026-12-30
+
+| ID | Tag | Do | Expect | Result |
+|---|---|---|---|---|
+| AD-RES-22 | Regression | Add a campus subject no class takes, open Results > Exams | Evaluated count, average and pass rate unchanged | Pass 2026-12-30 (local) |
+| AD-STF-PH-01 | Regression | Add Staff drawer, database mode | Login email placeholder is name@school.edu | Pass 2026-12-30 (local) |
+| AD-PROM-GOTO-01 | Regression | Change "Goes to" for a class with no decisions, reload | Choice kept | Pass 2026-12-30 (local) |
+| AD-TAB-01 | Regression | Students, Results, Parent Meetings at 700, 820, 1024px | No sideways scroll; View eye icon visible | Pass 2026-12-30 (local) |

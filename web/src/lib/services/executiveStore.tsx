@@ -61,6 +61,8 @@ export interface ExecutiveStaffMember {
   email: string;
   phone: string;
   status: "Active" | "On Leave";
+  /** Database mode: classes the person is class teacher of. Shown in place of the stored assignment. */
+  classes?: string;
 }
 
 export interface CampusFinanceSummary {

@@ -5,6 +5,7 @@
  * confirms the campus plan and starts the new year. The Principal has no part in it.
  */
 
+import { usePersistedState } from "@/lib/services/usePersistedState";
 import { DateField } from "@/components/design/CalendarFilter";
 import { passPct } from "@/lib/config/passMark";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -277,27 +278,41 @@ function AdminPanel({ data, head, run, busy }: PanelProps) {
   const rec = useMemo(() => new Map(data.recommendations.map((r) => [r.student_id, r])), [data.recommendations]);
   const saved = useMemo(() => new Map(data.items.map((i) => [i.student_id, i])), [data.items]);
 
-  const [map, setMap] = useState<Record<string, string>>(() => {
+  const suggested = useMemo(() => {
     const m: Record<string, string> = {};
     for (const c of fromClasses) {
       const of = data.items.filter((i) => i.from_class === c);
       m[c] = of.find((i) => i.action === "promote")?.to_class ?? (of.some((i) => i.action === "pass_out") ? PASS_OUT : suggestNext(c, classNames));
     }
     return m;
-  });
+  }, [data.items, fromClasses, classNames]);
+  // A plan only stores students with a decision, so the chosen "Goes to" is kept on its own, per session.
+  const { session: login } = useAuth();
+  const [picks, setPicks] = usePersistedState<Record<string, string>>("promotionNext", {}, login?.user.id);
+  const map = useMemo(
+    () => ({ ...suggested, ...Object.fromEntries(fromClasses.flatMap((c) => (editable && picks[`${data.session.id}:${c}`] !== undefined ? [[c, picks[`${data.session.id}:${c}`]!]] : []))) }),
+    [suggested, fromClasses, picks, editable, data.session.id]
+  );
   /** Only the students the admin changed by hand; everyone else follows the class map. */
-  const [own, setOwn] = useState<Record<string, Decision>>(() => {
+  const handSet = (next: Record<string, string>): Record<string, Decision> => {
     const byId = new Map(data.students.map((s) => [s.id, s]));
     return Object.fromEntries(
       data.items
         .filter((i) => {
           const s = byId.get(i.student_id);
-          const auto = s ? autoDecision(data, s, map) : null;
+          const auto = s ? autoDecision(data, s, next) : null;
           return !auto || auto.action !== i.action || (i.action === "promote" && auto.to_class !== i.to_class);
         })
         .map((i) => [i.student_id, { action: i.action, to_class: i.to_class }])
     );
-  });
+  };
+  const [own, setOwn] = useState<Record<string, Decision>>(() => handSet(map));
+  // The kept "Goes to" loads after the first render: until the admin edits, sort out again who was set by hand.
+  const touched = useRef(false);
+  useEffect(() => {
+    if (!touched.current) setOwn(handSet(map));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map]);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | Result>("all");
@@ -308,6 +323,7 @@ function AdminPanel({ data, head, run, busy }: PanelProps) {
   /** Pass Out / Left School waiting for the "Move to Alumni?" answer. */
   const [moving, setMoving] = useState<{ students: Student[]; action: "pass_out" | "left" } | null>(null);
   const choose = (s: Student, k: Action) => {
+    touched.current = true;
     if (k === "pass_out" || k === "left") return setMoving({ students: [s], action: k });
     setOwn((o) => ({ ...o, [s.id]: { action: k, to_class: k === "promote" ? toNext(s) : null } }));
   };
@@ -336,6 +352,7 @@ function AdminPanel({ data, head, run, busy }: PanelProps) {
   };
   const toNext = (s: Student) => (map[s.class_name] === PASS_OUT ? null : map[s.class_name] || null);
   const bulk = (a: Action) => {
+    touched.current = true;
     if (a === "pass_out" || a === "left") return setMoving({ students: selected.map((x) => x.s), action: a });
     setOwn((o) => ({ ...o, ...Object.fromEntries(selected.map(({ s }) => [s.id, { action: a, to_class: a === "promote" ? toNext(s) : null }])) }));
     designToast(`${selected.length} ${selected.length === 1 ? "student" : "students"} set to ${ACTION_LABEL[a]}.`, "ok");
@@ -443,7 +460,7 @@ function AdminPanel({ data, head, run, busy }: PanelProps) {
                           <td data-label="Students">{rows.length}</td>
                           <td className="promo-sel" data-label="Goes to">
                             {editable ? (
-                              <SearchSelect compact aria-label={`Next class for ${c}`} placeholder="Choose next class" opts={[...classNames.filter((x) => x !== c), [PASS_OUT, "Pass Out (last class)"]]} value={to ?? ""} onChange={(x) => setMap((m) => ({ ...m, [c]: x }))} />
+                              <SearchSelect compact aria-label={`Next class for ${c}`} placeholder="Choose next class" opts={[...classNames.filter((x) => x !== c), [PASS_OUT, "Pass Out (last class)"]]} value={to ?? ""} onChange={(x) => { touched.current = true; setPicks((m) => ({ ...m, [`${data.session.id}:${c}`]: x })); }} />
                             ) : (
                               [...new Set(rows.map((x) => (x.d?.action === "promote" ? x.d.to_class : null)).filter(Boolean))].join(", ") || (rows.some((x) => x.d?.action === "pass_out") ? "Pass Out" : "—")
                             )}
@@ -591,7 +608,7 @@ function AdminPanel({ data, head, run, busy }: PanelProps) {
                             ) : d.action !== "promote" ? (
                               <span className="muted">{d.action === "repeat" ? s.class_name : "Alumni"}</span>
                             ) : editable ? (
-                              <SearchSelect compact aria-label={`Next class for ${s.full_name}`} placeholder="Choose class" opts={classNames.filter((x) => x !== s.class_name)} value={d.to_class ?? ""} onChange={(x) => setOwn((o) => ({ ...o, [s.id]: { action: "promote", to_class: x } }))} />
+                              <SearchSelect compact aria-label={`Next class for ${s.full_name}`} placeholder="Choose class" opts={classNames.filter((x) => x !== s.class_name)} value={d.to_class ?? ""} onChange={(x) => { touched.current = true; setOwn((o) => ({ ...o, [s.id]: { action: "promote", to_class: x } })); }} />
                             ) : (
                               d.to_class
                             )}
