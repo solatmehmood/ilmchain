@@ -29,7 +29,7 @@ Mark: `[x]` pass, `[!]` fail (bug ID), `[ ]` not run.
 - [ ] PA: check attendance, diary, fees, notices
 - [ ] OW: check today's figures
 - [ ] All: bell notifications open the right item
-- [ ] Re-test yesterday's fixed bugs (from Day 2)
+- [x] Re-test yesterday's fixed bugs (from Day 2)
 
 ## Day 1: setup and basic flow
 - [x] App and database checks, pending migrations applied
@@ -43,13 +43,13 @@ Mark: `[x]` pass, `[!]` fail (bug ID), `[ ]` not run.
 - [x] All roles: sign in, open every page, sign out
 
 ## Day 2: normal school day
-- [ ] TE: today's schedule, attendance, diary, syllabus progress
-- [ ] AD: new admission mid-session, edit student, school calendar holiday or event
-- [ ] AD: change guardian email, parent signs in with it
-- [ ] AC: fee voucher, cash and online (1Link) payments, bulk vouchers
-- [ ] PA: switch between children, attendance, diary, timetable, syllabus, fees
-- [ ] OW: overview, campus cards, staff directory
-- [ ] Attendance and fee figures match across roles
+- [x] TE: today's schedule, attendance, diary, syllabus progress
+- [x] AD: new admission mid-session, edit student, school calendar holiday or event
+- [x] AD: change guardian email, parent signs in with it
+- [!] AC: fee voucher, cash and online (1Link) payments, bulk vouchers (D2-01 fixed; Bulk print not run)
+- [x] PA: switch between children, attendance, diary, timetable, syllabus, fees
+- [x] OW: overview, campus cards, staff directory
+- [x] Attendance and fee figures match across roles
 
 ## Day 3: academics, communication, money
 - [ ] TE: schedule test, enter marks, leave one result incomplete
