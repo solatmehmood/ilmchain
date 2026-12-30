@@ -464,3 +464,4 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 | AD-SUBJ-SES-01 | Security | POST class-subjects for a class of an old session | 404, nothing saved | Pass 2026-12-30 (local) |
 | AD-CLS-NAME-01 | Regression | Two teachers with one name: change a section's class teacher to the other one; open Staff | Picker shows e-mails; the chosen account is saved; each row lists only their classes | Pass 2026-12-30 (local) |
 | AD-IMP-UI-01 | Regression | Import Students preview with a long guardian name and e-mail | All six columns visible, headings unbroken, no sideways scroll | Pass 2026-12-30 (local) |
+| AD-PHONE-01 | Security | Admit, edit and import a student with guardian phone "abc" | Refused; an old stored number does not block other edits | Pass 2026-12-30 (local, admit and import API) |

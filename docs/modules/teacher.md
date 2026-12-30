@@ -215,3 +215,5 @@ Add drawer shows the chosen child on top; a row opens a read-only drawer (`desig
 - Parent meetings belong to the teacher's account (`teacherId`), not the name; older records resolve by name, then by class teacher.
 - Another teacher's meeting for your class opens read only.
 - Meeting drawer: fields sit in a `fieldset`, so their gap is set in `design-fixes.css` (`form#ptm-form > fieldset > .field`).
+
+`PATCH /api/auth/me` refuses an invalid phone for every role (2026-12-30).

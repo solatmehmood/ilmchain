@@ -48,6 +48,7 @@ interface UpdateSchoolPayload {
   payment_method?: unknown;
   grace_override?: unknown;
   expected_students?: unknown;
+  activity_log?: unknown;
 }
 
 /** Boolean-only map with known keys, or an error message. */
@@ -261,17 +262,31 @@ export async function PATCH(
       extra.expectedStudents = n;
     }
   }
+  if (body.activity_log !== undefined) {
+    if (!Array.isArray(body.activity_log)) return apiError("activity_log must be a list.", 400);
+    const entries = body.activity_log.slice(0, 20) as Array<{ date?: unknown; text?: unknown; by?: unknown }>;
+    if (entries.some((e) => !isValidIsoDate(e?.date) || !asTrimmedString(e?.text)))
+      return apiError("An activity entry is not valid.", 400);
+    extra.activity = entries.map((e) => ({ date: e.date as string, text: asTrimmedString(e.text).slice(0, 600), by: asTrimmedString(e.by).slice(0, 80) || "Super Admin" }));
+  }
   if (patch.status === "Grace") {
     const { data: cur } = await guard.supabase.from("schools").select("status").eq("id", id).maybeSingle();
     if (cur && cur.status !== "Grace") extra.graceStartedAt = appDate();
   }
   // Leaving the trial starts paid billing: the first due date is one cycle from today.
   if (patch.status === "Active") {
-    const { data: cur } = await guard.supabase.from("schools").select("status, billing_cycle").eq("id", id).maybeSingle();
-    if (cur?.status === "Trial") {
-      patch.trial_ends_at = null;
+    const { data: cur } = await guard.supabase.from("schools").select("status, billing_cycle, next_invoice_date, trial_ends_at").eq("id", id).maybeSingle();
+    patch.trial_ends_at = null;
+    // Leaving a trial (locked or not), or with no due date at all: the school must get one.
+    if (cur && (cur.status === "Trial" || !cur.next_invoice_date || (cur.trial_ends_at && cur.next_invoice_date <= cur.trial_ends_at))) {
       patch.next_invoice_date = nextDue(appDate(), (patch.billing_cycle as "monthly" | "yearly" | undefined) ?? cur.billing_cycle);
     }
+  }
+  // A new trial gets 15 days; a locked trial that is put back keeps the days it had left.
+  if (patch.status === "Trial" && body.trial_ends_at === undefined) {
+    const { data: cur } = await guard.supabase.from("schools").select("status, trial_ends_at").eq("id", id).maybeSingle();
+    if (cur && cur.status !== "Trial" && !(cur.trial_ends_at && cur.trial_ends_at >= appDate()))
+      patch.trial_ends_at = appDate(new Date(Date.now() + 15 * 24 * 60 * 60 * 1000));
   }
   if (Object.keys(owner).length) {
     // Before any email change below, so the account is still found by its old address.

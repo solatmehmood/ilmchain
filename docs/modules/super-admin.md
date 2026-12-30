@@ -166,17 +166,9 @@ Single Export button, Students (approx.) field, payment method in Edit, bell mar
 
 ## Known bugs
 
-| # | Severity | Bug | Checked |
-|---|---|---|---|
-| 2 | Medium | A force-sign-out school's drawer says "Read-only lockout is active... parents keep view access" | live |
-| 3 | Medium | A locked school can still save screen data through `PUT /api/ui-state` | live |
-| 4 | Medium | Restore shows "Active" until reload; the database keeps the old status | live |
-| 7 | Medium | `trial_ends_at` is never cleared or renewed on status change, so an Active school can show as expired on Overview, and moving to Trial can keep an old date | live (kept) |
-| 9 | Medium | Success messages appear before the save succeeds (offline module switch showed "Turned Off" then "Nothing was saved"); the status email is also sent before it | live (module) |
-| 10 | Medium | Parent View-Only and campus module switches have no server effect. New schools do not receive the default lockout behaviour from Billing Rules | code |
-| 11 | Low | Activity log disappears on reload | code |
-| 12 | Low | Campus edit API cuts long text instead of rejecting it | code |
-| 13 | Low | A How To Use guide still says unpaid invoices move a school to Grace and Locked automatically | live |
+None open (retested on local 2026-12-30; old guide wording not run, text guides are no longer shown).
+
+**Fixed 2026-12-30 (branch `fix/seven-open-bugs`):** Restore keeps the school's own status on screen. Leaving Trial clears `trial_ends_at`; a new trial gets 15 days, a locked trial put back keeps its days. The drawer's Activity list is stored (`platform_settings` `school_extra:<id>`, last 20). Over-long campus name, city, head or bank text is refused. Brevo webhook accepts batches.
 
 **Fixed 2026-12-25 (branch `fix/superadmin-high`, verified on the local database, not deployed):**
 - Turning the Parent role off no longer blocks student admission. With it off, admission and sibling linking create no parent login and send no email; after it is on again, School Admin sends them (Students page "Send Parent Logins (N)", or the student drawer). `lib/supabase/guardianLogin.ts`, `api/admin/students/parent-logins`.

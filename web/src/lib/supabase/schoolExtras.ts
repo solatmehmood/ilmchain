@@ -11,6 +11,8 @@ export interface SchoolExtra {
   graceOverride?: { days: number; reason: string } | null;
   /** Day (Pakistan date) the school last entered Grace; the banner's end date counts from it. */
   graceStartedAt?: string;
+  /** The school drawer's Activity list, newest first. */
+  activity?: Array<{ date: string; text: string; by: string }>;
 }
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

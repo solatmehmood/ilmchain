@@ -61,6 +61,8 @@ export async function POST(request: Request) {
   const slug = asTrimmedString(body.slug).toLowerCase();
   const city = asTrimmedString(body.city);
   const headName = asTrimmedString(body.head_name);
+  if (name.length > 120 || headName.length > 120) return apiError("Campus and head names can be at most 120 characters.", 400);
+  if (city.length > 80) return apiError("City can be at most 80 characters.", 400);
 
   if (!name || !city) {
     return apiError("Campus name and city are required.", 400);
@@ -87,9 +89,9 @@ export async function POST(request: Request) {
     .insert({
       school_id: schoolId,
       slug,
-      name: name.slice(0, 120),
-      city: city.slice(0, 80),
-      head_name: headName.slice(0, 120),
+      name: name,
+      city: city,
+      head_name: headName,
     })
     .select("id, school_id, slug, name, city, head_name, created_at")
     .single();
@@ -147,11 +149,14 @@ export async function PATCH(request: Request) {
   const name = asTrimmedString(body.name);
   const city = asTrimmedString(body.city);
   const headName = asTrimmedString(body.head_name);
-  if (name) patch.name = name.slice(0, 120);
-  if (city) patch.city = city.slice(0, 80);
-  if (body.head_name !== undefined) patch.head_name = headName.slice(0, 120);
+  if (name.length > 120 || headName.length > 120) return apiError("Campus and head names can be at most 120 characters.", 400);
+  if (city.length > 80) return apiError("City can be at most 80 characters.", 400);
+  if (["bank_name", "bank_account_title", "bank_account_no"].some((k) => asTrimmedString((body as unknown as Record<string, unknown>)[k]).length > 120)) return apiError("Bank details can be at most 120 characters each.", 400);
+  if (name) patch.name = name;
+  if (city) patch.city = city;
+  if (body.head_name !== undefined) patch.head_name = headName;
   for (const k of ["bank_name", "bank_account_title", "bank_account_no"] as const) {
-    if (body[k] !== undefined) patch[k] = asTrimmedString(body[k]).slice(0, 120);
+    if (body[k] !== undefined) patch[k] = asTrimmedString(body[k]);
   }
   if (Object.keys(patch).length === 0) return apiError("Nothing to update.", 400);
 

@@ -1,3 +1,4 @@
+import { PHONE_ERROR, isValidPhone } from "@/lib/utils/phone";
 import { TEACHER_STUDENT_COLUMNS, runningSession } from "@/lib/supabase/teacherScope";
 import { appDate, voucherDueDate } from "@/lib/config/demoDate";
 import { schoolModuleOn } from "@/lib/supabase/schoolFeatures";
@@ -148,6 +149,7 @@ export async function POST(request: Request) {
   const guardianName = asTrimmedString(body.guardian_name);
   const guardianEmail = asTrimmedString(body.guardian_email).toLowerCase();
   const guardianPhone = asTrimmedString(body.guardian_phone);
+  if (guardianPhone && !isValidPhone(guardianPhone)) return apiError(PHONE_ERROR, 400);
   const concessionType = body.concession_type ?? "None";
   const concessionUnit = body.concession_unit === "pkr" ? "pkr" : "pct";
   const concessionValue = concessionType === "None" ? 0 : Number(body.concession_value ?? 0);
@@ -354,9 +356,12 @@ export async function PATCH(request: Request) {
   if (!Number.isFinite(concessionValue) || concessionValue < 0 || (concessionUnit === "pct" && concessionValue > 100)) return apiError("Invalid concession value.", 400);
   if ((concessionType === "Reference" || concessionType === "Custom") && !concessionNote) return apiError("concession_note is required for Reference and Custom concessions.", 400);
 
-  const { data: current, error: curErr } = await guard.supabase.from("students").select("id, class_name, concession_type, concession_unit, concession_value, guardian_email").eq("id", body.id!).eq("school_id", schoolId).eq("campus_id", campusId).eq("is_active", true).maybeSingle();
+  const { data: current, error: curErr } = await guard.supabase.from("students").select("id, class_name, concession_type, concession_unit, concession_value, guardian_email, guardian_phone").eq("id", body.id!).eq("school_id", schoolId).eq("campus_id", campusId).eq("is_active", true).maybeSingle();
   if (curErr) return apiError("Could not load the student.", 500);
   if (!current) return apiError("Student not found in your campus.", 404);
+  // A number stored before this check stays editable until someone changes it.
+  const newPhone = asTrimmedString(body.guardian_phone);
+  if (newPhone && newPhone !== (current.guardian_phone ?? "") && !isValidPhone(newPhone)) return apiError(PHONE_ERROR, 400);
 
   // A changed concession obeys the same campus caps as an admission; an untouched one is kept as it was granted.
   if (concessionType !== current.concession_type || concessionUnit !== current.concession_unit || concessionValue !== Number(current.concession_value)) {

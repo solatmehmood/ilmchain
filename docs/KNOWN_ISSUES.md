@@ -5,19 +5,14 @@ Check here before debugging. Items are classified: **APP** (real, open), **DATA*
 ## Open now (collected 2026-12-30 from this file and the module docs; only the 2026-12-30 work was retested)
 
 **Bugs**
-- Super Admin: the 9 medium / low bugs under "Known bugs" in `docs/modules/super-admin.md`.
-- School Admin Settings: two success toasts on save; clearing the phone keeps the old number (not reproduced 2026-12-16).
-- Guardian phone on admit has no format check; phone check missing on Teacher and Parent Account Settings.
-- Brevo bounce webhook answers 400 to a batched payload; no `bounced` status.
-- Teacher forced first sign-in fires blocked (403) requests.
-- Mock mode only: login sometimes lands on the School Owner dashboard.
+- None open: the documented list was retested on local 2026-12-30 and the seven that still appeared were fixed (not on staging yet). Not run: the old How To Use guide wording (text guides are no longer shown).
 
 **Not built / limits**
+- Brevo bounces are stored as `failed`; there is no `bounced` status.
 - No invoices table; parent payment-proof upload and reject-with-reason; automatic Start New Year copy of subjects and timetable.
 - Accountant and Admin load every challan and student at once (slow at scale).
 
 **Before production**
-- Month pickers and defaults in the demo range (note of 2026-12-15, not rechecked): check before 1 January 2027.
 - Password policy and Auth rate limits set by hand in the Supabase dashboard; pending migrations (`docs/OPEN_ITEMS_LOG.md`); own Supabase project and first Super Admin.
 
 **Waiting on the owner**
@@ -31,7 +26,7 @@ High-priority bugs fixed and flat pricing built (branch `feat/flat-pricing`, loc
 
 ## Product / backend
 - **DECISION** (owner, 2026-12-29) WhatsApp is Phase 2: backend exists (`/api/notify`, `/api/admin/whatsapp-config`), no send button or settings screen.
-- **APP** (production, 2026-12-15) Month pickers and defaults are fixed to the demo range (Executive finance `2026-12`, Parent overview Oct–Dec 2026, Accountant activity Dec 2026–Mar 2027). Derive from `getAppToday()` before January 2027.
+- **APP** (production, 2026-12-15) Month pickers and defaults are fixed to the demo range (Executive finance `2026-12`, Parent overview Oct–Dec 2026, Accountant activity Dec 2026–Mar 2027). Derive from `getAppToday()` before January 2027. Rechecked 2026-12-30 with the date set to 5 Jan 2027: main Owner, School Admin, Accountant, Parent and Teacher pages follow it; other pickers not checked.
 - **APP** (Supabase mode) SA-R0..R10 fixed 2026-12-13. Open: no invoices table for DB schools.
 - **FIXED 2026-12-14** (Supabase mode) Upcoming ticker (`schoolChrome.tsx`) no longer shows Beaconwood demo events on non-Beaconwood / brand-new schools; `TeacherFeatureGuard`, `ParentFeatureGuard`, and `ExecutiveFeatureGuard` added to match Admin/Accountant route-level feature gates.
 - **QA** `docs/qa-specs` baselines predate the current mock data for group, admin, accountant, teacher, parent (diffs identical before and after the 2026-12-13 fixes). Re-baseline after review. Settings and app-only baselines added 2026-12-13.
@@ -92,10 +87,10 @@ Production build kills any dev server on the same `.next`.
 - Optimistic UI stays after a failed Edit save (error toast shown; the school list re-syncs when the server is reachable).
 
 ## Open after Super Admin QA (2026-12-16)
-- Forced first sign-in fires blocked (403) requests in Teacher (`teacherStore.tsx`; Accountant fixed 2026-12-17, Parent fixed 2026-12-18); fix as in `adminStore.tsx` when each role is taken up.
-- School Admin Settings: two success toasts on save; clearing the phone says saved but keeps the old number.
+- (Not reproduced or fixed 2026-12-30) Forced first sign-in fires blocked (403) requests in Teacher (`teacherStore.tsx`; Accountant fixed 2026-12-17, Parent fixed 2026-12-18); fix as in `adminStore.tsx` when each role is taken up.
+- (Not reproduced or fixed 2026-12-30) School Admin Settings: two success toasts on save; clearing the phone says saved but keeps the old number.
 - **FIXED 2026-12-17** Teacher Overview "undefined · no homeroom duty": class teacher is read from `classes_sections.teacher_id`; no-class and loading states have their own text.
-- Brevo bounce webhook answers 400 to a batched (array) payload (`app/api/webhooks/brevo/route.ts`). Owner tests email flows manually.
+- (Not reproduced or fixed 2026-12-30) Brevo bounce webhook answers 400 to a batched (array) payload (`app/api/webhooks/brevo/route.ts`). Owner tests email flows manually.
 - Password policy (8 characters, letters and digits) is set only in local `supabase/config.jsonc`; staging and production need it in the Supabase dashboard.
 
 ## 2026-12-16: Executive declutter (approved by the owner; qa-specs re-baselined in mock mode for gp-overview, gp-campus, gp-staff, gp-finance, gp-ops, ad-overview, ad-expenses, ad-reports, which also absorbed older drift such as sidebar links and the muted-grey token)

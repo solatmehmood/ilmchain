@@ -125,3 +125,4 @@
 | TC-PTM-NAME-01 | Security | Sign in as two teachers with one full name; each opens Parent Meetings and saves | Each edits only their own meetings; the other's stay | Pass 2026-12-30 (local, API) |
 | TC-PTM-NAME-02 | Security | Open another teacher's meeting for a class you teach | Read only; "Scheduled by ..."; no Save | Pass 2026-12-30 (local) |
 | TC-PTM-UI-01 | Regression | Schedule PTM and Edit Meeting drawers | 14px gap between Venue row, Meeting Link and Agenda | Pass 2026-12-30 (local) |
+| TC-PHONE-01 | Security | PATCH /api/auth/me with phone "abc" | 400; a valid or empty phone saves | Pass 2026-12-30 (local, API) |

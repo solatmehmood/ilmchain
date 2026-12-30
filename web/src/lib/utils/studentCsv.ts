@@ -1,3 +1,4 @@
+import { PHONE_ERROR, isValidPhone } from "@/lib/utils/phone";
 import type { FeeDiscountType } from "@/lib/types/domain";
 
 export interface BulkStudentRowInput {
@@ -217,6 +218,8 @@ export function parseStudentsCsv(
         errors.push(`Reason/note is required for ${resolvedType} discount.`);
       }
     }
+
+    if (guardian_phone && !isValidPhone(guardian_phone)) errors.push(PHONE_ERROR);
 
     rows.push({
       rowNum,

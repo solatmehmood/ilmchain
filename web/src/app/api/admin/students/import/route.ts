@@ -9,6 +9,7 @@ import {
   parseJsonBody,
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
+import { PHONE_ERROR, isValidPhone } from "@/lib/utils/phone";
 
 const ALLOWED_CONCESSIONS = new Set([
   "None",
@@ -141,6 +142,10 @@ export async function POST(request: Request) {
     }
     if (guardianEmail && !isValidEmail(guardianEmail)) {
       failed.push({ rowNum, name: fullName, error: "Invalid guardian email." });
+      return;
+    }
+    if (guardianPhone && !isValidPhone(guardianPhone)) {
+      failed.push({ rowNum, name: fullName, error: PHONE_ERROR });
       return;
     }
     if (!ALLOWED_CONCESSIONS.has(concessionType)) {
