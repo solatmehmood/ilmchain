@@ -55,9 +55,9 @@ Mark: `[x]` pass, `[!]` fail (bug ID), `[ ]` not run.
 - [x] TE: schedule test, enter marks, leave one result incomplete
 - [x] AD: schedule exams, check room and time clashes, results (room clash not run)
 - [x] TE: online class with meeting link; parent meeting
-- [!] PA: see tests, marks, online class; raise complaint; request or view meeting (D3-01)
+- [!] PA: see tests, marks, online class; raise complaint; request or view meeting (D3-01 fixed, retest pass)
 - [x] TE: feedback about a student; only that child's parents see it
-- [!] AD and OW: reply to complaints and issues (D3-02; Owner reply not run)
+- [!] AD and OW: reply to complaints and issues (D3-02 fixed; Owner reply not run)
 - [x] AD: running costs and one-time purchases
 - [x] AC: staff payroll, salary rules, payment (late rule not triggered)
 

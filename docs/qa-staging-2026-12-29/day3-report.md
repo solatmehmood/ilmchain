@@ -15,8 +15,8 @@ Tests with marks and upcoming tests for one class teacher in each school, Final 
 ## Bugs
 | ID | Severity | Issue | State |
 |---|---|---|---|
-| D3-01 | Major | Parent report card grades a part-marked result. Ahmad Khan, Final Term (Urdu not marked): parent sees "2 of 2 subjects", 39.5%, grade F, position 8 of 8; School Admin shows 2/3, Incomplete, no grade or position | Fixed, branch `fix/staging-day3-bugs` |
-| D3-02 | Minor | School Owner still reads "Awaiting a first response" for a complaint already replied to but left Open | Fixed, same branch |
+| D3-01 | Major | Parent report card grades a part-marked result. Ahmad Khan, Final Term (Urdu not marked): parent sees "2 of 2 subjects", 39.5%, grade F, position 8 of 8; School Admin shows 2/3, Incomplete, no grade or position | Fixed `64cbec0`, retested on staging: pass |
+| D3-02 | Minor | School Owner still reads "Awaiting a first response" for a complaint already replied to but left Open | Fixed `64cbec0`, retested on staging: pass |
 | D3-03 | - | Withdrawn: the tests API already refuses class and room clashes (`lib/supabase/testSlot.ts`) | Not a bug |
 
 ## Script faults (not app bugs)
@@ -28,7 +28,7 @@ Tests with marks and upcoming tests for one class teacher in each school, Final 
 Room clash (no two classes share a room), School B second-class paper, School Owner reply to a complaint, fee collection for 31 Dec, Bulk voucher print, parent screen of a student on Leave, salary rule for late days (saved, never triggered), second payment tried through the API, D2-01 date retest (run 1 to 3 Jan), AI Assistant, e-mail inbox check.
 
 ## Pending outside this run
-Homework due date could default to a Sunday; fix `c0e86c1` is in `dev` with this deploy, retest on staging.
+Homework due date could default to a Sunday; fix `c0e86c1` is deployed, not retested.
 Database check: `campus_salary_rules` policies call helpers without a `(select ...)` wrapper (speed only).
 
 ## Next
