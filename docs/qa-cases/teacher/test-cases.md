@@ -116,3 +116,10 @@
 | TC-ORD-01 | Regression | Every page with stat cards, 1440 and 390 wide | Order: head, stat cards, pills / search / dropdowns, list | Pass 2026-12-29 |
 | TC-ORD-02 | Regression | Every tab bar on pages and in drawers | Pills; no tray or underline tabs | Pass 2026-12-29 |
 | TC-UI-90 | Regression | Open a saved test (and any detail drawer) | Subtitle shows a short reference like #6F8B1D22, never a full database id | Pass 2026-12-29 |
+
+
+## Same-name teachers (2026-12-30)
+
+| ID | Tag | Do | Expect | Result |
+|---|---|---|---|---|
+| TC-PTM-NAME-01 | Security | Sign in as two teachers with one full name; each opens Parent Meetings and saves | Each edits only their own meetings; the other's stay | Pass 2026-12-30 (local, API) |

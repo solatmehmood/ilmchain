@@ -453,3 +453,12 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 | AD-PROM-GOTO-01 | Regression | Change "Goes to" for a class with no decisions, reload | Choice kept | Pass 2026-12-30 (local) |
 | AD-PROM-GOTO-02 | Regression | Give one student a different class than "Goes to" (also with Pass Out), Save Draft, reload | Class choice and that student's class both kept | Pass 2026-12-30 (local) |
 | AD-TAB-01 | Regression | Students, Results, Parent Meetings at 700, 820, 1024px | No sideways scroll; View eye icon visible | Pass 2026-12-30 (local) |
+
+## Minor issues fixed 2026-12-30 (second set)
+
+| ID | Tag | Do | Expect | Result |
+|---|---|---|---|---|
+| AD-PTM-NAME-01 | Security | Two teachers share a full name; one adds, edits and removes meetings | Only their own change; the other teacher's meetings stay as they were | Pass 2026-12-30 (local, screen and API) |
+| AD-STU-DUP-01 | Regression | Add Student with a name already in that class | Warning under the name; saving still allowed | Pass 2026-12-30 (local) |
+| AD-STU-DUP-02 | Regression | Import a CSV with an enrolled name and a row listed twice | Count badge and note under each name; all rows still importable | Pass 2026-12-30 (local) |
+| AD-SUBJ-SES-01 | Security | POST class-subjects for a class of an old session | 404, nothing saved | Pass 2026-12-30 (local) |

@@ -272,3 +272,7 @@ Tests "This week / next week" counts coming tests Monday to Sunday (Saturday inc
 - Results > Exams (database mode): a student is expected to have their own class's subjects (else the subjects marked in that class), not every campus subject.
 - Promotion: "Goes to" is kept per campus and session in ui-state (`promotionNext`) as soon as it is chosen.
 - Tables tighten from 641px (`lib/design/fit.ts`); icon-only buttons keep their icon.
+
+- Same-name students: Add / Edit Student and CSV import warn, never block (database mode).
+- Meetings carry `teacherId` (`api/admin/ptms`): two teachers with one name keep separate meetings; the picker shows the e-mail when names repeat. A teacher's GET marks `mine`.
+- `POST /api/admin/class-subjects` accepts classes of the running session only.

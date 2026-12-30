@@ -80,6 +80,10 @@ export interface CampusPtm {
   end: string;
   cls: string;
   teacher: string;
+  /** The teacher's account, so two teachers with one name keep separate meetings. */
+  teacherId?: string;
+  /** Set by the API for a signed-in teacher. */
+  mine?: boolean;
   sids: string[];
   mode: "In person" | "Online";
   venue: string;

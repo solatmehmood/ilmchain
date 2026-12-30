@@ -129,7 +129,7 @@ See `docs/qa-launch-2026-12-18/REPORT.md` (section 12 = fixed vs still open). Ru
 - Student names collapse repeated inner spaces (Add Student, CSV import).
 - CSV import: Import button disabled with a split-the-file message above 500 valid rows; cap-blocked import returns 400 (was 500).
 - Add School pre-checks (name, domain, plan, slug) run in parallel to cut the create time.
-- Open owner decisions: P1-04 same-name students in one class (no warning), P1-10 duplicate rows inside one CSV, P1-11 slow lists (fixed on staging 2026-12-22 by region `sin1`; confirm prod DB region), P1-12 teachers read campus-wide attendance/marks. Details: `docs/qa-staging-2026-12-21/findings.md`.
+- Open owner decisions: P1-11 slow lists (fixed on staging 2026-12-22 by region `sin1`; confirm prod DB region), P1-12 teachers read campus-wide attendance/marks. Details: `docs/qa-staging-2026-12-21/findings.md`.
 - Teacher reads (owner, 2026-12-21): `GET /api/teacher/attendance` and `/exam-marks` return only the class teacher's own classes (was whole campus). Admin/owner unchanged. Update `docs/modules/teacher.md` after the staging re-test.
 
 ## Staging QA 2026-12 (see `qa-staging-2026-12-21/REPORT.md`)
@@ -143,11 +143,13 @@ See `docs/qa-launch-2026-12-18/REPORT.md` (section 12 = fixed vs still open). Ru
 
 ## School Admin QA run 2, open (2026-12-27)
 - Question for owner: Start New Year copies sections and class fees, not subjects, subject teachers or timetables.
-- `POST /api/admin/class-subjects` does not check that the class belongs to the running session (only a crafted request can reach it).
 
 ## Teacher QA run 2 (2026-12-28, local, uncommitted)
 - Migration `202612380001_topic_note_staff_only.sql`: deploy the code first, then apply. Applying it first breaks syllabus loading (old code reads `note` with the user's client).
-- Owner question: meeting ownership is matched by teacher full name, so two teachers with one name share meetings.
 - Owner question: form dates default to Monday to Friday; schools with Saturday classes pick the date themselves.
 - Owner question: any https image address is accepted as a profile picture (all roles).
 - New academic year copies classes and fees only: class subjects, timetable and syllabus must be set up again.
+
+## Same-name teachers, still open (2026-12-30)
+- **APP** School Setup class form assigns the first teacher with the chosen name (`AdminOverlays.tsx`), and School Admin Staff (`StaffView.tsx` `teachOf`) shows both the same classes. Meetings are fixed.
+- **APP** Teacher Parent Meetings can open another teacher's meeting of their own class for editing; the server drops the change but the toast says "Meeting saved".
