@@ -970,6 +970,8 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
   const [f, setF] = useState<Omit<TcPtm, "id">>(
     p ?? { date: nextSchoolDay(addDays(minDate, 4)), start: "14:30", end: "14:50", cls: v.myClasses[0] || "Class One-A", teacher: v.TEACHER, sids: [], mode: "In person", venue: "", link: "", agenda: "", status: "Upcoming", notes: "" }
   );
+  // Another teacher's meeting for a class they also teach: they may read it, not change it.
+  const locked = Boolean(p) && !(p!.mine ?? p!.teacher === v.TEACHER);
   const [sibs, setSibs] = useState(true);
   const [q, setQ] = useState("");
   const [err, setErr] = useState("");
@@ -980,7 +982,7 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
     return fam ? v.students.filter((s) => s.familyId === fam) : [];
   };
   const save = () => {
-    if (!guard()) return;
+    if (locked || !guard()) return;
     if (!f.date || !f.start || !f.end || !f.agenda.trim()) return setErr("Add a date, start and end time, and the agenda.");
     if (toMin(f.end) <= toMin(f.start)) return setErr("The end time must be after the start time.");
     if (f.status === "Upcoming" && f.date < minDate) return setErr("Upcoming meetings need today’s date or later. Mark past meetings Completed or Cancelled.");
@@ -1002,20 +1004,23 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
     <DesignDrawer
       open={open}
       onClose={onClose}
-      title={p ? "Edit Meeting" : "Schedule PTM"}
-      sub={p ? `${p.id} · ${p.cls} · ${fdate(p.date)}` : "Schedule a parent-teacher meeting for a class or specific students."}
+      title={locked ? "Meeting" : p ? "Edit Meeting" : "Schedule PTM"}
+      sub={locked ? `Scheduled by ${p!.teacher}. Read only.` : p ? `${p.id} · ${p.cls} · ${fdate(p.date)}` : "Schedule a parent-teacher meeting for a class or specific students."}
       foot={
         <>
           <CancelBtn onClick={onClose} />
+          {locked ? null : (
           <button type="submit" className="btn btn-primary" form="ptm-form">
             <Icon name="save" size={15} />
             {p ? "Save Meeting" : "Schedule PTM"}
           </button>
+          )}
         </>
       }
     >
       <form id="ptm-form" noValidate onSubmit={(e) => (e.preventDefault(), save())}>
         <input type="hidden" name="id" value={p?.id ?? ""} />
+        <fieldset disabled={locked} style={{ display: "contents" }}>
         <div className="form-grid">
           <FI label="Date" req type="date" name="date" value={f.date} min={f.status === "Upcoming" ? minDate : undefined} onChange={(e) => up({ date: e.target.value })} />
           <Field label="Status">
@@ -1028,7 +1033,7 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
               <Sel name="cls" opts={v.myClasses} value={f.cls} onChange={(x) => up({ cls: x, sids: f.sids.filter((sid) => v.stu(sid)?.cls === x) })} />
             </Field>
           ) : null}
-          <FI label="Teacher" type="text" name="teacher" value={v.TEACHER} readOnly style={{ background: TC_HEX.roBg, color: "var(--text-2)" }} />
+          <FI label="Teacher" type="text" name="teacher" value={p?.teacher ?? v.TEACHER} readOnly style={{ background: TC_HEX.roBg, color: "var(--text-2)" }} />
           <Field label="Format">
             <Sel name="mode" opts={["In person", "Online"]} value={f.mode} onChange={(x) => up({ mode: x as TcPtm["mode"] })} />
           </Field>
@@ -1090,6 +1095,7 @@ function PtmForm({ id, open, onClose }: OP & { id?: string }) {
           <textarea name="notes" rows={2} placeholder="Filled in after the meeting" value={f.notes} onChange={(e) => up({ notes: e.target.value })} />
         </Field>
         <FormErr msg={err} cls="mt-s" />
+        </fieldset>
       </form>
     </DesignDrawer>
   );

@@ -276,3 +276,4 @@ Tests "This week / next week" counts coming tests Monday to Sunday (Saturday inc
 - Same-name students: Add / Edit Student and CSV import warn, never block (database mode).
 - Meetings carry `teacherId` (`api/admin/ptms`): two teachers with one name keep separate meetings; the picker shows the e-mail when names repeat. A teacher's GET marks `mine`.
 - `POST /api/admin/class-subjects` accepts classes of the running session only.
+- Class teacher is chosen and listed by account; the class form shows the e-mail when two teachers share a name.

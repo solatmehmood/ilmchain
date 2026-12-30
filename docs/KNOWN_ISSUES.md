@@ -150,6 +150,3 @@ See `docs/qa-launch-2026-12-18/REPORT.md` (section 12 = fixed vs still open). Ru
 - Owner question: any https image address is accepted as a profile picture (all roles).
 - New academic year copies classes and fees only: class subjects, timetable and syllabus must be set up again.
 
-## Same-name teachers, still open (2026-12-30)
-- **APP** School Setup class form assigns the first teacher with the chosen name (`AdminOverlays.tsx`), and School Admin Staff (`StaffView.tsx` `teachOf`) shows both the same classes. Meetings are fixed.
-- **APP** Teacher Parent Meetings can open another teacher's meeting of their own class for editing; the server drops the change but the toast says "Meeting saved".

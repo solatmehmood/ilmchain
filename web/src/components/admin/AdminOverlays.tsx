@@ -945,7 +945,7 @@ function DelStaff({ id, open, onClose }: OP & { id: string }) {
   if (found) kept.current = found;
   const x = kept.current!;
   const [reason, setReason] = useState("Resigned");
-  const cls = v.classes.filter((c) => c.teacher === x?.name).map(v.classLabel);
+  const cls = v.classes.filter((c) => (c.teacherId ? c.teacherId === x?.id : c.teacher === x?.name)).map(v.classLabel);
   const del = useOnce(async () => {
     if (!guard()) return;
     const res = await v.deleteStaffMember(x.id, v.email);
@@ -1034,8 +1034,12 @@ function ClassForm({ id, open, onClose }: OP & { id?: string }) {
   const v = useAdminView();
   const { guard, open: openO } = useAdminUi();
   const c = id ? v.classes.find((x) => x.id === id) : undefined;
-  const teachers = v.staff.filter((s) => s.role === "Teacher").map((s) => s.name);
-  const [f, setF, dirty] = useTracked({ grade: "Class One", section: "B", teacher: c?.teacher ?? "Unassigned", room: c?.room ?? "", cap: String(c?.capacity ?? 28), tuition: null as string | null, activity: null as string | null, lab: null as string | null });
+  const staffT = v.staff.filter((s) => s.role === "Teacher");
+  const teachers = staffT.map((s) => s.name);
+  // Teachers who share a name are told apart by e-mail.
+  const shared = new Set(teachers.filter((n, i) => teachers.indexOf(n) !== i));
+  const teacherOpts: Array<string | [string, string]> = staffT.map((s) => (shared.has(s.name) ? [s.id, `${s.name} · ${s.email}`] : s.name));
+  const [f, setF, dirty] = useTracked({ grade: "Class One", section: "B", teacher: c?.teacher ?? "Unassigned", teacherId: c?.teacherId ?? "", room: c?.room ?? "", cap: String(c?.capacity ?? 28), tuition: null as string | null, activity: null as string | null, lab: null as string | null });
   const up = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }));
   const g = c ? c.grade : f.grade;
   // Fees belong to the grade. A field left untouched (null) shows what the grade has now.
@@ -1060,13 +1064,14 @@ function ClassForm({ id, open, onClose }: OP & { id?: string }) {
       if (v.classes.some((x) => x.grade === f.grade && x.section === f.section)) return setErr(`${f.grade}-${f.section} already exists.`);
       if (!feeOk) return setErr("Enter the monthly tuition fee. Other amounts must be 0 or more.");
     }
-    const selectedTeacher = v.staff.find((s) => s.role === "Teacher" && s.name === f.teacher);
+    const selectedTeacher = staffT.find((s) => s.id === f.teacherId && s.name === f.teacher) ?? staffT.find((s) => s.name === f.teacher);
+    if (shared.has(f.teacher) && selectedTeacher?.id !== f.teacherId) return setErr("Two teachers have this name. Choose the teacher again.");
     const teacherId = f.teacher === "Unassigned" ? null : selectedTeacher?.id ?? null;
     if (c) {
       const patch: { room?: string; capacity?: number; teacher?: string; teacherId?: string | null } = {};
       if (f.room !== c.room) patch.room = f.room;
       if (cap !== c.capacity) patch.capacity = cap;
-      if (f.teacher !== c.teacher) {
+      if (f.teacher !== c.teacher || (shared.has(f.teacher) && teacherId !== c.teacherId)) {
         patch.teacher = f.teacher;
         patch.teacherId = teacherId;
       }
@@ -1141,7 +1146,7 @@ function ClassForm({ id, open, onClose }: OP & { id?: string }) {
             </>
           )}
           <Field label="Class teacher" cls="span2">
-            <Sel name="teacher" opts={["Unassigned", ...teachers]} value={f.teacher} onChange={(x) => up({ teacher: x })} />
+            <Sel name="teacher" opts={["Unassigned", ...teacherOpts]} value={shared.has(f.teacher) ? f.teacherId || f.teacher : f.teacher} onChange={(x) => { const t = staffT.find((s) => s.id === x); up(t ? { teacher: t.name, teacherId: t.id } : { teacher: x, teacherId: "" }); }} />
           </Field>
           <FI label="Room" type="text" name="room" value={f.room} placeholder="e.g. B-09" onChange={(e) => up({ room: e.target.value })} />
           <FI label="Capacity (seats)" type="number" name="cap" min={1} max={60} value={f.cap} onChange={(e) => up({ cap: e.target.value })} />
