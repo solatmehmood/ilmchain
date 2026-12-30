@@ -16,7 +16,7 @@ export function StaffView() {
   const [q, setQ] = useState("");
   const activeAdmins = staff.filter((x) => x.role === "School Admin" && x.status === "Active").length;
   const isSelf = (email: string) => email.toLowerCase() === v.email.toLowerCase();
-  const teachOf = (name: string) => classes.filter((c) => c.teacher === name).map((c) => ({ cls: v.classLabel(c), ct: true }));
+  const teachOf = (id: string, name: string) => classes.filter((c) => (c.teacherId ? c.teacherId === id : c.teacher === name)).map((c) => ({ cls: v.classLabel(c), ct: true }));
   const needle = q.trim().toLowerCase();
   const list = staff.filter((s) => (staffRole === "all" || s.role === staffRole) && (!needle || `${s.name} ${s.email}`.toLowerCase().includes(needle)));
   const count = (role: string) => staff.filter((s) => s.role === role).length;
@@ -89,7 +89,7 @@ export function StaffView() {
             <tbody id="staff-body">
               {list.length ? (
                 list.map((s) => {
-                  const ta = s.role === "Teacher" ? teachOf(s.name) : [];
+                  const ta = s.role === "Teacher" ? teachOf(s.id, s.name) : [];
                   const deletable = !isSelf(s.email) && !(s.role === "School Admin" && s.status === "Active" && activeAdmins <= 1);
                   return (
                     <tr className="clickable" key={s.id} onClick={() => open({ kind: "edit-staff", id: s.id })}>

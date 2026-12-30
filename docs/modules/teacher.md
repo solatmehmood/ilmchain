@@ -213,3 +213,4 @@ Add drawer shows the chosen child on top; a row opens a read-only drawer (`desig
 ## Fixes 2026-12-30
 
 - Parent meetings belong to the teacher's account (`teacherId`), not the name; older records resolve by name, then by class teacher.
+- Another teacher's meeting for your class opens read only.

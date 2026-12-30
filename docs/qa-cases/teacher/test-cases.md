@@ -123,3 +123,4 @@
 | ID | Tag | Do | Expect | Result |
 |---|---|---|---|---|
 | TC-PTM-NAME-01 | Security | Sign in as two teachers with one full name; each opens Parent Meetings and saves | Each edits only their own meetings; the other's stay | Pass 2026-12-30 (local, API) |
+| TC-PTM-NAME-02 | Security | Open another teacher's meeting for a class you teach | Read only; "Scheduled by ..."; no Save | Pass 2026-12-30 (local) |

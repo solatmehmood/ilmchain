@@ -462,3 +462,4 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 | AD-STU-DUP-01 | Regression | Add Student with a name already in that class | Warning under the name; saving still allowed | Pass 2026-12-30 (local) |
 | AD-STU-DUP-02 | Regression | Import a CSV with an enrolled name and a row listed twice | Count badge and note under each name; all rows still importable | Pass 2026-12-30 (local) |
 | AD-SUBJ-SES-01 | Security | POST class-subjects for a class of an old session | 404, nothing saved | Pass 2026-12-30 (local) |
+| AD-CLS-NAME-01 | Regression | Two teachers with one name: change a section's class teacher to the other one; open Staff | Picker shows e-mails; the chosen account is saved; each row lists only their classes | Pass 2026-12-30 (local) |
