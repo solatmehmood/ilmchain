@@ -5,7 +5,7 @@ Check here before debugging. Items are classified: **APP** (real, open), **DATA*
 ## Open now (collected 2026-12-30 from this file and the module docs; only the 2026-12-30 work was retested)
 
 **Bugs**
-- Fixed 2026-12-31, not yet checked on screen: report card print heading; late fine shown on the class sheet row.
+- Fixed 2026-12-31, checked on staging: report card print heading; late fine shown on the class sheet row.
 - Some 2026-12-30 fixes were checked on staging 2026-12-31. Not checked there: same-name teachers and students, meeting ownership and drawer spacing, class-subject session rule, School Admin results by class subjects, Promotion "Goes to", trial dates, Super Admin activity log, import phone check and preview, Brevo batch (no `BREVO_WEBHOOK_SECRET` on staging).
 
 **Not built / limits**

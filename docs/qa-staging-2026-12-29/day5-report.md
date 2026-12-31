@@ -12,7 +12,7 @@ Staging, `dev` at a805d42.
 ## Earlier in the run (Days 1-4)
 See day1-report.md to day4-report.md. Bugs found on Days 1-4 are fixed and retested on staging.
 
-## Open, minor
+## Minor, fixed and retested after the run
 - Parent Report Card print has no school or student name
 - Accountant class sheet row shows the amount without the late fine; Record Payment adds it
 
