@@ -1,4 +1,5 @@
 import { PHONE_ERROR, isValidPhone } from "@/lib/utils/phone";
+import { NAME_ERROR } from "@/lib/utils/studentCsv";
 import { TEACHER_STUDENT_COLUMNS, runningSession } from "@/lib/supabase/teacherScope";
 import { appDate, voucherDueDate } from "@/lib/config/demoDate";
 import { schoolModuleOn } from "@/lib/supabase/schoolFeatures";
@@ -156,6 +157,7 @@ export async function POST(request: Request) {
   const concessionNote = asTrimmedString(body.concession_note);
   const photoUrl = asTrimmedString(body.photo_url) || null;
 
+  if (fullName.length > 120 || guardianName.length > 120) return apiError(NAME_ERROR, 400);
   if (!fullName || !className || !guardianName) {
     return apiError("full_name, class_name, and guardian_name are required.", 400);
   }
@@ -242,9 +244,9 @@ export async function POST(request: Request) {
       class_name: className,
       roll_no: rolls(className),
       ...details,
-      full_name: fullName.slice(0, 120),
+      full_name: fullName,
       photo_url: photoUrl,
-      guardian_name: guardianName.slice(0, 120),
+      guardian_name: guardianName,
       guardian_email: guardianEmail || null,
       guardian_phone: guardianPhone.slice(0, 40),
       concession_type: concessionType,
@@ -348,6 +350,7 @@ export async function PATCH(request: Request) {
   const className = asTrimmedString(body.class_name);
   const guardianName = asTrimmedString(body.guardian_name);
   if (!fullName || !className || !guardianName) return apiError("full_name, class_name, and guardian_name are required.", 400);
+  if (fullName.length > 120 || guardianName.length > 120) return apiError(NAME_ERROR, 400);
   const concessionType = body.concession_type ?? "None";
   const concessionUnit = body.concession_unit === "pkr" ? "pkr" : "pct";
   const concessionValue = concessionType === "None" ? 0 : Number(body.concession_value ?? 0);
@@ -406,8 +409,8 @@ export async function PATCH(request: Request) {
       date_of_birth: details.date_of_birth ?? null,
       address: details.address ?? null,
       ...move,
-      full_name: fullName.slice(0, 120),
-      guardian_name: guardianName.slice(0, 120),
+      full_name: fullName,
+      guardian_name: guardianName,
       guardian_phone: asTrimmedString(body.guardian_phone).slice(0, 40),
       concession_type: concessionType,
       concession_value: concessionValue,

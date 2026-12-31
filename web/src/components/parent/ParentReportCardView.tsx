@@ -7,7 +7,8 @@ import React from "react";
 import { KidPills } from "@/components/parent/KidPills";
 import { Icon } from "@/components/design/Icon";
 import { REMARK, gradeFor, gradeKind, pad, usePcUi, usePcView } from "@/components/parent/pcUi";
-import { PcBadge, PcHead, PcStat, printEl, Segx } from "@/components/parent/pcKit";
+import { PcBadge, PcHead, PcStat, Segx } from "@/components/parent/pcKit";
+import { printEl } from "@/lib/design/print";
 
 export function ParentReportCardView() {
   const { ui, setUi } = usePcUi();

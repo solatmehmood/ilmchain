@@ -21,3 +21,5 @@
 .t-lesson b{font-size:13.5px;font-weight:600;line-height:1.3}
 .t-lesson span{font-size:12px;opacity:.75}
 @media (max-width:640px){#content .t-week td:not(:first-child){min-width:132px}}
+/* Tablets: the six days fit, no sideways scroll. */
+@media (min-width:641px) and (max-width:900px){#content table.t-week{min-width:0}}

@@ -183,3 +183,4 @@ SA-EXP-F1 (Regression, Not run): filter or search, then export CSV on Schools (s
 | SA-LOG-01 | Regression | Lock a school, reload, open its drawer | Activity keeps the entry | Pass 2026-12-30 (local) |
 | SA-CAMP-LEN-01 | Regression | Save a campus name over 120 or city over 80 characters (Super Admin, School Owner API) | 400, nothing cut or saved | Pass 2026-12-30 (local, API) |
 | SA-HOOK-01 | Security | POST a batch of bounce events to the Brevo webhook with its token | 200; non-JSON 400 | Pass 2026-12-30 (local) |
+| SA-URL-01 | Regression | Open an unknown address under each portal (`/super-admin/x`, `/owner/x`, `/admin/x`, `/teacher/x`, `/parent/x`, `/accountant/x`) | Redirects to that portal's Overview; no placeholder page | Not run |

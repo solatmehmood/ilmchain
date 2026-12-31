@@ -14,7 +14,7 @@ Login: `/beacons/login` → `accounts.c1@beacons.edu` / `Beacons@2026`. Demo tod
 | **app-only** (ac-payroll) | `/accountant/payroll` | `PayrollView.tsx` (Monthly Payroll + Salary Structure tabs; printable payslips, attendance-linked deductions, bulk/single disbursement) |
 | ac-guides | `/accountant/guides` | `AccountantGuidesView.tsx` → shared `SuperAdminGuidesView` (viewer `accountant`) |
 | account-settings | `/accountant/settings` | `AccountantAccountView.tsx` → shared `ExecutiveAccountView` (`canBrand={false}`) |
-| **app-only** | `/accountant/[...slug]` | placeholder catch-all (no design page) |
+| **app-only** | `/accountant/[...slug]` | unknown address redirects to Overview |
 
 ## Architecture
 - Shell: `ROLE_SHELL.accountant = useAccountantShell` (`accountant/accountantShellConfig.tsx`): design nav (no groups), BNAV overview/class-fees/collections, nav counts (defaulters red, class-fees amber), bell (overdue students → defaulters, partial challans → challans), quick-search actions Record a payment / Generate bulk challans, ticker + banner from `design/schoolChrome.tsx`.

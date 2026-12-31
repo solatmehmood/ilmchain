@@ -16,7 +16,7 @@ Login: `/beacons/login` → `sarah.ahmed@beacons.edu` / `Beacons@2026`. Demo tod
 | t-ptm | `/teacher/ptm` (new route) | `TeacherPtmView.tsx` |
 | t-guides | `/teacher/guides` | `TeacherGuidesView.tsx` → shared `SuperAdminGuidesView` (viewer `teacher`) |
 | account-settings | `/teacher/settings` | `TeacherAccountView.tsx` → shared `ExecutiveAccountView` (`canBrand={false}`) |
-| **app-only** | `/teacher/students` (nav `t-students`), `/teacher/[...slug]` | legacy views inside the design shell; `t-students` skipped in guides (`GUIDE_SKIP`) |
+| **app-only** | `/teacher/students` (nav `t-students`) | legacy view inside the design shell; skipped in guides (`GUIDE_SKIP`). `/teacher/[...slug]` redirects to Overview |
 
 ## Architecture
 - Shell: `ROLE_SHELL.teacher = useTeacherShell` (`teacher/teacherShellConfig.tsx`): design nav with feature gates, BNAV overview/attendance/diary, nav counts (`t-attendance` "Due" amber when the home class has no register today; `t-ptm` = meetings in the next 7 days), bell = design `notifications()` teacher branch, quick-search actions (Post diary or notice / Schedule online class / Schedule a test / Submit teacher feedback), campus tenant pill, ticker + banner, extras `QuickSearchBox` + `TeacherOverlayHost`.

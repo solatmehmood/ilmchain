@@ -191,11 +191,11 @@ Charts: `charts.ts` `SER` (#162B4D/#2563EB/#C9D8F5) are recoloured by attribute-
 | Super Admin | `/super-admin` | revenue, schools, features, billing, deleted, guides, settings | `sa-*` | settings |
 | School Owner | `/owner` | campuses (selector + drill-down), staff, finance, ops, complaints, notices, guides, settings | `gp-*` | `complaints` (sidebar after Attendance And Issues), settings |
 | School Admin | `/admin` | setup, students, siblings, attendance, online, test-schedule, test-reports, ptm, reports, expenses, complaints, guides, settings | `ad-*` | `attendance`, settings |
-| Accountant | `/accountant` | class-fees, challans, collections, defaulters, guides, settings | `ac-*` (`ac-classes` = class-fees) | `[...slug]` placeholder, settings |
+| Accountant | `/accountant` | class-fees, challans, collections, defaulters, guides, settings | `ac-*` (`ac-classes` = class-fees) | `[...slug]` redirect, settings |
 | Teacher | `/teacher` | attendance, diary, online, tests, exams (design t-marks), students, feedback, ptm, guides, settings | `t-*` | `students`; `ptm` newly created |
 | Parent | `/parent` | fees, diary, online, tests, report-card, complaints, ptm, guides, settings | `p-*` | none (legacy exams/feedback/attendance redirect) |
 
-Every role has `[...slug]/page.tsx` catch-all (placeholder/redirect). Settings = Account Settings (`shared/AccountSettingsView` family; per-role `*AccountView`);
+Every role has `[...slug]/page.tsx` catch-all (redirects to the role's Overview). Settings = Account Settings (`shared/AccountSettingsView` family; per-role `*AccountView`);
 Guides reuse `SuperAdminGuidesView` with `viewer`/`head` props. Admin nav uses `navGroups` (School / Academics / Operations / Help).
 Teacher nav badge "Due" (attendance), admin badges "2 live"/"1" are static in navigation.ts; shell config overrides counts from data (NAV_COUNT).
 Login routes: `/login` (SA), `/[schoolSlug]/login`, `/[schoolSlug]/[campusSlug]/login`. Root `/` redirects to `/login`.

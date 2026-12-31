@@ -5,7 +5,10 @@ Check here before debugging. Items are classified: **APP** (real, open), **DATA*
 ## Open now (collected 2026-12-30 from this file and the module docs; only the 2026-12-30 work was retested)
 
 **Bugs**
-- None open: the documented list was retested on local 2026-12-30 and the seven that still appeared were fixed (deployed to staging, not retested there). Not run: the old How To Use guide wording (text guides are no longer shown).
+- **Major** (2026-12-31, staging) Fee rules class sheet > Bulk vouchers prints only the first student's voucher (2 identical pages for 8): the print target sits inside the drawer. Other drawer prints (single voucher, payslip) not checked.
+- **Minor** (2026-12-31, staging) Tables still scroll sideways by a few px: School Owner Overview / Campus Selector (+53) / Results and Teacher / Parent timetable at 768, School Admin `/admin/test-reports` at 1366.
+- Some 2026-12-30 fixes were checked on staging 2026-12-31 (the tablet one only partly works, see above). Not checked there: same-name teachers and students, meeting ownership and drawer spacing, class-subject session rule, School Admin results by class subjects, Promotion "Goes to", trial dates, Super Admin activity log, import phone check and preview, Brevo batch (no `BREVO_WEBHOOK_SECRET` on staging).
+- **Minor** (2026-12-31, staging) Admit API cuts a student name over 120 characters instead of refusing it (the form refuses).
 
 **Not built / limits**
 - Brevo bounces are stored as `failed`; there is no `bounced` status.
@@ -16,14 +19,14 @@ Check here before debugging. Items are classified: **APP** (real, open), **DATA*
 - Password policy and Auth rate limits set by hand in the Supabase dashboard; pending migrations (`docs/OPEN_ITEMS_LOG.md`); own Supabase project and first Super Admin.
 
 **Not tested**
-- E-mail delivery; staging run Days 3-5; the 2026-12-30 fixes on staging.
+- E-mail inbox arrival (log shows sent); Gemini answers (no `GEMINI_API_KEY` on staging); School C Promotion / Start New Year / Alumni; replace campus admin; 1-3 Jan server-date behaviour.
 
 ## Super Admin (2026-12-25)
 High-priority bugs fixed and flat pricing built (branch `feat/flat-pricing`, local, not committed or deployed). Apply migration `202612280001_flat_pricing.sql` before deploying. Open: medium/low bugs under "Known bugs" in `docs/modules/super-admin.md`; `docs/qa-specs/superadmin` baselines still show the plan screens (re-baseline on a mock server).
 
 ## Product / backend
 - **DECISION** (owner, 2026-12-29) WhatsApp is Phase 2: backend exists (`/api/notify`, `/api/admin/whatsapp-config`), no send button or settings screen.
-- **APP** Month defaults: main pages of all five school roles follow Jan 2027; empty pickers and the Campus Summary export fixed 2026-12-31 (checked on staging with the browser clock moved). Not checked: Super Admin, drawers, server-side dates.
+- **APP** Month defaults: main pages of all five school roles follow Jan 2027; empty pickers and the Campus Summary export fixed 2026-12-31. Super Admin pages and create drawers checked on staging with the browser clock at 5 Jan 2027. Not checked: server-side dates.
 - **APP** (Supabase mode) SA-R0..R10 fixed 2026-12-13. Open: no invoices table for DB schools.
 - **FIXED 2026-12-14** (Supabase mode) Upcoming ticker (`schoolChrome.tsx`) no longer shows Beaconwood demo events on non-Beaconwood / brand-new schools; `TeacherFeatureGuard`, `ParentFeatureGuard`, and `ExecutiveFeatureGuard` added to match Admin/Accountant route-level feature gates.
 - **QA** `docs/qa-specs` baselines predate the current mock data for group, admin, accountant, teacher, parent (diffs identical before and after the 2026-12-13 fixes). Re-baseline after review. Settings and app-only baselines added 2026-12-13.
@@ -84,9 +87,7 @@ Production build kills any dev server on the same `.next`.
 
 ## Open after Super Admin QA (2026-12-16)
 - (Not reproduced or fixed 2026-12-30) Forced first sign-in fires blocked (403) requests in Teacher (`teacherStore.tsx`; Accountant fixed 2026-12-17, Parent fixed 2026-12-18); fix as in `adminStore.tsx` when each role is taken up.
-- (Not reproduced or fixed 2026-12-30) School Admin Settings: two success toasts on save; clearing the phone says saved but keeps the old number.
 - **FIXED 2026-12-17** Teacher Overview "undefined · no homeroom duty": class teacher is read from `classes_sections.teacher_id`; no-class and loading states have their own text.
-- (Not reproduced or fixed 2026-12-30) Brevo bounce webhook answers 400 to a batched (array) payload (`app/api/webhooks/brevo/route.ts`). Owner tests email flows manually.
 - Password policy (8 characters, letters and digits) is set only in local `supabase/config.jsonc`; staging and production need it in the Supabase dashboard.
 
 ## 2026-12-16: Executive declutter (approved by the owner; qa-specs re-baselined in mock mode for gp-overview, gp-campus, gp-staff, gp-finance, gp-ops, ad-overview, ad-expenses, ad-reports, which also absorbed older drift such as sidebar links and the muted-grey token)
@@ -102,7 +103,7 @@ Run 1 findings are fixed locally; details in `docs/progress/qa-executive-run1.md
 - **Trap:** never render `CAMPUS_SEEDS` or other demo rows when `isSupabaseConfigured()`.
 
 ## School Admin QA run 1 (2026-12-16)
-Blockers B1-B3 and majors M1-M16 (incl. M1b) are fixed locally; details in `docs/progress/qa-admin-run1.md` section 11. Minors m1-m15 are fixed locally too (2026-12-17, section 14; m13 was not a bug). Open: guardian phone on admit has no format check; the phone format check on Account Settings does not yet cover Teacher and Parent (Accountant added 2026-12-17).
+Blockers B1-B3 and majors M1-M16 (incl. M1b) are fixed locally; details in `docs/progress/qa-admin-run1.md` section 11. Minors m1-m15 are fixed locally too (2026-12-17, section 14; m13 was not a bug). Phone format is checked on admit, edit, import and every role's Account Settings (rechecked on staging 2026-12-31).
 - **Release step:** apply `supabase/migrations/202612170001_school_admin_fields.sql` before deploying.
 - **Decided 2026-12-17:** only the School Owner renames the school; unlinking a sibling removes the access Sibling Links granted (`parent_students.family_id`; null = own guardian, never revoked).
 - **Trap:** in Supabase mode `adminStore` write actions resolve to `false` on failure. Await them before showing a success toast or closing a drawer.

@@ -145,7 +145,7 @@ App-only pages: `/admin/attendance`, `/admin/staff`. Full knowledge base: `docs/
 
 Route group `web/src/app/(portal)/accountant/*` (role `accountant`, login `/beacons/login` · `accounts.c1@beacons.edu` / `Beacons@2026`).
 Shell config `components/accountant/accountantShellConfig.tsx`, CSS `styles/design-accountant.css`, kit `accountant/acKit.tsx`, UI state `accountant/acUi.tsx`,
-overlays `accountant/AccountantOverlays.tsx`. App-only: `/accountant/payroll` (`PayrollView.tsx`, full-stack Staff Payroll) + `[...slug]` placeholder. Knowledge base: `docs/modules/accountant.md`. QA: `ROLE=accountant`.
+overlays `accountant/AccountantOverlays.tsx`. App-only: `/accountant/payroll` (`PayrollView.tsx`, full-stack Staff Payroll) + `[...slug]` redirect. Knowledge base: `docs/modules/accountant.md`. QA: `ROLE=accountant`.
 
 **Data rule (user, 2026-12-11):** app data is dummy — never change or reseed it during a port; only layout is verified. QA reports structural GAPs only.
 
