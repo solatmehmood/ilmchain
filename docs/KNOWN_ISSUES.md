@@ -5,7 +5,7 @@ Check here before debugging. Items are classified: **APP** (real, open), **DATA*
 ## Open now (collected 2026-12-30 from this file and the module docs; only the 2026-12-30 work was retested)
 
 **Bugs**
-- None open: the documented list was retested on local 2026-12-30 and the seven that still appeared were fixed (not on staging yet). Not run: the old How To Use guide wording (text guides are no longer shown).
+- None open: the documented list was retested on local 2026-12-30 and the seven that still appeared were fixed (deployed to staging, not retested there). Not run: the old How To Use guide wording (text guides are no longer shown).
 
 **Not built / limits**
 - Brevo bounces are stored as `failed`; there is no `bounced` status.
@@ -26,7 +26,7 @@ High-priority bugs fixed and flat pricing built (branch `feat/flat-pricing`, loc
 
 ## Product / backend
 - **DECISION** (owner, 2026-12-29) WhatsApp is Phase 2: backend exists (`/api/notify`, `/api/admin/whatsapp-config`), no send button or settings screen.
-- **APP** (production, 2026-12-15) Month pickers and defaults are fixed to the demo range (Executive finance `2026-12`, Parent overview Oct–Dec 2026, Accountant activity Dec 2026–Mar 2027). Derive from `getAppToday()` before January 2027. Rechecked 2026-12-30 with the date set to 5 Jan 2027: main Owner, School Admin, Accountant, Parent and Teacher pages follow it; other pickers not checked.
+- **APP** Month defaults: main pages of all five school roles follow Jan 2027; empty pickers and the Campus Summary export fixed 2026-12-31 (checked on staging with the browser clock moved). Not checked: Super Admin, drawers, server-side dates.
 - **APP** (Supabase mode) SA-R0..R10 fixed 2026-12-13. Open: no invoices table for DB schools.
 - **FIXED 2026-12-14** (Supabase mode) Upcoming ticker (`schoolChrome.tsx`) no longer shows Beaconwood demo events on non-Beaconwood / brand-new schools; `TeacherFeatureGuard`, `ParentFeatureGuard`, and `ExecutiveFeatureGuard` added to match Admin/Accountant route-level feature gates.
 - **QA** `docs/qa-specs` baselines predate the current mock data for group, admin, accountant, teacher, parent (diffs identical before and after the 2026-12-13 fixes). Re-baseline after review. Settings and app-only baselines added 2026-12-13.
