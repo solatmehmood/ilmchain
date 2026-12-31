@@ -16,6 +16,7 @@
 | SO-STAFF-06 | Regression | Delete the only School Admin of a campus | Refused | Pass 2026-12-29 |
 | SO-STAFF-07 | Regression | Staff Directory at 1440, 1280, 1024, 390 | No overflow or overlap; cards at 1200 and below | Pass 2026-12-29 |
 | SO-STAFF-08 | Regression | Filter campus and role, then Export | File holds only the filtered rows | Pass 2026-12-29 |
+| SO-CAMP-JAN-01 | Regression | In January 2027 export Campus Summary | Columns "January Billed / Collected", file `campus-summary-2027-01.csv` | Not run |
 | SO-STAFF-09 | Regression | Add a Teacher: pick a class, tick subjects, repeat for another class | Assignment saved as "5-A (English, Urdu) · 5-B (Science)"; no field for other roles | Pass 2026-12-29 |
 | SO-STU-01 | Regression | Students page: class filter, search, change page | Only that class listed, classes in school order, 20 rows per page; no overflow at 1440 and 390 | Pass 2026-12-29 |
 | SO-FIN-01 | Regression | Fees And Expenses: both tabs at 1440 and 390, change filters | Charts fill the card; tabs and filters in one bar; Reset only after a change; no rate for a campus with nothing billed | Pass 2026-12-29 |

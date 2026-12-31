@@ -20,6 +20,7 @@ import { designToast } from "@/lib/design/toasts";
 import { apiFetchCampusBank, apiSaveCampusBank } from "@/lib/services/executiveApi";
 import { fdate, usd } from "@/lib/design/charts";
 import { getAppToday } from "@/lib/services/authService";
+import { curMonth, thisMonth } from "@/lib/config/months";
 import { MOCK_PROFILES } from "@/lib/services/mockData";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useExecutive, useGpCampuses, type ExecutiveStaffMember, type StaffRoleLabel } from "@/lib/services/executiveStore";
@@ -782,13 +783,13 @@ export function ExportCampusesModal({ open, onClose }: { open: boolean; onClose:
       l: "Campus Summary",
       h: "One row per campus with every key metric",
       rows: () => [
-        ["Campus", "Campus Principal", "Students", "Sections", "Staff", "Attendance Today %", "Term Attendance %", "December Billed", "December Collected", "Collection Rate %", "Overdue Students", "Open Complaints"],
+        ["Campus", "Campus Principal", "Students", "Sections", "Staff", "Attendance Today %", "Term Attendance %", `${curMonth()} Billed`, `${curMonth()} Collected`, "Collection Rate %", "Overdue Students", "Open Complaints"],
         ...C.map((c, i) => {
           const v = V[i]!;
           return [c.name, c.head, v.students, v.sections, v.staff, cvToday(v) ?? "", v.att.term ?? "", v.fees.billed, v.fees.collected, v.fees.billed ? cvRate(v) : "", v.fees.overdue, cvOpen(v)];
         }),
       ],
-      file: "campus-summary-2026-12.csv",
+      file: `campus-summary-${thisMonth()}.csv`,
     },
     {
       l: "Expenses By Campus",
