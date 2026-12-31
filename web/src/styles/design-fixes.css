@@ -1034,6 +1034,8 @@ button.input[aria-expanded="true"]{border-color:var(--navy-3);box-shadow:0 0 0 3
 
 /* Printing (lib/design/print.ts): only the copy under <body> takes space, so long documents run over several pages. */
 .sg-print-host { display: none; }
+.pc-print-head { display: none; }
+.sg-print-host .pc-print-head { display: grid; gap: 4px; padding: 14px 16px; }
 @media print {
   body:has(> .sg-print-host) > :not(.sg-print-host) { display: none !important; }
   .sg-print-host { display: block; }

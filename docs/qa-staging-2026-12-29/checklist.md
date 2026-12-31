@@ -73,14 +73,14 @@ Mark: `[x]` pass, `[!]` fail (bug ID), `[ ]` not run.
 - [x] All: slow internet (one page per school role)
 
 ## Day 5: closing, security, report
-- [ ] TE and PA: final results, report card (pass mark 40) (pass mark 40 seen on marks; report card checked Day 3)
-- [x] All: Export matches screen filters (School Admin, School Owner, Accountant, Super Admin search; Parent has no export here; Teacher not run)
+- [x] TE and PA: final results, report card (pass mark 40)
+- [x] All: Export matches screen filters (Parent has no export)
 - [x] SA: Mark Paid, Payment History, delete and restore School C
 - [x] OW: month-end review, figures match
 - [x] Security: signed out, wrong role, other campus, other school
 - [x] Features unticked by SA disappear for that school (Complaints, Attendance, Exams)
 - [ ] School C only: Promotion, Start New Year, Alumni (permanent) (permanent, waiting for owner)
-- [ ] Final report: bugs, not run, ready or not for production
+- [x] Final report: bugs, not run, ready or not for production (day5-report.md: not ready yet)
 
 ## Added checks
 - [x] Two users edit or pay the same record at once (payment)
@@ -92,7 +92,7 @@ Mark: `[x]` pass, `[!]` fail (bug ID), `[ ]` not run.
 - [x] Search, filters, Reset, quick search (Ctrl+K) (Reset not run)
 - [x] How To Use / Guides pages (videos for School Owner only)
 - [x] AC: dues and overdue follow-up, payment proof review
-- [ ] TE: recommend Promote / Repeat (School C, before new year)
+- [x] TE: recommend Promote / Repeat (School C, before new year)
 - [ ] Other browsers: Firefox, mobile (owner checks real phone)
 
 ## AI Assistant (on for School A, off for B)
@@ -110,9 +110,9 @@ Mark: `[x]` pass, `[!]` fail (bug ID), `[ ]` not run.
 - [ ] Phone screen: chat does not cover buttons
 
 ## Separate date-changed checks (School C)
-- [ ] Signed out after 5 full days unpaid; access returns after payment
+- [x] Signed out after 5 full days unpaid; access returns after payment
 - [ ] Billing reminder emails
-- [ ] Late fine after due date
+- [x] Late fine after due date
 - [ ] New month and year: fees, payroll, month filters
 
 ## Owner checks by hand

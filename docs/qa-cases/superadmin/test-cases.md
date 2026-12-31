@@ -184,3 +184,4 @@ SA-EXP-F1 (Regression, Not run): filter or search, then export CSV on Schools (s
 | SA-CAMP-LEN-01 | Regression | Save a campus name over 120 or city over 80 characters (Super Admin, School Owner API) | 400, nothing cut or saved | Pass 2026-12-30 (local, API) |
 | SA-HOOK-01 | Security | POST a batch of bounce events to the Brevo webhook with its token | 200; non-JSON 400 | Pass 2026-12-30 (local) |
 | SA-URL-01 | Regression | Signed in, open an unknown address under each portal | Redirects to that portal's Overview | Pass 2026-12-31 (staging) |
+| SA-LOCK-DAY-01 | Security | Set a school's due date 5 then 6 days back; Mark Paid | Day 5 signs in with a warning; day 6 refused, open sessions too; returns after payment | Pass 2026-12-31 (staging) |
