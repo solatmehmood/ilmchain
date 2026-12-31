@@ -28,7 +28,7 @@ Tests with marks and upcoming tests for one class teacher in each school, Final 
 Room clash (no two classes share a room), School B second-class paper, School Owner reply to a complaint, fee collection for 31 Dec, Bulk voucher print, parent screen of a student on Leave, salary rule for late days (saved, never triggered), second payment tried through the API, D2-01 date retest (run 1 to 3 Jan), AI Assistant, e-mail inbox check.
 
 ## Fixed after the run (31 Dec)
-- Homework due date defaulted to Sunday 3 Jan (`c0e86c1` had not covered it): now skips Sunday
+- Homework due date defaulted to Sunday 3 Jan (`c0e86c1` had not covered it): now skips Sunday; retested on staging: 4 Jan, pass
 - `campus_salary_rules` policies wrapped (migration `202612460001`); access unchanged, database check clean
 - School Owner bell reads "Replied, not yet resolved": pass
 
