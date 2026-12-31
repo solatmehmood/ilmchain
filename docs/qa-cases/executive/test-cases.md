@@ -86,7 +86,8 @@
 | SO-CAMP-05 | Regression | Campus view: change the term; open a campus with no marks | Only terms with marks, latest first chosen; Results % is that term; no list and a dash without marks | Pass 2026-12-29 |
 | SO-RES-10 | Regression | Results > Meetings: class list | One "All Classes" entry | Pass 2026-12-29 |
 | SO-OVW-06 | Regression | Overview weekly attendance graph, hover each week | Present and late ÷ all marks of the school that week | Pass 2026-12-29 |
-| SO-OVW-07 | Regression | Overview page header | No Export button; session switch still works | Pass 2026-12-29 |
+| SO-OVW-07 | Regression | Overview page header | No Export button | Pass 2026-12-29 |
+| SO-OVW-SESS | Regression | Overview, open the session menu and pick the session | Only the running session, tagged Active; no "switched" message | Not run |
 | SO-ATT-06 | Regression | Attendance page percentages | One decimal, as on Overview and Campus Selector | Pass 2026-12-29 |
 | SO-CALC-11 | Regression | Every graph, all months, campuses, terms and test types | Bar heights and tooltips match the database | Pass 2026-12-29 |
 | SO-CALC-13 | Regression | A student marked today passes out or leaves: Overview and Attendance | Both count current students only and agree | Pass 2026-12-29 |

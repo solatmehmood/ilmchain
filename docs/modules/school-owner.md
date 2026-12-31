@@ -21,7 +21,7 @@ Sidebar: Overview, Campus Selector, Staff Directory, Students, Fees And Expenses
 ### Overview (`ExecutiveOverview.tsx`, `OverviewTrends.tsx`, `SyllabusProgressCard.tsx`)
 | Click | Result |
 |---|---|
-| Session menu | Lists the school's session |
+| Session menu | Database mode: lists only the running session; picking it just closes the menu. Mock keeps the design's three |
 | Total campuses / Total students | Campus Selector |
 | Total staff | Staff Directory |
 | Fee revenue / Net surplus card | Fees And Expenses, Fees tab, this month |
