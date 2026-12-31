@@ -100,7 +100,7 @@ function DiaryForm({ open, onClose }: OP) {
   const own = useOwnSubject();
   const subj0 = (c: string) => own(c) ?? (v.mySubjects(c).includes("English") ? "English" : v.mySubjects(c)[0] ?? "");
   const minDate = minTodayIso(v.today);
-  const [f, setF] = useState({ type: "Homework" as "Homework" | "Diary" | "Notice", cls: cls0, subject: subj0(cls0), title: "", body: "", due: addDays(minDate, 3), notify: true });
+  const [f, setF] = useState({ type: "Homework" as "Homework" | "Diary" | "Notice", cls: cls0, subject: subj0(cls0), title: "", body: "", due: nextSchoolDay(addDays(minDate, 3)), notify: true });
   const [err, setErr] = useState("");
   const up = (x: Partial<typeof f>) => setF((y) => ({ ...y, ...x }));
   const save = () => {
