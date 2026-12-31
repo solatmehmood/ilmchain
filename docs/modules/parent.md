@@ -183,3 +183,4 @@ Sign-in e-mail (2026-12-28): a parent cannot change it; School Admin does, from 
 `ParentTabs` is rendered inside each Studies / Contact view (below the head or the stat cards), not by the layout. The menu links to the group's first enabled tab.
 
 `PATCH /api/auth/me` refuses an invalid phone for every role (2026-12-30).
+- Report Card print (2026-12-31): a print-only heading (`.pc-print-head`) shows school, student, class and roll.

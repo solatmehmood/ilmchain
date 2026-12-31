@@ -318,7 +318,11 @@ export function ClassFeesView() {
                         {s.discount !== "None" ? <div className="cell-sub">{s.discount}</div> : null}
                       </td>
                       <td className="r num">{c ? money(c.paid) : "—"}</td>
-                      <td className="r num strong">{c ? (cBal(c) ? money(cBal(c)) : "—") : "—"}</td>
+                      <td className="r num strong">
+                        {c ? (cBal(c) ? money(cBal(c)) : "—") : "—"}
+                        {/* Not charged yet: Record Payment adds it (and can waive it). */}
+                        {c && !c.fine && cBal(c) && v.policy.lateFine && v.today > dueOn(c) ? <div className="cell-sub">+ {money(v.policy.lateFine)} late fine</div> : null}
+                      </td>
                       <td>
                         <Badge kind={FEE_K[st]}>{st}</Badge>
                         {c && v.remindedIds[s.id] && cBal(c) ? (

@@ -9,10 +9,12 @@ import { Icon } from "@/components/design/Icon";
 import { REMARK, gradeFor, gradeKind, pad, usePcUi, usePcView } from "@/components/parent/pcUi";
 import { PcBadge, PcHead, PcStat, Segx } from "@/components/parent/pcKit";
 import { printEl } from "@/lib/design/print";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 export function ParentReportCardView() {
   const { ui, setUi } = usePcUi();
   const v = usePcView();
+  const school = useAuth().activeSchool?.name;
   const s = v.child, term = ui.reportTerm;
   const rowsAll = v.reportRows(s, term);
   const nSub = rowsAll.length;
@@ -51,6 +53,10 @@ export function ParentReportCardView() {
         <Segx opts={[["First Term", "First Term"], ["Mid-Term", "Mid-Term"], ["Final Term", "Final Term"]]} cur={term} onPick={(x) => setUi({ reportTerm: x })} />
       </div>
       <div className="card" id="report-doc">
+        <div className="pc-print-head">
+          <b>{school}</b>
+          <span>{`Report Card · ${s.name} · ${s.className} · Roll ${pad(s.roll)}`}</span>
+        </div>
         {nSub ? (
           <div className="t-att-tb2">
             <b>{term}</b>
