@@ -55,7 +55,7 @@ web/                       the app
   scripts/design-qa         QA harness (see QA_PLAYBOOK)
   scripts/theme             build-ilmchain-theme.cjs
 ```
-Legacy leftovers still in `components/parent/` (ParentAttendanceView, ParentExamsView, ParentFeedbackView, ChildSwitcher…) and the
+Legacy leftovers still in `components/parent/` (ChildSwitcher…) and the
 Tailwind `AppShell` are not used by ported routes. Legacy routes `/parent/exams`, `/parent/feedback`, `/parent/attendance` redirect to
 `/parent/tests`, `/parent/complaints`, `/parent`.
 
