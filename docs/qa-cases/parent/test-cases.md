@@ -18,7 +18,7 @@ Runner: `web/scripts/qa-knowledge/ad-cases/holiday.cjs`, `parent-fees.cjs`, `par
 | PA-FEE-02 | Regression | Paid tab, click a payment | Receipt opens | Pass 2026-12-28 |
 | PA-FEE-03 | Regression | Pick the other child pill | Name and amounts change to that child | Pass 2026-12-28 |
 | PA-FEE-05 | Regression | Pick a month in the calendar, then Reset | Only that month is listed; Reset brings all back | Pass 2026-12-28 |
-| PA-FEE-07 | Regression | In January 2027 open an "All months" picker on Fees | Calendar opens on 2027 | Not run |
+| PA-FEE-07 | Regression | In January 2027 open an "All months" picker on Fees | Calendar opens on 2027 | Pass 2026-12-31 (staging, browser clock) |
 | PA-FEE-06 | Regression | Compare the To Pay and Paid tabs | To Pay has no paid month; Paid has only payments | Pass 2026-12-28 |
 | PA-FEE-04 | Smoke | Open the page | No console errors | Pass 2026-12-28 |
 | PA-DIA-01 | Smoke | Open Diary and click an entry | Full entry opens | Pass 2026-12-28 |

@@ -16,7 +16,7 @@
 | SO-STAFF-06 | Regression | Delete the only School Admin of a campus | Refused | Pass 2026-12-29 |
 | SO-STAFF-07 | Regression | Staff Directory at 1440, 1280, 1024, 390 | No overflow or overlap; cards at 1200 and below | Pass 2026-12-29 |
 | SO-STAFF-08 | Regression | Filter campus and role, then Export | File holds only the filtered rows | Pass 2026-12-29 |
-| SO-CAMP-JAN-01 | Regression | In January 2027 export Campus Summary | Columns "January Billed / Collected", file `campus-summary-2027-01.csv` | Not run |
+| SO-CAMP-JAN-01 | Regression | In January 2027 export Campus Summary | Columns "January Billed / Collected", file `campus-summary-2027-01.csv` | Pass 2026-12-31 (staging, browser clock) |
 | SO-STAFF-09 | Regression | Add a Teacher: pick a class, tick subjects, repeat for another class | Assignment saved as "5-A (English, Urdu) · 5-B (Science)"; no field for other roles | Pass 2026-12-29 |
 | SO-STU-01 | Regression | Students page: class filter, search, change page | Only that class listed, classes in school order, 20 rows per page; no overflow at 1440 and 390 | Pass 2026-12-29 |
 | SO-FIN-01 | Regression | Fees And Expenses: both tabs at 1440 and 390, change filters | Charts fill the card; tabs and filters in one bar; Reset only after a change; no rate for a campus with nothing billed | Pass 2026-12-29 |
@@ -76,7 +76,7 @@
 | SO-UI-01 | Regression | Every Owner page and drawer at 390 and 820 wide | No sideways overflow | Pass 2026-12-29 |
 | SO-SEC-03 | Security | Owner reads, sets, approves and pays another school's salary by id | Refused; nothing changed | Pass 2026-12-29 |
 | SO-SEC-04 | Security | Owner or teacher reads or writes another school's test marks; Owner writes own school's marks | Refused; no marks stored | Pass 2026-12-29 |
-| SO-SEC-AVATAR | Security | `PATCH /api/auth/me` with bad `avatarUrl` (http, https link, javascript:, svg/html data, empty, number, too long), signed out; pick a text file in Account Settings | 400 and nothing stored; 401 signed out; PNG data / null saved; a direct database write of a link is refused; text file refused with a message | Pass 2026-12-31 (local: link refused by API and database, PNG and null saved; other steps not re-run) |
+| SO-SEC-AVATAR | Security | `PATCH /api/auth/me` with bad `avatarUrl` (http, https link, javascript:, svg/html data, empty, number, too long), signed out; pick a text file in Account Settings | 400 and nothing stored; 401 signed out; PNG data / null saved; a direct database write of a link is refused; text file refused with a message | Pass 2026-12-31 (local: link refused by API and database, PNG and null saved; other steps not re-run; link refused on staging) |
 | SO-RES-09 | Regression | Results: open Tests (then Meetings), change campus | Same tab stays, figures are the new campus's | Pass 2026-12-29 |
 | SO-UI-02 | Regression | Upload buttons: Owner Account Settings, accountant payment proof | Each shows the upload icon | Pass 2026-12-29 |
 | SO-UI-03 | Regression | Upload buttons: Super Admin Account Settings, Add School, Mark Paid, Guides | Each shows the upload icon | Pass 2026-12-29 |
