@@ -359,7 +359,7 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 | AD-OVW-05 | Regression | Every Open button in Needs Attention | Each goes to the matching page | Pass 2026-12-28 |
 | AD-OVW-06 | Regression | Stat cards are clickable | Each opens its page | Pass 2026-12-28 |
 | AD-OVW-07 | Regression | Ticker shows upcoming events and tests | The scheduled quiz appears | Pass 2026-12-28 |
-| AD-OVW-DEMO | Regression | Database mode, school at web address `beacons` with no calendar entries: ticker and School Calendar | No demo events | Not run |
+| AD-OVW-DEMO | Regression | Database mode, school at web address `beacons` with no calendar entries: ticker and School Calendar | No demo events | Not run (no `beacons` school on staging; other schools show no demo events, 2026-12-31) |
 | AD-OVW-08 | Smoke | Open the page | No console errors or failed requests | Pass 2026-12-28 |
 | AD-OVW-09 | Regression | Test clash count matches Tests And Exams | Two papers on one day at different times are not a clash; both screens show the same number | Pass 2026-12-28 |
 
