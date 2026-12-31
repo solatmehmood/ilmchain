@@ -152,4 +152,4 @@ Run 2026-12-28 on a throwaway school (`qa-acc`). Runners: `web/scripts/qa-knowle
 | AC-TAB-01 | Regression | Overview, Fees And Challans, Staff Payroll at 820 and 1024px | No sideways scroll | Pass 2026-12-30 (local) |
 | AC-PRN-BULK-01 | Regression | Fee rules class sheet > Bulk vouchers > Print, save as PDF | One page per student, every student of the class | Pass 2026-12-31 (staging) |
 | AC-PRN-SLIP-01 | Regression | Payslip > Print | Whole payslip on the page | Pass 2026-12-31 (staging) |
-| AC-FINE-ROW-01 | Regression | Class sheet with an overdue voucher; then paid or not yet due | Overdue row shows "+ PKR 500 late fine" under Balance; others do not | Not run |
+| AC-FINE-ROW-01 | Regression | Class sheet with an overdue voucher; then paid or not yet due | Overdue row shows "+ PKR 500 late fine" under Balance; others do not | Pass 2026-12-31 (staging) |
