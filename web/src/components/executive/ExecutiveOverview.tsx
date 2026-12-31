@@ -59,8 +59,8 @@ export function ExecutiveOverview() {
     };
   }, [sessOpen]);
 
-  // With a database the running session may not be one of the design's three: list it as the active one.
-  const sessions = SESSIONS.some((x) => x.id === sessionName) ? SESSIONS : [{ id: sessionName, tag: "Active", tone: "b-green", desc: "Current academic year" }];
+  // With a database only the running session is listed: no other year can be viewed here. The design's three are mock data.
+  const sessions = isSupabaseConfigured() ? [{ id: sessionName, tag: "Active", tone: "b-green", desc: "Current academic year" }] : SESSIONS;
   const curSession = sessions.find((x) => x.id === sessionName) ?? sessions[0]!;
 
   const sum = (f: (v: (typeof V)[number]) => number) => V.reduce((a, v) => a + f(v), 0);
@@ -154,7 +154,7 @@ export function ExecutiveOverview() {
                     onClick={() => {
                       setSessionName(item.id);
                       setSessOpen(false);
-                      designToast("Academic session switched.", "info", `Now viewing Session ${item.id} across ${school}.`);
+                      if (!on) designToast("Academic session switched.", "info", `Now viewing Session ${item.id} across ${school}.`);
                     }}
                   >
                     <span style={{ minWidth: 0, flex: 1 }}>
