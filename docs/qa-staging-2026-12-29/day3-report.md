@@ -20,16 +20,17 @@ Tests with marks and upcoming tests for one class teacher in each school, Final 
 | D3-03 | - | Withdrawn: the tests API already refuses class and room clashes (`lib/supabase/testSlot.ts`) | Not a bug |
 
 ## Script faults (not app bugs)
-- School A has the December electricity bill (PKR 48,500) twice: a wrong column name in the script posted it again. Owner totals include both.
-- Teacher feedback was saved as "Needs Improvement" with a positive note (script left the default type).
+- School A December electricity bill (PKR 48,500) was posted twice (wrong column name in the script). Second row removed 31 Dec; copy in `run/d3-removed-bill.json`.
+- Teacher feedback was saved as "Needs Improvement" with a positive note (script left the default type). All three notes set to Appreciation 31 Dec.
 - One Teacher run hung for about two hours and was stopped.
 
 ## Not run
 Room clash (no two classes share a room), School B second-class paper, School Owner reply to a complaint, fee collection for 31 Dec, Bulk voucher print, parent screen of a student on Leave, salary rule for late days (saved, never triggered), second payment tried through the API, D2-01 date retest (run 1 to 3 Jan), AI Assistant, e-mail inbox check.
 
-## Pending outside this run
-Homework due date could default to a Sunday; fix `c0e86c1` is deployed, not retested.
-Database check: `campus_salary_rules` policies call helpers without a `(select ...)` wrapper (speed only).
+## Fixed after the run (31 Dec)
+- Homework due date defaulted to Sunday 3 Jan (`c0e86c1` had not covered it): now skips Sunday
+- `campus_salary_rules` policies wrapped (migration `202612460001`); access unchanged, database check clean
+- School Owner bell reads "Replied, not yet resolved": pass
 
 ## Next
 Day 4: corrections, leave and late, capacity, wrong input, passwords, phone screen, slow internet.

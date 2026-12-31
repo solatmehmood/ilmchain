@@ -218,4 +218,4 @@ Add drawer shows the chosen child on top; a row opens a read-only drawer (`desig
 
 `PATCH /api/auth/me` refuses an invalid phone for every role (2026-12-30).
 
-Form dates (online class, test, meeting) default to Monday to Saturday; only Sunday is skipped (owner, 2026-12-30).
+Form dates (online class, test, meeting, homework due) default to Monday to Saturday; only Sunday is skipped (owner, 2026-12-30).

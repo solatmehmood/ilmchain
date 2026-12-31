@@ -89,6 +89,7 @@ const CAST = [
         const opt = first ? p.locator('.ss-list:visible .ss-opt-lbl', { hasText: first }) : p.locator('.ss-list:visible .ss-opt-lbl', { hasText: '·' });
         const who = await opt.first().innerText(); await opt.first().click(); await wait(400);
         await d().locator('textarea[name=note]').fill('Participates well in class and helps classmates. Please practise ten minutes of reading at home each evening.');
+        await d().locator('.ss-wrap:has([name=type])').click(); await wait(400); await p.locator('.ss-list:visible .ss-opt-lbl', { hasText: 'Appreciation' }).click(); await wait(300);
         const r = await sent('/api/teacher/student-feedback', () => d().locator('button[type=submit]').click());
         out(r.status > 0 && r.status < 300, 'd3-feedback', `${c.key} about ${who}: ${r.status} ${r.body?.error || ''}`);
       });
