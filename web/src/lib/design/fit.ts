@@ -22,7 +22,7 @@ function fitTable(wrap: HTMLElement) {
   delete table.dataset.tight;
   // Phones keep the sideways scroll; squeezing every column there is unreadable.
   if (window.innerWidth <= 640) return;
-  for (const level of ["1", "2"]) {
+  for (const level of ["1", "2", "3"]) {
     if (!overflows()) return;
     table.dataset.tight = level;
   }

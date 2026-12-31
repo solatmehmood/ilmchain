@@ -16,7 +16,7 @@ Login: `/beacons/login` → `imran.malik@family.pk` / `Beacons@2026`. Demo today
 | p-ptm | `/parent/ptm` (new) | `ParentPtmView.tsx` |
 | p-guides | `/parent/guides` | `ParentGuidesView.tsx` → shared `SuperAdminGuidesView` (viewer `parent`) |
 | account-settings | `/parent/settings` | `ParentAccountView.tsx` → shared `ExecutiveAccountView` (`canBrand={false}`) |
-| legacy | `/parent/exams` → `/parent/tests`, `/parent/feedback` → `/parent/complaints`, `/parent/attendance` → `/parent` (redirects), `/parent/[...slug]` placeholder | — |
+| legacy | `/parent/exams` → `/parent/tests`, `/parent/feedback` → `/parent/complaints`, `/parent/attendance` → `/parent` (redirects), `/parent/[...slug]` redirects to Overview | — |
 
 ## Architecture
 - Shell: `ROLE_SHELL.parent = useParentShell` (`parent/parentShellConfig.tsx`): design NAV.parent with feature gates (`fees diary online testsched exams complaints ptm guides`), portal feature off → no pages + side-note, nav counts (`p-fees` unpaid challans of the shown child, `p-ptm` upcoming meetings; both amber), BNAV overview / fees / diary, bell = design `notifications()` parent branch (fee due + 2 latest diary items), quick-search action "Submit complaint or feedback", campus tenant pill, ticker + banner, extras `QuickSearchBox` + `ParentOverlayHost`.

@@ -231,20 +231,6 @@ export function pcCSV(file: string, rows: Array<Array<string | number>>, msg: st
   designToast(pf(msg), "ok");
 }export const pFmt = { fshort, money };
 
-/** Design printEl(): print only the given element (.print-target). */
-export function printEl(id: string) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.classList.add("print-target");
-  const done = () => {
-    el.classList.remove("print-target");
-    window.removeEventListener("afterprint", done);
-  };
-  window.addEventListener("afterprint", done);
-  window.print();
-  setTimeout(done, 1000);
-}
-
 /** Day-and-month tile at the start of a row. */
 export function DateTile({ date }: { date: string }) {
   const [day, month] = fshort(date).split(" ");

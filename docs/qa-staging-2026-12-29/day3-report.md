@@ -34,3 +34,6 @@ Room clash (no two classes share a room), School B second-class paper, School Ow
 
 ## Next
 Day 4: corrections, leave and late, capacity, wrong input, passwords, phone screen, slow internet.
+
+## Run later on 31 Dec
+Room clash, School B second-class paper, School Owner reply, fee for 31 Dec and second payment refused, parent screen for Leave, late-days rule (PKR 1,500 on 39,000): pass. Bulk voucher print: fail (first student only).

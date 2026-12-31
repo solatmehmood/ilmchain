@@ -10,6 +10,7 @@ import {
   requireApiAuth,
 } from "@/lib/supabase/apiGuard";
 import { PHONE_ERROR, isValidPhone } from "@/lib/utils/phone";
+import { NAME_ERROR } from "@/lib/utils/studentCsv";
 
 const ALLOWED_CONCESSIONS = new Set([
   "None",
@@ -140,6 +141,10 @@ export async function POST(request: Request) {
       failed.push({ rowNum, name: fullName || "(unnamed)", error: "Name, class, and guardian are required." });
       return;
     }
+    if (fullName.length > 120 || guardianName.length > 120) {
+      failed.push({ rowNum, name: fullName, error: NAME_ERROR });
+      return;
+    }
     if (guardianEmail && !isValidEmail(guardianEmail)) {
       failed.push({ rowNum, name: fullName, error: "Invalid guardian email." });
       return;
@@ -220,8 +225,8 @@ export async function POST(request: Request) {
         session_id: session.id,
         class_id: cls?.id ?? null,
         class_name: resolvedClassName,
-        full_name: fullName.slice(0, 120),
-        guardian_name: guardianName.slice(0, 120),
+        full_name: fullName,
+        guardian_name: guardianName,
         guardian_email: guardianEmail || null,
         guardian_phone: guardianPhone.slice(0, 40),
         concession_type: concessionType,

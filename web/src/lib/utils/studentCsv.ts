@@ -1,6 +1,8 @@
 import { PHONE_ERROR, isValidPhone } from "@/lib/utils/phone";
 import type { FeeDiscountType } from "@/lib/types/domain";
 
+export const NAME_ERROR = "Names can be at most 120 characters.";
+
 export interface BulkStudentRowInput {
   full_name: string;
   class_name: string;
@@ -167,6 +169,7 @@ export function parseStudentsCsv(
 
     if (!full_name) errors.push("Student name is required.");
     if (!guardian_name) errors.push("Guardian name is required.");
+    if (full_name.length > 120 || guardian_name.length > 120) errors.push(NAME_ERROR);
 
     const matchedClass = matchClassLabel(rawClass, validClasses);
     if (!rawClass) {

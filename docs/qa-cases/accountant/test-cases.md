@@ -150,3 +150,4 @@ Run 2026-12-28 on a throwaway school (`qa-acc`). Runners: `web/scripts/qa-knowle
 | AC-UI-90 | Regression | Salary Structure drawer and Staff Payroll rows for a teacher | Role shown once ("Teacher", not "Teacher · Teacher") | Pass 2026-12-29 |
 | AC-VCH-DUE-01 | Regression | Early in the month and late in it, generate a voucher (row Generate, class Generate, Bulk challans) | Due date defaults to exactly 7 days from today; changing the month keeps it; not overdue next day | Not run |
 | AC-TAB-01 | Regression | Overview, Fees And Challans, Staff Payroll at 820 and 1024px | No sideways scroll | Pass 2026-12-30 (local) |
+| AC-PRN-BULK-01 | Regression | Fee rules class sheet > Bulk vouchers > Print, save as PDF | One page set per student, every student of the class | Fail 2026-12-31 (staging) |

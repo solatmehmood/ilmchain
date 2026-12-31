@@ -19,7 +19,8 @@ import { ReceiptDoc, VoucherDoc, type FeeDocCtx } from "@/components/accountant/
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { MOCK_PROFILES } from "@/lib/services/mockData";
 import { dow, usePcUi, usePcView, type PcOverlay } from "@/components/parent/pcUi";
-import { PcBadge, WEEKDAY, dlCSV, exportDef, feeSt, printEl, t12 } from "@/components/parent/pcKit";
+import { PcBadge, WEEKDAY, dlCSV, exportDef, feeSt, t12 } from "@/components/parent/pcKit";
+import { printEl } from "@/lib/design/print";
 
 type OP = { open: boolean; onClose: () => void };
 type V = ReturnType<typeof usePcView>;

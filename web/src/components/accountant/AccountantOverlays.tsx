@@ -30,6 +30,7 @@ import { cBal, cTotal, feeSt, gradeNum, gradeOf, issuedOf, pad2, useAcUi, useAcV
 import { payslipNet } from "@/lib/services/accountantStore";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import type { CampusBank, ExtraChargeItem, FeeChallan, FeeDiscountType, FeePayment, PayrollPaymentMethod, PayrollSlip, Student } from "@/lib/types/domain";
+import { printEl } from "@/lib/design/print";
 
 type OP = { open: boolean; onClose: () => void };
 /** What the printable receipt / voucher documents need (AcView satisfies it; the parent portal passes its own). */
@@ -48,20 +49,6 @@ export interface FeeDocCtx {
 const discName = (c: FeeChallan, d?: string) => (c.discountType && c.discountType !== "None" ? c.discountType : (d ?? "").replace(/\s*\d+%$/, ""));
 const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const METHODS: FeePayment["method"][] = ["Cash", "Online (1Link)"];
-
-/** Design printEl(): print only the given element (.print-target). */
-function printEl(id: string) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.classList.add("print-target");
-  const done = () => {
-    el.classList.remove("print-target");
-    window.removeEventListener("afterprint", done);
-  };
-  window.addEventListener("afterprint", done);
-  window.print();
-  setTimeout(done, 1000);
-}
 
 export function AccountantOverlayHost() {
   const { overlay, close } = useAcUi();
