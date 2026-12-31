@@ -251,7 +251,7 @@ Full handoff, commands and rules: `docs/progress/backend.md`. Deploy notes: `doc
 - Standing rules from those notes: reads that match rows by class name are scoped to the current session (`lib/supabase/currentSession.ts`); a one-campus principal sees every page regardless of Multi-Campus Oversight; teachers read attendance and exam marks of their own classes only; app-only (Supabase mode): student "Edit details", section capacity enforced, sections with students cannot be deleted; all roles are finalised locally before staging; seeded test school `qa-alnoor` stays on the local DB.
 - "Today" is Pakistan time: use `getAppToday()` / `appDate()` from `lib/config/demoDate.ts`, never `toISOString().slice(0, 10)` (UTC, yesterday until 05:00 PKT).
 - SA `smoke.cjs` step "cmdk quick search" times out after the 375px mobile step; manual check at 1440 + 375 works (opens `?open=sch-2` drawer) — harness timing, not app.
-- App `students` module shows "Students & Admissions" where the design shows "Parent Portal" (awaiting user decision).
+- App `students` module reads "Students & Admissions" (design: "Parent Portal"); kept (owner, 2026-12-31).
 - CSV exports download as plain `.csv` (user, 2026-12-25; replaces the earlier zip policy).
 - Default mode stays mock unless `NEXT_PUBLIC_BACKEND=supabase` is set; `feat/supabase-backend` is **Conditional GO for Soft Launch / Pilot** once merged to `main` with Vercel env vars + clean Production Supabase DB + verified custom-domain `EMAIL_FROM`. Remaining DB gaps: see "Remaining gaps" above.
 - Owner rules (2026-12-26): class fee is per grade; sibling suggestions need same guardian name and phone; syllabus percentages are covered topics over total topics; a part-marked result shows "Incomplete".

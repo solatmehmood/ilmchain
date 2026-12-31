@@ -215,7 +215,7 @@ export function useAdminView() {
       : { ...DEFAULT_SESSION, days: "Monday – Friday", ...ext.session };
     const staff = admin.staff.filter((s) => !ext.delStaff.includes(s.id));
     // Same rule as the ticker: demo calendar events never appear for a real school.
-    const demoEvents = backend && activeSchool?.slug !== "beacons" ? [] : AD_EVENTS;
+    const demoEvents = backend ? [] : AD_EVENTS;
     const events = [...demoEvents, ...ext.events].filter((e) => !ext.delEvents.includes(e.id));
     const students = backend ? admin.students : admin.students.map((s) => (s.id in ext.fam ? { ...s, familyId: ext.fam[s.id] ?? undefined } : s));
     return {

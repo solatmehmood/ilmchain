@@ -25,7 +25,7 @@ export function schoolTicker(
   own?: Array<{ icon: string; date: string; title: string; who: string }>
 ): React.ReactNode {
   // Never leak hardcoded Beaconwood demo calendar events to other tenants in live Supabase mode.
-  if (!own && isSupabaseConfigured() && school?.slug !== "beacons") return undefined;
+  if (!own && isSupabaseConfigured()) return undefined;
   const items = own ?? SCHOOL_TICKER_EVENTS;
   if (!items.length) return undefined;
   const one = (hidden: boolean) => (

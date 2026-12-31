@@ -15,9 +15,6 @@ Check here before debugging. Items are classified: **APP** (real, open), **DATA*
 **Before production**
 - Password policy and Auth rate limits set by hand in the Supabase dashboard; pending migrations (`docs/OPEN_ITEMS_LOG.md`); own Supabase project and first Super Admin.
 
-**Waiting on the owner**
-- `students` module naming.
-
 **Not tested**
 - E-mail delivery; staging run Days 3-5; the 2026-12-30 fixes on staging.
 
@@ -40,7 +37,6 @@ High-priority bugs fixed and flat pricing built (branch `feat/flat-pricing`, loc
 - **APP** Admin session term options are hardcoded "Term 1/2/3" (`AdminOverlays.tsx` ~1029); the design shows seed terms "First Term/Mid-Term/Final Term" (classified DATA).
 - **APP** `NoticesPtmView.tsx` contains the word SMS in a code comment only (UI is clean).
 - **APP** Toast close button in the design toast DOM lacks the design's `data-action` (QA treated as no GAP).
-- **DECISION** App `students` module shows "Students & Admissions" where the design shows "Parent Portal" (awaiting user).
 - **DECISION** Parent voucher "Record payment" intentionally not ported (design opens the accountant pay form listing every school challan = cross-family leak + writes accountant data). QA accepted as app-only exception; a family-scoped version would need a user decision.
 
 ## Data-dependent behaviours that QA cannot exercise (app data lacks them)
