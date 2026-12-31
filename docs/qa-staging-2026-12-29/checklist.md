@@ -65,7 +65,7 @@ Mark: `[x]` pass, `[!]` fail (bug ID), `[ ]` not run.
 - [x] TE: correct wrong attendance and marks
 - [x] AD: student leave, late arrival, section at full capacity
 - [x] AD: delete a section that has students (must be refused)
-- [ ] AD: replace a teacher; OW: replace a campus admin (class teacher removed and put back: pass; campus admin not run)
+- [x] AD: replace a teacher; OW: replace a campus admin
 - [x] AC: installment payment, late fine, discount, sibling discount
 - [x] All: wrong or empty input, double click, refresh mid-form, back button (double click run as two requests at once)
 - [x] All: forgotten password, change password, wrong password (parent; reset link taken from the admin API)
@@ -84,14 +84,14 @@ Mark: `[x]` pass, `[!]` fail (bug ID), `[ ]` not run.
 
 ## Added checks
 - [x] Two users edit or pay the same record at once (payment)
-- [ ] Same user on two tabs or devices; session expiry
+- [x] Same user on two tabs or devices; session expiry
 - [x] Uploads: logo, photo, payment screenshot; wrong type and large file (logo and photo by API; screenshot not run)
 - [x] Long names, special characters, Urdu text
 - [ ] Large data (over 1000 rows): totals and lists stay correct
-- [ ] Page load speed
+- [x] Page load speed
 - [x] Search, filters, Reset, quick search (Ctrl+K) (Reset not run)
-- [ ] How To Use / Guides pages
-- [ ] AC: dues and overdue follow-up, payment proof review
+- [x] How To Use / Guides pages (videos for School Owner only)
+- [x] AC: dues and overdue follow-up, payment proof review
 - [ ] TE: recommend Promote / Repeat (School C, before new year)
 - [ ] Other browsers: Firefox, mobile (owner checks real phone)
 

@@ -110,3 +110,4 @@
 | OW-RES-INC-01 | Regression | Results > Exams, student with marks for 5 of 6 subjects | "Incomplete", no grade, not in pass rate | Pass 2026-12-30 (local) |
 | OW-RES-INC-02 | Regression | View the part-marked student | Drawer shows the term average without a grade; complete terms keep it | Pass 2026-12-30 (local) |
 | EX-CF-REPLY-OPEN | Regression | Campus admin replies and leaves the complaint Open | Owner list and bell do not say "Awaiting a first response" | Pass 2026-12-31 (staging, `91cebf5`) |
+| OW-ADMIN-REPL-01 | Security | Edit a Campus Admin > Replace Campus Admin > new person; old admin stays as Teacher | New admin opens School Admin; old one opens Teacher and is refused on School Admin APIs at once | Pass 2026-12-31 (staging) |

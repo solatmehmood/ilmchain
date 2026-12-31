@@ -469,3 +469,4 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 | AD-PHONE-01 | Security | Admit, edit and import a student with guardian phone "abc" | Refused; an old stored number does not block other edits | Pass 2026-12-30 (local, admit and import API) |
 | AD-NAME-LEN-01 | Regression | Admit, edit and import a student with a name over 120 characters | Refused; nothing cut or saved | Pass 2026-12-31 (staging) |
 | AD-TAB-768 | Regression | School Owner Overview, Campus Selector, Results; Teacher and Parent Timetable at 768px | No sideways scroll | Pass 2026-12-31 (staging) |
+| AD-SESS-01 | Security | Same admin on two tabs and two devices; Logout on one | Both work; after Logout the session is refused on every tab and device | Pass 2026-12-31 (staging) |
