@@ -46,7 +46,7 @@ Mark: `[x]` pass, `[!]` fail (bug ID), `[ ]` not run.
 - [x] TE: today's schedule, attendance, diary, syllabus progress
 - [x] AD: new admission mid-session, edit student, school calendar holiday or event
 - [x] AD: change guardian email, parent signs in with it
-- [!] AC: fee voucher, cash and online (1Link) payments, bulk vouchers (D2-01 fixed; Bulk print fails, run 31 Dec)
+- [x] AC: fee voucher, cash and online (1Link) payments, bulk vouchers (D2-01 and bulk print fixed)
 - [x] PA: switch between children, attendance, diary, timetable, syllabus, fees
 - [x] OW: overview, campus cards, staff directory
 - [x] Attendance and fee figures match across roles
@@ -69,7 +69,7 @@ Mark: `[x]` pass, `[!]` fail (bug ID), `[ ]` not run.
 - [x] AC: installment payment, late fine, discount, sibling discount
 - [x] All: wrong or empty input, double click, refresh mid-form, back button (double click run as two requests at once)
 - [x] All: forgotten password, change password, wrong password (parent; reset link taken from the admin API)
-- [!] All: phone screen (390px) and laptop screen (table scroll, see KNOWN_ISSUES)
+- [x] All: phone screen (390px) and laptop screen
 - [x] All: slow internet (one page per school role)
 
 ## Day 5: closing, security, report
@@ -86,7 +86,7 @@ Mark: `[x]` pass, `[!]` fail (bug ID), `[ ]` not run.
 - [x] Two users edit or pay the same record at once (payment)
 - [ ] Same user on two tabs or devices; session expiry
 - [x] Uploads: logo, photo, payment screenshot; wrong type and large file (logo and photo by API; screenshot not run)
-- [!] Long names, special characters, Urdu text (API cuts a long name)
+- [x] Long names, special characters, Urdu text
 - [ ] Large data (over 1000 rows): totals and lists stay correct
 - [ ] Page load speed
 - [x] Search, filters, Reset, quick search (Ctrl+K) (Reset not run)

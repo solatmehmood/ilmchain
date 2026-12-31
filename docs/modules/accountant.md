@@ -135,3 +135,5 @@ Payroll sub-lines and the Salary Structure drawer use `roleLine` (`acKit.tsx`): 
 ## Fixes 2026-12-30
 
 - Tables tighten from 641px (tablets), not 901px: `lib/design/fit.ts`, `design-fixes.css`; icon-only buttons keep their icon.
+
+Print buttons (all roles) use `lib/design/print.ts`: a copy of the document goes under `<body>`, so drawers do not clip it.

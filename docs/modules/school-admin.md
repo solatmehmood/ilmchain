@@ -280,3 +280,5 @@ Tests "This week / next week" counts coming tests Monday to Sunday (Saturday inc
 - Import Students preview (`.csv-preview`): words stay whole, only the guardian contact line may break.
 
 Guardian phone is checked by admit, edit (only when changed) and CSV import (2026-12-30).
+
+Student and guardian names over 120 characters are refused by admit, edit and import (2026-12-31).
