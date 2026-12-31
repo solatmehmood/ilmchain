@@ -35,11 +35,8 @@ export async function PATCH(request: Request) {
   if (body.avatarUrl !== undefined) {
     // The old 500-char slice cut data URLs in half; images are re-encoded client-side (400px), so allow up to 200k chars.
     const v = body.avatarUrl;
-    const ok =
-      v === null ||
-      (typeof v === "string" &&
-        ((/^https:\/\/\S+$/.test(v) && v.length <= 500) ||
-          (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length <= 200_000)));
+    // Uploaded images only: an outside link would let its host log who views the picture.
+    const ok = v === null || (typeof v === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length <= 200_000);
     if (!ok) return NextResponse.json({ ok: false, error: "Invalid profile picture." }, { status: 400 });
     patch.avatar_url = v;
   }

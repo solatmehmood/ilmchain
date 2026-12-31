@@ -182,7 +182,7 @@ Formulas: December fees = app billed/collected. Term attendance = app `attendanc
 - Reuses `super-admin/SuperAdminGuidesView` with `viewer="group"` and a `GpHead` head: only group guides (`useShell().guides`), no role tabs, no Add / Edit / Remove (design `guideMgr()`), empty text "Try another topic.", player button "Open {module}" → module page. SA renders the same component with defaults (DOM unchanged).
 
 ### Account Settings (`executive/ExecutiveAccountView.tsx`, design `account-settings` with `canBrand`)
-- Personal Profile: upload/remove picture (compressed), name, phone, email (read-only: sign-in identity) → **Save Changes** (`updateProfileSelf`, toast "Account settings saved."); Cancel / Back To Overview → `/owner`.
+- Personal Profile: upload/remove picture (compressed), name, phone, email (read-only: sign-in identity) → **Save Changes** (`updateProfileSelf`, toast "Account settings saved."); Cancel / Back To Overview → `/owner`. A picture is an uploaded PNG, JPEG or WebP only; links are refused by the API and the database (all roles, 2026-12-31).
 - School Logo And Portal Accent Color: upload logo (`school-logo` compression) / Reset To Crest → `updateSchoolState(logoUrl)`; 4 presets + custom picker → `updateSchoolState(accentColor)` and `--school-accent` (feeds the branded `/<slug>/login`); hex values in `lib/design/markup.ts` `ACCENT_PRESETS`. Logout box → `signOut()`; shows `ilmchain.com/<slug>/login`.
 
 Overlays live in `executive/ExecutiveOverlays.tsx`. Shared bits (`GpStat` icon/tone map, `GpHead`, `ExportBtn`, `GpBadge`, `Person`, `Segx`, `pf` pluralFix, `amp` titleFix) live in `executive/gpKit.tsx`.
