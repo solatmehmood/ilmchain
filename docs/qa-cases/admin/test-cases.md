@@ -467,3 +467,5 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 | AD-CLS-NAME-01 | Regression | Two teachers with one name: change a section's class teacher to the other one; open Staff | Picker shows e-mails; the chosen account is saved; each row lists only their classes | Pass 2026-12-30 (local) |
 | AD-IMP-UI-01 | Regression | Import Students preview with a long guardian name and e-mail | All six columns visible, headings unbroken, no sideways scroll | Pass 2026-12-30 (local) |
 | AD-PHONE-01 | Security | Admit, edit and import a student with guardian phone "abc" | Refused; an old stored number does not block other edits | Pass 2026-12-30 (local, admit and import API) |
+| AD-NAME-LEN-01 | Regression | Admit, edit and import a student with a name over 120 characters | Refused; nothing cut or saved | Pass 2026-12-31 (staging) |
+| AD-TAB-768 | Regression | School Owner Overview, Campus Selector, Results; Teacher and Parent Timetable at 768px | No sideways scroll | Pass 2026-12-31 (staging) |
