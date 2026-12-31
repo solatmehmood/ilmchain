@@ -45,7 +45,7 @@ const PAGES = ['', '/campuses', '/staff', '/finance', '/ops', '/complaints', '/n
       chk(r.status === 400, 'avatar', `${label} is refused`, r.status);
     }
     let r = await api(p, 'PATCH', '/api/auth/me', { avatarUrl: 'https://example.test/a.png' });
-    chk(r.status === 200, 'avatar', 'https URL is accepted', r.status);
+    chk(r.status === 400, 'avatar', 'https URL is refused', r.status);
     r = await api(p, 'PATCH', '/api/auth/me', { avatarUrl: null });
     chk(r.status === 200, 'avatar', 'null removes the picture', r.status);
   });

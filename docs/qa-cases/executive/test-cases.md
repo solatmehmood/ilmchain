@@ -75,7 +75,7 @@
 | SO-UI-01 | Regression | Every Owner page and drawer at 390 and 820 wide | No sideways overflow | Pass 2026-12-29 |
 | SO-SEC-03 | Security | Owner reads, sets, approves and pays another school's salary by id | Refused; nothing changed | Pass 2026-12-29 |
 | SO-SEC-04 | Security | Owner or teacher reads or writes another school's test marks; Owner writes own school's marks | Refused; no marks stored | Pass 2026-12-29 |
-| SO-SEC-AVATAR | Security | `PATCH /api/auth/me` with bad `avatarUrl` (http, javascript:, svg/html data, empty, number, too long), signed out; pick a text file in Account Settings | 400 and nothing stored; 401 signed out; valid https / PNG data / null saved; text file refused with a message | Pass 2026-12-29 |
+| SO-SEC-AVATAR | Security | `PATCH /api/auth/me` with bad `avatarUrl` (http, https link, javascript:, svg/html data, empty, number, too long), signed out; pick a text file in Account Settings | 400 and nothing stored; 401 signed out; PNG data / null saved; a direct database write of a link is refused; text file refused with a message | Pass 2026-12-31 (local: link refused by API and database, PNG and null saved; other steps not re-run) |
 | SO-RES-09 | Regression | Results: open Tests (then Meetings), change campus | Same tab stays, figures are the new campus's | Pass 2026-12-29 |
 | SO-UI-02 | Regression | Upload buttons: Owner Account Settings, accountant payment proof | Each shows the upload icon | Pass 2026-12-29 |
 | SO-UI-03 | Regression | Upload buttons: Super Admin Account Settings, Add School, Mark Paid, Guides | Each shows the upload icon | Pass 2026-12-29 |
