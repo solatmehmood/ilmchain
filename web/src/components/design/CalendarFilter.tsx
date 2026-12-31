@@ -1,5 +1,6 @@
 "use client";
 
+import { getAppToday } from "@/lib/config/demoDate";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/design/Icon";
@@ -10,7 +11,9 @@ const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 // Birth dates need old years, so the list starts in 1970.
 const YEARS = Array.from({ length: 70 }, (_, idx) => 1970 + idx);
 
-function parseYearMonth(value: string, fallbackYear = 2026, fallbackMonth = 12): [number, number] {
+/** Year and month to open on: the value's, else today's. */
+function parseYearMonth(value: string): [number, number] {
+  const [fallbackYear, fallbackMonth] = getAppToday().split("-").map(Number) as [number, number];
   const parts = value.split("-").map(Number);
   const y = parts[0] && parts[0] >= 1970 ? parts[0] : fallbackYear;
   const m = parts[1] && parts[1] >= 1 && parts[1] <= 12 ? parts[1] : fallbackMonth;

@@ -399,6 +399,7 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 |---|---|---|---|---|
 | AD-EXP-01 | Regression | School Admin pages with downloads | No PDF button | Pass 2026-12-28 |
 | AD-EXP-02 | Regression | Accountant and Parent pages with downloads | No PDF button | Pass 2026-12-28 |
+| AD-CAL-JAN-01 | Regression | In January 2027 open the "All months" picker on Expenses | Calendar opens on 2027 | Not run |
 | AD-SEC-01 | Security | Signed out: every School Admin read and write API | All refused (401/403) | Pass 2026-12-28 |
 | AD-SEC-02 | Security | Signed in as parent: every admin write API | All refused; no row changes | Pass 2026-12-28 |
 | AD-SEC-03 | Security | Signed in as teacher: every admin write API | All refused; no row changes | Pass 2026-12-28 |
