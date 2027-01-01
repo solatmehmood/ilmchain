@@ -35,7 +35,7 @@ const SESSIONS: Array<{ id: string; tag: string; tone: string; desc: string }> =
 export function ExecutiveOverview() {
   const router = useRouter();
   const { session, activeSchool } = useAuth();
-  const { setUi, sessionName, setSessionName, staff, payroll } = useExecutive();
+  const { setUi, sessionName, setSessionName, staff, payroll, received } = useExecutive();
   const { C, V, sfeat } = useGpCampuses();
   const [sessOpen, setSessOpen] = useState(false);
   const [rankView, setRankView] = useState("top");
@@ -73,6 +73,7 @@ export function ExecutiveOverview() {
   const monthPrefix = today.slice(0, 7);
   const monthSpend = (t: "OpEx" | "CapEx") => sum((v) => v.expenses.filter((x) => x.type === t && x.date.startsWith(monthPrefix)).reduce((a, x) => a + x.amount, 0));
   const curPayroll = payroll.filter((p) => p.month === monthPrefix).reduce((a, p) => a + p.amount, 0);
+  const curReceived = received.filter((p) => p.month === monthPrefix).reduce((a, p) => a + p.amount, 0);
   const curOp = monthSpend("OpEx"), curCap = monthSpend("CapEx"), curSpend = curOp + curCap;
   const go = (href: string) => router.push(href);
   const inspect = (id: string) => {
@@ -202,7 +203,7 @@ export function ExecutiveOverview() {
         ) : null}
         {sfeat("fees") ? (
           <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpFinView: "fees", gpFinMon: thisMonth(), gpFinCamp: "all", gpFinType: "all" }); go("/owner/finance"); }} title={`View ${curMonYear()} Net Surplus`}>
-            <GpStat label={`${curMonYear()} net surplus`} value={usd(got - curSpend - curPayroll)} sub={isSupabaseConfigured() ? `${curMon()} revenue minus expenses ${usd(curSpend)} and payroll ${usd(curPayroll)}` : `${curMon()} revenue minus ${curMon()} expenses`} />
+            <GpStat label={`${curMonYear()} net surplus`} value={usd((isSupabaseConfigured() ? curReceived : got) - curSpend - curPayroll)} sub={isSupabaseConfigured() ? `Received ${usd(curReceived)} minus expenses ${usd(curSpend)} and payroll ${usd(curPayroll)}` : `${curMon()} revenue minus ${curMon()} expenses`} />
           </button>
         ) : null}
         {sfeat("attendance") ? (

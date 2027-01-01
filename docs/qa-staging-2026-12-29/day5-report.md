@@ -81,3 +81,5 @@ Found in this run (owner: fix all; fixed on branch `fix/test-findings`, tested l
 - U-3 Parent meetings API returns every meeting of the campus (agenda, notes, student ids) to any teacher; the screen shows only their own classes. Fixed on read and save.
 
 Left on staging (School A): second "Amna Rauf" teacher account, two January draft payslips, December payslip now Paid. School C: Promotion draft with Class Two-A set to "Pass Out (last class)" (was blank), two extra Lock / Unlock activity entries.
+
+Later on 2027-01-01: U-1 to U-3 passed on staging. School C: all 12 students set to Repeat, plan confirmed, session 2027–28 started (12 active, same class, 0 alumni; admin, teacher and parent pages load).

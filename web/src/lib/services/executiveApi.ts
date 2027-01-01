@@ -197,9 +197,9 @@ export interface PayrollMonthRow {
   amount: number;
 }
 
-export async function apiFetchExpenses(): Promise<{ expenses: DbExpenseRow[]; payroll: PayrollMonthRow[] }> {
+export async function apiFetchExpenses(): Promise<{ expenses: DbExpenseRow[]; payroll: PayrollMonthRow[]; received: PayrollMonthRow[] }> {
   const j = await call("GET", "/api/executive/expenses");
-  return { expenses: (j.expenses as DbExpenseRow[]) ?? [], payroll: (j.payroll as PayrollMonthRow[]) ?? [] };
+  return { expenses: (j.expenses as DbExpenseRow[]) ?? [], payroll: (j.payroll as PayrollMonthRow[]) ?? [], received: (j.received as PayrollMonthRow[]) ?? [] };
 }
 
 export async function apiCreateExpense(row: Omit<DbExpenseRow, "id">): Promise<void> {

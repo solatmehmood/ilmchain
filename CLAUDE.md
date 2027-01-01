@@ -254,6 +254,7 @@ Full handoff, commands and rules: `docs/progress/backend.md`. Deploy notes: `doc
 - App `students` module reads "Students & Admissions" (design: "Parent Portal"); kept (owner, 2026-12-31).
 - CSV exports download as plain `.csv` (user, 2026-12-25; replaces the earlier zip policy).
 - Default mode stays mock unless `NEXT_PUBLIC_BACKEND=supabase` is set; `feat/supabase-backend` is **Conditional GO for Soft Launch / Pilot** once merged to `main` with Vercel env vars + clean Production Supabase DB + verified custom-domain `EMAIL_FROM`. Remaining DB gaps: see "Remaining gaps" above.
+- Owner rules (2027-01-01, database mode): money received (Collections "Collected", Owner Net Surplus) counts by payment date; billed against collected counts by voucher month. A 1Link reference is used once per school, except months of one student saved together.
 - Owner rules (2026-12-26): class fee is per grade; sibling suggestions need same guardian name and phone; syllabus percentages are covered topics over total topics; a part-marked result shows "Incomplete".
 
 ## Same names (user, 2026-12-30)

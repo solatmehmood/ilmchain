@@ -277,7 +277,7 @@ export function FeesChallansView() {
           <AdStat label="Total billed" value={money(T.tot)} sub="Matching challans" />
         </StatClick>
         <StatClick onClick={() => setUi({ chStatus: "Paid" })}>
-          <AdStat label="Collected" value={money(T.paid)} sub={`${T.tot ? Math.round((T.paid / T.tot) * 100) : 0}% of billed`} />
+          <AdStat label="Collected" value={money(T.paid)} sub={`${T.tot ? Math.round((T.paid / T.tot) * 100) : 0}% of these vouchers' billing`} />
         </StatClick>
         <StatClick onClick={() => setUi({ chStatus: "Overdue" })}>
           <AdStat label="Outstanding" value={money(T.tot - T.paid)} sub={`${n("Overdue")} overdue · ${n("Due")} due`} />

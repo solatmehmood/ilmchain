@@ -29,10 +29,9 @@ export function CollectionsView() {
     return (!collMo || c.month === collMo) && (ui.collCls === "all" || s?.className === ui.collCls) && (!q || `${c.id} ${s?.name ?? ""}`.toLowerCase().includes(q));
   });
   const billed = vouchers.reduce((a, c) => a + cTotal(c), 0), balance = vouchers.reduce((a, c) => a + cBal(c), 0);
-  // With a method picked, "Collected" counts only that method; billed and balance have no method.
-  const ids = new Set(vouchers.map((c) => c.id));
+  // Collected is money received: the receipts listed (payment date). Billed and balance are the month's vouchers.
   const meth = ui.collMeth === "all" ? "" : ui.collMeth;
-  const collected = meth ? sum(pay.filter((p) => ids.has(p.challan_id) && p.method === meth)) : billed - balance;
+  const collected = sum(list);
   const scope = `${ui.collCls === "all" ? "All classes" : ui.collCls} · ${collMo ? monthLabel(collMo) : "all months"}`;
   const selMonth = (m: string) => setUi({ collM: m || "all" });
   const csv = () =>
@@ -66,7 +65,7 @@ export function CollectionsView() {
       />
       <div className="stats mb">
         <AdStat label="Total billed" value={money(billed)} sub={scope} />
-        <AdStat label={meth ? `Collected · ${meth}` : "Collected"} value={money(collected)} sub={billed ? `${Math.round((collected / billed) * 100)}% of billed` : "Nothing billed"} />
+        <AdStat label={meth ? `Collected · ${meth}` : "Collected"} value={money(collected)} sub={pf(collMo ? `Payments dated ${monthLabel(collMo)}` : "All payments")} />
         <StatClick onClick={() => router.push("/accountant/defaulters")}>
           <AdStat label="Balance due" value={money(balance)} sub={pf(`${vouchers.filter((c) => cBal(c) > 0).length} vouchers unpaid`)} />
         </StatClick>

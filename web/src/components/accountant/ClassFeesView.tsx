@@ -255,7 +255,7 @@ export function ClassFeesView() {
           <AdStat label="Billed" value={money(f.billed)} sub={pf(`${f.issued} of ${f.kids.length} vouchers · ${monthLabel(month)}`)} />
         </StatClick>
         <StatClick onClick={() => setUi({ acSt: "Paid" })}>
-          <AdStat label="Collected" value={money(f.got)} sub={`${Math.round(f.rate)}% of billed · ${cnt("Paid")} fully paid`} />
+          <AdStat label="Collected" value={money(f.got)} sub={`${Math.round(f.rate)}% of these vouchers' billing · ${cnt("Paid")} fully paid`} />
         </StatClick>
         <StatClick onClick={() => setUi({ acSt: "Due" })}>
           <AdStat label="Still due" value={money(f.bal)} sub={`${cnt("Partial")} partial · ${cnt("Due")} due`} />

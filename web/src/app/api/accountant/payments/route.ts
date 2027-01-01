@@ -1,3 +1,4 @@
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { randomInt } from "crypto";
 import { appDate } from "@/lib/config/demoDate";
 import {
@@ -123,6 +124,21 @@ export async function POST(request: Request) {
 
   const clientNo = body.receipt_no?.trim() ?? "";
   if (clientNo && !/^RC-\d{4,10}$/.test(clientNo)) return apiError("Invalid receipt_no.", 400);
+  const reference = typeof body.reference === "string" ? body.reference.trim().slice(0, 120) : "";
+  if (reference) {
+    // One transfer, one entry: a reference may not be used again anywhere in the school. Looked up with the service
+    // role so other campuses count. Several months of one student saved together share it, one request each.
+    const admin = createSupabaseAdminClient();
+    const [{ data: challan }, { data: used, error: usedErr }] = await Promise.all([
+      admin.from("fee_challans").select("student_id").eq("id", body.challan_id).eq("school_id", schoolId).maybeSingle(),
+      admin.from("fee_payments").select("receipt_no, student_id, recorded_by, created_at").eq("school_id", schoolId)
+        .ilike("reference", reference.replace(/[\\%_]/g, "\\$&")).order("created_at").limit(100),
+    ]);
+    if (usedErr) return apiError("Could not record the payment. Please try again.", 500);
+    const clash = (used ?? []).find((p) => !(p.student_id === challan?.student_id && p.recorded_by === guard.profile.id && Date.now() - Date.parse(p.created_at) < 120_000));
+    if (clash) return apiError(`Reference ${reference} is already on receipt ${clash.receipt_no}.`, 409);
+  }
+
   // Receipt numbers are unique per school. The 4-digit random suffix collided in about 1 in 140 payments under load,
   // so use a 6-digit suffix and retry with a new number if a duplicate is reported (a client-chosen number is tried once first).
   const makeReceiptNo = () => `RCP-${paidDate.replace(/-/g, "")}-${randomInt(100000, 1000000)}`;
@@ -137,7 +153,7 @@ export async function POST(request: Request) {
       p_method: method,
       p_date: paidDate,
       p_receipt: receiptNo,
-      p_reference: typeof body.reference === "string" ? body.reference.trim().slice(0, 120) : null,
+      p_reference: reference || null,
       p_apply_late_fine: body.apply_late_fine !== false,
     });
     data = res.data;

@@ -21,7 +21,7 @@ Check here before debugging. Items are classified: **APP** (real, open), **DATA*
 - Password policy and Auth rate limits set by hand in the Supabase dashboard; pending migrations (`docs/OPEN_ITEMS_LOG.md`); own Supabase project and first Super Admin.
 
 **Not tested**
-- E-mail inbox arrival (log shows sent); Gemini answers (no `GEMINI_API_KEY` on staging); School C Confirm Promotion / Start New Year / Alumni (passed locally 2027-01-01); replace campus admin; 2-3 Jan dates. Findings U-1 to U-3 of 2027-01-01: `docs/qa-staging-2026-12-29/day5-report.md`, fixed locally on `fix/test-findings`, staging check pending; U-1 cause unknown (parent reads now time out after 30 s).
+- E-mail inbox arrival (log shows sent); Gemini answers (no `GEMINI_API_KEY` on staging); Promote / Pass Out / Alumni on staging (passed locally; School C Start New Year run 2027-01-01 with all Repeat); replace campus admin; 2-3 Jan dates. Findings U-1 to U-3 of 2027-01-01: `docs/qa-staging-2026-12-29/day5-report.md`, fixed locally on `fix/test-findings`, staging check pending; U-1 cause unknown (parent reads now time out after 30 s).
 
 ## Super Admin (2026-12-25)
 High-priority bugs fixed and flat pricing built (branch `feat/flat-pricing`, local, not committed or deployed). Apply migration `202612280001_flat_pricing.sql` before deploying. Open: medium/low bugs under "Known bugs" in `docs/modules/super-admin.md`; `docs/qa-specs/superadmin` baselines still show the plan screens (re-baseline on a mock server).

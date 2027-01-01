@@ -79,7 +79,7 @@ Mark: `[x]` pass, `[!]` fail (bug ID), `[ ]` not run.
 - [x] OW: month-end review, figures match
 - [x] Security: signed out, wrong role, other campus, other school
 - [x] Features unticked by SA disappear for that school (Complaints, Attendance, Exams)
-- [ ] School C only: Promotion, Start New Year, Alumni (permanent) (permanent, waiting for owner)
+- [x] School C only: Promotion and Start New Year (2027-01-01, all Repeat, owner approved); Pass Out and Alumni not run on staging
 - [x] Final report: bugs, not run, ready or not for production (day5-report.md: not ready yet)
 
 ## Added checks
