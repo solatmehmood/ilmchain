@@ -188,4 +188,4 @@ SA-EXP-F1 (Regression, Not run): filter or search, then export CSV on Schools (s
 
 | ID | Tag | Steps | Expected | Result |
 |---|---|---|---|---|
-| SA-SESSION-END-01 | Security | Revoke the session on the server, then save anything | Login page; "Your session ended. Sign in again." | Pass 2027-01-01 (local) |
+| SA-SESSION-END-01 | Security | Revoke the session on the server, then save anything | Login page; "Your session ended. Sign in again." | Pass 2027-01-01 (staging) |

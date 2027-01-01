@@ -6,7 +6,7 @@ Check here before debugging. Items are classified: **APP** (real, open), **DATA*
 
 **Bugs**
 - D5-01..03 fixed 2027-01-01 (`fix/day5-bugs`), checked locally and on staging: Tests And Exams calendar month, Parent bell read state, replied-complaint wording.
-- Fixed 2027-01-01 (`fix/known-problems`, local only): an ended session returns to the login page with "Your session ended. Sign in again." in every role.
+- Fixed 2027-01-01 (`fix/known-problems`, passed on staging): an ended session returns to the login page with "Your session ended. Sign in again." in every role.
 - How To Use (2027-01-01): staging shows the cards in 2.4 s, network quiet at 5-7 s; the earlier 12 s came through the test tool's request relay. Thumbnails now load only near the screen (phones: 2 of 10 at first).
 - "Could Not Load Your Data": likely the test laptop's crash-looping Docker container (`ERR_NETWORK_CHANGED`); not proven.
 - Fixed 2026-12-31, checked on staging: report card print heading; late fine shown on the class sheet row.
@@ -76,7 +76,7 @@ Production build kills any dev server on the same `.next`.
 - Executive campus figures come from `campusStats` in `/api/executive/overview`.
 - Still not saved: SA invoices (no invoices table and nothing issues them), teacher written/practical split beyond the stored extras, parent complaint category/child (no columns).
 - Saved admin extras (events, deleted tests, family links, profile, session) are seen by School Admin only; other roles read their own tables.
-- Fixed 2027-01-01 (local): School Owner month filters showed 0 beyond six months; the overview API now returns twelve (charts still six). Older than a year still shows 0.
+- Fixed 2027-01-01 (checked on staging): School Owner month filters showed 0 beyond six months; the overview API now returns twelve (charts still six). Older than a year still shows 0.
 
 ## 2026-12-15: Super Admin design deviations (approved by the owner, baselines not yet updated)
 - Revenue: only the page-head Export exists (the ledger-card "Export CSV" was removed).
