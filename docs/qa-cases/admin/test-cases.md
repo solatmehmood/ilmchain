@@ -265,7 +265,7 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 | AD-TST-12 | Regression | Schedule an Exam; Tests and Exams tabs | Each tab lists only its own kind | Pass 2026-12-28 |
 | AD-TST-13 | Regression | Class filter and Export | File holds exactly the listed tests | Pass 2026-12-28 |
 | AD-TST-14 | Regression | Delete a scheduled test | A test can be removed (with confirmation) | Pass 2026-12-28 |
-| AD-TST-16 | Regression | On a 1st of month that is not a Monday (1 Jan 2027) open Tests And Exams calendar | Opens the current month | Pass 2027-01-01 (local, D5-01) |
+| AD-TST-16 | Regression | On a 1st of month that is not a Monday (1 Jan 2027) open Tests And Exams calendar | Opens the current month | Pass 2027-01-01 (staging, D5-01) |
 | AD-TST-15 | Regression | The class teacher sees the tests in Calendar view | Listed in Calendar | Pass 2026-12-28 |
 | AD-TST-16 | Security | Admin of another campus or school changes or deletes a test by API | Refused | Pass 2026-12-28 |
 | AD-TST-17 | Smoke | Open the page | No console errors or failed requests | Pass 2026-12-28 |
@@ -362,7 +362,7 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 | AD-OVW-07 | Regression | Ticker shows upcoming events and tests | The scheduled quiz appears | Pass 2026-12-28 |
 | AD-OVW-DEMO | Regression | Database mode, school at web address `beacons` with no calendar entries: ticker and School Calendar | No demo events | Not run (no `beacons` school on staging; other schools show no demo events, 2026-12-31) |
 | AD-OVW-08 | Smoke | Open the page | No console errors or failed requests | Pass 2026-12-28 |
-| AD-OVW-10 | Regression | Reply to a complaint, leave it Open; check Overview Needs Attention | Not described as awaiting a first response | Pass 2027-01-01 (local, D5-03) |
+| AD-OVW-10 | Regression | Reply to a complaint, leave it Open; check Overview Needs Attention | Not described as awaiting a first response | Pass 2027-01-01 (staging, D5-03) |
 | AD-OVW-09 | Regression | Test clash count matches Tests And Exams | Two papers on one day at different times are not a clash; both screens show the same number | Pass 2026-12-28 |
 
 ### Promotion

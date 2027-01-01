@@ -28,7 +28,7 @@ Mark: `[x]` pass, `[!]` fail (bug ID), `[ ]` not run.
 - [x] AC: collect fees (1 Jan)
 - [x] PA: check attendance, diary, fees, notices (1 Jan)
 - [x] OW: check today's figures (1 Jan)
-- [!] All: bell notifications open the right item (1 Jan; D5-02)
+- [x] All: bell notifications open the right item (1 Jan; D5-02 fixed)
 - [x] Re-test yesterday's fixed bugs (from Day 2)
 
 ## Day 1: setup and basic flow
