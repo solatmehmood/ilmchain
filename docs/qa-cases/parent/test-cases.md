@@ -53,4 +53,4 @@ Runner: `web/scripts/qa-knowledge/ad-cases/holiday.cjs`, `parent-fees.cjs`, `par
 
 | ID | Tag | Steps | Expected | Result |
 |---|---|---|---|---|
-| PA-BELL-READ-01 | Regression | Bell: Mark All Read, then reload | Stays read | Pass 2027-01-01 (local, D5-02) |
+| PA-BELL-READ-01 | Regression | Bell: Mark All Read, then reload | Stays read | Pass 2027-01-01 (staging, D5-02) |

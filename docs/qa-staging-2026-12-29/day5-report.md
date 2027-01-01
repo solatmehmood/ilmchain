@@ -40,7 +40,7 @@ Pass
 - SA pages load in January; January payroll empty, December slips separate
 - Bell: parent, admin and owner items open the right place; SA, Accountant, Teacher have none
 
-Bugs, all minor; fixed on `fix/day5-bugs`, checked locally, staging retest pending
+Bugs, all minor; fixed on `fix/day5-bugs`, retest on staging passed
 - D5-01: School Admin > Tests And Exams calendar opens on December 2026 on 1 Jan. Month comes from this week's Monday (`TestScheduleView.tsx:60`). "Today" button then works.
 - D5-02: Parent bell: after Mark All Read, reload shows 3 unread again. Read state is not saved (`pcUi.tsx:119`); Admin stays cleared.
 - D5-03: School Admin Overview says a complaint is "awaiting a reply ... first response" though it was replied to (status still Open). Owner bell words it correctly.
