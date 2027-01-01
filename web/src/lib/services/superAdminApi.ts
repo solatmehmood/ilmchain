@@ -1,3 +1,4 @@
+import { sessionEnded } from "@/lib/services/sessionEnded";
 import { getAppToday } from "@/lib/config/demoDate";
 import type { BillingEmailSettings } from "@/lib/config/billingEmailSettings";
 import type { NewPayment, SchoolPayment } from "@/lib/config/payments";
@@ -36,6 +37,7 @@ async function call(method: string, url: string, body?: unknown): Promise<ApiOk>
     if (err instanceof TypeError) throw new Error(method === "GET" ? "Could not reach the server." : "Could not reach the server. Nothing was saved.");
     throw err;
   }
+  if (res.status === 401) return sessionEnded();
   const json = (await res.json().catch(() => null)) as (ApiOk & { error?: string }) | null;
   if (!res.ok || !json || json.ok !== true) throw new Error(json?.error ?? `Request failed (${res.status}).`);
   return json;

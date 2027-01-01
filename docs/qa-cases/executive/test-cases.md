@@ -111,3 +111,8 @@
 | OW-RES-INC-02 | Regression | View the part-marked student | Drawer shows the term average without a grade; complete terms keep it | Pass 2026-12-30 (local) |
 | EX-CF-REPLY-OPEN | Regression | Campus admin replies and leaves the complaint Open | Owner list and bell do not say "Awaiting a first response" | Pass 2026-12-31 (staging, `91cebf5`) |
 | OW-ADMIN-REPL-01 | Security | Edit a Campus Admin > Replace Campus Admin > new person; old admin stays as Teacher | New admin opens School Admin; old one opens Teacher and is refused on School Admin APIs at once | Pass 2026-12-31 (staging) |
+
+| ID | Tag | Steps | Expected | Result |
+|---|---|---|---|---|
+| SO-SESSION-END-01 | Security | Revoke the session on the server, then save anything | Login page; "Your session ended. Sign in again." | Pass 2027-01-01 (local) |
+| SO-FIN-MONTH-01 | Regression | Fees And Expenses: pick a month 7-12 months back that has vouchers | Its figures, not 0 | Pass 2027-01-01 (local, API returns 12 months) |

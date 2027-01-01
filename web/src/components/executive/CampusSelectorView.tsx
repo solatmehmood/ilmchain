@@ -1463,7 +1463,7 @@ function AttendanceBody({ c, v, noCount }: { c: GpCampus; v: CampusView; noCount
 }
 
 function FeesBody({ c, v, noCount }: { c: GpCampus; v: CampusView; noCount: boolean }) {
-  const M = v.fees.months, rate = cvRate(v);
+  const M = v.fees.months.slice(-6), rate = cvRate(v);
   return (
     <>
       <div className="stats">

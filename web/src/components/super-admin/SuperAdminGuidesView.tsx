@@ -62,12 +62,22 @@ function GuideCard({ g, onOpen }: { g: VideoGuide; onOpen: () => void }) {
   const isLink = !g.videoPath && g.videoUrl && /^https?:/.test(g.videoUrl);
   // A frame of the video itself; without one the drawn placeholder stays.
   const fill: React.CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" };
+  // Loaded only near the screen, so a phone does not fetch every video at once.
+  const thumb = useRef<HTMLSpanElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = thumb.current;
+    if (!el) return;
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { setNear(true); io.disconnect(); } }, { rootMargin: "200px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const shot = g.videoUrl && !isLink ? (
-    <video src={`${g.videoUrl}#t=2`} muted playsInline preload="metadata" tabIndex={-1} aria-hidden="true" style={fill} />
+    near ? <video src={`${g.videoUrl}#t=2`} muted playsInline preload="metadata" tabIndex={-1} aria-hidden="true" style={fill} /> : null
   ) : null;
   return (
     <button className="vg-card" onClick={onOpen} aria-label={`Play ${g.title}`}>
-      <span className={`vg-thumb ${thumbTone(g.module ?? g.id)}`}>
+      <span ref={thumb} className={`vg-thumb ${thumbTone(g.module ?? g.id)}`}>
         {shot ?? (
           <>
             <span className="vg-shot" aria-hidden="true">

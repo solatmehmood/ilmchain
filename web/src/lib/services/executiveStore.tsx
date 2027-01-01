@@ -32,7 +32,6 @@ import {
   apiPatchIssue,
   apiPatchStaff,
   apiSetStaffAccess,
-  SessionEndedError,
   type BulkDelivery,
   type EmailDelivery,
   type StaffOnboarding,
@@ -486,17 +485,10 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
   const campusesRef = useRef(activeSchool?.campuses ?? []);
   // Renames made in this portal live in campusOverrides until the school reloads.
   campusesRef.current = (activeSchool?.campuses ?? []).map((c) => ({ ...c, name: campusOverrides[c.id]?.name ?? c.name }));
-  const sessionEnded = useRef(false);
-  /** Shows a failed request once. A dead session gets one message and is signed out to the user's own login page. */
+  /** Shows a failed request. An ended session never gets here (lib/services/sessionEnded.ts). */
   const failed = useCallback((err: unknown, fallback: string) => {
-    if (sessionEnded.current) return;
-    if (err instanceof SessionEndedError) {
-      sessionEnded.current = true;
-      signOut(err.message);
-      return;
-    }
     designToast(err instanceof Error ? err.message : fallback, "error");
-  }, [signOut]);
+  }, []);
   const pendingDeletes = useRef(new Map<string, { timer: ReturnType<typeof setTimeout>; suspended: Promise<void> }>());
 
   // Supabase mode: the database is the source of truth. Reload staff/notices/issues (also rolls back a failed write).
@@ -555,7 +547,7 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
         .then(() => (resync ? syncFromDb() : undefined))
         .catch((err) => {
           failed(err, "Could not save to the server.");
-          if (!(err instanceof SessionEndedError)) void syncFromDb();
+          void syncFromDb();
         });
     },
     [backend, syncFromDb, failed]
@@ -618,14 +610,9 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
         writeStaff([{ ...member, id: `stf-${Date.now()}`, school_id: "sch-1" }, ...staffRef.current]);
         return;
       }
-      try {
-        const onboarding = await apiCreateStaff(member);
-        if (onboarding) {
-          setStaffOnboarding({ ...onboarding, staffName: member.name, campusName: member.campusName });
-        }
-      } catch (err) {
-        if (err instanceof SessionEndedError) failed(err, "");
-        throw err;
+      const onboarding = await apiCreateStaff(member);
+      if (onboarding) {
+        setStaffOnboarding({ ...onboarding, staffName: member.name, campusName: member.campusName });
       }
       void syncFromDb();
     },
@@ -727,10 +714,6 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
         await syncFromDb();
         return true;
       } catch (err) {
-        if (err instanceof SessionEndedError) {
-          failed(err, "");
-          return false;
-        }
         designToast(
           installed ? "New Campus Admin added, but the previous one was not changed." : "Campus Admin was not replaced.",
           "error",

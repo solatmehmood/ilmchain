@@ -6,6 +6,9 @@ Check here before debugging. Items are classified: **APP** (real, open), **DATA*
 
 **Bugs**
 - D5-01..03 fixed 2027-01-01 (`fix/day5-bugs`), checked locally and on staging: Tests And Exams calendar month, Parent bell read state, replied-complaint wording.
+- Fixed 2027-01-01 (`fix/known-problems`, local only): an ended session returns to the login page with "Your session ended. Sign in again." in every role.
+- How To Use (2027-01-01): staging shows the cards in 2.4 s, network quiet at 5-7 s; the earlier 12 s came through the test tool's request relay. Thumbnails now load only near the screen (phones: 2 of 10 at first).
+- "Could Not Load Your Data": likely the test laptop's crash-looping Docker container (`ERR_NETWORK_CHANGED`); not proven.
 - Fixed 2026-12-31, checked on staging: report card print heading; late fine shown on the class sheet row.
 - Some 2026-12-30 fixes were checked on staging 2026-12-31. Not checked there: same-name teachers and students, meeting ownership and drawer spacing, class-subject session rule, School Admin results by class subjects, Promotion "Goes to", trial dates, Super Admin activity log, import phone check and preview, Brevo batch (no `BREVO_WEBHOOK_SECRET` on staging).
 
@@ -68,12 +71,12 @@ Production build kills any dev server on the same `.next`.
 
 ## 2026-12-15: saved data in Supabase mode
 - Screen data without a table is stored per tenant and role in `platform_settings` via `/api/ui-state` + `usePersistedState` (admin and teacher extras, accountant activity log and reminder dates, Executive campus info and session name, SA plan "included features"). Mock mode is unchanged (session state).
-- Session-only on purpose: teacher attendance and marks extras (real data is in tables), admin family links (not written to `students.family_id` yet, lost on reload).
+- Session-only on purpose: teacher attendance and marks extras (real data is in tables), admin family link extras (the links themselves are saved in `students.family_id`).
 - Meetings are shared through `/api/admin/ptms` (admin and teacher write, parent reads own children only). Last write wins.
 - Executive campus figures come from `campusStats` in `/api/executive/overview`.
 - Still not saved: SA invoices (no invoices table and nothing issues them), teacher written/practical split beyond the stored extras, parent complaint category/child (no columns).
 - Saved admin extras (events, deleted tests, family links, profile, session) are seen by School Admin only; other roles read their own tables.
-- Production has fee figures for the current month only; earlier months show 0 in Executive month filters.
+- Fixed 2027-01-01 (local): School Owner month filters showed 0 beyond six months; the overview API now returns twelve (charts still six). Older than a year still shows 0.
 
 ## 2026-12-15: Super Admin design deviations (approved by the owner, baselines not yet updated)
 - Revenue: only the page-head Export exists (the ledger-card "Export CSV" was removed).
@@ -85,7 +88,7 @@ Production build kills any dev server on the same `.next`.
 - Optimistic UI stays after a failed Edit save (error toast shown; the school list re-syncs when the server is reachable).
 
 ## Open after Super Admin QA (2026-12-16)
-- (Not reproduced or fixed 2026-12-30) Forced first sign-in fires blocked (403) requests in Teacher (`teacherStore.tsx`; Accountant fixed 2026-12-17, Parent fixed 2026-12-18); fix as in `adminStore.tsx` when each role is taken up.
+- (Obsolete 2027-01-01: no forced password change) Forced first sign-in fires blocked (403) requests in Teacher (`teacherStore.tsx`; Accountant fixed 2026-12-17, Parent fixed 2026-12-18); fix as in `adminStore.tsx` when each role is taken up.
 - **FIXED 2026-12-17** Teacher Overview "undefined · no homeroom duty": class teacher is read from `classes_sections.teacher_id`; no-class and loading states have their own text.
 - Password policy (8 characters, letters and digits) is set only in local `supabase/config.jsonc`; staging and production need it in the Supabase dashboard.
 
@@ -109,7 +112,7 @@ Blockers B1-B3 and majors M1-M16 (incl. M1b) are fixed locally; details in `docs
 - **Trap:** "today" is the date in `Asia/Karachi`. Use `getAppToday()` / `appDate()` / `appTime()` from `lib/config/demoDate.ts`; `new Date().toISOString().slice(0, 10)` is the UTC date, which is yesterday from 00:00 to 05:00 PKT (fixed 2026-12-17, all roles).
 - **Trap:** academic session term and dates are one row per school, so an edit from any campus changes every campus.
 
-- **APP** (2026-12-16) Session-ended handling (one message + return to login on a 401) is fixed for Executive only. Check the other roles' stores for duplicate `Unauthorized.` toasts on their own QA turn.
+- **FIXED 2027-01-01** Session-ended handling for all roles: a 401 fires `lib/services/sessionEnded.ts`; `AuthProvider` signs out once. New API clients must use it.
 
 ## Accountant pre-production QA run 1 (2026-12-17), open
 
