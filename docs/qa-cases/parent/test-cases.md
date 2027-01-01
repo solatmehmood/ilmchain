@@ -50,3 +50,7 @@ Runner: `web/scripts/qa-knowledge/ad-cases/holiday.cjs`, `parent-fees.cjs`, `par
 | PA-PRN-01 | Regression | Print the report card (a term with results) and a fee receipt | The document prints alone, not clipped | Pass 2026-12-31 (staging) |
 | PA-RPT-FULL-01 | Regression | Enter the last missing Final Term mark, open Report Card | Total, grade and position shown; no Incomplete | Pass 2026-12-31 (staging) |
 | PA-PRN-HEAD-01 | Regression | Report Card > Print | Printout starts with school name, student, class and roll; screen unchanged | Pass 2026-12-31 (staging) |
+
+| ID | Tag | Steps | Expected | Result |
+|---|---|---|---|---|
+| PA-BELL-READ-01 | Regression | Bell: Mark All Read, then reload | Stays read | Pass 2027-01-01 (local, D5-02) |

@@ -8,6 +8,7 @@
  * docs/progress/parent.md ("Derivations"); PTMs do not exist in the app (empty state).
  */
 
+import { usePersistedState } from "@/lib/services/usePersistedState";
 import { replyAuthor } from "@/lib/utils/replyAuthor";
 import { useLiveSession, withLiveSession } from "@/lib/supabase/useLiveSessionName";
 import { useSharedPtms } from "@/lib/services/useSharedPtms";
@@ -110,15 +111,18 @@ interface PcUiValue {
 }
 const Ctx = createContext<PcUiValue | null>(null);
 
+const NO_READS: Record<string, boolean> = {};
+
 /** Read-only overlays stay open while the tenant is locked (design data-write guard). */
 const READ_ONLY: Array<Exclude<PcOverlay, null>["kind"]> = ["voucher", "receipt", "diary-view", "fb-view", "ptm-view", "oc-view", "ts-view", "export"];
 
 export function ParentUiProvider({ children }: { children: React.ReactNode }) {
   const [overlay, setOverlay] = useState<PcOverlay>(null);
   const [ui, setUiState] = useState<PcUiState>(UI0);
-  const [readNotifs, setRead] = useState<Record<string, boolean>>({});
   const [tkPaused, setTkPaused] = useState(false);
-  const { activeSchool } = useAuth();
+  const { activeSchool, session } = useAuth();
+  // Read notifications survive a reload, kept per signed-in parent.
+  const [readNotifs, setRead] = usePersistedState<Record<string, boolean>>("readNotifs", NO_READS, session?.mustChangePassword ? undefined : session?.user.id);
   const locked = activeSchool?.status === "Locked";
   /** Design guard(): read-only lockout blocks every write. */
   const guard = useCallback(() => {
@@ -140,7 +144,7 @@ export function ParentUiProvider({ children }: { children: React.ReactNode }) {
     (patch: Partial<PcUiState> | ((u: PcUiState) => Partial<PcUiState>)) => setUiState((u) => ({ ...u, ...(typeof patch === "function" ? patch(u) : patch) })),
     []
   );
-  const markNotifsRead = useCallback((ids: string[]) => setRead((r) => ({ ...r, ...Object.fromEntries(ids.map((i) => [i, true])) })), []);
+  const markNotifsRead = useCallback((ids: string[]) => setRead((r) => ({ ...r, ...Object.fromEntries(ids.map((i) => [i, true])) })), [setRead]);
   const value = useMemo(
     () => ({ overlay, open, close, ui, setUi, readNotifs, markNotifsRead, tkPaused, setTkPaused, guard, locked }),
     [overlay, open, close, ui, setUi, readNotifs, markNotifsRead, tkPaused, guard, locked]

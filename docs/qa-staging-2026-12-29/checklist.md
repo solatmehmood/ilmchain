@@ -23,12 +23,12 @@ Mark: `[x]` pass, `[!]` fail (bug ID), `[ ]` not run.
 - Emails: `theatom147@gmail.com` with `+` aliases. All roles are equally critical. Phone numbers are invented. WhatsApp is Phase 2: not tested in this run.
 
 ## Every day
-- [ ] TE: mark attendance, post diary
-- [ ] AD: check attendance, handle new requests
-- [ ] AC: collect fees
-- [ ] PA: check attendance, diary, fees, notices
-- [ ] OW: check today's figures
-- [ ] All: bell notifications open the right item
+- [x] TE: mark attendance, post diary (1 Jan)
+- [x] AD: check attendance, handle new requests (1 Jan; nothing new to handle)
+- [x] AC: collect fees (1 Jan)
+- [x] PA: check attendance, diary, fees, notices (1 Jan)
+- [x] OW: check today's figures (1 Jan)
+- [!] All: bell notifications open the right item (1 Jan; D5-02)
 - [x] Re-test yesterday's fixed bugs (from Day 2)
 
 ## Day 1: setup and basic flow

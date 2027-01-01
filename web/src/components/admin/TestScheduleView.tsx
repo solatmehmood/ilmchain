@@ -57,7 +57,7 @@ export function TestScheduleView() {
   const inTab = (kind: string) => /exam/i.test(kind) === (tab === "exams");
   const T = all.filter((t) => inTab(t.kind));
   const ui = {
-    tsView: U.tsView || "week", tsWeek: U.tsWeek || wkStart(today), tsCls: U.tsCls || "all", tsSub: U.tsSub || "all", tsList: U.tsList || "upcoming",
+    tsView: U.tsView || "week", tsWeek: U.tsWeek || today, tsCls: U.tsCls || "all", tsSub: U.tsSub || "all", tsList: U.tsList || "upcoming",
      tsKind: U.tsKind || "all", tsDate: U.tsDate || "",
   };
   const up = T.filter((t) => !t.done);
