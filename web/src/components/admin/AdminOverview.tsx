@@ -152,6 +152,8 @@ export function AdminOverview() {
     );
   }
   const C = v.issues, openN = C.filter((c) => c.status === "Open").length;
+  // An Open message can already carry a reply; only the others are awaiting one.
+  const unrepliedN = C.filter((c) => c.status === "Open" && !c.response).length;
   const sorted = classes.slice().sort((a, b) => gradeNum(a.grade) - gradeNum(b.grade) || a.section.localeCompare(b.section));
   const cl = sorted.map(v.classLabel);
   const enr = cl.map((k) => S.filter((s) => s.className === k).length);
@@ -372,7 +374,7 @@ export function AdminOverview() {
   // Design attentionItems() on app data.
   const att: Array<{ pg: string; ic: string; tone: string; t: string; d: string }> = [];
   if (feat("complaints") && openN)
-    att.push({ pg: "/admin/complaints", ic: "inbox", tone: "t-red", t: `${openN} complaint${openN > 1 ? "s" : ""} or feedback awaiting a reply`, d: "Parents and teachers are waiting for a first response" });
+    att.push({ pg: "/admin/complaints", ic: "inbox", tone: "t-red", t: unrepliedN ? `${unrepliedN} complaint${unrepliedN > 1 ? "s" : ""} or feedback awaiting a reply` : `${openN} open complaint${openN > 1 ? "s" : ""} or feedback`, d: unrepliedN ? "Parents and teachers are waiting for a first response" : "Replied, not yet resolved" });
   if (feat("fees")) {
     // Students with overdue fees: current students only, as on the Students page this item opens. Money totals keep every challan.
     const activeIds = new Set(S.map((x) => x.id));

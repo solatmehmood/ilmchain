@@ -282,3 +282,5 @@ Tests "This week / next week" counts coming tests Monday to Sunday (Saturday inc
 Guardian phone is checked by admit, edit (only when changed) and CSV import (2026-12-30).
 
 Student and guardian names over 120 characters are refused by admit, edit and import (2026-12-31).
+
+- 2027-01-01: Tests calendar opens on today's month. Overview counts only complaints without a reply as "awaiting a reply"; if all Open ones are replied it reads "N open ... Replied, not yet resolved".

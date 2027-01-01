@@ -44,7 +44,7 @@ Display derivations (app data never changed): diary type Homework / no due / by 
 - QA suites: `qa-knowledge/supabase-parent-check.cjs` (DB E2E), `qa-knowledge/supabase-parent-security-check.cjs` (API contract, RBAC, child/family isolation, reporter isolation, lockout), `qa-knowledge/parent-ui-flow-check.cjs` (UI, routes, redirects, alignment, flows), `design-qa/smoke-parent.cjs`.
 
 ## Shell — buttons → behaviour
-- **Bell**: items from the design parent branch ("PKR … fee due" → `/parent/fees`; diary/notice items → `/parent/diary`); item click → its page; **Mark All Read** → toast "All notifications marked as read" and clears the dot.
+- **Bell**: items from the design parent branch ("PKR … fee due" → `/parent/fees`; diary/notice items → `/parent/diary`); item click → its page; **Mark All Read** → toast "All notifications marked as read" and clears the dot. Supabase mode: read state is saved per parent (`/api/ui-state`).
 - **Quick search** (Ctrl/Cmd+K, `/`): pages + action "Submit complaint or feedback" → `add-cf`. No "Switch role" entries.
 - **Profile menu**: Account Settings → `/parent/settings`; Logout. Sidebar collapse, ticker pause, mobile bnav (Children / Fees / Diary / More).
 
