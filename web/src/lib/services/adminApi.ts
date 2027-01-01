@@ -1,3 +1,4 @@
+import { sessionEnded } from "@/lib/services/sessionEnded";
 import type { DiscountRuleConfig, FeeChallan, FeeDiscountType } from "@/lib/types/domain";
 import { fromDbId, toDbId } from "@/lib/supabase/idMap";
 import { appDate } from "@/lib/config/demoDate";
@@ -25,6 +26,7 @@ async function call(method: string, url: string, body?: unknown): Promise<ApiOk>
     body: body === undefined ? undefined : JSON.stringify(body),
     credentials: "same-origin",
   });
+  if (res.status === 401) return sessionEnded();
   const json = (await res.json().catch(() => null)) as (ApiOk & { error?: string }) | null;
   if (!res.ok || !json || json.ok !== true) throw new Error(json?.error ? readable(json.error) : `Request failed (${res.status}).`);
   return json;

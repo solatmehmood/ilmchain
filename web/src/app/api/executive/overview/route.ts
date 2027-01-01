@@ -122,7 +122,8 @@ export async function GET() {
   };
   const monday = shift(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7));
   const weekStarts = Array.from({ length: 6 }, (_, i) => shift(monday, -7 * (5 - i)));
-  const months = [5, 4, 3, 2, 1, 0].map((back) => {
+  // A full year, so the month pickers reach the whole session; the charts show the last six.
+  const months = Array.from({ length: 12 }, (_, i) => 11 - i).map((back) => {
     const d = new Date(`${today.slice(0, 7)}-01T00:00:00Z`);
     d.setUTCMonth(d.getUTCMonth() - back);
     return d.toISOString().slice(0, 7);

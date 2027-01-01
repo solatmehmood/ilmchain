@@ -1,3 +1,4 @@
+import { sessionEnded } from "@/lib/services/sessionEnded";
 import { appDate } from "@/lib/config/demoDate";
 import { fromDbId, toDbId } from "@/lib/supabase/idMap";
 import type { CampusFinanceSummary } from "@/lib/services/executiveStore";
@@ -13,7 +14,6 @@ import type {
 
 interface ApiOk { ok: true; [k: string]: unknown }
 /** The server no longer knows this session (expired, signed out elsewhere, or revoked). */
-export class SessionEndedError extends Error {}
 
 async function call(method: string, url: string, body?: unknown): Promise<ApiOk> {
   const res = await fetch(url, {
@@ -23,7 +23,7 @@ async function call(method: string, url: string, body?: unknown): Promise<ApiOk>
     credentials: "same-origin",
   });
   const json = (await res.json().catch(() => null)) as (ApiOk & { error?: string }) | null;
-  if (res.status === 401) throw new SessionEndedError("Your session ended. Sign in again.");
+  if (res.status === 401) return sessionEnded();
   if (!res.ok || !json || json.ok !== true) throw new Error(json?.error ?? `Request failed (${res.status}).`);
   return json;
 }

@@ -54,3 +54,7 @@ Runner: `web/scripts/qa-knowledge/ad-cases/holiday.cjs`, `parent-fees.cjs`, `par
 | ID | Tag | Steps | Expected | Result |
 |---|---|---|---|---|
 | PA-BELL-READ-01 | Regression | Bell: Mark All Read, then reload | Stays read | Pass 2027-01-01 (staging, D5-02) |
+
+| ID | Tag | Steps | Expected | Result |
+|---|---|---|---|---|
+| PA-SESSION-END-01 | Security | Delete cookies on Account Settings, press Save Changes | Login page; "Your session ended. Sign in again." | Pass 2027-01-01 (local) |

@@ -250,6 +250,10 @@ export async function requireApiAuth(options: {
   // Local JWT check when the project signs with asymmetric keys (no Auth server round trip); falls back to getUser otherwise.
   const { data: claimsData, error: authError } = await supabase.auth.getClaims();
   const userId = claimsData?.claims?.sub;
+  // An Auth server that cannot be reached is not an ended session: a 401 signs the user out.
+  if (authError?.name === "AuthRetryableFetchError") {
+    return { ok: false, response: apiError("The service is busy. Please try again in a moment.", 503) };
+  }
   if (authError || !userId) {
     return { ok: false, response: apiError("Unauthorized.", 401) };
   }

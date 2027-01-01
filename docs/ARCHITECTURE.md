@@ -5,6 +5,9 @@
 > Written 2026-12-12 after all six roles were ported. Facts below were read from the code on that date;
 > items marked **(unverified)** were not re-checked.
 
+## Ended session (2027-01-01)
+Any 401 from `/api/*` (except `/api/auth/password`) signs the user out once with "Your session ended. Sign in again.": API clients call `sessionEnded()` (`lib/services/sessionEnded.ts`), and `AuthProvider` also watches `window.fetch` for panels that fetch directly. An unreachable Auth server answers 503, not 401.
+
 ## 1. What the product is
 
 Multi-tenant, multi-campus, multi-session school management SaaS. Six roles: Super Admin (platform owner),

@@ -1,5 +1,6 @@
 "use client";
 
+import { SESSION_ENDED, sessionEnded } from "@/lib/services/sessionEnded";
 import React, {
   createContext,
   useCallback,
@@ -24,7 +25,7 @@ import {
   isSchoolTrialExpired,
   type AuthSession,
 } from "@/lib/services/authService";
-import { useToast } from "@/components/ui/ToastProvider";
+import { useToast, setDesignToastSink } from "@/components/ui/ToastProvider";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { fetchOwnProfileState, supabaseSignOut } from "@/lib/services/supabaseAuth";
 import { fetchPublicSchool } from "@/lib/services/publicSchool";
@@ -153,6 +154,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setPendingRedirect(returnPath);
       persistSession(null);
       if (reasonToast) {
+        setDesignToastSink(null); // the portal's own toasts unmount with it; this one must reach the login page
         toast(reasonToast, "warn");
       } else {
         toast("Signed out securely.", "info");
@@ -161,6 +163,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     },
     [persistSession, router, session, toast]
   );
+
+  // A 401 from the app's API: one message, then the user's own login page.
+  const signingOut = useRef(false);
+  useEffect(() => {
+    signingOut.current = false;
+    if (!session) return;
+    const end = () => {
+      if (signingOut.current) return;
+      signingOut.current = true;
+      signOut("Your session ended. Sign in again.");
+    };
+    window.addEventListener(SESSION_ENDED, end);
+    // Panels that call fetch themselves: watch their 401s too. The password route's 401 means a wrong password.
+    const plain = window.fetch;
+    const watched: typeof window.fetch = async (...args) => {
+      const res = await plain(...args);
+      if (res.status === 401) {
+        const url = new URL(res.url, window.location.href);
+        if (url.origin === window.location.origin && url.pathname.startsWith("/api/") && url.pathname !== "/api/auth/password") end();
+      }
+      return res;
+    };
+    if (isSupabaseConfigured()) window.fetch = watched;
+    return () => {
+      window.removeEventListener(SESSION_ENDED, end);
+      if (window.fetch === watched) window.fetch = plain;
+    };
+  }, [session, signOut]);
 
   // Automatic Force Sign-Out on Trial Expiry or Force-Signout Lockout
   useEffect(() => {
@@ -217,6 +247,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }),
           });
           const json = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+          if (res.status === 401) return void sessionEnded();
           if (!res.ok || json?.ok !== true) {
             toast(json?.error ?? "Could not save your profile.", "error");
             return;

@@ -1,3 +1,4 @@
+import { sessionEnded } from "@/lib/services/sessionEnded";
 import type { FeeChallan, FeePayment, Student } from "@/lib/types/domain";
 import { fromDbId } from "@/lib/supabase/idMap";
 import { appDate } from "@/lib/config/demoDate";
@@ -16,6 +17,7 @@ async function call(method: string, url: string, body?: unknown): Promise<Row> {
     body: body === undefined ? undefined : JSON.stringify(body),
     credentials: "same-origin",
   });
+  if (res.status === 401) return sessionEnded();
   const json = (await res.json().catch(() => null)) as (Row & { error?: string }) | null;
   if (!res.ok || !json || json.ok !== true) throw new Error(json?.error ?? `Request failed (${res.status}).`);
   return json;

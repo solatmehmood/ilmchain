@@ -128,3 +128,7 @@
 | TC-PHONE-01 | Security | PATCH /api/auth/me with phone "abc" | 400; a valid or empty phone saves | Pass 2026-12-30 (local, API) |
 | TC-DATE-01 | Regression | Schedule Online Class, Test and PTM drawers when the default date lands on a weekend | Saturday is kept; only Sunday moves to Monday | Pass 2026-12-30 (local, online class drawer) |
 | TC-DATE-02 | Regression | Open Add Homework on a Thursday (today + 3 is Sunday) | Due Date shows Monday | Pass 2026-12-31 (staging) |
+
+| ID | Tag | Steps | Expected | Result |
+|---|---|---|---|---|
+| TE-SESSION-END-01 | Security | Delete cookies on Account Settings, press Save Changes | Login page; "Your session ended. Sign in again." | Pass 2027-01-01 (local) |
