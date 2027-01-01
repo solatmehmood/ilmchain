@@ -47,13 +47,21 @@ export async function fetchOwnProfile(): Promise<UserProfile | null> {
 
 export async function fetchOwnProfileState(): Promise<{ user: UserProfile; mustChange: boolean } | null> {
   const sb = createSupabaseBrowserClient();
-  const { data: auth } = await sb.auth.getUser();
+  // A request that fails or never answers throws: the caller keeps the signed-in user. Only a real answer signs out.
+  const answered = <T,>(request: PromiseLike<T>) =>
+    Promise.race([request, new Promise<never>((_, fail) => setTimeout(() => fail(new Error("Profile request timed out.")), 15_000))]);
+  const { data: auth, error: authError } = await answered(sb.auth.getUser());
+  if (authError?.name === "AuthRetryableFetchError") throw authError;
   if (!auth.user) return null;
-  const { data } = await sb
-    .from("profiles")
-    .select("id, full_name, email, phone, role, school_id, campus_id, title, avatar_url, is_active, must_change_password")
-    .eq("id", auth.user.id)
-    .single();
+  const { data, error } = await answered(
+    sb
+      .from("profiles")
+      .select("id, full_name, email, phone, role, school_id, campus_id, title, avatar_url, is_active, must_change_password")
+      .eq("id", auth.user.id)
+      .single()
+  );
+  // PGRST116: no such profile. Anything else is a failed request.
+  if (error && error.code !== "PGRST116") throw new Error(error.message);
   if (!data || !(data as ProfileRow).is_active) return null;
   return { user: profileRowToUser(data as ProfileRow), mustChange: false }; // Changing the password is optional (owner, 2026-12-25).
 }
@@ -95,7 +103,12 @@ export async function authenticateWithSupabase(params: {
   const invalid = mode === "superadmin" ? "Invalid Super Admin email or password." : `Invalid email or password for ${school?.name ?? "this school"}.`;
   if (error) return { ok: false, error: invalid };
 
-  const state = await fetchOwnProfileState();
+  let state: Awaited<ReturnType<typeof fetchOwnProfileState>>;
+  try {
+    state = await fetchOwnProfileState();
+  } catch {
+    return { ok: false, error: "Could not reach the server. Try again." };
+  }
   if (!state) return reject(invalid);
   const { user, mustChange } = state;
 

@@ -140,4 +140,4 @@ Print buttons (all roles) use `lib/design/print.ts`: a copy of the document goes
 - Class sheet (2026-12-31): an overdue row shows the pending late fine under Balance; it is charged (or waived) in Record Payment.
 
 - Collected (2027-01-01, database mode): Collections "Collected" = payments dated in the month; voucher screens stay by voucher month.
-- 1Link reference (2027-01-01): unique per school (`api/accountant/payments`); months of one student saved together share it. One transfer covering two siblings is refused: use a distinct reference.
+- 1Link reference (2027-01-01): unique per school (`api/accountant/payments`); months of one student saved together share it, and so do brothers and sisters (same parent login or family) paid the same day.

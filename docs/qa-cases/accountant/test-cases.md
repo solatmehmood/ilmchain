@@ -59,8 +59,9 @@ Run 2026-12-28 on a throwaway school (`qa-acc`). Runners: `web/scripts/qa-knowle
 | UI-COL-04 | Smoke | Two months unpaid: pay only the oldest in cash | 6,900 + 500 fine = 7,400, one receipt, Dec still due | Pass 2026-12-28 |
 | UI-COL-05 | Regression | Both months, late fine waived, 1Link with reference and screenshot | two receipts 13,800 in total; reference and proof saved | Pass 2026-12-28 |
 | AC-COL-MONTH-01 | Regression | Collections: a month in which vouchers of other months were paid | Collected = receipts dated that month; Billed and Balance Due are that month's vouchers | Pass 2027-01-01 (local) |
-| AC-REF-01 | Security | Record a 1Link reference already used (other case, other student, later, other campus) | Refused with the existing receipt number | Pass 2027-01-01 (local) |
+| AC-REF-01 | Security | Record a 1Link reference already used (other case, unrelated student, same child later, other campus) | Refused with the existing receipt number | Pass 2027-01-01 (local) |
 | AC-REF-02 | Regression | One student, several months saved together with one reference; blank references; a near-match | All saved | Pass 2027-01-01 (local) |
+| AC-REF-03 | Regression | Brother or sister paid the same day with the same reference (also other campus); then on a later day | Same day saved; later day refused | Pass 2027-01-01 (local) |
 | UI-COL-06 | Regression | Pay with no student chosen | error, nothing saved | Pass 2026-12-28 |
 | UI-DEF-01 | Smoke | Cards match the vouchers in the database | total overdue and student count equal SQL | Pass 2026-12-28 |
 | UI-DEF-02 | Regression | Ageing card, pills, search, Export | table and CSV agree | Pass 2026-12-28 |

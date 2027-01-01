@@ -127,15 +127,30 @@ export async function POST(request: Request) {
   const reference = typeof body.reference === "string" ? body.reference.trim().slice(0, 120) : "";
   if (reference) {
     // One transfer, one entry: a reference may not be used again anywhere in the school. Looked up with the service
-    // role so other campuses count. Several months of one student saved together share it, one request each.
+    // role so other campuses count. It may repeat for months of one student saved together (one request each),
+    // and for brothers and sisters paid the same day: one transfer can cover a family.
     const admin = createSupabaseAdminClient();
     const [{ data: challan }, { data: used, error: usedErr }] = await Promise.all([
-      admin.from("fee_challans").select("student_id").eq("id", body.challan_id).eq("school_id", schoolId).maybeSingle(),
-      admin.from("fee_payments").select("receipt_no, student_id, recorded_by, created_at").eq("school_id", schoolId)
+      admin.from("fee_challans").select("student_id, students(family_id)").eq("id", body.challan_id).eq("school_id", schoolId).maybeSingle(),
+      admin.from("fee_payments").select("receipt_no, student_id, recorded_by, created_at, paid_date, students(family_id)").eq("school_id", schoolId)
         .ilike("reference", reference.replace(/[\\%_]/g, "\\$&")).order("created_at").limit(100),
     ]);
     if (usedErr) return apiError("Could not record the payment. Please try again.", 500);
-    const clash = (used ?? []).find((p) => !(p.student_id === challan?.student_id && p.recorded_by === guard.profile.id && Date.now() - Date.parse(p.created_at) < 120_000));
+    // Siblings: the same parent login, or the same family number.
+    const me = challan?.student_id as string | undefined;
+    const ids = [...new Set([me, ...(used ?? []).map((p) => p.student_id)])].filter(Boolean) as string[];
+    const { data: links, error: linkErr } = used?.length
+      ? await admin.from("parent_students").select("parent_id, student_id").eq("school_id", schoolId).in("student_id", ids)
+      : { data: [], error: null };
+    if (linkErr) return apiError("Could not record the payment. Please try again.", 500);
+    const parents = new Set((links ?? []).filter((l) => l.student_id === me).map((l) => l.parent_id));
+    const familyOf = (x: unknown) => ([x].flat()[0] as { family_id?: string | null } | undefined)?.family_id;
+    const family = familyOf(challan?.students);
+    const clash = (used ?? []).find((p) => {
+      if (p.student_id === me) return !(p.recorded_by === guard.profile.id && Date.now() - Date.parse(p.created_at) < 120_000);
+      const sibling = (links ?? []).some((l) => l.student_id === p.student_id && parents.has(l.parent_id)) || Boolean(family && familyOf(p.students) === family);
+      return !(sibling && p.paid_date === paidDate);
+    });
     if (clash) return apiError(`Reference ${reference} is already on receipt ${clash.receipt_no}.`, 409);
   }
 

@@ -91,13 +91,13 @@ export async function GET() {
         .order("id")
         .range(from, to)
     ),
-    // Approved and paid salaries are a cost of the month; drafts are not yet decided.
+    // Net Surplus counts salaries actually paid, in the month the money went out.
     fetchAllRows((from, to) =>
       guard.supabase
         .from("payroll_slips")
-        .select("campus_id, payroll_month, net_payable_pkr")
+        .select("campus_id, payroll_month, paid_date, net_payable_pkr")
         .eq("school_id", schoolId)
-        .in("status", ["Approved", "Paid"])
+        .eq("status", "Paid")
         .order("id")
         .range(from, to)
     ),
@@ -122,8 +122,9 @@ export async function GET() {
   const received = [...receivedTotals.values()];
   const payrollTotals = new Map<string, { campus_id: string; month: string; amount: number }>();
   for (const sl of slips ?? []) {
-    const key = `${sl.campus_id}|${sl.payroll_month}`;
-    const row = payrollTotals.get(key) ?? { campus_id: fromDbId(sl.campus_id) ?? sl.campus_id, month: sl.payroll_month, amount: 0 };
+    const month = sl.paid_date ? String(sl.paid_date).slice(0, 7) : sl.payroll_month;
+    const key = `${sl.campus_id}|${month}`;
+    const row = payrollTotals.get(key) ?? { campus_id: fromDbId(sl.campus_id) ?? sl.campus_id, month, amount: 0 };
     row.amount += Number(sl.net_payable_pkr ?? 0);
     payrollTotals.set(key, row);
   }

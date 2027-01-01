@@ -58,4 +58,7 @@ Runner: `web/scripts/qa-knowledge/ad-cases/holiday.cjs`, `parent-fees.cjs`, `par
 | ID | Tag | Steps | Expected | Result |
 |---|---|---|---|---|
 | PA-SESSION-END-01 | Security | Delete cookies on Account Settings, press Save Changes | Login page; "Your session ended. Sign in again." | Pass 2027-01-01 (staging) |
-| PA-LOAD-30 | Regression | A parent data request never answers | Could Not Load Your Data after 30s; Try Again loads the page | Pass 2027-01-01 (local) |
+| PA-LOAD-30 | Regression | A parent data request never answers | Could Not Load Your Data after about 45s; Try Again loads the page | Pass 2027-01-01 (local) |
+| PA-LOAD-31 | Regression | One data read drops or answers 503 once | Page loads without a message | Pass 2027-01-01 (local) |
+| PA-LOAD-32 | Security | Profile or session check fails or never answers while signed in | Page still loads (within 20s); the user is not signed out | Pass 2027-01-01 (local) |
+| PA-LOAD-33 | Regression | Sign in while the profile request fails | "Could not reach the server. Try again." | Pass 2027-01-01 (local) |

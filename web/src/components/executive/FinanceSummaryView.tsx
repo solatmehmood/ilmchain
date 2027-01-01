@@ -77,7 +77,7 @@ export function FinanceSummaryView() {
   const monthSpend = allExp.filter((e) => String(e.date || "").startsWith(fMon)).reduce((a, e) => a + e.amount, 0);
   // Money received in the month (payment date), not what has been paid against that month's vouchers.
   const monthReceived = isSupabaseConfigured() ? received.filter((p) => p.month === fMon && items.some((x) => x.c.id === p.campus_id)).reduce((a, p) => a + p.amount, 0) : got;
-  // Approved and paid salaries of the chosen campuses are their own line of the surplus (live data only).
+  // Salaries paid by the chosen campuses are their own line of the surplus (live data only).
   const monthPayroll = payroll.filter((p) => p.month === fMon && items.some((x) => x.c.id === p.campus_id)).reduce((a, p) => a + p.amount, 0);
 
   return (
@@ -145,7 +145,7 @@ export function FinanceSummaryView() {
         <div className="stats">
           <GpStat label={`${monLbl} fee revenue`} value={usd(got)} sub={`${pctOf(got, billed)}% of ${usd(billed)} billed on ${monLbl} vouchers`} />
           <GpStat label="Pending fees (PKR)" value={usd(Math.max(0, billed - got))} sub={`Uncollected balance in ${monLbl}`} />
-          <GpStat label={`Net surplus (${monLbl})`} value={usd(monthReceived - monthSpend - monthPayroll)} sub={isSupabaseConfigured() ? `Received ${usd(monthReceived)} minus expenses ${usd(monthSpend)} and payroll ${usd(monthPayroll)}` : `Collected minus ${monLbl} expenses`} />
+          <GpStat label={`Net surplus (${monLbl})`} value={usd(monthReceived - monthSpend - monthPayroll)} sub={isSupabaseConfigured() ? `Received ${usd(monthReceived)} minus expenses ${usd(monthSpend)} and salaries paid ${usd(monthPayroll)}` : `Collected minus ${monLbl} expenses`} />
         </div>
       ) : (
         <div className="stats">
