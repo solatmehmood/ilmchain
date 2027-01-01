@@ -209,3 +209,5 @@ Overlays live in `executive/ExecutiveOverlays.tsx`. Shared bits (`GpStat` icon/t
 
 - Staff Directory Assignment shows the classes the person is class teacher of (current session), else the stored assignment (`api/executive/staff`).
 - Results > Exams: marks for only some of the class's subjects show "Incomplete" and are left out of pass rate and grades (`classSubjects` from `api/executive/campus-detail`).
+
+- Net Surplus (2027-01-01, database mode): fee money received in the month (payment date) minus expenses and approved or paid payroll of that month. Fee Revenue stays by voucher month.

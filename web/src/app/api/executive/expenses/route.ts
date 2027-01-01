@@ -71,7 +71,7 @@ export async function GET() {
   const schoolId = guard.profile.school_id;
   if (!schoolId) return apiError("No school scope assigned.", 400);
 
-  const [{ data: expenses, error: e1 }, { data: assets, error: e2 }, { data: slips, error: e3 }] = await Promise.all([
+  const [{ data: expenses, error: e1 }, { data: assets, error: e2 }, { data: slips, error: e3 }, { data: pays, error: e4 }] = await Promise.all([
     // Totals must cover every row (the project caps one response at 1000), so page through them.
     fetchAllRows((from, to) =>
       guard.supabase
@@ -101,11 +101,25 @@ export async function GET() {
         .order("id")
         .range(from, to)
     ),
+    // Net Surplus counts the money received in the month, whichever month's voucher it paid.
+    fetchAllRows((from, to) =>
+      guard.supabase.from("fee_payments").select("campus_id, paid_date, amount_pkr").eq("school_id", schoolId).order("id").range(from, to)
+    ),
   ]);
 
   if (e1) return apiError(e1.message, 500);
   if (e2) return apiError(e2.message, 500);
   if (e3) return apiError(e3.message, 500);
+  if (e4) return apiError(e4.message, 500);
+  const receivedTotals = new Map<string, { campus_id: string; month: string; amount: number }>();
+  for (const p of pays ?? []) {
+    const month = String(p.paid_date).slice(0, 7);
+    const key = `${p.campus_id}|${month}`;
+    const row = receivedTotals.get(key) ?? { campus_id: fromDbId(p.campus_id) ?? p.campus_id, month, amount: 0 };
+    row.amount += Number(p.amount_pkr ?? 0);
+    receivedTotals.set(key, row);
+  }
+  const received = [...receivedTotals.values()];
   const payrollTotals = new Map<string, { campus_id: string; month: string; amount: number }>();
   for (const sl of slips ?? []) {
     const key = `${sl.campus_id}|${sl.payroll_month}`;
@@ -114,11 +128,12 @@ export async function GET() {
     payrollTotals.set(key, row);
   }
   const payroll = [...payrollTotals.values()];
-  if (!(await schoolModuleOn(guard.supabase, schoolId, "expenses"))) return apiOk({ mode: "supabase", expenses: [], payroll });
+  if (!(await schoolModuleOn(guard.supabase, schoolId, "expenses"))) return apiOk({ mode: "supabase", expenses: [], payroll, received });
 
   return apiOk({
     mode: "supabase",
     payroll,
+    received,
     expenses: [...(expenses ?? []).map(mapExpense), ...(assets ?? []).map(mapAsset)],
   });
 }

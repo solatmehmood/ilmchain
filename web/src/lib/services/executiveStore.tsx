@@ -411,6 +411,8 @@ interface ExecutiveContextValue {
   addedExpenses: AddedExpense[];
   /** Supabase mode: approved/paid salaries per campus and month. */
   payroll: PayrollMonthRow[];
+  /** Fee payments received per campus and payment month. */
+  received: PayrollMonthRow[];
   campusOverrides: Record<string, Partial<GpCampus>>;
   sessionName: string;
   ui: ExecutiveUi;
@@ -464,6 +466,7 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
   const [issues, setIssues] = useState<ExecutiveIssue[]>(isSupabaseConfigured() ? [] : INITIAL_ISSUES);
   const [addedExpenses, setAddedExpenses] = useState<AddedExpense[]>([]);
   const [payroll, setPayroll] = useState<PayrollMonthRow[]>([]);
+  const [received, setReceived] = useState<PayrollMonthRow[]>([]);
   const [staffOnboarding, setStaffOnboarding] =
     useState<(StaffOnboarding & { staffName: string; campusName: string }) | null>(null);
   const authSession = useAuth().session;
@@ -514,6 +517,7 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
       setNotices(no);
       setIssues(is);
       setPayroll(ex.payroll);
+      setReceived(ex.received);
       setAddedExpenses(ex.expenses.map((e) => ({ id: e.id, campus_id: e.campus_id, date: e.date, type: e.type, cat: e.cat, desc: e.desc, amount: e.amount, by: "" })));
     } catch (err) {
       setStatsStatus((s) => (s === "ready" ? s : "error"));
@@ -828,6 +832,7 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
       issues,
       addedExpenses,
       payroll,
+      received,
       campusOverrides,
       sessionName,
       ui,
@@ -847,7 +852,7 @@ export function ExecutiveProvider({ children }: { children: React.ReactNode }) {
       updateCampusInfo,
       addExpense,
     }),
-    [liveStats, campusResults, statsStatus, reloadStats, staff, notices, issues, addedExpenses, payroll, campusOverrides, sessionName, ui, readNotifs, setUi, markNotifsRead, staffOnboarding,
+    [liveStats, campusResults, statsStatus, reloadStats, staff, notices, issues, addedExpenses, payroll, received, campusOverrides, sessionName, ui, readNotifs, setUi, markNotifsRead, staffOnboarding,
       addStaffMember, updateStaffMember, deleteStaffMember, restoreStaffMember, replaceCampusAdmin, addNotice, updateIssue, updateCampusInfo, addExpense]
   );
 

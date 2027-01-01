@@ -93,6 +93,7 @@
 | SO-CALC-13 | Regression | A student marked today passes out or leaves: Overview and Attendance | Both count current students only and agree | Pass 2026-12-29 |
 | SO-FIN-05 | Regression | School Admin records a one-time purchase with a past date; Owner opens Expenses for that month and this month | Counted in the chosen date's month, not the entry month | Pass 2026-12-29 |
 | SO-FIN-06 | Regression | A Pending expense: Expenses totals and Net Surplus | Counted in both (a bill owed is a cost) | Pass 2026-12-29 |
+| SO-FIN-SURPLUS-01 | Regression | Overview and Fees And Expenses Net Surplus after paying another month's voucher today | Uses money received in the month, minus expenses and payroll | Pass 2027-01-01 (local) |
 | SO-ORD-01 | Regression | Every page with stat cards, 1440 and 390 wide | Order: head, stat cards, pills / search / dropdowns, list | Pass 2026-12-29 |
 | SO-OVW-07 | Regression | Overview and Campus Selector attendance figures for every campus, including one with no marks | Current session’s marks only: present and late ÷ all marks, per campus and per week; today counts current students | Pass 2026-12-29 (API compared, 6 campuses) |
 
