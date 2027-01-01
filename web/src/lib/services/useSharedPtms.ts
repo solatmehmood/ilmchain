@@ -36,8 +36,11 @@ export function useSharedPtms<T>(userKey: string | undefined) {
       credentials: "same-origin",
       keepalive: body.length < 60_000,
     })
-      .then((r) => {
-        if (!r.ok) designToast("Could not save the meeting.", "error");
+      .then(async (r) => {
+        if (!r.ok) return designToast("Could not save the meeting.", "error");
+        // The server's list carries the saved ids; skip it if the screen has changed since.
+        const j = await r.json();
+        if (ref.current === next && Array.isArray(j.ptms)) setList(j.ptms as T[]);
       })
       .catch(() => designToast("Could not save the meeting.", "error"));
   }, []);

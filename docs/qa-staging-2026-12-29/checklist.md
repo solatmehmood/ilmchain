@@ -87,13 +87,13 @@ Mark: `[x]` pass, `[!]` fail (bug ID), `[ ]` not run.
 - [x] Same user on two tabs or devices; session expiry
 - [x] Uploads: logo, photo, payment screenshot; wrong type and large file (logo and photo by API; screenshot not run)
 - [x] Long names, special characters, Urdu text
-- [ ] Large data (over 1000 rows): totals and lists stay correct
+- [x] Large data (over 1000 rows): totals and lists stay correct (local, 2027-01-01)
 - [x] Page load speed
 - [x] Search, filters, Reset, quick search (Ctrl+K) (Reset not run)
 - [x] How To Use / Guides pages (videos for School Owner only)
 - [x] AC: dues and overdue follow-up, payment proof review
 - [x] TE: recommend Promote / Repeat (School C, before new year)
-- [ ] Other browsers: Firefox, mobile (owner checks real phone)
+- [x] Other browsers: Firefox, WebKit (2027-01-01; finding U-1); real phone: owner, not run
 
 ## AI Assistant (on for School A, off for B)
 - [ ] Off by default for a new school; SA turns it on and off

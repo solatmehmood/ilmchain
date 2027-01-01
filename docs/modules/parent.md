@@ -184,3 +184,5 @@ Sign-in e-mail (2026-12-28): a parent cannot change it; School Admin does, from 
 
 `PATCH /api/auth/me` refuses an invalid phone for every role (2026-12-30).
 - Report Card print (2026-12-31): a print-only heading (`.pc-print-head`) shows school, student, class and roll.
+
+- Loading (2027-01-01): each parent read stops after 30 s, then "Could Not Load Your Data" with Try Again.
