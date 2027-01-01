@@ -55,3 +55,29 @@ Not run
 - More than 1,000 rows; Firefox, WebKit, real phone; AI Assistant (Phase 2)
 
 Production verdict: not ready yet (same needs as above); no blocker or major bug found.
+
+## Untested items, run 2027-01-01
+| Item | Where | Result |
+|---|---|---|
+| Same-name teacher: staff list, class teacher, meetings | Staging | Pass (second teacher's screen had no meeting to open: read-only screen view not checked) |
+| Duplicate student name warning | Staging | Pass (not saved) |
+| Import with bad guardian phone | Staging | Pass |
+| Promotion "Goes to" kept after Save Draft | Staging | Pass (School C, last class) |
+| Trial dates, Super Admin activity log (School C, restored) | Staging | Pass |
+| Results, Exams tab, School A | Staging | Pass (1 of 23 evaluated, 50.3%, matches marks); Tests tab not checked |
+| December draft payslip approved and paid on 1 Jan | Staging | Pass (stays December) |
+| January payslips, one campus | Staging | Pass (2 slips, left unpaid) |
+| Over 1,000 rows (693 students, 2,079 vouchers, 1,058 payments) | Local | Pass (Dec screen figures match database; another school with 1,059 payments on one campus: Oct receipts and Export 454, PKR 3,552,200, match) |
+| Owner month picker, 10 months back | Local | Pass |
+| Billing reminder job, own secret, no e-mail keys | Local | Pass (logged "queued", no repeat, 403 without secret; due-day e-mail is off by default) |
+| Promotion, Alumni, Start New Year; old-session class subjects | Local | Pass (17/18; one network drop, page rechecked clean) |
+| Firefox and WebKit, five school roles, School A | Staging | Pass (Super Admin not included); see finding U-1 |
+
+Not tested: 2-3 Jan dates (not reached); real phone; e-mail inbox arrival; reminder job and Brevo batch on staging (owner's secrets); School C Confirm Promotion and Start New Year on staging (needs owner's yes); AI Assistant (Phase 2).
+
+Found in this run (owner: fix all; fixed on branch `fix/test-findings`, tested locally 2027-01-01, not yet on staging):
+- U-1 Parent How To Use / Online Classes sometimes stayed on the loading placeholder after 9 s (3 of 8 loads in one script; Firefox timeouts in one run). Not reproduced in 40 later loads. Cause unknown. Change: parent reads stop after 30 s and show Try Again.
+- U-2 Super Admin: a school set to Trial and back to Active gets a new due date one cycle from today (School C: 28 Feb became 1 Feb; put back in the database). A school already paid ahead would lose its paid date. Fixed: a later due date is kept.
+- U-3 Parent meetings API returns every meeting of the campus (agenda, notes, student ids) to any teacher; the screen shows only their own classes. Fixed on read and save.
+
+Left on staging (School A): second "Amna Rauf" teacher account, two January draft payslips, December payslip now Paid. School C: Promotion draft with Class Two-A set to "Pass Out (last class)" (was blank), two extra Lock / Unlock activity entries.

@@ -279,7 +279,10 @@ export async function PATCH(
     patch.trial_ends_at = null;
     // Leaving a trial (locked or not), or with no due date at all: the school must get one.
     if (cur && (cur.status === "Trial" || !cur.next_invoice_date || (cur.trial_ends_at && cur.next_invoice_date <= cur.trial_ends_at))) {
-      patch.next_invoice_date = nextDue(appDate(), (patch.billing_cycle as "monthly" | "yearly" | undefined) ?? cur.billing_cycle);
+      const cycle = (patch.billing_cycle as "monthly" | "yearly" | undefined) ?? cur.billing_cycle;
+      const due = nextDue(appDate(), cycle);
+      // A date already paid ahead is kept: leaving a trial never moves the due date earlier.
+      patch.next_invoice_date = cycle === cur.billing_cycle && cur.next_invoice_date > due ? cur.next_invoice_date : due;
     }
   }
   // A new trial gets 15 days; a locked trial that is put back keeps the days it had left.

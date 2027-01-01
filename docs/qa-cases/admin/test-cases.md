@@ -369,20 +369,20 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 
 | ID | Tag | Steps | Expected | Result |
 |---|---|---|---|---|
-| AD-PRM-01 | Smoke | Class plan lists every class with its student count | Counts equal active students per class | Pass 2026-12-28 |
-| AD-PRM-02 | Regression | Class teacher recommends Repeat with a remark | Saved; admin sees the remark in the class | Pass 2026-12-28 |
-| AD-PRM-03 | Security | Teacher of another class, parent and admin of another campus | Cannot recommend, save or move this campus’s student | Pass 2026-12-28 |
-| AD-PRM-04 | Smoke | Pass Out and Left School on two students | Asks first; both leave the class and are marked | Pass 2026-12-28 |
-| AD-PRM-05 | Regression | Set the next class for every class; Save Draft; reload | Choices kept after reload | Pass 2026-12-28 |
-| AD-PRM-06 | Regression | Confirm while students have no Final Term marks | Refused with a count; nothing confirmed | Pass 2026-12-28 |
-| AD-PRM-07 | Regression | Select all in each class and set Promote; keep one Repeat | No undecided students left | Pass 2026-12-28 |
-| AD-PRM-08 | Regression | Confirmed plan is read only; Alumni move refused until Edit Plan | Edit Plan and Start New Year shown; move is refused | Pass 2026-12-28 |
-| AD-PRM-09 | Regression | Start New Year while the other campus has not confirmed | Refused and names the campus | Pass 2026-12-28 |
-| AD-PRM-10 | Regression | Edit Plan reopens; confirm again | Back to draft, then confirmed | Pass 2026-12-28 |
-| AD-PRM-11 | Smoke | Start New Year from the drawer with the box ticked | New session current; every student sits where the plan says | Pass 2026-12-28 |
-| AD-PRM-12 | Regression | Overview and Students after the new year | Show the new session’s active count | Pass 2026-12-28 |
-| AD-PRM-13 | Regression | Every School Admin page after the new year | Loads; no console or API errors | Pass 2026-12-28 |
-| AD-PRM-14 | Regression | Parent of a promoted child | Portal shows the child in the new class | Pass 2026-12-28 |
+| AD-PRM-01 | Smoke | Class plan lists every class with its student count | Counts equal active students per class | Pass 2027-01-01 (local) |
+| AD-PRM-02 | Regression | Class teacher recommends Repeat with a remark | Saved; admin sees the remark in the class | Pass 2027-01-01 (local) |
+| AD-PRM-03 | Security | Teacher of another class, parent and admin of another campus | Cannot recommend, save or move this campus’s student | Pass 2027-01-01 (local) |
+| AD-PRM-04 | Smoke | Pass Out and Left School on two students | Asks first; both leave the class and are marked | Pass 2027-01-01 (local) |
+| AD-PRM-05 | Regression | Set the next class for every class; Save Draft; reload | Choices kept after reload | Pass 2027-01-01 (local) |
+| AD-PRM-06 | Regression | Confirm while students have no Final Term marks | Refused with a count; nothing confirmed | Pass 2027-01-01 (local) |
+| AD-PRM-07 | Regression | Select all in each class and set Promote; keep one Repeat | No undecided students left | Pass 2027-01-01 (local) |
+| AD-PRM-08 | Regression | Confirmed plan is read only; Alumni move refused until Edit Plan | Edit Plan and Start New Year shown; move is refused | Pass 2027-01-01 (local) |
+| AD-PRM-09 | Regression | Start New Year while the other campus has not confirmed | Refused and names the campus | Pass 2027-01-01 (local) |
+| AD-PRM-10 | Regression | Edit Plan reopens; confirm again | Back to draft, then confirmed | Pass 2027-01-01 (local) |
+| AD-PRM-11 | Smoke | Start New Year from the drawer with the box ticked | New session current; every student sits where the plan says | Pass 2027-01-01 (local) |
+| AD-PRM-12 | Regression | Overview and Students after the new year | Show the new session’s active count | Pass 2027-01-01 (local) |
+| AD-PRM-13 | Regression | Every School Admin page after the new year | Loads; no console or API errors | Pass 2027-01-01 (local; Tests And Exams had a network drop and alone was rechecked) |
+| AD-PRM-14 | Regression | Parent of a promoted child | Portal shows the child in the new class | Pass 2027-01-01 (local) |
 | AD-PRM-15 | Regression | Start New Year without ticking the confirmation box | Refused with a message; session unchanged | Pass 2026-12-28 |
 | AD-PRM-16 | Regression | Final Term 40%, 39% and no marks | Promote, Repeat, Choose | Pass 2026-12-28 |
 | AD-PRO-02 | Regression | Select all with a search applied, then apply Repeat | Only the shown students get the decision | Pass 2026-12-28 |
@@ -391,10 +391,10 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 
 | ID | Tag | Steps | Expected | Result |
 |---|---|---|---|---|
-| AD-ALU-01 | Smoke | Alumni page counts and list | Total, Passed out and Left school equal the database; both names listed | Pass 2026-12-28 |
-| AD-ALU-02 | Regression | Export Alumni | One row per listed student | Pass 2026-12-28 |
-| AD-ALU-03 | Smoke | Move Back a student | Active in the same class again; Alumni count drops | Pass 2026-12-28 |
-| AD-ALU-04 | Regression | Move Back an alumnus of an earlier year | Refused | Pass 2026-12-28 |
+| AD-ALU-01 | Smoke | Alumni page counts and list | Total, Passed out and Left school equal the database; both names listed | Pass 2027-01-01 (local) |
+| AD-ALU-02 | Regression | Export Alumni | One row per listed student | Pass 2027-01-01 (local) |
+| AD-ALU-03 | Smoke | Move Back a student | Active in the same class again; Alumni count drops | Pass 2027-01-01 (local) |
+| AD-ALU-04 | Regression | Move Back an alumnus of an earlier year | Refused | Pass 2027-01-01 (local) |
 
 ### Security
 
@@ -454,7 +454,7 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 |---|---|---|---|---|
 | AD-RES-22 | Regression | Add a campus subject no class takes, open Results > Exams | Evaluated count, average and pass rate unchanged | Pass 2026-12-30 (local) |
 | AD-STF-PH-01 | Regression | Add Staff drawer, database mode | Login email placeholder is name@school.edu | Pass 2026-12-30 (local) |
-| AD-PROM-GOTO-01 | Regression | Change "Goes to" for a class with no decisions, reload | Choice kept | Pass 2026-12-30 (local) |
+| AD-PROM-GOTO-01 | Regression | Change "Goes to" for a class with no decisions, reload | Choice kept | Pass 2027-01-01 (staging) |
 | AD-PROM-GOTO-02 | Regression | Give one student a different class than "Goes to" (also with Pass Out), Save Draft, reload | Class choice and that student's class both kept | Pass 2026-12-30 (local) |
 | AD-TAB-01 | Regression | Students, Results, Parent Meetings at 700, 820, 1024px | No sideways scroll; View eye icon visible | Pass 2026-12-30 (local) |
 
@@ -462,13 +462,13 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 
 | ID | Tag | Do | Expect | Result |
 |---|---|---|---|---|
-| AD-PTM-NAME-01 | Security | Two teachers share a full name; one adds, edits and removes meetings | Only their own change; the other teacher's meetings stay as they were | Pass 2026-12-30 (local, screen and API) |
-| AD-STU-DUP-01 | Regression | Add Student with a name already in that class | Warning under the name; saving still allowed | Pass 2026-12-30 (local) |
+| AD-PTM-NAME-01 | Security | Two teachers share a full name; one adds, edits and removes meetings | Only their own change; the other teacher's meetings stay as they were | Pass 2026-12-30 (local, screen and API); 2027-01-01 staging: other's edit refused, API |
+| AD-STU-DUP-01 | Regression | Add Student with a name already in that class | Warning under the name; saving still allowed | Pass 2027-01-01 (staging) |
 | AD-STU-DUP-02 | Regression | Import a CSV with an enrolled name and a row listed twice | Count badge and note under each name; all rows still importable | Pass 2026-12-30 (local) |
-| AD-SUBJ-SES-01 | Security | POST class-subjects for a class of an old session | 404, nothing saved | Pass 2026-12-30 (local) |
+| AD-SUBJ-SES-01 | Security | POST class-subjects for a class of an old session | 404, nothing saved | Pass 2027-01-01 (local) |
 | AD-CLS-NAME-01 | Regression | Two teachers with one name: change a section's class teacher to the other one; open Staff | Picker shows e-mails; the chosen account is saved; each row lists only their classes | Pass 2026-12-30 (local) |
 | AD-IMP-UI-01 | Regression | Import Students preview with a long guardian name and e-mail | All six columns visible, headings unbroken, no sideways scroll | Pass 2026-12-30 (local) |
-| AD-PHONE-01 | Security | Admit, edit and import a student with guardian phone "abc" | Refused; an old stored number does not block other edits | Pass 2026-12-30 (local, admit and import API) |
+| AD-PHONE-01 | Security | Admit, edit and import a student with guardian phone "abc" | Refused; an old stored number does not block other edits | Pass 2027-01-01 (staging, import preview and API) |
 | AD-NAME-LEN-01 | Regression | Admit, edit and import a student with a name over 120 characters | Refused; nothing cut or saved | Pass 2026-12-31 (staging) |
 | AD-TAB-768 | Regression | School Owner Overview, Campus Selector, Results; Teacher and Parent Timetable at 768px | No sideways scroll | Pass 2026-12-31 (staging) |
 | AD-SESS-01 | Security | Same admin on two tabs and two devices; Logout on one | Both work; after Logout the session is refused on every tab and device | Pass 2026-12-31 (staging) |

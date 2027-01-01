@@ -237,3 +237,5 @@ AI Assistant (2026-12-25): switch `assistant` (unticked in Add School, so off fo
 School Owner Name and Phone (2026-12-25): required in Add School; optional in Edit only while never entered. Stored on the owner's `profiles` row (`full_name`, `phone`); API `principalName`/`principalPhone` (create), `owner_name`/`owner_phone` (PATCH). Known: `/super-admin/schools?edit=<id>` on a full page load does not open Edit.
 
 - 2026-12-30: Add School shows "Onboarding email not sent" when sending fails or e-mail is not set up; the success toast only says where the login goes.
+
+- Trial to Active (2027-01-01): a due date later than one cycle from today is kept.

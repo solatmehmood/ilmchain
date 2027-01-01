@@ -58,3 +58,4 @@ Runner: `web/scripts/qa-knowledge/ad-cases/holiday.cjs`, `parent-fees.cjs`, `par
 | ID | Tag | Steps | Expected | Result |
 |---|---|---|---|---|
 | PA-SESSION-END-01 | Security | Delete cookies on Account Settings, press Save Changes | Login page; "Your session ended. Sign in again." | Pass 2027-01-01 (staging) |
+| PA-LOAD-30 | Regression | A parent data request never answers | Could Not Load Your Data after 30s; Try Again loads the page | Pass 2027-01-01 (local) |

@@ -26,6 +26,9 @@ function sanitizeHttpUrl(raw: unknown): string {
 
 type Ptm = { id: string; cls: string; teacher: string; sids: string[]; teacherId?: string; mine?: boolean } & Record<string, unknown>;
 
+/** A teacher receives only meetings of their own classes, whole-campus ones and their own. */
+const seenBy = (classes: string[]) => (p: Ptm) => p.cls === "All classes" || classes.includes(p.cls) || Boolean(p.mine);
+
 /** Which account each meeting's teacher name means: two teachers may share a name. */
 async function teacherIds(schoolId: string, campusId: string | null) {
   const admin = createSupabaseAdminClient();
@@ -74,7 +77,8 @@ export async function GET(request: Request) {
   const stored = (Array.isArray(data?.value) ? data.value : []) as Ptm[];
   if (guard.profile.role !== "teacher") return apiOk({ ptms: stored });
   const idOf = await teacherIds(schoolId, campusId);
-  return apiOk({ ptms: stored.map((p) => ({ ...p, mine: idOf(p) === guard.profile.id })) });
+  const classes = await teacherClassNames(guard.supabase, guard.profile, await currentSessionId(guard.supabase, schoolId));
+  return apiOk({ ptms: stored.map((p) => ({ ...p, mine: idOf(p) === guard.profile.id })).filter(seenBy(classes)) });
 }
 
 /** Only the meetings that concern the signed-in parent's own children, without other families' ids. */
@@ -139,6 +143,7 @@ export async function PUT(request: Request) {
   const admin = createSupabaseAdminClient();
   const idOf = await teacherIds(schoolId, campusId);
   let value = clean.map((p) => ({ ...p, teacherId: idOf(p) }));
+  let classes: string[] = [];
   if (guard.profile.role === "teacher") {
     // A teacher may only add or change their own meetings; everyone else's stay as stored.
     const me = guard.profile.full_name;
@@ -149,13 +154,18 @@ export async function PUT(request: Request) {
     const others = stored.filter((p) => !isMine(p));
     const taken = new Set(others.map((p) => p.id));
     // A meeting they already own, or a new one under their name.
-    const own = clean.filter((p) => p.teacher === me && !taken.has(p.id)).map((p) => ({ ...p, teacherId: guard.profile.id }));
+    const sessionId = await currentSessionId(guard.supabase, schoolId);
+    classes = await teacherClassNames(guard.supabase, guard.profile, sessionId);
+    // A new id may match a meeting this teacher was never sent: give it the next free number instead of dropping it.
+    const hidden = new Set(others.filter((p) => !seenBy(classes)(p)).map((p) => p.id));
+    let last = Math.max(300, ...[...stored, ...clean].map((p) => Number(p.id.slice(4)) || 0));
+    const own = clean
+      .filter((p) => p.teacher === me && (!taken.has(p.id) || hidden.has(p.id)))
+      .map((p) => ({ ...p, id: hidden.has(p.id) ? `PTM-${++last}` : p.id, teacherId: guard.profile.id }));
     // Families of other classes must never receive a teacher's invitation.
     const before = new Set(stored.map((p) => JSON.stringify([p.id, p.cls, p.sids])));
     const changed = own.filter((p) => !before.has(JSON.stringify([p.id, p.cls, p.sids])));
     if (changed.length) {
-      const sessionId = await currentSessionId(guard.supabase, schoolId);
-      const classes = await teacherClassNames(guard.supabase, guard.profile, sessionId);
       const { data: kids, error: kidErr } = classes.length ? await admin.from("students").select("id, admission_no").eq("school_id", schoolId).eq("campus_id", campusId).in("class_name", classes).limit(1000) : { data: [], error: null };
       if (kidErr) return apiError("Could not save the meeting.", 500);
       const allowed = new Set((kids ?? []).flatMap((k) => [k.id as string, k.admission_no as string, fromDbId(k.id as string) ?? ""]));
@@ -173,5 +183,6 @@ export async function PUT(request: Request) {
     }
     return apiError(error.message, 500);
   }
-  return apiOk({ saved: true, ptms: value });
+  if (guard.profile.role !== "teacher") return apiOk({ saved: true, ptms: value });
+  return apiOk({ saved: true, ptms: value.map((p) => ({ ...p, mine: idOf(p) === guard.profile.id })).filter(seenBy(classes)) });
 }

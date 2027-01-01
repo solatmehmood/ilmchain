@@ -13,6 +13,8 @@ const str = (v: unknown) => (v == null ? "" : String(v));
 async function call(method: string, url: string, body?: unknown): Promise<Row> {
   const res = await fetch(url, {
     method,
+    // A read that never answers must end in "Could Not Load" with Try Again, not an endless placeholder.
+    signal: method === "GET" ? AbortSignal.timeout(30_000) : undefined,
     headers: body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
     credentials: "same-origin",
