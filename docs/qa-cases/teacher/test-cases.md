@@ -131,4 +131,4 @@
 
 | ID | Tag | Steps | Expected | Result |
 |---|---|---|---|---|
-| TE-SESSION-END-01 | Security | Delete cookies on Account Settings, press Save Changes | Login page; "Your session ended. Sign in again." | Pass 2027-01-01 (local) |
+| TE-SESSION-END-01 | Security | Delete cookies on Account Settings, press Save Changes | Login page; "Your session ended. Sign in again." | Pass 2027-01-01 (staging) |

@@ -114,5 +114,5 @@
 
 | ID | Tag | Steps | Expected | Result |
 |---|---|---|---|---|
-| SO-SESSION-END-01 | Security | Revoke the session on the server, then save anything | Login page; "Your session ended. Sign in again." | Pass 2027-01-01 (local) |
-| SO-FIN-MONTH-01 | Regression | Fees And Expenses: pick a month 7-12 months back that has vouchers | Its figures, not 0 | Pass 2027-01-01 (local, API returns 12 months) |
+| SO-SESSION-END-01 | Security | Revoke the session on the server, then save anything | Login page; "Your session ended. Sign in again." | Pass 2027-01-01 (staging) |
+| SO-FIN-MONTH-01 | Regression | Fees And Expenses: pick a month 7-12 months back that has vouchers | Its figures, not 0 | Pass 2027-01-01 (staging, API returns 12 months) |
