@@ -267,3 +267,5 @@ Tables `class_subjects`, `timetable_periods`, `timetable_slots`, `syllabus_topic
 - Initial admin snapshot runs once per signed-in user (it fired twice).
 - Measured (production build, 150 ms DB latency, 5,000 students + 45,000 challans, throwaway school `qa-perf`): hard load of `/admin` settled in 54-64 s before and 4.3-4.8 s after; Students nav click 15.9 s before, 0.25 s after; main-thread long tasks 16 s before, 0.2-0.4 s after. Full Session report loads 45k rows on demand in about 12 s.
 - Still open: Accountant store (`accountantApi.ts`) loads every challan and payment with the student join on mount (same pattern, not windowed: Overview trend chart and Collections need month aggregates, so it needs a server summary). `/api/admin/students` returns every student (3.7 MB for 5,000; client-side pagination). Period reports over a whole session need a server-side aggregate. No `loading.tsx` and no lazy-loaded overlays yet.
+
+Reads (2027-01-01): role API clients use `lib/services/apiFetch.ts` (one retry on a dropped read or 503, fail after 45s; writes sent once). A failed or unanswered profile check keeps the signed-in user.

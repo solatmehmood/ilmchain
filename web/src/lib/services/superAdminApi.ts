@@ -1,3 +1,4 @@
+import { apiFetch } from "@/lib/services/apiFetch";
 import { sessionEnded } from "@/lib/services/sessionEnded";
 import { getAppToday } from "@/lib/config/demoDate";
 import type { BillingEmailSettings } from "@/lib/config/billingEmailSettings";
@@ -27,7 +28,7 @@ interface ApiOk { ok: true; [k: string]: unknown }
 async function call(method: string, url: string, body?: unknown): Promise<ApiOk> {
   let res: Response;
   try {
-    res = await fetch(url, {
+    res = await apiFetch(url, {
       method,
       headers: body === undefined ? undefined : { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),

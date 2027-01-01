@@ -357,6 +357,17 @@ export function ParentProvider({ children }: { children: React.ReactNode }) {
     } else setLoading(false);
   }, [backend, signedIn, role, session?.mustChangePassword, syncFromDb]);
 
+  // Whatever is stuck (session or data), the placeholder gives way to "Could Not Load" with Try Again.
+  useEffect(() => {
+    if (!loading) return;
+    const timer = setTimeout(() => {
+      if (loadedOnce.current) return;
+      setLoadFailed(true);
+      setLoading(false);
+    }, 60_000);
+    return () => clearTimeout(timer);
+  }, [loading]);
+
   const activeChild = useMemo(
     () =>
       data.children.find((c) => c.id === activeChildId) ?? data.children[0] ?? NO_CHILD,

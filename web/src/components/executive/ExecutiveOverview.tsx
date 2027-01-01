@@ -203,7 +203,7 @@ export function ExecutiveOverview() {
         ) : null}
         {sfeat("fees") ? (
           <button type="button" className="sg-stat-click" onClick={() => { setUi({ gpFinView: "fees", gpFinMon: thisMonth(), gpFinCamp: "all", gpFinType: "all" }); go("/owner/finance"); }} title={`View ${curMonYear()} Net Surplus`}>
-            <GpStat label={`${curMonYear()} net surplus`} value={usd((isSupabaseConfigured() ? curReceived : got) - curSpend - curPayroll)} sub={isSupabaseConfigured() ? `Received ${usd(curReceived)} minus expenses ${usd(curSpend)} and payroll ${usd(curPayroll)}` : `${curMon()} revenue minus ${curMon()} expenses`} />
+            <GpStat label={`${curMonYear()} net surplus`} value={usd((isSupabaseConfigured() ? curReceived : got) - curSpend - curPayroll)} sub={isSupabaseConfigured() ? `Received ${usd(curReceived)} minus expenses ${usd(curSpend)} and salaries paid ${usd(curPayroll)}` : `${curMon()} revenue minus ${curMon()} expenses`} />
           </button>
         ) : null}
         {sfeat("attendance") ? (

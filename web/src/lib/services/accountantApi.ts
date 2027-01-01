@@ -1,3 +1,4 @@
+import { apiFetch } from "@/lib/services/apiFetch";
 import { sessionEnded } from "@/lib/services/sessionEnded";
 import type {
   CampusBank,
@@ -26,7 +27,7 @@ const num = (v: unknown) => Number(v ?? 0);
 const str = (v: unknown) => (v == null ? "" : String(v));
 
 async function call(method: string, url: string, body?: unknown): Promise<Row> {
-  const res = await fetch(url, {
+  const res = await apiFetch(url, {
     method,
     headers: body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),

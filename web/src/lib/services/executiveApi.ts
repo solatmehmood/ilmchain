@@ -1,3 +1,4 @@
+import { apiFetch } from "@/lib/services/apiFetch";
 import { sessionEnded } from "@/lib/services/sessionEnded";
 import { appDate } from "@/lib/config/demoDate";
 import { fromDbId, toDbId } from "@/lib/supabase/idMap";
@@ -16,7 +17,7 @@ interface ApiOk { ok: true; [k: string]: unknown }
 /** The server no longer knows this session (expired, signed out elsewhere, or revoked). */
 
 async function call(method: string, url: string, body?: unknown): Promise<ApiOk> {
-  const res = await fetch(url, {
+  const res = await apiFetch(url, {
     method,
     headers: body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -190,7 +191,7 @@ export async function apiFetchCampusMarks(campusId: string): Promise<Array<{ ter
   return (j.marks as Array<{ term: string; subject: string; obtained_marks: number; total_marks: number }>) ?? [];
 }
 
-/** Approved and paid salaries of one campus in one month (Net Surplus subtracts them). */
+/** Salaries paid (or fees received) by one campus in one month, by payment date (for Net Surplus). */
 export interface PayrollMonthRow {
   campus_id: string;
   month: string;
