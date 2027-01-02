@@ -171,3 +171,7 @@ See `docs/qa-launch-2026-12-18/REPORT.md` (section 12 = fixed vs still open). Ru
 - Fixed 2026-12-31: a profile picture is an uploaded image only; links are refused (API and database).
 - New academic year copies classes and fees only: class subjects, timetable and syllabus must be set up again.
 
+
+## 2027-01-02 (branch `fix/open-items-jan`, not deployed)
+- Fixed: a signed-out session could read for up to 8 s (`apiGuard`); a school logo could be a link to another site (`lib/config/logoUrl.ts`); all e-mails now share `lib/services/emailLayout.ts`.
+- Rechecked on staging, no fault: cleared phone, single save toast, bell read after reload, deep link after sign-in (returning browser; a brand-new browser lands on `/login`, the Super Admin page).

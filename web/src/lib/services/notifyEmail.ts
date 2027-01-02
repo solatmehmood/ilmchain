@@ -5,6 +5,7 @@ import {
   sendEmailNotification,
   type NotificationEventType,
 } from "@/lib/services/notificationService";
+import { emailLayout } from "@/lib/services/emailLayout";
 
 /** Server-only: render a template, send it through the configured provider, and audit it in notification_logs. */
 
@@ -33,7 +34,11 @@ export async function sendEmailAndLog(params: {
 }): Promise<EmailDelivery> {
   const c = params.custom;
   const { subject, text, html } = c
-    ? { subject: c.subject, text: c.text, html: `<p>${c.text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>")}</p>` }
+    ? {
+        subject: c.subject,
+        text: c.text,
+        html: emailLayout({ brand: params.schoolName, title: c.subject, body: c.text.split(/\n{2,}/) }),
+      }
     : renderNotificationTemplate(params.eventType, params.schoolName, params.payload);
   const res = await sendEmailNotification({ to: params.to, subject, text, html, fromName: c?.fromName, fromEmail: c?.fromEmail, replyTo: c?.replyTo });
   try {

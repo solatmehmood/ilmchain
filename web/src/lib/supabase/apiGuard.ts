@@ -267,6 +267,11 @@ export async function requireApiAuth(options: {
   // A support session must stop the moment it is ended or expires, so it is never served from the cache.
   const support = isSupportHost((await headers()).get("host"));
   if (!requireWritable && !support && cached && cached.exp > Date.now()) {
+    // Only the profile is cached: a signed-out session must stop reading at once.
+    if ((await supabase.rpc("sg_session_alive")).data === false) {
+      GUARD_CACHE.delete(cacheKey);
+      return { ok: false, response: apiError("Your session has ended. Please sign in again.", 401) };
+    }
     profile = cached.value;
   } else {
     const lookup = () =>

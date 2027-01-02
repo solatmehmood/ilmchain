@@ -1,0 +1,9 @@
+PASS [notice] owner posts: 201 
+PASS [xss-write] diary: 201 
+PASS [xss-write] complaint: 201 
+PASS [xss] owner: payload text seen QA-XSS-NOTICE,QA-XSS-SUMMARY,QA-XSS-COMPLAINT; script ran or element created: false
+PASS [xss] admin: payload text seen QA-XSS-COMPLAINT; script ran or element created: false
+PASS [xss] teacher: payload text seen QA-XSS-NOTICE,QA-XSS-DIARY; script ran or element created: false
+PASS [xss] parent: payload text seen QA-XSS-NOTICE,QA-XSS-DIARY,QA-XSS-DBODY,QA-XSS-COMPLAINT,QA-XSS-CBODY; script ran or element created: false
+PASS [xss] accountant: payload text seen QA-XSS-NOTICE; script ran or element created: false
+PASS [notice-scope] other school does not see it: 200

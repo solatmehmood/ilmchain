@@ -212,3 +212,5 @@ Runner: `web/scripts/qa-knowledge/support-login.cjs` (`ONLY=ui` for the browser 
 | SA-SUP-14 | Security | Change password on the main address with a second device signed in | Password changes; the other device is signed out | Pass 2027-01-02 (local) |
 | SA-SUP-15 | Security | Remove the person or lock the school after the ticket, before entry | Refused | Pass 2027-01-02 (local) |
 | SA-SUP-16 | Regression | Support banner at 375px | Text and Exit fully visible, clear of the bottom bar and AI button | Pass 2027-01-02 (local) |
+| SA-MAIL-01 | Regression | Send a password reset, welcome, billing status and billing reminder e-mail | Same layout in each: school name bar, title, details table or button, plain link under the button; readable on a phone | Not run |
+| SA-LOGO-01 | Security | Save a school logo that is a link to another website (Add School, school drawer) | Refused; only an uploaded picture is kept | Not run |

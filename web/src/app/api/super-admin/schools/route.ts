@@ -1,3 +1,4 @@
+import { isOwnLogo } from "@/lib/config/logoUrl";
 import { isValidPhone, PHONE_ERROR } from "@/lib/utils/phone";
 import { appDate } from "@/lib/config/demoDate";
 import { nextDue } from "@/lib/config/billing";
@@ -180,7 +181,7 @@ export async function POST(request: Request) {
   const rawLogo = asTrimmedString(body.logoUrl);
   const logoUrl =
     rawLogo &&
-    (rawLogo.startsWith("https://") || rawLogo.startsWith("data:image/")) &&
+    isOwnLogo(rawLogo) &&
     rawLogo.length <= 450_000
       ? rawLogo
       : null;

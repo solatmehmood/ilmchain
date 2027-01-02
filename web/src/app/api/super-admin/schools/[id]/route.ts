@@ -1,3 +1,4 @@
+import { isOwnLogo } from "@/lib/config/logoUrl";
 import { isValidPhone, PHONE_ERROR } from "@/lib/utils/phone";
 import {
   apiError,
@@ -220,7 +221,7 @@ export async function PATCH(
     } else {
       const rawLogo = asTrimmedString(body.logo_url);
       if (
-        (rawLogo.startsWith("https://") || rawLogo.startsWith("data:image/")) &&
+        isOwnLogo(rawLogo) &&
         rawLogo.length <= 450_000
       ) {
         patch.logo_url = rawLogo;

@@ -1,0 +1,18 @@
+PASS [upload] html as png: 400 {"ok":false,"error":"File content signature does not match declared MIME type 'image/png'."}
+PASS [upload] svg: 400 {"ok":false,"error":"Unsupported MIME type 'image/svg+xml' for 'logos'. Compress to WebP before uploading."}
+PASS [upload] html type: 400 {"ok":false,"error":"Unsupported MIME type 'text/html' for 'receipts'. Compress to WebP before uploading."}
+PASS [upload] html as pdf: 400 {"ok":false,"error":"File content signature does not match declared MIME type 'application/pdf'."}
+PASS [upload] too large: 400 {"ok":false,"error":"File exceeds compressed size limit of 300 KB for 'logos'."}
+PASS [upload] teacher to receipts: 403 {"ok":false,"error":"Forbidden: your role cannot upload to 'receipts'."}
+PASS [upload] parent to logos: 403 {"ok":false,"error":"Forbidden: your role cannot upload to 'logos'."}
+PASS [upload] unknown bucket: 400 {"ok":false,"error":"Invalid bucket. Allowed: logos, avatars, student-photos, receipts."}
+FAIL [logo-link] external logo link: 200
+PASS [notice] owner posts: 201 
+FAIL [xss-write] diary: 400 class_name, title, and instructions are required.
+PASS [xss-write] complaint: 201 
+PASS [xss] owner: payload text seen QA-XSS-NOTICE,QA-XSS-SUMMARY,QA-XSS-COMPLAINT; script ran or element created: false
+PASS [xss] admin: payload text seen QA-XSS-COMPLAINT; script ran or element created: false
+PASS [xss] teacher: payload text seen QA-XSS-NOTICE; script ran or element created: false
+PASS [xss] parent: payload text seen QA-XSS-NOTICE,QA-XSS-COMPLAINT,QA-XSS-CBODY; script ran or element created: false
+PASS [xss] accountant: payload text seen QA-XSS-NOTICE; script ran or element created: false
+PASS [notice-scope] other school does not see it: 200
