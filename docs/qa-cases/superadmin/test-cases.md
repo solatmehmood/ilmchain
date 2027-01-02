@@ -217,3 +217,5 @@ Runner: `web/scripts/qa-knowledge/support-login.cjs` (`ONLY=ui` for the browser 
 | SA-LOG-FIND-01 | Regression | New browser opens a school page while signed out, types the school address on `/login` | School sign-in opens; after signing in, the page asked for opens. Reserved or invalid words are refused | Pass 2027-01-02 (local) |
 | SA-SEC-CSP-01 | Security | Open every role's pages, print a result card, play a video guide | Nothing is blocked by the content security policy | Pass 2027-01-02 (local production build) |
 | SA-SUP-17 | Regression | School drawer, Roles tab, after support logins | Recent support logins list: person, role, time, Active/Ended/Expired | Pass 2027-01-02 (local) |
+| SA-SEC-COOKIE-01 | Security | Each role signs in, reloads, token expires, signs out; read cookies and storage from the page | Token never readable by page scripts; stays signed in; renewed; sign-out removes it | Pass 2027-01-02 (local) |
+| SA-SEC-COOKIE-02 | Security | Another site or a made-up token posts to `/api/auth/session` | Refused | Pass 2027-01-02 (local) |
