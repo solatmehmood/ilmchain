@@ -174,8 +174,8 @@ export function renderNotificationTemplate(
       const student = str(payload, "studentName", "Student");
       const amount = str(payload, "amountPKR", "0");
       const dueDate = str(payload, "dueDate", "—");
-      subject = `Fee Overdue Reminder — ${student}`;
-      text = `${safeSchool}: Friendly reminder that fee balance of PKR ${amount} for ${student} was due on ${dueDate}. Please clear at your earliest convenience.`;
+      subject = `Fee Payment Overdue — ${student}`;
+      text = `${safeSchool}: The school fee for ${student}, PKR ${amount}, was due on ${dueDate} and has not been paid. Please pay it at the school fee office as soon as you can. If you have already paid, please show your receipt to the fee office.`;
       break;
     }
     case "meeting_link": {
@@ -193,7 +193,7 @@ export function renderNotificationTemplate(
       const summary = str(payload, "summary", "");
       const eventDate = str(payload, "eventDate", "");
       subject = `${safeSchool} Notice: ${title}`;
-      text = `${safeSchool} — ${title}${eventDate ? ` (${eventDate})` : ""}\n${summary}`;
+      text = `${safeSchool} has posted a new notice: ${title}${eventDate ? ` (${eventDate})` : ""}\n\n${summary}`;
       break;
     }
     case "absence_alert": {
@@ -209,7 +209,7 @@ export function renderNotificationTemplate(
       const status = str(payload, "status", "In Review");
       const response = str(payload, "response", "");
       subject = `Re: ${issueSubject} — ${safeSchool}`;
-      text = `${safeSchool}: Your issue ${issueId} ("${issueSubject}") was updated to ${status}.\n\nResponse:\n${response}`;
+      text = `${safeSchool} has replied to your message about "${issueSubject}" (reference ${issueId}). Current status: ${status}.\n\nReply from the school:\n${response}`;
       break;
     }
   }
@@ -267,8 +267,12 @@ function emailContent(eventType: NotificationEventType, school: string, payload:
     case "overdue_reminder":
       return {
         brand: school,
-        title: "Fee overdue reminder",
-        body: [hello, "A fee balance is past its due date. Please clear it at your earliest convenience."],
+        title: "Fee payment overdue",
+        body: [
+          "Assalam-o-Alaikum,",
+          `The school fee for ${s("studentName", "your child")} has not been paid. The amount is ${pkr("amountPKR")} and it was due on ${s("dueDate", "the due date")}.`,
+          "Please pay it at the school fee office as soon as you can. If you have already paid, please show your receipt to the fee office.",
+        ],
         rows: rows([["Student", s("studentName")], ["Amount due", pkr("amountPKR")], ["Due date", s("dueDate")]]),
       };
     case "meeting_link":
@@ -280,7 +284,13 @@ function emailContent(eventType: NotificationEventType, school: string, payload:
         button: { label: "Join", url: s("meetingUrl") },
       };
     case "event_notice":
-      return { brand: school, title: s("title", "School notice"), body: [hello, s("summary")].filter(Boolean), rows: rows([["Date", s("eventDate")]]) };
+      return {
+        brand: school,
+        title: s("title", "School notice"),
+        body: ["Assalam-o-Alaikum,", `${school} has posted a new notice for you.`, s("summary")].filter(Boolean),
+        rows: rows([["Notice", s("title")], ["Date", s("eventDate")], ["From", school]]),
+        note: "You can also read this notice by signing in to your school portal.",
+      };
     case "absence_alert":
       return {
         brand: school,
@@ -291,9 +301,10 @@ function emailContent(eventType: NotificationEventType, school: string, payload:
     case "issue_reply":
       return {
         brand: school,
-        title: "Reply to your issue",
-        body: [hello, s("response")].filter(Boolean),
-        rows: rows([["Issue", s("issueSubject", "your issue")], ["Reference", s("issueId")], ["Status", s("status", "In Review")]]),
+        title: "We have replied to you",
+        body: ["Assalam-o-Alaikum,", `${school} has replied to your message about "${s("issueSubject", "your issue")}".`, s("response") && `Reply from the school:\n${s("response")}`].filter(Boolean),
+        rows: rows([["Your subject", s("issueSubject")], ["Reference number", s("issueId")], ["Current status", s("status", "In Review")]]),
+        note: "Sign in to your school portal to see your messages.",
       };
     default:
       return { brand: school, title: "Message from your school", body: [text] };

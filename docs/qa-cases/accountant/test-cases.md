@@ -165,3 +165,4 @@ Run 2026-12-28 on a throwaway school (`qa-acc`). Runners: `web/scripts/qa-knowle
 | AC-FINE-02 | Regression | Installment voucher, next part not yet due | No late fine in any overdue figure | Not run |
 | AC-RCPT-01 | Smoke | Record a fee payment for a student with a guardian e-mail | Payment saved; one receipt e-mail (amount, receipt number, remaining) logged and sent | Pass 2027-01-02 |
 | AC-RCPT-02 | Regression | Record a payment for a student with no guardian e-mail | Payment saved; no e-mail, no error | Pass 2027-01-02 |
+| AC-REM-01 | Regression | Send an overdue reminder for a student with an unpaid past-due fee | One e-mail logged and sent; names the student, amount and due date | Pass 2027-01-02 (staging, log only; new wording not checked) |

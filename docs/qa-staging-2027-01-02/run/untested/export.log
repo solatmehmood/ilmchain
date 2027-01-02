@@ -1,0 +1,20 @@
+INFO [export] D_OWNER /owner/students: no Export button (/owner/students)
+PASS [export] D_OWNER /owner/staff: staff-directory-all-campuses.csv rows 7, table rows 7, formula cells 0
+INFO [export] D_OWNER /owner/expenses: no Export button (/owner)
+INFO [export] D_OWNER /owner/results: no Export button (/owner/results)
+FAIL [export] D_OWNER /owner/campuses: no file
+INFO [export] D_OWNER /owner/attendance: no Export button (/owner)
+INFO [export] D_OWNER /owner/fees: no Export button (/owner)
+PASS [export] D_ADMIN1 /admin/students: ilmchain-students-report-2027-01.csv rows 5, table rows 5, formula cells 0
+PASS [export] D_ADMIN1 /admin/staff: staff.csv rows 7, table rows 7, formula cells 0
+INFO [export] D_ADMIN1 /admin/attendance: no Export button (/admin/attendance)
+PASS [export] D_ADMIN1 /admin/exams: ilmchain-exam-results-first-term.csv rows 5, table rows 5, formula cells 0
+PASS [export] D_ADMIN1 /admin/reports: school-fees-report-2027-01.csv rows 3, table rows 3, formula cells 0
+PASS [export] D_ACCT1 /accountant/challans: ilmchain-class-fees-2027-01.csv rows 1, table rows 1, formula cells 0
+PASS [export] D_ACCT1 /accountant/payroll: ilmchain-payroll-2027-01.csv rows 1, table rows 1, formula cells 0
+FAIL [export] D_ACCT1 /accountant/defaulters: ilmchain-defaulters-2027-01-02.csv rows 0, table rows 1, formula cells 0
+PASS [export] D_ACCT1 /accountant/collections: ilmchain-collections-2027-01.csv rows 4, table rows 4, formula cells 0
+FAIL [export] D1_T1 /teacher/attendance: no file
+INFO [export] D1_T1 /teacher/students: no Export button (/teacher/students)
+PASS [export] D1_T1 /teacher/diary: daily-diary-2027-01-02.csv rows 2, table rows 2, formula cells 0
+FAIL [export] D1_T1 /teacher/tests: teacher-tests-2027-01-02.csv rows 0, table rows 1, formula cells 0

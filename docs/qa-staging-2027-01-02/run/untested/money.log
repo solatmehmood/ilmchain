@@ -1,0 +1,3 @@
+PASS [reminder] A_ACCT2: row "Daniyal Awan Class Six-A Asif Awan +92 310 4385084 29 Dec 2026 4 Days Overdue PKR 9,500 Dec 2026 Remind Collect"; logged 1 sent amount 9500
+PASS [mark-paid] rows +1; next due 2027-02-02 to 2027-03-02; status Active
+PASS [history] /super-admin/payments lists school true; screenshot request 200

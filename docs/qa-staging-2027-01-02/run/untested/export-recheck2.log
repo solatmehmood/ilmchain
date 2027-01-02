@@ -1,0 +1,2 @@
+PASS [export] D_OWNER /owner/campuses: campus-summary-2027-01.csv lines 2; screen says: Export / Report Exported
+PASS [export] D1_T1 /teacher/attendance: attendance-Class Three-A-2027-01-02.csv lines 6; screen says: Export / Report Exported
