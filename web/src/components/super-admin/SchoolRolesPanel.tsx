@@ -6,13 +6,14 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { ROLE_LABELS } from "@/lib/services/authService";
 import { isSupportHost, supportUrl } from "@/lib/support/host";
 import type { Role } from "@/lib/types/domain";
+import type { SupportEntry } from "@/lib/support/history";
 
 type Person = { id: string; name: string; email: string; role: Role; campus: string | null };
 
 /** Roles tab of the school drawer: every account by portal; its icon signs in as that person in a new tab. */
 export function SchoolRolesPanel({ schoolId }: { schoolId: string }) {
   const { toast } = useToast();
-  const [data, setData] = useState<{ roles: Role[]; users: Person[] } | null>(null);
+  const [data, setData] = useState<{ roles: Role[]; users: Person[]; history?: SupportEntry[] } | null>(null);
   const [failed, setFailed] = useState(false);
   const [q, setQ] = useState("");
 
@@ -24,7 +25,7 @@ export function SchoolRolesPanel({ schoolId }: { schoolId: string }) {
     fetch(`/api/super-admin/schools/${schoolId}/users`)
       .then(async (r) => {
         if (!r.ok) throw new Error(String(r.status));
-        const j = (await r.json()) as { roles: Role[]; users: Person[] };
+        const j = (await r.json()) as { roles: Role[]; users: Person[]; history?: SupportEntry[] };
         if (!cancelled) setData(j);
       })
       .catch(() => !cancelled && setFailed(true));
@@ -116,6 +117,27 @@ export function SchoolRolesPanel({ schoolId }: { schoolId: string }) {
         );
       })}
       {needle && matches.length === 0 ? <p className="sm muted mt-s">No account matches.</p> : null}
+      <div className="mt-s">
+        <span className="lbl-i">
+          <Icon name="clock" size={13} />
+          Recent support logins
+        </span>
+        <div className="cp-list mt-s" style={{ gridTemplateColumns: "minmax(0,1fr)" }}>
+          {(data.history ?? []).map((h, i) => (
+            <div key={i} className="cp-item">
+              <div className="cp-i-t" style={{ flex: 1, minWidth: 0 }}>
+                <b>{h.name}</b>
+                <span>
+                  {ROLE_LABELS[h.role as Role] ? `${ROLE_LABELS[h.role as Role]} · ` : ""}
+                  {new Date(h.startedAt).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Karachi" })}
+                </span>
+              </div>
+              <span className="sm muted">{h.state}</span>
+            </div>
+          ))}
+          {data.history?.length ? null : <p className="sm muted">No support logins yet</p>}
+        </div>
+      </div>
     </section>
   );
 }

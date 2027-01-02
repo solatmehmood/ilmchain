@@ -1,4 +1,5 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { supportState } from "@/lib/support/history";
 import { apiError, apiOk, fetchAllRows, isUuid, requireApiAuth } from "@/lib/supabase/apiGuard";
 
 type Row = { id: string; full_name: string; email: string; role: string; campuses: { name: string } | { name: string }[] | null };
@@ -35,5 +36,22 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     role: u.role,
     campus: (Array.isArray(u.campuses) ? u.campuses[0]?.name : u.campuses?.name) ?? null,
   }));
-  return apiOk({ roles, users });
+  return apiOk({ roles, users, history: await supportHistory(admin, id) });
+}
+
+/** The last support logins of this school. Never returns ticket hashes. People may have been deleted since. */
+async function supportHistory(admin: ReturnType<typeof createSupabaseAdminClient>, schoolId: string) {
+  const { data: rows } = await admin
+    .from("support_sessions")
+    .select("target_id, started_at, ended_at, expires_at")
+    .eq("school_id", schoolId)
+    .not("started_at", "is", null)
+    .order("started_at", { ascending: false })
+    .limit(20);
+  if (!rows?.length) return [];
+  const { data: people } = await admin.from("profiles").select("id, full_name, role").in("id", rows.map((r) => r.target_id));
+  return rows.map((r) => {
+    const person = people?.find((p) => p.id === r.target_id);
+    return { name: person?.full_name ?? "Deleted account", role: person?.role ?? "", startedAt: r.started_at as string, state: supportState(r) };
+  });
 }
