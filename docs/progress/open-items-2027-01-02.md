@@ -6,3 +6,6 @@ Order: gate hole check, then B (branch each from latest work), then E, then C, t
 - 5 support history: done (commit), check on staging. 6 bounce: already handled (error_message 'Bounced:'), only webhook setup missing (owner). Gate embed hole fixed 7f81851.
 - 7 slow fees: PARTLY (client index only; all vouchers still loaded, needed for totals). Figures to compare on staging.
 - 8 Start New Year copy: done, counts match locally (rolled back). Migration 202612510001. Staging: apply.
+- 9 parent proof: done, local e2e 8/8. Migration 202612520001 before code. Next: E (nonce CSP, cookies), then C, deploy.
+- 23 inline scripts: done (nonce, force-dynamic, print handlers from opener). 22 stolen token: NOT done: HttpOnly needs server-side sign-in, and then Supabase's per-address sign-in limit sees one Vercel address for all schools (lockout risk). Next: C tests (10-16), then deploy.
+- C so far: 13 billing job PASS (due/locked e-mails off by default; prod cron present), 12 activity/installments/print PASS (1Link passed 2027-01-01), 11 campus/replace admin PASS. Onboarding mail already uses layout (prod not updated). Next 10 video, 14 contrast, 15 not-run, 16 walks, deploy.
