@@ -1,7 +1,7 @@
 # Super Admin support login
 
 ## Intent
-A school reports a problem. Super Admin enters that school as one of its roles and fixes it, with full access.
+A school reports a problem. Super Admin enters that school as one of its roles and can do exactly what that role can do.
 
 ## What the user sees
 - Super Admin > Schools > school drawer: a new **Roles** tab after Campuses, listing the school's enabled roles.
@@ -9,20 +9,12 @@ A school reports a problem. Super Admin enters that school as one of its roles a
 - The portal opens in a new tab on the support address, with a fixed banner: "Support: signed in as <name> (<role>), <school>" and **Exit**.
 - The Super Admin tab stays signed in.
 
-## Managing people (Roles tab)
-Super Admin can do this for any user of any school, without entering the portal. Each person in a role's list has:
-- **Change password:** sets a new temporary password, shown once. Their open sessions stay signed in; the new password is needed at their next sign-in.
-- **Remove:** stops sign-in. Records stay. **Restore** undoes it.
-- **Delete:** permanent. Confirmation popup naming the person and school. What happens to their records (marks, fees, diary, payroll) is checked per role before building; school records are never deleted silently.
-
-Each action is recorded. Super Admin accounts cannot be targeted.
-
 ## Goals
-- Full access as that person, on every school portal.
+- The same access as that person, no more, on every school portal.
 - Every entry recorded.
 
 ## Not doing
-- No view-only mode, no log screen, no entering Super Admin accounts, no mock mode support.
+- No user management in Super Admin (password, remove, delete) (owner, 2027-01-02). No view-only mode, no log screen, no entering Super Admin accounts, no mock mode support.
 
 ## Approaches
 1. **Real session as the chosen person (chosen).** Existing permissions work unchanged. Changes appear under that person's name.
@@ -40,7 +32,7 @@ For the new tab: **second address (chosen)** for the same app and database, beca
 
 ## Rules
 - Exit and Logout on the support address end only that session (`scope: "local"`), including every sign-out call (client service, signout API, middleware), through one shared helper. Normal logout is unchanged. The real user stays signed in.
-- Inside a support session, password change is allowed and does not end the person's other sessions (the usual sign-out of other devices is skipped).
+- Inside a support session, password change works as for the role (current password needed) and does not end the person's other sessions.
 - One support session per browser; a second one replaces the first.
 - `NEXT_PUBLIC_SUPPORT_URL` sets the support address. Unset: the Roles tab buttons are disabled with a hint. The button refuses when the current address is the support address. Local: whichever of `localhost` and `127.0.0.1` is not used for Super Admin.
 - Links and emails sent from the support address still use `NEXT_PUBLIC_APP_URL`.
