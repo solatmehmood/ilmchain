@@ -30,9 +30,21 @@ function fitTable(wrap: HTMLElement) {
 
 export function installFitPass() {
   let timer = 0;
+  // A table box can settle after the resize event (the sidebar slides), so each box is watched too.
+  const width = new WeakMap<Element, number>();
+  const boxes = new ResizeObserver((entries) => {
+    for (const e of entries) {
+      if (width.get(e.target) === e.contentRect.width) continue;
+      width.set(e.target, e.contentRect.width);
+      schedule();
+    }
+  });
   const run = () => {
     document.querySelectorAll<HTMLElement>(".segx").forEach(fitTabs);
-    document.querySelectorAll<HTMLElement>(".table-wrap").forEach(fitTable);
+    document.querySelectorAll<HTMLElement>(".table-wrap").forEach((wrap) => {
+      boxes.observe(wrap);
+      fitTable(wrap);
+    });
   };
   const schedule = () => {
     window.clearTimeout(timer);
@@ -46,6 +58,7 @@ export function installFitPass() {
   schedule();
   return () => {
     observer.disconnect();
+    boxes.disconnect();
     window.removeEventListener("resize", schedule);
     window.clearTimeout(timer);
   };

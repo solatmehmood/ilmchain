@@ -65,3 +65,5 @@ Update this file whenever a skill is added, renamed or removed.
 - `web/scripts/staging-qa/` final-run additions (2026-12-24/25): `setup-throwaway.cjs`, `fixes.cjs` (re-test of fixed findings), `db-rls-probe.cjs`, `db-func-probe.cjs`, `bucket-probe.cjs`, `pages-extra.cjs`, `sec-campus.cjs` (API campus isolation), `http-checks.cjs` (public fields, 404, robots, titles, redirects, bad cookie), `revoked-page.cjs` + `revoked-control.cjs` (page after session revocation), `sweep-followup.cjs` (re-check of button sweep findings).
 - `web/scripts/staging-qa/final-verify.cjs`: re-test of the 2026-12-25 fixes on staging.
 - `web/scripts/staging-qa/state-tests.cjs`: billing states, locked-school writes, soft delete/restore and parallel money writes on `stg-run-1224`.
+
+- Staging runners (`web/scripts/staging-qa/`): `support-login-stg.cjs`, `billing-state.cjs`, `cross-school.cjs`, `lifecycle-e2e.cjs`.

@@ -1,0 +1,156 @@
+[
+ {
+  "method": "PATCH",
+  "route": "/api/auth/me",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:PATCH:/api/auth/me:anonymous",
+  "status": 401,
+  "ms": 213,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/auth/me",
+  "role": "superadmin",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:PATCH:/api/auth/me:superadmin",
+  "status": 400,
+  "ms": 568,
+  "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/auth/me",
+  "role": "owner",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:PATCH:/api/auth/me:owner",
+  "status": 400,
+  "ms": 222,
+  "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/auth/me",
+  "role": "admin",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:PATCH:/api/auth/me:admin",
+  "status": 400,
+  "ms": 219,
+  "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/auth/me",
+  "role": "accountant",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:PATCH:/api/auth/me:accountant",
+  "status": 400,
+  "ms": 250,
+  "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/auth/me",
+  "role": "teacher",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:PATCH:/api/auth/me:teacher",
+  "status": 400,
+  "ms": 285,
+  "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/auth/me",
+  "role": "parent",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:PATCH:/api/auth/me:parent",
+  "status": 400,
+  "ms": 251,
+  "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "GET",
+  "route": "/api/auth/me",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:GET:/api/auth/me:anonymous",
+  "status": 200,
+  "ms": 204,
+  "body": "{\"mode\":\"supabase\",\"configured\":true,\"user\":null,\"profile\":null,\"school\":null}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "GET",
+  "route": "/api/auth/me",
+  "role": "superadmin",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:GET:/api/auth/me:superadmin",
+  "status": 200,
+  "ms": 330,
+  "body": "{\"mode\":\"supabase\",\"configured\":true,\"user\":{\"id\":\"6932548e-7bc9-4a83-b827-90ca853b41ae\",\"email\":\"boogyman.work@gmail.com\"},\"profile\":{\"id\":\"6932548e-7bc9-4a83-b827-90ca853b41ae\",\"school_id\":null,\"cam",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "GET",
+  "route": "/api/auth/me",
+  "role": "owner",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:GET:/api/auth/me:owner",
+  "status": 200,
+  "ms": 362,
+  "body": "{\"mode\":\"supabase\",\"configured\":true,\"user\":{\"id\":\"6ec8e686-059a-4c1c-af4e-22e498962584\",\"email\":\"theatom147+crescent.owner@gmail.com\"},\"profile\":{\"id\":\"6ec8e686-059a-4c1c-af4e-22e498962584\",\"school_i",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "GET",
+  "route": "/api/auth/me",
+  "role": "admin",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:GET:/api/auth/me:admin",
+  "status": 200,
+  "ms": 302,
+  "body": "{\"mode\":\"supabase\",\"configured\":true,\"user\":{\"id\":\"513b28d7-5a1d-4856-a5ed-662d547cf4ac\",\"email\":\"theatom147+crescent.admin1@gmail.com\"},\"profile\":{\"id\":\"513b28d7-5a1d-4856-a5ed-662d547cf4ac\",\"school_",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "GET",
+  "route": "/api/auth/me",
+  "role": "accountant",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:GET:/api/auth/me:accountant",
+  "status": 200,
+  "ms": 388,
+  "body": "{\"mode\":\"supabase\",\"configured\":true,\"user\":{\"id\":\"be8c0df2-31b0-4041-bce8-408c5931a583\",\"email\":\"theatom147+crescent.accounts1@gmail.com\"},\"profile\":{\"id\":\"be8c0df2-31b0-4041-bce8-408c5931a583\",\"scho",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "GET",
+  "route": "/api/auth/me",
+  "role": "teacher",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:GET:/api/auth/me:teacher",
+  "status": 200,
+  "ms": 329,
+  "body": "{\"mode\":\"supabase\",\"configured\":true,\"user\":{\"id\":\"82906f0b-ec08-40bd-8768-0d14f0fdb143\",\"email\":\"theatom147+t.amna.rauf@gmail.com\"},\"profile\":{\"id\":\"82906f0b-ec08-40bd-8768-0d14f0fdb143\",\"school_id\":",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "GET",
+  "route": "/api/auth/me",
+  "role": "parent",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:GET:/api/auth/me:parent",
+  "status": 200,
+  "ms": 349,
+  "body": "{\"mode\":\"supabase\",\"configured\":true,\"user\":{\"id\":\"55dc983e-8469-4f49-9496-81b413b9604c\",\"email\":\"theatom147+p.khalid.khan.a1@gmail.com\"},\"profile\":{\"id\":\"55dc983e-8469-4f49-9496-81b413b9604c\",\"school",
+  "verdict": "REVIEW"
+ }
+]

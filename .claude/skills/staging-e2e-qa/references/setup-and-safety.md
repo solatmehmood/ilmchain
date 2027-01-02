@@ -10,15 +10,16 @@
 | `STAGING_SA_EMAIL`, `STAGING_SA_PASSWORD` | staging Super Admin |
 | `STAGING_TEST_EMAIL_BASE` | owner's Gmail; test addresses are `<user>+stg-<tag>@gmail.com` |
 | `STAGING_DB_URL` | Postgres session-pooler URI `postgresql://postgres.<ref>:<url-encoded-pw>@aws-…pooler.supabase.com:5432/postgres` (direct `db.<ref>` host is IPv6-only and unreachable here). Read-only use |
+| `CRON_SECRET` (optional) | without it the billing e-mail job cannot be run: NOTRUN |
 | `VERCEL_TOKEN` (optional) | read deploy/commit/logs |
 Staging project ref today: `gopqygoeaywdxzyifbiw` (Singapore). Production ref: `unqdfdblohadjthyzfaz` (in `.env.prod.local`; never use). If any value points at production, **stop**.
 
 ## Preflight checklist (all must pass or be reported)
 1. `node scripts/staging-qa/preflight.cjs` → `PREFLIGHT OK` (URL+bypass, keys, bundle host, SA UI login, `mode: supabase`, no demo tenant, 0 console errors, latency + `x-vercel-id` region).
 2. `node scripts/staging-qa/db-check.cjs` → `DB CHECK OK` (tables/functions/columns from every migration present, RLS on every table, unwrapped helper policies listed).
-3. **Deployed commit = commit under test.** `npm run deploy:staging` uploads the working tree (Vercel is not git-connected). Record `git rev-parse --short HEAD`, `git status --short`, and the preview URL. Uncommitted changes in `web/` shipped ⇒ say so.
-4. **Migration parity with production.** List applied versions on both (`select version from supabase_migrations.schema_migrations order by 1` if present; else column/table probes as `db-check` does). Production gets migrations in order, additive, before the code: `202612160001`, `170001`, `180001-3`, `190001-2`, `200001`, then deploy, `210001-2`, `220001`, `230001`, `240001-4`, `250001-2` (confirm against CLAUDE.md "Known open items"). Do not connect to production; ask the owner to run the query and paste the result.
-5. **Dashboard settings** (cannot be read from code; ask the owner to confirm each): Auth password policy (min 8, letters+digits), Auth rate limits, Auth redirect URLs (staging + prod domain), SMTP/Brevo sender domain verified, `EMAIL_FROM`, Vercel env (`NEXT_PUBLIC_BACKEND=supabase`, keys, `NEXT_PUBLIC_APP_URL`, `GEMINI_API_KEY` if the assistant is in scope), Supabase backups/PITR on for production, PostgREST `max_rows`.
+3. **Deployed commit = commit under test.** A push to `dev` deploys staging through CI (`.github/workflows/ci.yml`); CI does not re-point `ilmchain-staging-support.vercel.app`, `npm run deploy:staging` points both. Record `git rev-parse --short HEAD`, `git status --short`, and that both addresses serve the same deployment. Never push to `dev` during a run.
+4. **Migration parity with production.** List applied versions on both (`select version from supabase_migrations.schema_migrations order by 1` if present; else column/table probes as `db-check` does). Production is a new project: apply every file of `supabase/migrations` in name order (latest `202612480001_support_sessions.sql`); see `docs/OPEN_ITEMS_LOG.md`. Do not connect to production.
+5. **Dashboard settings** (cannot be read from code; ask the owner to confirm each): Auth password policy (min 8, letters+digits), Auth rate limits, Auth redirect URLs (staging + prod domain), SMTP/Brevo sender domain verified, `EMAIL_FROM`, Vercel env (`NEXT_PUBLIC_BACKEND=supabase`, keys, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPPORT_URL`, `CRON_SECRET`, `EMAIL_FROM`), Supabase backups/PITR on for production, PostgREST `max_rows`.
 6. **Regions**: `vercel.json` `regions` vs DB region; record median API latency from `preflight`.
 7. Clock: "today" is Asia/Karachi (`getAppToday()`); note the current PKT date and the academic-year context (April–March) in the report.
 

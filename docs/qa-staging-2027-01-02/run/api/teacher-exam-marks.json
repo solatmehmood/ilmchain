@@ -1,0 +1,156 @@
+[
+ {
+  "method": "GET",
+  "route": "/api/teacher/exam-marks",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:GET:/api/teacher/exam-marks:anonymous",
+  "status": 401,
+  "ms": 220,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/teacher/exam-marks",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/teacher/exam-marks:superadmin",
+  "status": 403,
+  "ms": 213,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/teacher/exam-marks",
+  "role": "owner",
+  "expect": "allow",
+  "id": "api:GET:/api/teacher/exam-marks:owner",
+  "status": 200,
+  "ms": 290,
+  "body": "{\"ok\":true,\"mode\":\"supabase\",\"marks\":[{\"id\":\"8bf2c056-b5ff-4290-b30b-b54a297fd69e\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"session_id\":\"5",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/teacher/exam-marks",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:GET:/api/teacher/exam-marks:admin",
+  "status": 200,
+  "ms": 294,
+  "body": "{\"ok\":true,\"mode\":\"supabase\",\"marks\":[{\"id\":\"8bf2c056-b5ff-4290-b30b-b54a297fd69e\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"session_id\":\"5",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/teacher/exam-marks",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/teacher/exam-marks:accountant",
+  "status": 403,
+  "ms": 234,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/teacher/exam-marks",
+  "role": "teacher",
+  "expect": "allow",
+  "id": "api:GET:/api/teacher/exam-marks:teacher",
+  "status": 200,
+  "ms": 369,
+  "body": "{\"ok\":true,\"mode\":\"supabase\",\"marks\":[{\"id\":\"8bf2c056-b5ff-4290-b30b-b54a297fd69e\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"session_id\":\"5",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/teacher/exam-marks",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/teacher/exam-marks:parent",
+  "status": 403,
+  "ms": 203,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/teacher/exam-marks",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:POST:/api/teacher/exam-marks:anonymous",
+  "status": 401,
+  "ms": 176,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/teacher/exam-marks",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/teacher/exam-marks:superadmin",
+  "status": 403,
+  "ms": 251,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/teacher/exam-marks",
+  "role": "owner",
+  "expect": "allow",
+  "id": "api:POST:/api/teacher/exam-marks:owner",
+  "status": 403,
+  "ms": 268,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "POST",
+  "route": "/api/teacher/exam-marks",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:POST:/api/teacher/exam-marks:admin",
+  "status": 400,
+  "ms": 266,
+  "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/teacher/exam-marks",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/teacher/exam-marks:accountant",
+  "status": 403,
+  "ms": 237,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/teacher/exam-marks",
+  "role": "teacher",
+  "expect": "allow",
+  "id": "api:POST:/api/teacher/exam-marks:teacher",
+  "status": 400,
+  "ms": 225,
+  "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/teacher/exam-marks",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/teacher/exam-marks:parent",
+  "status": 403,
+  "ms": 240,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ }
+]

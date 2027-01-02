@@ -1,0 +1,79 @@
+[
+ {
+  "method": "POST",
+  "route": "/api/webhooks/brevo",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:POST:/api/webhooks/brevo:anonymous",
+  "status": 503,
+  "ms": 267,
+  "body": "{\"ok\":false,\"error\":\"Webhook is not configured.\"}",
+  "verdict": "FAIL"
+ },
+ {
+  "method": "POST",
+  "route": "/api/webhooks/brevo",
+  "role": "superadmin",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:POST:/api/webhooks/brevo:superadmin",
+  "status": 503,
+  "ms": 191,
+  "body": "{\"ok\":false,\"error\":\"Webhook is not configured.\"}",
+  "verdict": "FAIL"
+ },
+ {
+  "method": "POST",
+  "route": "/api/webhooks/brevo",
+  "role": "owner",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:POST:/api/webhooks/brevo:owner",
+  "status": 503,
+  "ms": 200,
+  "body": "{\"ok\":false,\"error\":\"Webhook is not configured.\"}",
+  "verdict": "FAIL"
+ },
+ {
+  "method": "POST",
+  "route": "/api/webhooks/brevo",
+  "role": "admin",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:POST:/api/webhooks/brevo:admin",
+  "status": 503,
+  "ms": 249,
+  "body": "{\"ok\":false,\"error\":\"Webhook is not configured.\"}",
+  "verdict": "FAIL"
+ },
+ {
+  "method": "POST",
+  "route": "/api/webhooks/brevo",
+  "role": "accountant",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:POST:/api/webhooks/brevo:accountant",
+  "status": 503,
+  "ms": 209,
+  "body": "{\"ok\":false,\"error\":\"Webhook is not configured.\"}",
+  "verdict": "FAIL"
+ },
+ {
+  "method": "POST",
+  "route": "/api/webhooks/brevo",
+  "role": "teacher",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:POST:/api/webhooks/brevo:teacher",
+  "status": 503,
+  "ms": 214,
+  "body": "{\"ok\":false,\"error\":\"Webhook is not configured.\"}",
+  "verdict": "FAIL"
+ },
+ {
+  "method": "POST",
+  "route": "/api/webhooks/brevo",
+  "role": "parent",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:POST:/api/webhooks/brevo:parent",
+  "status": 503,
+  "ms": 233,
+  "body": "{\"ok\":false,\"error\":\"Webhook is not configured.\"}",
+  "verdict": "FAIL"
+ }
+]

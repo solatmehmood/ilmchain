@@ -4,7 +4,7 @@ const BOYS = 'Ahmad Ali Hamza Hassan Usman Ibrahim Zain Abdullah Saad Bilal Rayy
 const GIRLS = 'Fatima Ayesha Zainab Maryam Hania Eshal Anaya Hoorain Amna Iqra Laiba Mahnoor Areeba Zara Minahil Aiza Noor Sana Hira Rida Alishba Emaan Manahil Kinza Dua'.split(' ');
 const FAM = 'Khan Malik Butt Chaudhry Sheikh Qureshi Siddiqui Raja Mirza Abbasi Gill Awan Bhatti Dar Kiani Lodhi Niazi Sethi Warraich Javed Hashmi Gondal Cheema Bajwa Soomro'.split(' ');
 const DAD = 'Khalid Naveed Asif Imtiaz Shahbaz Rizwan Adnan Kashif Nadeem Sajid Farooq Waseem Azhar Tahir Mansoor Zahid Aamir Sohail Jamil Arshad Pervaiz Shafiq Rashid Iftikhar Munir'.split(' ');
-const COUNT = { 'A1:Class One-A': 8, 'A1:Class One-B': 7, 'A1:Class Five-A': 8, 'A2:Class Two-A': 7, 'A2:Class Six-A': 7, 'A3:Class Three-A': 7, 'A3:Class Eight-A': 7, 'B1:Class One-A': 10, 'B1:Class Four-A': 10, 'B1:Class Nine-A': 10, 'C1:Class Two-A': 8 };
+const COUNT = { 'A1:Class One-A': 8, 'A1:Class One-B': 7, 'A1:Class Five-A': 8, 'A2:Class Two-A': 7, 'A2:Class Six-A': 7, 'A3:Class Three-A': 7, 'A3:Class Eight-A': 7, 'B1:Class One-A': 10, 'B1:Class Four-A': 10, 'B1:Class Nine-A': 10, 'C1:Class Two-A': 8, 'D1:Class Three-A': 6 };
 let n = 0; const roster = {};
 for (const c of PLAN) {
   const rows = [];

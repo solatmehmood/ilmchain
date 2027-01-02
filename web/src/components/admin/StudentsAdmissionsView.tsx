@@ -2,7 +2,7 @@
 
 /** School Admin · Students & Admissions — exact port of design P['ad-students'] + filterBar(), classSummary(), studentBodyHTML(). */
 
-import { dueOn } from "@/components/accountant/acUi";
+import { dueOn, owedNow } from "@/components/accountant/acUi";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { ParentLoginButton } from "@/components/admin/ParentLogins";
 import React, { useEffect, useMemo, useState } from "react";
@@ -112,7 +112,7 @@ export function StudentsAdmissionsView() {
   const newSess = scope.filter((s) => s.admittedMonth >= startMo).length;
   const odAmt = (arr: AdminStudent[]) => {
     const ids = new Set(arr.map((s) => s.id));
-    return challans.filter((c) => isOd(c) && ids.has(c.student_id)).reduce((a, c) => a + cBal(c), 0);
+    return challans.filter((c) => isOd(c) && ids.has(c.student_id)).reduce((a, c) => a + owedNow(c, v.lateFinePKR, today), 0);
   };
 
   const cardFilter = (mode: string) => {

@@ -5,8 +5,8 @@ const SUBJECT = 'School van arrives late';
 (async () => {
   const u = logins(); const b = await L.launch(); const s = L.serviceClient(); const todo = (process.argv[2] || 'view,iso,complain').split(',');
   const kid = async (email, cls) => (await s.from('students').select('id,full_name,class_name,school_id').eq('guardian_email', email)).data.find(x => !cls || x.class_name === cls);
-  const slugOf = { A1: 'crescent-model', B1: 'margalla-heights' };
-  const people = Object.keys(u).filter(k => /^(A1|B1)_P(\d|SIB)_EMAIL$/.test(k)).map(k => k.slice(0, -6));
+  const slugOf = { A1: 'crescent-model', B1: 'margalla-heights', D1: 'green-valley' };
+  const people = Object.keys(u).filter(k => new RegExp('^(' + (process.env.ONLY ? 'D1' : 'A1|B1') + ')_P(\\d|SIB)_EMAIL$').test(k)).map(k => k.slice(0, -6));
   const family = {}; for (const k of people) family[k] = (await s.from('students').select('id,full_name,class_name,school_id').eq('guardian_email', u[k + '_EMAIL'])).data;
   const ahmad = Object.values(family).flat().find(x => x.full_name === 'Ahmad Khan');
   for (const k of people) {
@@ -26,7 +26,7 @@ const SUBJECT = 'School van arrives late';
         for (const route of ['/parent/tests', '/parent/exams', '/parent/report-card', '/parent/online', '/parent/ptm', '/parent/feedback', '/parent']) { const t = await go(route); const n = `d3-${k}-${route.split('/')[2] || 'overview'}`; await shot(p, n); require('fs').writeFileSync(require('path').join(L.OUT, n + '.txt'), t); }
         L.log('INFO', 'd3-parent-view', `${k} (${names}): screens captured`);
       }
-      if (todo.includes('complain') && (k === 'A1_P1' || k === 'B1_P1')) {
+      if (todo.includes('complain') && /_P1$/.test(k)) {
         if (!((await s.from('issues').select('id').eq('school_id', mine[0].school_id).eq('subject', SUBJECT)).data || []).length) {
           await go('/parent/complaints'); await p.locator('#content button.btn-primary').first().click(); await wait(1200); const d = p.locator('.drawer.open').last();
           await choose(p, d.locator('.ss-wrap:has([name=type])'), 'Complaint'); await d.locator('[name=subject]').fill(SUBJECT);

@@ -1,0 +1,233 @@
+[
+ {
+  "method": "GET",
+  "route": "/api/executive/campuses",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:GET:/api/executive/campuses:anonymous",
+  "status": 401,
+  "ms": 193,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/executive/campuses",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/executive/campuses:superadmin",
+  "status": 403,
+  "ms": 245,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/executive/campuses",
+  "role": "owner",
+  "expect": "allow",
+  "id": "api:GET:/api/executive/campuses:owner",
+  "status": 200,
+  "ms": 304,
+  "body": "{\"ok\":true,\"mode\":\"supabase\",\"campuses\":[{\"id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"slug\":\"campus-1\",\"name\":\"Campus 1\",\"city\":\"Lahore\",\"head_name\"",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/executive/campuses",
+  "role": "admin",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/executive/campuses:admin",
+  "status": 403,
+  "ms": 210,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/executive/campuses",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/executive/campuses:accountant",
+  "status": 403,
+  "ms": 201,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/executive/campuses",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/executive/campuses:teacher",
+  "status": 403,
+  "ms": 199,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/executive/campuses",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/executive/campuses:parent",
+  "status": 403,
+  "ms": 196,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/executive/campuses",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:POST:/api/executive/campuses:anonymous",
+  "status": 401,
+  "ms": 241,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/executive/campuses",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/executive/campuses:superadmin",
+  "status": 403,
+  "ms": 260,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/executive/campuses",
+  "role": "owner",
+  "expect": "allow",
+  "id": "api:POST:/api/executive/campuses:owner",
+  "status": 400,
+  "ms": 316,
+  "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/executive/campuses",
+  "role": "admin",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/executive/campuses:admin",
+  "status": 403,
+  "ms": 248,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/executive/campuses",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/executive/campuses:accountant",
+  "status": 403,
+  "ms": 230,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/executive/campuses",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/executive/campuses:teacher",
+  "status": 403,
+  "ms": 282,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/executive/campuses",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/executive/campuses:parent",
+  "status": 403,
+  "ms": 255,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/executive/campuses",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:PATCH:/api/executive/campuses:anonymous",
+  "status": 401,
+  "ms": 341,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/executive/campuses",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/executive/campuses:superadmin",
+  "status": 403,
+  "ms": 242,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/executive/campuses",
+  "role": "owner",
+  "expect": "allow",
+  "id": "api:PATCH:/api/executive/campuses:owner",
+  "status": 400,
+  "ms": 273,
+  "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/executive/campuses",
+  "role": "admin",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/executive/campuses:admin",
+  "status": 403,
+  "ms": 232,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/executive/campuses",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/executive/campuses:accountant",
+  "status": 403,
+  "ms": 240,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/executive/campuses",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/executive/campuses:teacher",
+  "status": 403,
+  "ms": 272,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/executive/campuses",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/executive/campuses:parent",
+  "status": 403,
+  "ms": 239,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ }
+]

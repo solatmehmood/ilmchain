@@ -1,0 +1,156 @@
+[
+ {
+  "method": "GET",
+  "route": "/api/teacher/test-marks",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:GET:/api/teacher/test-marks:anonymous",
+  "status": 401,
+  "ms": 246,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/teacher/test-marks",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/teacher/test-marks:superadmin",
+  "status": 403,
+  "ms": 232,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/teacher/test-marks",
+  "role": "owner",
+  "expect": "allow",
+  "id": "api:GET:/api/teacher/test-marks:owner",
+  "status": 400,
+  "ms": 227,
+  "body": "{\"ok\":false,\"error\":\"testId must be a valid id.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/teacher/test-marks",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:GET:/api/teacher/test-marks:admin",
+  "status": 400,
+  "ms": 191,
+  "body": "{\"ok\":false,\"error\":\"testId must be a valid id.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/teacher/test-marks",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/teacher/test-marks:accountant",
+  "status": 403,
+  "ms": 207,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/teacher/test-marks",
+  "role": "teacher",
+  "expect": "allow",
+  "id": "api:GET:/api/teacher/test-marks:teacher",
+  "status": 400,
+  "ms": 214,
+  "body": "{\"ok\":false,\"error\":\"testId must be a valid id.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/teacher/test-marks",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/teacher/test-marks:parent",
+  "status": 403,
+  "ms": 239,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PUT",
+  "route": "/api/teacher/test-marks",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:PUT:/api/teacher/test-marks:anonymous",
+  "status": 401,
+  "ms": 204,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PUT",
+  "route": "/api/teacher/test-marks",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:PUT:/api/teacher/test-marks:superadmin",
+  "status": 403,
+  "ms": 258,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PUT",
+  "route": "/api/teacher/test-marks",
+  "role": "owner",
+  "expect": "allow",
+  "id": "api:PUT:/api/teacher/test-marks:owner",
+  "status": 403,
+  "ms": 220,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "PUT",
+  "route": "/api/teacher/test-marks",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:PUT:/api/teacher/test-marks:admin",
+  "status": 403,
+  "ms": 258,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "PUT",
+  "route": "/api/teacher/test-marks",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:PUT:/api/teacher/test-marks:accountant",
+  "status": 403,
+  "ms": 252,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PUT",
+  "route": "/api/teacher/test-marks",
+  "role": "teacher",
+  "expect": "allow",
+  "id": "api:PUT:/api/teacher/test-marks:teacher",
+  "status": 400,
+  "ms": 227,
+  "body": "{\"ok\":false,\"error\":\"testId and a marks list are required.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PUT",
+  "route": "/api/teacher/test-marks",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:PUT:/api/teacher/test-marks:parent",
+  "status": 403,
+  "ms": 251,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ }
+]

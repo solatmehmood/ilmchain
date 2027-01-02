@@ -1,0 +1,79 @@
+[
+ {
+  "method": "GET",
+  "route": "/api/super-admin/payments",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:GET:/api/super-admin/payments:anonymous",
+  "status": 401,
+  "ms": 231,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/super-admin/payments",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/super-admin/payments:superadmin",
+  "status": 200,
+  "ms": 516,
+  "body": "{\"ok\":true,\"payments\":[{\"id\":\"9a9fe7f9-d181-44e2-9cc3-d008713c1114\",\"school_id\":\"1408774e-a5d5-4604-9b1d-243c63dc43e0\",\"school_name\":\"Riverside Learning Academy\",\"amount_pkr\":18000,\"method\":\"Cash\",\"re",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "GET",
+  "route": "/api/super-admin/payments",
+  "role": "owner",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/super-admin/payments:owner",
+  "status": 403,
+  "ms": 355,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/super-admin/payments",
+  "role": "admin",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/super-admin/payments:admin",
+  "status": 403,
+  "ms": 255,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/super-admin/payments",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/super-admin/payments:accountant",
+  "status": 403,
+  "ms": 290,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/super-admin/payments",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/super-admin/payments:teacher",
+  "status": 403,
+  "ms": 305,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/super-admin/payments",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/super-admin/payments:parent",
+  "status": 403,
+  "ms": 263,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ }
+]

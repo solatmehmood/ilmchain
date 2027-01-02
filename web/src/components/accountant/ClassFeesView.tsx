@@ -14,7 +14,7 @@ import { fdate, monthLabel } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
 import { reminderSummary, sendFeeReminder } from "@/lib/services/feeReminder";
 import { AcHead, AdExportBtn, AdStat, DateWrap, Person, Segx, StatClick, fshort, money, pf, sgCSV, acClassRows } from "@/components/accountant/acKit";
-import { cBal, cTotal, FEE_K, feeSt, pad2, useAcUi, useAcView, useSubmit, dueOn } from "@/components/accountant/acUi";
+import { cBal, owedNow, cTotal, FEE_K, feeSt, pad2, useAcUi, useAcView, useSubmit, dueOn } from "@/components/accountant/acUi";
 import { dlCSV } from "@/components/admin/adKit";
 
 export function ClassFeesView() {
@@ -175,7 +175,7 @@ export function ClassFeesView() {
   const sheetCSV = () => dlCSV(`class-fees-${acCls}-${month}.csv`, acClassRows(v, [acCls], month, ui.acSt === "all" && !q ? undefined : new Set(rows.map((r) => r.s.id))));
   const sendReminderEmail = (s: { name: string; guardianEmail?: string }, c: typeof f.ch[number]) =>
     c
-      ? sendFeeReminder(s.guardianEmail, "fee_voucher", { studentName: s.name, billingMonth: monthLabel(month), amountPKR: Math.round(cBal(c)), dueDate: dueOn(c), challanNo: c.id })
+      ? sendFeeReminder(s.guardianEmail, "fee_voucher", { studentName: s.name, billingMonth: monthLabel(month), amountPKR: Math.round(owedNow(c, v.policy.lateFine, v.today)), dueDate: dueOn(c), challanNo: c.id })
       : Promise.resolve("none" as const);
   const remind = async (sid: string) => {
     if (!guard()) return;

@@ -1,0 +1,156 @@
+[
+ {
+  "method": "GET",
+  "route": "/api/accountant/payroll/rules",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:GET:/api/accountant/payroll/rules:anonymous",
+  "status": 401,
+  "ms": 215,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/accountant/payroll/rules",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/accountant/payroll/rules:superadmin",
+  "status": 403,
+  "ms": 233,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/accountant/payroll/rules",
+  "role": "owner",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/accountant/payroll/rules:owner",
+  "status": 403,
+  "ms": 202,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/accountant/payroll/rules",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:GET:/api/accountant/payroll/rules:admin",
+  "status": 200,
+  "ms": 378,
+  "body": "{\"ok\":true,\"rules\":{\"freeAbsences\":0,\"rules\":[{\"when\":\"late\",\"every\":3,\"cut\":\"days\",\"value\":1}]}}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/accountant/payroll/rules",
+  "role": "accountant",
+  "expect": "allow",
+  "id": "api:GET:/api/accountant/payroll/rules:accountant",
+  "status": 200,
+  "ms": 309,
+  "body": "{\"ok\":true,\"rules\":{\"freeAbsences\":0,\"rules\":[{\"when\":\"late\",\"every\":3,\"cut\":\"days\",\"value\":1}]}}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/accountant/payroll/rules",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/accountant/payroll/rules:teacher",
+  "status": 403,
+  "ms": 206,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/accountant/payroll/rules",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/accountant/payroll/rules:parent",
+  "status": 403,
+  "ms": 288,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/accountant/payroll/rules",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:PATCH:/api/accountant/payroll/rules:anonymous",
+  "status": 401,
+  "ms": 199,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/accountant/payroll/rules",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/accountant/payroll/rules:superadmin",
+  "status": 403,
+  "ms": 1744,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/accountant/payroll/rules",
+  "role": "owner",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/accountant/payroll/rules:owner",
+  "status": 403,
+  "ms": 1636,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/accountant/payroll/rules",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:PATCH:/api/accountant/payroll/rules:admin",
+  "status": 400,
+  "ms": 923,
+  "body": "{\"ok\":false,\"error\":\"Check the rules: days are 1 to 31, percentages 1 to 100, amounts more than 0, at most 20 rules.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/accountant/payroll/rules",
+  "role": "accountant",
+  "expect": "allow",
+  "id": "api:PATCH:/api/accountant/payroll/rules:accountant",
+  "status": 400,
+  "ms": 1047,
+  "body": "{\"ok\":false,\"error\":\"Check the rules: days are 1 to 31, percentages 1 to 100, amounts more than 0, at most 20 rules.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/accountant/payroll/rules",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/accountant/payroll/rules:teacher",
+  "status": 403,
+  "ms": 375,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/accountant/payroll/rules",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/accountant/payroll/rules:parent",
+  "status": 403,
+  "ms": 1012,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ }
+]

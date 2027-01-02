@@ -12,6 +12,7 @@ import { Icon } from "@/components/design/Icon";
 import { Chart, Tween } from "@/components/design/kit";
 import { colChart, daysBetween, donutChart, fdate, monthLabel, SER, tipAttr, usd } from "@/lib/design/charts";
 import { AdHead, AdStat, CardHead, StatClick, WEEKDAY, greet, kTick } from "@/components/admin/adKit";
+import { owedNow } from "@/components/accountant/acUi";
 import { useAdminUi, useAdminView, type AdEvent } from "@/components/admin/adminUi";
 import { famSuggestions, testClashDays } from "@/components/admin/adDerive";
 
@@ -380,7 +381,7 @@ export function AdminOverview() {
     const activeIds = new Set(S.map((x) => x.id));
     const od = v.challans.filter((c) => activeIds.has(c.student_id) && c.paid < cTotal(c) && dueOn(c) < today);
     const n = new Set(od.map((c) => c.student_id)).size;
-    if (n) att.push({ pg: "/admin/students", ic: "wallet", tone: "t-red", t: `${n} student${n > 1 ? "s" : ""} with overdue fees`, d: `${usd(od.reduce((a, c) => a + Math.max(0, cTotal(c) - c.paid), 0))} outstanding` });
+    if (n) att.push({ pg: "/admin/students", ic: "wallet", tone: "t-red", t: `${n} student${n > 1 ? "s" : ""} with overdue fees`, d: `${usd(od.reduce((a, c) => a + owedNow(c, v.lateFinePKR, today), 0))} outstanding` });
   }
   if (feat("testsched")) {
     const c = testClashDays(v.tests).length;

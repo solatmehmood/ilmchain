@@ -1,0 +1,79 @@
+[
+ {
+  "method": "POST",
+  "route": "/api/auth/signout",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:POST:/api/auth/signout:anonymous",
+  "status": 200,
+  "ms": 218,
+  "body": "{\"ok\":true}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "POST",
+  "route": "/api/auth/signout",
+  "role": "superadmin",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:POST:/api/auth/signout:superadmin",
+  "status": 200,
+  "ms": 480,
+  "body": "{\"ok\":true}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "POST",
+  "route": "/api/auth/signout",
+  "role": "owner",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:POST:/api/auth/signout:owner",
+  "status": 200,
+  "ms": 260,
+  "body": "{\"ok\":true}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "POST",
+  "route": "/api/auth/signout",
+  "role": "admin",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:POST:/api/auth/signout:admin",
+  "status": 200,
+  "ms": 259,
+  "body": "{\"ok\":true}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "POST",
+  "route": "/api/auth/signout",
+  "role": "accountant",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:POST:/api/auth/signout:accountant",
+  "status": 200,
+  "ms": 230,
+  "body": "{\"ok\":true}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "POST",
+  "route": "/api/auth/signout",
+  "role": "teacher",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:POST:/api/auth/signout:teacher",
+  "status": 200,
+  "ms": 239,
+  "body": "{\"ok\":true}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "POST",
+  "route": "/api/auth/signout",
+  "role": "parent",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:POST:/api/auth/signout:parent",
+  "status": 200,
+  "ms": 237,
+  "body": "{\"ok\":true}",
+  "verdict": "REVIEW"
+ }
+]

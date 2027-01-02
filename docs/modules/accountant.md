@@ -141,3 +141,5 @@ Print buttons (all roles) use `lib/design/print.ts`: a copy of the document goes
 
 - Collected (2027-01-01, database mode): Collections "Collected" = payments dated in the month; voucher screens stay by voucher month.
 - 1Link reference (2027-01-01): unique per school (`api/accountant/payments`); months of one student saved together share it, and so do brothers and sisters (same parent login or family) paid the same day.
+
+Overdue amounts (Defaulters, its Export and reminder, Overview, School Admin, School Owner) include the late fine not yet on the voucher: `owedNow()` in `acUi.tsx`, `lib/services/lateFine.ts` (2027-01-02, database mode).

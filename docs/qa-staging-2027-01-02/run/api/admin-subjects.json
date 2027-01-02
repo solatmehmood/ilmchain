@@ -1,0 +1,156 @@
+[
+ {
+  "method": "GET",
+  "route": "/api/admin/subjects",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:GET:/api/admin/subjects:anonymous",
+  "status": 401,
+  "ms": 182,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/subjects",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/admin/subjects:superadmin",
+  "status": 403,
+  "ms": 293,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/subjects",
+  "role": "owner",
+  "expect": "allow",
+  "id": "api:GET:/api/admin/subjects:owner",
+  "status": 200,
+  "ms": 251,
+  "body": "{\"ok\":true,\"mode\":\"supabase\",\"subjects\":[\"English\",\"Mathematics\",\"Science\",\"Urdu\",\"Social Studies\",\"Computer Science\"]}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/subjects",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:GET:/api/admin/subjects:admin",
+  "status": 200,
+  "ms": 271,
+  "body": "{\"ok\":true,\"mode\":\"supabase\",\"subjects\":[\"English\",\"Mathematics\",\"Science\",\"Urdu\",\"Social Studies\",\"Computer Science\"]}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/subjects",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/admin/subjects:accountant",
+  "status": 403,
+  "ms": 221,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/subjects",
+  "role": "teacher",
+  "expect": "allow",
+  "id": "api:GET:/api/admin/subjects:teacher",
+  "status": 200,
+  "ms": 281,
+  "body": "{\"ok\":true,\"mode\":\"supabase\",\"subjects\":[\"English\",\"Mathematics\",\"Science\",\"Urdu\",\"Social Studies\",\"Computer Science\"]}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/subjects",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/admin/subjects:parent",
+  "status": 403,
+  "ms": 190,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PUT",
+  "route": "/api/admin/subjects",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:PUT:/api/admin/subjects:anonymous",
+  "status": 401,
+  "ms": 188,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PUT",
+  "route": "/api/admin/subjects",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:PUT:/api/admin/subjects:superadmin",
+  "status": 403,
+  "ms": 270,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PUT",
+  "route": "/api/admin/subjects",
+  "role": "owner",
+  "expect": "allow",
+  "id": "api:PUT:/api/admin/subjects:owner",
+  "status": 403,
+  "ms": 266,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "PUT",
+  "route": "/api/admin/subjects",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:PUT:/api/admin/subjects:admin",
+  "status": 400,
+  "ms": 263,
+  "body": "{\"ok\":false,\"error\":\"A subjects array is required.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PUT",
+  "route": "/api/admin/subjects",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:PUT:/api/admin/subjects:accountant",
+  "status": 403,
+  "ms": 242,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PUT",
+  "route": "/api/admin/subjects",
+  "role": "teacher",
+  "expect": "allow",
+  "id": "api:PUT:/api/admin/subjects:teacher",
+  "status": 403,
+  "ms": 274,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "PUT",
+  "route": "/api/admin/subjects",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:PUT:/api/admin/subjects:parent",
+  "status": 403,
+  "ms": 239,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ }
+]

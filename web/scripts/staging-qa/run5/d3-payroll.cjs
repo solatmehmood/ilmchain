@@ -3,20 +3,20 @@ const { L, logins, wait, shot, choose } = require('./common.cjs'); const g = L.g
 const out = (ok, m) => L.log(ok ? 'PASS' : 'FAIL', 'd3-payroll', m);
 (async () => {
   const u = logins(); const b = await L.launch(); const s = L.serviceClient(); const todo = (process.argv[2] || 'staffatt,rules,salary,generate,pay').split(',');
-  const open = async key => { const ctx = await L.newContext(b, { viewport: { width: 1440, height: 900 } }); const r = await L.uiLogin(ctx, '/crescent-model/login', u[key + '_EMAIL'], u[key + '_PW']); return { ctx, p: r.page }; };
-  const staff = (await s.from('profiles').select('id,full_name,campus_id').eq('email', u.A1_T1_EMAIL).single()).data;
+  const open = async key => { const ctx = await L.newContext(b, { viewport: { width: 1440, height: 900 } }); const r = await L.uiLogin(ctx, `/${process.env.ONLY === 'D' ? 'green-valley' : 'crescent-model'}/login`, u[key + '_EMAIL'], u[key + '_PW']); return { ctx, p: r.page }; };
+  const staff = (await s.from('profiles').select('id,full_name,campus_id').eq('email', u[(process.env.ONLY === 'D' ? 'D1' : 'A1') + '_T1_EMAIL']).single()).data;
   const go = async (p, route) => { await p.goto(g.app + route, { waitUntil: 'networkidle', timeout: 60000 }); await wait(3500); };
   const d = p => p.locator('.drawer.open').last();
   const sent = async (p, path, click) => { const res = p.waitForResponse(x => x.url().includes(path) && x.request().method() !== 'GET', { timeout: 30000 }).catch(() => null); await click(); const r = await res; await wait(2500); return r ? { status: r.status(), body: await r.json().catch(() => null), path: new URL(r.url()).pathname } : { status: 0 }; };
   let p;
   try {
     if (todo.includes('staffatt')) {
-      const a = await open('A_ADMIN1'); p = a.p; await go(p, '/admin/attendance'); await p.locator('#content .segx button, #content .seg button', { hasText: /Staff/ }).first().click(); await wait(2500);
+      const a = await open((process.env.ONLY || 'A') + '_ADMIN1'); p = a.p; await go(p, '/admin/attendance'); await p.locator('#content .segx button, #content .seg button', { hasText: /Staff/ }).first().click(); await wait(2500);
       const row = p.locator('#content tr', { hasText: staff.full_name }).first(); await row.locator('.att-btns button', { hasText: /Absent/ }).click(); await wait(400);
       const r = await sent(p, '/api/admin/staff-attendance', () => p.locator('#content button.btn-primary', { hasText: /Save/i }).first().click());
       out(r.status > 0 && r.status < 300, `staff attendance, ${staff.full_name} absent: ${r.status}`); await shot(p, 'd3-staff-attendance'); await a.ctx.close();
     }
-    const a = await open('A_ACCT1'); p = a.p;
+    const a = await open((process.env.ONLY || 'A') + '_ACCT1'); p = a.p;
     const tab = async name => { await go(p, '/accountant/payroll'); await p.locator('#content button', { hasText: new RegExp('^\\s*' + name + '\\s*$') }).first().click(); await wait(2500); };
     if (todo.includes('rules')) {
       await tab('Salary rules'); const before = (await s.from('campus_salary_rules').select('*').eq('campus_id', staff.campus_id)).data;

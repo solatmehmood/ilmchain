@@ -7,6 +7,7 @@
  * (never reseeded — user rule 2026-12-11).
  */
 
+import { lateFineDue } from "@/lib/services/lateFine";
 import { nextDueDate } from "@/lib/services/installments";
 import { usePersistedState } from "@/lib/services/usePersistedState";
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
@@ -195,6 +196,9 @@ export const cBal = (c: FeeChallan) => challanBalance(c);
 export const cStatus = (c: FeeChallan) => (c.paid >= cTotal(c) ? "Paid" : c.paid > 0 ? "Partial" : "Due");
 export const dueOn = (c: FeeChallan) => nextDueDate(c, cTotal(c));
 export const isOverdue = (c: FeeChallan, today = getAppToday()) => cBal(c) > 0 && dueOn(c) < today;
+/** What is owed today: the balance plus a late fine that is due but not yet on the voucher (database mode; mock keeps the design). */
+export const owedNow = (c: FeeChallan, lateFine: number, today = getAppToday()) =>
+  cBal(c) + (isSupabaseConfigured() ? lateFineDue({ total: cTotal(c), paid: c.paid, fine: c.fine, dueDate: c.dueDate, installments: c.installments }, lateFine, today) : 0);
 /**
  * The one challan status used by Challans, Collections, Class Fees, exports, the bell and the Overview.
  * Paid = nothing left to pay; Partial = something paid and a balance left (even past the due date: the row

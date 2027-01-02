@@ -134,3 +134,6 @@
 | ID | Tag | Steps | Expected | Result |
 |---|---|---|---|---|
 | TE-SESSION-END-01 | Security | Delete cookies on Account Settings, press Save Changes | Login page; "Your session ended. Sign in again." | Pass 2027-01-01 (staging) |
+| TC-OFF-01 | Security | Attendance, Diary, Online or Tests off: call its GET API | Empty list, no rows | Not run |
+| TC-TT-01 | Regression | Timetable at 1024 wide (also Parent) | Week grid fits, no sideways scroll | Not run |
+| TC-UI-91 | Regression | Browser title on Super Admin login, school login, reset password | Each page has its own title | Not run |

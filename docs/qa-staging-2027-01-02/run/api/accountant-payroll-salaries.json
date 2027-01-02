@@ -1,0 +1,79 @@
+[
+ {
+  "method": "PATCH",
+  "route": "/api/accountant/payroll/salaries",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:PATCH:/api/accountant/payroll/salaries:anonymous",
+  "status": 401,
+  "ms": 201,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/accountant/payroll/salaries",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/accountant/payroll/salaries:superadmin",
+  "status": 403,
+  "ms": 586,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/accountant/payroll/salaries",
+  "role": "owner",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/accountant/payroll/salaries:owner",
+  "status": 403,
+  "ms": 345,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/accountant/payroll/salaries",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:PATCH:/api/accountant/payroll/salaries:admin",
+  "status": 400,
+  "ms": 343,
+  "body": "{\"ok\":false,\"error\":\"staff_id is required.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/accountant/payroll/salaries",
+  "role": "accountant",
+  "expect": "allow",
+  "id": "api:PATCH:/api/accountant/payroll/salaries:accountant",
+  "status": 400,
+  "ms": 402,
+  "body": "{\"ok\":false,\"error\":\"staff_id is required.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/accountant/payroll/salaries",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/accountant/payroll/salaries:teacher",
+  "status": 403,
+  "ms": 325,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/accountant/payroll/salaries",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/accountant/payroll/salaries:parent",
+  "status": 403,
+  "ms": 330,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ }
+]

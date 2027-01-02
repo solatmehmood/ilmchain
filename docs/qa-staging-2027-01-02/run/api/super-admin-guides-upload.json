@@ -1,0 +1,79 @@
+[
+ {
+  "method": "POST",
+  "route": "/api/super-admin/guides/upload",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:POST:/api/super-admin/guides/upload:anonymous",
+  "status": 401,
+  "ms": 201,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/guides/upload",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/guides/upload:superadmin",
+  "status": 400,
+  "ms": 217,
+  "body": "{\"ok\":false,\"error\":\"Please upload an MP4 or WebM video.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/guides/upload",
+  "role": "owner",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/guides/upload:owner",
+  "status": 403,
+  "ms": 213,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/guides/upload",
+  "role": "admin",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/guides/upload:admin",
+  "status": 403,
+  "ms": 219,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/guides/upload",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/guides/upload:accountant",
+  "status": 403,
+  "ms": 197,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/guides/upload",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/guides/upload:teacher",
+  "status": 403,
+  "ms": 205,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/guides/upload",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/guides/upload:parent",
+  "status": 403,
+  "ms": 196,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ }
+]

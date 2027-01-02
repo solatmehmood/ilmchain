@@ -1,6 +1,6 @@
 // Read-only: every page of every role at phone, tablet and laptop widths; sideways scroll, clipped tables and console errors.
 const fs = require('fs'), path = require('path'); const { L, logins, wait, shot } = require('./common.cjs'); const g = L.guard('d4-sweep');
-const WIDTHS = [390, 768, 1366];
+const WIDTHS = (process.env.WIDTHS || '390,768,1366').split(',').map(Number);
 const pages = role => ['', ...fs.readdirSync(path.join(L.WEB, 'src/app/(portal)', role), { withFileTypes: true }).filter(d => d.isDirectory() && !/\[/.test(d.name)).map(d => '/' + d.name)].map(x => '/' + role + x);
 (async () => {
   const u = logins(); const b = await L.launch();

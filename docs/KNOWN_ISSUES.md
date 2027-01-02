@@ -3,6 +3,7 @@
 Check here before debugging. Items are classified: **APP** (real, open), **DATA** (dummy-data limitation), **HARNESS** (QA tooling), **DOC** (stale text), **DECISION** (waiting on the user).
 
 ## Open now
+- 2027-01-02 staging run (`docs/qa-staging-2027-01-02/REPORT.md`): bugs fixed on `fix/pre-prod-bugs`. Open: Supabase public signup enabled; another session can still read for up to 8 s after a password change (profile cache in `apiGuard.ts`).
 - 2027-01-02 support login: no screen for the entry log (`support_sessions`); password cannot be changed in a support session (owner to confirm).
 - 2027-01-01 `fix/open-items`: blank screen on a failed or hung profile check fixed; dropped reads retried; original cause of the stuck placeholder still unproven. Accountant and Admin still load all vouchers at once (702 students: about 2 MB, page ready 4-5 s locally); a fix needs server-side totals. (collected 2026-12-30 from this file and the module docs; only the 2026-12-30 work was retested)
 

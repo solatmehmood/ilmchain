@@ -5,7 +5,7 @@
  * covering Attendance, Fees & Defaulters, Expenses & Assets, and Complaints.
  */
 
-import { dueOn } from "@/components/accountant/acUi";
+import { dueOn, owedNow } from "@/components/accountant/acUi";
 import { designToast } from "@/lib/design/toasts";
 import React, { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/design/Icon";
@@ -186,7 +186,7 @@ export function OperationalReportsView() {
   const defMap: Record<string, { amt: number; n: number }> = {};
   ch.filter(isOverdue).forEach((c) => {
     const o = (defMap[c.student_id] ||= { amt: 0, n: 0 });
-    o.amt += cBal(c);
+    o.amt += owedNow(c, v.lateFinePKR, today);
     o.n++;
   });
   const defs = Object.entries(defMap)

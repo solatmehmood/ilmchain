@@ -1,0 +1,156 @@
+[
+ {
+  "method": "GET",
+  "route": "/api/admin/students/parent-logins",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:GET:/api/admin/students/parent-logins:anonymous",
+  "status": 401,
+  "ms": 195,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/students/parent-logins",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/admin/students/parent-logins:superadmin",
+  "status": 403,
+  "ms": 203,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/students/parent-logins",
+  "role": "owner",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/admin/students/parent-logins:owner",
+  "status": 403,
+  "ms": 193,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/students/parent-logins",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:GET:/api/admin/students/parent-logins:admin",
+  "status": 200,
+  "ms": 362,
+  "body": "{\"ok\":true,\"enabled\":true,\"studentIds\":[]}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/students/parent-logins",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/admin/students/parent-logins:accountant",
+  "status": 403,
+  "ms": 260,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/students/parent-logins",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/admin/students/parent-logins:teacher",
+  "status": 403,
+  "ms": 248,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/students/parent-logins",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/admin/students/parent-logins:parent",
+  "status": 403,
+  "ms": 220,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/admin/students/parent-logins",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:POST:/api/admin/students/parent-logins:anonymous",
+  "status": 401,
+  "ms": 211,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/admin/students/parent-logins",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/admin/students/parent-logins:superadmin",
+  "status": 403,
+  "ms": 256,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/admin/students/parent-logins",
+  "role": "owner",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/admin/students/parent-logins:owner",
+  "status": 403,
+  "ms": 221,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/admin/students/parent-logins",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:POST:/api/admin/students/parent-logins:admin",
+  "status": 200,
+  "ms": 377,
+  "body": "{\"ok\":true,\"sent\":0,\"linked\":0,\"failed\":[],\"remaining\":0}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/admin/students/parent-logins",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/admin/students/parent-logins:accountant",
+  "status": 403,
+  "ms": 268,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/admin/students/parent-logins",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/admin/students/parent-logins:teacher",
+  "status": 403,
+  "ms": 250,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/admin/students/parent-logins",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/admin/students/parent-logins:parent",
+  "status": 403,
+  "ms": 219,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ }
+]

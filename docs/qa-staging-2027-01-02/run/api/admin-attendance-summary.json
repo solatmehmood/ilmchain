@@ -1,0 +1,79 @@
+[
+ {
+  "method": "GET",
+  "route": "/api/admin/attendance-summary",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:GET:/api/admin/attendance-summary:anonymous",
+  "status": 401,
+  "ms": 210,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/attendance-summary",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/admin/attendance-summary:superadmin",
+  "status": 403,
+  "ms": 221,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/attendance-summary",
+  "role": "owner",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/admin/attendance-summary:owner",
+  "status": 403,
+  "ms": 231,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/attendance-summary",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:GET:/api/admin/attendance-summary:admin",
+  "status": 200,
+  "ms": 342,
+  "body": "{\"ok\":true,\"byStudent\":{\"01159545-5445-4e34-b48a-8caf36d44798\":0,\"1e031506-d29f-4a2c-9c7d-d7fe861269b6\":100,\"2441caf3-9cf8-4c1f-9723-042d2050ea0d\":0,\"278513d8-6da4-4df2-af2a-6fe7c7ff0c62\":100,\"2a875ec",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/attendance-summary",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/admin/attendance-summary:accountant",
+  "status": 403,
+  "ms": 227,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/attendance-summary",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/admin/attendance-summary:teacher",
+  "status": 403,
+  "ms": 207,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/attendance-summary",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/admin/attendance-summary:parent",
+  "status": 403,
+  "ms": 282,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ }
+]

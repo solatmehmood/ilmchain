@@ -3,7 +3,7 @@ const { L, logins, wait, shot } = require('./common.cjs'); const g = L.guard('d3
 const REPLY = 'We have spoken to the driver. The van will now start ten minutes earlier from Monday.';
 (async () => {
   const u = logins(); const b = await L.launch(); const s = L.serviceClient();
-  for (const [admin, parent, slug] of [['A_ADMIN1', 'A1_P1', 'crescent-model'], ['B_ADMIN1', 'B1_P1', 'margalla-heights']]) {
+  for (const [admin, parent, slug] of [['A_ADMIN1', 'A1_P1', 'crescent-model'], ['B_ADMIN1', 'B1_P1', 'margalla-heights'], ['D_ADMIN1', 'D1_P1', 'green-valley']].filter(x => !process.env.ONLY || x[0].startsWith(process.env.ONLY))) {
     const open = async key => { const ctx = await L.newContext(b, { viewport: { width: 1440, height: 900 } }); const r = await L.uiLogin(ctx, `/${slug}/login`, u[key + '_EMAIL'], u[key + '_PW']); return { ctx, p: r.page }; };
     try {
       const me = (await s.from('profiles').select('school_id').eq('email', u[admin + '_EMAIL']).single()).data;
