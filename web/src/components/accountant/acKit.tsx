@@ -12,7 +12,7 @@ import { AdHead, dlCSV, money } from "@/components/admin/adKit";
 import { addDays, daysBetween, fdate, monthLabel } from "@/lib/design/charts";
 import { designToast } from "@/lib/design/toasts";
 import { downloadCSV } from "@/lib/utils/format";
-import { cBal, cTotal, feeSt, issuedOf, isOverdue, pad2, type AcLogItem, type AcUiState, type AcView, dueOn } from "@/components/accountant/acUi";
+import { cBal, cTotal, feeSt, issuedOf, isOverdue, owedNow, pad2, type AcLogItem, type AcUiState, type AcView, dueOn } from "@/components/accountant/acUi";
 import type { FeeChallan, Student } from "@/lib/types/domain";
 
 export { AdStat, StatClick, CardHead, AdExportBtn, Person, Segx, fshort, WEEKDAY, greet, kTick, pf, amp, money, DateWrap } from "@/components/admin/adKit";
@@ -68,7 +68,7 @@ export function defaulterGroups(v: AcView, ui: AcUiState): DefGroup[] {
       const s = v.stu(c.student_id);
       if (!s || (ui.defCls !== "all" && s.className !== ui.defCls)) return;
       (map[s.id] ||= { s, list: [], bal: 0 }).list.push(c);
-      map[s.id]!.bal += cBal(c);
+      map[s.id]!.bal += owedNow(c, v.policy.lateFine, v.today);
     });
   return Object.values(map)
     .map((g) => {

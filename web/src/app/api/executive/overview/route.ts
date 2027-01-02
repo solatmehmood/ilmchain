@@ -1,3 +1,4 @@
+import { lateFineDue } from "@/lib/services/lateFine";
 import { apiError, apiOk, fetchAllRows, requireApiAuth } from "@/lib/supabase/apiGuard";
 import { nextDueDate } from "@/lib/services/installments";
 import { MOCK_SCHOOLS, MOCK_STUDENTS } from "@/lib/services/mockData";
@@ -141,14 +142,16 @@ export async function GET() {
   const { data: money, error: moneyErr } = await fetchAllRows((from, to) =>
     db
       .from("fee_challans")
-      .select("campus_id, billing_month, due_date, installments, tuition_pkr, activity_pkr, computer_pkr, extra_charges, discount_amount_pkr, fine_pkr, paid_pkr")
+      .select("campus_id, student_id, billing_month, due_date, installments, tuition_pkr, activity_pkr, computer_pkr, extra_charges, discount_amount_pkr, fine_pkr, paid_pkr")
       .eq("school_id", schoolId)
       .or(`billing_month.eq.${today.slice(0, 7)},due_date.lt.${today}`)
       .order("id")
       .range(from, to)
   );
   if (moneyErr) return apiError(moneyErr.message, 500);
-  type MoneyRow = Omit<NonNullable<typeof money>[number], "due_date" | "billing_month" | "installments">;
+  const { data: rules, error: rulesErr } = await guard.supabase.from("discount_rules").select("campus_id, late_fine_pkr").eq("school_id", schoolId);
+  if (rulesErr) return apiError(rulesErr.message, 500);
+  type MoneyRow = Omit<NonNullable<typeof money>[number], "due_date" | "billing_month" | "installments" | "student_id">;
   const due = (c: MoneyRow) =>
     Math.max(
       0,
@@ -174,6 +177,9 @@ export async function GET() {
     (campusesRes.data ?? []).map(async (campus) => {
       const rows = (money ?? []).filter((c) => c.campus_id === campus.id);
       const month = rows.filter((c) => c.billing_month === today.slice(0, 7));
+      const lateFine = Number((rules ?? []).find((r) => r.campus_id === campus.id)?.late_fine_pkr ?? 0);
+      const voucher = (c: (typeof rows)[number]) => ({ total: due(c), paid: Number(c.paid_pkr ?? 0), fine: Number(c.fine_pkr ?? 0), dueDate: c.due_date, installments: c.installments as { dueDate: string }[] | null });
+      const late = rows.filter((c) => due(c) > Number(c.paid_pkr ?? 0) && nextDueDate(voucher(c), due(c)) < today);
       const att = attWeeks.filter((w) => w.campus_id === campus.id);
       const marked = att.reduce((a, w) => a + Number(w.marked), 0);
       const attended = att.reduce((a, w) => a + Number(w.present), 0);
@@ -197,7 +203,8 @@ export async function GET() {
         studentsCount: students.filter((s) => s.campus_id === campus.id).length,
         billedPKR: month.reduce((a, c) => a + due(c), 0),
         collectedPKR: month.reduce((a, c) => a + Number(c.paid_pkr ?? 0), 0),
-        overduePKR: rows.filter((c) => nextDueDate({ installments: c.installments as { dueDate: string }[] | null, paid: Number(c.paid_pkr ?? 0), dueDate: c.due_date }, due(c)) < today).reduce((a, c) => a + Math.max(0, due(c) - Number(c.paid_pkr ?? 0)), 0),
+        overduePKR: late.reduce((a, c) => a + due(c) - Number(c.paid_pkr ?? 0) + lateFineDue(voucher(c), lateFine, today), 0),
+        overdueStudents: new Set(late.map((c) => c.student_id)).size,
         attendancePct: marked ? Math.round((attended / marked) * 1000) / 10 : 0,
         classesCount,
         onlineClassesCount: onlineClasses,

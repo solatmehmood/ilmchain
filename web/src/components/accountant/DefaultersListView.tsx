@@ -12,7 +12,7 @@ import { designToast } from "@/lib/design/toasts";
 import { reminderSummary, sendFeeReminder } from "@/lib/services/feeReminder";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { AcHead, AdStat, StatClick, defaulterGroups, money, pf, sgCSV } from "@/components/accountant/acKit";
-import { cBal, cStatus, isOverdue, useAcUi, useAcView, dueOn } from "@/components/accountant/acUi";
+import { cBal, cStatus, isOverdue, owedNow, useAcUi, useAcView, dueOn } from "@/components/accountant/acUi";
 
 export function DefaultersListView() {
   const v = useAcView();
@@ -33,11 +33,12 @@ export function DefaultersListView() {
   const matched = allGroups.filter(matchesQ);
   const owed = (g: (typeof groups)[number]) => g.list.filter((c) => isOverdue(c));
   const overdue = matched.flatMap(owed);
+  const owed1 = (c: FeeChallan) => owedNow(c, v.policy.lateFine, v.today);
   const bucket = (lo: number, hi: number) =>
     matched
       .filter((g) => g.days >= lo && g.days <= hi)
       .flatMap(owed)
-      .reduce((a, c) => a + cBal(c), 0);
+      .reduce((a, c) => a + owed1(c), 0);
   // Supabase mode sends real email and reports the outcome; mock mode keeps the design's demo wording.
   const sendTo = (g: { s: { name: string; guardianEmail?: string }; bal: number; oldest: FeeChallan }) =>
     sendFeeReminder(g.s.guardianEmail, "overdue_reminder", { studentName: g.s.name, amountPKR: Math.round(g.bal), dueDate: dueOn(g.oldest) });
@@ -105,7 +106,7 @@ export function DefaultersListView() {
       />
       <div className="stats mb">
         <StatClick onClick={() => setUi({ defAge: "all", defMode: "overdue" })}>
-          <AdStat label="Total overdue" value={money(overdue.reduce((a, c) => a + cBal(c), 0))} sub={pf(`${new Set(overdue.map((c) => c.student_id)).size} students`)} />
+          <AdStat label="Total overdue" value={money(overdue.reduce((a, c) => a + owed1(c), 0))} sub={pf(`${new Set(overdue.map((c) => c.student_id)).size} students`)} />
         </StatClick>
         <StatClick onClick={() => setUi({ defAge: "1-30", defMode: "overdue" })}>
           <AdStat label="1–30 days" value={money(bucket(1, 30))} sub="Recently overdue" />

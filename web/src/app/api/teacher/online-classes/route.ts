@@ -31,6 +31,7 @@ export async function GET(request: Request) {
     allowMockRead: true,
   });
   if (!guard.ok) return guard.response;
+  if (guard.profile?.offModules.includes("online")) return apiOk({ mode: "supabase", onlineClasses: [] });
 
   const url = new URL(request.url);
   const className = url.searchParams.get("className");

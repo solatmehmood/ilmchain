@@ -24,7 +24,7 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const guard = await requireApiAuth({ allowedRoles: ["teacher", "admin"], requireWritable: true });
+  const guard = await requireApiAuth({ allowedRoles: ["teacher", "admin"], requireWritable: true, feature: "syllabus" });
   if (!guard.ok) return guard.response;
   const topicId = new URL(request.url).searchParams.get("topicId");
   if (!isUuid(topicId)) return apiError("topicId is required.", 400);

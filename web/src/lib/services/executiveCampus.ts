@@ -222,7 +222,6 @@ export function campusView(
     };
   }
   const W = CW(today);
-  const perStudent = stats.studentsCount ? stats.billedPKR / stats.studentsCount : 0;
   return {
     students: stats.studentsCount,
     sections: m.sections,
@@ -236,8 +235,8 @@ export function campusView(
       ],
       billed: stats.billedPKR,
       collected: stats.collectedPKR,
-      // Overdue students derived from the app's overdue PKR and the average monthly fee per student.
-      overdue: perStudent ? Math.round(stats.overduePKR / perStudent) : 0,
+      // Mock mode has no vouchers per student: estimate from the average fee.
+      overdue: stats.overdueStudents ?? (stats.billedPKR && stats.studentsCount ? Math.round(stats.overduePKR / (stats.billedPKR / stats.studentsCount)) : 0),
     },
     results: m.results.map(([subject, avg]) => ({ subject, avg })),
     tests: m.tests.map(([date, cls, subject, kind, avg, hi, lo]) => ({ date, cls, subject, kind, avg, hi, lo })),

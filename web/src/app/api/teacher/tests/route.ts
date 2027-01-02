@@ -47,6 +47,7 @@ export async function GET(request: Request) {
     allowMockRead: true,
   });
   if (!guard.ok) return guard.response;
+  if (guard.profile?.offModules.includes("testsched")) return apiOk({ mode: "supabase", tests: [] });
 
   const url = new URL(request.url);
   const className = url.searchParams.get("className");

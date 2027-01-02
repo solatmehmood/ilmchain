@@ -72,6 +72,8 @@ export interface CampusFinanceSummary {
   billedPKR: number;
   collectedPKR: number;
   overduePKR: number;
+  /** Supabase mode: students with a balance past its date. */
+  overdueStudents?: number;
   attendancePct: number;
   onlineClassesCount: number;
   testsCompleted: number;

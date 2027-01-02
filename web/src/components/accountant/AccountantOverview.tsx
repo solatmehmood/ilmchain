@@ -9,7 +9,7 @@ import { Icon } from "@/components/design/Icon";
 import { Chart, Tween } from "@/components/design/kit";
 import { colChart, donutChart, fdate, monthLabel, SER, tipAttr } from "@/lib/design/charts";
 import { AcHead, AdStat, StatClick, WEEKDAY, greet, kTick, money, pf } from "@/components/accountant/acKit";
-import { cBal, cTotal, feeSt, isOverdue, nextMonth, useAcUi, useAcView } from "@/components/accountant/acUi";
+import { cBal, cTotal, feeSt, isOverdue, owedNow, nextMonth, useAcUi, useAcView } from "@/components/accountant/acUi";
 
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const dow = (iso: string) => new Date(`${iso}T00:00:00`).getDay();
@@ -39,7 +39,7 @@ export function AccountantOverview() {
   const m = v.curMonth;
   const pays = v.payments.filter((p) => p.date.startsWith(m)), todayP = v.payments.filter((p) => p.date === today);
   const mc = v.challans.filter((c) => c.month === m), billed = mc.reduce((a, c) => a + cTotal(c), 0), got = mc.reduce((a, c) => a + Math.min(c.paid, cTotal(c)), 0);
-  const od = v.challans.filter((c) => isOverdue(c)), outAll = od.reduce((a, c) => a + cBal(c), 0), defs = new Set(od.map((c) => c.student_id));
+  const od = v.challans.filter((c) => isOverdue(c)), outAll = od.reduce((a, c) => a + owedNow(c, v.policy.lateFine, v.today), 0), defs = new Set(od.map((c) => c.student_id));
   const months = [...new Set(v.challans.map((c) => c.month))].sort();
   const [cy, cm] = m.split("-").map(Number);
   const six = Array.from({ length: 6 }, (_, i) => new Date(Date.UTC(cy!, cm! - 6 + i, 1)).toISOString().slice(0, 7));

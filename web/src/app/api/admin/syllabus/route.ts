@@ -40,7 +40,7 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const guard = await requireApiAuth({ allowedRoles: ["admin", "teacher"], requireWritable: true });
+  const guard = await requireApiAuth({ allowedRoles: ["admin", "teacher"], requireWritable: true, feature: "syllabus" });
   if (!guard.ok) return guard.response;
   const id = new URL(request.url).searchParams.get("id");
   if (!isUuid(id)) return apiError("id is required.", 400);

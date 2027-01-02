@@ -161,3 +161,5 @@ Run 2026-12-28 on a throwaway school (`qa-acc`). Runners: `web/scripts/qa-knowle
 | ID | Tag | Steps | Expected | Result |
 |---|---|---|---|---|
 | AC-SESSION-END-01 | Security | Delete cookies on Account Settings, press Save Changes | Login page; "Your session ended. Sign in again." | Pass 2027-01-01 (staging) |
+| AC-FINE-01 | Regression | Overdue voucher without a fine: Defaulters row, cards, Export, reminder and Overview Outstanding | All equal balance plus the campus late fine, same as Collect | Not run |
+| AC-FINE-02 | Regression | Installment voucher, next part not yet due | No late fine in any overdue figure | Not run |

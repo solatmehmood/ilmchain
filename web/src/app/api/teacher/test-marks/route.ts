@@ -33,6 +33,7 @@ async function roster(t: TestRow) {
 export async function GET(request: Request) {
   const guard = await requireApiAuth({ allowedRoles: ["teacher", "admin", "group"], allowMockRead: false });
   if (!guard.ok) return guard.response;
+  if (guard.profile?.offModules.includes("testsched")) return apiOk({ totalMarks: 0, students: [] });
   const testId = new URL(request.url).searchParams.get("testId");
   if (!isUuid(testId)) return apiError("testId must be a valid id.", 400);
   const t = await loadTest(guard.profile, testId!);

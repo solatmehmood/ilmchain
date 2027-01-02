@@ -99,7 +99,7 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const guard = await requireApiAuth({ allowedRoles: ["admin"], requireWritable: true });
+  const guard = await requireApiAuth({ allowedRoles: ["admin"], requireWritable: true, feature: "timetable" });
   if (!guard.ok) return guard.response;
   const url = new URL(request.url);
   const kind = url.searchParams.get("kind");
