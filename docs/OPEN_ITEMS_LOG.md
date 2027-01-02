@@ -3,6 +3,7 @@
 Where a note differs from `CLAUDE.md`, `CLAUDE.md` wins. Add new migration and run notes here.
 
 - **Staging status (2026-12-29):** every migration up to `202612430001` is applied on staging, and the code is deployed from `dev`. Where a line below says "staging/prod", only prod is still to do; this run did not touch prod.
+- Super Admin support login (2027-01-02, local, branch `feat/support-login`): apply migration `202612480001_support_sessions.sql` to staging/prod **before** the code; set `NEXT_PUBLIC_SUPPORT_URL` (second address) at build.
 - Fee part payment rule (2026-12-29, local, branch `fix/fee-part-amount`): apply migration `202612440001_fee_part_payment_rule.sql` to staging/prod; before or after the code.
 - RLS speed-up (2026-12-29, local, branch `perf/rls-write-policy-split`): apply `202612420001` and `202612430001` to staging/prod **before** the code (Owner overview returns 503 without the function). Apply `202612400001` and `202612410001` **last**, after every other pending migration including the after-code ones; then `pg_policies` shows `ALL` rows only on `plan_configs`, `platform_settings`, `schools`, `video_guides`. First check `tableowner` of `staff_attendance` (locally `supabase_admin`, so `postgres` could not alter it). Never re-add a `FOR ALL` write policy that calls a per-row function.
 - Student feedback (2026-12-28, local, branch `feat/student-feedback`): apply migration `202612390001_student_feedback.sql` to staging/prod before deploying. School Admin does not see these notes (not asked).
