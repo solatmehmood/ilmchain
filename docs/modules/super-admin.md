@@ -239,3 +239,19 @@ School Owner Name and Phone (2026-12-25): required in Add School; optional in Ed
 - 2026-12-30: Add School shows "Onboarding email not sent" when sending fails or e-mail is not set up; the success toast only says where the login goes.
 
 - Trial to Active (2027-01-01): a due date later than one cycle from today is kept.
+
+## Support login (owner, 2027-01-02, database mode)
+Schools drawer > **Roles** lists every account by role; the icon beside a person signs in as them, in a new tab on `NEXT_PUBLIC_SUPPORT_URL` (second address, same app). Access is exactly that account's. No user management in Super Admin.
+
+| Piece | Where |
+|---|---|
+| Tab and handoff | `components/super-admin/SchoolRolesPanel.tsx`, `app/support/enter/page.tsx` |
+| API | `api/super-admin/schools/[id]/users`, `api/super-admin/support/ticket`, `api/support/enter`, `api/support/context` |
+| Rules | `lib/support/host.ts`, `lib/support/server.ts`; banner `components/design/SupportBanner.tsx` |
+| Table | `support_sessions` (migration `202612480001`, service role only; also the entry log, no screen) |
+
+- Ticket: single use, 60 s. Session: 1 hour or Exit. The account's own sessions stay signed in; sign-outs on the second address are local.
+- Password change is refused there: Supabase ends the account's other sessions on any password change (checked locally 2027-01-02).
+- Changes made in support show under that account's name.
+- Local: `npm run dev:local`, Super Admin on `localhost:3011`, support opens on `127.0.0.1:3011`.
+- Opening fails: second address unset, pop-ups blocked, or Super Admin opened on the second address itself.

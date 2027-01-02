@@ -190,3 +190,20 @@ SA-EXP-F1 (Regression, Not run): filter or search, then export CSV on Schools (s
 | ID | Tag | Steps | Expected | Result |
 |---|---|---|---|---|
 | SA-SESSION-END-01 | Security | Revoke the session on the server, then save anything | Login page; "Your session ended. Sign in again." | Pass 2027-01-01 (staging) |
+
+## Support login
+Runner: `web/scripts/qa-knowledge/support-login.cjs` (`ONLY=ui` for the browser checks).
+
+| ID | Tag | Steps | Expected | Result |
+|---|---|---|---|---|
+| SA-SUP-01 | Smoke | Schools > school drawer > Roles, then the log in icon beside a person | Every account listed by role, searchable; one click opens that portal in a new tab on the second address with the banner | Pass 2027-01-02 (local) |
+| SA-SUP-02 | Regression | Log in as a second person while a support tab is open | Same tab is reused and shows the new person; Super Admin tab stays signed in | Pass 2027-01-02 (local) |
+| SA-SUP-03 | Smoke | Press Exit in the banner | Support tab closes; exit recorded | Pass 2027-01-02 (local) |
+| SA-SUP-04 | Security | Log in as a person who is already signed in, then Exit | Their own session stays signed in | Pass 2027-01-02 (local) |
+| SA-SUP-05 | Security | Ask for a ticket as a school user, for a Super Admin, or for a locked school | Refused | Pass 2027-01-02 (local) |
+| SA-SUP-06 | Security | Use a ticket twice, at once, after 60 s, on the main address or from another origin | Only one use on the second address; all others refused | Pass 2027-01-02 (local) |
+| SA-SUP-07 | Security | Keep a support session past 1 hour | API 401, portal goes to the school login; real user unaffected | Pass 2027-01-02 (local) |
+| SA-SUP-08 | Security | Change the password in a support session | Refused; real user stays signed in | Pass 2027-01-02 (local) |
+| SA-SUP-09 | Regression | Roles list | Enabled roles and active accounts of that school only; role without one reads No active account | Pass 2027-01-02 (local) |
+| SA-SUP-10 | Regression | In support, use each of the five portals and save something | Same access as that person, no more | Not run |
+| SA-SUP-11 | Regression | Roles tab with NEXT_PUBLIC_SUPPORT_URL unset; mock mode | Buttons off with a hint; mock mode has no Roles tab | Not run |

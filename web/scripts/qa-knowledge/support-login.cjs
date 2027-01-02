@@ -207,6 +207,68 @@ async function peopleChecks(ctx) {
   check('people: unknown school', (await sa.call('GET', '/api/super-admin/schools/99999999-9999-9999-9999-999999999999/users')).status === 404);
 }
 
+// Real browser: SameSite cookies, pop-up, tab reuse and the screen itself. ONLY=ui; screenshots to OUT.
+async function uiChecks(ctx) {
+  const { chromium } = require(require('../design-qa/roles.cjs').PW);
+  const OUT = process.env.OUT || '/tmp/ilmchain-qa';
+  fs.mkdirSync(OUT, { recursive: true });
+  const parent = await makeUser('parent', 'parent', ctx.school.id, null);
+  await makeUser('teacher2', 'teacher', ctx.school.id, ctx.school.campusId);
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+  const context = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  const errors = [];
+  context.on('page', (p) => {
+    p.on('pageerror', (e) => errors.push(e.message));
+    p.on('console', (m) => m.type() === 'error' && errors.push(`${p.url()} ${m.text()}`));
+  });
+  try {
+    const sa = await context.newPage();
+    await sa.goto(`${APP}/login`, { waitUntil: 'networkidle' });
+    await sa.locator('input[type=email]').fill(ctx.sa.email);
+    await sa.locator('input[type=password]').fill(PASSWORD);
+    await sa.locator('form button[type=submit]').click();
+    await sa.waitForURL('**/super-admin**', { timeout: 60000 });
+    await sa.goto(`${APP}/super-admin/schools?open=${ctx.school.id}`, { waitUntil: 'networkidle' });
+    await sa.getByRole('tab', { name: 'Roles' }).click();
+    await sa.getByRole('searchbox', { name: 'Search accounts' }).waitFor();
+    const icons = sa.getByRole('button', { name: /^Log in as / });
+    check('ui: every account is listed with its own log in icon, no role buttons', (await icons.count()) === 3 && (await sa.getByRole('button', { name: 'User', exact: true }).count()) === 0, String(await icons.count()));
+    await sa.screenshot({ path: `${OUT}/roles-1440.png` });
+    await sa.setViewportSize({ width: 375, height: 800 });
+    await sa.screenshot({ path: `${OUT}/roles-375.png` });
+    check('ui: drawer does not scroll sideways at 375px', await sa.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    await sa.setViewportSize({ width: 1440, height: 900 });
+
+    const [tab] = await Promise.all([context.waitForEvent('page'), sa.getByRole('button', { name: 'Log in as QA teacher', exact: true }).click()]);
+    await tab.waitForURL(`${SUPPORT}/teacher**`, { timeout: 60000 });
+    await tab.locator('.support-bar').waitFor({ timeout: 30000 });
+    await tab.waitForLoadState('networkidle');
+    check('ui: teacher opens in a new tab with the banner', (await tab.locator('.support-bar').innerText()).includes('QA teacher (Teacher), QA Support one'));
+    await tab.screenshot({ path: `${OUT}/support-teacher.png` });
+
+    await sa.bringToFront();
+    await sa.getByRole('button', { name: 'Log in as QA parent', exact: true }).click();
+    await tab.waitForURL(`${SUPPORT}/parent**`, { timeout: 60000 });
+    await tab.locator('.support-bar', { hasText: 'QA parent' }).waitFor({ timeout: 30000 });
+    check('ui: the next login reuses the tab and shows the new person', context.pages().length === 2);
+    await tab.waitForLoadState('networkidle');
+    await tab.screenshot({ path: `${OUT}/support-parent.png` });
+
+    await sa.reload({ waitUntil: 'networkidle' });
+    check('ui: Super Admin stays signed in', sa.url().startsWith(`${APP}/super-admin`) && (await sa.locator('.support-bar').count()) === 0, sa.url());
+
+    const closed = tab.waitForEvent('close', { timeout: 30000 }).catch(() => null);
+    await tab.getByRole('button', { name: 'Exit' }).click();
+    await closed;
+    check('ui: Exit closes the tab', tab.isClosed());
+    const rows = must(await admin.from('support_sessions').select('ended_at').eq('target_id', parent.id), 'rows');
+    check('ui: Exit is recorded', rows.length === 1 && Boolean(rows[0].ended_at));
+    check('ui: no console errors', errors.length === 0, errors.slice(0, 4).join(' | '));
+  } finally {
+    await b.close();
+  }
+}
+
 async function main() {
   const ctx = {};
   ctx.school = await makeSchool('one');
@@ -214,6 +276,7 @@ async function main() {
   ctx.teacher = await makeUser('teacher', 'teacher', ctx.school.id, ctx.school.campusId);
   const only = process.env.ONLY;
   const suites = { db: dbChecks, entry: entryChecks, lifecycle: lifecycleChecks, people: peopleChecks };
+  if (only === 'ui') suites.ui = uiChecks;
   for (const [name, run] of Object.entries(suites)) if (!only || only === name) await run(ctx);
 }
 

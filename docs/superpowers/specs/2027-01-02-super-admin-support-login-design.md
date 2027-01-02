@@ -5,7 +5,7 @@ A school reports a problem. Super Admin enters that school as one of its roles a
 
 ## What the user sees
 - Super Admin > Schools > school drawer: a new **Roles** tab after Campuses, listing the school's enabled roles.
-- Each role has a **User** button. No active person: button disabled. One: opens at once. Several: pick from a searchable list (name, email, campus).
+- Every account is listed under its role, each with a log in icon; one search box over all (owner, 2027-01-02).
 - The portal opens in a new tab on the support address, with a fixed banner: "Support: signed in as <name> (<role>), <school>" and **Exit**.
 - The Super Admin tab stays signed in.
 
