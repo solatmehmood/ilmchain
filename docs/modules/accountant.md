@@ -145,3 +145,6 @@ Print buttons (all roles) use `lib/design/print.ts`: a copy of the document goes
 Overdue amounts (Defaulters, its Export and reminder, Overview, School Admin, School Owner) include the late fine not yet on the voucher: `owedNow()` in `acUi.tsx`, `lib/services/lateFine.ts` (2027-01-02, database mode).
 
 Recording a fee payment e-mails the guardian a receipt (`lib/services/paymentReceipt.ts`, one per receipt; owner 2027-01-02). Online-class and absence e-mails are not wanted.
+
+## Parents' payment proofs (2027-01-02, database mode)
+Collections And Receipts card "Payment proofs from parents" (`components/accountant/PaymentProofs.tsx`, `/api/accountant/payment-proofs`, own campus): View, Record Payment (recording attaches the file to that payment, `lib/services/acceptProof.ts`), Reject with a reason.

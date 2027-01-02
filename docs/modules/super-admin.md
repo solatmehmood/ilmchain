@@ -257,3 +257,6 @@ Schools drawer > **Roles** lists every account by role; the icon beside a person
 - Changes made in support show under that account's name.
 - Local: `npm run dev:local`, Super Admin on `localhost:3011`, support opens on `127.0.0.1:3011`.
 - Opening fails: second address unset, pop-ups blocked, or Super Admin opened on the second address itself.
+
+## Recent support logins (2027-01-02)
+School drawer > Roles tab lists the last 20 support logins: person, role, time, Active / Ended / Expired (`lib/support/history.ts`).

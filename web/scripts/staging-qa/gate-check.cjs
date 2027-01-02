@@ -11,9 +11,10 @@ const ok = (c, n, t) => L.log(c ? 'PASS' : 'FAIL', n, t); const wait = (ms) => n
     const raw = (await c.cookies()).filter((k) => /^sb-.*-auth-token(\.\d+)?$/.test(k.name)).sort((x, y) => x.name.localeCompare(y.name)).map((k) => k.value).join('');
     const token = JSON.parse(raw.startsWith('base64-') ? Buffer.from(raw.slice(7), 'base64').toString() : decodeURIComponent(raw)).access_token;
     const read = async (q) => { const x = await fetch(`${g.supa}/rest/v1/${q}`, { headers: { apikey: L.env.STAGING_SUPABASE_ANON_KEY, authorization: 'Bearer ' + token } }); const j = await x.json().catch(() => null); return { s: x.status, n: Array.isArray(j) ? j.length : 0 }; };
-    const before = await read('students?select=id&limit=5');
+    const table = tag === 'D1_T1' ? 'classes_sections' : 'students'; // teachers may not read students directly (202612210002)
+    const before = await read(table + '?select=id&limit=5');
     await L.api(c, 'POST', '/api/auth/signout', {}); await wait(1500);
-    const after = await read('students?select=id&limit=5'), embed = await read('profiles?select=id,schools(campuses(id))');
+    const after = await read(table + '?select=id&limit=5'), embed = await read('profiles?select=id,schools(campuses(id))');
     ok(before.s === 200 && before.n > 0 && after.n === 0 && after.s >= 400 && !JSON.stringify(embed).includes('campuses'), 'gate', `${home}: before ${before.s}/${before.n} rows, after sign-out ${after.s}/${after.n}`);
     await c.close();
   }

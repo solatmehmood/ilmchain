@@ -284,3 +284,6 @@ Guardian phone is checked by admit, edit (only when changed) and CSV import (202
 Student and guardian names over 120 characters are refused by admit, edit and import (2026-12-31).
 
 - 2027-01-01: Tests calendar opens on today's month. Overview counts only complaints without a reply as "awaiting a reply"; if all Open ones are replied it reads "N open ... Replied, not yet resolved".
+
+## Start New Year (2027-01-02)
+Also copies each class's subjects and teachers (a departed teacher is left blank), periods, period times and timetable (`sg_copy_schedule`, migration `202612510001`).

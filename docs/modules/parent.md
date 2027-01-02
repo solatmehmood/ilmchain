@@ -186,3 +186,6 @@ Sign-in e-mail (2026-12-28): a parent cannot change it; School Admin does, from 
 - Report Card print (2026-12-31): a print-only heading (`.pc-print-head`) shows school, student, class and roll.
 
 - Loading (2027-01-01): each parent read stops after 30 s, then "Could Not Load Your Data" with Try Again.
+
+## Payment proof (2027-01-02, database mode)
+Fees > To Pay row: "Upload payment proof" (picture or PDF, 500 KB; `components/parent/ParentProof.tsx`, `/api/parent/payment-proof`, own children only). One waiting proof per challan; uploading changes no balance. Shows waiting, or the rejection reason. Table `fee_payment_proofs` (service role only, migration `202612520001`).
