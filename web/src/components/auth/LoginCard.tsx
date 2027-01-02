@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { schoolLoginPath } from "@/lib/config/schoolLogin";
 import { AlertCircle } from "lucide-react";
 import type { Campus, School } from "@/lib/types/domain";
 import { DEFAULT_SESSION } from "@/lib/services/mockData";
@@ -45,6 +46,11 @@ export function LoginCard({
 }: LoginCardProps) {
   const { signInWithSession } = useAuth();
   const { toast } = useToast();
+
+  // Remembered so that an ended session returns to this school's page, also before the first sign-in.
+  useEffect(() => {
+    if (mode !== "superadmin" && school?.slug) document.cookie = `ilm_school=${school.slug}; path=/; max-age=31536000; samesite=lax`;
+  }, [mode, school?.slug]);
 
   const liveBackend = isSupabaseConfigured();
   const initialEmail = liveBackend ? "" : defaultEmail;
@@ -454,8 +460,50 @@ export function LoginCard({
           </div>
         </form>
         )}
+        {mode === "superadmin" && !forgotMode ? <FindSchool /> : null}
       </div>
     </section>
+  );
+}
+
+/** A new browser cannot know which school a person belongs to, so they say it here. */
+function FindSchool() {
+  const [value, setValue] = useState("");
+  const [bad, setBad] = useState(false);
+  const go = (e: React.FormEvent) => {
+    e.preventDefault();
+    const path = schoolLoginPath(value, window.location.search);
+    if (path) window.location.assign(path);
+    else setBad(true);
+  };
+  return (
+    <form noValidate onSubmit={go} className="border-t border-line bg-surface px-5 pb-5 pt-4 text-ink sm:px-7">
+      <label htmlFor="sg-school-address" className="mb-1.5 block text-[13px] font-medium text-[var(--btn-text)]">
+        School account? Enter your school address
+      </label>
+      <div className="flex gap-2">
+        <input
+          id="sg-school-address"
+          type="text"
+          value={value}
+          onChange={(e) => {
+            setValue(e.target.value);
+            setBad(false);
+          }}
+          placeholder="your-school"
+          autoCapitalize="none"
+          className="block h-[42px] w-full rounded-[9px] border border-line-2 bg-surface px-[13px] text-[14px] text-ink focus:border-brand focus:outline-none"
+        />
+        <button type="submit" className="h-[42px] shrink-0 rounded-lg border border-line-2 px-4 text-[14px] font-semibold text-brand hover:bg-brand-soft">
+          Continue
+        </button>
+      </div>
+      {bad ? (
+        <p role="alert" className="mt-1.5 text-[12.5px] text-[var(--red-tx)]">
+          Use the name in your school&apos;s sign-in link, for example green-valley.
+        </p>
+      ) : null}
+    </form>
   );
 }
 

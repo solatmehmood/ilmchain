@@ -476,8 +476,10 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 | ID | Tag | Steps | Expected | Result |
 |---|---|---|---|---|
 | AD-SESSION-END-01 | Security | Delete cookies on Account Settings, press Save Changes | Login page; "Your session ended. Sign in again." | Pass 2027-01-01 (staging) |
-| AD-FINE-01 | Regression | Overdue fees amount on Overview, Students card and Reports defaulters | Includes the late fine, same as the Accountant | Not run |
+| AD-FINE-01 | Regression | Overdue fees amount on Overview, Students card and Reports defaulters | Includes the late fine, same as the Accountant | Not run in full (Overview, Reports Pass 2027-01-02 local; Students card not run) |
 | AD-OFF-01 | Security | Module off: DELETE timetable, class subject, syllabus topic, syllabus progress | 403 | Pass 2027-01-02 |
 | AD-RES-01 | Regression | Resize phone to laptop, collapse sidebar on Results | Table fits its card, no sideways scroll | Not run |
 | AD-LOGO-01 | Security | PATCH branding with `logo_url` of another website (admin, School Owner) | 400; uploaded pictures still save | Pass 2027-01-02 (local, admin) |
 | AD-SESS-01 | Security | Sign out or change password, then read an API with the old session within 8 seconds | 401 | Pass 2027-01-02 (local) |
+| AD-SEC-GATE-01 | Security | Use a signed-out token, or a token of a turned-off role, directly on the database (tables, functions, storage) | Refused; own profile and school stay readable (`scripts/qa-knowledge/session-gate.cjs`) | Pass 2027-01-02 (local) |
+| AD-PROMO-COPY-01 | Regression | Start New Year | New session has each class's subjects, teachers, period times and timetable; a departed teacher is blank | Pass 2027-01-02 (copy step, local) |

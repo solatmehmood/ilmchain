@@ -542,3 +542,13 @@ PASS [webkit] 390px D1_P1: 2 pages ok
 PASS [slow] D_OWNER: after 3.5s 8 chars, zero figures 0; final 1437 chars at 22s: Loading…
 PASS [slow] D_ACCT1: after 3.5s 77 chars, zero figures 0; final 870 chars at 11s: Loading Fee Records… Vouchers, payments and payroll will appear in a moment.
 PASS [slow] D1_P1: after 3.5s 0 chars, zero figures 0; final 853 chars at 22s: 
+PASS [preflight] app reachable with bypass: 200 (without: 200)
+PASS [preflight] supabase auth settings: 200
+PASS [preflight] service key works: 200
+PASS [preflight] bundle supabase host(s): gopqygoeaywdxzyifbiw.supabase.co expected gopqygoeaywdxzyifbiw.supabase.co
+PASS [preflight] super admin landed on https://ilmchain-staging.vercel.app/super-admin
+PASS [preflight] no mock demo tenant visible
+PASS [preflight] API mode=supabase status=200 schools=5
+INFO [preflight] schools API ms: 1047 783 819 660 580 605 (median 783)
+INFO [preflight] x-vercel-id: bom1::sin1::2k5ns-1798902648704-c23c61836324  (compare function region with DB region)
+PASS [preflight] console/page errors: 0 

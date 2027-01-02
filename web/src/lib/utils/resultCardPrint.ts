@@ -252,19 +252,17 @@ export function printResultCards(cards: PrintableResultCard[], docTitle?: string
 <body>
   <div class="rc-toolbar">
     <div><strong>${esc(title)}</strong> · ${cards.length} result card${cards.length === 1 ? "" : "s"}</div>
-    <button type="button" onclick="window.print()">Print</button>
+    <button type="button" id="rc-print">Print</button>
   </div>
   ${cards.map(renderCardHtml).join("\n")}
-  <script>
-    window.addEventListener("load", function () {
-      setTimeout(function () { window.print(); }, 250);
-    });
-  </script>
 </body>
 </html>`;
 
   w.document.open();
   w.document.write(html);
   w.document.close();
+  // Wired from here: the window inherits the page's content security policy, which refuses inline code.
+  w.document.getElementById("rc-print")?.addEventListener("click", () => w.print());
+  w.setTimeout(() => w.print(), 400);
   return true;
 }

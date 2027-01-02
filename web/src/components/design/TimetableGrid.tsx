@@ -42,7 +42,7 @@ export function TimetableGrid({
           <tr>
             <th style={{ width: 120 }}>Period</th>
             {days.map((n) => (
-              <th key={n} style={n === todayDay ? { color: "var(--emerald)" } : undefined}>
+              <th key={n} style={n === todayDay ? { color: "var(--green-tx)" } : undefined}>
                 {DAYS.find((d) => d.n === n)?.long}
               </th>
             ))}
@@ -91,7 +91,7 @@ export function TimetableGrid({
                   }
                   const inner = cs ? (
                     <>
-                      <div className="cell-title" style={mine ? { color: "var(--emerald)" } : undefined}>{cs.subject}</div>
+                      <div className="cell-title" style={mine ? { color: "var(--green-tx)" } : undefined}>{cs.subject}</div>
                       <div className="cell-sub">{cs.teacherName ?? teacherName?.(cs.teacherId) ?? ""}</div>
                       {differs ? <div className="cell-sub num tt-time">{eff!.start}–{eff!.end}</div> : null}
                     </>

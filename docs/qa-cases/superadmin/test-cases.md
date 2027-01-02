@@ -206,11 +206,14 @@ Runner: `web/scripts/qa-knowledge/support-login.cjs` (`ONLY=ui` for the browser 
 | SA-SUP-08 | Security | Change the password in a support session | Refused; real user stays signed in | Pass 2027-01-02 (local) |
 | SA-SUP-09 | Regression | Roles list | Enabled roles and active accounts of that school only; role without one reads No active account | Pass 2027-01-02 (local) |
 | SA-SUP-10 | Regression | Log in as Owner, Admin, Accountant, Teacher and Parent | Each portal opens as that account | Pass 2027-01-02 (local) |
-| SA-SUP-11 | Regression | Roles tab with NEXT_PUBLIC_SUPPORT_URL unset; mock mode | Buttons off with a hint; mock mode has no Roles tab | Not run |
-| SA-SUP-12 | Regression | In each portal opened by support, save something | Same actions as that account, no more | Not run |
+| SA-SUP-11 | Regression | Roles tab with NEXT_PUBLIC_SUPPORT_URL unset; mock mode | Buttons off with a hint; mock mode has no Roles tab | Not run in full (URL unset Pass 2027-01-02 local; mock mode not run) |
+| SA-SUP-12 | Regression | In each portal opened by support, save something | Same actions as that account, no more | Pass 2027-01-02 (staging) |
 | SA-SUP-13 | Smoke | Each school role signs in on the main address, reloads, logs out | As before; no support banner | Pass 2027-01-02 (local) |
 | SA-SUP-14 | Security | Change password on the main address with a second device signed in | Password changes; the other device is signed out | Pass 2027-01-02 (local) |
 | SA-SUP-15 | Security | Remove the person or lock the school after the ticket, before entry | Refused | Pass 2027-01-02 (local) |
 | SA-SUP-16 | Regression | Support banner at 375px | Text and Exit fully visible, clear of the bottom bar and AI button | Pass 2027-01-02 (local) |
 | SA-MAIL-01 | Regression | Send a password reset, welcome, billing status and billing reminder e-mail | Same layout in each: school name bar, title, details table or button, plain link under the button; readable on a phone | Not run |
-| SA-LOGO-01 | Security | Save a school logo that is a link to another website (Add School, school drawer) | Refused; only an uploaded picture is kept | Not run |
+| SA-LOGO-01 | Security | Save a school logo that is a link to another website (Add School, school drawer) | Refused; only an uploaded picture is kept | Pass 2027-01-02 (staging) |
+| SA-LOG-FIND-01 | Regression | New browser opens a school page while signed out, types the school address on `/login` | School sign-in opens; after signing in, the page asked for opens. Reserved or invalid words are refused | Pass 2027-01-02 (local) |
+| SA-SEC-CSP-01 | Security | Open every role's pages, print a result card, play a video guide | Nothing is blocked by the content security policy | Pass 2027-01-02 (local production build) |
+| SA-SUP-17 | Regression | School drawer, Roles tab, after support logins | Recent support logins list: person, role, time, Active/Ended/Expired | Pass 2027-01-02 (local) |

@@ -7,7 +7,7 @@
 .wk-day header small{font-size:11px;color:var(--muted)}
 .wk-day.now{background:color-mix(in srgb,var(--emerald) 4%,var(--surface))}
 .wk-day.now header{box-shadow:inset 0 3px 0 var(--emerald)}
-.wk-day.now header b,.wk-day.now header span{color:var(--emerald)}
+.wk-day.now header b,.wk-day.now header span{color:var(--green-tx)}
 .wk-lesson{--wk:var(--navy);position:relative;display:grid;gap:2px;width:100%;text-align:left;padding:10px 10px 10px 16px;border:0;border-radius:10px;background:color-mix(in srgb,var(--wk) 8%,var(--surface));color:inherit;font:inherit}
 .wk-lesson::before{content:"";position:absolute;left:7px;top:11px;bottom:11px;width:3px;border-radius:3px;background:var(--wk)}
 .wk-lesson b{font-size:13.5px;line-height:1.3}

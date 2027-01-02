@@ -233,9 +233,14 @@ export function useAcView() {
     const challan = (id: string) => st.challans.find((c) => c.id === id);
     const payslip = (id: string) => st.payrollSlips.find((p) => p.id === id);
     const pays = st.payments.slice().sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
-    const paymentsFor = (cid: string): FeePayment[] => pays.filter((p) => p.challan_id === cid);
+    // Indexed once: large schools have thousands of vouchers, and these are asked for per student and per row.
+    const paysBy = new Map<string, FeePayment[]>();
+    for (const p of pays) (paysBy.get(p.challan_id) ?? paysBy.set(p.challan_id, []).get(p.challan_id)!).push(p);
+    const paymentsFor = (cid: string): FeePayment[] => paysBy.get(cid)?.slice() ?? [];
+    const voucherOf = new Map<string, FeeChallan>();
+    for (const c of st.challans) if (!voucherOf.has(`${c.student_id}|${c.month}`)) voucherOf.set(`${c.student_id}|${c.month}`, c);
     const clsFee = (cls: string, month: string) => {
-      const kids = studentsIn(cls), ch = kids.map((s) => st.challans.find((c) => c.student_id === s.id && c.month === month));
+      const kids = studentsIn(cls), ch = kids.map((s) => voucherOf.get(`${s.id}|${month}`));
       const issued = ch.filter(Boolean) as FeeChallan[];
       const billed = issued.reduce((a, c) => a + cTotal(c), 0), got = issued.reduce((a, c) => a + Math.min(c.paid, cTotal(c)), 0);
       return { kids, ch, issued: issued.length, billed, got, bal: billed - got, overdue: issued.filter((c) => isOverdue(c)).length, rate: billed ? (got / billed) * 100 : 0 };

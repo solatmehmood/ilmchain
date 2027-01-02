@@ -152,7 +152,7 @@ Run 2026-12-28 on a throwaway school (`qa-acc`). Runners: `web/scripts/qa-knowle
 | AC-ORD-01 | Regression | Every page with stat cards, 1440 and 390 wide | Order: head, stat cards, pills / search / dropdowns, list | Pass 2026-12-29 |
 | AC-ORD-02 | Regression | Every tab bar on pages and in drawers | Pills; no tray or underline tabs | Pass 2026-12-29 |
 | AC-UI-90 | Regression | Salary Structure drawer and Staff Payroll rows for a teacher | Role shown once ("Teacher", not "Teacher · Teacher") | Pass 2026-12-29 |
-| AC-VCH-DUE-01 | Regression | Early in the month and late in it, generate a voucher (row Generate, class Generate, Bulk challans) | Due date defaults to exactly 7 days from today; changing the month keeps it; not overdue next day | Not run |
+| AC-VCH-DUE-01 | Regression | Early in the month and late in it, generate a voucher (row Generate, class Generate, Bulk challans) | Due date defaults to exactly 7 days from today; changing the month keeps it; not overdue next day | Not run in full (class Generate Pass 2027-01-02 local; row, bulk not run) |
 | AC-TAB-01 | Regression | Overview, Fees And Challans, Staff Payroll at 820 and 1024px | No sideways scroll | Pass 2026-12-30 (local) |
 | AC-PRN-BULK-01 | Regression | Fee rules class sheet > Bulk vouchers > Print, save as PDF | One page per student, every student of the class | Pass 2026-12-31 (staging) |
 | AC-PRN-SLIP-01 | Regression | Payslip > Print | Whole payslip on the page | Pass 2026-12-31 (staging) |
@@ -161,8 +161,8 @@ Run 2026-12-28 on a throwaway school (`qa-acc`). Runners: `web/scripts/qa-knowle
 | ID | Tag | Steps | Expected | Result |
 |---|---|---|---|---|
 | AC-SESSION-END-01 | Security | Delete cookies on Account Settings, press Save Changes | Login page; "Your session ended. Sign in again." | Pass 2027-01-01 (staging) |
-| AC-FINE-01 | Regression | Overdue voucher without a fine: Defaulters row, cards, Export, reminder and Overview Outstanding | All equal balance plus the campus late fine, same as Collect | Not run |
-| AC-FINE-02 | Regression | Installment voucher, next part not yet due | No late fine in any overdue figure | Not run |
+| AC-FINE-01 | Regression | Overdue voucher without a fine: Defaulters row, cards, Export, reminder and Overview Outstanding | All equal balance plus the campus late fine, same as Collect | Not run in full (Defaulters, Overview Pass 2027-01-02 local; Export, reminder not run) |
+| AC-FINE-02 | Regression | Installment voucher, next part not yet due | No late fine in any overdue figure | Pass 2027-01-02 (local) |
 | AC-RCPT-01 | Smoke | Record a fee payment for a student with a guardian e-mail | Payment saved; one receipt e-mail (amount, receipt number, remaining) logged and sent | Pass 2027-01-02 |
 | AC-RCPT-02 | Regression | Record a payment for a student with no guardian e-mail | Payment saved; no e-mail, no error | Pass 2027-01-02 |
 | AC-REM-01 | Regression | Send an overdue reminder for a student with an unpaid past-due fee | One e-mail logged and sent; names the student, amount and due date | Pass 2027-01-02 (staging, log only; new wording not checked) |

@@ -9,4 +9,4 @@ Also check on this role (shared-file changes from the Super Admin fixes, 2026-12
 - (SA run 4, 2026-12-16) Shared shell: tablet 641-900px sidebar overlays content (same in locked design); forced-password users may make 403 data calls (see admin file). Regression PASS this run: login, landing, one page, no console errors (drawer Tab trap PASS on executive).
 - 2026-12-16 (seen during Super Admin run 5): forced-password parent gets 5 x GET /api/* 403 + console errors on the change-password page (prod build); same class as R4-01.
 | PA-TT-01 | Smoke | Admin adds a lesson; parent of that class opens Timetable | Same week, times and teachers | Pass 2026-12-26 (mock) |
-| PA-TT-02 | Security | Parent with a child in another class or campus | Only that child's timetable and periods | Not run |
+| PA-TT-02 | Security | Parent with a child in another class or campus | Only that child's timetable and periods | Pass 2027-01-02 (local) |

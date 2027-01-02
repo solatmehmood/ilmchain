@@ -1,4 +1,5 @@
 import { apiError, apiOk, requireApiAuth } from "@/lib/supabase/apiGuard";
+import { matchesMagicBytes } from "@/lib/services/fileType";
 import type { Role } from "@/lib/types/domain";
 
 type AllowedBucket = "logos" | "avatars" | "student-photos" | "receipts";
@@ -44,43 +45,6 @@ const EXT_BY_MIME: Record<string, string> = {
   "image/png": "png",
   "application/pdf": "pdf",
 };
-
-function matchesMagicBytes(buf: Uint8Array, mime: string): boolean {
-  if (buf.length < 12) return false;
-  if (mime === "image/webp") {
-    // RIFF....WEBP
-    return (
-      buf[0] === 0x52 &&
-      buf[1] === 0x49 &&
-      buf[2] === 0x46 &&
-      buf[3] === 0x46 &&
-      buf[8] === 0x57 &&
-      buf[9] === 0x45 &&
-      buf[10] === 0x42 &&
-      buf[11] === 0x50
-    );
-  }
-  if (mime === "image/png") {
-    return (
-      buf[0] === 0x89 &&
-      buf[1] === 0x50 &&
-      buf[2] === 0x4e &&
-      buf[3] === 0x47
-    );
-  }
-  if (mime === "image/jpeg") {
-    return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
-  }
-  if (mime === "application/pdf") {
-    return (
-      buf[0] === 0x25 &&
-      buf[1] === 0x50 &&
-      buf[2] === 0x44 &&
-      buf[3] === 0x46
-    );
-  }
-  return false;
-}
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

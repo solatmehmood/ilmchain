@@ -5,6 +5,9 @@ import { ToastProvider } from "@/components/ui/ToastProvider";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { ShellProvider } from "@/lib/services/shellStore";
 
+// Each view carries its own script code (content security policy), so pages cannot be prebuilt.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Ilmchain · Multi-Campus School Management SaaS",
   description:

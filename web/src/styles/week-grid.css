@@ -5,7 +5,7 @@
 #content table.t-week th span,#content table.t-week .t-end{display:block;margin-top:2px;font-size:11.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}
 #content table.t-week td{padding:6px;height:68px;vertical-align:middle;text-align:left!important}
 #content table.t-week th:first-child,#content table.t-week td:first-child{width:92px;text-align:center!important}
-#content table.t-week th.now{color:var(--emerald);box-shadow:inset 0 3px 0 var(--emerald)}
+#content table.t-week th.now{color:var(--green-tx);box-shadow:inset 0 3px 0 var(--emerald)}
 #content table.t-week .now{background:color-mix(in srgb,var(--emerald) 4%,var(--surface))}
 /* Class colours: soft fill, thin border, dark text of the same family. */
 .t-k0{--k-bg:#EEF2FF;--k-bd:#E0E7FF;--k:#4F46E5;--k-tx:#312E81}

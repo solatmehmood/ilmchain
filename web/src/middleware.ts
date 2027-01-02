@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { withBilling } from "@/lib/config/billing";
 import { isSupportHost, signOutScope } from "@/lib/support/host";
 import { createServerClient } from "@supabase/ssr";
+import { contentSecurityPolicy } from "@/lib/config/csp";
 import type { Role } from "@/lib/types/domain";
 import { ROLE_HOME_ROUTE } from "@/lib/services/authService";
 import { getSupabasePublicEnv, isSupabaseConfigured } from "@/lib/supabase/env";
@@ -89,10 +90,10 @@ async function decodeMwCache(raw: string | undefined): Promise<MwCachePayload | 
   }
 }
 
-export async function middleware(request: NextRequest) {
+async function guardRoute(request: NextRequest) {
   // Pass through cleanly when Supabase env keys are not yet configured (local preview mode)
   if (!isSupabaseConfigured()) {
-    return NextResponse.next();
+    return NextResponse.next({ request });
   }
 
   let response = NextResponse.next({ request });
@@ -277,14 +278,23 @@ export async function middleware(request: NextRequest) {
   return response;
 }
 
+/** Every page view gets its own script code; only portal pages and /login also run the sign-in checks. */
+export async function middleware(request: NextRequest) {
+  const nonce = btoa(crypto.randomUUID());
+  const csp = contentSecurityPolicy({
+    nonce,
+    supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+    env: process.env.NODE_ENV === "development" ? "development" : (process.env.VERCEL_ENV ?? "production"),
+  });
+  // Next reads the code from this request header and puts it on its own scripts.
+  request.headers.set("Content-Security-Policy", csp);
+  const { pathname } = request.nextUrl;
+  const guarded = pathname === "/login" || /^\/(super-admin|owner|admin|accountant|teacher|parent)(\/|$)/.test(pathname);
+  const response = guarded ? await guardRoute(request) : NextResponse.next({ request });
+  response.headers.set("Content-Security-Policy", csp);
+  return response;
+}
+
 export const config = {
-  matcher: [
-    "/super-admin/:path*",
-    "/owner/:path*",
-    "/admin/:path*",
-    "/accountant/:path*",
-    "/teacher/:path*",
-    "/parent/:path*",
-    "/login",
-  ],
+  matcher: ["/((?!api/|_next/|assets/|favicon\\.ico|robots\\.txt).*)"],
 };
