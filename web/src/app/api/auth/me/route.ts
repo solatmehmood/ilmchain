@@ -79,6 +79,8 @@ export async function GET(request: Request) {
     error: authError,
   } = await supabase.auth.getUser();
 
+  // The sign-in service not answering is not a sign-out: the page keeps the user and tries again.
+  if (authError?.name === "AuthRetryableFetchError") return NextResponse.json({ ok: false, error: "Could not reach the server." }, { status: 503 });
   if (authError || !user || (await supportEnded(request, supabase))) {
     return NextResponse.json({
       mode: "supabase",
@@ -89,11 +91,13 @@ export async function GET(request: Request) {
     });
   }
 
-  const { data: profile } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("*")
     .eq("id", user.id)
     .single();
+  // PGRST116: no such profile. Anything else is a failed request.
+  if (profileError && profileError.code !== "PGRST116") return NextResponse.json({ ok: false, error: "Could not load the profile." }, { status: 503 });
 
   let school = null;
   if (profile?.school_id) {

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { withBilling } from "@/lib/config/billing";
 import { isSupportHost, signOutScope } from "@/lib/support/host";
 import { createServerClient } from "@supabase/ssr";
+import { AUTH_COOKIES } from "@/lib/supabase/authCookies";
 import { contentSecurityPolicy } from "@/lib/config/csp";
 import type { Role } from "@/lib/types/domain";
 import { ROLE_HOME_ROUTE } from "@/lib/services/authService";
@@ -103,6 +104,7 @@ async function guardRoute(request: NextRequest) {
     publicEnv.url,
     publicEnv.anonKey,
     {
+      cookieOptions: AUTH_COOKIES,
       cookies: {
         getAll() {
           return request.cookies.getAll();

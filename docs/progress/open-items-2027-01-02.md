@@ -11,3 +11,4 @@ Order: gate hole check, then B (branch each from latest work), then E, then C, t
 - C so far: 13 billing job PASS (due/locked e-mails off by default; prod cron present), 12 activity/installments/print PASS (1Link passed 2027-01-01), 11 campus/replace admin PASS. Onboarding mail already uses layout (prod not updated). Next 10 video, 14 contrast, 15 not-run, 16 walks, deploy.
 - 10 video, 14 contrast, 15 (partly), 16 page/tab walk: done locally (release-walk, due-checks ALL PASS). Next: push, merge dev, staging migrations, staging deploy.
 - DEPLOYED to staging 2027-01-02 (dev 938ed2a). Staging: preflight OK, sign-in + token gate 5 roles, support login 17/17, proof APIs OK. NOT deployed to production.
+- 22 done: HttpOnly sign-in cookies, local httponly.cjs ALL PASS (correction of the earlier 'not done').
