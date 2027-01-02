@@ -14,7 +14,7 @@ async function ctx(b){const c=await b.newContext({viewport:{width:1440,height:90
  await c.route('**/*',async r=>{const q=r.request();for(let i=1;;i++){try{return await r.fulfill({response:await r.fetch({headers:await q.allHeaders(),maxRedirects:0,timeout:60000})})}catch(e){if(q.method()!=='GET'||i===3)return r.abort().catch(()=>{});}}});
  return c;}
 async function signIn(c,path,email,pw,home){const p=await c.newPage();await p.goto(APP+path,{waitUntil:'networkidle'});
- await p.locator('input[type=email]').fill(email);await p.locator('input[type=password]').fill(pw);await p.locator('form button[type=submit]').click();
+ await p.locator('input[type=email]').fill(email);await p.locator('input[type=password]').fill(pw);await p.locator('form button[type=submit]').first().click();
  await p.waitForURL(`${APP}/${home}**`,{timeout:60000});return p;}
 (async()=>{
  fs=require('fs');fs.mkdirSync(OUT,{recursive:true});
