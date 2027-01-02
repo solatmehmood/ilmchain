@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/admin/students:anonymous",
   "status": 401,
-  "ms": 185,
+  "ms": 242,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -17,7 +17,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/admin/students:superadmin",
   "status": 403,
-  "ms": 230,
+  "ms": 222,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -28,7 +28,7 @@
   "expect": "allow",
   "id": "api:GET:/api/admin/students:owner",
   "status": 200,
-  "ms": 275,
+  "ms": 295,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"students\":[{\"id\":\"047d15cc-f23e-458f-a85f-edbd3ac0d945\",\"admission_no\":\"STU-79105826\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"ac94d585-dce4-407c-8",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "allow",
   "id": "api:GET:/api/admin/students:admin",
   "status": 200,
-  "ms": 402,
+  "ms": 372,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"students\":[{\"id\":\"01159545-5445-4e34-b48a-8caf36d44798\",\"admission_no\":\"STU-71370005\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-b",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "allow",
   "id": "api:GET:/api/admin/students:accountant",
   "status": 200,
-  "ms": 310,
+  "ms": 380,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"students\":[{\"id\":\"01159545-5445-4e34-b48a-8caf36d44798\",\"admission_no\":\"STU-71370005\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-b",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "allow",
   "id": "api:GET:/api/admin/students:teacher",
   "status": 200,
-  "ms": 416,
+  "ms": 353,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"students\":[{\"id\":\"01159545-5445-4e34-b48a-8caf36d44798\",\"admission_no\":\"STU-71370005\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-b",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/admin/students:parent",
   "status": 403,
-  "ms": 200,
+  "ms": 211,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -83,7 +83,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/admin/students:anonymous",
   "status": 401,
-  "ms": 228,
+  "ms": 256,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -94,7 +94,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/admin/students:superadmin",
   "status": 403,
-  "ms": 231,
+  "ms": 220,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -105,7 +105,7 @@
   "expect": "allow",
   "id": "api:POST:/api/admin/students:owner",
   "status": 403,
-  "ms": 242,
+  "ms": 255,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -116,7 +116,7 @@
   "expect": "allow",
   "id": "api:POST:/api/admin/students:admin",
   "status": 400,
-  "ms": 268,
+  "ms": 323,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -127,7 +127,7 @@
   "expect": "allow",
   "id": "api:POST:/api/admin/students:accountant",
   "status": 403,
-  "ms": 253,
+  "ms": 313,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -138,7 +138,7 @@
   "expect": "allow",
   "id": "api:POST:/api/admin/students:teacher",
   "status": 403,
-  "ms": 249,
+  "ms": 266,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -149,7 +149,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/admin/students:parent",
   "status": 403,
-  "ms": 255,
+  "ms": 237,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -160,7 +160,7 @@
   "expect": "deny (401)",
   "id": "api:PATCH:/api/admin/students:anonymous",
   "status": 401,
-  "ms": 194,
+  "ms": 199,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -171,7 +171,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/admin/students:superadmin",
   "status": 403,
-  "ms": 245,
+  "ms": 243,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -182,7 +182,7 @@
   "expect": "allow",
   "id": "api:PATCH:/api/admin/students:owner",
   "status": 403,
-  "ms": 227,
+  "ms": 262,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -193,7 +193,7 @@
   "expect": "allow",
   "id": "api:PATCH:/api/admin/students:admin",
   "status": 400,
-  "ms": 306,
+  "ms": 440,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -204,7 +204,7 @@
   "expect": "allow",
   "id": "api:PATCH:/api/admin/students:accountant",
   "status": 403,
-  "ms": 245,
+  "ms": 362,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -215,7 +215,7 @@
   "expect": "allow",
   "id": "api:PATCH:/api/admin/students:teacher",
   "status": 403,
-  "ms": 263,
+  "ms": 299,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -226,7 +226,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/admin/students:parent",
   "status": 403,
-  "ms": 220,
+  "ms": 263,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

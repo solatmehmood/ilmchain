@@ -1,0 +1,99 @@
+{
+ "id": "api:DELETE:/api/super-admin/schools/[id]:input",
+ "role": "superadmin",
+ "res": [
+  {
+   "q": "",
+   "body": "",
+   "status": 404,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"School not found.\"}"
+  },
+  {
+   "q": "",
+   "body": "{",
+   "status": 404,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"School not found.\"}"
+  },
+  {
+   "q": "",
+   "body": "null",
+   "status": 404,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"School not found.\"}"
+  },
+  {
+   "q": "",
+   "body": "[]",
+   "status": 404,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"School not found.\"}"
+  },
+  {
+   "q": "",
+   "body": "\"x\"",
+   "status": 404,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"School not found.\"}"
+  },
+  {
+   "q": "",
+   "body": "{}",
+   "status": 404,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"School not found.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"id\":123,\"name\":{},\"amount\":\"abc\",\"value\":\"x\",\"rules\":\"x\",\"message\":5,\"entries\"",
+   "status": 404,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"School not found.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"id\":\"' or 1=1 --\",\"challan_id\":\"<script>\",\"student_id\":\"../..\",\"billing_month\"",
+   "status": 404,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"School not found.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "status": 404,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"School not found.\"}"
+  },
+  {
+   "q": "?id=abc&studentId=zz&campusId=1%27&schoolId=%3Cx%3E",
+   "status": 404,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"School not found.\"}"
+  },
+  {
+   "q": "?month=2026-99&since=bad&limit=-1&offset=x&date=31-02-2026",
+   "status": 404,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"School not found.\"}"
+  },
+  {
+   "q": "?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "status": 404,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"School not found.\"}"
+  }
+ ]
+}

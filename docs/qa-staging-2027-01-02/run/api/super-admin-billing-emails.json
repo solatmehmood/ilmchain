@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/super-admin/billing-emails:anonymous",
   "status": 401,
-  "ms": 191,
+  "ms": 240,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -14,12 +14,12 @@
   "method": "GET",
   "route": "/api/super-admin/billing-emails",
   "role": "superadmin",
-  "expect": "deny (403)",
+  "expect": "allow",
   "id": "api:GET:/api/super-admin/billing-emails:superadmin",
   "status": 200,
-  "ms": 301,
+  "ms": 250,
   "body": "{\"ok\":true,\"settings\":{\"remindDaysBefore\":2,\"senderName\":\"\",\"senderEmail\":\"\",\"replyTo\":\"\",\"emails\":{\"before\":{\"on\":true,\"subject\":\"{{school_name}}: payment due on {{due_date}}\",\"body\":\"Assalam-o-Alaik",
-  "verdict": "REVIEW"
+  "verdict": "PASS"
  },
  {
   "method": "GET",
@@ -28,7 +28,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/super-admin/billing-emails:owner",
   "status": 403,
-  "ms": 270,
+  "ms": 191,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/super-admin/billing-emails:admin",
   "status": 403,
-  "ms": 212,
+  "ms": 204,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/super-admin/billing-emails:accountant",
   "status": 403,
-  "ms": 201,
+  "ms": 191,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/super-admin/billing-emails:teacher",
   "status": 403,
-  "ms": 207,
+  "ms": 213,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/super-admin/billing-emails:parent",
   "status": 403,
-  "ms": 200,
+  "ms": 201,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -83,7 +83,7 @@
   "expect": "deny (401)",
   "id": "api:PATCH:/api/super-admin/billing-emails:anonymous",
   "status": 401,
-  "ms": 224,
+  "ms": 216,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -91,12 +91,12 @@
   "method": "PATCH",
   "route": "/api/super-admin/billing-emails",
   "role": "superadmin",
-  "expect": "deny (403)",
+  "expect": "allow",
   "id": "api:PATCH:/api/super-admin/billing-emails:superadmin",
   "status": 400,
-  "ms": 227,
+  "ms": 199,
   "body": "{\"ok\":false,\"error\":\"Email settings are required.\"}",
-  "verdict": "REVIEW"
+  "verdict": "PASS"
  },
  {
   "method": "PATCH",
@@ -105,7 +105,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/super-admin/billing-emails:owner",
   "status": 403,
-  "ms": 201,
+  "ms": 214,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -116,7 +116,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/super-admin/billing-emails:admin",
   "status": 403,
-  "ms": 222,
+  "ms": 219,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -127,7 +127,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/super-admin/billing-emails:accountant",
   "status": 403,
-  "ms": 210,
+  "ms": 215,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -138,7 +138,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/super-admin/billing-emails:teacher",
   "status": 403,
-  "ms": 216,
+  "ms": 203,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -149,7 +149,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/super-admin/billing-emails:parent",
   "status": 403,
-  "ms": 188,
+  "ms": 190,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

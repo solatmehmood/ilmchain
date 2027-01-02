@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/super-admin/schools/[id]/campuses:anonymous",
   "status": 401,
-  "ms": 217,
+  "ms": 281,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -14,12 +14,12 @@
   "method": "POST",
   "route": "/api/super-admin/schools/[id]/campuses",
   "role": "superadmin",
-  "expect": "deny (403)",
+  "expect": "allow",
   "id": "api:POST:/api/super-admin/schools/[id]/campuses:superadmin",
   "status": 404,
-  "ms": 263,
+  "ms": 278,
   "body": "{\"ok\":false,\"error\":\"School not found.\"}",
-  "verdict": "REVIEW"
+  "verdict": "PASS"
  },
  {
   "method": "POST",
@@ -28,7 +28,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/super-admin/schools/[id]/campuses:owner",
   "status": 403,
-  "ms": 226,
+  "ms": 200,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/super-admin/schools/[id]/campuses:admin",
   "status": 403,
-  "ms": 209,
+  "ms": 201,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/super-admin/schools/[id]/campuses:accountant",
   "status": 403,
-  "ms": 217,
+  "ms": 208,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/super-admin/schools/[id]/campuses:teacher",
   "status": 403,
-  "ms": 198,
+  "ms": 215,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/super-admin/schools/[id]/campuses:parent",
   "status": 403,
-  "ms": 190,
+  "ms": 220,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -83,7 +83,7 @@
   "expect": "deny (401)",
   "id": "api:PATCH:/api/super-admin/schools/[id]/campuses:anonymous",
   "status": 401,
-  "ms": 208,
+  "ms": 178,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -91,12 +91,12 @@
   "method": "PATCH",
   "route": "/api/super-admin/schools/[id]/campuses",
   "role": "superadmin",
-  "expect": "deny (403)",
+  "expect": "allow",
   "id": "api:PATCH:/api/super-admin/schools/[id]/campuses:superadmin",
   "status": 400,
-  "ms": 203,
+  "ms": 195,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
-  "verdict": "REVIEW"
+  "verdict": "PASS"
  },
  {
   "method": "PATCH",
@@ -105,7 +105,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/super-admin/schools/[id]/campuses:owner",
   "status": 403,
-  "ms": 201,
+  "ms": 223,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -116,7 +116,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/super-admin/schools/[id]/campuses:admin",
   "status": 403,
-  "ms": 179,
+  "ms": 224,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -127,7 +127,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/super-admin/schools/[id]/campuses:accountant",
   "status": 403,
-  "ms": 207,
+  "ms": 215,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -138,7 +138,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/super-admin/schools/[id]/campuses:teacher",
   "status": 403,
-  "ms": 206,
+  "ms": 205,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -149,7 +149,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/super-admin/schools/[id]/campuses:parent",
   "status": 403,
-  "ms": 191,
+  "ms": 197,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -160,7 +160,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/super-admin/schools/[id]/campuses:anonymous",
   "status": 401,
-  "ms": 187,
+  "ms": 212,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -168,12 +168,12 @@
   "method": "GET",
   "route": "/api/super-admin/schools/[id]/campuses",
   "role": "superadmin",
-  "expect": "deny (403)",
+  "expect": "allow",
   "id": "api:GET:/api/super-admin/schools/[id]/campuses:superadmin",
   "status": 400,
-  "ms": 218,
+  "ms": 201,
   "body": "{\"ok\":false,\"error\":\"A valid campusId is required.\"}",
-  "verdict": "REVIEW"
+  "verdict": "PASS"
  },
  {
   "method": "GET",
@@ -182,7 +182,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/super-admin/schools/[id]/campuses:owner",
   "status": 403,
-  "ms": 191,
+  "ms": 222,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -193,7 +193,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/super-admin/schools/[id]/campuses:admin",
   "status": 403,
-  "ms": 208,
+  "ms": 195,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -204,7 +204,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/super-admin/schools/[id]/campuses:accountant",
   "status": 403,
-  "ms": 227,
+  "ms": 216,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -215,7 +215,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/super-admin/schools/[id]/campuses:teacher",
   "status": 403,
-  "ms": 203,
+  "ms": 216,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -226,7 +226,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/super-admin/schools/[id]/campuses:parent",
   "status": 403,
-  "ms": 216,
+  "ms": 202,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -237,7 +237,7 @@
   "expect": "deny (401)",
   "id": "api:DELETE:/api/super-admin/schools/[id]/campuses:anonymous",
   "status": 401,
-  "ms": 193,
+  "ms": 191,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -245,12 +245,12 @@
   "method": "DELETE",
   "route": "/api/super-admin/schools/[id]/campuses",
   "role": "superadmin",
-  "expect": "deny (403)",
+  "expect": "allow",
   "id": "api:DELETE:/api/super-admin/schools/[id]/campuses:superadmin",
   "status": 400,
-  "ms": 201,
+  "ms": 253,
   "body": "{\"ok\":false,\"error\":\"A valid campusId is required.\"}",
-  "verdict": "REVIEW"
+  "verdict": "PASS"
  },
  {
   "method": "DELETE",
@@ -259,7 +259,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/super-admin/schools/[id]/campuses:owner",
   "status": 403,
-  "ms": 236,
+  "ms": 219,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -270,7 +270,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/super-admin/schools/[id]/campuses:admin",
   "status": 403,
-  "ms": 182,
+  "ms": 236,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -281,7 +281,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/super-admin/schools/[id]/campuses:accountant",
   "status": 403,
-  "ms": 218,
+  "ms": 201,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -292,7 +292,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/super-admin/schools/[id]/campuses:teacher",
   "status": 403,
-  "ms": 200,
+  "ms": 204,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -303,7 +303,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/super-admin/schools/[id]/campuses:parent",
   "status": 403,
-  "ms": 202,
+  "ms": 233,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

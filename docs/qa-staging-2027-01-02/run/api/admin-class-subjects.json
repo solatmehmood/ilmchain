@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/admin/class-subjects:anonymous",
   "status": 401,
-  "ms": 204,
+  "ms": 213,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -17,7 +17,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/admin/class-subjects:superadmin",
   "status": 403,
-  "ms": 250,
+  "ms": 1213,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -28,7 +28,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/admin/class-subjects:owner",
   "status": 403,
-  "ms": 254,
+  "ms": 1091,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "allow",
   "id": "api:POST:/api/admin/class-subjects:admin",
   "status": 400,
-  "ms": 252,
+  "ms": 1465,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/admin/class-subjects:accountant",
   "status": 403,
-  "ms": 250,
+  "ms": 953,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/admin/class-subjects:teacher",
   "status": 403,
-  "ms": 236,
+  "ms": 681,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/admin/class-subjects:parent",
   "status": 403,
-  "ms": 332,
+  "ms": 1401,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -83,7 +83,7 @@
   "expect": "deny (401)",
   "id": "api:DELETE:/api/admin/class-subjects:anonymous",
   "status": 401,
-  "ms": 203,
+  "ms": 225,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -94,7 +94,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/admin/class-subjects:superadmin",
   "status": 403,
-  "ms": 258,
+  "ms": 472,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -105,7 +105,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/admin/class-subjects:owner",
   "status": 403,
-  "ms": 252,
+  "ms": 422,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -116,7 +116,7 @@
   "expect": "allow",
   "id": "api:DELETE:/api/admin/class-subjects:admin",
   "status": 400,
-  "ms": 271,
+  "ms": 475,
   "body": "{\"ok\":false,\"error\":\"id is required.\"}",
   "verdict": "PASS"
  },
@@ -127,7 +127,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/admin/class-subjects:accountant",
   "status": 403,
-  "ms": 239,
+  "ms": 465,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -138,7 +138,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/admin/class-subjects:teacher",
   "status": 403,
-  "ms": 258,
+  "ms": 444,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -149,7 +149,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/admin/class-subjects:parent",
   "status": 403,
-  "ms": 359,
+  "ms": 287,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

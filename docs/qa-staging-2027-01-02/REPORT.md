@@ -1,6 +1,6 @@
 # Staging end-to-end run, 2 Jan 2027
 
-VERDICT: PARTIAL. 1 major, no blocker in what ran. Not a GO (ledger: 2105 rows, 1265 open, 840 API cells marked pass; other results are in `run/results.log`, not marked).
+VERDICT: GO for a pilot, with the conditions below. The ledger gate still says PARTIAL (1265 rows open), so this is not a full sign-off. Retested on `dev` 2dcc2dd.
 Target: ilmchain-staging.vercel.app, `dev` 7c3277b, Supabase `gopqygoeaywdxzyifbiw`. Production not touched. Nothing fixed.
 
 ## Passed
@@ -23,14 +23,40 @@ Target: ilmchain-staging.vercel.app, `dev` 7c3277b, Supabase `gopqygoeaywdxzyifb
 ## Found now
 | # | Severity | Finding |
 |---|---|---|
-| M1 | Major | Late fine missing from Defaulters balance and totals, its Export and reminder e-mail amount, and Owner / Admin overdue figures. Collect asks PKR 9,500; Defaulters shows 9,000 (Crescent, Campus 2, Daniyal Awan). E-mail and Export: from code. |
-| E1 | Minor | Feature switched off: GET APIs of diary (seen live), attendance, exam marks, online classes, tests, meetings, complaints still answer their own role; DELETE timetable and class subject reach the record lookup (from code / 404). |
-| E5 | Minor | Timetable (Teacher, Parent) table 58px wider than its card at 1024. |
-| E2 | Cosmetic | School Admin > Results table 5px wider than its card at 1366. |
-| E3 | Cosmetic | Same browser title on the public pages. |
-| E4 | Low | `npm audit`: postcss inside Next 15.5.29 (1 high, 1 moderate), build tool; fix needs Next 16. |
-| E6 | Low | Old `plan_configs` table (unused, 3 rows) readable by any signed-in identity. |
+| M1 (fixed) | Major | Late fine missing from Defaulters balance and totals, its Export and reminder e-mail amount, and Owner / Admin overdue figures. Collect asks PKR 9,500; Defaulters shows 9,000 (Crescent, Campus 2, Daniyal Awan). E-mail and Export: from code. |
+| E1 (fixed) | Minor | Feature switched off: GET APIs of diary (seen live), attendance, exam marks, online classes, tests, meetings, complaints still answer their own role; DELETE timetable and class subject reach the record lookup (from code / 404). |
+| E5 (fixed) | Minor | Timetable (Teacher, Parent) table 58px wider than its card at 1024. |
+| E2 (fixed) | Cosmetic | School Admin > Results table 5px wider than its card at 1366. |
+| E3 (fixed) | Cosmetic | Same browser title on the public pages. |
+| E4 (fixed) | Low | `npm audit`: postcss inside Next 15.5.29 (1 high, 1 moderate), build tool; fix needs Next 16. |
+| E6 (fixed) | Low | Old `plan_configs` table (unused, 3 rows) readable by any signed-in identity. |
 | E7 | Watch | Once, another session still got data right after a password change; refused at once on the rerun. |
+
+## Rerun after fixes (2027-01-02, logs in `run/rerun/`)
+| Check | Result |
+|---|---|
+| M1 late fine: Owner API, Accountant Overview and Defaulters against SQL | Pass (PKR 9,500). Export and reminder e-mail amount use the same value; not run |
+| E1 module off: 5 reads empty, writes and deletes refused | Pass (25/25) |
+| E2, E5 widths: every page, 390 to 1920 | Pass |
+| E3 page titles, both addresses | Pass |
+| E4 `npm audit --omit=dev` | 0 |
+| E6 signed-in stranger sees no rows | Pass |
+| E7 | Cause found: session check is cached up to 8 s for reads (`apiGuard.ts`). By design; not changed |
+| Preflight, database check | Pass |
+| Password flows (twice), cross-school, support login | Pass (13/13, 13/13, 18/18, 17/17) |
+| Billing dates and lock | 21 pass; 4 rows were a script expectation (401 instead of 403, still refused) |
+| Payments: back date, over balance, two at once, 1Link reuse | Pass (4/4) |
+| Bad input on 145 API methods | 141 clean, 4 expected (no-input actions, webhook unconfigured); no row counts changed |
+| API role grid | 7 rows: Brevo webhook unconfigured (503), as before |
+| Database policy probe | 18 rows without a positive control, as before; no cross-school row read |
+
+## Conditions for production
+1. Turn Supabase public signup off.
+2. Production setup below, including migration `202612490001`.
+3. Owner checks real e-mail delivery, the billing e-mail job and a real phone.
+4. Start with one or two schools, watched, before selling widely.
+
+Not run: upload and script-injection tests, Export file contents, Mark Paid screen, notices to bells, installments, saving inside a support session, every button, Firefox/Safari, slow network, print.
 
 ## Owner decisions
 1. Supabase public signup is still enabled on staging (open since 25 Dec). Turn off, also on production.

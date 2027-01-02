@@ -1,0 +1,9 @@
+PASS [db] tables 43 live / 43 in migrations; missing: none
+PASS [db] functions 39 live / 39 in migrations; missing: none
+PASS [db] columns added by ALTER: 19; missing: none
+PASS [db] tables without RLS: none
+INFO [db] RLS tables with zero policies (service-role only): student_feedback,support_sessions
+PASS [db] policies calling auth/sg_* helpers without a (select ...) wrapper: none
+PASS [db] anon write grants (RLS still applies; verify by test): 0
+INFO [db] policies=143 triggers=36 migration files=48 (latest 202612490001_plan_configs_private.sql)
+DB CHECK OK

@@ -12,8 +12,8 @@ const slug = 'riverside-academy';
     for (const [r, , url] of roles) {
       if (!ctx[r]) continue; const a = await L.api(ctx[r], 'GET', url);
       const p = await ctx[r].newPage(); await p.goto(L.guard('p').app + '/' + r.replace(/^owner$/, 'owner'), { waitUntil: 'networkidle', timeout: 60000 }).catch(() => {}); await p.waitForTimeout(3000);
-      const path = new URL(p.url()).pathname, text = await p.locator('body').innerText(); const banner = (text.match(/[^\n]*(overdue|payment is due|will be signed out)[^\n]*/i) || [''])[0].slice(0, 120); await p.close();
-      const inside = !path.endsWith('/login'); const ok = want === 'out' ? a.status === 403 && !inside : a.status === 200 && inside && (want === 'overdue' ? !!banner : !banner);
+      const path = new URL(p.url()).pathname, text = await p.locator('body').innerText(); const banner = (text.match(/[^\n]*(Payment overdue|payment is due|will be signed out)[^\n]*/i) || [''])[0].slice(0, 120); await p.close();
+      const inside = !path.endsWith('/login'); const ok = want === 'out' ? [401, 403].includes(a.status) && !inside : a.status === 200 && inside && (want === 'overdue' ? !!banner : !banner);
       L.log(ok ? 'PASS' : 'FAIL', 'billing', `${label} ${r}: api ${a.status}, page ${path}, banner "${banner}"`);
     }
   };

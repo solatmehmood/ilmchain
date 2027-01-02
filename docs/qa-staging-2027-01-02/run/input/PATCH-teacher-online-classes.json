@@ -1,0 +1,78 @@
+{
+ "id": "api:PATCH:/api/teacher/online-classes:input",
+ "role": "admin",
+ "res": [
+  {
+   "q": "",
+   "body": "",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"id is required.\"}"
+  },
+  {
+   "q": "",
+   "body": "{",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"id is required.\"}"
+  },
+  {
+   "q": "",
+   "body": "null",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"id is required.\"}"
+  },
+  {
+   "q": "",
+   "body": "[]",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"id is required.\"}"
+  },
+  {
+   "q": "",
+   "body": "\"x\"",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"id is required.\"}"
+  },
+  {
+   "q": "",
+   "body": "{}",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"id is required.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"id\":123,\"name\":{},\"amount\":\"abc\",\"value\":\"x\",\"rules\":\"x\",\"message\":5,\"entries\"",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"id must be a valid id.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"id\":\"' or 1=1 --\",\"challan_id\":\"<script>\",\"student_id\":\"../..\",\"billing_month\"",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"id must be a valid id.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"id is required.\"}"
+  }
+ ]
+}

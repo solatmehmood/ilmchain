@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/admin/whatsapp-config:anonymous",
   "status": 401,
-  "ms": 235,
+  "ms": 204,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -17,7 +17,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/admin/whatsapp-config:superadmin",
   "status": 403,
-  "ms": 213,
+  "ms": 196,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -28,7 +28,7 @@
   "expect": "allow",
   "id": "api:GET:/api/admin/whatsapp-config:owner",
   "status": 200,
-  "ms": 219,
+  "ms": 283,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"whatsappConfig\":{\"enabled\":false,\"phone_number_id\":null,\"business_account_id\":null,\"hasAccessToken\":false}}",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "allow",
   "id": "api:GET:/api/admin/whatsapp-config:admin",
   "status": 200,
-  "ms": 234,
+  "ms": 360,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"whatsappConfig\":{\"enabled\":false,\"phone_number_id\":null,\"business_account_id\":null,\"hasAccessToken\":false}}",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/admin/whatsapp-config:accountant",
   "status": 403,
-  "ms": 201,
+  "ms": 291,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/admin/whatsapp-config:teacher",
   "status": 403,
-  "ms": 216,
+  "ms": 197,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/admin/whatsapp-config:parent",
   "status": 403,
-  "ms": 225,
+  "ms": 227,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -83,7 +83,7 @@
   "expect": "deny (401)",
   "id": "api:PATCH:/api/admin/whatsapp-config:anonymous",
   "status": 401,
-  "ms": 251,
+  "ms": 199,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -94,7 +94,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/admin/whatsapp-config:superadmin",
   "status": 403,
-  "ms": 254,
+  "ms": 246,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -105,7 +105,7 @@
   "expect": "allow",
   "id": "api:PATCH:/api/admin/whatsapp-config:owner",
   "status": 400,
-  "ms": 241,
+  "ms": 238,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -116,7 +116,7 @@
   "expect": "allow",
   "id": "api:PATCH:/api/admin/whatsapp-config:admin",
   "status": 400,
-  "ms": 242,
+  "ms": 326,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -127,7 +127,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/admin/whatsapp-config:accountant",
   "status": 403,
-  "ms": 259,
+  "ms": 318,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -138,7 +138,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/admin/whatsapp-config:teacher",
   "status": 403,
-  "ms": 286,
+  "ms": 273,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -149,7 +149,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/admin/whatsapp-config:parent",
   "status": 403,
-  "ms": 273,
+  "ms": 236,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

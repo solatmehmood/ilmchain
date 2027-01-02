@@ -1,0 +1,19 @@
+FAIL policy:fee_challans.challans_write_scoped_del (DELETE) | victim=alhira-acct1 anon=0 foreign=none entitled=NOBODY
+FAIL policy:fee_challans.challans_write_scoped_ins (INSERT) | victim=alhira-acct1 anon=0 foreign=none entitled=NOBODY
+FAIL policy:monthly_activities.monthly_activities_select_scoped (SELECT) | victim=n/a anon=E42501 foreign=none entitled=NOBODY
+FAIL policy:monthly_activities.monthly_activities_write_scoped_del (DELETE) | victim=n/a anon=0 foreign=none entitled=NOBODY
+FAIL policy:monthly_activities.monthly_activities_write_scoped_ins (INSERT) | victim=n/a anon=0 foreign=none entitled=NOBODY
+FAIL policy:monthly_activities.monthly_activities_write_scoped_upd (UPDATE) | victim=n/a anon=0 foreign=none entitled=NOBODY
+FAIL policy:notices.notices_select_scoped (SELECT) | victim=n/a anon=E42501 foreign=none entitled=NOBODY
+FAIL policy:notices.notices_write_scoped_del (DELETE) | victim=n/a anon=0 foreign=none entitled=NOBODY
+FAIL policy:notices.notices_write_scoped_ins (INSERT) | victim=n/a anon=0 foreign=none entitled=NOBODY
+FAIL policy:notices.notices_write_scoped_upd (UPDATE) | victim=n/a anon=0 foreign=none entitled=NOBODY
+FAIL policy:promotion_batches.promotion_batches_select (SELECT) | victim=n/a anon=E42501 foreign=none entitled=NOBODY
+FAIL policy:promotion_items.promotion_items_select (SELECT) | victim=n/a anon=E42501 foreign=none entitled=NOBODY
+FAIL policy:promotion_recommendations.promotion_recommendations_select (SELECT) | victim=n/a anon=E42501 foreign=none entitled=NOBODY
+FAIL policy:school_payments.school_payments_superadmin_insert (INSERT) | victim=n/a anon=0 foreign=none entitled=NOBODY
+FAIL policy:student_enrollments.student_enrollments_select (SELECT) | victim=n/a anon=E42501 foreign=none entitled=NOBODY
+FAIL policy:syllabus_topics.syllabus_topics_write_ins (INSERT) | victim=alhira-acct1 anon=0 foreign=none entitled=NOBODY
+FAIL policy:timetable_slots.timetable_slots_write_ins (INSERT) | victim=alhira-acct1 anon=0 foreign=none entitled=NOBODY
+FAIL policy:topic_progress.topic_progress_write_del (DELETE) | victim=n/a anon=0 foreign=none entitled=NOBODY
+identities=12 policies 153, failed 18

@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/executive/notices:anonymous",
   "status": 401,
-  "ms": 216,
+  "ms": 205,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -17,7 +17,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/notices:superadmin",
   "status": 403,
-  "ms": 203,
+  "ms": 187,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -28,7 +28,7 @@
   "expect": "allow",
   "id": "api:GET:/api/executive/notices:owner",
   "status": 200,
-  "ms": 239,
+  "ms": 245,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"notices\":[]}",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "allow",
   "id": "api:GET:/api/executive/notices:admin",
   "status": 200,
-  "ms": 232,
+  "ms": 399,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"notices\":[]}",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/notices:accountant",
   "status": 403,
-  "ms": 224,
+  "ms": 279,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/notices:teacher",
   "status": 403,
-  "ms": 248,
+  "ms": 225,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/notices:parent",
   "status": 403,
-  "ms": 227,
+  "ms": 224,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -83,7 +83,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/executive/notices:anonymous",
   "status": 401,
-  "ms": 281,
+  "ms": 202,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -94,7 +94,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/executive/notices:superadmin",
   "status": 403,
-  "ms": 261,
+  "ms": 207,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -105,7 +105,7 @@
   "expect": "allow",
   "id": "api:POST:/api/executive/notices:owner",
   "status": 400,
-  "ms": 247,
+  "ms": 234,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -116,7 +116,7 @@
   "expect": "allow",
   "id": "api:POST:/api/executive/notices:admin",
   "status": 400,
-  "ms": 267,
+  "ms": 311,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -127,7 +127,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/executive/notices:accountant",
   "status": 403,
-  "ms": 250,
+  "ms": 312,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -138,7 +138,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/executive/notices:teacher",
   "status": 403,
-  "ms": 241,
+  "ms": 273,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -149,7 +149,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/executive/notices:parent",
   "status": 403,
-  "ms": 251,
+  "ms": 250,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

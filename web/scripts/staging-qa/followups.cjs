@@ -9,6 +9,9 @@ const short = r => `${r.status} ${r.json?.error || ''}`;
   const kid = (await S.from('students').select('id').eq('school_id', school.id).eq('full_name', 'Ahmad Khan').single()).data;
   try {
     await S.from('schools').update({ features: Object.fromEntries(Object.keys(school.features).map(k => [k, k === 'students'])) }).eq('id', school.id); await wait(20000);
+    for (const [p, key] of [['attendance', 'attendance'], ['diary', 'diary'], ['online-classes', 'onlineClasses'], ['tests', 'tests'], ['exam-marks', 'marks']]) {
+      const r = await L.api(ctx.teacher, 'GET', '/api/teacher/' + p); const n = r.json?.[key]?.length; L.log(r.status === 200 && n === 0 ? 'PASS' : 'FAIL', 'module-off-read', `teacher GET ${p}: ${r.status}, ${n} rows`);
+    }
     for (const [k, m, p, body] of [
       ['admin', 'DELETE', `/api/admin/syllabus?id=${Z}`], ['admin', 'DELETE', `/api/admin/timetable?kind=slot&id=${Z}`], ['admin', 'DELETE', `/api/admin/class-subjects?id=${Z}`],
       ['teacher', 'DELETE', `/api/teacher/syllabus-progress?topicId=${Z}`], ['teacher', 'POST', '/api/teacher/student-feedback', { studentId: kid.id, type: 'Appreciation', area: 'Behaviour', note: 'Module switched off check' }],

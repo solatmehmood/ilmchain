@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/super-admin/support/ticket:anonymous",
   "status": 401,
-  "ms": 299,
+  "ms": 202,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -14,12 +14,12 @@
   "method": "POST",
   "route": "/api/super-admin/support/ticket",
   "role": "superadmin",
-  "expect": "deny (403)",
+  "expect": "allow",
   "id": "api:POST:/api/super-admin/support/ticket:superadmin",
   "status": 400,
-  "ms": 280,
+  "ms": 226,
   "body": "{\"ok\":false,\"error\":\"Choose a person.\"}",
-  "verdict": "REVIEW"
+  "verdict": "PASS"
  },
  {
   "method": "POST",
@@ -28,7 +28,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/super-admin/support/ticket:owner",
   "status": 403,
-  "ms": 241,
+  "ms": 224,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/super-admin/support/ticket:admin",
   "status": 403,
-  "ms": 286,
+  "ms": 244,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/super-admin/support/ticket:accountant",
   "status": 403,
-  "ms": 242,
+  "ms": 243,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/super-admin/support/ticket:teacher",
   "status": 403,
-  "ms": 260,
+  "ms": 263,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/super-admin/support/ticket:parent",
   "status": 403,
-  "ms": 238,
+  "ms": 241,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

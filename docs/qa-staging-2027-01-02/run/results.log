@@ -250,3 +250,167 @@ PASS [d4-sweep] teacher: 14 pages x 1024/1440/1920, no console errors
 FAIL [d4-width] /parent/timetable at 1024: table +58
 PASS [d4-sweep] parent: 16 pages x 1024/1440/1920, no console errors
 PASS [d4-sweep] admin: 20 pages x 1024/1440/1920, no console errors
+PASS [late-fine] owner Campus 1: api 0/0, sql 0,0
+PASS [late-fine] owner Campus 2: api 9500/1, sql 9500,1
+PASS [late-fine] owner Campus 3: api 0/0, sql 0,0
+PASS [late-fine] Campus 1 /accountant: screen 0, sql 0
+PASS [late-fine] Campus 1 /accountant/defaulters: screen 0, sql 0
+PASS [late-fine] Campus 2 /accountant: screen 9500, sql 9500
+PASS [late-fine] Campus 2 /accountant/defaulters: screen 9500, sql 9500 | Daniyal Awan Class Six-A Asif Awan +92 310 4385084 29 Dec 2026 4 Days Overdue PKR 9,500 Dec 2026 Remind Collect
+PASS [preflight] app reachable with bypass: 200 (without: 200)
+PASS [preflight] supabase auth settings: 200
+PASS [preflight] service key works: 200
+PASS [preflight] bundle supabase host(s): gopqygoeaywdxzyifbiw.supabase.co expected gopqygoeaywdxzyifbiw.supabase.co
+PASS [preflight] super admin landed on https://ilmchain-staging.vercel.app/super-admin
+PASS [preflight] no mock demo tenant visible
+PASS [preflight] API mode=supabase status=200 schools=5
+INFO [preflight] schools API ms: 695 865 458 545 610 590 (median 610)
+INFO [preflight] x-vercel-id: bom1::sin1::4n9xm-1798887686313-a33155ee9508  (compare function region with DB region)
+PASS [preflight] console/page errors: 0 
+PASS [db] tables 43 live / 43 in migrations; missing: none
+PASS [db] functions 39 live / 39 in migrations; missing: none
+PASS [db] columns added by ALTER: 19; missing: none
+PASS [db] tables without RLS: none
+INFO [db] RLS tables with zero policies (service-role only): student_feedback,support_sessions
+PASS [db] policies calling auth/sg_* helpers without a (select ...) wrapper: none
+PASS [db] anon write grants (RLS still applies; verify by test): 0
+INFO [db] policies=143 triggers=36 migration files=48 (latest 202612490001_plan_configs_private.sql)
+PASS [module-off-read] teacher GET attendance: 200, 0 rows
+PASS [module-off-read] teacher GET diary: 200, 0 rows
+PASS [module-off-read] teacher GET online-classes: 200, 0 rows
+PASS [module-off-read] teacher GET tests: 200, 0 rows
+PASS [module-off-read] teacher GET exam-marks: 200, 0 rows
+PASS [module-off-write] admin DELETE /api/admin/syllabus: 403 This module is turned off for your school.
+PASS [module-off-write] admin DELETE /api/admin/timetable: 403 This module is turned off for your school.
+PASS [module-off-write] admin DELETE /api/admin/class-subjects: 403 This module is turned off for your school.
+PASS [module-off-write] teacher DELETE /api/teacher/syllabus-progress: 403 This module is turned off for your school.
+PASS [module-off-write] teacher POST /api/teacher/student-feedback: 403 Feedback is switched off for your school.
+PASS [module-off-write] admin POST /api/admin/tests: 403 Tests And Exams is turned off for this school.
+PASS [module-off-write] teacher POST /api/teacher/tests: 403 This module is turned off for your school.
+PASS [module-off-write] teacher POST /api/teacher/diary: 403 This module is turned off for your school.
+PASS [module-off-write] teacher POST /api/teacher/attendance: 403 This module is turned off for your school.
+PASS [module-off-write] admin PUT /api/admin/ptms: 403 This module is turned off for your school.
+PASS [module-off-write] admin POST /api/admin/expenses-assets: 403 Expenses is turned off for this school.
+PASS [module-off-write] accountant POST /api/accountant/challans: 403 This module is turned off for your school.
+PASS [module-off-write] parent POST /api/parent/feedback: 403 This module is turned off for your school.
+INFO [lock] lock: 200 
+PASS [lock] owner: open session 403, new sign-in refused
+PASS [lock] admin: open session 403, new sign-in refused
+PASS [lock] accountant: open session 403, new sign-in refused
+PASS [lock] teacher: open session 403, new sign-in refused
+PASS [lock] parent: open session 403, new sign-in refused
+INFO [lock] unlock: 200 
+PASS [lock] admin after unlock: 200
+PASS [lock] parent after unlock: 200
+INFO [followups] {"status":"Active","next_invoice_date":"2027-02-02"}
+PASS [stranger] 43 tables; rows visible: none; insert school refused; self-made super admin profile refused
+INFO [stranger] test user removed: true
+PASS [cross-read] acct /api/accountant/challans: 200, leaked 0
+PASS [cross-read] acct /api/accountant/payments: 200, leaked 0
+PASS [cross-read] acct /api/accountant/payments/proof: 404, leaked 0
+PASS [cross-read] owner /api/executive/campus-detail: 404, leaked 0
+PASS [cross-read] owner /api/accountant/payroll: 200, leaked 0
+PASS [cross-read] admin /api/admin/students: 200, leaked 0
+PASS [cross-read] teacher /api/teacher/test-marks: 404, leaked 0
+PASS [cross-read] parent /api/parent/children: 403, leaked 0
+PASS [cross-read] parent /api/schedule: 200, leaked 0
+PASS [cross-read] admin /api/admin/timetable: 405, leaked 0
+PASS [cross-write] acct POST /api/accountant/payments: 404 Fee challan not found in your campus.; victim unchanged
+PASS [cross-write] acct PATCH /api/accountant/challans: 404 Fee challan not found in your campus.; victim unchanged
+PASS [cross-write] admin PATCH /api/admin/students: 404 Student not found in your campus.; victim unchanged
+PASS [cross-write] admin DELETE /api/admin/classes: 404 Class section not found in your campus.; victim unchanged
+PASS [cross-write] teacher DELETE /api/teacher/diary: 404 Diary entry not found or you do not have permission to delete it.; victim unchanged
+PASS [cross-write] admin DELETE /api/admin/tests: 404 Test not found for your campus.; victim unchanged
+PASS [cross-write] teacher DELETE /api/teacher/online-classes: 404 Online class not found.; victim unchanged
+PASS [cross-write] admin PATCH /api/executive/issues: 400 Issue not found.; victim unchanged
+INFO [billing] before {"status":"Active","next_invoice_date":"2027-02-28","trial_ends_at":null}
+PASS [billing] due today owner: api 200, page /owner, banner ""
+PASS [billing] due today admin: api 200, page /admin, banner ""
+PASS [billing] due today accountant: api 200, page /accountant, banner ""
+PASS [billing] due today teacher: api 200, page /teacher, banner ""
+PASS [billing] due today parent: api 200, page /parent, banner ""
+PASS [billing] 1 day late owner: api 200, page /owner, banner "Payment overdue. Everyone at the school will be signed out on 07 Jan 2027 unless it is paid."
+PASS [billing] 1 day late admin: api 200, page /admin, banner "Payment overdue. Everyone at the school will be signed out on 07 Jan 2027 unless it is paid."
+PASS [billing] 1 day late accountant: api 200, page /accountant, banner "Payment overdue. Everyone at the school will be signed out on 07 Jan 2027 unless it is paid."
+PASS [billing] 1 day late teacher: api 200, page /teacher, banner "Payment overdue. Everyone at the school will be signed out on 07 Jan 2027 unless it is paid."
+PASS [billing] 1 day late parent: api 200, page /parent, banner "Payment overdue. Everyone at the school will be signed out on 07 Jan 2027 unless it is paid."
+PASS [billing] 5 days late owner: api 200, page /owner, banner "Payment overdue. Everyone at the school will be signed out on 03 Jan 2027 unless it is paid."
+PASS [billing] 5 days late admin: api 200, page /admin, banner "Payment overdue. Everyone at the school will be signed out on 03 Jan 2027 unless it is paid."
+PASS [billing] 5 days late accountant: api 200, page /accountant, banner "Payment overdue. Everyone at the school will be signed out on 03 Jan 2027 unless it is paid."
+PASS [billing] 5 days late teacher: api 200, page /teacher, banner "Payment overdue. Everyone at the school will be signed out on 03 Jan 2027 unless it is paid."
+PASS [billing] 5 days late parent: api 200, page /parent, banner "Payment overdue. Everyone at the school will be signed out on 03 Jan 2027 unless it is paid."
+PASS [billing] 6 days late owner: api 403, page /riverside-academy/login, banner ""
+PASS [billing] 6 days late admin: api 403, page /riverside-academy/login, banner ""
+PASS [billing] 6 days late accountant: api 403, page /riverside-academy/login, banner ""
+PASS [billing] 6 days late teacher: api 403, page /riverside-academy/login, banner ""
+PASS [billing] 6 days late parent: api 403, page /riverside-academy/login, banner ""
+PASS [billing] locked by Super Admin owner: api 403, page /riverside-academy/login, banner ""
+FAIL [billing] locked by Super Admin admin: api 401, page /riverside-academy/login, banner ""
+FAIL [billing] locked by Super Admin accountant: api 401, page /riverside-academy/login, banner ""
+FAIL [billing] locked by Super Admin teacher: api 401, page /riverside-academy/login, banner ""
+FAIL [billing] locked by Super Admin parent: api 401, page /riverside-academy/login, banner ""
+INFO [billing] restored {"status":"Active","next_invoice_date":"2027-02-28","trial_ends_at":null}
+PASS [rls] anon GET academic_sessions: 401
+PASS [rls] anon GET assets: 401
+PASS [rls] anon GET attendance: 401
+PASS [rls] anon GET campus_salary_rules: 401
+PASS [rls] anon GET campuses: 401
+PASS [rls] anon GET class_subjects: 401
+PASS [rls] anon GET classes_sections: 401
+PASS [rls] anon GET diary_entries: 401
+PASS [rls] anon GET discount_rules: 401
+PASS [rls] anon GET exam_marks: 401
+PASS [rls] anon GET expenses: 401
+PASS [rls] anon GET fee_challans: 401
+PASS [rls] anon GET fee_payments: 401
+PASS [rls] anon GET fee_structures: 401
+PASS [rls] anon GET issues: 401
+VACUOUS [rls] monthly_activities is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] notices is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+PASS [rls] anon GET notification_logs: 401
+PASS [rls] anon GET online_classes: 401
+PASS [rls] anon GET parent_students: 401
+PASS [rls] anon GET payroll_slips: 401
+PASS [rls] anon GET plan_configs: 401
+PASS [rls] anon GET platform_settings: 401
+PASS [rls] anon GET profiles: 401
+PASS [rls] anon GET promotion_batches: 401
+PASS [rls] anon GET promotion_items: 401
+PASS [rls] anon GET promotion_recommendations: 401
+PASS [rls] anon GET school_payments: 401
+PASS [rls] anon GET schools: 401
+PASS [rls] anon GET staff_attendance: 401
+PASS [rls] anon GET staff_salaries: 401
+PASS [rls] anon GET student_enrollments: 401
+PASS [rls] anon GET student_feedback: 401
+PASS [rls] anon GET students: 401
+PASS [rls] anon GET support_sessions: 401
+PASS [rls] anon GET syllabus_topics: 401
+PASS [rls] anon GET test_marks: 401
+PASS [rls] anon GET tests: 401
+PASS [rls] anon GET timetable_period_times: 401
+PASS [rls] anon GET timetable_periods: 401
+PASS [rls] anon GET timetable_slots: 401
+PASS [rls] anon GET topic_progress: 401
+VACUOUS [rls] video_guides is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+PASS [rls] no anon write grants
+INFO [rls] bucket logos public=true (public buckets must hold only logos/avatars; verify no sensitive file names)
+INFO [rls] bucket avatars public=true (public buckets must hold only logos/avatars; verify no sensitive file names)
+PASS [rls] bucket student-photos public=false (public buckets must hold only logos/avatars; verify no sensitive file names)
+PASS [rls] bucket receipts public=false (public buckets must hold only logos/avatars; verify no sensitive file names)
+PASS [rls] bucket video-guides public=false (public buckets must hold only logos/avatars; verify no sensitive file names)
+PASS [d4-sweep] accountant: 8 pages x 390/768/1024/1366/1440/1920, no console errors
+PASS [d4-sweep] super-admin: 9 pages x 390/768/1024/1366/1440/1920, no console errors
+PASS [d4-sweep] owner: 12 pages x 390/768/1024/1366/1440/1920, no console errors
+PASS [d4-sweep] teacher: 14 pages x 390/768/1024/1366/1440/1920, no console errors
+PASS [d4-sweep] parent: 16 pages x 390/768/1024/1366/1440/1920, no console errors
+PASS [d4-sweep] admin: 20 pages x 390/768/1024/1366/1440/1920, no console errors
+SHRINK ACCEPTED 2027-01-02T11:39:40.431Z: policy plan_configs_read_all dropped on purpose by migration 202612490001
+PASS [money] back-dated payment: 400
+PASS [money] overpayment: 400 Payment amount (PKR 9600) exceeds remaining balance (PKR 4600).
+FAIL [money] two payments at once: 400,400; paid 0 of 4600; rows 0
+FAIL [money] 1Link reference reused for another family: 400 Invalid payment method. Use Cash or Online (1Link).
+PASS [money] back-dated payment: 400
+PASS [money] overpayment: 400 Payment amount (PKR 9600) exceeds remaining balance (PKR 4600).
+PASS [money] two payments at once: 400,201; paid 4600 of 4600; rows 1
+PASS [money] 1Link reference reused for another family: 409 Reference QA1L90480418 is already on receipt RCP-20270102-980197.

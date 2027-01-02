@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/executive/attendance:anonymous",
   "status": 401,
-  "ms": 188,
+  "ms": 224,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -17,7 +17,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/attendance:superadmin",
   "status": 403,
-  "ms": 193,
+  "ms": 216,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -28,7 +28,7 @@
   "expect": "allow",
   "id": "api:GET:/api/executive/attendance:owner",
   "status": 200,
-  "ms": 338,
+  "ms": 342,
   "body": "{\"ok\":true,\"students\":[{\"id\":\"71c97a61-1a19-4120-80cd-5f58022e994f\",\"campus_id\":\"ac94d585-dce4-407c-8f53-64c8c2f4c343\",\"admission_no\":\"STU-67579445\",\"full_name\":\"Taha Javed\",\"class_name\":\"Class Eight-",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/attendance:admin",
   "status": 403,
-  "ms": 213,
+  "ms": 298,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/attendance:accountant",
   "status": 403,
-  "ms": 216,
+  "ms": 295,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/attendance:teacher",
   "status": 403,
-  "ms": 217,
+  "ms": 203,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/attendance:parent",
   "status": 403,
-  "ms": 204,
+  "ms": 180,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

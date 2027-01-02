@@ -1,0 +1,34 @@
+{
+ "id": "api:GET:/api/admin/staff-attendance:input",
+ "role": "admin",
+ "res": [
+  {
+   "q": "",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"mode\":\"supabase\",\"date\":\"2027-01-02\",\"records\":[{\"id\":\"2c16beea-2f49-4017-aaea-2741aa118257\",\"staff_id\":\"4feee05f-cf11-432c-ade8-f5fa11f72013\",\"camp"
+  },
+  {
+   "q": "?id=abc&studentId=zz&campusId=1%27&schoolId=%3Cx%3E",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"mode\":\"supabase\",\"date\":\"2027-01-02\",\"records\":[{\"id\":\"2c16beea-2f49-4017-aaea-2741aa118257\",\"staff_id\":\"4feee05f-cf11-432c-ade8-f5fa11f72013\",\"camp"
+  },
+  {
+   "q": "?month=2026-99&since=bad&limit=-1&offset=x&date=31-02-2026",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"month must be YYYY-MM.\"}"
+  },
+  {
+   "q": "?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"mode\":\"supabase\",\"date\":\"2027-01-02\",\"records\":[{\"id\":\"2c16beea-2f49-4017-aaea-2741aa118257\",\"staff_id\":\"4feee05f-cf11-432c-ade8-f5fa11f72013\",\"camp"
+  }
+ ]
+}

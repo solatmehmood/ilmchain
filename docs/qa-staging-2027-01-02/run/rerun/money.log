@@ -1,0 +1,4 @@
+PASS [money] back-dated payment: 400
+PASS [money] overpayment: 400 Payment amount (PKR 9600) exceeds remaining balance (PKR 4600).
+PASS [money] two payments at once: 400,201; paid 4600 of 4600; rows 1
+PASS [money] 1Link reference reused for another family: 409 Reference QA1L90480418 is already on receipt RCP-20270102-980197.

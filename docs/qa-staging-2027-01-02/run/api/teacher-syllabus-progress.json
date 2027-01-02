@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/teacher/syllabus-progress:anonymous",
   "status": 401,
-  "ms": 190,
+  "ms": 195,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -17,7 +17,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/teacher/syllabus-progress:superadmin",
   "status": 403,
-  "ms": 278,
+  "ms": 245,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -28,7 +28,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/teacher/syllabus-progress:owner",
   "status": 403,
-  "ms": 306,
+  "ms": 260,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "allow",
   "id": "api:POST:/api/teacher/syllabus-progress:admin",
   "status": 400,
-  "ms": 304,
+  "ms": 240,
   "body": "{\"ok\":false,\"error\":\"topicId is required.\"}",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/teacher/syllabus-progress:accountant",
   "status": 403,
-  "ms": 233,
+  "ms": 275,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "allow",
   "id": "api:POST:/api/teacher/syllabus-progress:teacher",
   "status": 400,
-  "ms": 271,
+  "ms": 268,
   "body": "{\"ok\":false,\"error\":\"topicId is required.\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/teacher/syllabus-progress:parent",
   "status": 403,
-  "ms": 312,
+  "ms": 236,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -83,7 +83,7 @@
   "expect": "deny (401)",
   "id": "api:DELETE:/api/teacher/syllabus-progress:anonymous",
   "status": 401,
-  "ms": 234,
+  "ms": 196,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -94,7 +94,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/teacher/syllabus-progress:superadmin",
   "status": 403,
-  "ms": 253,
+  "ms": 236,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -105,7 +105,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/teacher/syllabus-progress:owner",
   "status": 403,
-  "ms": 274,
+  "ms": 246,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -116,7 +116,7 @@
   "expect": "allow",
   "id": "api:DELETE:/api/teacher/syllabus-progress:admin",
   "status": 400,
-  "ms": 239,
+  "ms": 215,
   "body": "{\"ok\":false,\"error\":\"topicId is required.\"}",
   "verdict": "PASS"
  },
@@ -127,7 +127,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/teacher/syllabus-progress:accountant",
   "status": 403,
-  "ms": 293,
+  "ms": 234,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -138,7 +138,7 @@
   "expect": "allow",
   "id": "api:DELETE:/api/teacher/syllabus-progress:teacher",
   "status": 400,
-  "ms": 248,
+  "ms": 271,
   "body": "{\"ok\":false,\"error\":\"topicId is required.\"}",
   "verdict": "PASS"
  },
@@ -149,7 +149,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/teacher/syllabus-progress:parent",
   "status": 403,
-  "ms": 242,
+  "ms": 227,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

@@ -1,0 +1,149 @@
+cells 1015/1015: PASS 867 REVIEW 141 FAIL 7
+REVIEW POST /api/accountant/activities owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW DELETE /api/accountant/activities owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW POST /api/accountant/challans owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW PATCH /api/accountant/challans owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW POST /api/accountant/payments/proof owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW DELETE /api/accountant/payments/proof owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW POST /api/accountant/payments owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW POST /api/accountant/payroll owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW PATCH /api/accountant/payroll owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW POST /api/admin/classes owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW POST /api/admin/classes accountant allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW POST /api/admin/classes teacher allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW PATCH /api/admin/classes owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW PATCH /api/admin/classes teacher allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW DELETE /api/admin/classes owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW DELETE /api/admin/classes accountant allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW DELETE /api/admin/classes teacher allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW PATCH /api/admin/discount-rules owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW POST /api/admin/expenses-assets owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW DELETE /api/admin/expenses-assets owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW PUT /api/admin/ptms owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW PUT /api/admin/ptms parent allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW PATCH /api/admin/session accountant allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW POST /api/admin/staff-attendance owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW POST /api/admin/students owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW POST /api/admin/students accountant allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW POST /api/admin/students teacher allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW PATCH /api/admin/students owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW PATCH /api/admin/students accountant allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW PATCH /api/admin/students teacher allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW PUT /api/admin/subjects owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW PUT /api/admin/subjects teacher allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW POST /api/admin/tests owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW PATCH /api/admin/tests owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW DELETE /api/admin/tests owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW POST /api/auth/forgot-password anonymous deny (401) -> 400 {"ok":false,"error":"Invalid JSON payload."}
+REVIEW POST /api/auth/forgot-password superadmin see code (no allowedRoles found) -> 400 {"ok":false,"error":"Invalid JSON payload."}
+REVIEW POST /api/auth/forgot-password owner see code (no allowedRoles found) -> 400 {"ok":false,"error":"Invalid JSON payload."}
+REVIEW POST /api/auth/forgot-password admin see code (no allowedRoles found) -> 400 {"ok":false,"error":"Invalid JSON payload."}
+REVIEW POST /api/auth/forgot-password accountant see code (no allowedRoles found) -> 400 {"ok":false,"error":"Invalid JSON payload."}
+REVIEW POST /api/auth/forgot-password teacher see code (no allowedRoles found) -> 400 {"ok":false,"error":"Invalid JSON payload."}
+REVIEW POST /api/auth/forgot-password parent see code (no allowedRoles found) -> 400 {"ok":false,"error":"Invalid JSON payload."}
+REVIEW PATCH /api/auth/me superadmin see code (no allowedRoles found) -> 400 {"ok":false,"error":"Invalid JSON payload."}
+REVIEW PATCH /api/auth/me owner see code (no allowedRoles found) -> 400 {"ok":false,"error":"Invalid JSON payload."}
+REVIEW PATCH /api/auth/me admin see code (no allowedRoles found) -> 400 {"ok":false,"error":"Invalid JSON payload."}
+REVIEW PATCH /api/auth/me accountant see code (no allowedRoles found) -> 400 {"ok":false,"error":"Invalid JSON payload."}
+REVIEW PATCH /api/auth/me teacher see code (no allowedRoles found) -> 400 {"ok":false,"error":"Invalid JSON payload."}
+REVIEW PATCH /api/auth/me parent see code (no allowedRoles found) -> 400 {"ok":false,"error":"Invalid JSON payload."}
+REVIEW GET /api/auth/me anonymous deny (401) -> 200 {"mode":"supabase","configured":true,"user":null,"profile":null,"school":null}
+REVIEW GET /api/auth/me superadmin see code (no allowedRoles found) -> 200 {"mode":"supabase","configured":true,"user":{"id":"6932548e-7bc9-4a83-b827-90ca853b41ae","
+REVIEW GET /api/auth/me owner see code (no allowedRoles found) -> 200 {"mode":"supabase","configured":true,"user":{"id":"6ec8e686-059a-4c1c-af4e-22e498962584","
+REVIEW GET /api/auth/me admin see code (no allowedRoles found) -> 200 {"mode":"supabase","configured":true,"user":{"id":"513b28d7-5a1d-4856-a5ed-662d547cf4ac","
+REVIEW GET /api/auth/me accountant see code (no allowedRoles found) -> 200 {"mode":"supabase","configured":true,"user":{"id":"be8c0df2-31b0-4041-bce8-408c5931a583","
+REVIEW GET /api/auth/me teacher see code (no allowedRoles found) -> 200 {"mode":"supabase","configured":true,"user":{"id":"82906f0b-ec08-40bd-8768-0d14f0fdb143","
+REVIEW GET /api/auth/me parent see code (no allowedRoles found) -> 200 {"mode":"supabase","configured":true,"user":{"id":"55dc983e-8469-4f49-9496-81b413b9604c","
+REVIEW POST /api/auth/password superadmin see code (no allowedRoles found) -> 400 {"ok":false,"error":"Password must be 8 to 128 characters and include a letter and a numbe
+REVIEW POST /api/auth/password owner see code (no allowedRoles found) -> 400 {"ok":false,"error":"Password must be 8 to 128 characters and include a letter and a numbe
+REVIEW POST /api/auth/password admin see code (no allowedRoles found) -> 400 {"ok":false,"error":"Password must be 8 to 128 characters and include a letter and a numbe
+REVIEW POST /api/auth/password accountant see code (no allowedRoles found) -> 400 {"ok":false,"error":"Password must be 8 to 128 characters and include a letter and a numbe
+REVIEW POST /api/auth/password teacher see code (no allowedRoles found) -> 400 {"ok":false,"error":"Password must be 8 to 128 characters and include a letter and a numbe
+REVIEW POST /api/auth/password parent see code (no allowedRoles found) -> 400 {"ok":false,"error":"Password must be 8 to 128 characters and include a letter and a numbe
+REVIEW GET /api/cron/billing-emails superadmin see code (no allowedRoles found) -> 403 {"ok":false,"error":"Forbidden."}
+REVIEW GET /api/cron/billing-emails owner see code (no allowedRoles found) -> 403 {"ok":false,"error":"Forbidden."}
+REVIEW GET /api/cron/billing-emails admin see code (no allowedRoles found) -> 403 {"ok":false,"error":"Forbidden."}
+REVIEW GET /api/cron/billing-emails accountant see code (no allowedRoles found) -> 403 {"ok":false,"error":"Forbidden."}
+REVIEW GET /api/cron/billing-emails teacher see code (no allowedRoles found) -> 403 {"ok":false,"error":"Forbidden."}
+REVIEW GET /api/cron/billing-emails parent see code (no allowedRoles found) -> 403 {"ok":false,"error":"Forbidden."}
+REVIEW POST /api/executive/expenses owner allow -> 403 {"ok":false,"error":"Expenses are entered by the School Admin."}
+REVIEW POST /api/mushir owner allow -> 403 {"ok":false,"error":"This module is turned off for your school."}
+REVIEW POST /api/mushir admin allow -> 403 {"ok":false,"error":"This module is turned off for your school."}
+REVIEW POST /api/mushir accountant allow -> 403 {"ok":false,"error":"This module is turned off for your school."}
+REVIEW POST /api/mushir teacher allow -> 403 {"ok":false,"error":"This module is turned off for your school."}
+REVIEW POST /api/mushir parent allow -> 403 {"ok":false,"error":"This module is turned off for your school."}
+REVIEW GET /api/notify teacher allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW GET /api/public/school anonymous deny (401) -> 400 {"ok":false,"error":"slug or id is required."}
+REVIEW GET /api/public/school superadmin see code (no allowedRoles found) -> 400 {"ok":false,"error":"slug or id is required."}
+REVIEW GET /api/public/school owner see code (no allowedRoles found) -> 400 {"ok":false,"error":"slug or id is required."}
+REVIEW GET /api/public/school admin see code (no allowedRoles found) -> 400 {"ok":false,"error":"slug or id is required."}
+REVIEW GET /api/public/school accountant see code (no allowedRoles found) -> 400 {"ok":false,"error":"slug or id is required."}
+REVIEW GET /api/public/school teacher see code (no allowedRoles found) -> 400 {"ok":false,"error":"slug or id is required."}
+REVIEW GET /api/public/school parent see code (no allowedRoles found) -> 400 {"ok":false,"error":"slug or id is required."}
+REVIEW POST /api/super-admin/guides owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW POST /api/super-admin/guides admin allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW POST /api/super-admin/guides accountant allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW POST /api/super-admin/guides teacher allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW POST /api/super-admin/guides parent allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW PATCH /api/super-admin/guides owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW PATCH /api/super-admin/guides admin allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW PATCH /api/super-admin/guides accountant allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW PATCH /api/super-admin/guides teacher allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW PATCH /api/super-admin/guides parent allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW DELETE /api/super-admin/guides owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW DELETE /api/super-admin/guides admin allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW DELETE /api/super-admin/guides accountant allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW DELETE /api/super-admin/guides teacher allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW DELETE /api/super-admin/guides parent allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW GET /api/support/context anonymous deny (401) -> 200 {"ok":true,"support":null}
+REVIEW GET /api/support/context superadmin see code (no allowedRoles found) -> 200 {"ok":true,"support":null}
+REVIEW GET /api/support/context owner see code (no allowedRoles found) -> 200 {"ok":true,"support":null}
+REVIEW GET /api/support/context admin see code (no allowedRoles found) -> 200 {"ok":true,"support":null}
+REVIEW GET /api/support/context accountant see code (no allowedRoles found) -> 200 {"ok":true,"support":null}
+REVIEW GET /api/support/context teacher see code (no allowedRoles found) -> 200 {"ok":true,"support":null}
+REVIEW GET /api/support/context parent see code (no allowedRoles found) -> 200 {"ok":true,"support":null}
+REVIEW POST /api/support/enter anonymous deny (401) -> 404 {"ok":false,"error":"Not found."}
+REVIEW POST /api/support/enter superadmin see code (no allowedRoles found) -> 404 {"ok":false,"error":"Not found."}
+REVIEW POST /api/support/enter owner see code (no allowedRoles found) -> 404 {"ok":false,"error":"Not found."}
+REVIEW POST /api/support/enter admin see code (no allowedRoles found) -> 404 {"ok":false,"error":"Not found."}
+REVIEW POST /api/support/enter accountant see code (no allowedRoles found) -> 404 {"ok":false,"error":"Not found."}
+REVIEW POST /api/support/enter teacher see code (no allowedRoles found) -> 404 {"ok":false,"error":"Not found."}
+REVIEW POST /api/support/enter parent see code (no allowedRoles found) -> 404 {"ok":false,"error":"Not found."}
+REVIEW POST /api/teacher/attendance owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW POST /api/teacher/diary owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW DELETE /api/teacher/diary owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW POST /api/teacher/exam-marks owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW POST /api/teacher/online-classes owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW PATCH /api/teacher/online-classes owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW DELETE /api/teacher/online-classes owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW PUT /api/teacher/test-marks owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW PUT /api/teacher/test-marks admin allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW POST /api/teacher/tests owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW PATCH /api/teacher/tests owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW DELETE /api/teacher/tests owner allow -> 403 {"ok":false,"error":"Forbidden: insufficient role permissions."}
+REVIEW GET /api/ui-state superadmin see code (no allowedRoles found) -> 200 {"ok":true,"value":null}
+REVIEW GET /api/ui-state owner see code (no allowedRoles found) -> 200 {"ok":true,"value":{"readNotifs":{"group-0-Campus 1 · 1 open ":true,"group-1-Campus 3 · 7 
+REVIEW GET /api/ui-state admin see code (no allowedRoles found) -> 200 {"ok":true,"value":{"admin":{"ptms":[],"events":[{"id":"ev-1798565068364-0","who":"","date
+REVIEW GET /api/ui-state accountant see code (no allowedRoles found) -> 200 {"ok":true,"value":{"acLog":[{"d":"paid PKR 42,885 by Bank Transfer","t":"Payslip PAY-2026
+REVIEW GET /api/ui-state teacher see code (no allowedRoles found) -> 200 {"ok":true,"value":{"teacher":{"cfMeta":{},"delTests":[],"testMeta":{"2027-01-04|Class One
+REVIEW GET /api/ui-state parent see code (no allowedRoles found) -> 200 {"ok":true,"value":{"readNotifs":{"parent-0-Reading: page 48":true,"parent-1-Reading: page
+REVIEW PUT /api/ui-state superadmin see code (no allowedRoles found) -> 400 {"ok":false,"error":"A value object is required."}
+REVIEW PUT /api/ui-state owner see code (no allowedRoles found) -> 400 {"ok":false,"error":"A value object is required."}
+REVIEW PUT /api/ui-state admin see code (no allowedRoles found) -> 400 {"ok":false,"error":"A value object is required."}
+REVIEW PUT /api/ui-state accountant see code (no allowedRoles found) -> 400 {"ok":false,"error":"A value object is required."}
+REVIEW PUT /api/ui-state teacher see code (no allowedRoles found) -> 400 {"ok":false,"error":"A value object is required."}
+REVIEW PUT /api/ui-state parent see code (no allowedRoles found) -> 400 {"ok":false,"error":"A value object is required."}
+FAIL POST /api/webhooks/brevo anonymous deny (401) -> 503 {"ok":false,"error":"Webhook is not configured."}
+FAIL POST /api/webhooks/brevo superadmin see code (no allowedRoles found) -> 503 {"ok":false,"error":"Webhook is not configured."}
+FAIL POST /api/webhooks/brevo owner see code (no allowedRoles found) -> 503 {"ok":false,"error":"Webhook is not configured."}
+FAIL POST /api/webhooks/brevo admin see code (no allowedRoles found) -> 503 {"ok":false,"error":"Webhook is not configured."}
+FAIL POST /api/webhooks/brevo accountant see code (no allowedRoles found) -> 503 {"ok":false,"error":"Webhook is not configured."}
+FAIL POST /api/webhooks/brevo teacher see code (no allowedRoles found) -> 503 {"ok":false,"error":"Webhook is not configured."}
+FAIL POST /api/webhooks/brevo parent see code (no allowedRoles found) -> 503 {"ok":false,"error":"Webhook is not configured."}
+REVIEW POST /api/auth/signout anonymous deny (401) -> 200 {"ok":true}
+REVIEW POST /api/auth/signout superadmin see code (no allowedRoles found) -> 200 {"ok":true}
+REVIEW POST /api/auth/signout owner see code (no allowedRoles found) -> 200 {"ok":true}
+REVIEW POST /api/auth/signout admin see code (no allowedRoles found) -> 200 {"ok":true}
+REVIEW POST /api/auth/signout accountant see code (no allowedRoles found) -> 200 {"ok":true}
+REVIEW POST /api/auth/signout teacher see code (no allowedRoles found) -> 200 {"ok":true}
+REVIEW POST /api/auth/signout parent see code (no allowedRoles found) -> 200 {"ok":true}

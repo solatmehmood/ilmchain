@@ -1,0 +1,34 @@
+{
+ "id": "api:GET:/api/accountant/payments:input",
+ "role": "admin",
+ "res": [
+  {
+   "q": "",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"mode\":\"supabase\",\"payments\":[{\"id\":\"67a36308-b858-4ec0-b928-ebfe2bf93118\",\"receipt_no\":\"RC-84368168\",\"school_id\":\"c8b01d6a-4de4-4d61-a042-10587642e1"
+  },
+  {
+   "q": "?id=abc&studentId=zz&campusId=1%27&schoolId=%3Cx%3E",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Invalid id.\"}"
+  },
+  {
+   "q": "?month=2026-99&since=bad&limit=-1&offset=x&date=31-02-2026",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"mode\":\"supabase\",\"payments\":[{\"id\":\"67a36308-b858-4ec0-b928-ebfe2bf93118\",\"receipt_no\":\"RC-84368168\",\"school_id\":\"c8b01d6a-4de4-4d61-a042-10587642e1"
+  },
+  {
+   "q": "?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"mode\":\"supabase\",\"payments\":[{\"id\":\"67a36308-b858-4ec0-b928-ebfe2bf93118\",\"receipt_no\":\"RC-84368168\",\"school_id\":\"c8b01d6a-4de4-4d61-a042-10587642e1"
+  }
+ ]
+}

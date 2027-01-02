@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/admin/syllabus:anonymous",
   "status": 401,
-  "ms": 208,
+  "ms": 216,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -28,7 +28,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/admin/syllabus:owner",
   "status": 403,
-  "ms": 245,
+  "ms": 274,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "allow",
   "id": "api:POST:/api/admin/syllabus:admin",
   "status": 400,
-  "ms": 248,
+  "ms": 300,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/admin/syllabus:accountant",
   "status": 403,
-  "ms": 279,
+  "ms": 315,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "allow",
   "id": "api:POST:/api/admin/syllabus:teacher",
   "status": 400,
-  "ms": 253,
+  "ms": 262,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/admin/syllabus:parent",
   "status": 403,
-  "ms": 266,
+  "ms": 231,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -83,7 +83,7 @@
   "expect": "deny (401)",
   "id": "api:DELETE:/api/admin/syllabus:anonymous",
   "status": 401,
-  "ms": 186,
+  "ms": 181,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -94,7 +94,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/admin/syllabus:superadmin",
   "status": 403,
-  "ms": 270,
+  "ms": 372,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -105,7 +105,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/admin/syllabus:owner",
   "status": 403,
-  "ms": 318,
+  "ms": 214,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -116,7 +116,7 @@
   "expect": "allow",
   "id": "api:DELETE:/api/admin/syllabus:admin",
   "status": 400,
-  "ms": 250,
+  "ms": 334,
   "body": "{\"ok\":false,\"error\":\"id is required.\"}",
   "verdict": "PASS"
  },
@@ -127,7 +127,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/admin/syllabus:accountant",
   "status": 403,
-  "ms": 265,
+  "ms": 328,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -138,7 +138,7 @@
   "expect": "allow",
   "id": "api:DELETE:/api/admin/syllabus:teacher",
   "status": 400,
-  "ms": 235,
+  "ms": 258,
   "body": "{\"ok\":false,\"error\":\"id is required.\"}",
   "verdict": "PASS"
  },
@@ -149,7 +149,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/admin/syllabus:parent",
   "status": 403,
-  "ms": 257,
+  "ms": 263,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

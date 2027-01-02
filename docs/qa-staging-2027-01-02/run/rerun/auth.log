@@ -1,0 +1,14 @@
+PASS temporary password signs in and opens Overview (no forced change) /accountant
+PASS password rule: short refused 400 {"ok":false,"error":"Password must be 8 to 128 characters and include a letter and a numbe
+PASS password rule: no number refused 400 {"ok":false,"error":"Password must be 8 to 128 characters and include a letter and a numbe
+PASS password rule: same as current refused 400 {"ok":false,"error":"Choose a password different from the current one."}
+PASS password rule: wrong current refused 400 {"ok":false,"error":"Your current password is not correct."}
+PASS password change accepted 200
+PASS data API works after change 200
+PASS second session signed in with the old password is ended 401 after 5 s
+PASS old password refused /green-valley/login
+PASS reset link sets a new password /accountant | Green Valley Public School Session 2026–27 Sign In To Green Valley Public School
+PASS used reset link cannot be used again Ilmchain Reset Password Set A New Password Choose a strong password of at least 8 characters. New Password Show Confirm New Password Update 
+PASS deactivated user refused within 10 s 403
+PASS forgot-password rate limited 200,200,200,429,429,429,429,429,429,429,429,429
+checks 13, failed 0

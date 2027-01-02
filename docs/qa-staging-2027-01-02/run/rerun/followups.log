@@ -1,0 +1,28 @@
+PASS [module-off-read] teacher GET attendance: 200, 0 rows
+PASS [module-off-read] teacher GET diary: 200, 0 rows
+PASS [module-off-read] teacher GET online-classes: 200, 0 rows
+PASS [module-off-read] teacher GET tests: 200, 0 rows
+PASS [module-off-read] teacher GET exam-marks: 200, 0 rows
+PASS [module-off-write] admin DELETE /api/admin/syllabus: 403 This module is turned off for your school.
+PASS [module-off-write] admin DELETE /api/admin/timetable: 403 This module is turned off for your school.
+PASS [module-off-write] admin DELETE /api/admin/class-subjects: 403 This module is turned off for your school.
+PASS [module-off-write] teacher DELETE /api/teacher/syllabus-progress: 403 This module is turned off for your school.
+PASS [module-off-write] teacher POST /api/teacher/student-feedback: 403 Feedback is switched off for your school.
+PASS [module-off-write] admin POST /api/admin/tests: 403 Tests And Exams is turned off for this school.
+PASS [module-off-write] teacher POST /api/teacher/tests: 403 This module is turned off for your school.
+PASS [module-off-write] teacher POST /api/teacher/diary: 403 This module is turned off for your school.
+PASS [module-off-write] teacher POST /api/teacher/attendance: 403 This module is turned off for your school.
+PASS [module-off-write] admin PUT /api/admin/ptms: 403 This module is turned off for your school.
+PASS [module-off-write] admin POST /api/admin/expenses-assets: 403 Expenses is turned off for this school.
+PASS [module-off-write] accountant POST /api/accountant/challans: 403 This module is turned off for your school.
+PASS [module-off-write] parent POST /api/parent/feedback: 403 This module is turned off for your school.
+INFO [lock] lock: 200 
+PASS [lock] owner: open session 403, new sign-in refused
+PASS [lock] admin: open session 403, new sign-in refused
+PASS [lock] accountant: open session 403, new sign-in refused
+PASS [lock] teacher: open session 403, new sign-in refused
+PASS [lock] parent: open session 403, new sign-in refused
+INFO [lock] unlock: 200 
+PASS [lock] admin after unlock: 200
+PASS [lock] parent after unlock: 200
+INFO [followups] {"status":"Active","next_invoice_date":"2027-02-02"}

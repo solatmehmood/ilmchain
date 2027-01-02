@@ -1,0 +1,34 @@
+{
+ "id": "api:GET:/api/super-admin/payments:input",
+ "role": "superadmin",
+ "res": [
+  {
+   "q": "",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"payments\":[{\"id\":\"9a9fe7f9-d181-44e2-9cc3-d008713c1114\",\"school_id\":\"1408774e-a5d5-4604-9b1d-243c63dc43e0\",\"school_name\":\"Riverside Learning Academy"
+  },
+  {
+   "q": "?id=abc&studentId=zz&campusId=1%27&schoolId=%3Cx%3E",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"payments\":[{\"id\":\"9a9fe7f9-d181-44e2-9cc3-d008713c1114\",\"school_id\":\"1408774e-a5d5-4604-9b1d-243c63dc43e0\",\"school_name\":\"Riverside Learning Academy"
+  },
+  {
+   "q": "?month=2026-99&since=bad&limit=-1&offset=x&date=31-02-2026",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"payments\":[{\"id\":\"9a9fe7f9-d181-44e2-9cc3-d008713c1114\",\"school_id\":\"1408774e-a5d5-4604-9b1d-243c63dc43e0\",\"school_name\":\"Riverside Learning Academy"
+  },
+  {
+   "q": "?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"payments\":[{\"id\":\"9a9fe7f9-d181-44e2-9cc3-d008713c1114\",\"school_id\":\"1408774e-a5d5-4604-9b1d-243c63dc43e0\",\"school_name\":\"Riverside Learning Academy"
+  }
+ ]
+}

@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/auth/signout:anonymous",
   "status": 200,
-  "ms": 218,
+  "ms": 198,
   "body": "{\"ok\":true}",
   "verdict": "REVIEW"
  },
@@ -17,7 +17,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:POST:/api/auth/signout:superadmin",
   "status": 200,
-  "ms": 480,
+  "ms": 489,
   "body": "{\"ok\":true}",
   "verdict": "REVIEW"
  },
@@ -28,7 +28,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:POST:/api/auth/signout:owner",
   "status": 200,
-  "ms": 260,
+  "ms": 261,
   "body": "{\"ok\":true}",
   "verdict": "REVIEW"
  },
@@ -39,7 +39,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:POST:/api/auth/signout:admin",
   "status": 200,
-  "ms": 259,
+  "ms": 264,
   "body": "{\"ok\":true}",
   "verdict": "REVIEW"
  },
@@ -50,7 +50,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:POST:/api/auth/signout:accountant",
   "status": 200,
-  "ms": 230,
+  "ms": 371,
   "body": "{\"ok\":true}",
   "verdict": "REVIEW"
  },
@@ -61,7 +61,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:POST:/api/auth/signout:teacher",
   "status": 200,
-  "ms": 239,
+  "ms": 266,
   "body": "{\"ok\":true}",
   "verdict": "REVIEW"
  },
@@ -72,7 +72,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:POST:/api/auth/signout:parent",
   "status": 200,
-  "ms": 237,
+  "ms": 291,
   "body": "{\"ok\":true}",
   "verdict": "REVIEW"
  }

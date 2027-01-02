@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/admin/tests:anonymous",
   "status": 401,
-  "ms": 210,
+  "ms": 186,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -17,7 +17,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/admin/tests:superadmin",
   "status": 403,
-  "ms": 207,
+  "ms": 239,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -28,7 +28,7 @@
   "expect": "allow",
   "id": "api:GET:/api/admin/tests:owner",
   "status": 200,
-  "ms": 319,
+  "ms": 289,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"tests\":[{\"id\":\"7e450886-d756-43bb-9f4e-e40af28d5141\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"class_name\":\"C",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "allow",
   "id": "api:GET:/api/admin/tests:admin",
   "status": 200,
-  "ms": 285,
+  "ms": 331,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"tests\":[{\"id\":\"7e450886-d756-43bb-9f4e-e40af28d5141\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"class_name\":\"C",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/admin/tests:accountant",
   "status": 403,
-  "ms": 209,
+  "ms": 402,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/admin/tests:teacher",
   "status": 403,
-  "ms": 217,
+  "ms": 195,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/admin/tests:parent",
   "status": 403,
-  "ms": 210,
+  "ms": 184,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -83,7 +83,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/admin/tests:anonymous",
   "status": 401,
-  "ms": 212,
+  "ms": 217,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -94,7 +94,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/admin/tests:superadmin",
   "status": 403,
-  "ms": 302,
+  "ms": 271,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -105,7 +105,7 @@
   "expect": "allow",
   "id": "api:POST:/api/admin/tests:owner",
   "status": 403,
-  "ms": 243,
+  "ms": 235,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -116,7 +116,7 @@
   "expect": "allow",
   "id": "api:POST:/api/admin/tests:admin",
   "status": 400,
-  "ms": 244,
+  "ms": 365,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -127,7 +127,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/admin/tests:accountant",
   "status": 403,
-  "ms": 241,
+  "ms": 297,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -138,7 +138,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/admin/tests:teacher",
   "status": 403,
-  "ms": 256,
+  "ms": 271,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -149,7 +149,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/admin/tests:parent",
   "status": 403,
-  "ms": 312,
+  "ms": 266,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -160,7 +160,7 @@
   "expect": "deny (401)",
   "id": "api:PATCH:/api/admin/tests:anonymous",
   "status": 401,
-  "ms": 214,
+  "ms": 186,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -171,7 +171,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/admin/tests:superadmin",
   "status": 403,
-  "ms": 255,
+  "ms": 207,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -182,7 +182,7 @@
   "expect": "allow",
   "id": "api:PATCH:/api/admin/tests:owner",
   "status": 403,
-  "ms": 229,
+  "ms": 257,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -193,7 +193,7 @@
   "expect": "allow",
   "id": "api:PATCH:/api/admin/tests:admin",
   "status": 400,
-  "ms": 283,
+  "ms": 392,
   "body": "{\"ok\":false,\"error\":\"Test id is required.\"}",
   "verdict": "PASS"
  },
@@ -204,7 +204,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/admin/tests:accountant",
   "status": 403,
-  "ms": 225,
+  "ms": 900,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -215,7 +215,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/admin/tests:teacher",
   "status": 403,
-  "ms": 260,
+  "ms": 244,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -226,7 +226,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/admin/tests:parent",
   "status": 403,
-  "ms": 233,
+  "ms": 236,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -237,7 +237,7 @@
   "expect": "deny (401)",
   "id": "api:DELETE:/api/admin/tests:anonymous",
   "status": 401,
-  "ms": 195,
+  "ms": 177,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -248,7 +248,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/admin/tests:superadmin",
   "status": 403,
-  "ms": 243,
+  "ms": 221,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -259,7 +259,7 @@
   "expect": "allow",
   "id": "api:DELETE:/api/admin/tests:owner",
   "status": 403,
-  "ms": 226,
+  "ms": 236,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -270,7 +270,7 @@
   "expect": "allow",
   "id": "api:DELETE:/api/admin/tests:admin",
   "status": 400,
-  "ms": 257,
+  "ms": 371,
   "body": "{\"ok\":false,\"error\":\"Test id is required.\"}",
   "verdict": "PASS"
  },
@@ -281,7 +281,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/admin/tests:accountant",
   "status": 403,
-  "ms": 257,
+  "ms": 433,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -292,7 +292,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/admin/tests:teacher",
   "status": 403,
-  "ms": 257,
+  "ms": 245,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -303,7 +303,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/admin/tests:parent",
   "status": 403,
-  "ms": 251,
+  "ms": 234,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

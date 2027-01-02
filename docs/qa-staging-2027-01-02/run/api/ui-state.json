@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/ui-state:anonymous",
   "status": 401,
-  "ms": 222,
+  "ms": 215,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -17,7 +17,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:GET:/api/ui-state:superadmin",
   "status": 200,
-  "ms": 270,
+  "ms": 356,
   "body": "{\"ok\":true,\"value\":null}",
   "verdict": "REVIEW"
  },
@@ -28,7 +28,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:GET:/api/ui-state:owner",
   "status": 200,
-  "ms": 249,
+  "ms": 232,
   "body": "{\"ok\":true,\"value\":{\"readNotifs\":{\"group-0-Campus 1 · 1 open \":true,\"group-1-Campus 3 · 7 stude\":true}}}",
   "verdict": "REVIEW"
  },
@@ -39,7 +39,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:GET:/api/ui-state:admin",
   "status": 200,
-  "ms": 260,
+  "ms": 312,
   "body": "{\"ok\":true,\"value\":{\"admin\":{\"ptms\":[],\"events\":[{\"id\":\"ev-1798565068364-0\",\"who\":\"\",\"date\":\"2027-01-05\",\"type\":\"Event\",\"title\":\"Parent Teacher Meeting\",\"classes\":[]},{\"id\":\"ev-1798618978356-0\",\"who\":",
   "verdict": "REVIEW"
  },
@@ -50,7 +50,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:GET:/api/ui-state:accountant",
   "status": 200,
-  "ms": 243,
+  "ms": 235,
   "body": "{\"ok\":true,\"value\":{\"acLog\":[{\"d\":\"paid PKR 42,885 by Bank Transfer\",\"t\":\"Payslip PAY-202612-290301 paid · Amna Rauf\",\"by\":\"Bilal Ahmed\",\"date\":\"2026-12-31\",\"kind\":\"setup\",\"time\":\"12:40 AM\"},{\"d\":\"Est",
   "verdict": "REVIEW"
  },
@@ -61,7 +61,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:GET:/api/ui-state:teacher",
   "status": 200,
-  "ms": 219,
+  "ms": 239,
   "body": "{\"ok\":true,\"value\":{\"teacher\":{\"cfMeta\":{},\"delTests\":[],\"testMeta\":{\"2027-01-04|Class One-A|Mathematics|Shapes around us\":{\"dur\":40,\"kind\":\"Quiz\",\"time\":\"11:00\",\"topics\":\"Circle, square, triangle: ch",
   "verdict": "REVIEW"
  },
@@ -72,7 +72,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:GET:/api/ui-state:parent",
   "status": 200,
-  "ms": 225,
+  "ms": 244,
   "body": "{\"ok\":true,\"value\":{\"readNotifs\":{\"parent-0-Reading: page 48\":true,\"parent-1-Reading: page 45\":true,\"tf-536e7744-a5c9-49a7-a21e-fc27ac11ef42\":true}}}",
   "verdict": "REVIEW"
  },
@@ -94,7 +94,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:PUT:/api/ui-state:superadmin",
   "status": 400,
-  "ms": 201,
+  "ms": 194,
   "body": "{\"ok\":false,\"error\":\"A value object is required.\"}",
   "verdict": "REVIEW"
  },
@@ -105,7 +105,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:PUT:/api/ui-state:owner",
   "status": 400,
-  "ms": 213,
+  "ms": 191,
   "body": "{\"ok\":false,\"error\":\"A value object is required.\"}",
   "verdict": "REVIEW"
  },
@@ -116,7 +116,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:PUT:/api/ui-state:admin",
   "status": 400,
-  "ms": 264,
+  "ms": 237,
   "body": "{\"ok\":false,\"error\":\"A value object is required.\"}",
   "verdict": "REVIEW"
  },
@@ -127,7 +127,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:PUT:/api/ui-state:accountant",
   "status": 400,
-  "ms": 212,
+  "ms": 193,
   "body": "{\"ok\":false,\"error\":\"A value object is required.\"}",
   "verdict": "REVIEW"
  },
@@ -138,7 +138,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:PUT:/api/ui-state:teacher",
   "status": 400,
-  "ms": 226,
+  "ms": 211,
   "body": "{\"ok\":false,\"error\":\"A value object is required.\"}",
   "verdict": "REVIEW"
  },
@@ -149,7 +149,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:PUT:/api/ui-state:parent",
   "status": 400,
-  "ms": 202,
+  "ms": 200,
   "body": "{\"ok\":false,\"error\":\"A value object is required.\"}",
   "verdict": "REVIEW"
  }

@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/admin/ptms:anonymous",
   "status": 401,
-  "ms": 198,
+  "ms": 178,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -17,7 +17,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/admin/ptms:superadmin",
   "status": 403,
-  "ms": 208,
+  "ms": 202,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -28,7 +28,7 @@
   "expect": "allow",
   "id": "api:GET:/api/admin/ptms:owner",
   "status": 200,
-  "ms": 250,
+  "ms": 277,
   "body": "{\"ok\":true,\"ptms\":[]}",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "allow",
   "id": "api:GET:/api/admin/ptms:admin",
   "status": 200,
-  "ms": 263,
+  "ms": 308,
   "body": "{\"ok\":true,\"ptms\":[{\"id\":\"PTM-301\",\"cls\":\"Class One-A\",\"end\":\"14:50\",\"date\":\"2027-01-04\",\"link\":\"\",\"mode\":\"In person\",\"sids\":[\"STU-53263292\"],\"notes\":\"\",\"start\":\"14:30\",\"venue\":\"Room 1\",\"agenda\":\"Read",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/admin/ptms:accountant",
   "status": 403,
-  "ms": 218,
+  "ms": 416,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "allow",
   "id": "api:GET:/api/admin/ptms:teacher",
   "status": 200,
-  "ms": 353,
+  "ms": 419,
   "body": "{\"ok\":true,\"ptms\":[{\"id\":\"PTM-301\",\"cls\":\"Class One-A\",\"end\":\"14:50\",\"date\":\"2027-01-04\",\"link\":\"\",\"mode\":\"In person\",\"sids\":[\"STU-53263292\"],\"notes\":\"\",\"start\":\"14:30\",\"venue\":\"Room 1\",\"agenda\":\"Read",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "allow",
   "id": "api:GET:/api/admin/ptms:parent",
   "status": 200,
-  "ms": 429,
+  "ms": 377,
   "body": "{\"ok\":true,\"ptms\":[{\"id\":\"PTM-301\",\"cls\":\"Class One-A\",\"end\":\"14:50\",\"date\":\"2027-01-04\",\"link\":\"\",\"mode\":\"In person\",\"sids\":[\"STU-53263292\"],\"notes\":\"\",\"start\":\"14:30\",\"venue\":\"Room 1\",\"agenda\":\"Read",
   "verdict": "PASS"
  },
@@ -83,7 +83,7 @@
   "expect": "deny (401)",
   "id": "api:PUT:/api/admin/ptms:anonymous",
   "status": 401,
-  "ms": 216,
+  "ms": 205,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -94,7 +94,7 @@
   "expect": "deny (403)",
   "id": "api:PUT:/api/admin/ptms:superadmin",
   "status": 403,
-  "ms": 317,
+  "ms": 234,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -105,7 +105,7 @@
   "expect": "allow",
   "id": "api:PUT:/api/admin/ptms:owner",
   "status": 403,
-  "ms": 243,
+  "ms": 244,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -116,7 +116,7 @@
   "expect": "allow",
   "id": "api:PUT:/api/admin/ptms:admin",
   "status": 400,
-  "ms": 275,
+  "ms": 362,
   "body": "{\"ok\":false,\"error\":\"A ptms array is required.\"}",
   "verdict": "PASS"
  },
@@ -127,7 +127,7 @@
   "expect": "deny (403)",
   "id": "api:PUT:/api/admin/ptms:accountant",
   "status": 403,
-  "ms": 239,
+  "ms": 316,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -138,7 +138,7 @@
   "expect": "allow",
   "id": "api:PUT:/api/admin/ptms:teacher",
   "status": 400,
-  "ms": 272,
+  "ms": 340,
   "body": "{\"ok\":false,\"error\":\"A ptms array is required.\"}",
   "verdict": "PASS"
  },
@@ -149,7 +149,7 @@
   "expect": "allow",
   "id": "api:PUT:/api/admin/ptms:parent",
   "status": 403,
-  "ms": 285,
+  "ms": 254,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  }

@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/accountant/challans:anonymous",
   "status": 401,
-  "ms": 219,
+  "ms": 198,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -17,7 +17,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/accountant/challans:superadmin",
   "status": 403,
-  "ms": 185,
+  "ms": 300,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -28,7 +28,7 @@
   "expect": "allow",
   "id": "api:GET:/api/accountant/challans:owner",
   "status": 200,
-  "ms": 356,
+  "ms": 391,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"challans\":[{\"id\":\"2bb93426-8e3b-4b09-9659-b1ec801b5c92\",\"challan_no\":\"CH-202701-D5E4DD007\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"ac94d585-dce4-4",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "allow",
   "id": "api:GET:/api/accountant/challans:admin",
   "status": 200,
-  "ms": 283,
+  "ms": 380,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"challans\":[{\"id\":\"004d9daa-e471-416a-a121-4c2ae097c9c8\",\"challan_no\":\"CH-202701-1FA04D005\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "allow",
   "id": "api:GET:/api/accountant/challans:accountant",
   "status": 200,
-  "ms": 291,
+  "ms": 266,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"challans\":[{\"id\":\"004d9daa-e471-416a-a121-4c2ae097c9c8\",\"challan_no\":\"CH-202701-1FA04D005\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/accountant/challans:teacher",
   "status": 403,
-  "ms": 211,
+  "ms": 205,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/accountant/challans:parent",
   "status": 403,
-  "ms": 330,
+  "ms": 225,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -83,7 +83,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/accountant/challans:anonymous",
   "status": 401,
-  "ms": 258,
+  "ms": 203,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -94,7 +94,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/accountant/challans:superadmin",
   "status": 403,
-  "ms": 229,
+  "ms": 299,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -105,7 +105,7 @@
   "expect": "allow",
   "id": "api:POST:/api/accountant/challans:owner",
   "status": 403,
-  "ms": 256,
+  "ms": 332,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -116,7 +116,7 @@
   "expect": "allow",
   "id": "api:POST:/api/accountant/challans:admin",
   "status": 400,
-  "ms": 248,
+  "ms": 312,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -127,7 +127,7 @@
   "expect": "allow",
   "id": "api:POST:/api/accountant/challans:accountant",
   "status": 400,
-  "ms": 243,
+  "ms": 235,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -138,7 +138,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/accountant/challans:teacher",
   "status": 403,
-  "ms": 262,
+  "ms": 251,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -149,7 +149,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/accountant/challans:parent",
   "status": 403,
-  "ms": 359,
+  "ms": 235,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -160,7 +160,7 @@
   "expect": "deny (401)",
   "id": "api:PATCH:/api/accountant/challans:anonymous",
   "status": 401,
-  "ms": 268,
+  "ms": 184,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -171,7 +171,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/accountant/challans:superadmin",
   "status": 403,
-  "ms": 240,
+  "ms": 333,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -182,7 +182,7 @@
   "expect": "allow",
   "id": "api:PATCH:/api/accountant/challans:owner",
   "status": 403,
-  "ms": 238,
+  "ms": 331,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -193,7 +193,7 @@
   "expect": "allow",
   "id": "api:PATCH:/api/accountant/challans:admin",
   "status": 400,
-  "ms": 243,
+  "ms": 320,
   "body": "{\"ok\":false,\"error\":\"Challan id is required.\"}",
   "verdict": "PASS"
  },
@@ -204,7 +204,7 @@
   "expect": "allow",
   "id": "api:PATCH:/api/accountant/challans:accountant",
   "status": 400,
-  "ms": 331,
+  "ms": 231,
   "body": "{\"ok\":false,\"error\":\"Challan id is required.\"}",
   "verdict": "PASS"
  },
@@ -215,7 +215,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/accountant/challans:teacher",
   "status": 403,
-  "ms": 223,
+  "ms": 233,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -226,7 +226,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/accountant/challans:parent",
   "status": 403,
-  "ms": 335,
+  "ms": 223,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

@@ -1,0 +1,78 @@
+{
+ "id": "api:POST:/api/admin/students/parent-logins:input",
+ "role": "admin",
+ "res": [
+  {
+   "q": "",
+   "body": "",
+   "status": 200,
+   "leak": false,
+   "accepted": true,
+   "text": "{\"ok\":true,\"sent\":0,\"linked\":0,\"failed\":[],\"remaining\":0}"
+  },
+  {
+   "q": "",
+   "body": "{",
+   "status": 200,
+   "leak": false,
+   "accepted": true,
+   "text": "{\"ok\":true,\"sent\":0,\"linked\":0,\"failed\":[],\"remaining\":0}"
+  },
+  {
+   "q": "",
+   "body": "null",
+   "status": 200,
+   "leak": false,
+   "accepted": true,
+   "text": "{\"ok\":true,\"sent\":0,\"linked\":0,\"failed\":[],\"remaining\":0}"
+  },
+  {
+   "q": "",
+   "body": "[]",
+   "status": 200,
+   "leak": false,
+   "accepted": true,
+   "text": "{\"ok\":true,\"sent\":0,\"linked\":0,\"failed\":[],\"remaining\":0}"
+  },
+  {
+   "q": "",
+   "body": "\"x\"",
+   "status": 200,
+   "leak": false,
+   "accepted": true,
+   "text": "{\"ok\":true,\"sent\":0,\"linked\":0,\"failed\":[],\"remaining\":0}"
+  },
+  {
+   "q": "",
+   "body": "{}",
+   "status": 200,
+   "leak": false,
+   "accepted": true,
+   "text": "{\"ok\":true,\"sent\":0,\"linked\":0,\"failed\":[],\"remaining\":0}"
+  },
+  {
+   "q": "",
+   "body": "{\"id\":123,\"name\":{},\"amount\":\"abc\",\"value\":\"x\",\"rules\":\"x\",\"message\":5,\"entries\"",
+   "status": 200,
+   "leak": false,
+   "accepted": true,
+   "text": "{\"ok\":true,\"sent\":0,\"linked\":0,\"failed\":[],\"remaining\":0}"
+  },
+  {
+   "q": "",
+   "body": "{\"id\":\"' or 1=1 --\",\"challan_id\":\"<script>\",\"student_id\":\"../..\",\"billing_month\"",
+   "status": 200,
+   "leak": false,
+   "accepted": true,
+   "text": "{\"ok\":true,\"sent\":0,\"linked\":0,\"failed\":[],\"remaining\":0}"
+  },
+  {
+   "q": "",
+   "body": "{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "status": 200,
+   "leak": false,
+   "accepted": true,
+   "text": "{\"ok\":true,\"sent\":0,\"linked\":0,\"failed\":[],\"remaining\":0}"
+  }
+ ]
+}

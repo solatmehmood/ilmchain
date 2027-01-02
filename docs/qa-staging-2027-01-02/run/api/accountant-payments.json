@@ -17,7 +17,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/accountant/payments:superadmin",
   "status": 403,
-  "ms": 199,
+  "ms": 282,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -28,7 +28,7 @@
   "expect": "allow",
   "id": "api:GET:/api/accountant/payments:owner",
   "status": 200,
-  "ms": 288,
+  "ms": 404,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"payments\":[{\"id\":\"131f447e-c976-45be-b699-5616ec7dfabf\",\"receipt_no\":\"RC-89008412\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "allow",
   "id": "api:GET:/api/accountant/payments:admin",
   "status": 200,
-  "ms": 285,
+  "ms": 386,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"payments\":[{\"id\":\"131f447e-c976-45be-b699-5616ec7dfabf\",\"receipt_no\":\"RC-89008412\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "allow",
   "id": "api:GET:/api/accountant/payments:accountant",
   "status": 200,
-  "ms": 313,
+  "ms": 414,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"payments\":[{\"id\":\"131f447e-c976-45be-b699-5616ec7dfabf\",\"receipt_no\":\"RC-89008412\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/accountant/payments:teacher",
   "status": 403,
-  "ms": 190,
+  "ms": 206,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/accountant/payments:parent",
   "status": 403,
-  "ms": 308,
+  "ms": 224,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -83,7 +83,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/accountant/payments:anonymous",
   "status": 401,
-  "ms": 201,
+  "ms": 200,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -94,7 +94,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/accountant/payments:superadmin",
   "status": 403,
-  "ms": 269,
+  "ms": 300,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -105,7 +105,7 @@
   "expect": "allow",
   "id": "api:POST:/api/accountant/payments:owner",
   "status": 403,
-  "ms": 246,
+  "ms": 319,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -116,7 +116,7 @@
   "expect": "allow",
   "id": "api:POST:/api/accountant/payments:admin",
   "status": 400,
-  "ms": 221,
+  "ms": 334,
   "body": "{\"ok\":false,\"error\":\"challan_id is required.\"}",
   "verdict": "PASS"
  },
@@ -127,7 +127,7 @@
   "expect": "allow",
   "id": "api:POST:/api/accountant/payments:accountant",
   "status": 400,
-  "ms": 285,
+  "ms": 239,
   "body": "{\"ok\":false,\"error\":\"challan_id is required.\"}",
   "verdict": "PASS"
  },
@@ -138,7 +138,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/accountant/payments:teacher",
   "status": 403,
-  "ms": 280,
+  "ms": 227,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -149,7 +149,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/accountant/payments:parent",
   "status": 403,
-  "ms": 325,
+  "ms": 281,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

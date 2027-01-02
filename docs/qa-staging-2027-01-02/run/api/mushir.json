@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/mushir:anonymous",
   "status": 401,
-  "ms": 201,
+  "ms": 194,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -14,12 +14,12 @@
   "method": "POST",
   "route": "/api/mushir",
   "role": "superadmin",
-  "expect": "deny (403)",
+  "expect": "allow",
   "id": "api:POST:/api/mushir:superadmin",
   "status": 400,
-  "ms": 221,
+  "ms": 178,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
-  "verdict": "REVIEW"
+  "verdict": "PASS"
  },
  {
   "method": "POST",
@@ -28,7 +28,7 @@
   "expect": "allow",
   "id": "api:POST:/api/mushir:owner",
   "status": 403,
-  "ms": 230,
+  "ms": 214,
   "body": "{\"ok\":false,\"error\":\"This module is turned off for your school.\"}",
   "verdict": "REVIEW"
  },
@@ -39,7 +39,7 @@
   "expect": "allow",
   "id": "api:POST:/api/mushir:admin",
   "status": 403,
-  "ms": 216,
+  "ms": 218,
   "body": "{\"ok\":false,\"error\":\"This module is turned off for your school.\"}",
   "verdict": "REVIEW"
  },
@@ -50,7 +50,7 @@
   "expect": "allow",
   "id": "api:POST:/api/mushir:accountant",
   "status": 403,
-  "ms": 200,
+  "ms": 209,
   "body": "{\"ok\":false,\"error\":\"This module is turned off for your school.\"}",
   "verdict": "REVIEW"
  },
@@ -61,7 +61,7 @@
   "expect": "allow",
   "id": "api:POST:/api/mushir:teacher",
   "status": 403,
-  "ms": 229,
+  "ms": 231,
   "body": "{\"ok\":false,\"error\":\"This module is turned off for your school.\"}",
   "verdict": "REVIEW"
  },
@@ -72,7 +72,7 @@
   "expect": "allow",
   "id": "api:POST:/api/mushir:parent",
   "status": 403,
-  "ms": 202,
+  "ms": 191,
   "body": "{\"ok\":false,\"error\":\"This module is turned off for your school.\"}",
   "verdict": "REVIEW"
  }

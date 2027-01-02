@@ -1,0 +1,78 @@
+{
+ "id": "api:POST:/api/support/enter:input",
+ "role": "admin",
+ "res": [
+  {
+   "q": "",
+   "body": "",
+   "status": 404,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Not found.\"}"
+  },
+  {
+   "q": "",
+   "body": "{",
+   "status": 404,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Not found.\"}"
+  },
+  {
+   "q": "",
+   "body": "null",
+   "status": 404,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Not found.\"}"
+  },
+  {
+   "q": "",
+   "body": "[]",
+   "status": 404,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Not found.\"}"
+  },
+  {
+   "q": "",
+   "body": "\"x\"",
+   "status": 404,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Not found.\"}"
+  },
+  {
+   "q": "",
+   "body": "{}",
+   "status": 404,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Not found.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"id\":123,\"name\":{},\"amount\":\"abc\",\"value\":\"x\",\"rules\":\"x\",\"message\":5,\"entries\"",
+   "status": 404,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Not found.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"id\":\"' or 1=1 --\",\"challan_id\":\"<script>\",\"student_id\":\"../..\",\"billing_month\"",
+   "status": 404,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Not found.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "status": 404,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Not found.\"}"
+  }
+ ]
+}

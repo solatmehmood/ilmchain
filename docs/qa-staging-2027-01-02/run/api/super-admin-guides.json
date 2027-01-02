@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/super-admin/guides:anonymous",
   "status": 401,
-  "ms": 197,
+  "ms": 192,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -14,12 +14,12 @@
   "method": "GET",
   "route": "/api/super-admin/guides",
   "role": "superadmin",
-  "expect": "deny (403)",
+  "expect": "allow",
   "id": "api:GET:/api/super-admin/guides:superadmin",
   "status": 200,
-  "ms": 550,
+  "ms": 539,
   "body": "{\"ok\":true,\"guides\":[{\"id\":\"vg-1798649968033\",\"role\":\"group\",\"steps\":[\"Watch the walkthrough\"],\"title\":\"Announcements\",\"module\":\"gp-notices\",\"summary\":\"\",\"category\":\"Announcements\",\"duration\":\"0:31\",\"",
-  "verdict": "REVIEW"
+  "verdict": "PASS"
  },
  {
   "method": "GET",
@@ -28,7 +28,7 @@
   "expect": "allow",
   "id": "api:GET:/api/super-admin/guides:owner",
   "status": 200,
-  "ms": 309,
+  "ms": 363,
   "body": "{\"ok\":true,\"guides\":[{\"id\":\"vg-1798649968033\",\"role\":\"group\",\"steps\":[\"Watch the walkthrough\"],\"title\":\"Announcements\",\"module\":\"gp-notices\",\"summary\":\"\",\"category\":\"Announcements\",\"duration\":\"0:31\",\"",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "allow",
   "id": "api:GET:/api/super-admin/guides:admin",
   "status": 200,
-  "ms": 587,
+  "ms": 289,
   "body": "{\"ok\":true,\"guides\":[{\"id\":\"vg-1798649968033\",\"role\":\"group\",\"steps\":[\"Watch the walkthrough\"],\"title\":\"Announcements\",\"module\":\"gp-notices\",\"summary\":\"\",\"category\":\"Announcements\",\"duration\":\"0:31\",\"",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "allow",
   "id": "api:GET:/api/super-admin/guides:accountant",
   "status": 200,
-  "ms": 314,
+  "ms": 311,
   "body": "{\"ok\":true,\"guides\":[{\"id\":\"vg-1798649968033\",\"role\":\"group\",\"steps\":[\"Watch the walkthrough\"],\"title\":\"Announcements\",\"module\":\"gp-notices\",\"summary\":\"\",\"category\":\"Announcements\",\"duration\":\"0:31\",\"",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "allow",
   "id": "api:GET:/api/super-admin/guides:teacher",
   "status": 200,
-  "ms": 323,
+  "ms": 318,
   "body": "{\"ok\":true,\"guides\":[{\"id\":\"vg-1798649968033\",\"role\":\"group\",\"steps\":[\"Watch the walkthrough\"],\"title\":\"Announcements\",\"module\":\"gp-notices\",\"summary\":\"\",\"category\":\"Announcements\",\"duration\":\"0:31\",\"",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "allow",
   "id": "api:GET:/api/super-admin/guides:parent",
   "status": 200,
-  "ms": 334,
+  "ms": 1244,
   "body": "{\"ok\":true,\"guides\":[{\"id\":\"vg-1798649968033\",\"role\":\"group\",\"steps\":[\"Watch the walkthrough\"],\"title\":\"Announcements\",\"module\":\"gp-notices\",\"summary\":\"\",\"category\":\"Announcements\",\"duration\":\"0:31\",\"",
   "verdict": "PASS"
  },
@@ -83,7 +83,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/super-admin/guides:anonymous",
   "status": 401,
-  "ms": 178,
+  "ms": 204,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -91,12 +91,12 @@
   "method": "POST",
   "route": "/api/super-admin/guides",
   "role": "superadmin",
-  "expect": "deny (403)",
+  "expect": "allow",
   "id": "api:POST:/api/super-admin/guides:superadmin",
   "status": 400,
-  "ms": 235,
+  "ms": 289,
   "body": "{\"ok\":false,\"error\":\"A guide with role, title and duration is required.\"}",
-  "verdict": "REVIEW"
+  "verdict": "PASS"
  },
  {
   "method": "POST",
@@ -105,7 +105,7 @@
   "expect": "allow",
   "id": "api:POST:/api/super-admin/guides:owner",
   "status": 403,
-  "ms": 252,
+  "ms": 253,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -116,7 +116,7 @@
   "expect": "allow",
   "id": "api:POST:/api/super-admin/guides:admin",
   "status": 403,
-  "ms": 285,
+  "ms": 310,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -127,7 +127,7 @@
   "expect": "allow",
   "id": "api:POST:/api/super-admin/guides:accountant",
   "status": 403,
-  "ms": 214,
+  "ms": 363,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -138,7 +138,7 @@
   "expect": "allow",
   "id": "api:POST:/api/super-admin/guides:teacher",
   "status": 403,
-  "ms": 240,
+  "ms": 257,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -149,7 +149,7 @@
   "expect": "allow",
   "id": "api:POST:/api/super-admin/guides:parent",
   "status": 403,
-  "ms": 304,
+  "ms": 285,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -160,7 +160,7 @@
   "expect": "deny (401)",
   "id": "api:PATCH:/api/super-admin/guides:anonymous",
   "status": 401,
-  "ms": 194,
+  "ms": 181,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -168,12 +168,12 @@
   "method": "PATCH",
   "route": "/api/super-admin/guides",
   "role": "superadmin",
-  "expect": "deny (403)",
+  "expect": "allow",
   "id": "api:PATCH:/api/super-admin/guides:superadmin",
   "status": 400,
-  "ms": 196,
+  "ms": 195,
   "body": "{\"ok\":false,\"error\":\"Guide id is required.\"}",
-  "verdict": "REVIEW"
+  "verdict": "PASS"
  },
  {
   "method": "PATCH",
@@ -182,7 +182,7 @@
   "expect": "allow",
   "id": "api:PATCH:/api/super-admin/guides:owner",
   "status": 403,
-  "ms": 238,
+  "ms": 236,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -193,7 +193,7 @@
   "expect": "allow",
   "id": "api:PATCH:/api/super-admin/guides:admin",
   "status": 403,
-  "ms": 244,
+  "ms": 224,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -204,7 +204,7 @@
   "expect": "allow",
   "id": "api:PATCH:/api/super-admin/guides:accountant",
   "status": 403,
-  "ms": 198,
+  "ms": 215,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -215,7 +215,7 @@
   "expect": "allow",
   "id": "api:PATCH:/api/super-admin/guides:teacher",
   "status": 403,
-  "ms": 188,
+  "ms": 230,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -226,7 +226,7 @@
   "expect": "allow",
   "id": "api:PATCH:/api/super-admin/guides:parent",
   "status": 403,
-  "ms": 230,
+  "ms": 210,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -237,7 +237,7 @@
   "expect": "deny (401)",
   "id": "api:DELETE:/api/super-admin/guides:anonymous",
   "status": 401,
-  "ms": 180,
+  "ms": 197,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -245,12 +245,12 @@
   "method": "DELETE",
   "route": "/api/super-admin/guides",
   "role": "superadmin",
-  "expect": "deny (403)",
+  "expect": "allow",
   "id": "api:DELETE:/api/super-admin/guides:superadmin",
   "status": 400,
-  "ms": 202,
+  "ms": 201,
   "body": "{\"ok\":false,\"error\":\"Guide id is required.\"}",
-  "verdict": "REVIEW"
+  "verdict": "PASS"
  },
  {
   "method": "DELETE",
@@ -259,7 +259,7 @@
   "expect": "allow",
   "id": "api:DELETE:/api/super-admin/guides:owner",
   "status": 403,
-  "ms": 191,
+  "ms": 188,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -270,7 +270,7 @@
   "expect": "allow",
   "id": "api:DELETE:/api/super-admin/guides:admin",
   "status": 403,
-  "ms": 215,
+  "ms": 224,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -281,7 +281,7 @@
   "expect": "allow",
   "id": "api:DELETE:/api/super-admin/guides:accountant",
   "status": 403,
-  "ms": 240,
+  "ms": 196,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -292,7 +292,7 @@
   "expect": "allow",
   "id": "api:DELETE:/api/super-admin/guides:teacher",
   "status": 403,
-  "ms": 217,
+  "ms": 222,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -303,7 +303,7 @@
   "expect": "allow",
   "id": "api:DELETE:/api/super-admin/guides:parent",
   "status": 403,
-  "ms": 226,
+  "ms": 213,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  }

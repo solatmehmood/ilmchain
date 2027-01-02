@@ -1,0 +1,34 @@
+{
+ "id": "api:GET:/api/academic-session:input",
+ "role": "admin",
+ "res": [
+  {
+   "q": "",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"name\":\"2027–28\",\"term\":\"Term 1\",\"startDate\":\"2027-04-01\",\"endDate\":\"2028-03-31\"}"
+  },
+  {
+   "q": "?id=abc&studentId=zz&campusId=1%27&schoolId=%3Cx%3E",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"name\":\"2027–28\",\"term\":\"Term 1\",\"startDate\":\"2027-04-01\",\"endDate\":\"2028-03-31\"}"
+  },
+  {
+   "q": "?month=2026-99&since=bad&limit=-1&offset=x&date=31-02-2026",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"name\":\"2027–28\",\"term\":\"Term 1\",\"startDate\":\"2027-04-01\",\"endDate\":\"2028-03-31\"}"
+  },
+  {
+   "q": "?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"name\":\"2027–28\",\"term\":\"Term 1\",\"startDate\":\"2027-04-01\",\"endDate\":\"2028-03-31\"}"
+  }
+ ]
+}

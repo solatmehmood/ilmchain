@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/teacher/diary:anonymous",
   "status": 401,
-  "ms": 207,
+  "ms": 198,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -17,7 +17,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/teacher/diary:superadmin",
   "status": 403,
-  "ms": 201,
+  "ms": 187,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -28,7 +28,7 @@
   "expect": "allow",
   "id": "api:GET:/api/teacher/diary:owner",
   "status": 200,
-  "ms": 272,
+  "ms": 252,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"diary\":[{\"id\":\"d6271b48-07a9-4a9c-9de8-3a9fea00f645\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"ac94d585-dce4-407c-8f53-64c8c2f4c343\",\"session_id\":\"5",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "allow",
   "id": "api:GET:/api/teacher/diary:admin",
   "status": 200,
-  "ms": 299,
+  "ms": 267,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"diary\":[{\"id\":\"67fbf7ea-f84b-4f40-a3c6-abcc92dbf8db\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"session_id\":\"5",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/teacher/diary:accountant",
   "status": 403,
-  "ms": 216,
+  "ms": 212,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "allow",
   "id": "api:GET:/api/teacher/diary:teacher",
   "status": 200,
-  "ms": 314,
+  "ms": 251,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"diary\":[{\"id\":\"cf2b3143-99be-44c5-b0e3-72d411520ad8\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"session_id\":\"5",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/teacher/diary:parent",
   "status": 403,
-  "ms": 190,
+  "ms": 198,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -83,7 +83,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/teacher/diary:anonymous",
   "status": 401,
-  "ms": 193,
+  "ms": 200,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -94,7 +94,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/teacher/diary:superadmin",
   "status": 403,
-  "ms": 235,
+  "ms": 258,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -105,7 +105,7 @@
   "expect": "allow",
   "id": "api:POST:/api/teacher/diary:owner",
   "status": 403,
-  "ms": 299,
+  "ms": 246,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -116,7 +116,7 @@
   "expect": "allow",
   "id": "api:POST:/api/teacher/diary:admin",
   "status": 400,
-  "ms": 242,
+  "ms": 259,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -127,7 +127,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/teacher/diary:accountant",
   "status": 403,
-  "ms": 331,
+  "ms": 235,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -138,7 +138,7 @@
   "expect": "allow",
   "id": "api:POST:/api/teacher/diary:teacher",
   "status": 400,
-  "ms": 216,
+  "ms": 255,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -149,7 +149,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/teacher/diary:parent",
   "status": 403,
-  "ms": 219,
+  "ms": 253,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -160,7 +160,7 @@
   "expect": "deny (401)",
   "id": "api:DELETE:/api/teacher/diary:anonymous",
   "status": 401,
-  "ms": 184,
+  "ms": 179,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -171,7 +171,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/teacher/diary:superadmin",
   "status": 403,
-  "ms": 231,
+  "ms": 316,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -182,7 +182,7 @@
   "expect": "allow",
   "id": "api:DELETE:/api/teacher/diary:owner",
   "status": 403,
-  "ms": 352,
+  "ms": 260,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -193,7 +193,7 @@
   "expect": "allow",
   "id": "api:DELETE:/api/teacher/diary:admin",
   "status": 400,
-  "ms": 276,
+  "ms": 236,
   "body": "{\"ok\":false,\"error\":\"id must be a valid id.\"}",
   "verdict": "PASS"
  },
@@ -204,7 +204,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/teacher/diary:accountant",
   "status": 403,
-  "ms": 264,
+  "ms": 279,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -215,7 +215,7 @@
   "expect": "allow",
   "id": "api:DELETE:/api/teacher/diary:teacher",
   "status": 400,
-  "ms": 219,
+  "ms": 230,
   "body": "{\"ok\":false,\"error\":\"id must be a valid id.\"}",
   "verdict": "PASS"
  },
@@ -226,7 +226,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/teacher/diary:parent",
   "status": 403,
-  "ms": 279,
+  "ms": 247,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/executive/expenses:anonymous",
   "status": 401,
-  "ms": 204,
+  "ms": 383,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -17,7 +17,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/expenses:superadmin",
   "status": 403,
-  "ms": 198,
+  "ms": 219,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -28,7 +28,7 @@
   "expect": "allow",
   "id": "api:GET:/api/executive/expenses:owner",
   "status": 200,
-  "ms": 392,
+  "ms": 674,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"payroll\":[{\"campus_id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"month\":\"2027-01\",\"amount\":39500},{\"campus_id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"month\":\"2026-12\",\"amo",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/expenses:admin",
   "status": 403,
-  "ms": 185,
+  "ms": 299,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/expenses:accountant",
   "status": 403,
-  "ms": 205,
+  "ms": 291,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/expenses:teacher",
   "status": 403,
-  "ms": 217,
+  "ms": 195,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/expenses:parent",
   "status": 403,
-  "ms": 188,
+  "ms": 209,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -83,7 +83,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/executive/expenses:anonymous",
   "status": 401,
-  "ms": 253,
+  "ms": 202,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -94,7 +94,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/executive/expenses:superadmin",
   "status": 403,
-  "ms": 220,
+  "ms": 238,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -105,7 +105,7 @@
   "expect": "allow",
   "id": "api:POST:/api/executive/expenses:owner",
   "status": 403,
-  "ms": 228,
+  "ms": 236,
   "body": "{\"ok\":false,\"error\":\"Expenses are entered by the School Admin.\"}",
   "verdict": "REVIEW"
  },
@@ -116,7 +116,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/executive/expenses:admin",
   "status": 403,
-  "ms": 233,
+  "ms": 335,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -127,7 +127,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/executive/expenses:accountant",
   "status": 403,
-  "ms": 650,
+  "ms": 333,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -138,7 +138,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/executive/expenses:teacher",
   "status": 403,
-  "ms": 366,
+  "ms": 233,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -149,7 +149,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/executive/expenses:parent",
   "status": 403,
-  "ms": 265,
+  "ms": 232,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

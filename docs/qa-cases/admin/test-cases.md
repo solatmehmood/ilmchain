@@ -477,5 +477,5 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 |---|---|---|---|---|
 | AD-SESSION-END-01 | Security | Delete cookies on Account Settings, press Save Changes | Login page; "Your session ended. Sign in again." | Pass 2027-01-01 (staging) |
 | AD-FINE-01 | Regression | Overdue fees amount on Overview, Students card and Reports defaulters | Includes the late fine, same as the Accountant | Not run |
-| AD-OFF-01 | Security | Module off: DELETE timetable, class subject, syllabus topic, syllabus progress | 403 | Not run |
+| AD-OFF-01 | Security | Module off: DELETE timetable, class subject, syllabus topic, syllabus progress | 403 | Pass 2027-01-02 |
 | AD-RES-01 | Regression | Resize phone to laptop, collapse sidebar on Results | Table fits its card, no sideways scroll | Not run |
