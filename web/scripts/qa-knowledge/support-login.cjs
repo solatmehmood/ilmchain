@@ -191,13 +191,29 @@ async function lifecycleChecks(ctx) {
   check('expiry: the real user stays signed in', (await alive(own)) === 200);
 }
 
+async function peopleChecks(ctx) {
+  const sa = await signedInSa(ctx);
+  const url = `/api/super-admin/schools/${ctx.school.id}/users`;
+  const off = await makeUser('inactive', 'parent', ctx.school.id, null, { is_active: false });
+  const res = await sa.call('GET', url);
+  const users = res.json?.users ?? [];
+  check('people: lists the school accounts', res.status === 200 && users.some((u) => u.id === ctx.teacher.id && u.campus === 'Campus 1'), `${res.status}`);
+  check('people: inactive accounts are left out', res.status === 200 && !users.some((u) => u.id === off.id));
+  check('people: only this school, never a Super Admin', res.status === 200 && users.every((u) => u.role !== 'superadmin' && u.email.startsWith(tag)) && !users.some((u) => u.email.includes('locked-teacher')));
+  check('people: enabled roles', ['group', 'admin', 'accountant', 'teacher', 'parent'].every((r) => res.json?.roles?.includes(r)), JSON.stringify(res.json?.roles));
+  const own = browser(APP);
+  await own.signIn(ctx.teacher.email);
+  check('people: refused to a teacher', (await own.call('GET', url)).status === 403);
+  check('people: unknown school', (await sa.call('GET', '/api/super-admin/schools/99999999-9999-9999-9999-999999999999/users')).status === 404);
+}
+
 async function main() {
   const ctx = {};
   ctx.school = await makeSchool('one');
   ctx.sa = await makeUser('sa', 'superadmin', null, null);
   ctx.teacher = await makeUser('teacher', 'teacher', ctx.school.id, ctx.school.campusId);
   const only = process.env.ONLY;
-  const suites = { db: dbChecks, entry: entryChecks, lifecycle: lifecycleChecks };
+  const suites = { db: dbChecks, entry: entryChecks, lifecycle: lifecycleChecks, people: peopleChecks };
   for (const [name, run] of Object.entries(suites)) if (!only || only === name) await run(ctx);
 }
 
