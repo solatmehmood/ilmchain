@@ -67,3 +67,5 @@ Update this file whenever a skill is added, renamed or removed.
 - `web/scripts/staging-qa/state-tests.cjs`: billing states, locked-school writes, soft delete/restore and parallel money writes on `stg-run-1224`.
 
 - Staging runners (`web/scripts/staging-qa/`): `support-login-stg.cjs`, `billing-state.cjs`, `cross-school.cjs`, `lifecycle-e2e.cjs`.
+
+Release check scripts (2027-01-02), `web/scripts/qa-knowledge/` (local, temporary school): release-walk, httponly, csp-login, session-gate, parent-proof, campus-admin, money-screen, due-checks, billing-job, newyear-e2e. `web/scripts/staging-qa/`: gate-check, post-deploy, proof-stg.

@@ -166,3 +166,4 @@ Run 2026-12-28 on a throwaway school (`qa-acc`). Runners: `web/scripts/qa-knowle
 | AC-RCPT-01 | Smoke | Record a fee payment for a student with a guardian e-mail | Payment saved; one receipt e-mail (amount, receipt number, remaining) logged and sent | Pass 2027-01-02 |
 | AC-RCPT-02 | Regression | Record a payment for a student with no guardian e-mail | Payment saved; no e-mail, no error | Pass 2027-01-02 |
 | AC-REM-01 | Regression | Send an overdue reminder for a student with an unpaid past-due fee | One e-mail logged and sent; names the student, amount and due date | Pass 2027-01-02 (staging, log only; new wording not checked) |
+| AC-PRF-01 | Regression | Collections: a parent's proof is listed; View, Reject with a reason, or Record Payment | File opens; reason reaches the parent; recorded payment carries the file and the proof leaves the list | Pass 2027-01-02 (local; reject also staging) |
