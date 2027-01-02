@@ -26,6 +26,7 @@ const must = r => { if (r.error) throw new Error(r.error.message); return r.data
     want.forEach(([key, , event], i) => check(count(a, i).join() === event + '/queued', `${key}: exactly one ${event} (${count(a, i)})`));
     await run(); check((await logs()).length === 4, 'another run the same day sends nothing again');
   } catch (e) { failed++; console.log('CRASH', e.message); } finally {
+    if (touched) await (saved ? S.from('platform_settings').update({ value: saved.value }).eq('key', 'billing_emails') : S.from('platform_settings').delete().eq('key', 'billing_emails'));
     if (ids.length) { await S.from('notification_logs').delete().in('school_id', ids); const d = await S.from('schools').delete().in('id', ids); console.log('cleanup', d.error?.message || 'ok'); }
   }
   console.log(failed ? failed + ' FAILED' : 'ALL PASS');

@@ -113,7 +113,7 @@ export function ClassFeesView() {
                       </td>
                       <td className="num">{feeOf(x.cls)}</td>
                       <td className="num">{money(x.billed)}</td>
-                      <td className="num" style={{ color: "var(--emerald)" }}>
+                      <td className="num" style={{ color: "var(--green-tx)" }}>
                         {money(x.got)}
                       </td>
                       <td className="num strong">{x.bal ? money(x.bal) : "—"}</td>

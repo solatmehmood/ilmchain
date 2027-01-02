@@ -146,7 +146,7 @@ export function CollectionsView() {
                       <td className="nw">
                         <span className="chip">{p.method}</span>
                       </td>
-                      <td className="nw strong" style={{ color: "var(--emerald)" }}>
+                      <td className="nw strong" style={{ color: "var(--green-tx)" }}>
                         {money(p.amount)}
                       </td>
                       <td>

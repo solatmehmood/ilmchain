@@ -902,7 +902,7 @@ button.input[aria-expanded="true"]{border-color:var(--navy-3);box-shadow:0 0 0 3
 .pc-day span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--fill-2);font-size:12.5px;font-weight:600}
 .pc-day.next span{background:none;color:var(--muted);box-shadow:inset 0 0 0 1px var(--border)}
 .pc-day.today span{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ic-forest)}
-.pc-home{--pc-p:#15924F;--pc-a:#D92D20;--pc-l:#E8860C;--pc-lv:#2563EB;--pc-h:#475569}
+.pc-home{--pc-p:#0F7A40;--pc-a:#B42318;--pc-l:#8F5200;--pc-lv:#1D4ED8;--pc-h:#475569}
 .pc-day.P span{background:var(--pc-p);color:var(--surface)}.pc-day.A span{background:var(--pc-a);color:var(--surface)}.pc-day.L span{background:var(--pc-l);color:var(--surface)}.pc-day.Lv span{background:var(--pc-lv);color:var(--surface)}
 .pc-day.H span{background:var(--pc-h);color:var(--surface);box-shadow:none}
 .pc-day.H.today span{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ic-forest)}
