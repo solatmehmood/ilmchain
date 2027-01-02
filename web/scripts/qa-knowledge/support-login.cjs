@@ -205,6 +205,14 @@ async function peopleChecks(ctx) {
   await own.signIn(ctx.teacher.email);
   check('people: refused to a teacher', (await own.call('GET', url)).status === 403);
   check('people: unknown school', (await sa.call('GET', '/api/super-admin/schools/99999999-9999-9999-9999-999999999999/users')).status === 404);
+  const anon = browser(APP);
+  check('access: anonymous is refused', (await anon.call('GET', url)).status === 401 && (await ticketFor(anon, ctx.teacher.id)).status === 401);
+  for (const role of ['group', 'admin', 'accountant', 'parent']) {
+    const u = await makeUser(`access-${role}`, role, ctx.school.id, ['group', 'parent'].includes(role) ? null : ctx.school.campusId);
+    const who = browser(APP);
+    await who.signIn(u.email);
+    check(`access: ${role} is refused the list and a ticket`, (await who.call('GET', url)).status === 403 && (await ticketFor(who, ctx.teacher.id)).status === 403);
+  }
 }
 
 // Real browser: SameSite cookies, pop-up, tab reuse and the screen itself. ONLY=ui; screenshots to OUT.

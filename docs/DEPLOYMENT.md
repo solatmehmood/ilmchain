@@ -29,7 +29,7 @@ A push to `dev` deploys staging by itself (`.github/workflows/ci.yml`, after typ
 7. Deploy. Later: Settings -> Domains to attach a custom domain.
 
 ## Support login address
-Each environment needs a second domain on the same Vercel project, set as `NEXT_PUBLIC_SUPPORT_URL` before the build; `NEXT_PUBLIC_APP_URL` must be the address Super Admin uses. Staging: re-point the second alias on every deploy (`deploy:staging` only sets the first) and pass Vercel sign-in once on it. Keep Supabase "single session per user" off.
+Each environment needs a second domain on the same Vercel project, set as `NEXT_PUBLIC_SUPPORT_URL` before the build; `NEXT_PUBLIC_APP_URL` must be the address Super Admin uses. Staging: `ilmchain-staging-support.vercel.app`, re-pointed by `deploy:staging`, **not yet by CI** (the workflow change needs a token with `workflow` scope): after a CI deploy run `vercel alias set <deployment> ilmchain-staging-support.vercel.app`. Pass Vercel sign-in once on it. Keep Supabase "single session per user" off.
 
 ## Function region
 `web/vercel.json` `regions` must match the Supabase database region (staging is Singapore, so `sin1`). The file is shared by staging and production: check the production database region before a production deploy.
