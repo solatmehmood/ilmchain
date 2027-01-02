@@ -214,3 +214,5 @@ Runner: `web/scripts/qa-knowledge/support-login.cjs` (`ONLY=ui` for the browser 
 | SA-SUP-16 | Regression | Support banner at 375px | Text and Exit fully visible, clear of the bottom bar and AI button | Pass 2027-01-02 (local) |
 | SA-MAIL-01 | Regression | Send a password reset, welcome, billing status and billing reminder e-mail | Same layout in each: school name bar, title, details table or button, plain link under the button; readable on a phone | Not run |
 | SA-LOGO-01 | Security | Save a school logo that is a link to another website (Add School, school drawer) | Refused; only an uploaded picture is kept | Not run |
+| SA-LOG-FIND-01 | Regression | New browser opens a school page while signed out, types the school address on `/login` | School sign-in opens; after signing in, the page asked for opens. Reserved or invalid words are refused | Pass 2027-01-02 (local) |
+| SA-SEC-CSP-01 | Security | Open every role's pages, print a result card, play a video guide | Nothing is blocked by the content security policy | Not run (pages Pass 2027-01-02 local; print and video not run) |

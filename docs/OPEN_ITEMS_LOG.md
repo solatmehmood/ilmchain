@@ -26,3 +26,6 @@ Where a note differs from `CLAUDE.md`, `CLAUDE.md` wins. Add new migration and r
 - Salary rules policy speed-up (2026-12-31, branch `fix/day3-open-items`): apply migration `202612460001_salary_rules_policy_initplan.sql` to staging/prod; before or after the code. Applied to local and staging 2026-12-31; prod pending.
 - Profile picture links refused (2026-12-31, branch `fix/avatar-https`): apply migration `202612470001_avatar_data_url_only.sql` to staging/prod; before or after the code. Clears any stored link. Applied to local and staging 2026-12-31; prod pending.
 - Pre-prod fixes (2027-01-02, branch `fix/pre-prod-bugs`): apply migration `202612490001_plan_configs_private.sql` to staging/prod; before or after the code.
+
+## 2027-01-02 `202612500001_access_gate.sql`
+Pending on staging and production. Applied locally. Safe before or after the code. Check after applying: `pgrst.db_pre_request` is set on `authenticator`, and a normal sign-in still loads data. Undo: `alter role authenticator reset pgrst.db_pre_request; notify pgrst, 'reload config';` and drop the three `*_access_gate` policies.

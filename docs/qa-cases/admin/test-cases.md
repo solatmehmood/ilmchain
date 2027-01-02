@@ -481,3 +481,4 @@ Runners: `web/scripts/qa-knowledge/ad-cases/`. Method: `docs/QA_REGRESSION_GUIDE
 | AD-RES-01 | Regression | Resize phone to laptop, collapse sidebar on Results | Table fits its card, no sideways scroll | Not run |
 | AD-LOGO-01 | Security | PATCH branding with `logo_url` of another website (admin, School Owner) | 400; uploaded pictures still save | Pass 2027-01-02 (local, admin) |
 | AD-SESS-01 | Security | Sign out or change password, then read an API with the old session within 8 seconds | 401 | Pass 2027-01-02 (local) |
+| AD-SEC-GATE-01 | Security | Use a signed-out token, or a token of a turned-off role, directly on the database (tables, functions, storage) | Refused; own profile and school stay readable (`scripts/qa-knowledge/session-gate.cjs`) | Pass 2027-01-02 (local) |
