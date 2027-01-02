@@ -1,0 +1,156 @@
+[
+ {
+  "method": "GET",
+  "route": "/api/admin/session",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:GET:/api/admin/session:anonymous",
+  "status": 401,
+  "ms": 187,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/session",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/admin/session:superadmin",
+  "status": 403,
+  "ms": 233,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/session",
+  "role": "owner",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/admin/session:owner",
+  "status": 403,
+  "ms": 257,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/session",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:GET:/api/admin/session:admin",
+  "status": 200,
+  "ms": 260,
+  "body": "{\"ok\":true,\"session\":{\"id\":\"50cd1a12-ec9c-42b8-8c48-fd766e0d3115\",\"name\":\"2026–27\",\"term\":\"Term 2\",\"start_date\":\"2026-04-01\",\"end_date\":\"2027-03-31\"}}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/session",
+  "role": "accountant",
+  "expect": "allow",
+  "id": "api:GET:/api/admin/session:accountant",
+  "status": 200,
+  "ms": 242,
+  "body": "{\"ok\":true,\"session\":{\"id\":\"50cd1a12-ec9c-42b8-8c48-fd766e0d3115\",\"name\":\"2026–27\",\"term\":\"Term 2\",\"start_date\":\"2026-04-01\",\"end_date\":\"2027-03-31\"}}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/session",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/admin/session:teacher",
+  "status": 403,
+  "ms": 195,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/session",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/admin/session:parent",
+  "status": 403,
+  "ms": 199,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/admin/session",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:PATCH:/api/admin/session:anonymous",
+  "status": 401,
+  "ms": 190,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/admin/session",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/admin/session:superadmin",
+  "status": 403,
+  "ms": 241,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/admin/session",
+  "role": "owner",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/admin/session:owner",
+  "status": 403,
+  "ms": 275,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/admin/session",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:PATCH:/api/admin/session:admin",
+  "status": 400,
+  "ms": 243,
+  "body": "{\"ok\":false,\"error\":\"term is required.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/admin/session",
+  "role": "accountant",
+  "expect": "allow",
+  "id": "api:PATCH:/api/admin/session:accountant",
+  "status": 403,
+  "ms": 253,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/admin/session",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/admin/session:teacher",
+  "status": 403,
+  "ms": 670,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/admin/session",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/admin/session:parent",
+  "status": 403,
+  "ms": 248,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ }
+]

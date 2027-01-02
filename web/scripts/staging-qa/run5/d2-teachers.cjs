@@ -1,7 +1,7 @@
 // Day 2: every class teacher reads today's schedule, marks attendance, posts homework and ticks one syllabus topic.
 // Safe to re-run: attendance already saved and a diary title already posted are skipped.
 const { L, logins, wait, shot } = require('./common.cjs'); const g = L.guard('d2-teachers'); const fs = require('fs'), path = require('path');
-const SLUG = { A: 'crescent-model', B: 'margalla-heights', C: 'riverside-academy' };
+const SLUG = { A: 'crescent-model', B: 'margalla-heights', C: 'riverside-academy', D: 'green-valley' };
 const HOMEWORK = [
   ['English', 'Reading: page 42', 'Read page 42 aloud twice at home and copy five new words with their meanings.'],
   ['Mathematics', 'Practice sums, exercise 6', 'Solve questions 1 to 8 of exercise 6 in the homework copy. Show each step.'],
@@ -9,7 +9,8 @@ const HOMEWORK = [
 ];
 (async () => {
   const u = logins(); const b = await L.launch(); const file = path.join(L.OUT, 'd2-attendance.json'); const sheet = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : {};
-  const keys = Object.keys(u).filter(k => /^[ABC]\d_T\d_EMAIL$/.test(k)).map(k => k.slice(0, -6));
+  const keys = Object.keys(u).filter(k => /^[ABCD]\d_T\d_EMAIL$/.test(k)).map(k => k.slice(0, -6));
+  if (process.env.ONLY) keys.splice(0, keys.length, ...keys.filter(k => k.startsWith(process.env.ONLY)));
   let n = 0;
   for (const k of keys) {
     const ctx = await L.newContext(b, { viewport: { width: 1440, height: 900 } }); const i = n++;

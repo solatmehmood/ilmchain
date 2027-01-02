@@ -1,0 +1,156 @@
+[
+ {
+  "method": "GET",
+  "route": "/api/accountant/payments",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:GET:/api/accountant/payments:anonymous",
+  "status": 401,
+  "ms": 204,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/accountant/payments",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/accountant/payments:superadmin",
+  "status": 403,
+  "ms": 199,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/accountant/payments",
+  "role": "owner",
+  "expect": "allow",
+  "id": "api:GET:/api/accountant/payments:owner",
+  "status": 200,
+  "ms": 288,
+  "body": "{\"ok\":true,\"mode\":\"supabase\",\"payments\":[{\"id\":\"131f447e-c976-45be-b699-5616ec7dfabf\",\"receipt_no\":\"RC-89008412\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/accountant/payments",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:GET:/api/accountant/payments:admin",
+  "status": 200,
+  "ms": 285,
+  "body": "{\"ok\":true,\"mode\":\"supabase\",\"payments\":[{\"id\":\"131f447e-c976-45be-b699-5616ec7dfabf\",\"receipt_no\":\"RC-89008412\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/accountant/payments",
+  "role": "accountant",
+  "expect": "allow",
+  "id": "api:GET:/api/accountant/payments:accountant",
+  "status": 200,
+  "ms": 313,
+  "body": "{\"ok\":true,\"mode\":\"supabase\",\"payments\":[{\"id\":\"131f447e-c976-45be-b699-5616ec7dfabf\",\"receipt_no\":\"RC-89008412\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/accountant/payments",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/accountant/payments:teacher",
+  "status": 403,
+  "ms": 190,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/accountant/payments",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/accountant/payments:parent",
+  "status": 403,
+  "ms": 308,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/accountant/payments",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:POST:/api/accountant/payments:anonymous",
+  "status": 401,
+  "ms": 201,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/accountant/payments",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/accountant/payments:superadmin",
+  "status": 403,
+  "ms": 269,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/accountant/payments",
+  "role": "owner",
+  "expect": "allow",
+  "id": "api:POST:/api/accountant/payments:owner",
+  "status": 403,
+  "ms": 246,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "POST",
+  "route": "/api/accountant/payments",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:POST:/api/accountant/payments:admin",
+  "status": 400,
+  "ms": 221,
+  "body": "{\"ok\":false,\"error\":\"challan_id is required.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/accountant/payments",
+  "role": "accountant",
+  "expect": "allow",
+  "id": "api:POST:/api/accountant/payments:accountant",
+  "status": 400,
+  "ms": 285,
+  "body": "{\"ok\":false,\"error\":\"challan_id is required.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/accountant/payments",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/accountant/payments:teacher",
+  "status": 403,
+  "ms": 280,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/accountant/payments",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/accountant/payments:parent",
+  "status": 403,
+  "ms": 325,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ }
+]

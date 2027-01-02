@@ -1,0 +1,79 @@
+[
+ {
+  "method": "GET",
+  "route": "/api/public/school",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:GET:/api/public/school:anonymous",
+  "status": 400,
+  "ms": 213,
+  "body": "{\"ok\":false,\"error\":\"slug or id is required.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "GET",
+  "route": "/api/public/school",
+  "role": "superadmin",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:GET:/api/public/school:superadmin",
+  "status": 400,
+  "ms": 221,
+  "body": "{\"ok\":false,\"error\":\"slug or id is required.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "GET",
+  "route": "/api/public/school",
+  "role": "owner",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:GET:/api/public/school:owner",
+  "status": 400,
+  "ms": 183,
+  "body": "{\"ok\":false,\"error\":\"slug or id is required.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "GET",
+  "route": "/api/public/school",
+  "role": "admin",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:GET:/api/public/school:admin",
+  "status": 400,
+  "ms": 212,
+  "body": "{\"ok\":false,\"error\":\"slug or id is required.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "GET",
+  "route": "/api/public/school",
+  "role": "accountant",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:GET:/api/public/school:accountant",
+  "status": 400,
+  "ms": 200,
+  "body": "{\"ok\":false,\"error\":\"slug or id is required.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "GET",
+  "route": "/api/public/school",
+  "role": "teacher",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:GET:/api/public/school:teacher",
+  "status": 400,
+  "ms": 217,
+  "body": "{\"ok\":false,\"error\":\"slug or id is required.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "GET",
+  "route": "/api/public/school",
+  "role": "parent",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:GET:/api/public/school:parent",
+  "status": 400,
+  "ms": 188,
+  "body": "{\"ok\":false,\"error\":\"slug or id is required.\"}",
+  "verdict": "REVIEW"
+ }
+]

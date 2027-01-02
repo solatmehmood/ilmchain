@@ -6,6 +6,7 @@ const CAST = [
   { key: 'A1_T1', slug: 'crescent-model', subject: 'Mathematics', title: 'Addition and subtraction to 100', topics: 'Exercise 4 and 5: carrying and borrowing', next: 'Shapes around us', nextTopics: 'Circle, square, triangle: chapter 6' },
   { key: 'B1_T1', slug: 'margalla-heights', subject: 'English', title: 'Naming words and doing words', topics: 'Unit 3 grammar and reading', next: 'Short story reading', nextTopics: 'Unit 4, pages 30 to 36' },
   { key: 'C1_T1', slug: 'riverside-academy', subject: 'English', title: 'Spelling and dictation', topics: 'Word list 7 and 8', next: 'Reading aloud', nextTopics: 'Lesson 5' },
+  { key: 'D1_T1', slug: 'green-valley', subject: 'Mathematics', title: 'Multiplication tables 2 to 6', topics: 'Exercise 7', next: 'Measuring length', nextTopics: 'Unit 6' },
 ];
 (async () => {
   const u = logins(); const b = await L.launch(); const s = L.serviceClient();

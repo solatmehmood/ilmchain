@@ -1,0 +1,79 @@
+[
+ {
+  "method": "GET",
+  "route": "/api/parent/children",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:GET:/api/parent/children:anonymous",
+  "status": 401,
+  "ms": 232,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/parent/children",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/parent/children:superadmin",
+  "status": 403,
+  "ms": 200,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/parent/children",
+  "role": "owner",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/parent/children:owner",
+  "status": 403,
+  "ms": 193,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/parent/children",
+  "role": "admin",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/parent/children:admin",
+  "status": 403,
+  "ms": 207,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/parent/children",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/parent/children:accountant",
+  "status": 403,
+  "ms": 200,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/parent/children",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/parent/children:teacher",
+  "status": 403,
+  "ms": 275,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/parent/children",
+  "role": "parent",
+  "expect": "allow",
+  "id": "api:GET:/api/parent/children:parent",
+  "status": 200,
+  "ms": 939,
+  "body": "{\"ok\":true,\"mode\":\"supabase\",\"classTeacher\":\"Amna Rauf\",\"classSubjects\":[\"English\",\"Mathematics\",\"Urdu\"],\"classRanks\":{\"Final Term\":{\"pos\":1,\"of\":1}},\"events\":[{\"id\":\"ev-1798565068364-0\",\"date\":\"2027-",
+  "verdict": "PASS"
+ }
+]

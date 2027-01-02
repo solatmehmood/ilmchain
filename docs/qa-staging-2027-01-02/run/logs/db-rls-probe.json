@@ -1,0 +1,926 @@
+[
+ {
+  "obj": "policy:academic_sessions.sessions_select_scoped (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-acct1 alhira-teacher1 alhira-fam1 alhira-owner alhira-admin1 superadmin"
+ },
+ {
+  "obj": "policy:academic_sessions.sessions_write_scoped_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-owner alhira-admin1 superadmin"
+ },
+ {
+  "obj": "policy:academic_sessions.sessions_write_scoped_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-owner alhira-admin1 superadmin"
+ },
+ {
+  "obj": "policy:academic_sessions.sessions_write_scoped_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-owner alhira-admin1 superadmin"
+ },
+ {
+  "obj": "policy:assets.assets_delete_scoped (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-admin1"
+ },
+ {
+  "obj": "policy:assets.assets_insert_scoped (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-admin1"
+ },
+ {
+  "obj": "policy:assets.assets_select_scoped (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:assets.assets_update_scoped (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-admin1"
+ },
+ {
+  "obj": "policy:attendance.attendance_select_scoped (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-teacher1 alhira-fam1 alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:attendance.attendance_write_admin_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:attendance.attendance_write_admin_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:attendance.attendance_write_admin_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:attendance.attendance_write_class_teacher_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:attendance.attendance_write_class_teacher_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:attendance.attendance_write_class_teacher_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:campus_salary_rules.campus_salary_rules_select (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-acct1 alhira-owner alhira-admin1 superadmin"
+ },
+ {
+  "obj": "policy:campus_salary_rules.campus_salary_rules_write_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-acct1 alhira-admin1"
+ },
+ {
+  "obj": "policy:campus_salary_rules.campus_salary_rules_write_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-acct1 alhira-admin1"
+ },
+ {
+  "obj": "policy:campus_salary_rules.campus_salary_rules_write_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-acct1 alhira-admin1"
+ },
+ {
+  "obj": "policy:campuses.campuses_select_scoped (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-acct1 alhira-teacher1 alhira-fam1 alhira-owner alhira-admin1 superadmin"
+ },
+ {
+  "obj": "policy:campuses.campuses_write_admin_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-owner superadmin"
+ },
+ {
+  "obj": "policy:campuses.campuses_write_admin_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-owner superadmin"
+ },
+ {
+  "obj": "policy:campuses.campuses_write_admin_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-owner superadmin"
+ },
+ {
+  "obj": "policy:class_subjects.class_subjects_select (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-teacher1 alhira-fam1 alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:class_subjects.class_subjects_write_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-admin1"
+ },
+ {
+  "obj": "policy:class_subjects.class_subjects_write_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-admin1"
+ },
+ {
+  "obj": "policy:class_subjects.class_subjects_write_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-admin1"
+ },
+ {
+  "obj": "policy:classes_sections.classes_select_scoped (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-acct1 alhira-teacher1 alhira-fam1 alhira-owner alhira-admin1 superadmin"
+ },
+ {
+  "obj": "policy:classes_sections.classes_write_admin_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:classes_sections.classes_write_admin_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:classes_sections.classes_write_admin_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:diary_entries.diary_select_scoped (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-acct1 alhira-teacher1 alhira-fam1 alhira-owner alhira-admin1 superadmin"
+ },
+ {
+  "obj": "policy:diary_entries.diary_write_admin_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:diary_entries.diary_write_admin_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:diary_entries.diary_write_admin_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:diary_entries.diary_write_own_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:diary_entries.diary_write_own_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:diary_entries.diary_write_own_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:discount_rules.discount_rules_select_scoped (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-acct1 alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:discount_rules.discount_rules_write_scoped_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:discount_rules.discount_rules_write_scoped_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-owner"
+ },
+ {
+  "obj": "policy:discount_rules.discount_rules_write_scoped_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:exam_marks.exam_marks_select_scoped (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=roshan-acct1 anon=E42501 foreign=none entitled=roshan-owner roshan-admin1 roshan-teacher1 roshan-fam1"
+ },
+ {
+  "obj": "policy:exam_marks.exam_marks_write_admin_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=roshan-acct1 anon=0 foreign=none entitled=roshan-admin1 roshan-teacher1"
+ },
+ {
+  "obj": "policy:exam_marks.exam_marks_write_admin_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=roshan-acct1 anon=0 foreign=none entitled=roshan-admin1 roshan-teacher1"
+ },
+ {
+  "obj": "policy:exam_marks.exam_marks_write_admin_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=roshan-acct1 anon=0 foreign=none entitled=roshan-admin1 roshan-teacher1"
+ },
+ {
+  "obj": "policy:exam_marks.exam_marks_write_class_teacher_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=roshan-acct1 anon=0 foreign=none entitled=roshan-admin1 roshan-teacher1"
+ },
+ {
+  "obj": "policy:exam_marks.exam_marks_write_class_teacher_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=roshan-acct1 anon=0 foreign=none entitled=roshan-admin1 roshan-teacher1"
+ },
+ {
+  "obj": "policy:exam_marks.exam_marks_write_class_teacher_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=roshan-acct1 anon=0 foreign=none entitled=roshan-admin1 roshan-teacher1"
+ },
+ {
+  "obj": "policy:expenses.expenses_delete_scoped (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-acct1 alhira-admin1"
+ },
+ {
+  "obj": "policy:expenses.expenses_insert_scoped (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-acct1 alhira-admin1"
+ },
+ {
+  "obj": "policy:expenses.expenses_select_scoped (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-acct1 alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:expenses.expenses_update_scoped (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-acct1 alhira-admin1"
+ },
+ {
+  "obj": "policy:fee_challans.challans_select_scoped (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-acct1 alhira-fam1 alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:fee_challans.challans_write_scoped_del (DELETE)",
+  "check_name": "tenant",
+  "ok": false,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=NOBODY"
+ },
+ {
+  "obj": "policy:fee_challans.challans_write_scoped_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": false,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=NOBODY"
+ },
+ {
+  "obj": "policy:fee_challans.challans_write_scoped_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-acct1 alhira-admin1"
+ },
+ {
+  "obj": "policy:fee_payments.payments_select_scoped (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-acct1 alhira-fam1 alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:fee_structures.fee_structures_select_scoped (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-acct1 alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:fee_structures.fee_structures_write_scoped_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-acct1 alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:fee_structures.fee_structures_write_scoped_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-acct1 alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:fee_structures.fee_structures_write_scoped_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-acct1 alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:issues.issues_insert_scoped (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-fam1"
+ },
+ {
+  "obj": "policy:issues.issues_select_scoped (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-fam1 alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:issues.issues_update_admin (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:monthly_activities.monthly_activities_select_scoped (SELECT)",
+  "check_name": "tenant",
+  "ok": false,
+  "info": "victim=n/a anon=E42501 foreign=none entitled=NOBODY"
+ },
+ {
+  "obj": "policy:monthly_activities.monthly_activities_write_scoped_del (DELETE)",
+  "check_name": "tenant",
+  "ok": false,
+  "info": "victim=n/a anon=0 foreign=none entitled=NOBODY"
+ },
+ {
+  "obj": "policy:monthly_activities.monthly_activities_write_scoped_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": false,
+  "info": "victim=n/a anon=0 foreign=none entitled=NOBODY"
+ },
+ {
+  "obj": "policy:monthly_activities.monthly_activities_write_scoped_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": false,
+  "info": "victim=n/a anon=0 foreign=none entitled=NOBODY"
+ },
+ {
+  "obj": "policy:notices.notices_select_scoped (SELECT)",
+  "check_name": "tenant",
+  "ok": false,
+  "info": "victim=n/a anon=E42501 foreign=none entitled=NOBODY"
+ },
+ {
+  "obj": "policy:notices.notices_write_scoped_del (DELETE)",
+  "check_name": "tenant",
+  "ok": false,
+  "info": "victim=n/a anon=0 foreign=none entitled=NOBODY"
+ },
+ {
+  "obj": "policy:notices.notices_write_scoped_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": false,
+  "info": "victim=n/a anon=0 foreign=none entitled=NOBODY"
+ },
+ {
+  "obj": "policy:notices.notices_write_scoped_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": false,
+  "info": "victim=n/a anon=0 foreign=none entitled=NOBODY"
+ },
+ {
+  "obj": "policy:notification_logs.notif_logs_select_scoped (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-acct1 alhira-owner alhira-admin1 superadmin"
+ },
+ {
+  "obj": "policy:objects.avatars_public_read (SELECT)",
+  "check_name": "storage",
+  "ok": true,
+  "info": "bucket=avatars anon=E42501 entitled=roshan-acct1 roshan-owner roshan-admin1 alhira-acct1 alhira-teacher1 roshan-teacher1 roshan-fam1 alhira-fam1 alhira-owner alhira-admin1 superadmin "
+ },
+ {
+  "obj": "policy:objects.avatars_self_write (ALL)",
+  "check_name": "storage",
+  "ok": true,
+  "info": "bucket=avatars anon=E42501 entitled=alhira-admin1 "
+ },
+ {
+  "obj": "policy:objects.logos_public_read (SELECT)",
+  "check_name": "storage",
+  "ok": true,
+  "info": "bucket=logos anon=E42501 entitled=roshan-acct1 roshan-owner roshan-admin1 alhira-acct1 alhira-teacher1 roshan-teacher1 roshan-fam1 alhira-fam1 alhira-owner alhira-admin1 superadmin "
+ },
+ {
+  "obj": "policy:objects.logos_tenant_write (ALL)",
+  "check_name": "storage",
+  "ok": true,
+  "info": "bucket=logos anon=E42501 entitled=alhira-owner alhira-admin1 superadmin "
+ },
+ {
+  "obj": "policy:objects.receipts_accountant_write (ALL)",
+  "check_name": "storage",
+  "ok": true,
+  "info": "bucket=receipts anon=E42501 entitled=alhira-acct1 alhira-admin1 "
+ },
+ {
+  "obj": "policy:objects.receipts_tenant_read (SELECT)",
+  "check_name": "storage",
+  "ok": true,
+  "info": "bucket=receipts anon=E42501 entitled=alhira-acct1 alhira-owner alhira-admin1 superadmin "
+ },
+ {
+  "obj": "policy:objects.student_photos_admin_write (ALL)",
+  "check_name": "storage",
+  "ok": true,
+  "info": "bucket=student-photos anon=E42501 entitled=alhira-admin1 "
+ },
+ {
+  "obj": "policy:objects.student_photos_tenant_read (SELECT)",
+  "check_name": "storage",
+  "ok": true,
+  "info": "bucket=student-photos anon=E42501 entitled=alhira-acct1 alhira-teacher1 alhira-owner alhira-admin1 superadmin "
+ },
+ {
+  "obj": "policy:objects.video_guides_auth_read (SELECT)",
+  "check_name": "storage",
+  "ok": true,
+  "info": "bucket=video-guides anon=E42501 entitled=roshan-acct1 roshan-owner roshan-admin1 alhira-acct1 alhira-teacher1 roshan-teacher1 roshan-fam1 alhira-fam1 alhira-owner alhira-admin1 superadmin "
+ },
+ {
+  "obj": "policy:objects.video_guides_sa_write (ALL)",
+  "check_name": "storage",
+  "ok": true,
+  "info": "bucket=video-guides anon=E42501 entitled=superadmin "
+ },
+ {
+  "obj": "policy:online_classes.online_select_scoped (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-acct1 alhira-teacher1 alhira-fam1 alhira-owner alhira-admin1 superadmin"
+ },
+ {
+  "obj": "policy:online_classes.online_write_admin_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:online_classes.online_write_admin_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:online_classes.online_write_admin_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:online_classes.online_write_own_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:online_classes.online_write_own_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:online_classes.online_write_own_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:parent_students.parent_students_select_scoped (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-acct1 alhira-fam1 alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:payroll_slips.payroll_slips_select (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-acct1 alhira-teacher1 alhira-owner alhira-admin1 superadmin"
+ },
+ {
+  "obj": "policy:payroll_slips.payroll_slips_write_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-acct1 alhira-admin1"
+ },
+ {
+  "obj": "policy:payroll_slips.payroll_slips_write_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-acct1 alhira-admin1"
+ },
+ {
+  "obj": "policy:payroll_slips.payroll_slips_write_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-acct1 alhira-admin1"
+ },
+ {
+  "obj": "policy:plan_configs.plan_configs_read_all (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=n/a anon=E42501 foreign=none entitled=roshan-acct1 roshan-owner roshan-admin1 alhira-acct1 alhira-teacher1 roshan-teacher1 roshan-fam1 alhira-fam1 alhira-owner alhira-admin1 superadmin"
+ },
+ {
+  "obj": "policy:plan_configs.plan_configs_sa_write (ALL)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=n/a anon=0 foreign=none entitled=superadmin superadmin"
+ },
+ {
+  "obj": "policy:platform_settings.platform_settings_superadmin (ALL)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=n/a anon=0 foreign=none entitled=superadmin superadmin"
+ },
+ {
+  "obj": "policy:profiles.profiles_select_scoped (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-acct1 alhira-teacher1 alhira-fam1 alhira-owner alhira-admin1 superadmin"
+ },
+ {
+  "obj": "policy:profiles.profiles_update_self_or_admin (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-acct1 alhira-teacher1 alhira-fam1 alhira-owner alhira-admin1 superadmin"
+ },
+ {
+  "obj": "policy:promotion_batches.promotion_batches_select (SELECT)",
+  "check_name": "tenant",
+  "ok": false,
+  "info": "victim=n/a anon=E42501 foreign=none entitled=NOBODY"
+ },
+ {
+  "obj": "policy:promotion_items.promotion_items_select (SELECT)",
+  "check_name": "tenant",
+  "ok": false,
+  "info": "victim=n/a anon=E42501 foreign=none entitled=NOBODY"
+ },
+ {
+  "obj": "policy:promotion_recommendations.promotion_recommendations_select (SELECT)",
+  "check_name": "tenant",
+  "ok": false,
+  "info": "victim=n/a anon=E42501 foreign=none entitled=NOBODY"
+ },
+ {
+  "obj": "policy:school_payments.school_payments_superadmin_insert (INSERT)",
+  "check_name": "tenant",
+  "ok": false,
+  "info": "victim=n/a anon=0 foreign=none entitled=NOBODY"
+ },
+ {
+  "obj": "policy:school_payments.school_payments_superadmin_select (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=n/a anon=E42501 foreign=none entitled=superadmin"
+ },
+ {
+  "obj": "policy:schools.schools_sa_all (ALL)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=superadmin superadmin"
+ },
+ {
+  "obj": "policy:schools.schools_select_scoped (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-acct1 alhira-teacher1 alhira-fam1 alhira-owner alhira-admin1 superadmin"
+ },
+ {
+  "obj": "policy:staff_attendance.staff_attendance_select_scoped (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-acct1 alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:staff_attendance.staff_attendance_write_scoped_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:staff_attendance.staff_attendance_write_scoped_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:staff_attendance.staff_attendance_write_scoped_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:staff_salaries.staff_salaries_select (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-acct1 alhira-owner alhira-admin1 superadmin"
+ },
+ {
+  "obj": "policy:staff_salaries.staff_salaries_write_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-acct1 alhira-admin1"
+ },
+ {
+  "obj": "policy:staff_salaries.staff_salaries_write_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-acct1 alhira-admin1"
+ },
+ {
+  "obj": "policy:staff_salaries.staff_salaries_write_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-acct1 alhira-admin1"
+ },
+ {
+  "obj": "policy:student_enrollments.student_enrollments_select (SELECT)",
+  "check_name": "tenant",
+  "ok": false,
+  "info": "victim=n/a anon=E42501 foreign=none entitled=NOBODY"
+ },
+ {
+  "obj": "policy:students.students_select_scoped (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-acct1 alhira-fam1 alhira-owner alhira-admin1 superadmin"
+ },
+ {
+  "obj": "policy:students.students_write_admin_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:students.students_write_admin_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:students.students_write_admin_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:syllabus_topics.syllabus_topics_select (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-teacher1 alhira-fam1 alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:syllabus_topics.syllabus_topics_write_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:syllabus_topics.syllabus_topics_write_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": false,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=NOBODY"
+ },
+ {
+  "obj": "policy:syllabus_topics.syllabus_topics_write_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:test_marks.test_marks_read_staff (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=roshan-acct1 anon=E42501 foreign=none entitled=roshan-owner roshan-admin1 roshan-teacher1"
+ },
+ {
+  "obj": "policy:test_marks.test_marks_write_own_test_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=roshan-acct1 anon=0 foreign=none entitled=roshan-teacher1"
+ },
+ {
+  "obj": "policy:test_marks.test_marks_write_own_test_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=roshan-acct1 anon=0 foreign=none entitled=roshan-teacher1"
+ },
+ {
+  "obj": "policy:test_marks.test_marks_write_own_test_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=roshan-acct1 anon=0 foreign=none entitled=roshan-teacher1"
+ },
+ {
+  "obj": "policy:tests.tests_select_scoped (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-acct1 alhira-teacher1 alhira-fam1 alhira-owner alhira-admin1 superadmin"
+ },
+ {
+  "obj": "policy:tests.tests_write_admin_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:tests.tests_write_admin_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:tests.tests_write_admin_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:tests.tests_write_own_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:tests.tests_write_own_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:tests.tests_write_own_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:timetable_period_times.timetable_period_times_select (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-teacher1 alhira-fam1 alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:timetable_period_times.timetable_period_times_write_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-admin1"
+ },
+ {
+  "obj": "policy:timetable_period_times.timetable_period_times_write_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-admin1"
+ },
+ {
+  "obj": "policy:timetable_period_times.timetable_period_times_write_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-admin1"
+ },
+ {
+  "obj": "policy:timetable_periods.timetable_periods_select (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-teacher1 alhira-fam1 alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:timetable_periods.timetable_periods_write_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-admin1"
+ },
+ {
+  "obj": "policy:timetable_periods.timetable_periods_write_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-admin1"
+ },
+ {
+  "obj": "policy:timetable_periods.timetable_periods_write_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-admin1"
+ },
+ {
+  "obj": "policy:timetable_slots.timetable_slots_select (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=E42501 foreign=none entitled=alhira-teacher1 alhira-fam1 alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:timetable_slots.timetable_slots_write_del (DELETE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-admin1"
+ },
+ {
+  "obj": "policy:timetable_slots.timetable_slots_write_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": false,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=NOBODY"
+ },
+ {
+  "obj": "policy:timetable_slots.timetable_slots_write_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-admin1"
+ },
+ {
+  "obj": "policy:topic_progress.topic_progress_select (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=n/a anon=E42501 foreign=none entitled=roshan-owner roshan-admin1 alhira-teacher1 roshan-teacher1 roshan-fam1 alhira-fam1 alhira-owner alhira-admin1"
+ },
+ {
+  "obj": "policy:topic_progress.topic_progress_write_del (DELETE)",
+  "check_name": "tenant",
+  "ok": false,
+  "info": "victim=n/a anon=0 foreign=none entitled=NOBODY"
+ },
+ {
+  "obj": "policy:topic_progress.topic_progress_write_ins (INSERT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=n/a anon=0 foreign=none entitled=alhira-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:topic_progress.topic_progress_write_upd (UPDATE)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=n/a anon=0 foreign=none entitled=roshan-admin1 alhira-teacher1 roshan-teacher1 alhira-admin1"
+ },
+ {
+  "obj": "policy:video_guides.guides_select_role (SELECT)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=n/a anon=E42501 foreign=none entitled=roshan-admin1 alhira-admin1 superadmin"
+ },
+ {
+  "obj": "policy:video_guides.guides_write_sa_only (ALL)",
+  "check_name": "tenant",
+  "ok": true,
+  "info": "victim=n/a anon=0 foreign=none entitled=superadmin superadmin"
+ }
+]

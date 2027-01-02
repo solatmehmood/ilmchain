@@ -1,0 +1,79 @@
+[
+ {
+  "method": "POST",
+  "route": "/api/super-admin/support/ticket",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:POST:/api/super-admin/support/ticket:anonymous",
+  "status": 401,
+  "ms": 299,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/support/ticket",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/support/ticket:superadmin",
+  "status": 400,
+  "ms": 280,
+  "body": "{\"ok\":false,\"error\":\"Choose a person.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/support/ticket",
+  "role": "owner",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/support/ticket:owner",
+  "status": 403,
+  "ms": 241,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/support/ticket",
+  "role": "admin",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/support/ticket:admin",
+  "status": 403,
+  "ms": 286,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/support/ticket",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/support/ticket:accountant",
+  "status": 403,
+  "ms": 242,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/support/ticket",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/support/ticket:teacher",
+  "status": 403,
+  "ms": 260,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/support/ticket",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/support/ticket:parent",
+  "status": 403,
+  "ms": 238,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ }
+]

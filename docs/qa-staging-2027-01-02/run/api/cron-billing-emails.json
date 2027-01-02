@@ -1,0 +1,79 @@
+[
+ {
+  "method": "GET",
+  "route": "/api/cron/billing-emails",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:GET:/api/cron/billing-emails:anonymous",
+  "status": 403,
+  "ms": 198,
+  "body": "{\"ok\":false,\"error\":\"Forbidden.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/cron/billing-emails",
+  "role": "superadmin",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:GET:/api/cron/billing-emails:superadmin",
+  "status": 403,
+  "ms": 200,
+  "body": "{\"ok\":false,\"error\":\"Forbidden.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "GET",
+  "route": "/api/cron/billing-emails",
+  "role": "owner",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:GET:/api/cron/billing-emails:owner",
+  "status": 403,
+  "ms": 203,
+  "body": "{\"ok\":false,\"error\":\"Forbidden.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "GET",
+  "route": "/api/cron/billing-emails",
+  "role": "admin",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:GET:/api/cron/billing-emails:admin",
+  "status": 403,
+  "ms": 197,
+  "body": "{\"ok\":false,\"error\":\"Forbidden.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "GET",
+  "route": "/api/cron/billing-emails",
+  "role": "accountant",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:GET:/api/cron/billing-emails:accountant",
+  "status": 403,
+  "ms": 197,
+  "body": "{\"ok\":false,\"error\":\"Forbidden.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "GET",
+  "route": "/api/cron/billing-emails",
+  "role": "teacher",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:GET:/api/cron/billing-emails:teacher",
+  "status": 403,
+  "ms": 199,
+  "body": "{\"ok\":false,\"error\":\"Forbidden.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "GET",
+  "route": "/api/cron/billing-emails",
+  "role": "parent",
+  "expect": "see code (no allowedRoles found)",
+  "id": "api:GET:/api/cron/billing-emails:parent",
+  "status": 403,
+  "ms": 204,
+  "body": "{\"ok\":false,\"error\":\"Forbidden.\"}",
+  "verdict": "REVIEW"
+ }
+]

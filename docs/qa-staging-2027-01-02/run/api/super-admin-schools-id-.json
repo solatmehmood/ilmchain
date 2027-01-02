@@ -1,0 +1,233 @@
+[
+ {
+  "method": "PATCH",
+  "route": "/api/super-admin/schools/[id]",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:PATCH:/api/super-admin/schools/[id]:anonymous",
+  "status": 401,
+  "ms": 209,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/super-admin/schools/[id]",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/super-admin/schools/[id]:superadmin",
+  "status": 400,
+  "ms": 272,
+  "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/super-admin/schools/[id]",
+  "role": "owner",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/super-admin/schools/[id]:owner",
+  "status": 403,
+  "ms": 278,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/super-admin/schools/[id]",
+  "role": "admin",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/super-admin/schools/[id]:admin",
+  "status": 403,
+  "ms": 327,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/super-admin/schools/[id]",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/super-admin/schools/[id]:accountant",
+  "status": 403,
+  "ms": 285,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/super-admin/schools/[id]",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/super-admin/schools/[id]:teacher",
+  "status": 403,
+  "ms": 261,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/super-admin/schools/[id]",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/super-admin/schools/[id]:parent",
+  "status": 403,
+  "ms": 242,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/schools/[id]",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:POST:/api/super-admin/schools/[id]:anonymous",
+  "status": 401,
+  "ms": 190,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/schools/[id]",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/schools/[id]:superadmin",
+  "status": 400,
+  "ms": 210,
+  "body": "{\"ok\":false,\"error\":\"Unsupported action.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/schools/[id]",
+  "role": "owner",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/schools/[id]:owner",
+  "status": 403,
+  "ms": 216,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/schools/[id]",
+  "role": "admin",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/schools/[id]:admin",
+  "status": 403,
+  "ms": 253,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/schools/[id]",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/schools/[id]:accountant",
+  "status": 403,
+  "ms": 207,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/schools/[id]",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/schools/[id]:teacher",
+  "status": 403,
+  "ms": 217,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/schools/[id]",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/schools/[id]:parent",
+  "status": 403,
+  "ms": 200,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "DELETE",
+  "route": "/api/super-admin/schools/[id]",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:DELETE:/api/super-admin/schools/[id]:anonymous",
+  "status": 401,
+  "ms": 274,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "DELETE",
+  "route": "/api/super-admin/schools/[id]",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:DELETE:/api/super-admin/schools/[id]:superadmin",
+  "status": 404,
+  "ms": 327,
+  "body": "{\"ok\":false,\"error\":\"School not found.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "DELETE",
+  "route": "/api/super-admin/schools/[id]",
+  "role": "owner",
+  "expect": "deny (403)",
+  "id": "api:DELETE:/api/super-admin/schools/[id]:owner",
+  "status": 403,
+  "ms": 214,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "DELETE",
+  "route": "/api/super-admin/schools/[id]",
+  "role": "admin",
+  "expect": "deny (403)",
+  "id": "api:DELETE:/api/super-admin/schools/[id]:admin",
+  "status": 403,
+  "ms": 189,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "DELETE",
+  "route": "/api/super-admin/schools/[id]",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:DELETE:/api/super-admin/schools/[id]:accountant",
+  "status": 403,
+  "ms": 186,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "DELETE",
+  "route": "/api/super-admin/schools/[id]",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:DELETE:/api/super-admin/schools/[id]:teacher",
+  "status": 403,
+  "ms": 215,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "DELETE",
+  "route": "/api/super-admin/schools/[id]",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:DELETE:/api/super-admin/schools/[id]:parent",
+  "status": 403,
+  "ms": 227,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ }
+]

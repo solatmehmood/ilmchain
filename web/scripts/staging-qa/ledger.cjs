@@ -26,8 +26,8 @@ const E = envOf(path.join(WEB, '.env.staging.local'));
 const pgEnv = () => { const pu = new URL(E.STAGING_DB_URL); return { ...process.env, PGHOST: pu.hostname, PGPORT: pu.port, PGUSER: decodeURIComponent(pu.username), PGPASSWORD: decodeURIComponent(pu.password), PGDATABASE: pu.pathname.slice(1) }; };
 const psql = sql => execFileSync('psql', ['-Atc', sql], { env: pgEnv(), encoding: 'utf8', timeout: 60000 }).trim().split('\n').filter(Boolean);
 const ROLES = ['superadmin', 'owner', 'admin', 'accountant', 'teacher', 'parent'];
-const ROLE_OF_PREFIX = { 'super-admin': 'superadmin', executive: 'owner', admin: 'admin', accountant: 'accountant', teacher: 'teacher', parent: 'parent' };
-const API_ROLE_KEY = { superadmin: 'super_admin', owner: 'group', admin: 'admin', accountant: 'accountant', teacher: 'teacher', parent: 'parent' };
+const ROLE_OF_PREFIX = { 'super-admin': 'superadmin', owner: 'owner', admin: 'admin', accountant: 'accountant', teacher: 'teacher', parent: 'parent' };
+const API_ROLE_KEY = { superadmin: 'superadmin', owner: 'group', admin: 'admin', accountant: 'accountant', teacher: 'teacher', parent: 'parent' };
 
 // ---- checklist lines (SKILL.md + references). Long bullets are split at "; " so each clause is its own row. Ids come from the TEXT.
 function checklistRows() {

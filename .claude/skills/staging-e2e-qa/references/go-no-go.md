@@ -1,7 +1,5 @@
 # Go / No-Go gate (phase 9)
 
-> Where this file differs, `CLAUDE.md` wins: no subscription plans or size limits, grace or read-only mode (rules 15, 16); no forced password change; no SMS; one Export button, CSV only; school/person columns left-aligned (rule 6).
-
 ## Severity
 - **Blocker**: wrong money/figure, cross-tenant or cross-role data exposure or write, data loss, login/first-sign-in failure, a core flow that cannot complete, 5xx on a main path, unsafe migration order, secret exposure.
 - **Major**: wrong non-money figure, validation gap that stores bad data, silent failure (success toast without saved row), unusable at a supported width, > 8 s page/API at seed volume, missing guard on a non-sensitive route.
@@ -17,11 +15,11 @@
 ## Production-readiness checklist (each line: done / not done / owner-confirmed)
 1. Commit under test = commit to deploy to production (hash, clean `git status`, tag/branch). Build gates on that commit: `npm run typecheck`, `npm run lint:tokens`, `NODE_ENV=production npx next build` (stop dev server first).
 2. Migrations: full ordered list for production, each additive and re-runnable; applied on staging (db-check OK); production state read by the owner; run order = migrations that the *old* code needs before deploy, deploy, then those that the new code needs after (per CLAUDE.md notes, e.g. `200001` before code, `210001-2` after). Rollback note for each.
-3. Production environment: separate Supabase project with **no demo/QA users or schools**, clean DB, `NEXT_PUBLIC_BACKEND=supabase`, keys, `NEXT_PUBLIC_APP_URL` = real domain, `EMAIL_FROM` on a verified sender domain (not a personal Gmail), Brevo/Resend key, `GEMINI_API_KEY` if the assistant ships, WhatsApp config decision, Vercel region = DB region, custom domain + SSL, Auth redirect URLs, password policy and rate limits set by hand in the production dashboard, backups/PITR on, first Super Admin bootstrap (`scripts/supabase/create-superadmin.mjs`, password rotated, not left in a file).
+3. Production environment: separate Supabase project with **no demo/QA users or schools**, clean DB, `NEXT_PUBLIC_BACKEND=supabase`, keys, `NEXT_PUBLIC_APP_URL` = real domain, `NEXT_PUBLIC_SUPPORT_URL` = second domain of the same app, `CRON_SECRET`, `EMAIL_FROM` on a verified sender domain (not a personal Gmail), Brevo/Resend key, Vercel region = DB region, custom domain + SSL, Auth redirect URLs, password policy and rate limits set by hand in the production dashboard, backups/PITR on, first Super Admin bootstrap (`scripts/supabase/create-superadmin.mjs`, password rotated, not left in a file).
 4. Data safety: backup/snapshot taken immediately before the migration; restore tested at least once on staging; no QA tooling pointed at production (`_guard.cjs`, `lib.cjs` guards intact).
 5. Monitoring: Vercel logs/alerts, Supabase logs, error budget, a person watching the first hours; Brevo webhook reachable (`webhooks/brevo` accepts batches).
-6. Known gaps accepted in writing by the owner (invoices table absent, plan "included features" not applied, WhatsApp, admin family links, earlier-month Executive filters, etc. — copy the current list from `docs/KNOWN_ISSUES.md`).
-7. Support readiness: owner and client accounts, credential hand-over procedure (temporary passwords, first sign-in), client onboarding steps, guides content present.
+6. Known gaps accepted in writing by the owner (invoices table absent, Start New Year copies no subjects or timetable, no parent proof upload, AI Assistant and WhatsApp Phase 2, etc. — copy the current list from `docs/KNOWN_ISSUES.md`).
+7. Support readiness: owner and client accounts, credential hand-over procedure (temporary passwords), client onboarding steps, guides content present.
 8. Owner manual checks recorded: e-mail look/delivery of onboarding, credentials, reset, billing status (`email-check.cjs` is local-only; the owner confirms on staging).
 9. Smoke script for day one on production after deploy: login each role, one read per portal, no writes except one clearly tagged test school the owner approves.
 

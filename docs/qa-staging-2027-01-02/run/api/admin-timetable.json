@@ -1,0 +1,156 @@
+[
+ {
+  "method": "POST",
+  "route": "/api/admin/timetable",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:POST:/api/admin/timetable:anonymous",
+  "status": 401,
+  "ms": 217,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/admin/timetable",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/admin/timetable:superadmin",
+  "status": 403,
+  "ms": 246,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/admin/timetable",
+  "role": "owner",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/admin/timetable:owner",
+  "status": 403,
+  "ms": 287,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/admin/timetable",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:POST:/api/admin/timetable:admin",
+  "status": 400,
+  "ms": 257,
+  "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/admin/timetable",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/admin/timetable:accountant",
+  "status": 403,
+  "ms": 267,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/admin/timetable",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/admin/timetable:teacher",
+  "status": 403,
+  "ms": 285,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/admin/timetable",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/admin/timetable:parent",
+  "status": 403,
+  "ms": 227,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "DELETE",
+  "route": "/api/admin/timetable",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:DELETE:/api/admin/timetable:anonymous",
+  "status": 401,
+  "ms": 211,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "DELETE",
+  "route": "/api/admin/timetable",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:DELETE:/api/admin/timetable:superadmin",
+  "status": 403,
+  "ms": 229,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "DELETE",
+  "route": "/api/admin/timetable",
+  "role": "owner",
+  "expect": "deny (403)",
+  "id": "api:DELETE:/api/admin/timetable:owner",
+  "status": 403,
+  "ms": 253,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "DELETE",
+  "route": "/api/admin/timetable",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:DELETE:/api/admin/timetable:admin",
+  "status": 400,
+  "ms": 255,
+  "body": "{\"ok\":false,\"error\":\"kind and id are required.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "DELETE",
+  "route": "/api/admin/timetable",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:DELETE:/api/admin/timetable:accountant",
+  "status": 403,
+  "ms": 254,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "DELETE",
+  "route": "/api/admin/timetable",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:DELETE:/api/admin/timetable:teacher",
+  "status": 403,
+  "ms": 238,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "DELETE",
+  "route": "/api/admin/timetable",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:DELETE:/api/admin/timetable:parent",
+  "status": 403,
+  "ms": 222,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ }
+]

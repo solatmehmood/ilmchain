@@ -1,0 +1,79 @@
+[
+ {
+  "method": "POST",
+  "route": "/api/super-admin/onboarding-email",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:POST:/api/super-admin/onboarding-email:anonymous",
+  "status": 401,
+  "ms": 191,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/onboarding-email",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/onboarding-email:superadmin",
+  "status": 400,
+  "ms": 219,
+  "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/onboarding-email",
+  "role": "owner",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/onboarding-email:owner",
+  "status": 403,
+  "ms": 206,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/onboarding-email",
+  "role": "admin",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/onboarding-email:admin",
+  "status": 403,
+  "ms": 207,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/onboarding-email",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/onboarding-email:accountant",
+  "status": 403,
+  "ms": 200,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/onboarding-email",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/onboarding-email:teacher",
+  "status": 403,
+  "ms": 352,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/onboarding-email",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/onboarding-email:parent",
+  "status": 403,
+  "ms": 249,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ }
+]

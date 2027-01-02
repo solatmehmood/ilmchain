@@ -1,0 +1,252 @@
+PASS [rls] anon GET academic_sessions: 401
+PASS [rls] anon GET assets: 401
+PASS [rls] anon GET attendance: 401
+PASS [rls] anon GET campus_salary_rules: 401
+PASS [rls] anon GET campuses: 401
+PASS [rls] anon GET class_subjects: 401
+PASS [rls] anon GET classes_sections: 401
+PASS [rls] anon GET diary_entries: 401
+PASS [rls] anon GET discount_rules: 401
+PASS [rls] anon GET exam_marks: 401
+PASS [rls] anon GET expenses: 401
+PASS [rls] anon GET fee_challans: 401
+PASS [rls] anon GET fee_payments: 401
+PASS [rls] anon GET fee_structures: 401
+PASS [rls] anon GET issues: 401
+VACUOUS [rls] monthly_activities is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] notices is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+PASS [rls] anon GET notification_logs: 401
+PASS [rls] anon GET online_classes: 401
+PASS [rls] anon GET parent_students: 401
+PASS [rls] anon GET payroll_slips: 401
+PASS [rls] anon GET plan_configs: 401
+PASS [rls] anon GET platform_settings: 401
+PASS [rls] anon GET profiles: 401
+PASS [rls] anon GET promotion_batches: 401
+PASS [rls] anon GET promotion_items: 401
+PASS [rls] anon GET promotion_recommendations: 401
+PASS [rls] anon GET school_payments: 401
+PASS [rls] anon GET schools: 401
+PASS [rls] anon GET staff_attendance: 401
+PASS [rls] anon GET staff_salaries: 401
+PASS [rls] anon GET student_enrollments: 401
+PASS [rls] anon GET student_feedback: 401
+PASS [rls] anon GET students: 401
+PASS [rls] anon GET support_sessions: 401
+PASS [rls] anon GET syllabus_topics: 401
+PASS [rls] anon GET test_marks: 401
+PASS [rls] anon GET tests: 401
+PASS [rls] anon GET timetable_period_times: 401
+PASS [rls] anon GET timetable_periods: 401
+PASS [rls] anon GET timetable_slots: 401
+PASS [rls] anon GET topic_progress: 401
+VACUOUS [rls] video_guides is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+PASS [rls] no anon write grants
+INFO [rls] bucket logos public=true (public buckets must hold only logos/avatars; verify no sensitive file names)
+INFO [rls] bucket avatars public=true (public buckets must hold only logos/avatars; verify no sensitive file names)
+PASS [rls] bucket student-photos public=false (public buckets must hold only logos/avatars; verify no sensitive file names)
+PASS [rls] bucket receipts public=false (public buckets must hold only logos/avatars; verify no sensitive file names)
+PASS [rls] bucket video-guides public=false (public buckets must hold only logos/avatars; verify no sensitive file names)
+PASS [d4-sweep] accountant: 8 pages x 390/768/1366, no console errors
+PASS [d4-sweep] super-admin: 9 pages x 390/768/1366, no console errors
+PASS [d4-sweep] teacher: 14 pages x 390/768/1366, no console errors
+PASS [d4-sweep] owner: 12 pages x 390/768/1366, no console errors
+PASS [d4-sweep] parent: 16 pages x 390/768/1366, no console errors
+FAIL [d4-width] /admin/test-reports at 1366: table +5
+PASS [d4-sweep] admin: 20 pages x 390/768/1366, no console errors
+INFO [billing] before {"status":"Active","next_invoice_date":"2027-02-28","trial_ends_at":null}
+PASS [billing] due today owner: api 200, page /owner, banner ""
+FAIL [billing] due today admin: api 200, page /admin, banner "1 student with overdue fees"
+FAIL [billing] due today accountant: api 200, page /accountant, banner "Overdue Students"
+PASS [billing] due today teacher: api 200, page /teacher, banner ""
+PASS [billing] due today parent: api 200, page /parent, banner ""
+PASS [billing] 1 day late owner: api 200, page /owner, banner "Payment overdue. Everyone at the school will be signed out on 07 Jan 2027 unless it is paid."
+PASS [billing] 1 day late admin: api 200, page /admin, banner "Payment overdue. Everyone at the school will be signed out on 07 Jan 2027 unless it is paid."
+PASS [billing] 1 day late accountant: api 200, page /accountant, banner "Payment overdue. Everyone at the school will be signed out on 07 Jan 2027 unless it is paid."
+PASS [billing] 1 day late teacher: api 200, page /teacher, banner "Payment overdue. Everyone at the school will be signed out on 07 Jan 2027 unless it is paid."
+PASS [billing] 1 day late parent: api 200, page /parent, banner "Payment overdue. Everyone at the school will be signed out on 07 Jan 2027 unless it is paid."
+PASS [billing] 5 days late owner: api 200, page /owner, banner "Payment overdue. Everyone at the school will be signed out on 03 Jan 2027 unless it is paid."
+PASS [billing] 5 days late admin: api 200, page /admin, banner "Payment overdue. Everyone at the school will be signed out on 03 Jan 2027 unless it is paid."
+PASS [billing] 5 days late accountant: api 200, page /accountant, banner "Payment overdue. Everyone at the school will be signed out on 03 Jan 2027 unless it is paid."
+PASS [billing] 5 days late teacher: api 200, page /teacher, banner "Payment overdue. Everyone at the school will be signed out on 03 Jan 2027 unless it is paid."
+PASS [billing] 5 days late parent: api 200, page /parent, banner "Payment overdue. Everyone at the school will be signed out on 03 Jan 2027 unless it is paid."
+PASS [billing] 6 days late owner: api 403, page /riverside-academy/login, banner ""
+PASS [billing] 6 days late admin: api 403, page /riverside-academy/login, banner ""
+PASS [billing] 6 days late accountant: api 403, page /riverside-academy/login, banner ""
+PASS [billing] 6 days late teacher: api 403, page /riverside-academy/login, banner ""
+PASS [billing] 6 days late parent: api 403, page /riverside-academy/login, banner ""
+PASS [billing] locked by Super Admin owner: api 403, page /riverside-academy/login, banner ""
+FAIL [billing] locked by Super Admin admin: api 401, page /riverside-academy/login, banner ""
+PASS [billing] locked by Super Admin accountant: api 403, page /riverside-academy/login, banner ""
+FAIL [billing] locked by Super Admin teacher: api 401, page /riverside-academy/login, banner ""
+FAIL [billing] locked by Super Admin parent: api 401, page /riverside-academy/login, banner ""
+INFO [billing] restored {"status":"Active","next_invoice_date":"2027-02-28","trial_ends_at":null}
+INFO [d1-features] Ilmchain SM Solat Mehmood Super Admin IC Ilmchain Platform 4 tenant schools SUPER ADMIN Overview Revenue And Growth Schools And Billing Feature Toggles Payment History Billing And Lockout Rules Deleted Schools How To Use Ilmchain Platform / Super Admin Feature Toggles Enable or disable Ilmchain modules per school or campus. Changes apply instantly. Schools 4 registered North Grammer School 16/17 O
+INFO [d1-school] A already created, skipped
+INFO [d1-school] B already created, skipped
+INFO [d1-school] C already created, skipped
+INFO [d1-school] D AI Assistant ticked by default: false
+PASS [d1-school] D Green Valley Public School created (201), email status {"status":"sent","provider":"brevo"}
+INFO [d1-school] console errors: 0 
+INFO [d1-db] [{"id":"f76c8653-6bb7-4bc5-b6b5-dcd9c1816ff8","slug":"margalla-heights","name":"Margalla Heights School","city":"Islamabad","country":"Pakistan","principal_email":"theatom147+margalla.owner@gmail.com","plan":"Growth","monthly_fee_pkr":420000,"student_limit":null,"status":"Active","lockout_mode":"force_signout","accent_color":"#162B4D","logo_url":"data:image/webp;base64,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
+PASS [d1-logo] D logo saved after reload: true (9455 chars)
+PASS [d1-staff] D School Admin Khadija Noor added (201)
+PASS [d1-staff] D Accountant Naveed Akram added (201)
+INFO [d1-owner] D Green Valley Public School / All Campuses / School Owner Staff Directory Every School Admin, Accountant and Teacher across all campuses — add, update or remove anyone. Export Add Staff Member Total Staff 2 Across 1 campus Campus Admins 1/1 Every campus has a School Admin Teachers 0 0 on leave Accountants 1 Fees and cashier desks All Roles School Admins Accountants Teachers Main Campus 2 of 2 staff
+INFO [d1-owner] D console errors 0 
+INFO [d1-session] D1 no write request seen
+INFO [d1-event] D1 no write request seen
+PASS [d1-session] D1 working days and event after reload
+INFO [d1-class] D1 Class Three-A 201 /api/admin/classes
+INFO [d1-class] D1 after reload:  1 section · 0 students enrolled · 1 without class teacher Add Section CLASS CLASS TEACHER ROOM MONTHLY FEE (PKR) ENROLMENT 3A Class Three-A Class Three · Section A Unassigned Room 1 PKR 4,600 0 / 25 
+INFO [d1-setup] D1 console errors 0 
+PASS [d1-teacher] D1 Bushra Khalid 201 /api/executive/staff
+PASS [d1-classteacher] D1 Class Three-A -> Bushra Khalid: 200 /api/admin/classes
+PASS [d1-subject] D1 Class Three-A English -> Bushra Khalid: 200 /api/admin/class-subjects
+PASS [d1-subject] D1 Class Three-A Mathematics -> Bushra Khalid: 200 /api/admin/class-subjects
+PASS [d1-subject] D1 Class Three-A Urdu -> Bushra Khalid: 200 /api/admin/class-subjects
+INFO [d1-teachers] D1  1 section · 0 students enrolled Add Section CLASS CLASS TEACHER ROOM MONTHLY FEE (PKR) ENROLMENT 3A Class Three-A Class Three · Section A BK Bushra Khalid Room 1 PKR 4,600 0 / 25 
+INFO [d1-teachers] D1 console errors 0 
+PASS [d1-admit] D1 drawer Ahmad Khan Class Three-A 201
+PASS [d1-admit] D1 drawer Maryam Chaudhry Class Three-A 201
+PASS [d1-admit] D1 drawer Eshal Qureshi Class Three-A 201
+PASS [d1-admit] D1 admitted 6, missing none; parent logins 3
+INFO [d1-students] D1 console errors 0 
+PASS [d2-attendance] D1_T1: 201 {"total":6,"Absent":1,"Late":0,"Leave":1,"Present":4,"status":201}
+PASS [d2-diary] D1_T1: 201 English
+PASS [d2-generate] D1 Class Three-A: 201 due 2027-01-09
+PASS [d2-payment] D1 Class Three-A: 201 Cash PKR 4600
+PASS [d2-parent] D1_P1: children 1; Ahmad Khan: db due 0, shown n/a, attendance Present; homework shown true; holiday shown false
+INFO [d2-figures] D_OWNER /owner: Students  / Attendance  / Total Students 6  / Attendance  / Attendance 50% 63% 75% 88% 100%  / Attendance 66.7% · 
+INFO [d2-figures] D_OWNER /owner/campuses: Students  / Attendance 
+INFO [d2-figures] D_OWNER /owner/finance: Students  / Attendance  / Billed vs. collected in  / Billed  / Collected 0 8k 15k 23k 30k 17% 
+INFO [d2-figures] D_OWNER /owner/ops: Students  / Attendance  / Attendance  / Students  / Attendance 66.7% 4 present of 6 marked  / Present 4 0 of them late 
+INFO [d2-figures] D_OWNER /owner/staff: Students  / Attendance 
+INFO [d2-figures-db] D_OWNER: students 6, billed 27600, collected 4600, present 4 absent 2 late 0 leave 0 of 6
+INFO [d2-figures] D_ADMIN1 /admin: Students  / Attendance  / Students  / Attendance  / Collected  / Attendance 
+INFO [d2-figures] D_ADMIN1 /admin/attendance: Students  / Attendance  / Attendance  / Students 6  / Present  / Present 4 
+INFO [d2-figures] D_ADMIN1 /admin/students: Students  / Attendance  / Students  / Students  / Students  / Attendance 66.7% 2 below 85% · click to 
+INFO [d2-figures-db] D_ADMIN1: students 6, billed 27600, collected 4600, present 4 absent 2 late 0 leave 0 of 6
+PASS [d3-test] D1_T1 "Multiplication tables 2 to 6" undefined 201 
+PASS [d3-test] D1_T1 "Measuring length" undefined 201 
+PASS [d3-marks-over-total] D1_T1: 101 of 100 refused on screen
+PASS [d3-marks] D1_T1: 200, class 6, stored 5, {"status":"Completed","avg_score":60.8,"pass_pct":80}
+PASS [d3-exam-marks] D1_T1 Mathematics: 201, 6/6 entered 
+PASS [d3-exam-marks] D1_T1 English: 201, 5/6 entered 
+PASS [d3-online-no-link] D1_T1: refused: Paste the Google Meet link for this class. It must start with https://
+PASS [d3-online] D1_T1: 201  
+PASS [d3-ptm] D1_T1: 200  
+PASS [d3-feedback] D1_T1 about Ahmad Khan · Class Three-A: 200 
+PASS [d3-feedback-api] D1_P1 (Ahmad Khan Class Three-A): 1 note(s), own child
+PASS [d3-complaint] D1_P1: 201
+PASS [d3-feedback-api] D1_P2 (Maryam Chaudhry Class Three-A): 0 note(s), not the child
+PASS [d3-other-child] D1_P2 asks for Ahmad Khan: 403, note or name in reply false
+PASS [d3-feedback-api] D1_P3 (Eshal Qureshi Class Three-A): 0 note(s), not the child
+PASS [d3-other-child] D1_P3 asks for Ahmad Khan: 403, note or name in reply false
+PASS [d3-reply] D_ADMIN1: status Open, parent D1_P1 sees reply true
+PASS [d3-payroll] staff attendance, Bushra Khalid absent: 200
+PASS [d3-payroll] salary rules saved: 200 {"rules":[{"cut":"days","when":"late","every":3,"value":1}],"free_absences":0}
+PASS [d3-payroll] salary structure: 200  rows 1
+PASS [d3-payroll] generate /api/accountant/payroll 201 
+INFO [d3-payroll] pay drawer {"baseSalary":"42000","allowances":"3000","workingDays":"26","absentDays":"1","attendanceDeduction":"1615"}
+PASS [d3-payroll] pay 200 ; Pay button left 0; row: BK Bushra Khalid Teacher · — PKR 45,000 1 of 26 days absent − PKR 2,115 EOBI · 1 day(s) cut for attendance PKR 42,885 Paid 02 Jan 2027 
+FAIL [lifecycle] diary off: 200 ; diary API parent 403, teacher 200
+PASS [lifecycle] diary on again: teacher 200
+PASS [lifecycle] teacher recommends 6: 200 
+PASS [lifecycle] start year before the campus confirms: 400 These campuses have not confirmed their promotion yet: Main Campus.
+FAIL [lifecycle] admin confirms campus plan: 400 Choose the next class for Ahmad Khan.
+PASS [lifecycle] owner cannot start the year: 403 Forbidden: insufficient role permissions.
+FAIL [lifecycle] start new year: 400 These campuses have not confirmed their promotion yet: Main Campus.
+FAIL [lifecycle] alumni lists Ayesha Malik: 200
+FAIL [lifecycle] owner alumni: 200
+INFO [lifecycle] students after: Ahmad Khan Class Three-A; Ayesha Malik Class Three-A; Eshal Qureshi Class Three-A; Hamza Butt Class Three-A; Maryam Chaudhry Class Three-A; Usman Sheikh Class Three-A
+PASS [lifecycle] parent still sees the child: 200
+INFO [lifecycle] after new year on 2027-01-02: teacher attendance 200 {"ok":true,"mode":"supabase","attendance":[{"id":"449f78da-68f8-496d-922c-832a82b673fb","school_id":"c8b01d6a-4de4-4d61-a042-10587642e11c","campus_id":"d925a1b9-b401-426c-a3c3-2278e2b451dd","session_i; owner students 6, attendance 66.7, billed 27600, overdue 0
+FAIL [lifecycle] delete: 400 Confirmation failed: confirmName must exactly match the school name.; admin API 200
+PASS [lifecycle] restore: 200 ; admin signs in again, students 200
+FAIL [lifecycle] diary off: 200 ; diary API parent 403, teacher 200
+PASS [lifecycle] diary on again: teacher 200
+PASS [lifecycle] teacher recommends 6: 200 
+PASS [lifecycle] start year before the campus confirms: 400 These campuses have not confirmed their promotion yet: Main Campus.
+PASS [lifecycle] admin confirms campus plan: 200 
+PASS [lifecycle] owner cannot start the year: 403 Forbidden: insufficient role permissions.
+PASS [lifecycle] start new year: 200 
+PASS [lifecycle] alumni lists Ayesha Malik: 200
+PASS [lifecycle] owner alumni: 200
+INFO [lifecycle] students after: Ahmad Khan Class Three-A; Ayesha Malik Class Three-A (inactive); Eshal Qureshi Class Three-A; Hamza Butt Class Three-A; Maryam Chaudhry Class Three-A; Usman Sheikh Class Three-A
+PASS [lifecycle] parent still sees the child: 200
+INFO [lifecycle] after new year on 2027-01-02: teacher attendance 200 {"ok":true,"mode":"supabase","attendance":[]}; owner students 5, attendance 0, billed 27600, overdue 0
+PASS [lifecycle] delete: 200 ; admin API 403
+PASS [lifecycle] restore: 200 ; admin signs in again, students 200
+PASS [cross-read] acct /api/accountant/challans: 200, leaked 0
+PASS [cross-read] acct /api/accountant/payments: 200, leaked 0
+PASS [cross-read] acct /api/accountant/payments/proof: 404, leaked 0
+PASS [cross-read] owner /api/executive/campus-detail: 404, leaked 0
+PASS [cross-read] owner /api/accountant/payroll: 200, leaked 0
+PASS [cross-read] admin /api/admin/students: 200, leaked 0
+PASS [cross-read] teacher /api/teacher/test-marks: 404, leaked 0
+PASS [cross-read] parent /api/parent/children: 403, leaked 0
+PASS [cross-read] parent /api/schedule: 200, leaked 0
+PASS [cross-read] admin /api/admin/timetable: 405, leaked 0
+PASS [cross-write] acct POST /api/accountant/payments: 404 Fee challan not found in your campus.; victim unchanged
+PASS [cross-write] acct PATCH /api/accountant/challans: 404 Fee challan not found in your campus.; victim unchanged
+PASS [cross-write] admin PATCH /api/admin/students: 400 full_name, class_name, and guardian_name are required.; victim unchanged
+PASS [cross-write] admin DELETE /api/admin/classes: 404 Class section not found in your campus.; victim unchanged
+PASS [cross-write] teacher DELETE /api/teacher/diary: 404 Diary entry not found or you do not have permission to delete it.; victim unchanged
+PASS [cross-write] admin DELETE /api/admin/tests: 404 Test not found for your campus.; victim unchanged
+PASS [cross-write] teacher DELETE /api/teacher/online-classes: 404 Online class not found.; victim unchanged
+PASS [cross-write] admin PATCH /api/executive/issues: 400 Issue not found.; victim unchanged
+PASS [cross-read] acct /api/accountant/challans: 200, leaked 0
+PASS [cross-read] acct /api/accountant/payments: 200, leaked 0
+PASS [cross-read] acct /api/accountant/payments/proof: 404, leaked 0
+PASS [cross-read] owner /api/executive/campus-detail: 404, leaked 0
+PASS [cross-read] owner /api/accountant/payroll: 200, leaked 0
+PASS [cross-read] admin /api/admin/students: 200, leaked 0
+PASS [cross-read] teacher /api/teacher/test-marks: 404, leaked 0
+PASS [cross-read] parent /api/parent/children: 403, leaked 0
+PASS [cross-read] parent /api/schedule: 200, leaked 0
+PASS [cross-read] admin /api/admin/timetable: 405, leaked 0
+PASS [cross-write] acct POST /api/accountant/payments: 404 Fee challan not found in your campus.; victim unchanged
+PASS [cross-write] acct PATCH /api/accountant/challans: 404 Fee challan not found in your campus.; victim unchanged
+PASS [cross-write] admin PATCH /api/admin/students: 404 Student not found in your campus.; victim unchanged
+PASS [cross-write] admin DELETE /api/admin/classes: 404 Class section not found in your campus.; victim unchanged
+PASS [cross-write] teacher DELETE /api/teacher/diary: 404 Diary entry not found or you do not have permission to delete it.; victim unchanged
+PASS [cross-write] admin DELETE /api/admin/tests: 404 Test not found for your campus.; victim unchanged
+PASS [cross-write] teacher DELETE /api/teacher/online-classes: 404 Online class not found.; victim unchanged
+PASS [cross-write] admin PATCH /api/executive/issues: 400 Issue not found.; victim unchanged
+PASS [module-off-write] admin DELETE /api/admin/syllabus: 403 Topic not found, or it is not yours to delete.
+FAIL [module-off-write] admin DELETE /api/admin/timetable: 404 Not found.
+FAIL [module-off-write] admin DELETE /api/admin/class-subjects: 404 Not found.
+PASS [module-off-write] teacher DELETE /api/teacher/syllabus-progress: 403 Nothing to untick, or it is not yours to change.
+PASS [module-off-write] teacher POST /api/teacher/student-feedback: 403 Feedback is switched off for your school.
+PASS [module-off-write] admin POST /api/admin/tests: 403 Tests And Exams is turned off for this school.
+PASS [module-off-write] teacher POST /api/teacher/tests: 403 This module is turned off for your school.
+PASS [module-off-write] teacher POST /api/teacher/diary: 403 This module is turned off for your school.
+PASS [module-off-write] teacher POST /api/teacher/attendance: 403 This module is turned off for your school.
+PASS [module-off-write] admin PUT /api/admin/ptms: 403 This module is turned off for your school.
+PASS [module-off-write] admin POST /api/admin/expenses-assets: 403 Expenses is turned off for this school.
+PASS [module-off-write] accountant POST /api/accountant/challans: 403 This module is turned off for your school.
+PASS [module-off-write] parent POST /api/parent/feedback: 403 This module is turned off for your school.
+INFO [lock] lock: 200 
+PASS [lock] owner: open session 403, new sign-in refused
+PASS [lock] admin: open session 403, new sign-in refused
+PASS [lock] accountant: open session 403, new sign-in refused
+PASS [lock] teacher: open session 403, new sign-in refused
+PASS [lock] parent: open session 403, new sign-in refused
+INFO [lock] unlock: 200 
+PASS [lock] admin after unlock: 200
+PASS [lock] parent after unlock: 200
+INFO [followups] {"status":"Active","next_invoice_date":"2027-02-02"}
+PASS [d2-attendance] D1_T1: 201 {"total":5,"Absent":1,"Late":0,"Leave":1,"Present":3,"status":201}
+PASS [d2-diary] D1_T1: 201 English
+PASS [d2-payment] D1 Class Three-A: 201 Online (1Link) PKR 4600
+FAIL [stranger] 43 tables; rows visible: plan_configs:3; insert school refused; self-made super admin profile refused
+INFO [stranger] test user removed: true
+PASS [d4-sweep] accountant: 8 pages x 1024/1440/1920, no console errors
+PASS [d4-sweep] super-admin: 9 pages x 1024/1440/1920, no console errors
+PASS [d4-sweep] owner: 12 pages x 1024/1440/1920, no console errors
+FAIL [d4-width] /teacher/timetable at 1024: table +58
+PASS [d4-sweep] teacher: 14 pages x 1024/1440/1920, no console errors
+FAIL [d4-width] /parent/timetable at 1024: table +58
+PASS [d4-sweep] parent: 16 pages x 1024/1440/1920, no console errors
+PASS [d4-sweep] admin: 20 pages x 1024/1440/1920, no console errors

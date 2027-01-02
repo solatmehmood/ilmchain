@@ -1,0 +1,79 @@
+[
+ {
+  "method": "POST",
+  "route": "/api/super-admin/billing-status-email",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:POST:/api/super-admin/billing-status-email:anonymous",
+  "status": 401,
+  "ms": 185,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/billing-status-email",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/billing-status-email:superadmin",
+  "status": 400,
+  "ms": 187,
+  "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/billing-status-email",
+  "role": "owner",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/billing-status-email:owner",
+  "status": 403,
+  "ms": 201,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/billing-status-email",
+  "role": "admin",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/billing-status-email:admin",
+  "status": 403,
+  "ms": 228,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/billing-status-email",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/billing-status-email:accountant",
+  "status": 403,
+  "ms": 216,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/billing-status-email",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/billing-status-email:teacher",
+  "status": 403,
+  "ms": 234,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/super-admin/billing-status-email",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/super-admin/billing-status-email:parent",
+  "status": 403,
+  "ms": 203,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ }
+]

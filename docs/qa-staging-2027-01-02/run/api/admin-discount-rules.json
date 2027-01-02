@@ -1,0 +1,156 @@
+[
+ {
+  "method": "GET",
+  "route": "/api/admin/discount-rules",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:GET:/api/admin/discount-rules:anonymous",
+  "status": 401,
+  "ms": 198,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/discount-rules",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/admin/discount-rules:superadmin",
+  "status": 403,
+  "ms": 311,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/discount-rules",
+  "role": "owner",
+  "expect": "allow",
+  "id": "api:GET:/api/admin/discount-rules:owner",
+  "status": 200,
+  "ms": 238,
+  "body": "{\"ok\":true,\"mode\":\"supabase\",\"rules\":[{\"id\":\"6160e1d5-ba2e-407c-addb-c290917c1151\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"b61d68eb-9425-4b48-b1e4-32b61e21336a\",\"sibling_second",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/discount-rules",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:GET:/api/admin/discount-rules:admin",
+  "status": 200,
+  "ms": 239,
+  "body": "{\"ok\":true,\"mode\":\"supabase\",\"rules\":{\"id\":\"8debd988-fc4e-4143-8292-a2bd602c3241\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"sibling_second_",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/discount-rules",
+  "role": "accountant",
+  "expect": "allow",
+  "id": "api:GET:/api/admin/discount-rules:accountant",
+  "status": 200,
+  "ms": 240,
+  "body": "{\"ok\":true,\"mode\":\"supabase\",\"rules\":{\"id\":\"8debd988-fc4e-4143-8292-a2bd602c3241\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"sibling_second_",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/discount-rules",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/admin/discount-rules:teacher",
+  "status": 403,
+  "ms": 186,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/admin/discount-rules",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/admin/discount-rules:parent",
+  "status": 403,
+  "ms": 303,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/admin/discount-rules",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:PATCH:/api/admin/discount-rules:anonymous",
+  "status": 401,
+  "ms": 249,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/admin/discount-rules",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/admin/discount-rules:superadmin",
+  "status": 403,
+  "ms": 403,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/admin/discount-rules",
+  "role": "owner",
+  "expect": "allow",
+  "id": "api:PATCH:/api/admin/discount-rules:owner",
+  "status": 403,
+  "ms": 240,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/admin/discount-rules",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:PATCH:/api/admin/discount-rules:admin",
+  "status": 400,
+  "ms": 233,
+  "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/admin/discount-rules",
+  "role": "accountant",
+  "expect": "allow",
+  "id": "api:PATCH:/api/admin/discount-rules:accountant",
+  "status": 400,
+  "ms": 262,
+  "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/admin/discount-rules",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/admin/discount-rules:teacher",
+  "status": 403,
+  "ms": 255,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "PATCH",
+  "route": "/api/admin/discount-rules",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:PATCH:/api/admin/discount-rules:parent",
+  "status": 403,
+  "ms": 345,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ }
+]

@@ -1,6 +1,6 @@
 # Visual and truth checks (mandatory for every QA run and before any "fixed" claim)
 
-> Where this file differs, `CLAUDE.md` wins: no forced password change; one button named Export, CSV only; no subscription plans or read-only mode; page URL `/owner` replaces `/executive` (API, component and style names keep `executive`); Super Admin has no plans page or `plans`/`billing-rules` API.
+> `CLAUDE.md` rules win over anything here.
 
 Loaded by `role-module-qa` and `full-app-e2e-qa`. Every item exists because a real defect got through without it.
 A check that was not run is reported as **NOT RUN**, never as passed.
@@ -19,7 +19,7 @@ off-centre tile icons, badges crowding the line below, crowded or out-of-plot ch
 - Open each frame with the Read tool. Use viewport-sized frames; a full-page image of a long page is unreadable,
   and draws the fixed bottom nav across the middle (not a bug).
 - Also capture drawers, modals, menus, tabs, empty and error states; the script only loads pages.
-- Look for crowding, misalignment, clipping, uneven spacing, low contrast, labels that disagree with data, uneven `.page-actions` / footer button heights, and redundant export buttons (use explicit `Export CSV` / `Export PDF` labels).
+- Look for crowding, misalignment, clipping, uneven spacing, low contrast, labels that disagree with data, uneven `.page-actions` / footer button heights, and redundant export buttons (use one button named Export, CSV only).
 - A flaw copied from `design-preview/*-locked.html` is still a finding: mark it DESIGN and ask before changing it.
 - Every row of the past-defect table below is a required check, named in the report with PASS/FAIL.
   A new defect the audit cannot detect gets a check in `layout-audit.cjs` and a new row.

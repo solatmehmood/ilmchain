@@ -1,0 +1,79 @@
+[
+ {
+  "method": "GET",
+  "route": "/api/alumni",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:GET:/api/alumni:anonymous",
+  "status": 401,
+  "ms": 218,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/alumni",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/alumni:superadmin",
+  "status": 403,
+  "ms": 217,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/alumni",
+  "role": "owner",
+  "expect": "allow",
+  "id": "api:GET:/api/alumni:owner",
+  "status": 200,
+  "ms": 307,
+  "body": "{\"ok\":true,\"alumni\":[]}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/alumni",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:GET:/api/alumni:admin",
+  "status": 200,
+  "ms": 442,
+  "body": "{\"ok\":true,\"alumni\":[]}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/alumni",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/alumni:accountant",
+  "status": 403,
+  "ms": 211,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/alumni",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/alumni:teacher",
+  "status": 403,
+  "ms": 228,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/alumni",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/alumni:parent",
+  "status": 403,
+  "ms": 223,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ }
+]

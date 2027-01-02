@@ -1,0 +1,79 @@
+[
+ {
+  "method": "GET",
+  "route": "/api/executive/attendance",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:GET:/api/executive/attendance:anonymous",
+  "status": 401,
+  "ms": 188,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/executive/attendance",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/executive/attendance:superadmin",
+  "status": 403,
+  "ms": 193,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/executive/attendance",
+  "role": "owner",
+  "expect": "allow",
+  "id": "api:GET:/api/executive/attendance:owner",
+  "status": 200,
+  "ms": 338,
+  "body": "{\"ok\":true,\"students\":[{\"id\":\"71c97a61-1a19-4120-80cd-5f58022e994f\",\"campus_id\":\"ac94d585-dce4-407c-8f53-64c8c2f4c343\",\"admission_no\":\"STU-67579445\",\"full_name\":\"Taha Javed\",\"class_name\":\"Class Eight-",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/executive/attendance",
+  "role": "admin",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/executive/attendance:admin",
+  "status": 403,
+  "ms": 213,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/executive/attendance",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/executive/attendance:accountant",
+  "status": 403,
+  "ms": 216,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/executive/attendance",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/executive/attendance:teacher",
+  "status": 403,
+  "ms": 217,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/executive/attendance",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/executive/attendance:parent",
+  "status": 403,
+  "ms": 204,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ }
+]

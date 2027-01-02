@@ -6,6 +6,7 @@ const SCHOOLS = [
   { key: 'A', name: 'Crescent Model School', slug: 'crescent-model', city: 'Lahore', address: '42-C, Main Boulevard, Johar Town, Lahore', owner: 'Tariq Mehmood', phone: '+92 300 4182637', alias: 'crescent.owner', amount: 85000, cycle: 'Monthly', students: 900, campuses: 3 },
   { key: 'B', name: 'Margalla Heights School', slug: 'margalla-heights', city: 'Islamabad', address: 'House 18, Street 7, Sector F-10/3, Islamabad', owner: 'Ayesha Siddiqui', phone: '+92 333 5126840', alias: 'margalla.owner', amount: 420000, cycle: 'Yearly', students: 350, campuses: 1 },
   { key: 'C', name: 'Riverside Learning Academy', slug: 'riverside-academy', city: 'Multan', address: '7-A, Bosan Road, Gulgasht Colony, Multan', owner: 'Imran Qureshi', phone: '+92 301 7349215', alias: 'riverside.owner', amount: 18000, cycle: 'Monthly', students: 80, campuses: 1 },
+  { key: 'D', name: 'Green Valley Public School', slug: 'green-valley', city: 'Faisalabad', address: '12-B, Susan Road, Madina Town, Faisalabad', owner: 'Shazia Anwar', phone: '+92 300 6624158', alias: 'greenvalley.owner', amount: 22000, cycle: 'Monthly', students: 120, campuses: 1 },
 ];
 (async () => {
   const b = await L.launch(); const ctx = await L.newContext(b, { viewport: { width: 1440, height: 900 } });

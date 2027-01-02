@@ -2,6 +2,7 @@
 // Safe by construction: GET has no params; every other method sends invalid JSON with no id, and [id] is a nil uuid,
 // so an allowed caller gets a 4xx and nothing changes. Usage: node api-grid.cjs  (then node api-grid.cjs --mark)
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+require('./run5/common.cjs'); // Node fetch: Chrome drops requests on this laptop
 const L = require('./lib.cjs'); const U = require('./users.cjs'); const g = L.guard('api-grid');
 const DIR = path.join(L.OUT, 'api'); const ledger = require(path.join(L.OUT, 'ledger.json'));
 const rows = ledger.rows.filter(r => r.kind === 'apicell' && !r.stale);
@@ -18,10 +19,11 @@ if (process.argv[2] === '--mark') {
 }
 (async () => {
   fs.mkdirSync(DIR, { recursive: true });
-  const who = { owner: ['roshan', 'roshan-owner'], admin: ['roshan', 'roshan-admin1'], accountant: ['roshan', 'roshan-acct1'], teacher: ['roshan', 'roshan-teacher1'], parent: ['roshan', 'roshan-fam1'] };
+  const slug = process.env.GRID_SLUG || 'crescent-model'; // school of the A_* logins
+  const who = { owner: 'A_OWNER', admin: 'A_ADMIN1', accountant: 'A_ACCT1', teacher: 'A1_T1', parent: 'A1_P1' };
   const browser = await L.launch(); const ctx = { anonymous: await L.newContext(browser), superadmin: await L.newContext(browser) };
   await L.uiLogin(ctx.superadmin, '/login', L.env.STAGING_SA_EMAIL, L.env.STAGING_SA_PASSWORD);
-  for (const [role, [slug, tag]] of Object.entries(who)) ctx[role] = await U.session(browser, slug, tag);
+  for (const [role, tag] of Object.entries(who)) ctx[role] = await U.session(browser, slug, tag);
   const bypass = { 'x-vercel-protection-bypass': L.env.VERCEL_AUTOMATION_BYPASS_SECRET || '' };
   const all = rows.map(parse).sort((a, b) => (a.route === '/api/auth/signout') - (b.route === '/api/auth/signout')); // signout last: it ends the session
   const out = {};

@@ -1,11 +1,9 @@
 ---
 name: staging-e2e-qa
-description: Release-gate QA on the hosted STAGING stack (real Supabase DB, never mock, never production). Creates two realistic schools from scratch (single-campus and multi-campus), then verifies every portal, cross-portal sync, calculations against SQL, every API, security/tenant isolation, UI and layout, and ends with a GO / NO-GO for production. Use before any production deploy, after any migration, and whenever the user says "test on staging", "go-live check", "end to end on staging" or "can we deploy to prod".
+description: Release-gate QA on the hosted STAGING stack (real Supabase DB, never mock, never production). Creates two realistic schools from scratch (single-campus and multi-campus), then verifies every portal, support login, cross-portal sync, calculations against SQL, every API, security/tenant isolation, UI and layout, and ends with a GO / NO-GO for production. Use before any production deploy, after any migration, and whenever the user says "test on staging", "go-live check", "end to end on staging" or "can we deploy to prod".
 ---
 
 # Staging E2E QA — the production go/no-go gate
-
-> Where this file differs, `CLAUDE.md` wins: no subscription plans or size limits, grace or read-only mode (rules 15, 16); no forced password change; no SMS; one Export button, CSV only; school/person columns left-aligned (rule 6).
 
 **First read `docs/QA_REGRESSION_GUIDE.md`** and follow its "Steps followed for a role" and "What connects to what"; update it when a new connection or check is found.
 
@@ -23,7 +21,7 @@ This skill sits on top of `full-app-e2e-qa` (depth procedure), `role-module-qa` 
 1. **Real database only.** Every run starts with `node scripts/staging-qa/preflight.cjs` (cd `web/`). It must print `PREFLIGHT OK`: app = staging URL, deployed bundle uses the staging Supabase project, API says `mode: supabase`, no demo tenant. Mock mode results are worthless here. Production host/app/DB ⇒ the scripts refuse (`lib.cjs guard`).
 2. **Never delete or overwrite staging data.** Add only. Tag everything the run creates (`QA-STG` in names, e-mails `<base>+stg-<tag>@gmail.com`). Delete/IDOR/destructive security tests run only against **throwaway records created for that test**, never the realistic seed. After the security phase compare row counts with the seed manifest (`OUT/manifest.json`). Never run `qa-db.cjs restore`, `qa:run` cleanup or any `qa-` slug purge against staging.
 3. **Realistic figures everywhere** (PKR fee tiers, real class names, plausible salaries, 25-45 students per section, Pakistani names, +92 phones, school-year April–March). Volumes must exceed the PostgREST 1000-row cap (monthly attendance and exam marks per school > 1000 rows) or paging bugs stay hidden, but need not be larger: every API call costs about 0.5–1 s (Dublin → Singapore), so run API-driven seeding with a pool of 8 and use service-role inserts for raw volume once the real path is proven.
-4. **Create through the product, then scale with SQL.** School, owner, admins, staff, first students, families, challans, payments, attendance and marks are created through the real UI/API paths at least once each (that also proves the temp-password and first-sign-in flows). Bulk volume may then use service-role inserts; the report must say which rows came from which path.
+4. **Create through the product, then scale with SQL.** School, owner, admins, staff, first students, families, challans, payments, attendance and marks are created through the real UI/API paths at least once each (that also proves the temporary-password flows). Bulk volume may then use service-role inserts; the report must say which rows came from which path.
 5. **Email**: do not read any inbox. Get OTPs/reset links with the admin API (`auth.admin.generateLink`), temp passwords from API responses (or set via admin API and say so). The owner checks email look/delivery by hand; the run only verifies that each flow *triggers* the send (`notification_logs`, provider response) and counts sends (stay under 25; ask before more).
 6. **One role in scope at a time for fixes, all roles for verification.** Fixing is a separate step: report first, fix only what the owner confirms, then re-test and redeploy staging. Never deploy production. `npm run deploy:staging` only when the owner asks.
 7. **Evidence is newer than the last code edit.** If the deployed code changes mid-run, re-run the affected phases and say which.
@@ -50,19 +48,8 @@ The checklists are prose; the ledger makes them countable. `cd web && node scrip
 |---|---|
 | `preflight.cjs` (real-DB proof, bundle host, SA login, latency/region) · `db-check.cjs` (schema/RLS/functions parity, unwrapped policies) · `rls-probe.cjs` (anon read of every table, anon RPC, write grants, buckets, optional cross-tenant JWT read) · `ledger.cjs` (coverage + gate) | seeding (phase 1), role walks, sync matrix, SQL reconciliation, API role grid, IDOR/escalation, XSS/CSV/upload tests, layout/UX/a11y, failure injection, load, timezone, e-mail rendering. Existing local-only scripts in `qa-knowledge/` are the templates; port them to `lib.cjs` guards. Every script written during a run is saved and listed in `SKILLS.md` |
 
-## Phase gate: report, then wait (owner rule, 2026-12-21)
-Run ONE phase at a time. At the end of each phase STOP and send the owner a **minimal phase report**, then wait for an explicit "next" before starting the following phase. Never chain phases on your own.
-Minimal phase report (about 15 lines, in chat, and saved as `docs/qa-staging-<date>/phase-<n>.md`):
-```
-PHASE <n> <name>: DONE | PARTIAL | BLOCKED          time spent: <h>
-Done: <what was run, counts x/y>      Not run: <items + reason>
-Ledger: <ledger.cjs status totals: OPEN/PASS/FAIL/NA/NOTRUN for this phase's kinds>
-Findings: <n blocker / n major / n minor> — one line each: id, severity, role/page/API, what is wrong
-Data created: <schools/users/rows> (all tagged, nothing deleted)
-Needs from owner: <decisions or inputs, or "none">
-Next phase: <n+1 name> — waiting for your "next"
-```
-After the report: update `progress.md`, `ledger.cjs status`, and stop. Findings found in a phase are reported, not fixed, until the owner confirms (fixes are a separate step). If the owner says "next", start the next phase; if they ask to re-run or dig into something, do that first.
+## Phase reports
+Save `docs/qa-staging-<date>/phase-<n>.md` (about 15 lines) after each phase. Stop between phases only if the owner asked for phase-by-phase; an "end to end, then list all issues" request runs straight through. Either way: findings are reported, never fixed, until the owner says which; the final report includes every earlier open item (`docs/KNOWN_ISSUES.md`, module "Known bugs", older staging reports, `_carried-over.md`, "Not run" cases), each re-verified or marked not verified.
 
 ## Phases (do in order; report counts `x/y` per phase)
 | # | Phase | Details |
@@ -72,25 +59,25 @@ After the report: update `progress.md`, `ledger.cjs status`, and stop. Findings 
 | 2 | Per-role walk | Every page, control, drawer, form, state per role per school, reload persistence. Use `controls-sweep`, `element-inventory`, `qa:gate`, operator walk (`docs/qa-cases/_tester-eye.md`). `references/phases-checklist.md` §A |
 | 3 | Cross-portal sync | Every write checked in every other portal, then edit/delete/undo and re-check. §B |
 | 4 | Calculations | Recompute every figure from SQL and compare to every screen/export/print. `references/calculations.md` |
-| 4b | Business rules and time logic | Trial/plan expiry, billing state machine, grace/lockout, plan limits, every e-mail/WhatsApp event, fee due/fine timing, calendar/promotion, payroll lifecycle, credential timing — changed by editing state/dates on a throwaway school. `references/business-rules.md` (candidate findings C1–C5 to confirm first) |
+| 4b | Business rules and time logic | Due date, overdue and 5-day sign-out, Mark Paid, features and roles, every e-mail event, fee due/fine timing, calendar/promotion, payroll lifecycle, credential timing — changed by editing state/dates on a throwaway school. `references/business-rules.md` (candidate findings C1–C5 to confirm first) |
 | 5 | API | Every `src/app/api/**/route.ts` × every method × every role + bad input + concurrency. `references/security-api.md` §1 |
 | 6 | Security | Tenant/campus isolation, IDOR, escalation, RLS via anon key, auth flows, XSS/CSV injection, uploads, secrets, headers, rate limits. `references/security-api.md` §2 |
 | 7 | UI, layout, perf | 6 widths + past-defect cases, screenshots judged by the rubric, a11y, print/PDF/CSV, slow network, console/network errors, timings at seed volume. §C |
 | 8 | Time and edges | Month/year rollover (Apr session, Jan), PKT "today", promotion + alumni, date-shifted checks. §D |
 | 9 | Report + gate | Self-audit (`extra-checks.md` X13), `ledger.cjs gate`, `references/go-no-go.md` checklist ⇒ GO / NO-GO. Update docs, `_lessons.md`. |
-| X | Extra checks | Credentials/sessions/identity, e-mail+WhatsApp content, AI assistant, browser/timezone matrix, plan×feature×role, failure injection, load, supply chain, deployment/ops, privacy, content sweep, change-based regression. `references/extra-checks.md` and `references/business-rules.md` (spread across phases 2–9; all rows must be resolved) |
+| X | Extra checks | Credentials/sessions/identity, e-mail+WhatsApp content, AI assistant, browser/timezone matrix, feature×role, failure injection, load, supply chain, deployment/ops, privacy, content sweep, change-based regression. `references/extra-checks.md` and `references/business-rules.md` (spread across phases 2–9; all rows must be resolved) |
 
 Run order inside a phase: operator walk first (like a first-time owner), then deterministic scripts, then adversarial inputs. Never run two browser sweeps in parallel (load causes false timeouts).
 
 ## Existing tools to reuse (all in `web/scripts/`)
 `staging-qa/{lib,preflight,db-check}.cjs` (this skill) · `qa-knowledge/{controls-sweep,element-inventory,qa-gate,qa-fuzz,ux-checks,layout-audit,api-matrix,email-check,launch-seed,launch-pay,launch-flows,launch-flows2,launch-probe,launch-sec,launch-walk,schedule-live-check,payment-proof-live-check}.cjs` — most are written for the local Docker DB (`sa-lib.cjs` aborts on non-local hosts and `_guard.cjs` refuses remote): **copy the logic into `staging-qa/` scripts that import `lib.cjs`**, never weaken those guards. Save new reusable checks in `web/scripts/staging-qa/` and list them in `SKILLS.md`.
 
-## Known facts to check first (found 2026-12-21, verify they still hold)
-- `vercel.json` region is `sin1` since 2026-12-22 to match the staging DB (`ap-southeast-1`); `dub1` made API calls 3-4x slower. Check the prod DB region matches before go-live.
-- `plan_configs.plan_configs_read_all` policy still calls `auth.uid()` unwrapped (minor perf).
-- 12 RLS helper functions (`sg_role()`, `sg_school_id()`, `sg_is_school_writable(uuid)`, `sg_assert_schedule_ok(...)` …) are executable by `anon` through `/rest/v1/rpc`; probe returned only null/false/empty (hardening: revoke from `anon` after confirming no anon policy needs them). Public buckets: `logos`, `avatars` only.
-- Open owner decisions from `docs/qa-launch-2026-12-18/REPORT.md` §12 (asset amount per unit, Net Surplus incl. payroll, Partial vs Overdue, teacher own-class posting) — verify the shipped behaviour matches and list any still undecided.
-- Previous launch run did **not** cover: Timetable/Syllabus, promotion confirm + Start New Year, print/PDF, 1920px, date-shifted run, slow network/offline, a11y, Super Admin forced-password flow, hosted timings, WhatsApp. They are mandatory here.
+## Known facts (2027-01-02; verify)
+- `vercel.json`: region `sin1` (match the production DB), daily cron `api/cron/billing-emails` (production deployments only).
+- Staging: `ilmchain-staging.vercel.app` plus support address `ilmchain-staging-support.vercel.app` (Super Admin > Schools > Roles > log in as).
+- New run: set `STG_DATE=<today>` for `ledger.cjs`, else it resumes the oldest ledger.
+- Browser `ERR_NETWORK_CHANGED` on the test laptop: fetch through Node (`staging-qa/run5/common.cjs`).
+- `staging-qa/p1-cap-*` test removed plan limits: do not run. Older scripts may expect other school slugs.
 
 ## Report (write incrementally to `docs/qa-staging-<date>/REPORT.md`, plus per-phase files)
 Sections: verdict line · target (URL, commit, DB project ref, migration list) · real-DB proof · data created (counts, paths) · per phase counts and results · findings table (id, severity blocker/major/minor/cosmetic, role, steps, expected, actual, evidence path) · toast truth table · screens opened by width · NOT RUN + reason · manifest diff (data intact) · prod-readiness checklist · lessons appended to `docs/qa-cases/_lessons.md`. A missing part makes the verdict `PARTIAL`, and `PARTIAL` is never GO.

@@ -8,10 +8,11 @@ const S = {
     ['ACCT1', 'Bilal Ahmed', 'Campus 1', 'Accountant', 'crescent.accounts1', '+92 300 9514086'], ['ACCT2', 'Hina Shah', 'Campus 2', 'Accountant', 'crescent.accounts2', '+92 345 6628140'], ['ACCT3', 'Usman Tariq', 'Campus 3', 'Accountant', 'crescent.accounts3', '+92 312 7753901']] },
   B: { slug: 'margalla-heights', crest: ['MH', '#23395d'], staff: [['ADMIN1', 'Rabia Khan', null, 'School Admin', 'margalla.admin', '+92 333 5570284'], ['ACCT1', 'Kamran Javed', null, 'Accountant', 'margalla.accounts', '+92 315 5039172']] },
   C: { slug: 'riverside-academy', crest: ['RL', '#6b2f2f'], staff: [['ADMIN1', 'Sana Iqbal', null, 'School Admin', 'riverside.admin', '+92 306 7310558'], ['ACCT1', 'Adnan Malik', null, 'Accountant', 'riverside.accounts', '+92 308 4412769']] },
+  D: { slug: 'green-valley', crest: ['GV', '#2f5d50'], staff: [['ADMIN1', 'Khadija Noor', null, 'School Admin', 'greenvalley.admin', '+92 302 5581934'], ['ACCT1', 'Naveed Akram', null, 'Accountant', 'greenvalley.accounts', '+92 321 9043276']] },
 };
 (async () => {
   const b = await L.launch(); const svc = L.serviceClient();
-  for (const [k, s] of Object.entries(S)) {
+  for (const [k, s] of Object.entries(S).filter(([k]) => !process.env.ONLY || k === process.env.ONLY)) {
     const u = logins(); const ctx = await L.newContext(b, { viewport: { width: 1440, height: 900 } });
     const { page, errs } = await L.uiLogin(ctx, `/${s.slug}/login`, u[k + '_OWNER_EMAIL'], u[k + '_OWNER_PW']);
     // logo: a simple crest drawn here and uploaded through Account Settings

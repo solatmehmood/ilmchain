@@ -1,0 +1,233 @@
+[
+ {
+  "method": "GET",
+  "route": "/api/accountant/activities",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:GET:/api/accountant/activities:anonymous",
+  "status": 401,
+  "ms": 204,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/accountant/activities",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/accountant/activities:superadmin",
+  "status": 403,
+  "ms": 195,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/accountant/activities",
+  "role": "owner",
+  "expect": "allow",
+  "id": "api:GET:/api/accountant/activities:owner",
+  "status": 200,
+  "ms": 363,
+  "body": "{\"ok\":true,\"mode\":\"supabase\",\"activities\":[]}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/accountant/activities",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:GET:/api/accountant/activities:admin",
+  "status": 200,
+  "ms": 252,
+  "body": "{\"ok\":true,\"mode\":\"supabase\",\"activities\":[]}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/accountant/activities",
+  "role": "accountant",
+  "expect": "allow",
+  "id": "api:GET:/api/accountant/activities:accountant",
+  "status": 200,
+  "ms": 241,
+  "body": "{\"ok\":true,\"mode\":\"supabase\",\"activities\":[]}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/accountant/activities",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/accountant/activities:teacher",
+  "status": 403,
+  "ms": 227,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/accountant/activities",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/accountant/activities:parent",
+  "status": 403,
+  "ms": 277,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/accountant/activities",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:POST:/api/accountant/activities:anonymous",
+  "status": 401,
+  "ms": 192,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/accountant/activities",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/accountant/activities:superadmin",
+  "status": 403,
+  "ms": 261,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/accountant/activities",
+  "role": "owner",
+  "expect": "allow",
+  "id": "api:POST:/api/accountant/activities:owner",
+  "status": 403,
+  "ms": 250,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "POST",
+  "route": "/api/accountant/activities",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:POST:/api/accountant/activities:admin",
+  "status": 400,
+  "ms": 263,
+  "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/accountant/activities",
+  "role": "accountant",
+  "expect": "allow",
+  "id": "api:POST:/api/accountant/activities:accountant",
+  "status": 400,
+  "ms": 241,
+  "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/accountant/activities",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/accountant/activities:teacher",
+  "status": 403,
+  "ms": 249,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "POST",
+  "route": "/api/accountant/activities",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:POST:/api/accountant/activities:parent",
+  "status": 403,
+  "ms": 347,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "DELETE",
+  "route": "/api/accountant/activities",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:DELETE:/api/accountant/activities:anonymous",
+  "status": 401,
+  "ms": 187,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "DELETE",
+  "route": "/api/accountant/activities",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:DELETE:/api/accountant/activities:superadmin",
+  "status": 403,
+  "ms": 419,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "DELETE",
+  "route": "/api/accountant/activities",
+  "role": "owner",
+  "expect": "allow",
+  "id": "api:DELETE:/api/accountant/activities:owner",
+  "status": 403,
+  "ms": 333,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "DELETE",
+  "route": "/api/accountant/activities",
+  "role": "admin",
+  "expect": "allow",
+  "id": "api:DELETE:/api/accountant/activities:admin",
+  "status": 400,
+  "ms": 246,
+  "body": "{\"ok\":false,\"error\":\"id is required.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "DELETE",
+  "route": "/api/accountant/activities",
+  "role": "accountant",
+  "expect": "allow",
+  "id": "api:DELETE:/api/accountant/activities:accountant",
+  "status": 400,
+  "ms": 232,
+  "body": "{\"ok\":false,\"error\":\"id is required.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "DELETE",
+  "route": "/api/accountant/activities",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:DELETE:/api/accountant/activities:teacher",
+  "status": 403,
+  "ms": 234,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "DELETE",
+  "route": "/api/accountant/activities",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:DELETE:/api/accountant/activities:parent",
+  "status": 403,
+  "ms": 347,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ }
+]

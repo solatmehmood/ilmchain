@@ -1,0 +1,79 @@
+[
+ {
+  "method": "GET",
+  "route": "/api/super-admin/schools/[id]/users",
+  "role": "anonymous",
+  "expect": "deny (401)",
+  "id": "api:GET:/api/super-admin/schools/[id]/users:anonymous",
+  "status": 401,
+  "ms": 214,
+  "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/super-admin/schools/[id]/users",
+  "role": "superadmin",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/super-admin/schools/[id]/users:superadmin",
+  "status": 404,
+  "ms": 584,
+  "body": "{\"ok\":false,\"error\":\"School not found.\"}",
+  "verdict": "REVIEW"
+ },
+ {
+  "method": "GET",
+  "route": "/api/super-admin/schools/[id]/users",
+  "role": "owner",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/super-admin/schools/[id]/users:owner",
+  "status": 403,
+  "ms": 224,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/super-admin/schools/[id]/users",
+  "role": "admin",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/super-admin/schools/[id]/users:admin",
+  "status": 403,
+  "ms": 195,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/super-admin/schools/[id]/users",
+  "role": "accountant",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/super-admin/schools/[id]/users:accountant",
+  "status": 403,
+  "ms": 197,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/super-admin/schools/[id]/users",
+  "role": "teacher",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/super-admin/schools/[id]/users:teacher",
+  "status": 403,
+  "ms": 224,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ },
+ {
+  "method": "GET",
+  "route": "/api/super-admin/schools/[id]/users",
+  "role": "parent",
+  "expect": "deny (403)",
+  "id": "api:GET:/api/super-admin/schools/[id]/users:parent",
+  "status": 403,
+  "ms": 212,
+  "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
+  "verdict": "PASS"
+ }
+]

@@ -3,7 +3,8 @@
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'); const L = require('./lib.cjs'), U = require('./users.cjs'); L.guard('db-rls-probe'); L.need(['STAGING_DB_URL']);
 const u = new URL(L.env.STAGING_DB_URL); const env = { ...process.env, PGHOST: u.hostname, PGPORT: u.port, PGUSER: decodeURIComponent(u.username), PGPASSWORD: decodeURIComponent(u.password), PGDATABASE: u.pathname.slice(1) };
 const psql = sql => execFileSync('psql', ['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', '-'], { env, input: sql, encoding: 'utf8', timeout: 500000, maxBuffer: 1 << 28 });
-const emails = []; for (const s of ['alhira', 'roshan', 'stg-run-1224', 'stg-cap-growth']) for (const t of ['owner', 'admin1', 'acct1', 'teacher1', 'fam1']) { const e = U.get(`${s}-${t}`).email; if (e) emails.push([`${s}-${t}`, e]); }
+// tag aliases kept for the SQL below: alhira = school A logins, roshan = school B logins
+const emails = []; for (const [tag, x] of [['alhira', 'A'], ['roshan', 'B']]) for (const [t, k] of [['owner', `${x}_OWNER`], ['admin1', `${x}_ADMIN1`], ['acct1', `${x}_ACCT1`], ['teacher1', `${x}1_T1`], ['fam1', `${x}1_P1`]]) { const e = U.get(k).email; if (e) emails.push([`${tag}-${t}`, e]); }
 emails.push(['superadmin', L.env.STAGING_SA_EMAIL]);
 const lit = s => "'" + String(s).replace(/'/g, "''") + "'";
 const sql = `begin;
