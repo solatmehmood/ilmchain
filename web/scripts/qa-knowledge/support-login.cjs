@@ -99,13 +99,65 @@ async function dbChecks(ctx) {
   check('db: a signed-in user cannot read support_sessions', Boolean(read.error) || read.data.length === 0);
 }
 
+const sha = (v) => crypto.createHash('sha256').update(v).digest('hex');
+const ticketFor = (sa, userId) => sa.call('POST', '/api/super-admin/support/ticket', { userId });
+const enter = (b, ticket, origin = SUPPORT) => b.call('POST', '/api/support/enter', { ticket }, { origin });
+
+async function signedInSa(ctx) {
+  const sa = browser(APP);
+  await sa.signIn(ctx.sa.email);
+  return sa;
+}
+
+async function entryChecks(ctx) {
+  const sa = await signedInSa(ctx);
+  const own = browser(APP);
+  await own.signIn(ctx.teacher.email);
+
+  check('ticket: a teacher cannot ask for one', (await ticketFor(own, ctx.teacher.id)).status === 403);
+  check('ticket: a Super Admin target is refused', (await ticketFor(sa, ctx.sa.id)).status === 400);
+  const locked = await makeSchool('locked', { status: 'Locked' });
+  const lockedUser = await makeUser('locked-teacher', 'teacher', locked.id, locked.campusId);
+  check('ticket: a locked school is refused', (await ticketFor(sa, lockedUser.id)).status === 400);
+
+  const first = await ticketFor(sa, ctx.teacher.id);
+  check('ticket: issued to the Super Admin', first.status === 200 && Boolean(first.json?.ticket), `${first.status} ${first.json?.error}`);
+  const t1 = first.json?.ticket ?? 'missing';
+  check('enter: refused on the app address', (await enter(browser(APP), t1, APP)).status === 404);
+  check('enter: refused from another origin', (await enter(browser(SUPPORT), t1, APP)).status === 403);
+
+  const support = browser(SUPPORT);
+  const in1 = await enter(support, t1);
+  check('enter: good ticket opens the role home', in1.status === 200 && in1.json?.redirectTo === '/teacher', `${in1.status} ${in1.json?.error}`);
+  const me = await support.call('GET', '/api/auth/me');
+  check('enter: the new browser is the target', me.json?.profile?.id === ctx.teacher.id);
+  check('enter: the real user stays signed in', (await own.call('GET', '/api/auth/me')).json?.profile?.id === ctx.teacher.id);
+  check('enter: a used ticket is refused', (await enter(browser(SUPPORT), t1)).status === 400);
+
+  const t2 = (await ticketFor(sa, ctx.teacher.id)).json?.ticket ?? 'missing';
+  const both = await Promise.all([enter(browser(SUPPORT), t2), enter(browser(SUPPORT), t2)]);
+  check('enter: one ticket posted twice at once works once', both.filter((r) => r.status === 200).length === 1, both.map((r) => r.status).join());
+
+  const t3 = (await ticketFor(sa, ctx.teacher.id)).json?.ticket ?? 'missing';
+  await admin.from('support_sessions').update({ ticket_expires_at: new Date(Date.now() - 1000).toISOString() }).eq('ticket_hash', sha(t3));
+  check('enter: an expired ticket is refused', (await enter(browser(SUPPORT), t3)).status === 400);
+
+  const ctxSupport = await support.call('GET', '/api/support/context');
+  check('context: names the person, role and school', ctxSupport.json?.support?.name === 'QA teacher' && ctxSupport.json.support.school === 'QA Support one', JSON.stringify(ctxSupport.json));
+  check('context: null for a normal sign-in', (await own.call('GET', '/api/support/context')).json?.support === null);
+
+  const row = must(await admin.from('support_sessions').select('actor_id, session_id, expires_at').eq('ticket_hash', sha(t1)).maybeSingle(), 'row');
+  const mins = (new Date(row?.expires_at) - Date.now()) / 60000;
+  check('entry is recorded with a 1 hour limit', row?.actor_id === ctx.sa.id && Boolean(row.session_id) && mins > 55 && mins <= 60, String(mins));
+}
+
 async function main() {
   const ctx = {};
   ctx.school = await makeSchool('one');
   ctx.sa = await makeUser('sa', 'superadmin', null, null);
   ctx.teacher = await makeUser('teacher', 'teacher', ctx.school.id, ctx.school.campusId);
   const only = process.env.ONLY;
-  const suites = { db: dbChecks };
+  const suites = { db: dbChecks, entry: entryChecks };
   for (const [name, run] of Object.entries(suites)) if (!only || only === name) await run(ctx);
 }
 
