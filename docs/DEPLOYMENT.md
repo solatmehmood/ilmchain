@@ -54,3 +54,6 @@ Each environment needs a second domain on the same Vercel project, set as `NEXT_
 ## Database migrations per release
 Deploys do not touch the database. A new file in `supabase/migrations/` must be run in the target project's Supabase SQL Editor (staging first).
 - `202612160001_profile_reactivation_guard.sql`: applied to staging by the owner on 2026-12-16. **Not applied to production.**
+
+## Production stack (2027-01-02)
+Database: Supabase Mumbai (`ap-south-1`), all migrations applied, public signup off. App region: `npm run deploy:prod` uses `web/vercel.prod.json` (`bom1`); staging stays `sin1` (`vercel.json`). Add the support domain `ilmchain-app-support.vercel.app` after the first successful production deploy. `supabase/prod-seed.sql` (subscription plans) is obsolete; do not run it.
