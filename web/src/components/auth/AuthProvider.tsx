@@ -28,6 +28,7 @@ import {
 import { useToast, setDesignToastSink } from "@/components/ui/ToastProvider";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { fetchOwnProfileState, supabaseSignOut } from "@/lib/services/supabaseAuth";
+import { isSupportHost } from "@/lib/support/host";
 import { fetchPublicSchool } from "@/lib/services/publicSchool";
 
 const SESSION_STORAGE_KEY = "ilmchain_auth_session_v1";
@@ -74,6 +75,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [pendingRedirect, setPendingRedirect] = useState<string | null>(null);
   const [schools, setSchools] = useState<School[]>(MOCK_SCHOOLS);
 
+  const persistSession = useCallback((next: AuthSession | null) => {
+    setSession(next);
+    try {
+      if (next) {
+        window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(next));
+      } else {
+        window.localStorage.removeItem(SESSION_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, []);
+
   useEffect(() => {
     try {
       const rawSchools = window.localStorage.getItem(SCHOOLS_STORAGE_KEY);
@@ -96,8 +110,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     // Supabase mode: the cookie session is the truth; drop a stale localStorage session and refresh the user from the DB profile.
     let cancelled = false;
-    void fetchOwnProfileState()
-      .then((state) => {
+    // The support address has no stored session of its own: build it from the signed-in account.
+    const supportSlug = isSupportHost(window.location.host)
+      ? fetch("/api/support/context")
+          .then((r) => r.json())
+          .then((j: { support?: { slug?: string } | null }) => j.support?.slug ?? null)
+          .catch(() => null)
+      : Promise.resolve(null);
+    void Promise.all([fetchOwnProfileState(), supportSlug])
+      .then(([state, slug]) => {
         if (cancelled) return;
         if (!state) {
           setSession(null);
@@ -106,6 +127,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           } catch {
             // ignore
           }
+        } else if (slug) {
+          persistSession({ user: state.user, loginOriginPath: `/${slug}/login`, keepSignedIn: false, signedInAt: new Date().toISOString(), mustChangePassword: false });
         } else {
           setSession((prev) => (prev ? { ...prev, user: state.user, mustChangePassword: state.mustChange } : prev));
         }
@@ -117,20 +140,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, []);
-
-  const persistSession = useCallback((next: AuthSession | null) => {
-    setSession(next);
-    try {
-      if (next) {
-        window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(next));
-      } else {
-        window.localStorage.removeItem(SESSION_STORAGE_KEY);
-      }
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, []);
+  }, [persistSession]);
 
   const activeSchool = useMemo(() => {
     if (!session?.user.school_id) return null;

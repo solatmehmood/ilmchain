@@ -1048,3 +1048,10 @@ button.input[aria-expanded="true"]{border-color:var(--navy-3);box-shadow:0 0 0 3
 #content .table[data-tight="3"] :is(th, td) { padding-left: 2px !important; padding-right: 2px !important; }
 #content .table[data-tight="3"] :is(.pill, .badge, .btn) { padding-left: 6px !important; padding-right: 6px !important; white-space: normal; height: auto !important; min-height: 22px; }
 #content .table[data-tight="3"] td div { min-width: 0 !important; flex-wrap: wrap; justify-content: center; }
+
+/* Support login (app-only, user 2027-01-02): who Super Admin is signed in as. Clear of the save bar and bottom nav. */
+.support-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:60;display:flex;align-items:center;gap:12px;
+  max-width:calc(100vw - 32px);padding:8px 10px 8px 16px;border-radius:999px;background:var(--navy);color:var(--on-navy,white);font-size:13px;box-shadow:0 8px 24px rgb(0 0 0 / .25)}
+body.has-savebar .support-bar{bottom:88px}
+.support-bar .btn{flex:none}
+@media (max-width:640px){.support-bar{left:12px;right:84px;transform:none;max-width:none;justify-content:space-between;bottom:80px;border-radius:14px}body.has-savebar .support-bar{bottom:144px}}

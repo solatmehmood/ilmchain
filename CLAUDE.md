@@ -86,6 +86,8 @@ Allowed differences only:
 
 38. User-approved (2026-12-30), Super Admin: Add Video Guide has only Video (upload), Title, Show to and Module; no link, key steps or summary fields; duration is read from the file. Super Admin has no How To Use tab and is not in Show to.
 
+39. User-approved (2027-01-02), Super Admin, database mode: school drawer **Roles** tab lists every account; its log in icon signs in as that account in a new tab on a second address (`NEXT_PUBLIC_SUPPORT_URL`) with exactly that role's access; banner with Exit; 1 hour; the account's own sessions stay signed in. Password change is refused there (developer ruling, owner decision pending: Supabase would sign the account out). See `docs/modules/super-admin.md`.
+
 ## Export rule (user, 2026-12-26)
 Every download button reads **Export** (never "CSV"); it downloads CSV. One export button per view. Every Export / CSV button exports what the screen filters show: pass the same list the table renders, via `exportList()` in `web/src/lib/design/exportList.ts` for new exports.
 

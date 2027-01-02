@@ -17,6 +17,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { IlmchainAssistant } from "@/components/shared/IlmchainAssistant";
 import { Icon } from "@/components/design/Icon";
+import { SupportBanner } from "@/components/design/SupportBanner";
 import { DesignDrawer } from "@/components/design/kit";
 import { BRAND_MARK_SVG, BRAND_NAME, avatarTone, dateChipLabel } from "@/lib/design/markup";
 import { installChartTips } from "@/lib/design/charts";
@@ -283,6 +284,7 @@ export function ShellFrame({
 
   return (
     <>
+      <SupportBanner />
       <header className="topbar">
         <div className="tb-left">
           <button

@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { getSupabasePublicEnv, isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { isSupportHost } from "@/lib/support/host";
 import { asTrimmedString, parseJsonBody } from "@/lib/supabase/apiGuard";
 
 export async function POST(request: Request) {
@@ -17,6 +18,11 @@ export async function POST(request: Request) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  // Supabase ends the person's other sessions on any password change, and support login must not sign them out.
+  if (isSupportHost(request.headers.get("host"))) {
+    return NextResponse.json({ ok: false, error: "Password cannot be changed in a support session." }, { status: 403 });
+  }
 
   if (!user) {
     return NextResponse.json(

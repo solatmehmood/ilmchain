@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { withBilling } from "@/lib/config/billing";
+import { isSupportHost, signOutScope } from "@/lib/support/host";
 import { createServerClient } from "@supabase/ssr";
 import type { Role } from "@/lib/types/domain";
 import { ROLE_HOME_ROUTE } from "@/lib/services/authService";
@@ -127,7 +128,9 @@ export async function middleware(request: NextRequest) {
   // against the local session cookie (0 remote Supabase round-trips).
   // Hard document loads (typing a URL, reload, a replayed cookie) always re-verify with the server.
   const isDocumentRequest = request.headers.get("sec-fetch-dest") === "document";
-  if (matchedPortal && !isDocumentRequest) {
+  const host = request.headers.get("host");
+  // Support sessions are checked on every request: they end by time or by Exit.
+  if (matchedPortal && !isDocumentRequest && !isSupportHost(host)) {
     const cached = await decodeMwCache(request.cookies.get(MW_CACHE_COOKIE)?.value);
     if (cached) {
       const {
@@ -147,7 +150,11 @@ export async function middleware(request: NextRequest) {
 
   // Local JWT check for asymmetric-key projects (no Auth server round trip); getUser fallback otherwise.
   const { data: claimsData } = await supabase.auth.getClaims();
-  const user = claimsData?.claims?.sub ? { id: claimsData.claims.sub } : null;
+  let user = claimsData?.claims?.sub ? { id: claimsData.claims.sub } : null;
+  if (user && isSupportHost(host) && (await supabase.rpc("sg_session_alive")).data === false) {
+    await supabase.auth.signOut({ scope: "local" });
+    user = null;
+  }
 
   // Handle /login route: redirect already-authenticated active users to their role dashboard (SA-LOG-04)
   if (!matchedPortal) {
@@ -177,6 +184,7 @@ export async function middleware(request: NextRequest) {
     loginUrl.search = "";
     loginUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
     const redir = NextResponse.redirect(loginUrl);
+    response.cookies.getAll().forEach((c) => redir.cookies.set(c));
     redir.cookies.delete(MW_CACHE_COOKIE);
     return redir;
   }
@@ -189,7 +197,7 @@ export async function middleware(request: NextRequest) {
     .single();
 
   if (!profile || !profile.is_active) {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut(signOutScope(host));
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     const redir = NextResponse.redirect(loginUrl);
@@ -235,7 +243,7 @@ export async function middleware(request: NextRequest) {
       const roleOff = (school.enabled_roles as Record<string, unknown> | null)?.[userRole] === false;
 
       if (isDeleted || trialExpired || forceLocked || roleOff) {
-        await supabase.auth.signOut();
+        await supabase.auth.signOut(signOutScope(host));
         const originUrl = request.nextUrl.clone();
         originUrl.pathname = `/${school.slug}/login`;
         originUrl.searchParams.set(

@@ -30,6 +30,7 @@ import { enrolledOf } from "@/components/super-admin/studentCount";
 import { AddSchoolDrawer, COUNTRIES, PAYMENT_METHODS, RolesSection, Segx, SlugField } from "@/components/super-admin/AddSchoolDrawer";
 import { MOD_AFF, MOD_IC, affRoles } from "@/components/design/modIcons";
 import { SchoolCrestCell } from "@/components/super-admin/SchoolCrest";
+import { SchoolRolesPanel } from "@/components/super-admin/SchoolRolesPanel";
 import { DEMO_CREST_SVG, avatarTone, initials } from "@/lib/design/markup";
 import { addDays, daysBetween, fdate, monthLabel, usd } from "@/lib/design/charts";
 
@@ -63,7 +64,7 @@ function campusCode(c: Campus, i: number) {
   return (w.length === 1 ? w[0].slice(0, 3) : w.map((x) => x[0]).join("")).toUpperCase().slice(0, 5);
 }
 
-type Dr = { id: string; tab: "billing" | "modules" | "campuses"; mode: "view" | "edit" };
+type Dr = { id: string; tab: "billing" | "modules" | "campuses" | "roles"; mode: "view" | "edit" };
 
 export function SchoolsBillingView() {
   const router = useRouter();
@@ -1237,9 +1238,18 @@ export function SchoolsBillingView() {
               <Icon name="building" size={15} />
               Campuses <span className="chip">{x.campuses.length}</span>
             </button>
+            {/* Database mode only: signing in as an account needs real accounts. */}
+            {isSupabaseConfigured() ? (
+              <button className={`dtab ${t === "roles" ? "on" : ""}`} onClick={() => setDr({ ...dr, tab: "roles" })} role="tab">
+                <Icon name="users" size={15} />
+                Roles
+              </button>
+            ) : null}
             <span className="dtab-ink" />
           </div>
-          <div id="dpanel">{t === "billing" ? billingPanel(x) : t === "campuses" ? campusPanel(x) : modulesPanel(x)}</div>
+          <div id="dpanel">
+            {t === "billing" ? billingPanel(x) : t === "campuses" ? campusPanel(x) : t === "roles" ? <SchoolRolesPanel schoolId={x.id} /> : modulesPanel(x)}
+          </div>
         </>
       ),
       foot: (

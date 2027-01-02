@@ -1,5 +1,6 @@
 import type { Role, School, UserProfile } from "@/lib/types/domain";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { isSupportHost, signOutScope } from "@/lib/support/host";
 import { fromDbId } from "@/lib/supabase/idMap";
 import { getAppToday } from "@/lib/config/demoDate";
 import {
@@ -71,7 +72,7 @@ const landingFor = (role: Role, mustChange: boolean) =>
   mustChange ? `${ROLE_HOME_ROUTE[role]}/settings?forcePasswordChange=1` : ROLE_HOME_ROUTE[role];
 
 async function reject(error: string): Promise<AuthResult> {
-  await createSupabaseBrowserClient().auth.signOut();
+  await createSupabaseBrowserClient().auth.signOut(signOutScope(window.location.host));
   return { ok: false, error };
 }
 
@@ -144,7 +145,8 @@ export async function authenticateWithSupabase(params: {
 }
 
 export async function supabaseSignOut(): Promise<void> {
-  await createSupabaseBrowserClient().auth.signOut();
+  // In a support session the server route signs out, so it can still read the session and record the end.
+  if (!isSupportHost(window.location.host)) await createSupabaseBrowserClient().auth.signOut();
   // The server route also deletes the httpOnly middleware cache cookie (ilm_mw_v), which the browser cannot clear.
   try {
     await fetch("/api/auth/signout", { method: "POST", credentials: "same-origin", keepalive: true });
