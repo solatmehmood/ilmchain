@@ -1,6 +1,7 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { randomInt } from "crypto";
 import { after } from "next/server";
+import { acceptWaitingProof } from "@/lib/services/acceptProof";
 import { sendPaymentReceipt } from "@/lib/services/paymentReceipt";
 import { appDate } from "@/lib/config/demoDate";
 import {
@@ -187,6 +188,7 @@ export async function POST(request: Request) {
   }
   const out = data as { payment: unknown; challan: unknown; remaining: number };
   const paid = out.payment as { student_id: string; receipt_no: string; amount_pkr: number };
+  await acceptWaitingProof(schoolId, body.challan_id, paid.receipt_no);
   // After the response: a slow mail provider must not hold up the cashier.
   after(() => sendPaymentReceipt({ schoolId, campusId, studentId: paid.student_id, receiptNo: paid.receipt_no, amountPKR: paid.amount_pkr, remainingPKR: out.remaining }));
   return apiOk({ payment: out.payment, challan: out.challan, remainingBalancePKR: out.remaining }, 201);

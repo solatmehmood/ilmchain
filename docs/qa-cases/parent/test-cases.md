@@ -62,3 +62,5 @@ Runner: `web/scripts/qa-knowledge/ad-cases/holiday.cjs`, `parent-fees.cjs`, `par
 | PA-LOAD-31 | Regression | One data read drops or answers 503 once | Page loads without a message | Pass 2027-01-01 (local) |
 | PA-LOAD-32 | Security | Profile or session check fails or never answers while signed in | Page still loads (within 20s); the user is not signed out | Pass 2027-01-01 (local) |
 | PA-LOAD-33 | Regression | Sign in while the profile request fails | "Could not reach the server. Try again." | Pass 2027-01-01 (local) |
+| PA-PRF-01 | Regression | Parent uploads a payment proof on an unpaid month; Accountant rejects with a reason; parent sends again; Accountant records the payment | Waiting, then reason shown, then the payment carries the file; no balance changes on upload | Pass 2027-01-02 (local) |
+| PA-PRF-02 | Security | Upload a proof for another family's challan, or a renamed non-picture file | Refused | Pass 2027-01-02 (local) |

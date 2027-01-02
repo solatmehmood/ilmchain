@@ -216,3 +216,4 @@ Runner: `web/scripts/qa-knowledge/support-login.cjs` (`ONLY=ui` for the browser 
 | SA-LOGO-01 | Security | Save a school logo that is a link to another website (Add School, school drawer) | Refused; only an uploaded picture is kept | Not run |
 | SA-LOG-FIND-01 | Regression | New browser opens a school page while signed out, types the school address on `/login` | School sign-in opens; after signing in, the page asked for opens. Reserved or invalid words are refused | Pass 2027-01-02 (local) |
 | SA-SEC-CSP-01 | Security | Open every role's pages, print a result card, play a video guide | Nothing is blocked by the content security policy | Not run (pages Pass 2027-01-02 local; print and video not run) |
+| SA-SUP-17 | Regression | School drawer, Roles tab, after support logins | Recent support logins list: person, role, time, Active/Ended/Expired | Not run |

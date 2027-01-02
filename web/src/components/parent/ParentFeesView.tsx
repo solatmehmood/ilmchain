@@ -7,6 +7,7 @@ import React from "react";
 import { Icon } from "@/components/design/Icon";
 import { fdate, monthLabel } from "@/lib/design/charts";
 import { CalendarFilter } from "@/components/design/CalendarFilter";
+import { ParentProof, useParentProofs } from "@/components/parent/ParentProof";
 import { KidPills } from "@/components/parent/KidPills";
 import { usePcUi, usePcView } from "@/components/parent/pcUi";
 import { PcBadge, PcExport, inPfMonth, PcHead, PcStat, money, Segx } from "@/components/parent/pcKit";
@@ -14,6 +15,7 @@ import { PcBadge, PcExport, inPfMonth, PcHead, PcStat, money, Segx } from "@/com
 export function ParentFeesView() {
   const { ui, setUi, open } = usePcUi();
   const v = usePcView();
+  const proofs = useParentProofs(v.live);
   const s = v.child, chs = v.challansOf(s), pays = v.paymentsOf(s);
   const due = chs.filter((c) => v.cBal(c) > 0), bal = due.reduce((a, c) => a + v.cBal(c), 0);
   const rows = due.filter((c) => inPfMonth(ui, c.month));
@@ -65,7 +67,8 @@ export function ParentFeesView() {
               const owes = v.cBal(c);
               const late = v.isOverdue(c);
               return (
-                <button type="button" key={c.id} className="pc-fee" title="Open challan" onClick={() => open({ kind: "voucher", id: c.id })}>
+                <React.Fragment key={c.id}>
+                <button type="button" className="pc-fee" title="Open challan" onClick={() => open({ kind: "voucher", id: c.id })}>
                   <span className="pc-fee-t">
                     <b>{monthLabel(c.month)}</b>
                     <small>
@@ -78,6 +81,8 @@ export function ParentFeesView() {
                   <span className="pc-fee-s">{late ? <PcBadge t="Overdue" /> : <PcBadge t={v.cStatus(c)} />}</span>
                   <Icon name="chevR" size={16} />
                 </button>
+                {v.live ? <ParentProof challanNo={c.id} proof={proofs.of(c.id)} onSent={proofs.reload} /> : null}
+                </React.Fragment>
               );
             })
           ) : (

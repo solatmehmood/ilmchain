@@ -8,6 +8,7 @@ import { Icon } from "@/components/design/Icon";
 import { SearchSelect } from "@/components/design/SearchSelect";
 import { Badge } from "@/components/design/kit";
 import { fdate, monthLabel } from "@/lib/design/charts";
+import { PaymentProofs } from "@/components/accountant/PaymentProofs";
 import { AcHead, AdStat, DateWrap, StatClick, collList, money, pf, sgCSV } from "@/components/accountant/acKit";
 import { cBal, cTotal, feeSt, useAcUi, useAcView } from "@/components/accountant/acUi";
 
@@ -100,6 +101,7 @@ export function CollectionsView() {
             </button>
           ) : null}
       </div>
+      <PaymentProofs />
       <div className="card">
         <div className="table-wrap">
           <table className="table ac-ch ac-coll">
