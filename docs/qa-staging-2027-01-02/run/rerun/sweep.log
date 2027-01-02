@@ -1,0 +1,6 @@
+PASS [d4-sweep] accountant: 8 pages x 390/768/1024/1366/1440/1920, no console errors
+PASS [d4-sweep] super-admin: 9 pages x 390/768/1024/1366/1440/1920, no console errors
+PASS [d4-sweep] owner: 12 pages x 390/768/1024/1366/1440/1920, no console errors
+PASS [d4-sweep] teacher: 14 pages x 390/768/1024/1366/1440/1920, no console errors
+PASS [d4-sweep] parent: 16 pages x 390/768/1024/1366/1440/1920, no console errors
+PASS [d4-sweep] admin: 20 pages x 390/768/1024/1366/1440/1920, no console errors

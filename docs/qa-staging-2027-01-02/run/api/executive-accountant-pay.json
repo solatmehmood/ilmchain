@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/executive/accountant-pay:anonymous",
   "status": 401,
-  "ms": 184,
+  "ms": 206,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -17,7 +17,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/accountant-pay:superadmin",
   "status": 403,
-  "ms": 227,
+  "ms": 201,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -28,7 +28,7 @@
   "expect": "allow",
   "id": "api:GET:/api/executive/accountant-pay:owner",
   "status": 404,
-  "ms": 225,
+  "ms": 233,
   "body": "{\"ok\":false,\"error\":\"Staff member not found in your school.\"}",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/accountant-pay:admin",
   "status": 403,
-  "ms": 197,
+  "ms": 282,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/accountant-pay:accountant",
   "status": 403,
-  "ms": 225,
+  "ms": 274,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/accountant-pay:teacher",
   "status": 403,
-  "ms": 192,
+  "ms": 212,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/accountant-pay:parent",
   "status": 403,
-  "ms": 254,
+  "ms": 195,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -83,7 +83,7 @@
   "expect": "deny (401)",
   "id": "api:PATCH:/api/executive/accountant-pay:anonymous",
   "status": 401,
-  "ms": 218,
+  "ms": 179,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -94,7 +94,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/executive/accountant-pay:superadmin",
   "status": 403,
-  "ms": 287,
+  "ms": 275,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -105,7 +105,7 @@
   "expect": "allow",
   "id": "api:PATCH:/api/executive/accountant-pay:owner",
   "status": 404,
-  "ms": 267,
+  "ms": 237,
   "body": "{\"ok\":false,\"error\":\"Staff member not found in your school.\"}",
   "verdict": "PASS"
  },
@@ -116,7 +116,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/executive/accountant-pay:admin",
   "status": 403,
-  "ms": 290,
+  "ms": 317,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -127,7 +127,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/executive/accountant-pay:accountant",
   "status": 403,
-  "ms": 232,
+  "ms": 391,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -138,7 +138,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/executive/accountant-pay:teacher",
   "status": 403,
-  "ms": 284,
+  "ms": 229,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -149,7 +149,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/executive/accountant-pay:parent",
   "status": 403,
-  "ms": 349,
+  "ms": 251,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -160,7 +160,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/executive/accountant-pay:anonymous",
   "status": 401,
-  "ms": 241,
+  "ms": 214,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -171,7 +171,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/executive/accountant-pay:superadmin",
   "status": 403,
-  "ms": 320,
+  "ms": 240,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -182,7 +182,7 @@
   "expect": "allow",
   "id": "api:POST:/api/executive/accountant-pay:owner",
   "status": 404,
-  "ms": 264,
+  "ms": 228,
   "body": "{\"ok\":false,\"error\":\"Payslip not found in your school.\"}",
   "verdict": "PASS"
  },
@@ -193,7 +193,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/executive/accountant-pay:admin",
   "status": 403,
-  "ms": 225,
+  "ms": 301,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -204,7 +204,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/executive/accountant-pay:accountant",
   "status": 403,
-  "ms": 264,
+  "ms": 419,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -215,7 +215,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/executive/accountant-pay:teacher",
   "status": 403,
-  "ms": 230,
+  "ms": 264,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -226,7 +226,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/executive/accountant-pay:parent",
   "status": 403,
-  "ms": 234,
+  "ms": 255,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

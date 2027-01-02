@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/teacher/exam-marks:anonymous",
   "status": 401,
-  "ms": 220,
+  "ms": 209,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -17,7 +17,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/teacher/exam-marks:superadmin",
   "status": 403,
-  "ms": 213,
+  "ms": 234,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -28,7 +28,7 @@
   "expect": "allow",
   "id": "api:GET:/api/teacher/exam-marks:owner",
   "status": 200,
-  "ms": 290,
+  "ms": 324,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"marks\":[{\"id\":\"8bf2c056-b5ff-4290-b30b-b54a297fd69e\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"session_id\":\"5",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "allow",
   "id": "api:GET:/api/teacher/exam-marks:admin",
   "status": 200,
-  "ms": 294,
+  "ms": 295,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"marks\":[{\"id\":\"8bf2c056-b5ff-4290-b30b-b54a297fd69e\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"session_id\":\"5",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/teacher/exam-marks:accountant",
   "status": 403,
-  "ms": 234,
+  "ms": 195,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "allow",
   "id": "api:GET:/api/teacher/exam-marks:teacher",
   "status": 200,
-  "ms": 369,
+  "ms": 355,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"marks\":[{\"id\":\"8bf2c056-b5ff-4290-b30b-b54a297fd69e\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"session_id\":\"5",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/teacher/exam-marks:parent",
   "status": 403,
-  "ms": 203,
+  "ms": 196,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -83,7 +83,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/teacher/exam-marks:anonymous",
   "status": 401,
-  "ms": 176,
+  "ms": 206,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -94,7 +94,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/teacher/exam-marks:superadmin",
   "status": 403,
-  "ms": 251,
+  "ms": 248,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -105,7 +105,7 @@
   "expect": "allow",
   "id": "api:POST:/api/teacher/exam-marks:owner",
   "status": 403,
-  "ms": 268,
+  "ms": 235,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -116,7 +116,7 @@
   "expect": "allow",
   "id": "api:POST:/api/teacher/exam-marks:admin",
   "status": 400,
-  "ms": 266,
+  "ms": 230,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -127,7 +127,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/teacher/exam-marks:accountant",
   "status": 403,
-  "ms": 237,
+  "ms": 284,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -138,7 +138,7 @@
   "expect": "allow",
   "id": "api:POST:/api/teacher/exam-marks:teacher",
   "status": 400,
-  "ms": 225,
+  "ms": 257,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -149,7 +149,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/teacher/exam-marks:parent",
   "status": 403,
-  "ms": 240,
+  "ms": 235,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

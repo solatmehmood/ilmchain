@@ -1,10 +1,10 @@
 // Bad input on every API method (ledger api:*:input rows). Payloads carry no valid ids or required fields, so nothing can be written.
 // PASS = no 5xx, no database/stack text, and a write is not accepted. Row counts are compared before and after.
-const fs = require('fs'), path = require('path'); const L = require('./lib.cjs'), U = require('./users.cjs'); const g = L.guard('api-input');
+require('./run5/common.cjs'); const fs = require('fs'), path = require('path'); const L = require('./lib.cjs'), U = require('./users.cjs'); const g = L.guard('api-input');
 const DIR = path.join(L.OUT, 'input'); fs.mkdirSync(DIR, { recursive: true });
 const rows = require(path.join(L.OUT, 'ledger.json')).rows.filter(r => r.kind === 'api' && r.id.endsWith(':input'));
 const PREF = ['admin', 'accountant', 'teacher', 'parent', 'group', 'superadmin'];
-const TAG = { admin: ['roshan', 'roshan-admin1'], accountant: ['roshan', 'roshan-acct1'], teacher: ['roshan', 'roshan-teacher1'], parent: ['roshan', 'roshan-fam1'], group: ['roshan', 'roshan-owner'], superadmin: [null, null] };
+const TAG = { admin: ['green-valley', 'D_ADMIN1'], accountant: ['green-valley', 'D_ACCT1'], teacher: ['green-valley', 'D1_T1'], parent: ['green-valley', 'D1_P1'], group: ['green-valley', 'D_OWNER'], superadmin: [null, null] };
 const handlerRoles = (route, m) => { const s = fs.readFileSync(path.join(L.WEB, 'src/app', route, 'route.ts'), 'utf8');
   const h = s.split(/(?=^export\s)/m).find(p => new RegExp(`^export\\s+(async\\s+)?(function|const)\\s+${m}\\b`).test(p)) || '';
   const a = h.match(/allowedRoles:\s*\[([^\]]*)\]/); return a ? [...a[1].matchAll(/"(\w+)"/g)].map(x => x[1]) : PREF; };

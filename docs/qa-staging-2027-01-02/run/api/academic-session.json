@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/academic-session:anonymous",
   "status": 401,
-  "ms": 447,
+  "ms": 428,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -17,7 +17,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/academic-session:superadmin",
   "status": 403,
-  "ms": 410,
+  "ms": 322,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -28,7 +28,7 @@
   "expect": "allow",
   "id": "api:GET:/api/academic-session:owner",
   "status": 200,
-  "ms": 373,
+  "ms": 464,
   "body": "{\"ok\":true,\"name\":\"2026–27\",\"term\":\"Term 2\",\"startDate\":\"2026-04-01\",\"endDate\":\"2027-03-31\"}",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "allow",
   "id": "api:GET:/api/academic-session:admin",
   "status": 200,
-  "ms": 279,
+  "ms": 312,
   "body": "{\"ok\":true,\"name\":\"2026–27\",\"term\":\"Term 2\",\"startDate\":\"2026-04-01\",\"endDate\":\"2027-03-31\"}",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "allow",
   "id": "api:GET:/api/academic-session:accountant",
   "status": 200,
-  "ms": 279,
+  "ms": 319,
   "body": "{\"ok\":true,\"name\":\"2026–27\",\"term\":\"Term 2\",\"startDate\":\"2026-04-01\",\"endDate\":\"2027-03-31\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "allow",
   "id": "api:GET:/api/academic-session:teacher",
   "status": 200,
-  "ms": 278,
+  "ms": 295,
   "body": "{\"ok\":true,\"name\":\"2026–27\",\"term\":\"Term 2\",\"startDate\":\"2026-04-01\",\"endDate\":\"2027-03-31\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "allow",
   "id": "api:GET:/api/academic-session:parent",
   "status": 200,
-  "ms": 359,
+  "ms": 228,
   "body": "{\"ok\":true,\"name\":\"2026–27\",\"term\":\"Term 2\",\"startDate\":\"2026-04-01\",\"endDate\":\"2027-03-31\"}",
   "verdict": "PASS"
  }

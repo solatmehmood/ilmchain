@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/admin/timetable:anonymous",
   "status": 401,
-  "ms": 217,
+  "ms": 188,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -17,7 +17,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/admin/timetable:superadmin",
   "status": 403,
-  "ms": 246,
+  "ms": 238,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -28,7 +28,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/admin/timetable:owner",
   "status": 403,
-  "ms": 287,
+  "ms": 240,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "allow",
   "id": "api:POST:/api/admin/timetable:admin",
   "status": 400,
-  "ms": 257,
+  "ms": 316,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/admin/timetable:accountant",
   "status": 403,
-  "ms": 267,
+  "ms": 338,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/admin/timetable:teacher",
   "status": 403,
-  "ms": 285,
+  "ms": 232,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/admin/timetable:parent",
   "status": 403,
-  "ms": 227,
+  "ms": 245,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -83,7 +83,7 @@
   "expect": "deny (401)",
   "id": "api:DELETE:/api/admin/timetable:anonymous",
   "status": 401,
-  "ms": 211,
+  "ms": 182,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -94,7 +94,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/admin/timetable:superadmin",
   "status": 403,
-  "ms": 229,
+  "ms": 224,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -105,7 +105,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/admin/timetable:owner",
   "status": 403,
-  "ms": 253,
+  "ms": 204,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -116,7 +116,7 @@
   "expect": "allow",
   "id": "api:DELETE:/api/admin/timetable:admin",
   "status": 400,
-  "ms": 255,
+  "ms": 316,
   "body": "{\"ok\":false,\"error\":\"kind and id are required.\"}",
   "verdict": "PASS"
  },
@@ -127,7 +127,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/admin/timetable:accountant",
   "status": 403,
-  "ms": 254,
+  "ms": 337,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -138,7 +138,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/admin/timetable:teacher",
   "status": 403,
-  "ms": 238,
+  "ms": 259,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -149,7 +149,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/admin/timetable:parent",
   "status": 403,
-  "ms": 222,
+  "ms": 257,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

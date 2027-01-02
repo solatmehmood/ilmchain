@@ -1,0 +1,34 @@
+{
+ "id": "api:GET:/api/schedule:input",
+ "role": "admin",
+ "res": [
+  {
+   "q": "",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"mode\":\"supabase\",\"classes\":[{\"id\":\"67957d64-7411-4b21-9ebc-6efc8e58a498\",\"label\":\"Class Three-A\",\"campusId\":\"d925a1b9-b401-426c-a3c3-2278e2b451dd\"}]"
+  },
+  {
+   "q": "?id=abc&studentId=zz&campusId=1%27&schoolId=%3Cx%3E",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"mode\":\"supabase\",\"classes\":[{\"id\":\"67957d64-7411-4b21-9ebc-6efc8e58a498\",\"label\":\"Class Three-A\",\"campusId\":\"d925a1b9-b401-426c-a3c3-2278e2b451dd\"}]"
+  },
+  {
+   "q": "?month=2026-99&since=bad&limit=-1&offset=x&date=31-02-2026",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"mode\":\"supabase\",\"classes\":[{\"id\":\"67957d64-7411-4b21-9ebc-6efc8e58a498\",\"label\":\"Class Three-A\",\"campusId\":\"d925a1b9-b401-426c-a3c3-2278e2b451dd\"}]"
+  },
+  {
+   "q": "?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"mode\":\"supabase\",\"classes\":[{\"id\":\"67957d64-7411-4b21-9ebc-6efc8e58a498\",\"label\":\"Class Three-A\",\"campusId\":\"d925a1b9-b401-426c-a3c3-2278e2b451dd\"}]"
+  }
+ ]
+}

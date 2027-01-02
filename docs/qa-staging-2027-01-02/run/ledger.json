@@ -1,6 +1,6 @@
 {
  "created": "2027-01-02T09:01:28.402Z",
- "updated": "2027-01-02T09:07:58.235Z",
+ "updated": "2027-01-02T11:39:40.432Z",
  "baseline": {
   "check": 312,
   "page": 167,
@@ -8,11 +8,11 @@
   "api": 145,
   "apicell": 1015,
   "table": 43,
-  "policy": 144,
+  "policy": 143,
   "function": 39,
   "trigger": 24,
   "bucket": 5,
-  "migration": 47,
+  "migration": 48,
   "walk": 19,
   "sec": 18,
   "layout": 42
@@ -20402,17 +20402,6 @@
    "at": ""
   },
   {
-   "id": "policy:plan_configs.plan_configs_read_all (SELECT)",
-   "kind": "policy",
-   "text": "policy plan_configs.plan_configs_read_all (SELECT): allowed role can, other role/tenant cannot (proved with data, not on an empty table)",
-   "source": "db",
-   "status": "OPEN",
-   "evidence": "",
-   "sev": "",
-   "accepted": "",
-   "at": ""
-  },
-  {
    "id": "policy:plan_configs.plan_configs_sa_write (ALL)",
    "kind": "policy",
    "text": "policy plan_configs.plan_configs_sa_write (ALL): allowed role can, other role/tenant cannot (proved with data, not on an empty table)",
@@ -22298,6 +22287,17 @@
    "kind": "migration",
    "text": "migration 202612480001_support_sessions.sql: applied on staging AND in the ordered production list; the behaviour it adds is exercised",
    "source": "supabase/migrations/202612480001_support_sessions.sql",
+   "status": "OPEN",
+   "evidence": "",
+   "sev": "",
+   "accepted": "",
+   "at": ""
+  },
+  {
+   "id": "migration:202612490001_plan_configs_private",
+   "kind": "migration",
+   "text": "migration 202612490001_plan_configs_private.sql: applied on staging AND in the ordered production list; the behaviour it adds is exercised",
+   "source": "supabase/migrations/202612490001_plan_configs_private.sql",
    "status": "OPEN",
    "evidence": "",
    "sev": "",

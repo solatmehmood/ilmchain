@@ -1,0 +1,78 @@
+{
+ "id": "api:PATCH:/api/admin/discount-rules:input",
+ "role": "admin",
+ "res": [
+  {
+   "q": "",
+   "body": "",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}"
+  },
+  {
+   "q": "",
+   "body": "{",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}"
+  },
+  {
+   "q": "",
+   "body": "null",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}"
+  },
+  {
+   "q": "",
+   "body": "[]",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}"
+  },
+  {
+   "q": "",
+   "body": "\"x\"",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}"
+  },
+  {
+   "q": "",
+   "body": "{}",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"No valid discount rule fields provided.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"id\":123,\"name\":{},\"amount\":\"abc\",\"value\":\"x\",\"rules\":\"x\",\"message\":5,\"entries\"",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"No valid discount rule fields provided.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"id\":\"' or 1=1 --\",\"challan_id\":\"<script>\",\"student_id\":\"../..\",\"billing_month\"",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"No valid discount rule fields provided.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"No valid discount rule fields provided.\"}"
+  }
+ ]
+}

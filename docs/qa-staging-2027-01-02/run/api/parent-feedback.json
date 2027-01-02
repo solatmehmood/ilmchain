@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/parent/feedback:anonymous",
   "status": 401,
-  "ms": 198,
+  "ms": 218,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -17,7 +17,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/parent/feedback:superadmin",
   "status": 403,
-  "ms": 204,
+  "ms": 205,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -28,7 +28,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/parent/feedback:owner",
   "status": 403,
-  "ms": 211,
+  "ms": 207,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/parent/feedback:admin",
   "status": 403,
-  "ms": 230,
+  "ms": 216,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/parent/feedback:accountant",
   "status": 403,
-  "ms": 216,
+  "ms": 192,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "allow",
   "id": "api:GET:/api/parent/feedback:teacher",
   "status": 200,
-  "ms": 232,
+  "ms": 301,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"issues\":[]}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "allow",
   "id": "api:GET:/api/parent/feedback:parent",
   "status": 200,
-  "ms": 227,
+  "ms": 242,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"issues\":[{\"id\":\"11b2d26a-2d4d-4bea-9e45-ed3749d08b4b\",\"type\":\"Complaint\",\"subject\":\"School van arrives late\",\"detail\":\"The morning van reached our street after 8:15 on tw",
   "verdict": "PASS"
  },
@@ -83,7 +83,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/parent/feedback:anonymous",
   "status": 401,
-  "ms": 208,
+  "ms": 189,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -94,7 +94,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/parent/feedback:superadmin",
   "status": 403,
-  "ms": 245,
+  "ms": 249,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -105,7 +105,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/parent/feedback:owner",
   "status": 403,
-  "ms": 329,
+  "ms": 259,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -116,7 +116,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/parent/feedback:admin",
   "status": 403,
-  "ms": 224,
+  "ms": 260,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -127,7 +127,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/parent/feedback:accountant",
   "status": 403,
-  "ms": 275,
+  "ms": 251,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -138,7 +138,7 @@
   "expect": "allow",
   "id": "api:POST:/api/parent/feedback:teacher",
   "status": 400,
-  "ms": 308,
+  "ms": 235,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -149,7 +149,7 @@
   "expect": "allow",
   "id": "api:POST:/api/parent/feedback:parent",
   "status": 400,
-  "ms": 262,
+  "ms": 279,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  }

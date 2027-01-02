@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/alumni:anonymous",
   "status": 401,
-  "ms": 218,
+  "ms": 206,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -17,7 +17,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/alumni:superadmin",
   "status": 403,
-  "ms": 217,
+  "ms": 195,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -28,7 +28,7 @@
   "expect": "allow",
   "id": "api:GET:/api/alumni:owner",
   "status": 200,
-  "ms": 307,
+  "ms": 283,
   "body": "{\"ok\":true,\"alumni\":[]}",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "allow",
   "id": "api:GET:/api/alumni:admin",
   "status": 200,
-  "ms": 442,
+  "ms": 312,
   "body": "{\"ok\":true,\"alumni\":[]}",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/alumni:accountant",
   "status": 403,
-  "ms": 211,
+  "ms": 322,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/alumni:teacher",
   "status": 403,
-  "ms": 228,
+  "ms": 209,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/alumni:parent",
   "status": 403,
-  "ms": 223,
+  "ms": 224,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

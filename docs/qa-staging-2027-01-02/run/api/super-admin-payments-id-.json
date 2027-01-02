@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/super-admin/payments/[id]:anonymous",
   "status": 401,
-  "ms": 227,
+  "ms": 212,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -14,12 +14,12 @@
   "method": "GET",
   "route": "/api/super-admin/payments/[id]",
   "role": "superadmin",
-  "expect": "deny (403)",
+  "expect": "allow",
   "id": "api:GET:/api/super-admin/payments/[id]:superadmin",
   "status": 404,
-  "ms": 317,
+  "ms": 314,
   "body": "{\"ok\":false,\"error\":\"No screenshot was saved for this payment.\"}",
-  "verdict": "REVIEW"
+  "verdict": "PASS"
  },
  {
   "method": "GET",
@@ -28,7 +28,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/super-admin/payments/[id]:owner",
   "status": 403,
-  "ms": 242,
+  "ms": 210,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/super-admin/payments/[id]:admin",
   "status": 403,
-  "ms": 197,
+  "ms": 195,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/super-admin/payments/[id]:accountant",
   "status": 403,
-  "ms": 192,
+  "ms": 194,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/super-admin/payments/[id]:teacher",
   "status": 403,
-  "ms": 238,
+  "ms": 227,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/super-admin/payments/[id]:parent",
   "status": 403,
-  "ms": 210,
+  "ms": 181,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

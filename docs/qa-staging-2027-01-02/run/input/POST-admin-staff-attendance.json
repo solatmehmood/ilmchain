@@ -1,0 +1,78 @@
+{
+ "id": "api:POST:/api/admin/staff-attendance:input",
+ "role": "admin",
+ "res": [
+  {
+   "q": "",
+   "body": "",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Valid date (YYYY-MM-DD) and non-empty entries array are required.\"}"
+  },
+  {
+   "q": "",
+   "body": "{",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Valid date (YYYY-MM-DD) and non-empty entries array are required.\"}"
+  },
+  {
+   "q": "",
+   "body": "null",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Valid date (YYYY-MM-DD) and non-empty entries array are required.\"}"
+  },
+  {
+   "q": "",
+   "body": "[]",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Valid date (YYYY-MM-DD) and non-empty entries array are required.\"}"
+  },
+  {
+   "q": "",
+   "body": "\"x\"",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Valid date (YYYY-MM-DD) and non-empty entries array are required.\"}"
+  },
+  {
+   "q": "",
+   "body": "{}",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Valid date (YYYY-MM-DD) and non-empty entries array are required.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"id\":123,\"name\":{},\"amount\":\"abc\",\"value\":\"x\",\"rules\":\"x\",\"message\":5,\"entries\"",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Valid date (YYYY-MM-DD) and non-empty entries array are required.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"id\":\"' or 1=1 --\",\"challan_id\":\"<script>\",\"student_id\":\"../..\",\"billing_month\"",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Valid date (YYYY-MM-DD) and non-empty entries array are required.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Valid date (YYYY-MM-DD) and non-empty entries array are required.\"}"
+  }
+ ]
+}

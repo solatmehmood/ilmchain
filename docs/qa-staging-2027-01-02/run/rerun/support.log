@@ -1,0 +1,19 @@
+PASS  normal sign-in: owner
+PASS  normal sign-in: admin
+PASS  normal sign-in: accountant
+PASS  normal sign-in: teacher
+PASS  normal sign-in: parent
+PASS  support login: teacher
+PASS  support login: parent
+PASS  support login: owner
+PASS  support login: admin
+PASS  support login: accountant
+PASS  Super Admin stays signed in
+PASS  Exit closes the tab
+PASS  real owner still signed in
+PASS  real admin still signed in
+PASS  real accountant still signed in
+PASS  real teacher still signed in
+PASS  real parent still signed in
+console errors: 0 
+SUMMARY 17 PASS, 0 FAIL

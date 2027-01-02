@@ -1,0 +1,78 @@
+{
+ "id": "api:POST:/api/super-admin/support/ticket:input",
+ "role": "superadmin",
+ "res": [
+  {
+   "q": "",
+   "body": "",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Choose a person.\"}"
+  },
+  {
+   "q": "",
+   "body": "{",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Choose a person.\"}"
+  },
+  {
+   "q": "",
+   "body": "null",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Choose a person.\"}"
+  },
+  {
+   "q": "",
+   "body": "[]",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Choose a person.\"}"
+  },
+  {
+   "q": "",
+   "body": "\"x\"",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Choose a person.\"}"
+  },
+  {
+   "q": "",
+   "body": "{}",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Choose a person.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"id\":123,\"name\":{},\"amount\":\"abc\",\"value\":\"x\",\"rules\":\"x\",\"message\":5,\"entries\"",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Choose a person.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"id\":\"' or 1=1 --\",\"challan_id\":\"<script>\",\"student_id\":\"../..\",\"billing_month\"",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Choose a person.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Choose a person.\"}"
+  }
+ ]
+}

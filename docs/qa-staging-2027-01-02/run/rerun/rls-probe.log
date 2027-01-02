@@ -1,0 +1,51 @@
+PASS [rls] anon GET academic_sessions: 401
+PASS [rls] anon GET assets: 401
+PASS [rls] anon GET attendance: 401
+PASS [rls] anon GET campus_salary_rules: 401
+PASS [rls] anon GET campuses: 401
+PASS [rls] anon GET class_subjects: 401
+PASS [rls] anon GET classes_sections: 401
+PASS [rls] anon GET diary_entries: 401
+PASS [rls] anon GET discount_rules: 401
+PASS [rls] anon GET exam_marks: 401
+PASS [rls] anon GET expenses: 401
+PASS [rls] anon GET fee_challans: 401
+PASS [rls] anon GET fee_payments: 401
+PASS [rls] anon GET fee_structures: 401
+PASS [rls] anon GET issues: 401
+VACUOUS [rls] monthly_activities is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+VACUOUS [rls] notices is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+PASS [rls] anon GET notification_logs: 401
+PASS [rls] anon GET online_classes: 401
+PASS [rls] anon GET parent_students: 401
+PASS [rls] anon GET payroll_slips: 401
+PASS [rls] anon GET plan_configs: 401
+PASS [rls] anon GET platform_settings: 401
+PASS [rls] anon GET profiles: 401
+PASS [rls] anon GET promotion_batches: 401
+PASS [rls] anon GET promotion_items: 401
+PASS [rls] anon GET promotion_recommendations: 401
+PASS [rls] anon GET school_payments: 401
+PASS [rls] anon GET schools: 401
+PASS [rls] anon GET staff_attendance: 401
+PASS [rls] anon GET staff_salaries: 401
+PASS [rls] anon GET student_enrollments: 401
+PASS [rls] anon GET student_feedback: 401
+PASS [rls] anon GET students: 401
+PASS [rls] anon GET support_sessions: 401
+PASS [rls] anon GET syllabus_topics: 401
+PASS [rls] anon GET test_marks: 401
+PASS [rls] anon GET tests: 401
+PASS [rls] anon GET timetable_period_times: 401
+PASS [rls] anon GET timetable_periods: 401
+PASS [rls] anon GET timetable_slots: 401
+PASS [rls] anon GET topic_progress: 401
+VACUOUS [rls] video_guides is EMPTY: an anon/JWT read of 0 rows proves nothing. Re-run after seeding; do not mark table/policy ledger rows from this
+PASS [rls] no anon write grants
+INFO [rls] bucket logos public=true (public buckets must hold only logos/avatars; verify no sensitive file names)
+INFO [rls] bucket avatars public=true (public buckets must hold only logos/avatars; verify no sensitive file names)
+PASS [rls] bucket student-photos public=false (public buckets must hold only logos/avatars; verify no sensitive file names)
+PASS [rls] bucket receipts public=false (public buckets must hold only logos/avatars; verify no sensitive file names)
+PASS [rls] bucket video-guides public=false (public buckets must hold only logos/avatars; verify no sensitive file names)
+tables probed with data: 40/43; VACUOUS (empty): 3
+RLS PROBE VACUOUS: proves nothing for empty tables; re-run after seeding (with PROBE_JWT + PROBE_SCHOOL_ID per school)

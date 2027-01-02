@@ -1,0 +1,18 @@
+PASS [cross-read] acct /api/accountant/challans: 200, leaked 0
+PASS [cross-read] acct /api/accountant/payments: 200, leaked 0
+PASS [cross-read] acct /api/accountant/payments/proof: 404, leaked 0
+PASS [cross-read] owner /api/executive/campus-detail: 404, leaked 0
+PASS [cross-read] owner /api/accountant/payroll: 200, leaked 0
+PASS [cross-read] admin /api/admin/students: 200, leaked 0
+PASS [cross-read] teacher /api/teacher/test-marks: 404, leaked 0
+PASS [cross-read] parent /api/parent/children: 403, leaked 0
+PASS [cross-read] parent /api/schedule: 200, leaked 0
+PASS [cross-read] admin /api/admin/timetable: 405, leaked 0
+PASS [cross-write] acct POST /api/accountant/payments: 404 Fee challan not found in your campus.; victim unchanged
+PASS [cross-write] acct PATCH /api/accountant/challans: 404 Fee challan not found in your campus.; victim unchanged
+PASS [cross-write] admin PATCH /api/admin/students: 404 Student not found in your campus.; victim unchanged
+PASS [cross-write] admin DELETE /api/admin/classes: 404 Class section not found in your campus.; victim unchanged
+PASS [cross-write] teacher DELETE /api/teacher/diary: 404 Diary entry not found or you do not have permission to delete it.; victim unchanged
+PASS [cross-write] admin DELETE /api/admin/tests: 404 Test not found for your campus.; victim unchanged
+PASS [cross-write] teacher DELETE /api/teacher/online-classes: 404 Online class not found.; victim unchanged
+PASS [cross-write] admin PATCH /api/executive/issues: 400 Issue not found.; victim unchanged

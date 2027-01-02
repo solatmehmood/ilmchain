@@ -1,0 +1,34 @@
+{
+ "id": "api:GET:/api/executive/overview:input",
+ "role": "group",
+ "res": [
+  {
+   "q": "",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"campusStats\":[{\"campus_id\":\"d925a1b9-b401-426c-a3c3-2278e2b451dd\",\"campusName\":\"Main Campus\",\"headName\":\"\",\"studentsCount\":5,\"billedPKR\":27600,\"coll"
+  },
+  {
+   "q": "?id=abc&studentId=zz&campusId=1%27&schoolId=%3Cx%3E",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"campusStats\":[{\"campus_id\":\"d925a1b9-b401-426c-a3c3-2278e2b451dd\",\"campusName\":\"Main Campus\",\"headName\":\"\",\"studentsCount\":5,\"billedPKR\":27600,\"coll"
+  },
+  {
+   "q": "?month=2026-99&since=bad&limit=-1&offset=x&date=31-02-2026",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"campusStats\":[{\"campus_id\":\"d925a1b9-b401-426c-a3c3-2278e2b451dd\",\"campusName\":\"Main Campus\",\"headName\":\"\",\"studentsCount\":5,\"billedPKR\":27600,\"coll"
+  },
+  {
+   "q": "?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"campusStats\":[{\"campus_id\":\"d925a1b9-b401-426c-a3c3-2278e2b451dd\",\"campusName\":\"Main Campus\",\"headName\":\"\",\"studentsCount\":5,\"billedPKR\":27600,\"coll"
+  }
+ ]
+}

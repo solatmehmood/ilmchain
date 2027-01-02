@@ -1,0 +1,34 @@
+{
+ "id": "api:GET:/api/promotion:input",
+ "role": "admin",
+ "res": [
+  {
+   "q": "",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"results\":{},\"role\":\"admin\",\"session\":{\"id\":\"11b42b8d-c638-480e-baa1-7f92f5a86d13\",\"name\":\"2027–28\",\"start_date\":\"2027-04-01\",\"end_date\":\"2028-03-31\""
+  },
+  {
+   "q": "?id=abc&studentId=zz&campusId=1%27&schoolId=%3Cx%3E",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"results\":{},\"role\":\"admin\",\"session\":{\"id\":\"11b42b8d-c638-480e-baa1-7f92f5a86d13\",\"name\":\"2027–28\",\"start_date\":\"2027-04-01\",\"end_date\":\"2028-03-31\""
+  },
+  {
+   "q": "?month=2026-99&since=bad&limit=-1&offset=x&date=31-02-2026",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"results\":{},\"role\":\"admin\",\"session\":{\"id\":\"11b42b8d-c638-480e-baa1-7f92f5a86d13\",\"name\":\"2027–28\",\"start_date\":\"2027-04-01\",\"end_date\":\"2028-03-31\""
+  },
+  {
+   "q": "?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"results\":{},\"role\":\"admin\",\"session\":{\"id\":\"11b42b8d-c638-480e-baa1-7f92f5a86d13\",\"name\":\"2027–28\",\"start_date\":\"2027-04-01\",\"end_date\":\"2028-03-31\""
+  }
+ ]
+}

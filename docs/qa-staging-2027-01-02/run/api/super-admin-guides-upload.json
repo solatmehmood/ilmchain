@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/super-admin/guides/upload:anonymous",
   "status": 401,
-  "ms": 201,
+  "ms": 202,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -14,12 +14,12 @@
   "method": "POST",
   "route": "/api/super-admin/guides/upload",
   "role": "superadmin",
-  "expect": "deny (403)",
+  "expect": "allow",
   "id": "api:POST:/api/super-admin/guides/upload:superadmin",
   "status": 400,
-  "ms": 217,
+  "ms": 212,
   "body": "{\"ok\":false,\"error\":\"Please upload an MP4 or WebM video.\"}",
-  "verdict": "REVIEW"
+  "verdict": "PASS"
  },
  {
   "method": "POST",
@@ -28,7 +28,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/super-admin/guides/upload:owner",
   "status": 403,
-  "ms": 213,
+  "ms": 216,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/super-admin/guides/upload:admin",
   "status": 403,
-  "ms": 219,
+  "ms": 212,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/super-admin/guides/upload:accountant",
   "status": 403,
-  "ms": 197,
+  "ms": 195,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/super-admin/guides/upload:teacher",
   "status": 403,
-  "ms": 205,
+  "ms": 216,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/super-admin/guides/upload:parent",
   "status": 403,
-  "ms": 196,
+  "ms": 210,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

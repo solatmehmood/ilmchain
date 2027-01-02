@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/notify:anonymous",
   "status": 401,
-  "ms": 213,
+  "ms": 204,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -14,12 +14,12 @@
   "method": "GET",
   "route": "/api/notify",
   "role": "superadmin",
-  "expect": "deny (403)",
+  "expect": "allow",
   "id": "api:GET:/api/notify:superadmin",
   "status": 200,
-  "ms": 342,
-  "body": "{\"ok\":true,\"mode\":\"supabase\",\"logs\":[{\"id\":\"57ec1ec6-87fa-40cf-9c3b-79421bc4fb6a\",\"school_id\":\"1408774e-a5d5-4604-9b1d-243c63dc43e0\",\"campus_id\":null,\"channel\":\"email\",\"event_type\":\"billing_status\",\"r",
-  "verdict": "REVIEW"
+  "ms": 250,
+  "body": "{\"ok\":true,\"mode\":\"supabase\",\"logs\":[{\"id\":\"f0a55e0d-1cb9-49a3-a6c1-f8f93545f61b\",\"school_id\":\"c8b01d6a-4de4-4d61-a042-10587642e11c\",\"campus_id\":\"d925a1b9-b401-426c-a3c3-2278e2b451dd\",\"channel\":\"email",
+  "verdict": "PASS"
  },
  {
   "method": "GET",
@@ -28,7 +28,7 @@
   "expect": "allow",
   "id": "api:GET:/api/notify:owner",
   "status": 200,
-  "ms": 255,
+  "ms": 232,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"logs\":[{\"id\":\"e40426b0-6c8b-44d5-8fc8-324f0d5e443e\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"channel\":\"email",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "allow",
   "id": "api:GET:/api/notify:admin",
   "status": 200,
-  "ms": 240,
+  "ms": 222,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"logs\":[{\"id\":\"e40426b0-6c8b-44d5-8fc8-324f0d5e443e\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"channel\":\"email",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "allow",
   "id": "api:GET:/api/notify:accountant",
   "status": 200,
-  "ms": 232,
+  "ms": 276,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"logs\":[{\"id\":\"e40426b0-6c8b-44d5-8fc8-324f0d5e443e\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"channel\":\"email",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "allow",
   "id": "api:GET:/api/notify:teacher",
   "status": 403,
-  "ms": 313,
+  "ms": 197,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/notify:parent",
   "status": 403,
-  "ms": 262,
+  "ms": 225,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -83,7 +83,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/notify:anonymous",
   "status": 401,
-  "ms": 184,
+  "ms": 205,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -91,12 +91,12 @@
   "method": "POST",
   "route": "/api/notify",
   "role": "superadmin",
-  "expect": "deny (403)",
+  "expect": "allow",
   "id": "api:POST:/api/notify:superadmin",
   "status": 400,
-  "ms": 333,
+  "ms": 228,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
-  "verdict": "REVIEW"
+  "verdict": "PASS"
  },
  {
   "method": "POST",
@@ -105,7 +105,7 @@
   "expect": "allow",
   "id": "api:POST:/api/notify:owner",
   "status": 400,
-  "ms": 229,
+  "ms": 263,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -116,7 +116,7 @@
   "expect": "allow",
   "id": "api:POST:/api/notify:admin",
   "status": 400,
-  "ms": 275,
+  "ms": 248,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -127,7 +127,7 @@
   "expect": "allow",
   "id": "api:POST:/api/notify:accountant",
   "status": 400,
-  "ms": 235,
+  "ms": 221,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -138,7 +138,7 @@
   "expect": "allow",
   "id": "api:POST:/api/notify:teacher",
   "status": 400,
-  "ms": 291,
+  "ms": 233,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -149,7 +149,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/notify:parent",
   "status": 403,
-  "ms": 259,
+  "ms": 231,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

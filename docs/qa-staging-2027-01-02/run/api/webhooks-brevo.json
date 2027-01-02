@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/webhooks/brevo:anonymous",
   "status": 503,
-  "ms": 267,
+  "ms": 215,
   "body": "{\"ok\":false,\"error\":\"Webhook is not configured.\"}",
   "verdict": "FAIL"
  },
@@ -17,7 +17,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:POST:/api/webhooks/brevo:superadmin",
   "status": 503,
-  "ms": 191,
+  "ms": 197,
   "body": "{\"ok\":false,\"error\":\"Webhook is not configured.\"}",
   "verdict": "FAIL"
  },
@@ -28,7 +28,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:POST:/api/webhooks/brevo:owner",
   "status": 503,
-  "ms": 200,
+  "ms": 221,
   "body": "{\"ok\":false,\"error\":\"Webhook is not configured.\"}",
   "verdict": "FAIL"
  },
@@ -39,7 +39,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:POST:/api/webhooks/brevo:admin",
   "status": 503,
-  "ms": 249,
+  "ms": 184,
   "body": "{\"ok\":false,\"error\":\"Webhook is not configured.\"}",
   "verdict": "FAIL"
  },
@@ -50,7 +50,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:POST:/api/webhooks/brevo:accountant",
   "status": 503,
-  "ms": 209,
+  "ms": 199,
   "body": "{\"ok\":false,\"error\":\"Webhook is not configured.\"}",
   "verdict": "FAIL"
  },
@@ -61,7 +61,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:POST:/api/webhooks/brevo:teacher",
   "status": 503,
-  "ms": 214,
+  "ms": 231,
   "body": "{\"ok\":false,\"error\":\"Webhook is not configured.\"}",
   "verdict": "FAIL"
  },
@@ -72,7 +72,7 @@
   "expect": "see code (no allowedRoles found)",
   "id": "api:POST:/api/webhooks/brevo:parent",
   "status": 503,
-  "ms": 233,
+  "ms": 197,
   "body": "{\"ok\":false,\"error\":\"Webhook is not configured.\"}",
   "verdict": "FAIL"
  }

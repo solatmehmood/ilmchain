@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/accountant/payments/proof:anonymous",
   "status": 401,
-  "ms": 196,
+  "ms": 209,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -17,7 +17,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/accountant/payments/proof:superadmin",
   "status": 403,
-  "ms": 273,
+  "ms": 307,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -28,7 +28,7 @@
   "expect": "allow",
   "id": "api:POST:/api/accountant/payments/proof:owner",
   "status": 403,
-  "ms": 245,
+  "ms": 321,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -39,7 +39,7 @@
   "expect": "allow",
   "id": "api:POST:/api/accountant/payments/proof:admin",
   "status": 400,
-  "ms": 291,
+  "ms": 360,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "allow",
   "id": "api:POST:/api/accountant/payments/proof:accountant",
   "status": 400,
-  "ms": 272,
+  "ms": 239,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/accountant/payments/proof:teacher",
   "status": 403,
-  "ms": 426,
+  "ms": 278,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/accountant/payments/proof:parent",
   "status": 403,
-  "ms": 315,
+  "ms": 285,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -83,7 +83,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/accountant/payments/proof:anonymous",
   "status": 401,
-  "ms": 204,
+  "ms": 312,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -94,7 +94,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/accountant/payments/proof:superadmin",
   "status": 403,
-  "ms": 225,
+  "ms": 321,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -105,7 +105,7 @@
   "expect": "allow",
   "id": "api:GET:/api/accountant/payments/proof:owner",
   "status": 400,
-  "ms": 222,
+  "ms": 315,
   "body": "{\"ok\":false,\"error\":\"Invalid receipt number.\"}",
   "verdict": "PASS"
  },
@@ -116,7 +116,7 @@
   "expect": "allow",
   "id": "api:GET:/api/accountant/payments/proof:admin",
   "status": 400,
-  "ms": 222,
+  "ms": 320,
   "body": "{\"ok\":false,\"error\":\"Invalid receipt number.\"}",
   "verdict": "PASS"
  },
@@ -127,7 +127,7 @@
   "expect": "allow",
   "id": "api:GET:/api/accountant/payments/proof:accountant",
   "status": 400,
-  "ms": 202,
+  "ms": 193,
   "body": "{\"ok\":false,\"error\":\"Invalid receipt number.\"}",
   "verdict": "PASS"
  },
@@ -138,7 +138,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/accountant/payments/proof:teacher",
   "status": 403,
-  "ms": 218,
+  "ms": 207,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -149,7 +149,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/accountant/payments/proof:parent",
   "status": 403,
-  "ms": 327,
+  "ms": 213,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -160,7 +160,7 @@
   "expect": "deny (401)",
   "id": "api:DELETE:/api/accountant/payments/proof:anonymous",
   "status": 401,
-  "ms": 228,
+  "ms": 192,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -171,7 +171,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/accountant/payments/proof:superadmin",
   "status": 403,
-  "ms": 263,
+  "ms": 347,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -182,7 +182,7 @@
   "expect": "allow",
   "id": "api:DELETE:/api/accountant/payments/proof:owner",
   "status": 403,
-  "ms": 239,
+  "ms": 375,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -193,7 +193,7 @@
   "expect": "allow",
   "id": "api:DELETE:/api/accountant/payments/proof:admin",
   "status": 400,
-  "ms": 227,
+  "ms": 338,
   "body": "{\"ok\":false,\"error\":\"Invalid receipt number.\"}",
   "verdict": "PASS"
  },
@@ -204,7 +204,7 @@
   "expect": "allow",
   "id": "api:DELETE:/api/accountant/payments/proof:accountant",
   "status": 400,
-  "ms": 233,
+  "ms": 251,
   "body": "{\"ok\":false,\"error\":\"Invalid receipt number.\"}",
   "verdict": "PASS"
  },
@@ -215,7 +215,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/accountant/payments/proof:teacher",
   "status": 403,
-  "ms": 236,
+  "ms": 227,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -226,7 +226,7 @@
   "expect": "deny (403)",
   "id": "api:DELETE:/api/accountant/payments/proof:parent",
   "status": 403,
-  "ms": 346,
+  "ms": 293,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

@@ -255,43 +255,43 @@
   "obj": "policy:exam_marks.exam_marks_select_scoped (SELECT)",
   "check_name": "tenant",
   "ok": true,
-  "info": "victim=roshan-acct1 anon=E42501 foreign=none entitled=roshan-owner roshan-admin1 roshan-teacher1 roshan-fam1"
+  "info": "victim=roshan-owner anon=E42501 foreign=none entitled=roshan-owner roshan-admin1 roshan-teacher1 roshan-fam1"
  },
  {
   "obj": "policy:exam_marks.exam_marks_write_admin_del (DELETE)",
   "check_name": "tenant",
   "ok": true,
-  "info": "victim=roshan-acct1 anon=0 foreign=none entitled=roshan-admin1 roshan-teacher1"
+  "info": "victim=roshan-owner anon=0 foreign=none entitled=roshan-admin1 roshan-teacher1"
  },
  {
   "obj": "policy:exam_marks.exam_marks_write_admin_ins (INSERT)",
   "check_name": "tenant",
   "ok": true,
-  "info": "victim=roshan-acct1 anon=0 foreign=none entitled=roshan-admin1 roshan-teacher1"
+  "info": "victim=roshan-owner anon=0 foreign=none entitled=roshan-admin1 roshan-teacher1"
  },
  {
   "obj": "policy:exam_marks.exam_marks_write_admin_upd (UPDATE)",
   "check_name": "tenant",
   "ok": true,
-  "info": "victim=roshan-acct1 anon=0 foreign=none entitled=roshan-admin1 roshan-teacher1"
+  "info": "victim=roshan-owner anon=0 foreign=none entitled=roshan-admin1 roshan-teacher1"
  },
  {
   "obj": "policy:exam_marks.exam_marks_write_class_teacher_del (DELETE)",
   "check_name": "tenant",
   "ok": true,
-  "info": "victim=roshan-acct1 anon=0 foreign=none entitled=roshan-admin1 roshan-teacher1"
+  "info": "victim=roshan-owner anon=0 foreign=none entitled=roshan-admin1 roshan-teacher1"
  },
  {
   "obj": "policy:exam_marks.exam_marks_write_class_teacher_ins (INSERT)",
   "check_name": "tenant",
   "ok": true,
-  "info": "victim=roshan-acct1 anon=0 foreign=none entitled=roshan-admin1 roshan-teacher1"
+  "info": "victim=roshan-owner anon=0 foreign=none entitled=roshan-admin1 roshan-teacher1"
  },
  {
   "obj": "policy:exam_marks.exam_marks_write_class_teacher_upd (UPDATE)",
   "check_name": "tenant",
   "ok": true,
-  "info": "victim=roshan-acct1 anon=0 foreign=none entitled=roshan-admin1 roshan-teacher1"
+  "info": "victim=roshan-owner anon=0 foreign=none entitled=roshan-admin1 roshan-teacher1"
  },
  {
   "obj": "policy:expenses.expenses_delete_scoped (DELETE)",
@@ -447,7 +447,7 @@
   "obj": "policy:objects.avatars_public_read (SELECT)",
   "check_name": "storage",
   "ok": true,
-  "info": "bucket=avatars anon=E42501 entitled=roshan-acct1 roshan-owner roshan-admin1 alhira-acct1 alhira-teacher1 roshan-teacher1 roshan-fam1 alhira-fam1 alhira-owner alhira-admin1 superadmin "
+  "info": "bucket=avatars anon=E42501 entitled=alhira-acct1 roshan-owner roshan-acct1 alhira-teacher1 roshan-admin1 roshan-teacher1 roshan-fam1 alhira-fam1 alhira-owner alhira-admin1 superadmin "
  },
  {
   "obj": "policy:objects.avatars_self_write (ALL)",
@@ -459,7 +459,7 @@
   "obj": "policy:objects.logos_public_read (SELECT)",
   "check_name": "storage",
   "ok": true,
-  "info": "bucket=logos anon=E42501 entitled=roshan-acct1 roshan-owner roshan-admin1 alhira-acct1 alhira-teacher1 roshan-teacher1 roshan-fam1 alhira-fam1 alhira-owner alhira-admin1 superadmin "
+  "info": "bucket=logos anon=E42501 entitled=alhira-acct1 roshan-owner roshan-acct1 alhira-teacher1 roshan-admin1 roshan-teacher1 roshan-fam1 alhira-fam1 alhira-owner alhira-admin1 superadmin "
  },
  {
   "obj": "policy:objects.logos_tenant_write (ALL)",
@@ -495,7 +495,7 @@
   "obj": "policy:objects.video_guides_auth_read (SELECT)",
   "check_name": "storage",
   "ok": true,
-  "info": "bucket=video-guides anon=E42501 entitled=roshan-acct1 roshan-owner roshan-admin1 alhira-acct1 alhira-teacher1 roshan-teacher1 roshan-fam1 alhira-fam1 alhira-owner alhira-admin1 superadmin "
+  "info": "bucket=video-guides anon=E42501 entitled=alhira-acct1 roshan-owner roshan-acct1 alhira-teacher1 roshan-admin1 roshan-teacher1 roshan-fam1 alhira-fam1 alhira-owner alhira-admin1 superadmin "
  },
  {
   "obj": "policy:objects.video_guides_sa_write (ALL)",
@@ -574,12 +574,6 @@
   "check_name": "tenant",
   "ok": true,
   "info": "victim=alhira-acct1 anon=0 foreign=none entitled=alhira-acct1 alhira-admin1"
- },
- {
-  "obj": "policy:plan_configs.plan_configs_read_all (SELECT)",
-  "check_name": "tenant",
-  "ok": true,
-  "info": "victim=n/a anon=E42501 foreign=none entitled=roshan-acct1 roshan-owner roshan-admin1 alhira-acct1 alhira-teacher1 roshan-teacher1 roshan-fam1 alhira-fam1 alhira-owner alhira-admin1 superadmin"
  },
  {
   "obj": "policy:plan_configs.plan_configs_sa_write (ALL)",
@@ -753,25 +747,25 @@
   "obj": "policy:test_marks.test_marks_read_staff (SELECT)",
   "check_name": "tenant",
   "ok": true,
-  "info": "victim=roshan-acct1 anon=E42501 foreign=none entitled=roshan-owner roshan-admin1 roshan-teacher1"
+  "info": "victim=roshan-owner anon=E42501 foreign=none entitled=roshan-owner roshan-admin1 roshan-teacher1"
  },
  {
   "obj": "policy:test_marks.test_marks_write_own_test_del (DELETE)",
   "check_name": "tenant",
   "ok": true,
-  "info": "victim=roshan-acct1 anon=0 foreign=none entitled=roshan-teacher1"
+  "info": "victim=roshan-owner anon=0 foreign=none entitled=roshan-teacher1"
  },
  {
   "obj": "policy:test_marks.test_marks_write_own_test_ins (INSERT)",
   "check_name": "tenant",
   "ok": true,
-  "info": "victim=roshan-acct1 anon=0 foreign=none entitled=roshan-teacher1"
+  "info": "victim=roshan-owner anon=0 foreign=none entitled=roshan-teacher1"
  },
  {
   "obj": "policy:test_marks.test_marks_write_own_test_upd (UPDATE)",
   "check_name": "tenant",
   "ok": true,
-  "info": "victim=roshan-acct1 anon=0 foreign=none entitled=roshan-teacher1"
+  "info": "victim=roshan-owner anon=0 foreign=none entitled=roshan-teacher1"
  },
  {
   "obj": "policy:tests.tests_select_scoped (SELECT)",
@@ -891,7 +885,7 @@
   "obj": "policy:topic_progress.topic_progress_select (SELECT)",
   "check_name": "tenant",
   "ok": true,
-  "info": "victim=n/a anon=E42501 foreign=none entitled=roshan-owner roshan-admin1 alhira-teacher1 roshan-teacher1 roshan-fam1 alhira-fam1 alhira-owner alhira-admin1"
+  "info": "victim=n/a anon=E42501 foreign=none entitled=roshan-owner alhira-teacher1 roshan-admin1 roshan-teacher1 roshan-fam1 alhira-fam1 alhira-owner alhira-admin1"
  },
  {
   "obj": "policy:topic_progress.topic_progress_write_del (DELETE)",
@@ -909,7 +903,7 @@
   "obj": "policy:topic_progress.topic_progress_write_upd (UPDATE)",
   "check_name": "tenant",
   "ok": true,
-  "info": "victim=n/a anon=0 foreign=none entitled=roshan-admin1 alhira-teacher1 roshan-teacher1 alhira-admin1"
+  "info": "victim=n/a anon=0 foreign=none entitled=alhira-teacher1 roshan-admin1 roshan-teacher1 alhira-admin1"
  },
  {
   "obj": "policy:video_guides.guides_select_role (SELECT)",

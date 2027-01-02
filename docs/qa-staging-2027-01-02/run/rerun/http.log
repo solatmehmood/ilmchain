@@ -1,0 +1,16 @@
+PUBLIC 404 {"ok":false,"error":"School not found."}
+404 404 Ilmchain · Multi-Campus School Management SaaS true
+ROBOTS 200 User-Agent: * Disallow: /   x-robots-tag= null
+TITLE / 307 Ilmchain · Multi-Campus School Management SaaS
+TITLE /login 200 Ilmchain · Super Admin Sign In
+TITLE /alhira/login 200 Ilmchain · School Sign In
+TITLE /roshan/login 200 Ilmchain · School Sign In
+TITLE /no-such-school-qa/login 200 Ilmchain · School Sign In
+REDIR /login?next=https://example.com 200 null
+REDIR /alhira/login?next=//example.com 200 null
+REDIR /admin?open=x&tab=y&forcePasswordChange=1 307 /login?next=%2Fadmin%3Fopen%3Dx%26tab%3Dy%26forcePasswordChange%3D1
+REDIR /super-admin?open=sch-2 307 /login?next=%2Fsuper-admin%3Fopen%3Dsch-2
+GARBAGE /admin 307 /login?next=%2Fadmin
+GARBAGE /executive 307 /owner/
+GARBAGE /parent 307 /login?next=%2Fparent
+GARBAGE api 401 {"ok":false,"error":"Unauthorized."}

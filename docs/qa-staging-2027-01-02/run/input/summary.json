@@ -1,0 +1,1209 @@
+{
+ "out": [
+  {
+   "id": "api:GET:/api/academic-session:input",
+   "method": "GET",
+   "route": "/api/academic-session",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-academic-session.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/accountant/activities:input",
+   "method": "GET",
+   "route": "/api/accountant/activities",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-accountant-activities.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/accountant/activities:input",
+   "method": "POST",
+   "route": "/api/accountant/activities",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-accountant-activities.json",
+   "bad": 0
+  },
+  {
+   "id": "api:DELETE:/api/accountant/activities:input",
+   "method": "DELETE",
+   "route": "/api/accountant/activities",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/DELETE-accountant-activities.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/accountant/challans:input",
+   "method": "GET",
+   "route": "/api/accountant/challans",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-accountant-challans.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/accountant/challans:input",
+   "method": "POST",
+   "route": "/api/accountant/challans",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-accountant-challans.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PATCH:/api/accountant/challans:input",
+   "method": "PATCH",
+   "route": "/api/accountant/challans",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PATCH-accountant-challans.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/accountant/payments/proof:input",
+   "method": "POST",
+   "route": "/api/accountant/payments/proof",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-accountant-payments-proof.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/accountant/payments/proof:input",
+   "method": "GET",
+   "route": "/api/accountant/payments/proof",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-accountant-payments-proof.json",
+   "bad": 0
+  },
+  {
+   "id": "api:DELETE:/api/accountant/payments/proof:input",
+   "method": "DELETE",
+   "route": "/api/accountant/payments/proof",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/DELETE-accountant-payments-proof.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/accountant/payments:input",
+   "method": "GET",
+   "route": "/api/accountant/payments",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-accountant-payments.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/accountant/payments:input",
+   "method": "POST",
+   "route": "/api/accountant/payments",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-accountant-payments.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/accountant/payroll:input",
+   "method": "GET",
+   "route": "/api/accountant/payroll",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-accountant-payroll.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/accountant/payroll:input",
+   "method": "POST",
+   "route": "/api/accountant/payroll",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-accountant-payroll.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PATCH:/api/accountant/payroll:input",
+   "method": "PATCH",
+   "route": "/api/accountant/payroll",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PATCH-accountant-payroll.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/accountant/payroll/rules:input",
+   "method": "GET",
+   "route": "/api/accountant/payroll/rules",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-accountant-payroll-rules.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PATCH:/api/accountant/payroll/rules:input",
+   "method": "PATCH",
+   "route": "/api/accountant/payroll/rules",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PATCH-accountant-payroll-rules.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PATCH:/api/accountant/payroll/salaries:input",
+   "method": "PATCH",
+   "route": "/api/accountant/payroll/salaries",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PATCH-accountant-payroll-salaries.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/admin/attendance-summary:input",
+   "method": "GET",
+   "route": "/api/admin/attendance-summary",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-admin-attendance-summary.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/admin/branding:input",
+   "method": "GET",
+   "route": "/api/admin/branding",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-admin-branding.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PATCH:/api/admin/branding:input",
+   "method": "PATCH",
+   "route": "/api/admin/branding",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PATCH-admin-branding.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/admin/class-subjects:input",
+   "method": "POST",
+   "route": "/api/admin/class-subjects",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-admin-class-subjects.json",
+   "bad": 0
+  },
+  {
+   "id": "api:DELETE:/api/admin/class-subjects:input",
+   "method": "DELETE",
+   "route": "/api/admin/class-subjects",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/DELETE-admin-class-subjects.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/admin/classes:input",
+   "method": "GET",
+   "route": "/api/admin/classes",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-admin-classes.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/admin/classes:input",
+   "method": "POST",
+   "route": "/api/admin/classes",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-admin-classes.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PATCH:/api/admin/classes:input",
+   "method": "PATCH",
+   "route": "/api/admin/classes",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PATCH-admin-classes.json",
+   "bad": 0
+  },
+  {
+   "id": "api:DELETE:/api/admin/classes:input",
+   "method": "DELETE",
+   "route": "/api/admin/classes",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/DELETE-admin-classes.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/admin/discount-rules:input",
+   "method": "GET",
+   "route": "/api/admin/discount-rules",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-admin-discount-rules.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PATCH:/api/admin/discount-rules:input",
+   "method": "PATCH",
+   "route": "/api/admin/discount-rules",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PATCH-admin-discount-rules.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/admin/expenses-assets:input",
+   "method": "GET",
+   "route": "/api/admin/expenses-assets",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-admin-expenses-assets.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/admin/expenses-assets:input",
+   "method": "POST",
+   "route": "/api/admin/expenses-assets",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-admin-expenses-assets.json",
+   "bad": 0
+  },
+  {
+   "id": "api:DELETE:/api/admin/expenses-assets:input",
+   "method": "DELETE",
+   "route": "/api/admin/expenses-assets",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/DELETE-admin-expenses-assets.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/admin/families:input",
+   "method": "POST",
+   "route": "/api/admin/families",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-admin-families.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/admin/ptms:input",
+   "method": "GET",
+   "route": "/api/admin/ptms",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-admin-ptms.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PUT:/api/admin/ptms:input",
+   "method": "PUT",
+   "route": "/api/admin/ptms",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PUT-admin-ptms.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/admin/session:input",
+   "method": "GET",
+   "route": "/api/admin/session",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-admin-session.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PATCH:/api/admin/session:input",
+   "method": "PATCH",
+   "route": "/api/admin/session",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PATCH-admin-session.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/admin/staff-attendance:input",
+   "method": "GET",
+   "route": "/api/admin/staff-attendance",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-admin-staff-attendance.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/admin/staff-attendance:input",
+   "method": "POST",
+   "route": "/api/admin/staff-attendance",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-admin-staff-attendance.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/admin/students/import:input",
+   "method": "POST",
+   "route": "/api/admin/students/import",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-admin-students-import.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/admin/students/parent-logins:input",
+   "method": "GET",
+   "route": "/api/admin/students/parent-logins",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-admin-students-parent-logins.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/admin/students/parent-logins:input",
+   "method": "POST",
+   "route": "/api/admin/students/parent-logins",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-admin-students-parent-logins.json",
+   "bad": 9
+  },
+  {
+   "id": "api:GET:/api/admin/students:input",
+   "method": "GET",
+   "route": "/api/admin/students",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-admin-students.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/admin/students:input",
+   "method": "POST",
+   "route": "/api/admin/students",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-admin-students.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PATCH:/api/admin/students:input",
+   "method": "PATCH",
+   "route": "/api/admin/students",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PATCH-admin-students.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/admin/subjects:input",
+   "method": "GET",
+   "route": "/api/admin/subjects",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-admin-subjects.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PUT:/api/admin/subjects:input",
+   "method": "PUT",
+   "route": "/api/admin/subjects",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PUT-admin-subjects.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/admin/syllabus:input",
+   "method": "POST",
+   "route": "/api/admin/syllabus",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-admin-syllabus.json",
+   "bad": 0
+  },
+  {
+   "id": "api:DELETE:/api/admin/syllabus:input",
+   "method": "DELETE",
+   "route": "/api/admin/syllabus",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/DELETE-admin-syllabus.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/admin/tests:input",
+   "method": "GET",
+   "route": "/api/admin/tests",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-admin-tests.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/admin/tests:input",
+   "method": "POST",
+   "route": "/api/admin/tests",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-admin-tests.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PATCH:/api/admin/tests:input",
+   "method": "PATCH",
+   "route": "/api/admin/tests",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PATCH-admin-tests.json",
+   "bad": 0
+  },
+  {
+   "id": "api:DELETE:/api/admin/tests:input",
+   "method": "DELETE",
+   "route": "/api/admin/tests",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/DELETE-admin-tests.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/admin/timetable:input",
+   "method": "POST",
+   "route": "/api/admin/timetable",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-admin-timetable.json",
+   "bad": 0
+  },
+  {
+   "id": "api:DELETE:/api/admin/timetable:input",
+   "method": "DELETE",
+   "route": "/api/admin/timetable",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/DELETE-admin-timetable.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/admin/whatsapp-config:input",
+   "method": "GET",
+   "route": "/api/admin/whatsapp-config",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-admin-whatsapp-config.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PATCH:/api/admin/whatsapp-config:input",
+   "method": "PATCH",
+   "route": "/api/admin/whatsapp-config",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PATCH-admin-whatsapp-config.json",
+   "bad": 4
+  },
+  {
+   "id": "api:GET:/api/alumni:input",
+   "method": "GET",
+   "route": "/api/alumni",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-alumni.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/auth/forgot-password:input",
+   "method": "POST",
+   "route": "/api/auth/forgot-password",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-auth-forgot-password.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PATCH:/api/auth/me:input",
+   "method": "PATCH",
+   "route": "/api/auth/me",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PATCH-auth-me.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/auth/me:input",
+   "method": "GET",
+   "route": "/api/auth/me",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-auth-me.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/auth/password:input",
+   "method": "POST",
+   "route": "/api/auth/password",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-auth-password.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/calendar:input",
+   "method": "GET",
+   "route": "/api/calendar",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-calendar.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/cron/billing-emails:input",
+   "method": "GET",
+   "route": "/api/cron/billing-emails",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-cron-billing-emails.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/executive/accountant-pay:input",
+   "method": "GET",
+   "route": "/api/executive/accountant-pay",
+   "role": "group",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-executive-accountant-pay.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PATCH:/api/executive/accountant-pay:input",
+   "method": "PATCH",
+   "route": "/api/executive/accountant-pay",
+   "role": "group",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PATCH-executive-accountant-pay.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/executive/accountant-pay:input",
+   "method": "POST",
+   "route": "/api/executive/accountant-pay",
+   "role": "group",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-executive-accountant-pay.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/executive/attendance:input",
+   "method": "GET",
+   "route": "/api/executive/attendance",
+   "role": "group",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-executive-attendance.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/executive/campus-detail:input",
+   "method": "GET",
+   "route": "/api/executive/campus-detail",
+   "role": "group",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-executive-campus-detail.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/executive/campuses:input",
+   "method": "GET",
+   "route": "/api/executive/campuses",
+   "role": "group",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-executive-campuses.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/executive/campuses:input",
+   "method": "POST",
+   "route": "/api/executive/campuses",
+   "role": "group",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-executive-campuses.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PATCH:/api/executive/campuses:input",
+   "method": "PATCH",
+   "route": "/api/executive/campuses",
+   "role": "group",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PATCH-executive-campuses.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/executive/expenses:input",
+   "method": "GET",
+   "route": "/api/executive/expenses",
+   "role": "group",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-executive-expenses.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/executive/expenses:input",
+   "method": "POST",
+   "route": "/api/executive/expenses",
+   "role": "group",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-executive-expenses.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/executive/issues:input",
+   "method": "GET",
+   "route": "/api/executive/issues",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-executive-issues.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PATCH:/api/executive/issues:input",
+   "method": "PATCH",
+   "route": "/api/executive/issues",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PATCH-executive-issues.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/executive/notices:input",
+   "method": "GET",
+   "route": "/api/executive/notices",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-executive-notices.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/executive/notices:input",
+   "method": "POST",
+   "route": "/api/executive/notices",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-executive-notices.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/executive/overview:input",
+   "method": "GET",
+   "route": "/api/executive/overview",
+   "role": "group",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-executive-overview.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/executive/staff:input",
+   "method": "GET",
+   "route": "/api/executive/staff",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-executive-staff.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/executive/staff:input",
+   "method": "POST",
+   "route": "/api/executive/staff",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-executive-staff.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PATCH:/api/executive/staff:input",
+   "method": "PATCH",
+   "route": "/api/executive/staff",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PATCH-executive-staff.json",
+   "bad": 0
+  },
+  {
+   "id": "api:DELETE:/api/executive/staff:input",
+   "method": "DELETE",
+   "route": "/api/executive/staff",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/DELETE-executive-staff.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/mushir:input",
+   "method": "POST",
+   "route": "/api/mushir",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-mushir.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/notices:input",
+   "method": "GET",
+   "route": "/api/notices",
+   "role": "accountant",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-notices.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/notify:input",
+   "method": "GET",
+   "route": "/api/notify",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-notify.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/notify:input",
+   "method": "POST",
+   "route": "/api/notify",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-notify.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/parent/children:input",
+   "method": "GET",
+   "route": "/api/parent/children",
+   "role": "parent",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-parent-children.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/parent/feedback:input",
+   "method": "GET",
+   "route": "/api/parent/feedback",
+   "role": "teacher",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-parent-feedback.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/parent/feedback:input",
+   "method": "POST",
+   "route": "/api/parent/feedback",
+   "role": "teacher",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-parent-feedback.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/promotion:input",
+   "method": "GET",
+   "route": "/api/promotion",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-promotion.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/promotion:input",
+   "method": "POST",
+   "route": "/api/promotion",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-promotion.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/public/school:input",
+   "method": "GET",
+   "route": "/api/public/school",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-public-school.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/schedule:input",
+   "method": "GET",
+   "route": "/api/schedule",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-schedule.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/storage/upload:input",
+   "method": "POST",
+   "route": "/api/storage/upload",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-storage-upload.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/super-admin/billing-emails:input",
+   "method": "GET",
+   "route": "/api/super-admin/billing-emails",
+   "role": "superadmin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-super-admin-billing-emails.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PATCH:/api/super-admin/billing-emails:input",
+   "method": "PATCH",
+   "route": "/api/super-admin/billing-emails",
+   "role": "superadmin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PATCH-super-admin-billing-emails.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/super-admin/billing-status-email:input",
+   "method": "POST",
+   "route": "/api/super-admin/billing-status-email",
+   "role": "superadmin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-super-admin-billing-status-email.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/super-admin/guides:input",
+   "method": "GET",
+   "route": "/api/super-admin/guides",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-super-admin-guides.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/super-admin/guides:input",
+   "method": "POST",
+   "route": "/api/super-admin/guides",
+   "role": "superadmin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-super-admin-guides.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PATCH:/api/super-admin/guides:input",
+   "method": "PATCH",
+   "route": "/api/super-admin/guides",
+   "role": "superadmin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PATCH-super-admin-guides.json",
+   "bad": 0
+  },
+  {
+   "id": "api:DELETE:/api/super-admin/guides:input",
+   "method": "DELETE",
+   "route": "/api/super-admin/guides",
+   "role": "superadmin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/DELETE-super-admin-guides.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/super-admin/guides/upload:input",
+   "method": "POST",
+   "route": "/api/super-admin/guides/upload",
+   "role": "superadmin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-super-admin-guides-upload.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/super-admin/onboarding-email:input",
+   "method": "POST",
+   "route": "/api/super-admin/onboarding-email",
+   "role": "superadmin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-super-admin-onboarding-email.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/super-admin/payments/[id]:input",
+   "method": "GET",
+   "route": "/api/super-admin/payments/[id]",
+   "role": "superadmin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-super-admin-payments-id-.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/super-admin/payments:input",
+   "method": "GET",
+   "route": "/api/super-admin/payments",
+   "role": "superadmin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-super-admin-payments.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/super-admin/schools/[id]/campuses:input",
+   "method": "POST",
+   "route": "/api/super-admin/schools/[id]/campuses",
+   "role": "superadmin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-super-admin-schools-id-campuses.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PATCH:/api/super-admin/schools/[id]/campuses:input",
+   "method": "PATCH",
+   "route": "/api/super-admin/schools/[id]/campuses",
+   "role": "superadmin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PATCH-super-admin-schools-id-campuses.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/super-admin/schools/[id]/campuses:input",
+   "method": "GET",
+   "route": "/api/super-admin/schools/[id]/campuses",
+   "role": "superadmin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-super-admin-schools-id-campuses.json",
+   "bad": 0
+  },
+  {
+   "id": "api:DELETE:/api/super-admin/schools/[id]/campuses:input",
+   "method": "DELETE",
+   "route": "/api/super-admin/schools/[id]/campuses",
+   "role": "superadmin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/DELETE-super-admin-schools-id-campuses.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/super-admin/schools/[id]/credentials:input",
+   "method": "POST",
+   "route": "/api/super-admin/schools/[id]/credentials",
+   "role": "superadmin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-super-admin-schools-id-credentials.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PATCH:/api/super-admin/schools/[id]:input",
+   "method": "PATCH",
+   "route": "/api/super-admin/schools/[id]",
+   "role": "superadmin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PATCH-super-admin-schools-id-.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/super-admin/schools/[id]:input",
+   "method": "POST",
+   "route": "/api/super-admin/schools/[id]",
+   "role": "superadmin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-super-admin-schools-id-.json",
+   "bad": 0
+  },
+  {
+   "id": "api:DELETE:/api/super-admin/schools/[id]:input",
+   "method": "DELETE",
+   "route": "/api/super-admin/schools/[id]",
+   "role": "superadmin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/DELETE-super-admin-schools-id-.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/super-admin/schools/[id]/users:input",
+   "method": "GET",
+   "route": "/api/super-admin/schools/[id]/users",
+   "role": "superadmin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-super-admin-schools-id-users.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/super-admin/schools:input",
+   "method": "GET",
+   "route": "/api/super-admin/schools",
+   "role": "superadmin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-super-admin-schools.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/super-admin/schools:input",
+   "method": "POST",
+   "route": "/api/super-admin/schools",
+   "role": "superadmin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-super-admin-schools.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/super-admin/support/ticket:input",
+   "method": "POST",
+   "route": "/api/super-admin/support/ticket",
+   "role": "superadmin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-super-admin-support-ticket.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/support/context:input",
+   "method": "GET",
+   "route": "/api/support/context",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-support-context.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/support/enter:input",
+   "method": "POST",
+   "route": "/api/support/enter",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-support-enter.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/teacher/attendance:input",
+   "method": "GET",
+   "route": "/api/teacher/attendance",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-teacher-attendance.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/teacher/attendance:input",
+   "method": "POST",
+   "route": "/api/teacher/attendance",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-teacher-attendance.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/teacher/diary:input",
+   "method": "GET",
+   "route": "/api/teacher/diary",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-teacher-diary.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/teacher/diary:input",
+   "method": "POST",
+   "route": "/api/teacher/diary",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-teacher-diary.json",
+   "bad": 0
+  },
+  {
+   "id": "api:DELETE:/api/teacher/diary:input",
+   "method": "DELETE",
+   "route": "/api/teacher/diary",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/DELETE-teacher-diary.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/teacher/exam-marks:input",
+   "method": "GET",
+   "route": "/api/teacher/exam-marks",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-teacher-exam-marks.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/teacher/exam-marks:input",
+   "method": "POST",
+   "route": "/api/teacher/exam-marks",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-teacher-exam-marks.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/teacher/online-classes:input",
+   "method": "GET",
+   "route": "/api/teacher/online-classes",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-teacher-online-classes.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/teacher/online-classes:input",
+   "method": "POST",
+   "route": "/api/teacher/online-classes",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-teacher-online-classes.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PATCH:/api/teacher/online-classes:input",
+   "method": "PATCH",
+   "route": "/api/teacher/online-classes",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PATCH-teacher-online-classes.json",
+   "bad": 0
+  },
+  {
+   "id": "api:DELETE:/api/teacher/online-classes:input",
+   "method": "DELETE",
+   "route": "/api/teacher/online-classes",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/DELETE-teacher-online-classes.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/teacher/student-feedback:input",
+   "method": "GET",
+   "route": "/api/teacher/student-feedback",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-teacher-student-feedback.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/teacher/student-feedback:input",
+   "method": "POST",
+   "route": "/api/teacher/student-feedback",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-teacher-student-feedback.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/teacher/syllabus-progress:input",
+   "method": "POST",
+   "route": "/api/teacher/syllabus-progress",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-teacher-syllabus-progress.json",
+   "bad": 0
+  },
+  {
+   "id": "api:DELETE:/api/teacher/syllabus-progress:input",
+   "method": "DELETE",
+   "route": "/api/teacher/syllabus-progress",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/DELETE-teacher-syllabus-progress.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/teacher/test-marks:input",
+   "method": "GET",
+   "route": "/api/teacher/test-marks",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-teacher-test-marks.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PUT:/api/teacher/test-marks:input",
+   "method": "PUT",
+   "route": "/api/teacher/test-marks",
+   "role": "teacher",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PUT-teacher-test-marks.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/teacher/tests:input",
+   "method": "GET",
+   "route": "/api/teacher/tests",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-teacher-tests.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/teacher/tests:input",
+   "method": "POST",
+   "route": "/api/teacher/tests",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-teacher-tests.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PATCH:/api/teacher/tests:input",
+   "method": "PATCH",
+   "route": "/api/teacher/tests",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PATCH-teacher-tests.json",
+   "bad": 0
+  },
+  {
+   "id": "api:DELETE:/api/teacher/tests:input",
+   "method": "DELETE",
+   "route": "/api/teacher/tests",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/DELETE-teacher-tests.json",
+   "bad": 0
+  },
+  {
+   "id": "api:GET:/api/ui-state:input",
+   "method": "GET",
+   "route": "/api/ui-state",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/GET-ui-state.json",
+   "bad": 0
+  },
+  {
+   "id": "api:PUT:/api/ui-state:input",
+   "method": "PUT",
+   "route": "/api/ui-state",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/PUT-ui-state.json",
+   "bad": 0
+  },
+  {
+   "id": "api:POST:/api/webhooks/brevo:input",
+   "method": "POST",
+   "route": "/api/webhooks/brevo",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-webhooks-brevo.json",
+   "bad": 9
+  },
+  {
+   "id": "api:POST:/api/auth/signout:input",
+   "method": "POST",
+   "route": "/api/auth/signout",
+   "role": "admin",
+   "file": "/home/user-0067/Desktop/ilmchain/docs/qa-staging-2027-01-02/run/input/POST-auth-signout.json",
+   "bad": 9
+  }
+ ],
+ "before": {
+  "schools": 5,
+  "campuses": 7,
+  "profiles": 59,
+  "students": 99,
+  "fee_challans": 190,
+  "fee_payments": 32,
+  "attendance": 279,
+  "exam_marks": 65,
+  "notices": 0,
+  "issues": 3,
+  "expenses": 2,
+  "assets": 2,
+  "diary_entries": 35,
+  "tests": 14,
+  "online_classes": 4,
+  "payroll_slips": 5,
+  "notification_logs": 59,
+  "platform_settings": 35,
+  "plan_configs": 3,
+  "classes_sections": 14
+ },
+ "after": {
+  "schools": 5,
+  "campuses": 7,
+  "profiles": 59,
+  "students": 99,
+  "fee_challans": 190,
+  "fee_payments": 32,
+  "attendance": 279,
+  "exam_marks": 65,
+  "notices": 0,
+  "issues": 3,
+  "expenses": 2,
+  "assets": 2,
+  "diary_entries": 35,
+  "tests": 14,
+  "online_classes": 4,
+  "payroll_slips": 5,
+  "notification_logs": 59,
+  "platform_settings": 35,
+  "plan_configs": 3,
+  "classes_sections": 14
+ },
+ "changed": []
+}

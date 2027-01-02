@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/teacher/attendance:anonymous",
   "status": 401,
-  "ms": 185,
+  "ms": 200,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -17,7 +17,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/teacher/attendance:superadmin",
   "status": 403,
-  "ms": 210,
+  "ms": 207,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -28,7 +28,7 @@
   "expect": "allow",
   "id": "api:GET:/api/teacher/attendance:owner",
   "status": 200,
-  "ms": 414,
+  "ms": 535,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"attendance\":[{\"id\":\"0d1b55db-ba58-4235-bd31-60220d8ee549\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"b61d68eb-9425-4b48-b1e4-32b61e21336a\",\"session_i",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "allow",
   "id": "api:GET:/api/teacher/attendance:admin",
   "status": 200,
-  "ms": 367,
+  "ms": 308,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"attendance\":[{\"id\":\"0f0248ee-d93a-424e-b68a-d93e3b032a63\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"session_i",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/teacher/attendance:accountant",
   "status": 403,
-  "ms": 209,
+  "ms": 206,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "allow",
   "id": "api:GET:/api/teacher/attendance:teacher",
   "status": 200,
-  "ms": 398,
+  "ms": 393,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"attendance\":[{\"id\":\"18fa2148-971a-4457-a913-e1779b571183\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"session_i",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/teacher/attendance:parent",
   "status": 403,
-  "ms": 195,
+  "ms": 187,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -83,7 +83,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/teacher/attendance:anonymous",
   "status": 401,
-  "ms": 213,
+  "ms": 221,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -94,7 +94,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/teacher/attendance:superadmin",
   "status": 403,
-  "ms": 235,
+  "ms": 253,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -105,7 +105,7 @@
   "expect": "allow",
   "id": "api:POST:/api/teacher/attendance:owner",
   "status": 403,
-  "ms": 360,
+  "ms": 249,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "REVIEW"
  },
@@ -116,7 +116,7 @@
   "expect": "allow",
   "id": "api:POST:/api/teacher/attendance:admin",
   "status": 400,
-  "ms": 243,
+  "ms": 283,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -127,7 +127,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/teacher/attendance:accountant",
   "status": 403,
-  "ms": 213,
+  "ms": 238,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -138,7 +138,7 @@
   "expect": "allow",
   "id": "api:POST:/api/teacher/attendance:teacher",
   "status": 400,
-  "ms": 256,
+  "ms": 264,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
   "verdict": "PASS"
  },
@@ -149,7 +149,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/teacher/attendance:parent",
   "status": 403,
-  "ms": 260,
+  "ms": 254,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

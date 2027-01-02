@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/super-admin/billing-status-email:anonymous",
   "status": 401,
-  "ms": 185,
+  "ms": 194,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -14,12 +14,12 @@
   "method": "POST",
   "route": "/api/super-admin/billing-status-email",
   "role": "superadmin",
-  "expect": "deny (403)",
+  "expect": "allow",
   "id": "api:POST:/api/super-admin/billing-status-email:superadmin",
   "status": 400,
-  "ms": 187,
+  "ms": 200,
   "body": "{\"ok\":false,\"error\":\"Invalid JSON payload.\"}",
-  "verdict": "REVIEW"
+  "verdict": "PASS"
  },
  {
   "method": "POST",
@@ -28,7 +28,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/super-admin/billing-status-email:owner",
   "status": 403,
-  "ms": 201,
+  "ms": 187,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/super-admin/billing-status-email:admin",
   "status": 403,
-  "ms": 228,
+  "ms": 283,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/super-admin/billing-status-email:accountant",
   "status": 403,
-  "ms": 216,
+  "ms": 188,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/super-admin/billing-status-email:teacher",
   "status": 403,
-  "ms": 234,
+  "ms": 235,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:POST:/api/super-admin/billing-status-email:parent",
   "status": 403,
-  "ms": 203,
+  "ms": 192,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:POST:/api/storage/upload:anonymous",
   "status": 401,
-  "ms": 215,
+  "ms": 202,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -14,12 +14,12 @@
   "method": "POST",
   "route": "/api/storage/upload",
   "role": "superadmin",
-  "expect": "deny (403)",
+  "expect": "allow",
   "id": "api:POST:/api/storage/upload:superadmin",
   "status": 400,
-  "ms": 252,
+  "ms": 218,
   "body": "{\"ok\":false,\"error\":\"Expected multipart/form-data payload.\"}",
-  "verdict": "REVIEW"
+  "verdict": "PASS"
  },
  {
   "method": "POST",
@@ -28,7 +28,7 @@
   "expect": "allow",
   "id": "api:POST:/api/storage/upload:owner",
   "status": 400,
-  "ms": 314,
+  "ms": 235,
   "body": "{\"ok\":false,\"error\":\"Expected multipart/form-data payload.\"}",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "allow",
   "id": "api:POST:/api/storage/upload:admin",
   "status": 400,
-  "ms": 242,
+  "ms": 228,
   "body": "{\"ok\":false,\"error\":\"Expected multipart/form-data payload.\"}",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "allow",
   "id": "api:POST:/api/storage/upload:accountant",
   "status": 400,
-  "ms": 241,
+  "ms": 240,
   "body": "{\"ok\":false,\"error\":\"Expected multipart/form-data payload.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "allow",
   "id": "api:POST:/api/storage/upload:teacher",
   "status": 400,
-  "ms": 251,
+  "ms": 372,
   "body": "{\"ok\":false,\"error\":\"Expected multipart/form-data payload.\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "allow",
   "id": "api:POST:/api/storage/upload:parent",
   "status": 400,
-  "ms": 223,
+  "ms": 249,
   "body": "{\"ok\":false,\"error\":\"Expected multipart/form-data payload.\"}",
   "verdict": "PASS"
  }

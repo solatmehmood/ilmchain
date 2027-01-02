@@ -1,0 +1,78 @@
+{
+ "id": "api:PATCH:/api/accountant/payroll/rules:input",
+ "role": "admin",
+ "res": [
+  {
+   "q": "",
+   "body": "",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Check the rules: days are 1 to 31, percentages 1 to 100, amounts more than 0, at most 20 rules.\"}"
+  },
+  {
+   "q": "",
+   "body": "{",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Check the rules: days are 1 to 31, percentages 1 to 100, amounts more than 0, at most 20 rules.\"}"
+  },
+  {
+   "q": "",
+   "body": "null",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Check the rules: days are 1 to 31, percentages 1 to 100, amounts more than 0, at most 20 rules.\"}"
+  },
+  {
+   "q": "",
+   "body": "[]",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Check the rules: days are 1 to 31, percentages 1 to 100, amounts more than 0, at most 20 rules.\"}"
+  },
+  {
+   "q": "",
+   "body": "\"x\"",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Check the rules: days are 1 to 31, percentages 1 to 100, amounts more than 0, at most 20 rules.\"}"
+  },
+  {
+   "q": "",
+   "body": "{}",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Check the rules: days are 1 to 31, percentages 1 to 100, amounts more than 0, at most 20 rules.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"id\":123,\"name\":{},\"amount\":\"abc\",\"value\":\"x\",\"rules\":\"x\",\"message\":5,\"entries\"",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Check the rules: days are 1 to 31, percentages 1 to 100, amounts more than 0, at most 20 rules.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"id\":\"' or 1=1 --\",\"challan_id\":\"<script>\",\"student_id\":\"../..\",\"billing_month\"",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Check the rules: days are 1 to 31, percentages 1 to 100, amounts more than 0, at most 20 rules.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "status": 400,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Check the rules: days are 1 to 31, percentages 1 to 100, amounts more than 0, at most 20 rules.\"}"
+  }
+ ]
+}

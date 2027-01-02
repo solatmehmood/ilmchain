@@ -1,0 +1,78 @@
+{
+ "id": "api:POST:/api/teacher/student-feedback:input",
+ "role": "admin",
+ "res": [
+  {
+   "q": "",
+   "body": "",
+   "status": 403,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}"
+  },
+  {
+   "q": "",
+   "body": "{",
+   "status": 403,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}"
+  },
+  {
+   "q": "",
+   "body": "null",
+   "status": 403,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}"
+  },
+  {
+   "q": "",
+   "body": "[]",
+   "status": 403,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}"
+  },
+  {
+   "q": "",
+   "body": "\"x\"",
+   "status": 403,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}"
+  },
+  {
+   "q": "",
+   "body": "{}",
+   "status": 403,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"id\":123,\"name\":{},\"amount\":\"abc\",\"value\":\"x\",\"rules\":\"x\",\"message\":5,\"entries\"",
+   "status": 403,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"id\":\"' or 1=1 --\",\"challan_id\":\"<script>\",\"student_id\":\"../..\",\"billing_month\"",
+   "status": 403,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}"
+  },
+  {
+   "q": "",
+   "body": "{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "status": 403,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}"
+  }
+ ]
+}

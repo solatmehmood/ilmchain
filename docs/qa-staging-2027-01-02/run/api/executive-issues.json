@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/executive/issues:anonymous",
   "status": 401,
-  "ms": 179,
+  "ms": 199,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -17,7 +17,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/issues:superadmin",
   "status": 403,
-  "ms": 207,
+  "ms": 201,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -28,7 +28,7 @@
   "expect": "allow",
   "id": "api:GET:/api/executive/issues:owner",
   "status": 200,
-  "ms": 233,
+  "ms": 246,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"issues\":[{\"id\":\"11b2d26a-2d4d-4bea-9e45-ed3749d08b4b\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"type\":\"Compla",
   "verdict": "PASS"
  },
@@ -39,7 +39,7 @@
   "expect": "allow",
   "id": "api:GET:/api/executive/issues:admin",
   "status": 200,
-  "ms": 259,
+  "ms": 370,
   "body": "{\"ok\":true,\"mode\":\"supabase\",\"issues\":[{\"id\":\"11b2d26a-2d4d-4bea-9e45-ed3749d08b4b\",\"school_id\":\"9598743e-7c95-4d5a-8c19-d6ce796077e2\",\"campus_id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"type\":\"Compla",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/issues:accountant",
   "status": 403,
-  "ms": 230,
+  "ms": 273,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/issues:teacher",
   "status": 403,
-  "ms": 216,
+  "ms": 239,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/issues:parent",
   "status": 403,
-  "ms": 218,
+  "ms": 203,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -83,7 +83,7 @@
   "expect": "deny (401)",
   "id": "api:PATCH:/api/executive/issues:anonymous",
   "status": 401,
-  "ms": 190,
+  "ms": 230,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -94,7 +94,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/executive/issues:superadmin",
   "status": 403,
-  "ms": 230,
+  "ms": 370,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -105,7 +105,7 @@
   "expect": "allow",
   "id": "api:PATCH:/api/executive/issues:owner",
   "status": 400,
-  "ms": 227,
+  "ms": 229,
   "body": "{\"ok\":false,\"error\":\"Issue id is required.\"}",
   "verdict": "PASS"
  },
@@ -116,7 +116,7 @@
   "expect": "allow",
   "id": "api:PATCH:/api/executive/issues:admin",
   "status": 400,
-  "ms": 247,
+  "ms": 322,
   "body": "{\"ok\":false,\"error\":\"Issue id is required.\"}",
   "verdict": "PASS"
  },
@@ -127,7 +127,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/executive/issues:accountant",
   "status": 403,
-  "ms": 256,
+  "ms": 317,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -138,7 +138,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/executive/issues:teacher",
   "status": 403,
-  "ms": 240,
+  "ms": 235,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -149,7 +149,7 @@
   "expect": "deny (403)",
   "id": "api:PATCH:/api/executive/issues:parent",
   "status": 403,
-  "ms": 268,
+  "ms": 263,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

@@ -6,7 +6,7 @@
   "expect": "deny (401)",
   "id": "api:GET:/api/executive/overview:anonymous",
   "status": 401,
-  "ms": 193,
+  "ms": 203,
   "body": "{\"ok\":false,\"error\":\"Unauthorized.\"}",
   "verdict": "PASS"
  },
@@ -17,7 +17,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/overview:superadmin",
   "status": 403,
-  "ms": 195,
+  "ms": 203,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -28,8 +28,8 @@
   "expect": "allow",
   "id": "api:GET:/api/executive/overview:owner",
   "status": 200,
-  "ms": 848,
-  "body": "{\"ok\":true,\"campusStats\":[{\"campus_id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"campusName\":\"Campus 1\",\"headName\":\"\",\"studentsCount\":23,\"billedPKR\":157450,\"collectedPKR\":18000,\"overduePKR\":0,\"attendanc",
+  "ms": 1036,
+  "body": "{\"ok\":true,\"campusStats\":[{\"campus_id\":\"2445d42a-8ad6-4e97-bd1b-590c6499dd8f\",\"campusName\":\"Campus 1\",\"headName\":\"\",\"studentsCount\":23,\"billedPKR\":157450,\"collectedPKR\":18000,\"overduePKR\":0,\"overdueSt",
   "verdict": "PASS"
  },
  {
@@ -39,7 +39,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/overview:admin",
   "status": 403,
-  "ms": 265,
+  "ms": 286,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -50,7 +50,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/overview:accountant",
   "status": 403,
-  "ms": 198,
+  "ms": 277,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -61,7 +61,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/overview:teacher",
   "status": 403,
-  "ms": 199,
+  "ms": 208,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  },
@@ -72,7 +72,7 @@
   "expect": "deny (403)",
   "id": "api:GET:/api/executive/overview:parent",
   "status": 403,
-  "ms": 196,
+  "ms": 329,
   "body": "{\"ok\":false,\"error\":\"Forbidden: insufficient role permissions.\"}",
   "verdict": "PASS"
  }

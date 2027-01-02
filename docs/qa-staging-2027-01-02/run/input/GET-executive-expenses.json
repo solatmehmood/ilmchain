@@ -1,0 +1,34 @@
+{
+ "id": "api:GET:/api/executive/expenses:input",
+ "role": "group",
+ "res": [
+  {
+   "q": "",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"mode\":\"supabase\",\"payroll\":[{\"campus_id\":\"d925a1b9-b401-426c-a3c3-2278e2b451dd\",\"month\":\"2027-01\",\"amount\":42885}],\"received\":[{\"campus_id\":\"d925a1b"
+  },
+  {
+   "q": "?id=abc&studentId=zz&campusId=1%27&schoolId=%3Cx%3E",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"mode\":\"supabase\",\"payroll\":[{\"campus_id\":\"d925a1b9-b401-426c-a3c3-2278e2b451dd\",\"month\":\"2027-01\",\"amount\":42885}],\"received\":[{\"campus_id\":\"d925a1b"
+  },
+  {
+   "q": "?month=2026-99&since=bad&limit=-1&offset=x&date=31-02-2026",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"mode\":\"supabase\",\"payroll\":[{\"campus_id\":\"d925a1b9-b401-426c-a3c3-2278e2b451dd\",\"month\":\"2027-01\",\"amount\":42885}],\"received\":[{\"campus_id\":\"d925a1b"
+  },
+  {
+   "q": "?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "status": 200,
+   "leak": false,
+   "accepted": false,
+   "text": "{\"ok\":true,\"mode\":\"supabase\",\"payroll\":[{\"campus_id\":\"d925a1b9-b401-426c-a3c3-2278e2b451dd\",\"month\":\"2027-01\",\"amount\":42885}],\"received\":[{\"campus_id\":\"d925a1b"
+  }
+ ]
+}
