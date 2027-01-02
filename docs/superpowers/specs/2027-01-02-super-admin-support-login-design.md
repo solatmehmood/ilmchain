@@ -11,7 +11,7 @@ A school reports a problem. Super Admin enters that school as one of its roles a
 
 ## Managing people (Roles tab)
 Super Admin can do this for any user of any school, without entering the portal. Each person in a role's list has:
-- **Change password:** sets a new temporary password, shown once. Their other sessions end.
+- **Change password:** sets a new temporary password, shown once. Their open sessions stay signed in; the new password is needed at their next sign-in.
 - **Remove:** stops sign-in. Records stay. **Restore** undoes it.
 - **Delete:** permanent. Confirmation popup naming the person and school. What happens to their records (marks, fees, diary, payroll) is checked per role before building; school records are never deleted silently.
 
@@ -40,7 +40,7 @@ For the new tab: **second address (chosen)** for the same app and database, beca
 
 ## Rules
 - Exit and Logout on the support address end only that session (`scope: "local"`), including every sign-out call (client service, signout API, middleware), through one shared helper. Normal logout is unchanged. The real user stays signed in.
-- Inside a support session, password change is allowed and ends the person's other sessions.
+- Inside a support session, password change is allowed and does not end the person's other sessions (the usual sign-out of other devices is skipped).
 - One support session per browser; a second one replaces the first.
 - `NEXT_PUBLIC_SUPPORT_URL` sets the support address. Unset: the Roles tab buttons are disabled with a hint. The button refuses when the current address is the support address. Local: whichever of `localhost` and `127.0.0.1` is not used for Super Admin.
 - Links and emails sent from the support address still use `NEXT_PUBLIC_APP_URL`.
