@@ -205,5 +205,10 @@ Runner: `web/scripts/qa-knowledge/support-login.cjs` (`ONLY=ui` for the browser 
 | SA-SUP-07 | Security | Keep a support session past 1 hour | API 401, portal goes to the school login; real user unaffected | Pass 2027-01-02 (local) |
 | SA-SUP-08 | Security | Change the password in a support session | Refused; real user stays signed in | Pass 2027-01-02 (local) |
 | SA-SUP-09 | Regression | Roles list | Enabled roles and active accounts of that school only; role without one reads No active account | Pass 2027-01-02 (local) |
-| SA-SUP-10 | Regression | In support, use each of the five portals and save something | Same access as that person, no more | Not run |
+| SA-SUP-10 | Regression | Log in as Owner, Admin, Accountant, Teacher and Parent | Each portal opens as that account | Pass 2027-01-02 (local) |
 | SA-SUP-11 | Regression | Roles tab with NEXT_PUBLIC_SUPPORT_URL unset; mock mode | Buttons off with a hint; mock mode has no Roles tab | Not run |
+| SA-SUP-12 | Regression | In each portal opened by support, save something | Same actions as that account, no more | Not run |
+| SA-SUP-13 | Smoke | Each school role signs in on the main address, reloads, logs out | As before; no support banner | Pass 2027-01-02 (local) |
+| SA-SUP-14 | Security | Change password on the main address with a second device signed in | Password changes; the other device is signed out | Pass 2027-01-02 (local) |
+| SA-SUP-15 | Security | Remove the person or lock the school after the ticket, before entry | Refused | Pass 2027-01-02 (local) |
+| SA-SUP-16 | Regression | Support banner at 375px | Text and Exit fully visible, clear of the bottom bar and AI button | Pass 2027-01-02 (local) |

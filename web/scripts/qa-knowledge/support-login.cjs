@@ -214,6 +214,9 @@ async function uiChecks(ctx) {
   fs.mkdirSync(OUT, { recursive: true });
   const parent = await makeUser('parent', 'parent', ctx.school.id, null);
   await makeUser('teacher2', 'teacher', ctx.school.id, ctx.school.campusId);
+  await makeUser('owner', 'group', ctx.school.id, null);
+  await makeUser('admin', 'admin', ctx.school.id, ctx.school.campusId);
+  await makeUser('accountant', 'accountant', ctx.school.id, ctx.school.campusId);
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
   const context = await b.newContext({ viewport: { width: 1440, height: 900 } });
   const errors = [];
@@ -232,7 +235,7 @@ async function uiChecks(ctx) {
     await sa.getByRole('tab', { name: 'Roles' }).click();
     await sa.getByRole('searchbox', { name: 'Search accounts' }).waitFor();
     const icons = sa.getByRole('button', { name: /^Log in as / });
-    check('ui: every account is listed with its own log in icon, no role buttons', (await icons.count()) === 3 && (await sa.getByRole('button', { name: 'User', exact: true }).count()) === 0, String(await icons.count()));
+    check('ui: every account is listed with its own log in icon, no role buttons', (await icons.count()) === 6 && (await sa.getByRole('button', { name: 'User', exact: true }).count()) === 0, String(await icons.count()));
     await sa.screenshot({ path: `${OUT}/roles-1440.png` });
     await sa.setViewportSize({ width: 375, height: 800 });
     await sa.screenshot({ path: `${OUT}/roles-375.png` });
@@ -246,6 +249,16 @@ async function uiChecks(ctx) {
     check('ui: teacher opens in a new tab with the banner', (await tab.locator('.support-bar').innerText()).includes('QA teacher (Teacher), QA Support one'));
     await tab.screenshot({ path: `${OUT}/support-teacher.png` });
 
+    for (const [name, home] of [['QA owner', 'owner'], ['QA admin', 'admin'], ['QA accountant', 'accountant']]) {
+      await sa.bringToFront();
+      await sa.getByRole('button', { name: `Log in as ${name}`, exact: true }).click();
+      await tab.waitForURL(`${SUPPORT}/${home}**`, { timeout: 60000 });
+      await tab.locator('.support-bar', { hasText: name }).waitFor({ timeout: 30000 });
+      await tab.waitForLoadState('networkidle');
+      check(`ui: ${home} portal opens as that account`, new URL(tab.url()).pathname.startsWith(`/${home}`));
+      await tab.screenshot({ path: `${OUT}/support-${home}.png` });
+    }
+
     await sa.bringToFront();
     await sa.getByRole('button', { name: 'Log in as QA parent', exact: true }).click();
     await tab.waitForURL(`${SUPPORT}/parent**`, { timeout: 60000 });
@@ -253,6 +266,15 @@ async function uiChecks(ctx) {
     check('ui: the next login reuses the tab and shows the new person', context.pages().length === 2);
     await tab.waitForLoadState('networkidle');
     await tab.screenshot({ path: `${OUT}/support-parent.png` });
+
+    await tab.setViewportSize({ width: 375, height: 800 });
+    await new Promise((r) => setTimeout(r, 1000));
+    await tab.screenshot({ path: `${OUT}/support-375.png` });
+    check('ui: Exit is not cut off at 375px', await tab.locator('.support-bar button').evaluate((el) => {
+      const bar = el.closest('.support-bar').getBoundingClientRect(), r = el.getBoundingClientRect();
+      return el.scrollWidth <= el.clientWidth && r.right <= bar.right && bar.right <= window.innerWidth;
+    }));
+    await tab.setViewportSize({ width: 1440, height: 900 });
 
     await sa.reload({ waitUntil: 'networkidle' });
     check('ui: Super Admin stays signed in', sa.url().startsWith(`${APP}/super-admin`) && (await sa.locator('.support-bar').count()) === 0, sa.url());
@@ -269,14 +291,71 @@ async function uiChecks(ctx) {
   }
 }
 
+// Normal sign-in on the main address must behave as before for every role.
+async function normalChecks(ctx) {
+  const { chromium } = require(require('../design-qa/roles.cjs').PW);
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+  try {
+    for (const [role, home] of [['group', 'owner'], ['admin', 'admin'], ['accountant', 'accountant'], ['teacher', 'teacher'], ['parent', 'parent']]) {
+      const user = await makeUser(`normal-${home}`, role, ctx.school.id, ['group', 'parent'].includes(role) ? null : ctx.school.campusId);
+      const context = await b.newContext({ viewport: { width: 1440, height: 900 } });
+      const page = await context.newPage();
+      await page.goto(`${APP}/${ctx.school.slug}/login`, { waitUntil: 'networkidle' });
+      await page.locator('input[type=email]').fill(user.email);
+      await page.locator('input[type=password]').fill(PASSWORD);
+      await page.locator('form button[type=submit]').click();
+      await page.waitForURL(`${APP}/${home}**`, { timeout: 60000 });
+      await page.reload({ waitUntil: 'networkidle' });
+      const stayed = new URL(page.url()).pathname.startsWith(`/${home}`) && (await page.locator('.support-bar').count()) === 0;
+      await page.locator('button[title="Account menu"]').click();
+      await page.getByRole('menuitem', { name: /Logout/ }).click();
+      await page.waitForURL('**/login**', { timeout: 30000 });
+      check(`normal: ${home} signs in, survives reload and logs out`, stayed);
+      await context.close();
+    }
+  } finally {
+    await b.close();
+  }
+  const user = await makeUser('normal-pw', 'teacher', ctx.school.id, ctx.school.campusId);
+  const a = browser(APP), other = browser(APP);
+  await a.signIn(user.email);
+  await other.signIn(user.email);
+  const res = await a.call('POST', '/api/auth/password', { currentPassword: PASSWORD, newPassword: `${PASSWORD}z` });
+  check('normal: password change works and signs the other device out', res.status === 200 && (await other.call('GET', '/api/teacher/tests')).status === 401, `${res.status}`);
+}
+
+/** State that changes between the ticket and its use, and what generateLink does to the account. */
+async function focusChecks(ctx) {
+  const sa = await signedInSa(ctx);
+  const school = await makeSchool('focus');
+  const user = await makeUser('focus', 'teacher', school.id, school.campusId);
+  const t1 = (await ticketFor(sa, user.id)).json?.ticket;
+  await admin.from('profiles').update({ is_active: false }).eq('id', user.id);
+  check('focus: person removed after the ticket is refused', (await enter(browser(SUPPORT), t1)).status === 400);
+  await admin.from('profiles').update({ is_active: true }).eq('id', user.id);
+  const t2 = (await ticketFor(sa, user.id)).json?.ticket;
+  await admin.from('schools').update({ status: 'Locked' }).eq('id', school.id);
+  check('focus: school locked after the ticket is refused', (await enter(browser(SUPPORT), t2)).status === 400);
+  await admin.from('schools').update({ status: 'Active' }).eq('id', school.id);
+
+  const recovery = must(await admin.auth.admin.generateLink({ type: 'recovery', email: user.email }), 'recovery').properties.hashed_token;
+  const before = must(await admin.auth.admin.getUserById(user.id), 'user').user.last_sign_in_at ?? null;
+  await openSupport(sa, user.id);
+  const after = must(await admin.auth.admin.getUserById(user.id), 'user').user.last_sign_in_at ?? null;
+  const reset = await browser(APP).sb.auth.verifyOtp({ type: 'recovery', token_hash: recovery });
+  console.log(`INFO  last_sign_in_at changed by support login: ${before !== after}`);
+  console.log(`INFO  pending Forgot Password link still works after support login: ${!reset.error}`);
+}
+
 async function main() {
   const ctx = {};
   ctx.school = await makeSchool('one');
   ctx.sa = await makeUser('sa', 'superadmin', null, null);
   ctx.teacher = await makeUser('teacher', 'teacher', ctx.school.id, ctx.school.campusId);
   const only = process.env.ONLY;
-  const suites = { db: dbChecks, entry: entryChecks, lifecycle: lifecycleChecks, people: peopleChecks };
+  const suites = { db: dbChecks, entry: entryChecks, lifecycle: lifecycleChecks, people: peopleChecks, focus: focusChecks };
   if (only === 'ui') suites.ui = uiChecks;
+  if (only === 'normal') suites.normal = normalChecks;
   for (const [name, run] of Object.entries(suites)) if (!only || only === name) await run(ctx);
 }
 

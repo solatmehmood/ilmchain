@@ -252,6 +252,8 @@ Schools drawer > **Roles** lists every account by role; the icon beside a person
 
 - Ticket: single use, 60 s. Session: 1 hour or Exit. The account's own sessions stay signed in; sign-outs on the second address are local.
 - Password change is refused there: Supabase ends the account's other sessions on any password change (checked locally 2027-01-02).
+- A support login updates the account's last sign-in time and cancels its pending Forgot Password link (checked locally 2027-01-02).
+- The 1 hour limit is enforced by the app; a token copied out of the support browser could still call the database directly until Exit.
 - Changes made in support show under that account's name.
 - Local: `npm run dev:local`, Super Admin on `localhost:3011`, support opens on `127.0.0.1:3011`.
 - Opening fails: second address unset, pop-ups blocked, or Super Admin opened on the second address itself.
