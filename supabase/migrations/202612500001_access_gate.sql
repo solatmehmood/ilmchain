@@ -50,6 +50,18 @@ drop policy if exists schools_access_gate on public.schools;
 create policy schools_access_gate on public.schools as restrictive for select to authenticated
   using ((select public.sg_access_ok()) or id = (select public.sg_school_id()));
 
+-- Own profile and school pass the request check, and other tables can be read through them, so every table is gated too.
+-- A new table needs the same policy.
+do $$
+declare t record;
+begin
+  for t in select tablename from pg_tables where schemaname = 'public' and tablename not in ('profiles', 'schools') loop
+    execute format('drop policy if exists %I on public.%I', t.tablename || '_access_gate', t.tablename);
+    execute format('create policy %I on public.%I as restrictive for select to authenticated using ((select public.sg_access_ok()))', t.tablename || '_access_gate', t.tablename);
+  end loop;
+end
+$$;
+
 -- Storage has its own server, so the request check above does not cover it.
 drop policy if exists objects_access_gate on storage.objects;
 create policy objects_access_gate on storage.objects as restrictive for all to authenticated
