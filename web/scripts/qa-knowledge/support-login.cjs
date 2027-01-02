@@ -151,13 +151,53 @@ async function entryChecks(ctx) {
   check('entry is recorded with a 1 hour limit', row?.actor_id === ctx.sa.id && Boolean(row.session_id) && mins > 55 && mins <= 60, String(mins));
 }
 
+const GUARDED = '/api/teacher/tests';
+const portal = (b) => b.call('GET', '/teacher', null, { 'sec-fetch-dest': 'document' });
+
+async function openSupport(sa, userId) {
+  const support = browser(SUPPORT);
+  await enter(support, (await ticketFor(sa, userId)).json?.ticket);
+  return support;
+}
+
+async function lifecycleChecks(ctx) {
+  const user = await makeUser('lifecycle', 'teacher', ctx.school.id, ctx.school.campusId);
+  const sa = await signedInSa(ctx);
+  const own = browser(APP);
+  await own.signIn(user.email);
+  const alive = async (b) => (await b.call('GET', GUARDED)).status;
+
+  const support = await openSupport(sa, user.id);
+  check('support session reaches the role API', (await alive(support)) === 200, String(await alive(support)));
+  check('support session opens the portal', (await portal(support)).status === 200);
+  const changed = await support.call('POST', '/api/auth/password', { currentPassword: PASSWORD, newPassword: `${PASSWORD}x` });
+  check('password: cannot be changed in a support session', changed.status === 403, `${changed.status} ${changed.json?.error}`);
+  check('password: the real user stays signed in', (await alive(own)) === 200, String(await alive(own)));
+
+  await support.call('POST', '/api/auth/signout');
+  check('exit: the support browser is signed out', (await alive(support)) === 401);
+  check('exit: the real user stays signed in', (await alive(own)) === 200);
+  const rows = must(await admin.from('support_sessions').select('ended_at').eq('target_id', user.id), 'rows');
+  check('exit: recorded', rows.length === 1 && Boolean(rows[0].ended_at));
+
+  const again = await openSupport(sa, user.id).catch(() => null);
+  const stale = again ?? browser(SUPPORT);
+  await alive(stale); // warms the guard
+  await admin.from('support_sessions').update({ expires_at: new Date(Date.now() - 1000).toISOString() }).eq('target_id', user.id).is('ended_at', null);
+  check('expiry: role API refuses at once', (await alive(stale)) === 401, String(await alive(stale)));
+  check('expiry: /api/auth/me shows nobody', (await stale.call('GET', '/api/auth/me')).json?.user === null);
+  const page = await portal(stale);
+  check('expiry: portal page goes to the school login', page.status === 307 && /\/login/.test(page.location ?? ''), `${page.status} ${page.location}`);
+  check('expiry: the real user stays signed in', (await alive(own)) === 200);
+}
+
 async function main() {
   const ctx = {};
   ctx.school = await makeSchool('one');
   ctx.sa = await makeUser('sa', 'superadmin', null, null);
   ctx.teacher = await makeUser('teacher', 'teacher', ctx.school.id, ctx.school.campusId);
   const only = process.env.ONLY;
-  const suites = { db: dbChecks, entry: entryChecks };
+  const suites = { db: dbChecks, entry: entryChecks, lifecycle: lifecycleChecks };
   for (const [name, run] of Object.entries(suites)) if (!only || only === name) await run(ctx);
 }
 

@@ -26,5 +26,5 @@ export async function GET(request: Request) {
   const found = await loadSupportTarget(row.target_id);
   if (!found.ok) return none();
   const { full_name: name, role, school } = found.target;
-  return apiOk({ support: { name, role: ROLE_LABELS[role], school: school.name, expiresAt: row.expires_at } });
+  return apiOk({ support: { name, role: ROLE_LABELS[role], school: school.name, slug: school.slug, expiresAt: row.expires_at } });
 }

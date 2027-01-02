@@ -3,7 +3,13 @@ import { NextResponse } from "next/server";
 import { withBilling } from "@/lib/config/billing";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isSupportHost } from "@/lib/support/host";
 import { PHONE_ERROR, isValidPhone } from "@/lib/utils/phone";
+
+/** A support session that was exited or has run out still holds a valid token for a while. */
+async function supportEnded(request: Request, supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>) {
+  return isSupportHost(request.headers.get("host")) && (await supabase.rpc("sg_session_alive")).data === false;
+}
 
 /** Self-service profile update. Only name/phone/avatar are accepted — role/school/campus stay locked by DB triggers. */
 export async function PATCH(request: Request) {
@@ -16,7 +22,7 @@ export async function PATCH(request: Request) {
     data: { user },
     error: authError,
   } = await supabase.auth.getUser();
-  if (authError || !user) {
+  if (authError || !user || (await supportEnded(request, supabase))) {
     return NextResponse.json({ ok: false, error: "Unauthorized." }, { status: 401 });
   }
 
@@ -56,7 +62,7 @@ export async function PATCH(request: Request) {
   return NextResponse.json({ ok: true, profile: data });
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   if (!isSupabaseConfigured()) {
     return NextResponse.json({
       mode: "mock",
@@ -73,7 +79,7 @@ export async function GET() {
     error: authError,
   } = await supabase.auth.getUser();
 
-  if (authError || !user) {
+  if (authError || !user || (await supportEnded(request, supabase))) {
     return NextResponse.json({
       mode: "supabase",
       configured: true,

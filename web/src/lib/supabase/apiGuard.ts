@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { headers } from "next/headers";
+import { isSupportHost } from "@/lib/support/host";
 import { withBilling, type BillingDates } from "@/lib/config/billing";
 import type { Role } from "@/lib/types/domain";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -262,7 +264,9 @@ export async function requireApiAuth(options: {
   const cacheKey = `${userId}:${String(claimsData.claims.session_id ?? "")}`;
   const cached = GUARD_CACHE.get(cacheKey);
   let profile: (VerifiedApiProfile & { schoolRow: GuardSchool | null }) | null = null;
-  if (!requireWritable && cached && cached.exp > Date.now()) {
+  // A support session must stop the moment it is ended or expires, so it is never served from the cache.
+  const support = isSupportHost((await headers()).get("host"));
+  if (!requireWritable && !support && cached && cached.exp > Date.now()) {
     profile = cached.value;
   } else {
     const lookup = () =>
