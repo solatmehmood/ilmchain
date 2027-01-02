@@ -414,3 +414,53 @@ PASS [money] back-dated payment: 400
 PASS [money] overpayment: 400 Payment amount (PKR 9600) exceeds remaining balance (PKR 4600).
 PASS [money] two payments at once: 400,201; paid 4600 of 4600; rows 1
 PASS [money] 1Link reference reused for another family: 409 Reference QA1L90480418 is already on receipt RCP-20270102-980197.
+PASS [upload] html as png: 400 {"ok":false,"error":"File content signature does not match declared MIME type 'image/png'."}
+PASS [upload] svg: 400 {"ok":false,"error":"Unsupported MIME type 'image/svg+xml' for 'logos'. Compress to WebP before uploading."}
+PASS [upload] html type: 400 {"ok":false,"error":"Unsupported MIME type 'text/html' for 'receipts'. Compress to WebP before uploading."}
+PASS [upload] html as pdf: 400 {"ok":false,"error":"File content signature does not match declared MIME type 'application/pdf'."}
+PASS [upload] too large: 400 {"ok":false,"error":"File exceeds compressed size limit of 300 KB for 'logos'."}
+PASS [upload] teacher to receipts: 403 {"ok":false,"error":"Forbidden: your role cannot upload to 'receipts'."}
+PASS [upload] parent to logos: 403 {"ok":false,"error":"Forbidden: your role cannot upload to 'logos'."}
+PASS [upload] unknown bucket: 400 {"ok":false,"error":"Invalid bucket. Allowed: logos, avatars, student-photos, receipts."}
+FAIL [logo-link] external logo link: 200
+PASS [notice] owner posts: 201 
+FAIL [xss-write] diary: 400 class_name, title, and instructions are required.
+PASS [xss-write] complaint: 201 
+PASS [xss] owner: payload text seen QA-XSS-NOTICE,QA-XSS-SUMMARY,QA-XSS-COMPLAINT; script ran or element created: false
+PASS [xss] admin: payload text seen QA-XSS-COMPLAINT; script ran or element created: false
+PASS [xss] teacher: payload text seen QA-XSS-NOTICE; script ran or element created: false
+PASS [xss] parent: payload text seen QA-XSS-NOTICE,QA-XSS-COMPLAINT,QA-XSS-CBODY; script ran or element created: false
+PASS [xss] accountant: payload text seen QA-XSS-NOTICE; script ran or element created: false
+PASS [notice-scope] other school does not see it: 200
+PASS [notice] owner posts: 201 
+PASS [xss-write] diary: 201 
+PASS [xss-write] complaint: 201 
+PASS [xss] owner: payload text seen QA-XSS-NOTICE,QA-XSS-SUMMARY,QA-XSS-COMPLAINT; script ran or element created: false
+PASS [xss] admin: payload text seen QA-XSS-COMPLAINT; script ran or element created: false
+PASS [xss] teacher: payload text seen QA-XSS-NOTICE,QA-XSS-DIARY; script ran or element created: false
+PASS [xss] parent: payload text seen QA-XSS-NOTICE,QA-XSS-DIARY,QA-XSS-DBODY,QA-XSS-COMPLAINT,QA-XSS-CBODY; script ran or element created: false
+PASS [xss] accountant: payload text seen QA-XSS-NOTICE; script ran or element created: false
+PASS [notice-scope] other school does not see it: 200
+PASS [phone] D_OWNER: cleared phone after reload = ""
+PASS [toast] D_OWNER: 1 toast(s) ["Profile Updated Your name, phone and picture are saved."]
+PASS [bell] D_OWNER: before "<span class=\"dotc\">1</span>" marked true then "" reload ""
+PASS [phone] D_ADMIN1: cleared phone after reload = ""
+PASS [toast] D_ADMIN1: 1 toast(s) ["Profile Updated Your name, phone and picture are saved."]
+PASS [bell] D_ADMIN1: before "<span class=\"dotc\">3</span>" marked true then "" reload ""
+PASS [phone] D_ACCT1: cleared phone after reload = ""
+PASS [toast] D_ACCT1: 1 toast(s) ["Profile Updated Your name, phone and picture are saved."]
+PASS [bell] D_ACCT1: before "<span class=\"dotc\">2</span>" marked true then "" reload ""
+PASS [phone] D1_T1: cleared phone after reload = ""
+PASS [toast] D1_T1: 1 toast(s) ["Profile Updated Your name, phone and picture are saved."]
+PASS [bell] D1_T1: before "<span class=\"dotc\">3</span>" marked true then "" reload ""
+PASS [phone] D1_P1: cleared phone after reload = ""
+PASS [toast] D1_P1: 1 toast(s) ["Profile Updated Your name, phone and picture are saved."]
+PASS [bell] D1_P1: before "<span class=\"dotc\">4</span>" marked true then "" reload ""
+INFO [deeplink] signed out lands on /login?next=%2Fadmin%2Fstudents
+FAIL [deeplink] after sign-in /login?next=%2Fadmin%2Fstudents
+INFO [deeplink] signed out lands on /login?next=%2Fadmin%2Fstudents
+FAIL [deeplink] after sign-in /login?next=%2Fadmin%2Fstudents | Ilmchain Super Admin Sign In To Super Admin Enter your credentials to access the platform dashboard. School accounts must sign in at ilmchain.com/[schoolSlug]/login. Email Address Password Forgot password? Show Keep me signed in on this device Sign In Ilmchain Platform
+INFO [deeplink] signed out lands on /login?next=%2Fadmin%2Fstudents
+FAIL [deeplink] after sign-in /login?next=%2Fadmin%2Fstudents | Ilmchain Super Admin Sign In To Super Admin Enter your credentials to access the platform dashboard. School accounts must sign in at ilmchain.com/[schoolSlug]/login. Email Address Password Forgot password? Show Keep me signed in on this device Sign In Ilmchain Platform
+INFO [deeplink] session gone, lands on /green-valley/login?next=%2Fadmin%2Fstudents
+PASS [deeplink] after sign-in /admin/students

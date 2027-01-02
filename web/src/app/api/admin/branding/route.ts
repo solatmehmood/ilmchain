@@ -1,3 +1,4 @@
+import { isOwnLogo } from "@/lib/config/logoUrl";
 import {
   apiError,
   apiOk,
@@ -92,9 +93,7 @@ export async function PATCH(request: Request) {
     } else {
       const rawLogo = asTrimmedString(body.logo_url);
       if (
-        (rawLogo.startsWith("https://") ||
-          rawLogo.startsWith("http://") ||
-          rawLogo.startsWith("data:image/")) &&
+        isOwnLogo(rawLogo) &&
         rawLogo.length <= 450_000
       ) {
         schoolPatch.logo_url = rawLogo;

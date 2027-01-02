@@ -1,0 +1,17 @@
+PASS [phone] D_OWNER: cleared phone after reload = ""
+PASS [toast] D_OWNER: 1 toast(s) ["Profile Updated Your name, phone and picture are saved."]
+PASS [bell] D_OWNER: before "<span class=\"dotc\">1</span>" marked true then "" reload ""
+PASS [phone] D_ADMIN1: cleared phone after reload = ""
+PASS [toast] D_ADMIN1: 1 toast(s) ["Profile Updated Your name, phone and picture are saved."]
+PASS [bell] D_ADMIN1: before "<span class=\"dotc\">3</span>" marked true then "" reload ""
+PASS [phone] D_ACCT1: cleared phone after reload = ""
+PASS [toast] D_ACCT1: 1 toast(s) ["Profile Updated Your name, phone and picture are saved."]
+PASS [bell] D_ACCT1: before "<span class=\"dotc\">2</span>" marked true then "" reload ""
+PASS [phone] D1_T1: cleared phone after reload = ""
+PASS [toast] D1_T1: 1 toast(s) ["Profile Updated Your name, phone and picture are saved."]
+PASS [bell] D1_T1: before "<span class=\"dotc\">3</span>" marked true then "" reload ""
+PASS [phone] D1_P1: cleared phone after reload = ""
+PASS [toast] D1_P1: 1 toast(s) ["Profile Updated Your name, phone and picture are saved."]
+PASS [bell] D1_P1: before "<span class=\"dotc\">4</span>" marked true then "" reload ""
+INFO [deeplink] signed out lands on /login?next=%2Fadmin%2Fstudents
+FAIL [deeplink] after sign-in /login?next=%2Fadmin%2Fstudents
