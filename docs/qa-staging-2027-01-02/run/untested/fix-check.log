@@ -1,0 +1,3 @@
+PASS [logo-link] admin 400
+PASS [logo-link] super admin drawer 400, stored null
+PASS [session] reads 200,200, sign out 204, old session 401

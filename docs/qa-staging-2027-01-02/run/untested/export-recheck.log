@@ -1,0 +1,6 @@
+FAIL [export] D_OWNER /owner/campuses: no file; table Main Campus Faisalabad · Khadija Noor 5 2 classes 60% PKR 18,400 67% collect; toast 
+INFO [export] D_OWNER /owner/attendance: no Export button (/owner)
+INFO [export] D_OWNER /owner/fees: no Export button (/owner)
+FAIL [export] No defaulters for this filter. | D_ACCT1 /accountant/defaulters: ilmchain-defaulters-2027-01-02.csv rows 0, table rows 1, formula cells 0
+FAIL [export] D1_T1 /teacher/attendance: no file; table 01 AK Ahmad Khan STU-46369490 Present Absent Late Leave 0% 02 EQ Eshal Qure; toast 
+FAIL [export] No tests match these filters. | D1_T1 /teacher/tests: teacher-tests-2027-01-02.csv rows 0, table rows 1, formula cells 0

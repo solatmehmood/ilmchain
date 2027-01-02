@@ -1,0 +1,23 @@
+PASS [firefox] 1440px D_OWNER: 2 pages ok
+PASS [firefox] 1440px D_ADMIN1: 3 pages ok
+PASS [firefox] 1440px D_ACCT1: 2 pages ok
+PASS [firefox] 1440px D1_T1: 2 pages ok
+PASS [firefox] 1440px D1_P1: 2 pages ok
+PASS [firefox] 390px D_OWNER: 2 pages ok
+PASS [firefox] 390px D_ADMIN1: 3 pages ok
+PASS [firefox] 390px D_ACCT1: 2 pages ok
+PASS [firefox] 390px D1_T1: 2 pages ok
+PASS [firefox] 390px D1_P1: 2 pages ok
+PASS [webkit] 1440px D_OWNER: 2 pages ok
+PASS [webkit] 1440px D_ADMIN1: 3 pages ok
+PASS [webkit] 1440px D_ACCT1: 2 pages ok
+PASS [webkit] 1440px D1_T1: 2 pages ok
+PASS [webkit] 1440px D1_P1: 2 pages ok
+PASS [webkit] 390px D_OWNER: 2 pages ok
+PASS [webkit] 390px D_ADMIN1: 3 pages ok
+PASS [webkit] 390px D_ACCT1: 2 pages ok
+PASS [webkit] 390px D1_T1: 2 pages ok
+PASS [webkit] 390px D1_P1: 2 pages ok
+PASS [slow] D_OWNER: after 3.5s 8 chars, zero figures 0; final 1437 chars at 22s: Loading…
+PASS [slow] D_ACCT1: after 3.5s 77 chars, zero figures 0; final 870 chars at 11s: Loading Fee Records… Vouchers, payments and payroll will appear in a moment.
+PASS [slow] D1_P1: after 3.5s 0 chars, zero figures 0; final 853 chars at 22s: 
