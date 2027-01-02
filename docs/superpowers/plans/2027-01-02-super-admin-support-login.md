@@ -42,29 +42,30 @@ Test runner for all tasks: `web/scripts/qa-knowledge/support-login.cjs` (plain N
 
 ### Task 2: Ticket, entry and exit
 
-**Files:** Create `web/src/lib/support/host.ts`, `web/src/lib/support/server.ts`, `web/src/app/api/super-admin/support/ticket/route.ts`, `web/src/app/api/support/enter/route.ts`, `web/src/app/api/support/context/route.ts`; modify `web/next.config.*` (append the support origin to `form-action`).
+**Files:** Create `web/src/lib/support/host.ts`, `web/src/lib/support/server.ts`, `web/src/app/api/super-admin/support/ticket/route.ts`, `web/src/app/api/support/enter/route.ts`, `web/src/app/api/support/context/route.ts`; create `web/src/app/support/enter/page.tsx`; modify `RESERVED_SLUGS` (`lib/supabase/schoolExtras.ts`, add `support`).
 
 **Produces:**
 - `host.ts` (client and server safe): `supportUrl(): string | null`; `isSupportHost(host: string | null): boolean`; `signOutScope(host: string | null): { scope: "local" } | undefined`.
 - `server.ts`: `loadSupportTarget(userId: string): Promise<{ ok: true; profile; school } | { ok: false; error: string }>` (refuses Super Admin, inactive, no school, deleted/locked/expired school, role in `enabled_roles` false; reuse `withBilling` as `apiGuard.ts` does).
 - `POST /api/super-admin/support/ticket {userId}` → `{ticket}`; `requireApiAuth({allowedRoles:["superadmin"], requireWritable:true})`.
-- `POST /api/support/enter` (form field `ticket`) → 303 with relative `Location` = `ROLE_HOME_ROUTE[role]`.
+- `/support/enter` page (support host only): posts `"ready"` to `window.opener` (app origin), accepts `{ticket}` only from that origin, then same-origin `POST /api/support/enter {ticket}` → `{redirectTo: ROLE_HOME_ROUTE[role]}` and navigates. Same-origin, because `SameSite=Lax` cookies are not sent on a cross-site post.
 - `GET /api/support/context` → `{support: null | {name, role, school, expiresAt}}`.
 
-- [ ] Tests: non-Super-Admin ticket → 403; Super Admin target → 400; locked school → 400; enter on the app host → 404; wrong `Origin` → 403; used ticket → 400; ticket older than 60 s → 400; good ticket → 303, cookie jar reaches `/api/auth/me` as the target; target's own earlier session still gets 200. Run, expect FAIL.
-- [ ] Implement. `enter`: support host only; `Origin` must equal the `NEXT_PUBLIC_APP_URL` origin; consume with one `update ... where ticket_hash = $h and session_id is null and ticket_expires_at > now() and ended_at is null returning`; re-run `loadSupportTarget`; end any support session already in this browser; `auth.admin.generateLink({type:"magiclink", email})` then `verifyOtp({type:"magiclink", token_hash: data.properties.hashed_token})` on `createSupabaseServerClient()`; store `session_id` (claim from the access token) and `expires_at`; delete cookie `ilm_mw_v`.
+- [ ] Tests: non-Super-Admin ticket → 403; Super Admin target → 400; locked school → 400; enter on the app host → 404; wrong `Origin` → 403; two parallel posts of one ticket → exactly one 200; used ticket → 400; ticket older than 60 s → 400; good ticket → 200, cookie jar reaches `/api/auth/me` as the target; target's own earlier session still gets 200. Run, expect FAIL.
+- [ ] Implement. `enter`: support host only; `Origin` must equal the support origin; consume with one `update ... set started_at = now() where ticket_hash = $h and started_at is null and ticket_expires_at > now() and ended_at is null returning`; re-run `loadSupportTarget`; end any support session already in this browser; email from `auth.admin.getUserById(target_id)`, then `auth.admin.generateLink({type:"magiclink", email})` then `verifyOtp({type:"magiclink", token_hash: data.properties.hashed_token})` on `createSupabaseServerClient()`; check the signed-in id equals `target_id`; store `session_id` (claim from the access token) and `expires_at`, and if that fails sign out locally and return an error; delete cookie `ilm_mw_v`.
 - [ ] Run, expect PASS. Also note whether `generateLink` cancels a pending Forgot Password link and moves `last_sign_in_at`. Commit.
 
 ### Task 3: Support host behaviour
 
-**Files:** Modify `web/src/middleware.ts` (no fast path on support host; `rpc("sg_session_alive")` false → local sign-out to `/{slug}/login`; both `signOut` calls use `signOutScope`), `web/src/app/api/auth/signout/route.ts` (scope; set `ended_at`), `web/src/app/api/auth/me/route.ts` (ended session → `user: null`), `web/src/app/api/auth/password/route.ts` (skip `signOut({scope:"others"})` on support host), `web/src/lib/services/supabaseAuth.ts:74,147` (scope), `web/src/components/auth/AuthProvider.tsx` (on support host build the session from the profile, replacing any stored one, since a new origin has none), `web/src/components/design/ShellFrame.tsx`, `web/src/styles/design-fixes.css`. Create `web/src/components/design/SupportBanner.tsx`.
+**Files:** Modify `web/src/middleware.ts` (no fast path on support host, and `apiGuard.ts` skips `GUARD_CACHE` there; `rpc("sg_session_alive")` false → local sign-out to `/{slug}/login`; both `signOut` calls use `signOutScope`), `web/src/app/api/auth/signout/route.ts` (scope; set `ended_at`), `web/src/app/api/auth/me/route.ts` (ended session → `user: null`), `web/src/app/api/auth/password/route.ts` (in a live support session: no current-password check and no `signOut({scope:"others"})`; the account settings screens hide the current-password field), `web/src/lib/services/supabaseAuth.ts:74,147` (scope), `web/src/components/auth/AuthProvider.tsx` (on support host build the session from the profile, replacing any stored one, since a new origin has none), `web/src/components/design/ShellFrame.tsx`, `web/src/styles/design-fixes.css`. Create `web/src/components/design/SupportBanner.tsx`.
 
 **Consumes:** Task 2 `host.ts`, `GET /api/support/context`.
 **Produces:** banner text `Support: signed in as <name> (<role>), <school>` with button **Exit** (sign out locally, `window.close()`, else stay on the school login).
 
+- [ ] First test on the local DB whether `updateUser({password})` and `admin.updateUserById` end the user's other sessions by themselves. If either does, stop and tell the owner; never write to `auth.users` directly.
 - [ ] Tests: after Exit the support jar gets 401 and the target's own jar 200; expired row → `/api/auth/me` returns `user:null` and a portal document request redirects; password change in support session keeps the target's jar at 200. Run, expect FAIL.
 - [ ] Implement. Then `grep -rn "getUser()\|createSupabaseServerClient" web/src/app` and cover any signed-in route that skips `requireApiAuth`.
-- [ ] Run, expect PASS. Browser check on port 3011: teacher portal opens with banner; SA tab unchanged. Commit.
+- [ ] Run, expect PASS. Commit.
 
 ### Task 4: Manage people (API)
 
@@ -73,11 +74,11 @@ Test runner for all tasks: `web/scripts/qa-knowledge/support-login.cjs` (plain N
 **Produces:**
 - `GET` → `{roles: string[] (enabled), users: {id, name, email, campus: string|null, role, active}[]}` (use `fetchAllRows`).
 - `PATCH {userId, action: "password"|"remove"|"restore"}` → `{password?: string}` from `generateTempPassword()`.
-- `DELETE {userId}` → `{removed}`; 409 `"This person has payroll or attendance records. Use Remove instead."` when rows exist in `staff_salaries`, `payroll_slips` or `staff_attendance`; otherwise delete profile then auth user, as `executive/staff/route.ts:408-410`.
+- `DELETE {userId}` → `{removed}`; 409 `"This person has payroll or attendance records. Use Remove instead."` when rows exist in `staff_salaries`, `payroll_slips` or `staff_attendance`; 409 for the School Owner account (`principal_email`); otherwise delete profile then auth user. Reuse the checks of the whole `DELETE` handler in `executive/staff/route.ts`, including the last-active-campus-admin lock (apply it to Remove too).
 
 All: Super Admin only, user must belong to school `[id]`, never a Super Admin, one `support_sessions` row per action.
 
-- [ ] Tests: wrong school → 404; non-Super-Admin → 403; password: old sign-in still 200, new password signs in, old password fails; remove: sign-in and API refused; restore: works again; delete with a salary row → 409 and user intact; delete clean user → gone, log row remains. Run, expect FAIL.
+- [ ] Tests: wrong school → 404; non-Super-Admin → 403; password: old sign-in still 200, new password signs in, old password fails; remove: sign-in and API refused; restore: works again; delete with a salary row → 409 and user intact; delete Owner or last campus admin → 409; delete clean user → gone, log row remains. Run, expect FAIL.
 - [ ] Implement. `remove` sets `profiles.is_active=false` with the admin client.
 - [ ] Run, expect PASS. Commit.
 
@@ -88,13 +89,13 @@ All: Super Admin only, user must belong to school `[id]`, never a Super Admin, o
 **Consumes:** Task 2 ticket route, Task 4 routes.
 **Produces:** `<SchoolRolesPanel schoolId={string} />`.
 
-- [ ] Panel: one card per enabled role (labels from `ROLE_LABELS`) with count and **User** button. None active: disabled. One: log in directly. Several: searchable list (name, email, campus). Each person row, removed ones included: Log in, Change password, Remove or Restore, Delete. Remove and Delete confirm with `ConfirmPopup` naming person and school (Delete: "This cannot be undone. Parent-child links are removed."). New password shown once with a copy button.
-- [ ] Log in: refuse if `isSupportHost(window.location.host)` or `supportUrl()` is null; `window.open("", "ilm-support")` synchronously on click (blocked → toast); fetch ticket; submit a hidden POST form with `target="ilm-support"` to `${supportUrl()}/api/support/enter`; on error close the tab and toast the message.
-- [ ] Verify: `npm run typecheck && npm run lint:tokens` pass; on 3011, each of the five roles opens in a new tab, no console errors, drawer fine at 375px and 1440px. Commit.
+- [ ] Panel: one card per enabled role (labels from `ROLE_LABELS`) with count and **User** button. None active: disabled. One: log in directly. Several: searchable list (name, email, campus). Each person row, removed ones included: Log in, Change password, Remove or Restore, Delete. Remove and Delete confirm with `ConfirmPopup` naming person and school (Delete: "This cannot be undone. Parent-child links are removed, and classes and records lose this person's name."). New password shown once with a copy button.
+- [ ] Log in: refuse if `isSupportHost(window.location.host)` or `supportUrl()` is null; `window.open(url, "ilm-support")` synchronously on click (blocked → toast); fetch ticket; open `${supportUrl()}/support/enter` in it, and on its `ready` message (check origin and source) fetch the ticket and `postMessage` it with that exact target origin; on error close the tab and toast the message.
+- [ ] Verify: `npm run typecheck && npm run lint:tokens` pass; on 3011, each of the five roles opens in a new tab; log in as A then as B in the same tab, tab shows B and the Super Admin tab is unchanged; no console errors, drawer fine at 375px and 1440px. Commit.
 
 ### Task 6: Docs, cases, full check
 
-**Files:** `CLAUDE.md` (new approved difference), `docs/modules/super-admin.md`, `docs/DEPLOYMENT.md` (second domain per environment, re-pointed on each staging deploy; `NEXT_PUBLIC_SUPPORT_URL` at build; Vercel sign-in once on staging), `docs/KNOWN_ISSUES.md` (no log screen), `docs/qa-cases/super-admin/test-cases.md` (use the `write-test-cases` skill).
+**Files:** `CLAUDE.md` (new approved difference), `docs/modules/super-admin.md`, `docs/DEPLOYMENT.md` (second domain per environment, re-pointed on each staging deploy; Supabase "single session per user" must be off; `NEXT_PUBLIC_SUPPORT_URL` at build; Vercel sign-in once on staging), `docs/KNOWN_ISSUES.md` (no log screen), `docs/qa-cases/super-admin/test-cases.md` (use the `write-test-cases` skill).
 
 - [ ] Write docs and cases; record Pass/Fail for those run.
 - [ ] Run the script (`0 FAIL`), `npm run typecheck`, `npm run lint:tokens`, stop the dev server and `NODE_ENV=production npx next build`. Commit.
